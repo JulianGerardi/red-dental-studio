@@ -75,11 +75,11 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 
   return (
-    <div className={cn('flex flex-col overflow-hidden rounded-lg border', OPERATORY_SURFACES[status])}>
+    <div className={cn('flex flex-col overflow-hidden rounded-lg border transition-colors', OPERATORY_SURFACES[status], abierta ? 'border-line-row' : onToggle && 'hover:border-line-row')}>
       {onToggle ? (
         <button
           type="button" aria-expanded={!!abierta} onClick={onToggle} title={abierta ? `Hide ${room.name}'s day` : `Show ${room.name}'s day`}
-          className={cn('flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', abierta ? TARJETA_SELECCIONADA : 'rounded-lg')}
+          className={cn('flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', abierta ? TARJETA_SELECCIONADA : 'rounded-lg hover:bg-surface-muted')}
         >
           {cabecera}
         </button>
@@ -87,7 +87,7 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
         <div className="flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3">{cabecera}</div>
       )}
       {abierta && (
-        <div className={cn('border-t bg-surface', OPERATORY_SURFACES[status].split(' ')[0])}>
+        <div className="border-t border-line-row bg-surface">
           <LineaDelDia room={room} turnos={turnos ?? []} onSelect={onSelect} />
         </div>
       )}

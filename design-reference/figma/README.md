@@ -902,7 +902,10 @@ Julián eligió el color de Find patient (Billing). Sin historia de Jira: es una
 5. **Selector de locación del header:** las filas tenían un borde izquierdo transparente de 3 px (resto de una barra vieja)
    que corría el contenido y dejaba el hover desparejo, y la estrella iba arriba. Ahora padding de 10 px en los cuatro
    lados, avatar y estrella centrados con la fila, y la estrella con hover blanco sobre el gris de la fila.
-6. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario (azul pleno); casillas, radios y
+6. **Salas del Dashboard:** abierta o con el mouse encima, el borde y la línea que separa la cabecera del día pasan al gris
+   de las cards (`line-row`); antes quedaban del color del estado (verde, azul, rojo) al lado de la cabecera gris. El
+   estado lo sigue diciendo la pill; cerrada y quieta, la sala conserva su color.
+7. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario (azul pleno); casillas, radios y
    switches prendidos conservan su relleno.
 
 ## Regla: contadores con punto y número (2026-11-28)
