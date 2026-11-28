@@ -37,6 +37,16 @@ test('Sin encuentro abierto se crea y se edita; lo que ya no está en Pending se
   await expect(screen.getByRole('button', 'Save')).toBeDisabled()
 })
 
+/* El paginador de todas las tablas: con más de 10 registros aparece y pasa de página, como red.dev. */
+test('Las tres tablas paginan como el resto de la app', async ({ app, screen }) => {
+  for (const [tab, total] of [['Lab order', 15], ['Prescription', 20], ['Referral', 14]] as const) {
+    await abrir(app, screen, tab)
+    await expect(screen.getByText(new RegExp(`Showing 1 to 10 of ${total} results`))).toBeVisible()
+    await screen.getByRole('button', 'Next page').tap()
+    await expect(screen.getByText(new RegExp(`Showing 11 to ${total} of ${total} results`))).toBeVisible()
+  }
+})
+
 /* Como red.dev, la barra de la tabla trae sólo Filter (a la izquierda) y New: sin buscador ni filtro de fecha. */
 test('La tabla sólo trae Filter: sin buscador ni filtro de fecha', async ({ app, screen }) => {
   for (const [tab, plural] of [['Lab order', 'lab orders'], ['Prescription', 'prescriptions'], ['Referral', 'referrals']] as const) {
@@ -53,7 +63,7 @@ test('La tabla sólo trae Filter: sin buscador ni filtro de fecha', async ({ app
 
 test('Prescription: New valida, crea en Pending, se edita, se activa y se cancela (CON-2230, CON-2354, CON-2355)', async ({ app, screen }) => {
   await abrir(app, screen, 'Prescription')
-  await expect(screen.getByText(/Showing 1 to 7 of 7 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 20 results/)).toBeVisible()
   await screen.getByRole('button', /New prescription/).tap()
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Uncompleted fields')).toBeVisible()
@@ -89,7 +99,7 @@ test('Prescription: New valida, crea en Pending, se edita, se activa y se cancel
   await screen.getByRole('button', 'Save').tap()
   await screen.getByRole('dialog', 'Medication already active').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The prescription has been successfully created.')).toBeVisible()
-  await expect(screen.getByText(/Showing 1 to 8 of 8 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 21 results/)).toBeVisible()
 
   /* Edit desde el ⋮: lo guardado está en la ficha; se cambia y vuelve a la tabla. */
   await screen.getByRole('button', /^Actions for prescription of Ibuprofen 400 mg, Pending/).tap()
@@ -147,7 +157,7 @@ test('Prescription: Filter por estado y provider, Expire en una Active y Delete 
   await screen.getByRole('menuitem', 'Delete').tap()
   await screen.getByRole('dialog', 'Delete prescription').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The prescription has been successfully deleted.')).toBeVisible()
-  await expect(screen.getByText(/Showing 1 to 6 of 6 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 19 results/)).toBeVisible()
   /* Fuera de Pending el ⋮ trae View y Edit, apagado. */
   await screen.getByRole('button', /^Actions for prescription of .*Expired/).first().tap()
   await expect(screen.getByRole('menuitem')).toHaveCount(2)
@@ -169,7 +179,7 @@ test('Referral: Delete va en el ⋮ de una Pending, como en Lab order y Prescrip
   await screen.getByRole('menuitem', 'Delete').tap()
   await screen.getByRole('dialog', 'Delete referral').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The referral has been successfully deleted.')).toBeVisible()
-  await expect(screen.getByText(/Showing 1 to 6 of 6 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 13 results/)).toBeVisible()
 })
 
 /* Request desde la ficha deja la orden sin edición: lo que se cambió y no se guardó sale igual en el pedido, y lo creado
@@ -251,7 +261,7 @@ test('Lab order: New crea en Pending; Request, Delay y Deliver siguen la máquin
   await screen.getByLabel(/Dental work requested/).fill('Zirconia crown, shade A2.')
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('The lab order has been successfully created.')).toBeVisible()
-  await expect(screen.getByText(/Showing 1 to 10 of 10 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 16 results/)).toBeVisible()
 
   const fila = (estado: string) => screen.getByRole('button', new RegExp(`^Actions for lab order for Smile Lab Studio, ${estado}`)).first()
   await fila('Pending').tap()
@@ -276,12 +286,12 @@ test('Lab order: New crea en Pending; Request, Delay y Deliver siguen la máquin
   await expect(screen.getByText('The lab order has been successfully marked as Delivered.')).toBeVisible()
   await expect(screen.getByRole('button', /^Actions for Lab order/)).toHaveCount(0)
   await screen.getByRole('button', 'Back to lab orders').tap()
-  await expect(screen.getByText(/Showing 1 to 10 of 10 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 16 results/)).toBeVisible()
 })
 
 test('Referral: New crea en Pending, se pide y se rechaza (CON-2322, CON-2394, CON-2392)', async ({ app, screen }) => {
   await abrir(app, screen, 'Referral')
-  await expect(screen.getByText(/Showing 1 to 7 of 7 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 14 results/)).toBeVisible()
   await screen.getByRole('button', /New referral/).tap()
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Uncompleted fields')).toBeVisible()
@@ -293,7 +303,7 @@ test('Referral: New crea en Pending, se pide y se rechaza (CON-2322, CON-2394, C
   await screen.getByRole('textbox', /^Referral note/).fill('Please evaluate for periodontal surgery.')
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('The referral has been successfully created.')).toBeVisible()
-  await expect(screen.getByText(/Showing 1 to 8 of 8 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
 
   /* Edit, desde el ⋮, abre la ficha; desde el ⋮ de la ficha se pide y después se rechaza. */
   await screen.getByRole('button', /^Actions for referral to Dr. Priya Shah/).first().tap()
@@ -331,7 +341,7 @@ test('New después de Complete this task suma un registro y deja el de la tarea 
   await app.open('/patients/john-smith/clinical-mode?tab=Referral&task=paciente-referrals-1')
   await expect(screen.getByRole('heading', 'Referral')).toBeVisible()
   await screen.getByRole('button', 'Back to referrals').tap()
-  await expect(screen.getByText(/Showing 1 to 8 of 8 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
   await screen.getByRole('button', /New referral/).tap()
   await expect(screen.getByRole('heading', 'New referral')).toBeVisible()
   await screen.getByPlaceholder('Search by name or surname').fill('Omar')
@@ -339,5 +349,5 @@ test('New después de Complete this task suma un registro y deja el de la tarea 
   await screen.getByRole('textbox', /^Referral note/).fill('Please evaluate for surgical extraction.')
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('The referral has been successfully created.')).toBeVisible()
-  await expect(screen.getByText(/Showing 1 to 9 of 9 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 16 results/)).toBeVisible()
 })
