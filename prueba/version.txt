@@ -1,1 +1,1 @@
-claude/location-hover 6f2c9cb6f3b421c104ee9bab3778447502b543ab
+claude/location-hover 208feb83a3ed0d2a8bfc7dc84afd8266d376534b
