@@ -4470,6 +4470,22 @@ historia nueva: son correcciones sobre CON-2214, CON-2212 y CON-2321 (y CON-2584
 - Pendientes (baja): el foco se pierde después de borrar con el tacho de la fila; el tacho y el PDF apagados explican el
   motivo sólo con `title` (no por teclado); `ui/date-nav` conserva `vacio` / `onClear` sin uso.
 
+## CON-2212 · CON-2214 · CON-2321 · Delete de Prescription en el ⋮ y el documento siempre en la ficha (2026-11-28, 2ª vuelta)
+
+Julián: "en prescription el delete lo pondría dentro del elipsis" y "fijate en red que el documento cuando pongo editar
+alguna fila se muestra dentro del archivo, mismo caso para referral".
+
+1. **Delete vuelve al ⋮ en Prescription y en Referral** (Pending: Edit, Activate/Request, Cancel, Delete), como Lab
+   order; sale la columna del tacho de la tabla (Julián: "sí, pasalo al elipsis"). red.dev lo tiene en la fila.
+2. **El documento siempre en la ficha** (`FichaClinica` › `BotonDocumento`), en las tres: en red.dev la ficha de Lab order
+   y la de Prescription muestran el botón del documento en todos los estados, apagado cuando no hay; la de Referral no lo
+   tiene y Julián lo pide igual. Prendido cuando el documento existe (la misma regla que la tabla); apagado, con el
+   motivo en un tooltip ("The document is generated when the referral is requested."). En New no va.
+
+3. **Igual que red.dev** (Julián: "no debe haber diferencias con red"): la ficha de una Prescription prende el
+   documento en Active, Expired y Canceled, y la tabla sólo en Active (`DOCUMENTO_EN_FICHA`). Lab order y Referral, la
+   misma regla en ficha y tabla.
+
 ### Quinta vuelta (2026-11-28): casi todas las notas van sin firmar, como red.dev
 
 Julián: *"en red no todo tiene el add addendum, es más, en casi todo lo que vi está el botón de sign"*. Se recorrieron
@@ -4488,4 +4504,3 @@ sólo dos quedan firmadas (10/06/2026, con su addendum, y 08/05/2026).
 
 **Anomalía de red.dev:** dos notas Fulfilled sin firmar no muestran *Sign*: la de *Abel Dentist* abre con *Return* y la
 de *Candy Candy*, sin botón. Parecen errores de datos de esos providers; no se replican.
-
