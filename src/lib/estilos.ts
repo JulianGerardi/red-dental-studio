@@ -73,3 +73,7 @@ export const TABLA_MARCO = 'rounded-lg border border-line-row bg-surface'
 export const TABLA_ENCABEZADO = 'min-h-11 items-center rounded-t-[7px] bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted'
 export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:rounded-b-[7px] ${TABLA_TEXTO}`
 export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline'
+
+/* Lienzo de los charts (Overview, Dental assessment, Intra/Extra oral): blanco con el punteado del frame, con tokens
+   (clinical-mode.md, 2026-11-28). */
+export const LIENZO_CHART = 'bg-surface bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] bg-[length:16px_16px]'

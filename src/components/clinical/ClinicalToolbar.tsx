@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { cn } from '@/lib/utils'
+import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 
@@ -22,29 +22,22 @@ export function ClinicalToolbar({
   return (
     <div className="flex items-center gap-[10.64px]">
       <Tabs
-        size="sm"
+        size="md"
         aria-label="Clinical sections"
         tabs={[
-          ...(onOverview ? [{ value: 'overview' as const, label: 'Overview' }] : []),
-          { value: 'exams' as const, label: 'Exams' },
-          { value: 'records' as const, label: 'Records' },
+          ...(onOverview ? [{ value: 'overview' as const, label: 'Overview', className: 'rounded-lg' }] : []),
+          { value: 'exams' as const, label: 'Exams', className: 'rounded-lg' },
+          { value: 'records' as const, label: 'Records', className: 'rounded-lg' },
         ]}
         value={enOverview ? 'overview' : juego.current}
         onChange={(j) => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))}
-        className="shrink-0 self-start"
+        className="shrink-0 p-0"
       />
 
-      {/* Fill container: en desktop las pestañas se reparten el ancho en
-          partes iguales, como en el frame. En angosto vuelven a su tamaño y
-          scrollean. */}
-      <div className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 pb-1">
-        {/* El hueco entre pestañas queda fijo en 10.64, el del export. El
-            sobrante lo absorben las **pestañas**, no los huecos: `grow` con
-            base automática reparte el extra en partes iguales, así cada una
-            crece lo mismo y conserva su diferencia de ancho. Con
-            `justify-between` el sobrante caía en los huecos y quedaban de 47;
-            con `basis-0` todas terminaban del mismo ancho. */}
-        <div className="flex w-max items-center gap-[10.64px] lg:w-full">
+      {/* Las opciones del switch y las pestañas miden lo mismo: 32 px, radio 8 y letra de 12 px; en desktop las pestañas
+          se reparten el ancho hasta el borde de la card, en angosto scrollean (clinical-mode.md, 2026-11-28). */}
+      <div className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 py-1">
+        <div className="flex w-max items-center gap-2 lg:w-full">
           {items.map((p) => {
             const on = p === pestana
             return (
@@ -52,17 +45,7 @@ export function ClinicalToolbar({
                 key={p}
                 onClick={() => onPestana(p)}
                 aria-current={on ? 'page' : undefined}
-                className={cn(
-                  /* Del export de la Tab Bar: alto 33.96, padding 21.27, radio
-                     5.32, label 11.52/600. Cada pestaña mide lo que dice: el
-                     ancho de la fila lo da el padding de la pantalla, no un
-                     estiramiento de los botones. */
-                  'flex h-[33.96px] shrink-0 items-center justify-center rounded-[5.32px] px-[21.27px] text-[12px] font-semibold whitespace-nowrap transition-colors',
-                  'lg:grow',
-                  on
-                    ? 'bg-dash-blue font-semibold text-white'
-                    : 'border border-line bg-surface font-medium text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-subtle',
-                )}
+                className={buttonClasses({ variant: on ? 'primary' : 'secondary', size: 'md', className: 'rounded-lg text-[12px] lg:grow' })}
               >
                 {p}
               </button>

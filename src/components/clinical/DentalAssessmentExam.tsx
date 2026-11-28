@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { LIENZO_CHART } from '@/lib/estilos'
 import { useState } from 'react'
 import { OdontogramEmbed } from '@/components/clinical/OdontogramEmbed'
 import { ExamLayout } from './ExamLayout'
@@ -16,7 +18,7 @@ export function DentalAssessmentExam() {
 
   return (
     <ExamLayout examen="Dental assessment">
-      <div ref={setLienzo} className="relative flex h-full min-w-0 flex-col items-center gap-3 overflow-x-auto rounded-xl border border-line p-4" data-examen style={{ background: 'radial-gradient(#e4e4e7 1px, transparent 1px) 0 0 / 16px 16px, #fafbfe' }}>
+      <div ref={setLienzo} className={cn('relative flex h-full min-w-0 flex-col items-center gap-3 overflow-x-auto rounded-xl border border-line p-4', LIENZO_CHART)} data-examen>
         <OdontogramEmbed controlesAbiertos={false} onCerrarControles={() => {}} accionesBarra={<BotoneraDientes raiz={lienzo} />} />
       </div>
     </ExamLayout>

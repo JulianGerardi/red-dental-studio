@@ -4653,3 +4653,22 @@ scrolleaba de costado y sigue igual.
   marcada, para entrar directo a una.
 - Sin nada que se abra con el hover, la fila entra en una línea desde **1320px** (mide ~1180 de contenido).
 - El switch se llama "Clinical sections" para el lector; el e2e del Overview lo toca como `tab`.
+
+### Lienzo de los charts en blanco (2026-11-28)
+
+- Julián marcó en una grabación que el fondo alrededor del Dental chart del Overview se veía **transparente**: era el
+  punteado sobre `#fafbfe`, el mismo gris de la página. Pasa a **blanco** con el punteado suave.
+- Normalizado en una sola clase, `LIENZO_CHART` (`lib/estilos`), con tokens (`bg-surface` y `--color-line`) en vez de
+  los `style` con hex: Overview, Dental assessment (tenía el mismo gris) e Intra/Extra oral (ya era blanco).
+
+### Switch y pestañas del mismo tamaño (2026-11-28)
+
+- Julián: las pestañas quedaban muy grandes al lado del switch (switch 28 px y 12 px de texto; pestañas 34 px,
+  padding de 21 px). Probamos las pestañas en el botón `sm` (28 px) y las vio chicas y desalineadas: la tira terminaba
+  antes del borde de la card.
+- Quedó todo del **mismo tamaño**: las pestañas con el botón **md** de la app (`buttonClasses`, secondary y primary la
+  activa) y las opciones del switch (`ui/tabs` md, caja sin padding) miden **32 px, radio 8 y letra de 12 px / 500**,
+  sobre la misma línea. Antes la caja del switch medía 40 (se veía más grande) y, con `p-0.5`, las opciones quedaban
+  en 28 (se veían más chicas que las pestañas).
+- En desktop las pestañas se reparten el ancho (`lg:grow`) y la tira termina en el mismo borde que Start encounter;
+  en angosto scrollean. La fila de la botonera, 12 px arriba y abajo.
