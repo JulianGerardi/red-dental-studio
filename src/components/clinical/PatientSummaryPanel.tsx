@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CircleCheck, CircleX, ClipboardList, Download, Eye, Lock } from 'lucide-react'
-import { ICONO_SUELTO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { DateNav } from '@/components/ui/date-nav'
 import { FilterMenu, type FilterGroup } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { abrirHoja } from '@/components/dashboard/documentoTarea'
 import { PACIENTE } from '@/data/treatment-plan'
 import type { EncuentroHistorial, EstadoHistorial } from '@/data/historial'
@@ -37,13 +38,43 @@ function NotaCelda({ nota }: Pick<EncuentroHistorial, 'nota'>) {
   return <Pill tone={nota === 'Signed' ? 'success' : 'warning'}>{nota}</Pill>
 }
 
-/* Los procedimientos del encuentro, como texto, igual que Provider: los códigos separados por coma, cortados con "…" si
-   no entran, y el detalle al pasar el mouse (Julián, 2026-11-28: sin chips). */
+/* Los procedimientos del encuentro, como texto, igual que Provider (Julián: sin chips). Uno, el código; varios, el primero
+   y "+N", que abre la lista con código, nombre, zona y estado, como el desplegable Procedures (N) de red.dev
+   (clinical-mode.md, séptima vuelta). */
 function ProcedimientosCelda({ e }: { e: EncuentroHistorial }) {
   const todos = e.procedimientos
   if (!todos.length) return <span className="text-ink-muted">No procedures</span>
-  const detalle = todos.map((p) => `${p.code} · ${p.description}${p.location ? ` · ${p.location}` : ''} [${p.status}]`).join('\n')
-  return <span title={detalle} className="truncate">{todos.map((p) => p.code).join(', ')}</span>
+  const [primero, ...resto] = todos
+  const nombre = (p: typeof primero) => `${p.code} · ${p.description}`
+  if (!resto.length) return <span title={nombre(primero)} className="truncate">{primero.code}</span>
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span title={nombre(primero)} className="truncate">{primero.code}</span>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button" onClick={(ev) => ev.stopPropagation()}
+            aria-label={`Show all ${todos.length} procedures of the encounter of ${e.fecha}`}
+            className="shrink-0 rounded font-semibold text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue"
+          >
+            +{resto.length}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" collisionPadding={12} onClick={(ev) => ev.stopPropagation()} className="w-80 max-w-[calc(100vw-24px)] p-0">
+          <p className="border-b border-line-row px-3 py-2 text-[12px] font-semibold text-ink-muted">Procedures ({todos.length})</p>
+          <ul className="max-h-64 overflow-y-auto py-1">
+            {todos.map((p) => (
+              <li key={`${p.code}-${p.location}`} className="px-3 py-1.5 text-[13px]">
+                <span className="font-semibold text-ink">{p.code}</span>
+                <span className="block text-ink-soft">{p.description}</span>
+                <span className="block text-[11px] text-ink-muted">{[p.location, p.status === 'completed' ? 'Completed' : 'In progress'].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </PopoverContent>
+      </Popover>
+    </span>
+  )
 }
 
 /* Si en el encuentro hubo exámenes, derivaciones, órdenes o recetas, como red.dev: tilde verde si hubo (CON-3012,
@@ -105,11 +136,6 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
     hecho('derivaciones', 'Ref', 40, (e) => e.eventos.referrals.length > 0),
     hecho('laboratorios', 'Lab', 40, (e) => e.eventos.lab_orders.length > 0),
     hecho('recetas', 'Prescription', 84, (e) => e.eventos.prescriptions.length > 0),
-    { key: 'ver', header: 'Actions', width: 60, align: 'right', locked: true, cell: (e) => seAbre(e) && (
-      <button type="button" aria-label={`View clinical note of the ${rotulo(e)}`} title="View clinical note" onClick={(ev) => { ev.stopPropagation(); abrir(e.id) }} className={ICONO_SUELTO}>
-        <Eye className="size-4" />
-      </button>
-    ) },
   ]
 
   return (
@@ -119,8 +145,8 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
         rows={visibles}
         rowKey={(e) => e.id}
         rowLabel={rotulo}
-        onRowClick={(e) => abrir(e.id)}
-        /* Sin permiso para leer la nota: no hay nada que abrir ni que bajar. */
+        /* A la nota se entra sólo desde el ⋮ (Julián, 2026-11-28). Sin permiso para leerla, no hay nada que abrir ni bajar. */
+        rowActions={(e) => <DropdownMenuItem className="text-[13px]" onSelect={() => abrir(e.id)}><Eye className="size-3.5" /> View clinical note</DropdownMenuItem>}
         isRowDisabled={(e) => !seAbre(e)}
         selectable
         selected={elegidos}
