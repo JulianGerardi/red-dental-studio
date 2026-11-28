@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: Overview dentro del switch de la botonera ([#234](https://github.com/JulianGerardi/red-dental-studio/pull/234))
+- El switch pasa a `Overview · Exams · Records` (`ui/tabs`) y sale el botón de Overview de la barra.
+- `ClinicalToolbar` recibe `enOverview` y `onOverview`; `ClinicalTopBar` ya no. La barra entra en una fila desde 1320px.
+
 ### Patient Summary: Exams, Ref, Lab y Prescription alineados ([#233](https://github.com/JulianGerardi/red-dental-studio/pull/233))
 - Las cuatro columnas de tilde y cruz miden lo mismo (72 px) y van centradas: el ícono de *Prescription* ya no queda
   corrido ni deja un hueco antes de *Actions*. *Date*, *Provider* y *Procedures* ceden lo que suman, así la tabla no crece.
