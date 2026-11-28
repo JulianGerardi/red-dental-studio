@@ -4469,3 +4469,23 @@ historia nueva: son correcciones sobre CON-2214, CON-2212 y CON-2321 (y CON-2584
   Smith y no del primero de la lista.
 - Pendientes (baja): el foco se pierde después de borrar con el tacho de la fila; el tacho y el PDF apagados explican el
   motivo sólo con `title` (no por teclado); `ui/date-nav` conserva `vacio` / `onClear` sin uso.
+
+### Quinta vuelta (2026-11-28): casi todas las notas van sin firmar, como red.dev
+
+Julián: *"en red no todo tiene el add addendum, es más, en casi todo lo que vi está el botón de sign"*. Se recorrieron
+las cuatro páginas de Patient Summary en red.dev (unas 35 notas del paciente *AAA test AAA*), sin firmar ni guardar:
+
+| Encuentro · nota | Botón | Cuántas |
+|---|---|---|
+| Fulfilled · Unsigned (de cualquier provider) | *Sign Clinical Note* | casi todas |
+| Fulfilled · Signed | *Add Addendum* | 2 |
+| Cancelled · Unsigned | Error *Clinical note can only be rendered…* y *Return* | 8 |
+| Discharged · Unsigned | Ninguno | 1 |
+
+La regla de la app ya era esa (cuarta vuelta); lo que no se parecía eran los datos de ejemplo: las visitas anteriores
+(`control` en `data/historial`) salían firmadas, así que casi todas mostraban *Add addendum*. Ahora salen sin firmar y
+sólo dos quedan firmadas (10/06/2026, con su addendum, y 08/05/2026).
+
+**Anomalía de red.dev:** dos notas Fulfilled sin firmar no muestran *Sign*: la de *Abel Dentist* abre con *Return* y la
+de *Candy Candy*, sin botón. Parecen errores de datos de esos providers; no se replican.
+
