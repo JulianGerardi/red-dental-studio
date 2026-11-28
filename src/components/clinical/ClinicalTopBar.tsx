@@ -224,7 +224,7 @@ export function ClinicalTopBar({
           setFlot(on ? null : { tipo: 'contador', c, rect: e.currentTarget.getBoundingClientRect() })
         }
         className={cn(
-          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-full pr-1.5',
+          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-full',
           on && SELECCIONADO,
         )}
       >

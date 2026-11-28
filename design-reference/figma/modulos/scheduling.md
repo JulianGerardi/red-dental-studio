@@ -872,3 +872,5 @@ Scheduling:
 
 En el día de la demo (`FECHA_ANCLA`), todo el bloque queda activo (borde y texto azules sobre celeste, como un filtro aplicado) en vez de *Today* gris apagado; igual en
 el Dashboard. Detalle en `dashboard.md` (2026-11-26).
+
+**Detalle del turno (2026-11-28):** pasa a `ui/ficha-turno`, la misma card que la ficha rápida del Dashboard: el color del estado en la barra del costado en vez del borde de arriba. Ver el README.

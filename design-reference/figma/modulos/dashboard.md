@@ -1284,3 +1284,5 @@ en el [README](../README.md).
 **Actualización (2026-11-28, contadores y seleccionado):** los contadores de los paneles y las salas son punto y número azul (*Appointments · 9*), y la card de turno o la sala abierta se marcan con el `dash-count-bg` de Find patient. Ver [README](../README.md).
 
 **Waiting room (2026-11-28):** las etapas (*Checked in*, *On hold*, *Ready to check out*) se separan 16 px entre sí y el rótulo 8 px de sus cards; antes iban pegados.
+
+**Ficha rápida (2026-11-28):** la que se abre desde un turno o una sala es la misma card que el detalle de Scheduling (`ui/ficha-turno`); ver el README.

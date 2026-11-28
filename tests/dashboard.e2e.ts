@@ -79,7 +79,7 @@ test('Pending task: tabs por tipo acotan la lista', async ({ app, screen }) => {
 
   await screen.getByRole('tab', /^Referrals/).tap()
   await expect(screen.getByText('Complete this task')).toHaveCount(2)
-  await expect(screen.getByText(/^Referrals\s*·\s*2 items?$/)).toBeVisible()
+  await expect(screen.getByText(/^Referrals\s*·\s*2 tasks?$/)).toBeVisible()
   /* Las dos entran sin pasar el tope: Pending task se queda sin botón. */
   await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(2)
 

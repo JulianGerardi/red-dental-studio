@@ -1,20 +1,21 @@
+import { cn } from '@/lib/utils'
 import { useEffect, useId, useRef, useState } from 'react'
 import { BOTON_BORRAR } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  X, ChevronDown, Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
+  ChevronDown, Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
 } from 'lucide-react'
 import { BLOCK_STYLE, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
 import { useAnclaje } from '@/lib/anclaje'
 import { useEsChico } from '@/lib/media'
 import { aviso } from '@/components/ui/toaster'
 import { Alert } from '@/components/ui/alert'
-import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { FICHA_ACCION, FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 3856:214039 "Appointment Details Drawer".
 
@@ -44,14 +45,6 @@ const BLOQUEO_EDITAR = 'Fulfilled, No-show and Cancelled appointments cannot be 
 
 /* El detalle es de lectura: el turno se cambia desde "Edit appointment", no
    con lápices sueltos por fila. */
-export function Fila({ icono: Icono, children }: { icono: typeof User; children: string }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <Icono className="size-4 shrink-0 text-ink-faint" />
-      <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{children}</span>
-    </span>
-  )
-}
 
 /* 2.4 h -> "2 hr 24 min". Las duraciones salen de la altura del bloque en el
    Figma, así que caen en fracciones raras; se muestran como son. */
@@ -141,72 +134,49 @@ export function AppointmentDetailsDrawer({
       ref={ref}
       role="dialog"
       aria-label={`Appointment details for ${patient}`}
-      /* El borde de arriba lleva el color del estado en las dos formas; las
-         coordenadas sólo existen cuando está anclada a su bloque. */
-      style={chico ? { borderTopColor: s.bar } : { left, top, width: ancho, borderTopColor: s.bar }}
-      className={
+      /* La barra del costado lleva el color del estado (ui/ficha-turno); las coordenadas sólo existen anclada a su bloque. */
+      style={chico ? { borderLeftColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar }}
+      className={cn(
+        FICHA_TURNO,
         chico
-          ? 'motion-safe:animate-[sheet-in_180ms_ease-out] fixed inset-x-0 bottom-0 z-50 overflow-hidden rounded-t-2xl border-t-[3px] bg-surface shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
-          : 'motion-safe:animate-[loc-in_150ms_ease-out] absolute z-50 overflow-hidden rounded-xl border-t-[3px] bg-surface shadow-floating'
-      }
+          ? 'motion-safe:animate-[sheet-in_180ms_ease-out] fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          : 'motion-safe:animate-[loc-in_150ms_ease-out] absolute z-50',
+      )}
     >
       {chico && (
         <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-line" aria-hidden />
       )}
 
-      {/* Cabecera en blanco. El estado ya lo canta el acento de arriba; con el
-          fondo tintado además, la pill quedaba color sobre color y perdía
-          contraste. Ahora la pill lleva el tinte y el fondo se retira. */}
-      <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-3">
-        <Avatar initials={initials} size={36} />
-        <span className="min-w-0 flex-1">
-          {/* El nombre lleva a la ficha del paciente, como red.dev y las cards de turnos (scheduling.md, 2026-11-19). */}
-          <Link
-            to={`/patients/${slug(patient)}`}
-            className="text-dash-blue block truncate rounded-sm text-[15px] leading-tight font-bold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
-          >
-            {patient}
-          </Link>
-          <span className="block text-[11px] text-ink-medium">33 yrs · ID 4471</span>
-        </span>
-        {/* Pill igual a las del resto del sistema —Insurance, Treatment
-            plans—: borde y texto del mismo color, fondo tintado, 11px. Antes
-            iba sin borde y a 10px, y no pegaba con ninguna otra. */}
-        <span
-          className="shrink-0 rounded-full border px-2 py-[2px] text-[11px] font-semibold"
-          style={{ backgroundColor: s.bg, borderColor: s.fg, color: s.fg }}
-        >
-          {estado}
-        </span>
-        {/* Edit, en la cabecera como en los calendarios conocidos: el pie queda para Delete y Check In (scheduling.md,
-            2026-11-17). Una cita cerrada no se edita (CON-3249) y lo dice. */}
-        {onEdit && (
-          <TooltipProvider delayDuration={150}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Edit appointment"
-                  aria-disabled={!editable || undefined}
-                  onClick={() => (editable ? onEdit() : aviso.info(BLOQUEO_EDITAR))}
-                  className={editable ? 'shrink-0 rounded-md p-1 -my-1 text-ink hover:bg-surface-muted' : 'shrink-0 cursor-not-allowed rounded-md p-1 -my-1 text-ink-faint'}
-                >
-                  <Pencil className="size-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[240px] bg-tooltip leading-snug text-white">{editable ? 'Edit appointment' : BLOQUEO_EDITAR}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+      <FichaCabecera
+        iniciales={initials}
+        nombre={patient}
+        to={`/patients/${slug(patient)}`}
+        detalle="33 yrs · ID 4471"
+        estado={<Pill className="shrink-0" style={{ backgroundColor: s.bg, borderColor: s.fg, color: s.fg }}>{estado}</Pill>}
+        acciones={onEdit && (
+            <TooltipProvider delayDuration={150}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Edit appointment"
+                    aria-disabled={!editable || undefined}
+                    onClick={() => (editable ? onEdit() : aviso.info(BLOQUEO_EDITAR))}
+                    className={cn(FICHA_ACCION, !editable && 'cursor-not-allowed text-ink-faint hover:bg-transparent')}
+                  >
+                    <Pencil className="size-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[240px] bg-tooltip leading-snug text-white">{editable ? 'Edit appointment' : BLOQUEO_EDITAR}</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
         )}
-        <button onClick={onClose} aria-label="Close" className="shrink-0 text-ink hover:opacity-60">
-          <X className="size-4" />
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-3 p-4">
+        onClose={onClose}
+      />
+      <div className="flex flex-col gap-3 px-4 pb-4">
         {/* Inicio y fin al tamaño de las filas, con la duración al costado y la
             fecha abajo: ver "Detalle del turno: inicio y fin" en scheduling.md. */}
-        <div className="flex items-start gap-2.5 rounded-md bg-surface-muted px-3 py-2">
+        <div className="flex items-start gap-2.5 rounded-lg bg-surface-muted px-3 py-2">
           <Clock className="mt-px size-4 shrink-0 text-ink-medium" />
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -226,10 +196,10 @@ export function AppointmentDetailsDrawer({
         </div>
 
         <div className="flex flex-col gap-2.5">
-          <Fila icono={User}>{provider}</Fila>
-          <Fila icono={DoorOpen}>{room}</Fila>
-          <Fila icono={ClipboardList}>{reason}</Fila>
-          <Fila icono={Activity}>Encounter open</Fila>
+          <FichaFila icono={User}>{provider}</FichaFila>
+          <FichaFila icono={DoorOpen}>{room}</FichaFila>
+          <FichaFila icono={ClipboardList}>{reason}</FichaFila>
+          <FichaFila icono={Activity}>Encounter open</FichaFila>
         </div>
 
         <Alert tone="warning" title="Guarantor not assigned" />

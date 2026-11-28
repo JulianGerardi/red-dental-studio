@@ -910,11 +910,11 @@ Julián: en vez del globo relleno, "sólo el número, en azul", con la estructur
 1. **`ui/globo`** dibuja `· n`: punto `ink-faint` y número `dash-blue` en semibold, con el tamaño de letra del texto que
    acompaña. Títulos de panel (*Appointments · 9*, *Waiting room · 8*, *Rooms · 6*, *Today appointments*, *Recent
    patients*), cada sala, las cards clínicas (*Medication · 4*), los rótulos de etapa de la Waiting Room (ahora con el
-   número azul), los rótulos de `ui/list-group` (*CLINICAL NOTE · 2* en Pending task), las pestañas de `ui/tabs` (*All · 8*;
+   número azul), los rótulos de grupo de Pending task (*CLINICAL NOTE · 2*), los de `ui/list-group` (*CLINICAL NOTE · 2* en Pending task), las pestañas de `ui/tabs` (*All · 8*;
    en la activa, blanco; el lector sigue oyendo "All (8)"), el selector de locación del header (*Select location · 5*,
    *Favorites · 1*), FilaDetalle y Permissions (*· 3/12*).
 2. Sobre un fondo azul (Filter y Columns aplicados, un contador abierto de Clinical Mode) va `invertido`: punto y número
-   en blanco.
+   en blanco. Los contadores de Clinical Mode son botones en píldora con el padding parejo (el `pr-1.5` era para el globo).
 3. **La campana es la única con globo, y en rojo** (`aviso`, `dash-bad-fg`): es lo único que pide atención.
 4. Siguen las reglas: en cero no se muestra, arriba de 99 "99+", tooltip y texto para el lector que dicen qué se cuenta.
 
@@ -938,5 +938,12 @@ calendario tenía la barra recta, sin redondeo de ese lado y sin stroke. Sin his
    levantar sombra ni pintar el borde de azul (Treatment plan, procedimientos, chips y superficies del odontograma,
    hallazgos de Confirm procedure, workflows); lo elegido, con `TARJETA_SELECCIONADA` (cards) o `SELECCIONADO`
    (controles). Las tarjetas de turno dentro de una sala también pasan de sombra a gris.
-4. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
+4. **Ficha del turno, una sola** (`ui/ficha-turno`): el detalle de Scheduling y la ficha rápida que se abre desde los turnos
+   y las salas del Dashboard eran dos cards distintas (una con el color del estado en un borde arriba, la otra gris, con
+   avatar grande, cajas sueltas y el botón verde arriba). Ahora las dos son `FICHA_TURNO`: blanca, `rounded-xl`, barra
+   del color del estado al costado; `FichaCabecera` (avatar 36, nombre que lleva a la ficha, bajada, pill de estado,
+   íconos de acción y la X), filas `FichaFila` (ícono gris, texto y valor a la derecha) y la acción principal abajo, a lo
+   ancho (*Check in* en Scheduling, *Start encounter* en el Dashboard). El contenido de cada una no cambió: en el
+   Dashboard siguen *Reason for visit* con la tabla de procedimientos, peso, altura, teléfono, última visita y seguro.
+5. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
    `dash-busy-fg`), como Pending task y las métricas del Dashboard: el círculo no se usaba en ningún otro lado.
