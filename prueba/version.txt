@@ -1,1 +1,1 @@
-claude/estado-seleccionado b1d5f9fbdf27c9c806b2f4f9bcbf9bdc88ace35c
+claude/location-hover 6f2c9cb6f3b421c104ee9bab3778447502b543ab
