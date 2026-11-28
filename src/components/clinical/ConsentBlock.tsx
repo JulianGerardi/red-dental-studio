@@ -7,6 +7,7 @@ import { aviso } from '@/components/ui/toaster'
 import { CONSENTIMIENTO, type Firma, type Procedimiento } from '@/data/treatment-plan'
 import { ICONO_SUELTO } from '@/lib/estilos'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 4122:250449, rediseñado: una sola fila con el documento, su estado y las dos firmas. Ver clinical-mode.md. */
 
@@ -142,9 +143,9 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <FileSignature className={cn('size-4 shrink-0', t.icono)} aria-hidden />
         <span className="text-[14px] font-bold text-ink">{CONSENTIMIENTO.titulo}</span>
-        <span className={cn('shrink-0 rounded-full border px-2 py-[1px] text-[11px] font-semibold', t.pill)}>
+        <Pill size="sm" className={cn('shrink-0', t.pill)}>
           {estado}
-        </span>
+        </Pill>
         <span className="sr-only">
           {pendientes.length === 0
             ? 'All signatures collected'

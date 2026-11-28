@@ -43,7 +43,7 @@ export function Accion({ label, icon: Icon, onClick }: { label: string; icon: Lu
     <TooltipProvider delayDuration={150}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" onClick={onClick} aria-label={label} className={cn(ICONO_SUELTO, 'text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue')}>
+          <button type="button" onClick={onClick} aria-label={label} className={cn(ICONO_SUELTO, 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue')}>
             <Icon className="size-4" />
           </button>
         </TooltipTrigger>
@@ -64,7 +64,7 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
 }) {
   const sinLeer = n.estado === 'unread'
   return (
-    <li className={cn('group flex items-start gap-3 border-b border-line-row px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-subtle', sinLeer && 'bg-info-bg/50')}>
+    <li className={cn('group flex items-start gap-3 border-b border-line-row px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-muted')}>
       {/* El centro de todo es el del ícono (36px): el punto (8px) baja 14px, el título (20px de alto) 8px y la acción (28px) 4px. */}
       <span aria-hidden className={cn('mt-3.5 size-2 shrink-0 rounded-full', sinLeer ? 'bg-dash-blue' : 'bg-transparent')} />
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-slate text-ink-slate">

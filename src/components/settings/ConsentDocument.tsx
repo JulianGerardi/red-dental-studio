@@ -162,7 +162,7 @@ export function ConsentDocument({ titulo, procedimiento, naturaleza, riesgos, te
                       role="checkbox"
                       aria-checked={on}
                       onClick={() => onReconocer(r, !on)}
-                      className="-mx-1 flex gap-2 rounded px-1 text-left hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-dash-blue"
+                      className="-mx-1 flex gap-2 rounded px-1 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue"
                     >
                       {casilla}{r}
                     </button>

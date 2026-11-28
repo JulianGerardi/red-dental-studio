@@ -195,9 +195,9 @@ export function SettingsAccount() {
                   {cuenta && (
                     <div className="mb-4 flex items-center gap-3">
                       <Avatar initials={iniciales(cuenta.duenos)} size={44} />
-                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-fg bg-purple-bg px-2 py-[2px] text-[11px] font-semibold text-purple-fg">
+                      <Pill tone="purple" className="gap-1">
                         <Crown className="size-3" /> Practice owner
-                      </span>
+                      </Pill>
                     </div>
                   )}
                   <div className="grid gap-4 sm:grid-cols-2">

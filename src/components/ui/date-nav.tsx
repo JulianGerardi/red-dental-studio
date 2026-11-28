@@ -35,7 +35,7 @@ export function moverPeriodo(d: Date, periodo: PeriodoFecha, paso: 1 | -1) {
   return new Date(d.getFullYear(), d.getMonth() + paso, Math.min(d.getDate(), ultimo))
 }
 
-const BOTON = 'flex items-center justify-center text-ink transition-colors hover:bg-surface-subtle focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue disabled:pointer-events-none disabled:text-ink-faint'
+const BOTON = 'flex items-center justify-center text-ink transition-colors hover:bg-surface-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue disabled:pointer-events-none disabled:text-ink-faint'
 
 export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), marked, tour, className, vacio, onClear, label = 'Date navigation' }: {
   /** Nombre del bloque para el lector de pantalla; como filtro, dice qué fecha filtra ("Filter lab orders by expiration date"). */

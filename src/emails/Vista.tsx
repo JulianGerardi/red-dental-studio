@@ -86,7 +86,7 @@ export default function Emails() {
                   aria-current={m.id === mail.id ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-dash-blue',
-                    m.id === mail.id ? 'bg-dash-count-bg font-semibold text-dash-blue' : 'text-ink-soft hover:bg-surface-subtle',
+                    m.id === mail.id ? 'bg-dash-count-bg font-semibold text-dash-blue' : 'text-ink-soft hover:bg-surface-muted',
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{m.nombre}</span>

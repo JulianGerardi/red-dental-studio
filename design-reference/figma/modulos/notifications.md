@@ -243,3 +243,16 @@ Julián: el banner de avisos, colapsado, decía "4 pending tasks"; tiene que dec
 ("1 pending notification" en singular). Los avisos del banner son las notificaciones (la campana y la pantalla
 Notifications), no sólo tareas. El cambio había quedado afuera de lo publicado. Sólo el texto de
 `NotificationBanner.tsx`; nada más cambia.
+
+## La campana y la pantalla, la misma fila (2026-11-28)
+
+Parte de la regla de globos y hovers ([README](../README.md), 2026-11-28). Sin historia de Jira.
+
+1. **Panel de la campana** con la fila de la pantalla: punto de 8 px, ícono en círculo gris (32 px; 36 en la pantalla),
+   título en negrita y detalle más oscuro si no se leyó, todo centrado con el ícono.
+2. **Hover gris en los dos.** El panel resaltaba en celeste (el `accent` de `ui/dropdown-menu`), el mismo color que en la
+   pantalla marcaba "sin leer"; la pantalla usaba un gris casi invisible.
+3. **Sin fondo celeste en las sin leer** de la pantalla: el hover lo tapaba y el panel no lo tenía. Alcanzan el punto y la
+   negrita, como en el Inbox de Notion.
+4. El globo de la campana es `ui/globo` sm: crece con dos dígitos y pasa a "99+" (antes era un círculo fijo de 16 px).
+5. *Mark all as read* del panel es `ui/button` link (subrayado al pasar el mouse) y el ojo de la fila va en negro.

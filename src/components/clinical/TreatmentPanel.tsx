@@ -160,7 +160,7 @@ export function WorkflowProgress({
           const hecho = guardados.includes(p.id)
           return (
             <li key={p.id}>
-              <button type="button" onClick={() => onPaso?.(p.id)} className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-[13px] hover:bg-surface-subtle">
+              <button type="button" onClick={() => onPaso?.(p.id)} className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-[13px] hover:bg-surface-muted">
                 {hecho ? <Check className="size-3.5 shrink-0 text-ink" aria-label="Saved" /> : <span aria-hidden className="mx-[5px] size-1 shrink-0 rounded-full bg-line-strong" />}
                 <span className={hecho ? 'text-status-ok-strong' : 'text-ink-muted'}>{p.nombre}</span>
               </button>

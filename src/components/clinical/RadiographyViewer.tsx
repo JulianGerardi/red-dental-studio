@@ -1,3 +1,4 @@
+import { Pill } from '@/components/ui/pill'
 import { buttonClasses } from '@/components/ui/button'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { useState } from 'react'
@@ -59,9 +60,9 @@ export function FichaHallazgo({ h, onBorrar }: { h: Hallazgo; onBorrar: () => vo
       style={{ borderLeftColor: ACENTO[h.estado] }}
     >
       <div className="flex items-center gap-2">
-        <span className={cn('shrink-0 rounded-full border px-2 py-[2px] text-[11px] font-semibold', PILL[h.estado])}>
+        <Pill className={cn('shrink-0', PILL[h.estado])}>
           {h.estado}
-        </span>
+        </Pill>
         <span className="min-w-0 truncate text-[12px] text-ink-muted">{h.fecha}</span>
         <span className="ml-auto flex shrink-0 items-center gap-1">
           <button
@@ -74,7 +75,7 @@ export function FichaHallazgo({ h, onBorrar }: { h: Hallazgo; onBorrar: () => vo
           <button
             onClick={() => aviso.info('Editing a finding is not available in this release.')}
             aria-label={`Edit finding on ${h.zona}`}
-            className="flex size-7 items-center justify-center rounded-md bg-surface text-ink transition-colors hover:bg-line-soft"
+            className="flex size-7 items-center justify-center rounded-md bg-surface text-ink transition-colors hover:bg-surface-muted"
           >
             <Pencil className="size-3.5" />
           </button>
@@ -160,7 +161,7 @@ export function NewCondition({ onClose }: { onClose: () => void }) {
                           ? 'cursor-not-allowed border-line bg-surface-muted text-ink-faint'
                           : elegido === i
                             ? 'border-dash-blue'
-                            : 'border-line hover:bg-surface-subtle',
+                            : 'border-line hover:bg-surface-muted',
                       )}
                     >
                       <span className="min-w-0 flex-1 text-[13px]">
@@ -181,7 +182,7 @@ export function NewCondition({ onClose }: { onClose: () => void }) {
                   <button
                     key={d}
                     onClick={() => aviso.info(`${d} added to the finding.`)}
-                    className="rounded-full border border-line px-3 py-1 text-[12px] font-medium hover:bg-surface-subtle"
+                    className="rounded-full border border-line px-3 py-1 text-[12px] font-medium hover:bg-surface-muted"
                   >
                     {d}
                   </button>

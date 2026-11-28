@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { altoSinPisar, useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
+import { Button } from '@/components/ui/button'
 
 /* Tamaño del botón cerrado (círculo): con esto alcanza para clampear el arrastre. */
 const ANCHO_CERRADO = 44
@@ -409,12 +410,9 @@ export function Confibot({
           placeholder="Ask me anything about the app" aria-label="Ask Confibot"
           className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-faint focus:outline-none"
         />
-        <button
-          type="submit" aria-label="Send" disabled={!borrador.trim()}
-          className="bg-dash-blue hover:bg-dash-blue-hover flex size-9 shrink-0 items-center justify-center rounded-md text-white disabled:opacity-40"
-        >
-          <ArrowUp className="size-4" />
-        </button>
+        <Button type="submit" iconOnly aria-label="Send" disabled={!borrador.trim()}>
+          <ArrowUp />
+        </Button>
       </form>
     </div>
   )

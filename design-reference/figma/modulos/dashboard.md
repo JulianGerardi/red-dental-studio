@@ -1276,3 +1276,7 @@ y `aria-label` con el contexto ("Cases with 6 items to review"). Slack: número 
 
 **A validar con usuarios:** si recepción entiende el globo de *Appointments* como "turnos que faltan llegar" (cuenta los
 que no hicieron check in, no los del día); y si con tantos globos azules juntos la campana sigue llamando la atención.
+
+**Actualización (2026-11-28, globos y hovers):** `Globo` se movió a `ui/globo` y ahora lo usan también la campana, Filter
+y Columns (tamaño sm, 16 px) y lo que quedaba con `ui/count` (FilaDetalle, PermissionsPicker), que se borró. Ver la regla
+en el [README](../README.md).

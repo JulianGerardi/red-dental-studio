@@ -273,7 +273,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
               onClick={() => { tocarCheckbox(c.el); releer(); onTocar?.() }}
               className={cn(
                 'flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors disabled:opacity-50',
-                c.activo ? 'border-dash-blue bg-dash-count-bg text-dash-blue font-medium' : 'border-line bg-surface text-ink-soft hover:bg-surface-subtle',
+                c.activo ? 'border-dash-blue bg-dash-count-bg text-dash-blue font-medium' : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',
               )}
             >
               <span className={cn('flex size-3.5 shrink-0 items-center justify-center rounded-[3px] border', c.activo ? 'bg-dash-blue border-dash-blue' : 'border-ink-faint')}>
@@ -322,7 +322,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
                 'h-8 rounded-md border px-3 text-[12px] font-medium transition-colors disabled:opacity-50',
                 accionActiva === c.clave
                   ? 'border-dash-blue bg-dash-blue text-white'
-                  : 'border-line bg-surface text-ink-soft hover:bg-surface-subtle',
+                  : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',
               )}
             >
               {c.label}

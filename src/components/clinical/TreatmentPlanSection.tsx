@@ -38,6 +38,7 @@ import { DetalleRegistro, NavegacionClinica, registroDePlan, useVerRegistro, typ
 import { EstimateDetails, PrototypeControls, situacionDe, type Escenario } from '@/components/clinical/EstimateDetails'
 import { estimacionesIniciales, type Estimacion } from '@/data/estimaciones'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Figma 4118:220403 "Treatment Plan — Section (Cases, Workflow & Dialogs)":
    el rail de estados, la tabla de no asignados, el caso con sus visitas y los
@@ -211,17 +212,10 @@ export function OpcionRadio({
       onClick={onClick}
       className={cn(
         'flex gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+        on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
       )}
     >
-      <span
-        className={cn(
-          'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2',
-          on ? 'border-dash-blue' : 'border-ink-faint',
-        )}
-      >
-        {on && <span className="bg-dash-blue size-2 rounded-full" />}
-      </span>
+      <RadioMark on={on} className="mt-0.5" />
       <span className="min-w-0">
         <span className="block text-[13px] font-semibold text-ink">{titulo}</span>
         <span className="mt-1 block text-[12px] leading-[1.5] text-ink-muted">{detalle}</span>
@@ -336,9 +330,9 @@ export function DialogoCompletar({ onClose, onConfirm }: {
                   label={`Mark ${c.zona} as treated`}
                   onChange={(v) => setMarcadas((m) => (v ? [...m, c.id] : m.filter((x) => x !== c.id)))}
                 />
-                <span className="rounded-full border border-dash-ok-fg bg-dash-ok-bg px-2 py-[2px] text-[11px] font-semibold text-dash-ok-fg">
+                <Pill tone="success">
                   {c.estado}
-                </span>
+                </Pill>
                 <span className="text-dash-blue flex items-center gap-1 text-[12px] font-medium">
                   <CalendarDays className="size-3" /> {c.fecha}
                 </span>
@@ -601,7 +595,7 @@ export function TablaProcedimientos({
               className={cn(
                 'border-b border-line-soft last:border-0',
                 elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
-                detalle && 'cursor-pointer transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle focus-visible:outline-none',
+                detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none',
                 arrastrable && 'cursor-grab active:cursor-grabbing',
               )}
             >
@@ -744,7 +738,7 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
 /* El turno de la visita (como "No appointment" en la app real): sin turno, avisa que el encuentro no tiene uno activo;
    con turno, muestra la fecha y abre el detalle. */
 export function CitaVisita({ cita }: { cita?: Cita }) {
-  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-subtle'
+  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-muted'
   if (!cita) {
     return (
       <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(boton, 'text-ink-medium')}>
@@ -852,7 +846,7 @@ export function VistaCaso({
             aria-pressed={favorito}
             className={cn(
               'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
-              favorito ? 'bg-dash-blue text-white' : 'border border-line bg-surface text-ink hover:bg-surface-subtle',
+              favorito ? 'bg-dash-blue text-white' : 'border border-line bg-surface text-ink hover:bg-surface-muted',
             )}
           >
             <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />

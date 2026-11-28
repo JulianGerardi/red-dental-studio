@@ -100,7 +100,7 @@ export function AppointmentSlotPicker({
                       ? 'bg-info-strong-bg'
                       : elegida
                         ? 'bg-info-bg'
-                        : 'bg-surface-subtle hover:bg-info-bg',
+                        : 'bg-surface-subtle hover:bg-surface-muted',
                 )}
               >
                 {/* Media hora, para que la fila no quede como un bloque plano. */}

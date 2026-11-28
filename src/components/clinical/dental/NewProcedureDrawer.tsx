@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { useEffect, useState } from 'react'
 import { Chip } from '@/components/ui/chip'
@@ -264,19 +265,19 @@ export function NewProcedureDrawer({
               <div className="flex items-center gap-3">
                 <button
                   type="button" aria-label="Previous tooth" disabled={current === teeth[0]} onClick={() => step2Move(-1)}
-                  className="bg-dash-blue hover:bg-dash-blue-hover flex size-10 items-center justify-center rounded-full text-white disabled:opacity-40"
+                  className={buttonClasses({ iconOnly: true, className: 'size-10 rounded-full' })}
                 >
                   <ChevronsLeft className="size-4" />
                 </button>
                 <button
                   type="button" disabled={!currentSurfaces.length} onClick={applyToUnset}
-                  className="flex h-10 items-center rounded-md border border-line px-4 text-[13px] font-medium hover:bg-surface-subtle disabled:opacity-40"
+                  className={buttonClasses({ variant: 'secondary', className: 'h-10' })}
                 >
                   Apply to unset
                 </button>
                 <button
                   type="button" aria-label="Next tooth" disabled={current === teeth[teeth.length - 1]} onClick={() => step2Move(1)}
-                  className="bg-dash-blue hover:bg-dash-blue-hover flex size-10 items-center justify-center rounded-full text-white disabled:opacity-40"
+                  className={buttonClasses({ iconOnly: true, className: 'size-10 rounded-full' })}
                 >
                   <ChevronsRight className="size-4" />
                 </button>

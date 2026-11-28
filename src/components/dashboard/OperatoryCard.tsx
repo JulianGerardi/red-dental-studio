@@ -1,5 +1,6 @@
 import { Check, ChevronDown, User } from 'lucide-react'
-import { Globo, StatusPill } from './primitives'
+import { StatusPill } from './primitives'
+import { Globo } from '@/components/ui/globo'
 import type { Appointment } from './AppointmentCard'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'

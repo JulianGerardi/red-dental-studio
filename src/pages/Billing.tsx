@@ -136,7 +136,7 @@ export function ResultadoPaciente({ paciente, saldo, elegido, onElegir }: {
       className={cn(
         TARJETA_INTERNA,
         'flex w-full items-center gap-2.5 p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring',
-        elegido ? 'bg-dash-count-bg' : 'hover:bg-surface-subtle',
+        elegido ? 'bg-dash-count-bg' : 'hover:bg-surface-muted',
       )}
     >
       <Avatar initials={initials(paciente.nombre)} />

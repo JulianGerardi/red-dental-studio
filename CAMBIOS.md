@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Globos y hovers: un solo criterio en toda la app ([#235](https://github.com/JulianGerardi/red-dental-studio/pull/235))
+- **Hover neutro único:** `hover:bg-surface-muted` (presionado `bg-line`). El celeste es sólo estado; `ui/dropdown-menu`
+  y los combobox resaltan en gris. Dejar de usar `surface-subtle`, `black/5`, `info-bg` y `accent` como hover.
+- **`ui/globo`** es el único contador (md 20 px, sm 16 px, 99+, `valor` para "7/9"): campana, Filter, Columns, paneles,
+  FilaDetalle y PermissionsPicker. **Se borró `ui/count`**; `Globo` ya no está en `dashboard/primitives`.
+- Campana y Notifications con la misma fila (punto, ícono en círculo, negrita sin leer, sin fondo celeste).
+- `ui/switch` pasa a 36×20 azul/gris y es el único switch; radios con `ui/radio-mark` (nuevo); pills con `ui/pill`
+  (`tone` opcional). Primarios a mano pasados a `ui/button`. Regla en `figma/README.md` (2026-11-28).
+
 ### Clinical Mode: Overview dentro del switch de la botonera ([#234](https://github.com/JulianGerardi/red-dental-studio/pull/234))
 - El switch pasa a `Overview · Exams · Records` (`ui/tabs`) y sale el botón de Overview de la barra.
 - `ClinicalToolbar` recibe `enOverview` y `onOverview`; `ClinicalTopBar` ya no. La barra entra en una fila desde 1320px.

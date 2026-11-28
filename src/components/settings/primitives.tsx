@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Compartidos entre la ficha de empleado y la de locación: la misma card con
    título opcional, y el mismo switch Yes/No. */
@@ -36,20 +37,10 @@ export function Toggle({
   return (
     <div className="flex flex-col gap-2">
       {label && <span className="text-xs font-medium text-ink">{label}</span>}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label={ariaLabel ?? label}
-        disabled={disabled}
-        onClick={() => onChange(!on)}
-        className="flex w-fit items-center gap-2 rounded-full text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <span className={cn('flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors', on ? 'bg-dash-blue' : 'bg-line-strong')}>
-          <span className={cn('size-4 rounded-full bg-surface transition-transform', on && 'translate-x-4')} />
-        </span>
-        {on ? 'Yes' : 'No'}
-      </button>
+      <label className={cn('flex w-fit items-center gap-2 text-[13px] text-ink', disabled && 'cursor-not-allowed')}>
+        <SwitchUI checked={on} onCheckedChange={onChange} aria-label={ariaLabel ?? label} disabled={disabled} />
+        <span className={cn(disabled && 'opacity-60')}>{on ? 'Yes' : 'No'}</span>
+      </label>
     </div>
   )
 }

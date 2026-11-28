@@ -7,10 +7,10 @@
 
    `BOTON_ICONO` (cuadrado) queda para los flotantes que no son redondos. */
 export const BOTON_ICONO =
-  'flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-subtle'
+  'flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-muted'
 
 export const BOTON_ICONO_REDONDO =
-  'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] transition-colors hover:bg-surface-subtle'
+  'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] transition-colors hover:bg-surface-muted'
 
 /** Ícono suelto dentro de una card o una tabla: sin caja, pero **en negro**.
     Un ícono que hace algo —el kebab, el history, el ojo— se dibuja con el

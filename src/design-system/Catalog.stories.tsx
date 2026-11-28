@@ -53,7 +53,7 @@ function Catalogo() {
           <div className="overflow-hidden rounded-lg border border-line">
             {visibles.filter((c) => c.carpeta === carpeta).map((c) => (
               <details key={c.archivo} className="border-t border-line-soft first:border-t-0">
-                <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px] hover:bg-surface-subtle">
+                <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px] hover:bg-surface-muted">
                   <span className="font-semibold">{c.nombre}</span>
                   <span className="min-w-0 flex-1 truncate text-ink-muted">{c.exports.join(', ') || '-'}</span>
                   <span className="text-[11.5px] text-ink-muted">used in {c.usadoEn}</span>
