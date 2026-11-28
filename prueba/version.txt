@@ -1,1 +1,1 @@
-claude/normalizar-hovers-globos ada38e97649ded17e1292b64a0b8c995340368f4
+claude/normalizar-hovers-globos c4fe596a366d9c10bc62629cf631170b36cbbd24
