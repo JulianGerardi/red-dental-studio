@@ -12,6 +12,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   Scheduling; los textos de preguntas y avisos no cambian. Lo que queda distinto de red.dev a propósito, en
   `modulos/clinical-mode.md` (2026-11-28, segunda pasada).
 
+### Lab order, Prescription y Referral: el paginador de todas las tablas (CON-2212, CON-2214, CON-2321) ([#231](https://github.com/JulianGerardi/red-dental-studio/pull/231))
+- El paginador sólo aparece con más de una página y estas tablas tenían 9, 7 y 7 registros. Se suman registros viejos
+  de ejemplo, todos cerrados, hasta las cantidades del paciente en red.dev (15, 20 y 14): se ve `‹ 1 2 ›`.
+- Sólo datos (`clinical/registros.ts` › `SEMILLA`); la regla del paginador no cambia. Pending Task y los filtros, igual.
+
+### Patient Summary: Procedures como texto, igual que Provider ([#229](https://github.com/JulianGerardi/red-dental-studio/pull/229))
+- La columna *Procedures* deja el chip y el "+N" (`ChipMas`) y pasa a texto: los códigos separados por coma, con "…" si
+  no entran y el detalle de cada uno en el `title`. Detalle en `modulos/clinical-mode.md` (sexta vuelta).
+
 ### Patient Summary: casi todas las notas sin firmar, como red.dev (CON-2727, CON-2730) ([#228](https://github.com/JulianGerardi/red-dental-studio/pull/228))
 - Los datos de ejemplo (`data/historial` › `control`) pasan a Fulfilled **sin firmar**: como en red.dev, casi todas las
   notas ofrecen *Sign clinical note* y sólo dos firmadas muestran *Add addendum*. La regla no cambia.

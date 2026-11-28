@@ -167,7 +167,7 @@ test('Lab order filtra por estado', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', /^Exams/).tap()
   await screen.getByRole('menuitem', 'Lab order').tap()
-  await expect(screen.getByText(/Showing 1 to 9 of 9 results/)).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
 
   await screen.getByRole('button', 'Filter lab orders').tap()
   await screen.getByRole('menuitemcheckbox', /Requested/).tap()
