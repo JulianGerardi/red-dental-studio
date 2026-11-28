@@ -4488,9 +4488,24 @@ anterior; esto es lo que quedaba:
 
 **Distinto de red.dev a propósito** (ya decidido, se deja igual):
 - *Pending Task* no pide encuentro abierto (red.dev apaga el ⋮ con el tooltip *…no open encounter…*; Julián, 2026-11-27).
-- *Delete* de una Prescription Pending: red.dev no lo ofrece, CON-2356 sí; queda el tacho de la fila.
+- *Delete* de una Prescription Pending: red.dev no lo ofrece, CON-2356 sí; va en el ⋮ (#227).
 - *Save* vacío en Referral muestra el aviso *Uncompleted fields* (red.dev sólo pinta los campos), igual que Lab order y
   Prescription; y debajo de cada campo, *This field is required.* (red.dev sólo lo pinta de rojo).
 - Pending Task de red.dev lista también Lab orders *Cancelled* y *Rejected*; acá sólo las pendientes (CON-2641, CON-2643).
 - El pie de la tabla dice *results* en las tres (red.dev dice *lab orders* en Lab order): es el pie de todas las tablas.
 
+## CON-2212 · CON-2214 · CON-2321 · Delete de Prescription en el ⋮ y el documento siempre en la ficha (2026-11-28, 2ª vuelta)
+
+Julián: "en prescription el delete lo pondría dentro del elipsis" y "fijate en red que el documento cuando pongo editar
+alguna fila se muestra dentro del archivo, mismo caso para referral".
+
+1. **Delete vuelve al ⋮ en Prescription y en Referral** (Pending: Edit, Activate/Request, Cancel, Delete), como Lab
+   order; sale la columna del tacho de la tabla (Julián: "sí, pasalo al elipsis"). red.dev lo tiene en la fila.
+2. **El documento siempre en la ficha** (`FichaClinica` › `BotonDocumento`), en las tres: en red.dev la ficha de Lab order
+   y la de Prescription muestran el botón del documento en todos los estados, apagado cuando no hay; la de Referral no lo
+   tiene y Julián lo pide igual. Prendido cuando el documento existe (la misma regla que la tabla); apagado, con el
+   motivo en un tooltip ("The document is generated when the referral is requested."). En New no va.
+
+3. **Igual que red.dev** (Julián: "no debe haber diferencias con red"): la ficha de una Prescription prende el
+   documento en Active, Expired y Canceled, y la tabla sólo en Active (`DOCUMENTO_EN_FICHA`). Lab order y Referral, la
+   misma regla en ficha y tabla.

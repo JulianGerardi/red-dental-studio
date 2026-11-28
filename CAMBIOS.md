@@ -12,6 +12,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   Scheduling; los textos de preguntas y avisos no cambian. Lo que queda distinto de red.dev a propósito, en
   `modulos/clinical-mode.md` (2026-11-28, segunda pasada).
 
+### Prescription y Referral: Delete en el ⋮ y el documento siempre en la ficha, como red.dev (CON-2212, CON-2214, CON-2321) ([#227](https://github.com/JulianGerardi/red-dental-studio/pull/227))
+- **Delete en el ⋮** en Prescription y Referral, como Lab order; sale la columna del tacho de la tabla
+  (`RegistrosPanel` pierde `tachoEnFila`).
+- **El documento siempre en la ficha** de las tres (`FichaClinica` › `BotonDocumento`): prendido si existe; apagado con el
+  motivo en un tooltip si todavía no. En New no va.
+- **Como red.dev:** la ficha de Prescription habilita el documento en Active, Expired y Canceled; la tabla, sólo en Active
+  (`DOCUMENTO_EN_FICHA`). Detalle en `modulos/clinical-mode.md` (2026-11-28, 2ª vuelta).
+
 ### Lab order, Prescription y Referral como red.dev: ⋮, Confirm en azul, sólo Filter, fichas y PDFs (CON-2214, CON-2212, CON-2321) ([#225](https://github.com/JulianGerardi/red-dental-studio/pull/225))
 - **⋮ de las tablas:** *Options* con el orden y los íconos de red.dev; fuera de Pending, *Edit* apagado con su tooltip y,
   en un estado final, sólo ese Edit. Sale *View*: la fila abre la ficha (`ItemsTarea` / `MenuTarea` › `editarApagado`).
