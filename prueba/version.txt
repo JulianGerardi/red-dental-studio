@@ -1,1 +1,1 @@
-claude/findings-scroll 73ed77d46517ef9ae91f130718d6a04ec6ba571e
+claude/estado-seleccionado d256a8db4241b67eda07a4e5669e87930556d364
