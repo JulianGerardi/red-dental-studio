@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Patient Summary: Procedures como texto, igual que Provider ([#229](https://github.com/JulianGerardi/red-dental-studio/pull/229))
+- La columna *Procedures* deja el chip y el "+N" (`ChipMas`) y pasa a texto: los códigos separados por coma, con "…" si
+  no entran y el detalle de cada uno en el `title`. Detalle en `modulos/clinical-mode.md` (sexta vuelta).
+
+### Patient Summary: casi todas las notas sin firmar, como red.dev (CON-2727, CON-2730) ([#228](https://github.com/JulianGerardi/red-dental-studio/pull/228))
+- Los datos de ejemplo (`data/historial` › `control`) pasan a Fulfilled **sin firmar**: como en red.dev, casi todas las
+  notas ofrecen *Sign clinical note* y sólo dos firmadas muestran *Add addendum*. La regla no cambia.
+- Tabla de lo que hace red.dev en cada caso, en `modulos/clinical-mode.md` (quinta vuelta).
+
 ### Prescription y Referral: Delete en el ⋮ y el documento siempre en la ficha, como red.dev (CON-2212, CON-2214, CON-2321) ([#227](https://github.com/JulianGerardi/red-dental-studio/pull/227))
 - **Delete en el ⋮** en Prescription y Referral, como Lab order; sale la columna del tacho de la tabla
   (`RegistrosPanel` pierde `tachoEnFila`).

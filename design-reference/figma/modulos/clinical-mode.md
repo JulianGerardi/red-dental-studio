@@ -4486,6 +4486,33 @@ alguna fila se muestra dentro del archivo, mismo caso para referral".
    documento en Active, Expired y Canceled, y la tabla sólo en Active (`DOCUMENTO_EN_FICHA`). Lab order y Referral, la
    misma regla en ficha y tabla.
 
+### Quinta vuelta (2026-11-28): casi todas las notas van sin firmar, como red.dev
+
+Julián: *"en red no todo tiene el add addendum, es más, en casi todo lo que vi está el botón de sign"*. Se recorrieron
+las cuatro páginas de Patient Summary en red.dev (unas 35 notas del paciente *AAA test AAA*), sin firmar ni guardar:
+
+| Encuentro · nota | Botón | Cuántas |
+|---|---|---|
+| Fulfilled · Unsigned (de cualquier provider) | *Sign Clinical Note* | casi todas |
+| Fulfilled · Signed | *Add Addendum* | 2 |
+| Cancelled · Unsigned | Error *Clinical note can only be rendered…* y *Return* | 8 |
+| Discharged · Unsigned | Ninguno | 1 |
+
+La regla de la app ya era esa (cuarta vuelta); lo que no se parecía eran los datos de ejemplo: las visitas anteriores
+(`control` en `data/historial`) salían firmadas, así que casi todas mostraban *Add addendum*. Ahora salen sin firmar y
+sólo dos quedan firmadas (10/06/2026, con su addendum, y 08/05/2026).
+
+**Anomalía de red.dev:** dos notas Fulfilled sin firmar no muestran *Sign*: la de *Abel Dentist* abre con *Return* y la
+de *Candy Candy*, sin botón. Parecen errores de datos de esos providers; no se replican.
+
+### Sexta vuelta (2026-11-28): Procedures como texto
+
+Julián: *"las pills de las procedures no me gustan, hacé algo más simple como está lo de provider"*. La columna
+*Procedures* deja el chip y el "+N" y pasa a texto como *Provider*: los códigos separados por coma (`D2950, D2750,
+D0220`), cortados con "…" si no entran y con el código, el nombre, la zona y el estado de cada uno al pasar el mouse.
+Sin procedimientos, *No procedures* en gris. red.dev usa un desplegable (*Procedures (1)*); queda anotado como
+diferencia.
+
 ## CON-2212 · CON-2214 · CON-2321 · El paginador en las tres tablas (2026-11-28, 3ª vuelta)
 
 Julián: "las tablas de prescription, referral y lab order les falta el paginado que usamos en todas las tablas".
