@@ -84,8 +84,10 @@ function Hecho({ si }: { si: boolean }) {
     ? <><CircleCheck aria-hidden className="size-4 text-dash-ok-fg" /><span className="sr-only">Yes</span></>
     : <><CircleX aria-hidden className="size-4 text-dash-bad-fg" /><span className="sr-only">No</span></>
 }
-const hecho = (key: string, header: string, width: number, si: (e: EncuentroHistorial) => boolean): DataTableColumn<EncuentroHistorial> =>
-  ({ key, header, width, cell: (e) => <Hecho si={si(e)} /> })
+/* Las cuatro columnas de tilde y cruz, del mismo ancho y centradas: el ícono queda debajo de su título y a la misma
+   distancia del de al lado, también en Prescription, que tiene el título más largo (clinical-mode.md, 2026-11-28). */
+const hecho = (key: string, header: string, si: (e: EncuentroHistorial) => boolean): DataTableColumn<EncuentroHistorial> =>
+  ({ key, header, width: 72, align: 'center', cell: (e) => <Hecho si={si(e)} /> })
 
 export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de quién salen las notas. */ paciente?: string }) {
   const encuentros = useHistorial()
@@ -121,7 +123,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
   }
 
   const columnas: DataTableColumn<EncuentroHistorial>[] = [
-    { key: 'fecha', header: 'Date', width: 172, locked: true, cell: (e) => (
+    { key: 'fecha', header: 'Date', width: 156, locked: true, cell: (e) => (
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center gap-2 tabular-nums">{e.fecha}{e.id === encuentros[0]?.id && <Pill tone="info" size="sm">Latest</Pill>}</span>
         <span title={e.zona} className="truncate text-[11px] text-ink-muted">{e.zona}</span>
@@ -130,12 +132,12 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
     { key: 'estado', header: 'Status', width: 108, cell: (e) => <Pill tone={TONO_ENCUENTRO[e.estado]}>{e.estado}</Pill> },
     { key: 'nota', header: 'Clinical note', width: 136, cell: (e) => <NotaCelda nota={e.nota} /> },
     { key: 'motivo', header: 'Reason for appt', cell: (e) => <TextCell>{e.motivo}</TextCell> },
-    { key: 'provider', header: 'Provider', width: 144, cell: (e) => <TextCell>{e.provider}</TextCell> },
-    { key: 'procedimientos', header: 'Procedures', width: 132, cell: (e) => <ProcedimientosCelda e={e} /> },
-    hecho('examenes', 'Exams', 52, huboExamenes),
-    hecho('derivaciones', 'Ref', 40, (e) => e.eventos.referrals.length > 0),
-    hecho('laboratorios', 'Lab', 40, (e) => e.eventos.lab_orders.length > 0),
-    hecho('recetas', 'Prescription', 84, (e) => e.eventos.prescriptions.length > 0),
+    { key: 'provider', header: 'Provider', width: 132, cell: (e) => <TextCell>{e.provider}</TextCell> },
+    { key: 'procedimientos', header: 'Procedures', width: 124, cell: (e) => <ProcedimientosCelda e={e} /> },
+    hecho('examenes', 'Exams', huboExamenes),
+    hecho('derivaciones', 'Ref', (e) => e.eventos.referrals.length > 0),
+    hecho('laboratorios', 'Lab', (e) => e.eventos.lab_orders.length > 0),
+    hecho('recetas', 'Prescription', (e) => e.eventos.prescriptions.length > 0),
   ]
 
   return (
