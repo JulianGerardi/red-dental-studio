@@ -37,6 +37,15 @@ const INITIAL_FINDINGS: Finding[] = [
   { id: 'F-3', area: 'Tooth 20', condition: 'localized periodontal pocketing', descriptor: 'Moderate', date: HOY, status: 'Active', tooth: 20, provider: 'Elena Martinez', surfaces: ['B', 'MB'], notes: '', linked: ['#10987231', '#10987232'], diagnoses: [], examen: 'Periodontal', kind: 'condition' },
   { id: 'F-4', area: 'Tooth 30', condition: 'severe root surface decay', descriptor: 'Advanced', date: HOY, status: 'In treatment', tooth: 30, provider: 'Emily Chen', surfaces: ['O'], notes: '', linked: ['#10987233'], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
   { id: 'F-5', area: 'Soft palate', condition: 'oral candidiasis', descriptor: 'Red', date: HOY, status: 'Active', tooth: null, provider: 'Sarah Stone', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Intraoral', kind: 'condition', descriptors: { colors: 'Red' } },
+  /* Más findings del paciente de red.dev: la lista llena el panel y scrollea adentro (clinical-mode.md, 2026-11-28). */
+  { id: 'F-6', area: 'Tooth 10', condition: 'dental calculus', descriptor: 'D', date: HOY, status: 'Active', tooth: 10, provider: 'Michael Johnson', surfaces: ['D'], notes: '', linked: [], diagnoses: [], examen: 'Periodontal', kind: 'condition' },
+  { id: 'F-7', area: 'Tooth 11', condition: 'dental calculus', descriptor: 'D', date: HOY, status: 'Active', tooth: 11, provider: 'Michael Johnson', surfaces: ['D'], notes: '', linked: [], diagnoses: [], examen: 'Periodontal', kind: 'condition' },
+  { id: 'F-8', area: 'Upper left', condition: 'localized moderate chronic periodontitis', descriptor: '', date: HOY, status: 'Active', tooth: null, provider: 'Michael Johnson', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Periodontal', kind: 'condition' },
+  { id: 'F-9', area: 'Tooth 15', condition: 'screw endosteal dental implant, two-piece', descriptor: '', date: '03/30/2026', status: 'Active', tooth: 15, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
+  { id: 'F-10', area: 'Tooth 16', condition: 'tooth absent', descriptor: '', date: '12/01/2025', status: 'Active', tooth: 16, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
+  { id: 'F-11', area: 'Tooth 5', condition: 'acute apical abscess', descriptor: '', date: '12/05/2025', status: 'Active', tooth: 5, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
+  { id: 'F-12', area: 'Tooth 24', condition: 'root caries', descriptor: 'D, O', date: '12/01/2025', status: 'In treatment', tooth: 24, provider: 'Emily Chen', surfaces: ['D', 'O'], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
+  { id: 'F-13', area: 'Tooth 2', condition: 'bleeding gums', descriptor: '', date: '11/27/2025', status: 'Active', tooth: 2, provider: 'Michael Johnson', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Periodontal', kind: 'condition' },
 ]
 
 const INITIAL_REVIEWS: ExamReview[] = [
@@ -205,11 +214,10 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       {conFindings && (
-        <div className="order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px]">
+        <div className="order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px] lg:self-start">
           <ExamPanelHeader tab={reviewState.tab} onTabChange={reviewState.setTab} onNewReview={reviewState.openDialog} />
-          {/* La lista llena el alto del panel (el del examen) y scrollea adentro: sin blanco abajo (clinical-mode.md, 2026-11-28). */}
-          <div className="relative w-full lg:min-h-[420px] lg:flex-1">
-          <div className="flex w-full flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto">
+          {/* El mismo alto en todos los exámenes (70vh) y scroll adentro; el panel termina con la lista (clinical-mode.md, 2026-11-28). */}
+          <div className="flex w-full flex-col gap-3 lg:max-h-[70vh] lg:overflow-y-auto">
             {reviewState.tab === 'Findings' ? (
               findings.map((f) => (
                 <FindingCard
@@ -220,7 +228,6 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
             ) : (
               <ReviewList reviews={reviewState.reviews} />
             )}
-          </div>
           </div>
         </div>
       )}

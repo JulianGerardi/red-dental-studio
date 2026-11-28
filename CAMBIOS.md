@@ -14,6 +14,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - Hovers de cards en gris (drawers de Clinical Mode, salas); ícono de notificaciones en cuadrado celeste; aire entre
   etapas de la Waiting room. Reglas en `figma/README.md` (2026-11-28).
 
+### Clinical Mode: Findings del mismo alto en todos los exámenes ([#238](https://github.com/JulianGerardi/red-dental-studio/pull/238))
+- `ExamLayout`: la lista de Findings vuelve a `lg:max-h-[70vh]` con scroll y el panel va con `lg:self-start` (sin blanco
+  abajo). 8 findings de ejemplo más en `INITIAL_FINDINGS`.
+- El chart de Periodontal vuelve a su scroll interno (se saca la regla `data-vista='perio'` de `odontogram-theme.css`).
+
 ### Clinical Mode: Dental assessment y Periodontal como red.dev ([#237](https://github.com/JulianGerardi/red-dental-studio/pull/237))
 - **Acciones de los exámenes** (`ExamLayout`): Add Procedure, Add Condition y View Problem List con texto visible
   (`ui/button` secondary md) y fijas arriba al scrollear. `ProblemListFlotante` suma `conTexto`.

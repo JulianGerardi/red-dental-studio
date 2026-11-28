@@ -4749,11 +4749,21 @@ nada allá).
   mPI #94a3b8, mBI #78716c, ≥5mm #fb923c, ≥6mm #dc2626) y el punto de color en cada fila (`.perio-measure-dot`, lo pone
   `PeriodontalTabs`; GM #14b8a6, Furcation #f97316, Mobility #ec4899, GT #0e7490). Son colores del chart clínico, en el
   CSS del tema de la librería como el resto de su paleta.
-- **Findings sin blanco abajo**: la lista ya no tiene tope de 70vh; llena el alto del panel, que es el del examen, y
-  scrollea adentro.
+- **Findings sin blanco abajo** (corregido en la tercera vuelta, abajo).
 - **Review exam** estaba: pestaña con "+ Review Exam" (ahora en Title Case como red.dev), su diálogo con la firma y el
   historial.
 - **New exam abre un borrador, como red.dev**: se van el aviso, el selector, New exam, Add Condition y la botonera; el
   chart queda en blanco y al pie van **Cancel** y **Save measures**. El examen se suma a la lista recién con Save
   measures (con la fecha y hora de ese momento). Cancel, o salir del examen con el borrador abierto, vuelve al examen que
   estaba elegido con su sondaje (`examenesPerio`: `empezarBorrador`, `guardarBorrador`, `descartarBorrador`).
+
+### Tercera vuelta (2026-11-28): Findings del mismo alto en todos los exámenes
+
+Julián: la idea no era que el panel se acomode al alto de cada examen, sino sumar cards y que scrolleen adentro, con el
+mismo alto que en Dental assessment.
+
+- La lista vuelve a su tope de **70vh** con scroll adentro, igual en todos los exámenes, y el panel termina donde termina
+  la lista (`lg:self-start`): sin blanco abajo aunque el examen sea más alto.
+- **8 findings más** (los del paciente de red.dev: calculus en 10 y 11, periodontitis Upper left, implante en 15, pieza
+  16 ausente, absceso en 5, root caries en 24 y bleeding gums en 2): 13 cards, la lista scrollea.
+- El chart periodontal vuelve a su scroll interno de 70vh (se saca el "entero" de la segunda vuelta).
