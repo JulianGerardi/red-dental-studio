@@ -4469,3 +4469,19 @@ historia nueva: son correcciones sobre CON-2214, CON-2212 y CON-2321 (y CON-2584
   Smith y no del primero de la lista.
 - Pendientes (baja): el foco se pierde después de borrar con el tacho de la fila; el tacho y el PDF apagados explican el
   motivo sólo con `title` (no por teclado); `ui/date-nav` conserva `vacio` / `onClear` sin uso.
+
+## CON-2212 · CON-2214 · CON-2321 · Delete de Prescription en el ⋮ y el documento siempre en la ficha (2026-11-28, 2ª vuelta)
+
+Julián: "en prescription el delete lo pondría dentro del elipsis" y "fijate en red que el documento cuando pongo editar
+alguna fila se muestra dentro del archivo, mismo caso para referral".
+
+1. **Delete vuelve al ⋮ en Prescription y en Referral** (Pending: Edit, Activate/Request, Cancel, Delete), como Lab
+   order; sale la columna del tacho de la tabla (Julián: "sí, pasalo al elipsis"). red.dev lo tiene en la fila.
+2. **El documento siempre en la ficha** (`FichaClinica` › `BotonDocumento`), en las tres: en red.dev la ficha de Lab order
+   y la de Prescription muestran el botón del documento en todos los estados, apagado cuando no hay; la de Referral no lo
+   tiene y Julián lo pide igual. Prendido cuando el documento existe (la misma regla que la tabla); apagado, con el
+   motivo en un tooltip ("The document is generated when the referral is requested."). En New no va.
+
+3. **Igual que red.dev** (Julián: "no debe haber diferencias con red"): la ficha de una Prescription prende el
+   documento en Active, Expired y Canceled, y la tabla sólo en Active (`DOCUMENTO_EN_FICHA`). Lab order y Referral, la
+   misma regla en ficha y tabla.
