@@ -1,1 +1,1 @@
-claude/dental-perio-red 9b649f714e81acf19918b50181c8cb31aca56dd9
+claude/findings-scroll 73ed77d46517ef9ae91f130718d6a04ec6ba571e
