@@ -79,7 +79,7 @@ const SIN_DOCUMENTO: Record<string, (estado: string) => string> = {
 
 /* Como red.dev: la ficha de una Prescription muestra su documento también cuando venció o se canceló (la tabla, sólo en
    Active). */
-const DOCUMENTO_EN_FICHA: Record<string, string[]> = { Prescriptions: ['Active', 'Expired', 'Canceled'] }
+const DOCUMENTO_EN_FICHA: Record<string, string[]> = { Prescriptions: ['Active', 'Expired', 'Cancelled'] }
 
 /** El documento en el título de la ficha, como red.dev: siempre a la vista al editar o ver un registro; apagado (con el
  *  motivo en un tooltip, también con el teclado) mientras no existe. */

@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Lab order y Prescription: lo que faltaba para coincidir con red.dev (CON-2214, CON-2212) ([#226](https://github.com/JulianGerardi/red-dental-studio/pull/226))
+- **Teeth & surface** arranca en *Permanent* con el dibujo a la vista, sin *Initialize…*; la lista de temporarios se
+  llama *Pediatric*. **Prescription** muestra la pestaña *Medication 1* desde la primera medicación.
+- **El estado es *Cancelled*** (`DESTINO`, `TONO_ESTADO`, los estados de `RegistrosPanel` y los datos), como red.dev y
+  Scheduling; los textos de preguntas y avisos no cambian. Lo que queda distinto de red.dev a propósito, en
+  `modulos/clinical-mode.md` (2026-11-28, segunda pasada).
+
 ### Clinical Mode: a la ficha se entra sólo desde el ⋮ (Patient Summary, Lab order, Prescription y Referral) ([#230](https://github.com/JulianGerardi/red-dental-studio/pull/230))
 - **Sin clic en la fila** en las cuatro tablas (`RegistrosPanel` y `PatientSummaryPanel` pierden `onRowClick`).
 - **Lab order, Prescription y Referral:** *Edit* en Pending; fuera de Pending, *View* (sólo lectura) y *Edit* apagado.

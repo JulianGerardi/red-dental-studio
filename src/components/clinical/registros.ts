@@ -112,7 +112,7 @@ type Fila = [estado: string, provider: string, creado: string, actualizado: stri
 const semilla = (kind: TipoRegistro, clave: string, filas: Fila[]): Registro[] =>
   filas.map(([state, provider, register, updated, expiration], i) => {
     const base: PendingTask = { id: `${clave}-${i + 1}`, kind, state, ...PACIENTE, provider, register, expiration }
-    return { ...base, id: base.id!, kind, updated, pdf: kind === 'Lab orders' ? !['Pending', 'Canceled'].includes(state) : state === (kind === 'Prescriptions' ? 'Active' : 'Requested'), ...contenidoDe(base) }
+    return { ...base, id: base.id!, kind, updated, pdf: kind === 'Lab orders' ? !['Pending', 'Cancelled'].includes(state) : state === (kind === 'Prescriptions' ? 'Active' : 'Requested'), ...contenidoDe(base) }
   })
 
 const SEMILLA: Registro[] = [
@@ -124,11 +124,11 @@ const SEMILLA: Registro[] = [
     ['Pending', CHEN, '10/28/2026', '10/28/2026', '12/10/2026'],
     ['Delivered', MARTINEZ, '09/22/2026', '10/09/2026', '10/12/2026'],
     ['Rejected', ANDERSON, '09/03/2026', '09/08/2026', '09/30/2026'],
-    ['Canceled', MARTINEZ, '08/18/2026', '08/19/2026', '09/15/2026'],
+    ['Cancelled', MARTINEZ, '08/18/2026', '08/19/2026', '09/15/2026'],
     ['Delivered', CHEN, '07/06/2026', '07/24/2026', '07/27/2026'],
     /* Las más viejas, ya cerradas: con ellas la tabla pasa de una página, como la del paciente en red.dev (15). */
     ['Delivered', ANDERSON, '06/15/2026', '06/29/2026', '07/01/2026'],
-    ['Canceled', CHEN, '06/02/2026', '06/03/2026', '06/30/2026'],
+    ['Cancelled', CHEN, '06/02/2026', '06/03/2026', '06/30/2026'],
     ['Delivered', MARTINEZ, '05/18/2026', '06/01/2026', '06/05/2026'],
     ['Rejected', MARTINEZ, '04/27/2026', '05/04/2026', '05/25/2026'],
     ['Delivered', ANDERSON, '04/06/2026', '04/20/2026', '04/24/2026'],
@@ -140,20 +140,20 @@ const SEMILLA: Registro[] = [
     ['Active', ANDERSON, '10/30/2026', '10/30/2026', '12/30/2026'],
     ['Pending', CHEN, '10/21/2026', '10/21/2026', '12/21/2026'],
     ['Expired', MARTINEZ, '08/31/2026', '08/31/2026', '09/30/2026'],
-    ['Canceled', MARTINEZ, '06/30/2026', '07/02/2026', '07/30/2026'],
+    ['Cancelled', MARTINEZ, '06/30/2026', '07/02/2026', '07/30/2026'],
     ['Expired', ANDERSON, '06/05/2026', '06/05/2026', '07/05/2026'],
     /* Las más viejas, ya cerradas: como en red.dev (20), la tabla pasa de una página. */
     ['Expired', CHEN, '05/22/2026', '05/22/2026', '06/22/2026'],
     ['Expired', MARTINEZ, '05/08/2026', '05/08/2026', '06/08/2026'],
-    ['Canceled', ANDERSON, '04/29/2026', '04/30/2026', '05/29/2026'],
+    ['Cancelled', ANDERSON, '04/29/2026', '04/30/2026', '05/29/2026'],
     ['Expired', MARTINEZ, '04/13/2026', '04/13/2026', '05/13/2026'],
     ['Expired', CHEN, '03/30/2026', '03/30/2026', '04/30/2026'],
     ['Expired', ANDERSON, '03/16/2026', '03/16/2026', '04/16/2026'],
-    ['Canceled', MARTINEZ, '03/02/2026', '03/03/2026', '04/02/2026'],
+    ['Cancelled', MARTINEZ, '03/02/2026', '03/03/2026', '04/02/2026'],
     ['Expired', MARTINEZ, '02/16/2026', '02/16/2026', '03/16/2026'],
     ['Expired', CHEN, '02/02/2026', '02/02/2026', '03/02/2026'],
     ['Expired', ANDERSON, '01/19/2026', '01/19/2026', '02/19/2026'],
-    ['Canceled', CHEN, '01/05/2026', '01/06/2026', '02/05/2026'],
+    ['Cancelled', CHEN, '01/05/2026', '01/06/2026', '02/05/2026'],
     ['Expired', MARTINEZ, '12/15/2025', '12/15/2025', '01/15/2026'],
     ['Expired', ANDERSON, '12/01/2025', '12/01/2025', '01/01/2026'],
   ]),
@@ -164,20 +164,20 @@ const SEMILLA: Registro[] = [
     ['Requested', CHEN, '10/15/2026', '10/16/2026', '11/15/2026'],
     ['Completed', MARTINEZ, '09/08/2026', '10/01/2026', '10/08/2026'],
     ['Rejected', MARTINEZ, '08/11/2026', '08/20/2026', '09/11/2026'],
-    ['Canceled', ANDERSON, '07/02/2026', '07/03/2026', '08/02/2026'],
+    ['Cancelled', ANDERSON, '07/02/2026', '07/03/2026', '08/02/2026'],
     /* Las más viejas, ya cerradas: como en red.dev (14), la tabla pasa de una página. */
     ['Completed', CHEN, '06/16/2026', '07/01/2026', '07/16/2026'],
     ['Completed', MARTINEZ, '05/26/2026', '06/12/2026', '06/26/2026'],
     ['Rejected', ANDERSON, '05/04/2026', '05/11/2026', '06/04/2026'],
     ['Completed', MARTINEZ, '04/13/2026', '04/30/2026', '05/13/2026'],
-    ['Canceled', CHEN, '03/23/2026', '03/24/2026', '04/23/2026'],
+    ['Cancelled', CHEN, '03/23/2026', '03/24/2026', '04/23/2026'],
     ['Completed', ANDERSON, '03/02/2026', '03/20/2026', '04/02/2026'],
     ['Completed', MARTINEZ, '02/09/2026', '02/27/2026', '03/09/2026'],
   ]),
 ]
 
 /* Vence en una semana o ya venció y sigue abierto: la fecha va en rojo, como red.dev. */
-const FINALES = ['Delivered', 'Rejected', 'Canceled', 'Completed', 'Expired']
+const FINALES = ['Delivered', 'Rejected', 'Cancelled', 'Completed', 'Expired']
 export const urge = (r: Pick<Registro, 'expiration' | 'state'>) => {
   const f = new Date(r.expiration)
   return !FINALES.includes(r.state) && !Number.isNaN(f.getTime()) && f.getTime() - Date.now() < 7 * 86400000
