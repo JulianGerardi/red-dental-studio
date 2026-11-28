@@ -4504,3 +4504,12 @@ sólo dos quedan firmadas (10/06/2026, con su addendum, y 08/05/2026).
 
 **Anomalía de red.dev:** dos notas Fulfilled sin firmar no muestran *Sign*: la de *Abel Dentist* abre con *Return* y la
 de *Candy Candy*, sin botón. Parecen errores de datos de esos providers; no se replican.
+
+### Sexta vuelta (2026-11-28): Procedures como texto
+
+Julián: *"las pills de las procedures no me gustan, hacé algo más simple como está lo de provider"*. La columna
+*Procedures* deja el chip y el "+N" y pasa a texto como *Provider*: los códigos separados por coma (`D2950, D2750,
+D0220`), cortados con "…" si no entran y con el código, el nombre, la zona y el estado de cada uno al pasar el mouse.
+Sin procedimientos, *No procedures* en gris. red.dev usa un desplegable (*Procedures (1)*); queda anotado como
+diferencia.
+

@@ -4,7 +4,6 @@ import { CircleCheck, CircleX, ClipboardList, Download, Eye, Lock } from 'lucide
 import { ICONO_SUELTO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
-import { Chip, ChipMas } from '@/components/ui/chip'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { DateNav } from '@/components/ui/date-nav'
 import { FilterMenu, type FilterGroup } from '@/components/ui/filter-menu'
@@ -38,25 +37,13 @@ function NotaCelda({ nota }: Pick<EncuentroHistorial, 'nota'>) {
   return <Pill tone={nota === 'Signed' ? 'success' : 'warning'}>{nota}</Pill>
 }
 
-/* Los procedimientos que avanzaron o se completaron en el encuentro: el primer código y el resto detrás de "+N", como las
-   medicaciones de una receta. El nombre y el estado, al pasar el mouse. Chip gris: el celeste se pierde en la fila elegida. */
+/* Los procedimientos del encuentro, como texto, igual que Provider: los códigos separados por coma, cortados con "…" si
+   no entran, y el detalle al pasar el mouse (Julián, 2026-11-28: sin chips). */
 function ProcedimientosCelda({ e }: { e: EncuentroHistorial }) {
-  const [abierto, setAbierto] = useState(false)
   const todos = e.procedimientos
   if (!todos.length) return <span className="text-ink-muted">No procedures</span>
-  const texto = (p: (typeof todos)[number]) => `${p.code} · ${p.description}${p.location ? ` · ${p.location}` : ''} [${p.status}]`
-  const visibles = abierto ? todos : todos.slice(0, 1)
-  return (
-    <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-      {visibles.map((p) => <Chip key={`${p.code}-${p.location}`} tone="neutral" title={texto(p)}>{p.code}</Chip>)}
-      {todos.length > visibles.length && (
-        <ChipMas
-          n={todos.length - visibles.length} label={`Show ${todos.length - visibles.length} more procedures: ${todos.slice(1).map(texto).join(', ')}`}
-          onClick={(ev) => { ev.stopPropagation(); setAbierto(true) }}
-        />
-      )}
-    </span>
-  )
+  const detalle = todos.map((p) => `${p.code} · ${p.description}${p.location ? ` · ${p.location}` : ''} [${p.status}]`).join('\n')
+  return <span title={detalle} className="truncate">{todos.map((p) => p.code).join(', ')}</span>
 }
 
 /* Si en el encuentro hubo exámenes, derivaciones, órdenes o recetas, como red.dev: tilde verde si hubo (CON-3012,
