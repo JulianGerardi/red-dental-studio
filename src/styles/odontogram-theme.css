@@ -832,8 +832,3 @@
   border-radius: 9999px;
   background: var(--medida);
 }
-
-/* En el examen Periodontal el chart va entero y scrollea la página, como red.dev (clinical-mode.md, 2026-11-28). */
-.odonto-embed[data-vista='perio'] .perio-tabs-cuerpo {
-  max-height: none;
-}
