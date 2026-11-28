@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: lienzo de los charts en blanco y botonera pareja ([#236](https://github.com/JulianGerardi/red-dental-studio/pull/236))
+- Fondo de los charts (Overview, Dental assessment, Intra/Extra oral) en blanco con `lib/estilos` › `LIENZO_CHART`,
+  con tokens; reemplaza los `style` con hex.
+- Switch y pestañas de la botonera del mismo tamaño: 32 px, radio 8 y letra de 12 px. Las pestañas usan
+  `buttonClasses` (secondary md, primary la activa) y se reparten el ancho en desktop.
+
 ### Globos y hovers: un solo criterio en toda la app ([#235](https://github.com/JulianGerardi/red-dental-studio/pull/235))
 - **Hover neutro único:** `hover:bg-surface-muted` (presionado `bg-line`). El celeste es sólo estado; `ui/dropdown-menu`
   y los combobox resaltan en gris. Dejar de usar `surface-subtle`, `black/5`, `info-bg` y `accent` como hover.

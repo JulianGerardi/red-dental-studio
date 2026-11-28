@@ -1,3 +1,4 @@
+import { LIENZO_CHART } from '@/lib/estilos'
 import { buttonClasses } from '@/components/ui/button'
 import { useEffect, useState } from 'react'
 import { Maximize2, Minimize2, TriangleAlert } from 'lucide-react'
@@ -63,11 +64,8 @@ export function OdontogramaOverview({ ampliado = false, onAmpliar, onDetalle, ul
 
   return (
     <div className="relative overflow-hidden rounded-lg bg-surface shadow-panel">
-      {/* Fondo punteado: es el del frame y da la sensación de mesa de trabajo. */}
-      <div
-        className="overflow-x-auto p-4 pb-16"
-        style={{ background: 'radial-gradient(#e4e4e7 1px, transparent 1px) 0 0 / 16px 16px, #fafbfe' }}
-      >
+      {/* Fondo blanco: sobre el gris de la página se leía transparente (clinical-mode.md, 2026-11-28). */}
+      <div className={cn('overflow-x-auto p-4 pb-16', LIENZO_CHART)}>
         <div className={cn('mx-auto', ampliado ? 'max-w-[1100px] min-w-[900px]' : 'min-w-[720px]')}>
           <OdontogramaLectura pieza={ultima.pieza} />
         </div>

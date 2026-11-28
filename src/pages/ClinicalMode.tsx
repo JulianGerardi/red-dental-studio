@@ -170,7 +170,7 @@ export default function ClinicalMode() {
             onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
           />
         </div>
-        <div className="border-t border-line-soft px-4 pt-3 pb-2 sm:px-5">
+        <div className="border-t border-line-soft px-4 py-3 sm:px-5">
           <ClinicalToolbar
             pestana={enOverview ? ('' as Pestana) : pestana}
             enOverview={enOverview}
