@@ -104,7 +104,7 @@ test('Overview: el chart de DentAssmt muestra la última condición y sigue a Ad
   await drawer.getByRole('button', /^Save/).tap()
   await expect(screen.getByText(/D2740 charted as existing/)).toBeVisible()
 
-  await screen.getByRole('button', /Overview/).first().tap()
+  await screen.getByRole('tab', 'Overview').tap()
   await expect(screen.getByText(/Last Condition: Crown/)).toBeVisible()
 })
 

@@ -4644,3 +4644,12 @@ espacio. Las cuatro columnas de tilde y cruz medían distinto (52, 40, 40 y 84 p
 *Date* pasa de 172 a 156, *Provider* de 144 a 132 y *Procedures* de 132 a 124. Debajo de ~1400 px la tabla ya
 scrolleaba de costado y sigue igual.
 
+
+### Overview dentro del switch (2026-11-28)
+
+- **Overview pasa al switch de la botonera**: `Overview · Exams · Records` (`ui/tabs`), a pedido de Julián, para
+  despejar la barra. Sale el botón de Overview de arriba y la barra queda con Exit, paciente, contadores, CC/TR y el
+  encuentro. Con Overview elegido, la tira muestra las pestañas del último juego (exámenes o registros), sin ninguna
+  marcada, para entrar directo a una.
+- Sin nada que se abra con el hover, la fila entra en una línea desde **1320px** (mide ~1180 de contenido).
+- El switch se llama "Clinical sections" para el lector; el e2e del Overview lo toca como `tab`.
