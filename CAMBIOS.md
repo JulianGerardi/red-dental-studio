@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
-### Patient Summary: Procedures como texto, igual que Provider
+### Patient Summary: Procedures como texto, igual que Provider ([#229](https://github.com/JulianGerardi/red-dental-studio/pull/229))
 - La columna *Procedures* deja el chip y el "+N" (`ChipMas`) y pasa a texto: los códigos separados por coma, con "…" si
   no entran y el detalle de cada uno en el `title`. Detalle en `modulos/clinical-mode.md` (sexta vuelta).
 
