@@ -1,5 +1,5 @@
 import { DrawerActions } from '@/components/ui/drawer'
-import { ICONO_TACHO } from '@/lib/estilos'
+import { ICONO_TACHO, SELECCIONADO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Trash2, Plus } from 'lucide-react'
@@ -185,9 +185,9 @@ export function LocationHoursModal({
                   className={cn(
                     'flex size-8 items-center justify-center rounded-md border text-[13px] font-semibold transition-colors',
                     fijo
-                      ? 'border-dash-blue bg-dash-blue cursor-default text-white'
+                      ? cn(SELECCIONADO, 'cursor-default')
                       : on
-                        ? 'border-dash-blue text-dash-blue bg-surface'
+                        ? SELECCIONADO
                         : 'border-transparent text-ink-faint hover:bg-surface-muted',
                   )}
                 >

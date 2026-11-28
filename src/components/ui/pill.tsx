@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /* Pill de estado, reusada en toda tabla del sistema (Accounts, Employees,
@@ -23,10 +23,10 @@ export const PILL_SIZES = {
 }
 
 export function Pill({
-  tone, size = 'md', className, children,
-}: { /** Sin tono, los colores van por className (un mapa propio de estados). */ tone?: PillTone; size?: keyof typeof PILL_SIZES; className?: string; children: ReactNode }) {
+  tone, size = 'md', className, style, children,
+}: { /** Sin tono, los colores van por className (un mapa propio de estados). */ tone?: PillTone; size?: keyof typeof PILL_SIZES; className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
-    <span data-slot="pill" className={cn('inline-flex items-center rounded-full border font-semibold', PILL_SIZES[size], tone && PILL_TONES[tone], className)}>
+    <span data-slot="pill" style={style} className={cn('inline-flex items-center rounded-full border font-semibold', PILL_SIZES[size], tone && PILL_TONES[tone], className)}>
       {children}
     </span>
   )

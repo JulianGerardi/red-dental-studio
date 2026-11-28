@@ -34,7 +34,7 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
   const progreso = p.procedimientos ? Math.round((p.completados / p.procedimientos) * 100) : 0
   const barra = cerrado(p) ? 'bg-dash-bad-fg' : progreso === 100 ? 'bg-dash-ok-fg' : 'bg-dash-blue'
   return (
-    <article className={cn(TARJETA_INTERNA, 'group shrink-0 has-[[data-abrir]:focus-visible]:outline-dash-blue relative overflow-hidden transition-shadow hover:shadow-[0_4px_14px_rgb(29_86_188/0.1)] has-[[data-abrir]:focus-visible]:outline-2')}>
+    <article className={cn(TARJETA_INTERNA, 'group shrink-0 has-[[data-abrir]:focus-visible]:outline-dash-blue relative overflow-hidden transition-colors hover:bg-surface-muted has-[[data-abrir]:focus-visible]:outline-2')}>
       <button type="button" data-abrir onClick={onAbrir} aria-label={`Open ${p.nombre}`} className="absolute inset-0 rounded-lg focus-visible:outline-none" />
       <header className="flex items-center gap-3 px-4 py-3">
         <Avatar initials={iniciales(p.doctor)} size={36} />

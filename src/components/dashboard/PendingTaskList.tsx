@@ -1,8 +1,8 @@
-import { cn } from '@/lib/utils'
 import { ShowMore } from '@/components/ui/show-more'
 import { TaskRow } from './DashboardRows'
 import type { AccionUI } from './tareas'
 import type { PendingTask } from './PendingTaskCard'
+import { Globo } from '@/components/ui/globo'
 
 /* Las tareas pendientes con el diseño de Pending documents (Julián, 2026-10-19): agrupadas por tipo, cada grupo con su
    rótulo en versalitas y la cuenta, y las filas en una sola caja con divisores finos. Los primeros `limit` y "Show N
@@ -31,7 +31,7 @@ export function PendingTaskList({ tasks, limit, enCaja, llenarAlto, cargarAlScro
           if (!del.length) return null
           return (
             <section key={k} aria-label={k} className="flex flex-col gap-1.5">
-              <p className={cn('text-[11px] font-semibold tracking-wide text-ink-muted uppercase')}>{k} · {tasks.filter((t) => t.kind === k).length}</p>
+              <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{k}&nbsp;<Globo n={tasks.filter((t) => t.kind === k).length} texto={['task', 'tasks']} sinTooltip /></p>
               <ul className="shadow-hairline flex flex-col divide-y divide-line-soft rounded-lg">
                 {del.map((t, i) => <li key={t.id ?? i}><TaskRow task={t} onAccion={onAccion} hoy={hoy} /></li>)}
               </ul>

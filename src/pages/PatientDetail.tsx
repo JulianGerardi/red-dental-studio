@@ -16,7 +16,7 @@ import { creadosDe } from '@/components/clinical/registros'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
 import { ShowMore } from '@/components/ui/show-more'
 import { EditContactModal } from '@/pages/patients/EditContactModal'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
 import { PatientAppointmentCard, type PatientAppointmentStatus } from '@/components/patients/PatientAppointmentCard'
 import { PendingDocuments } from '@/components/patients/PendingDocuments'
@@ -114,7 +114,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
             {CLINICAL.map(({ label, icon: Icon }) => {
               const activa = open?.label === label
               return (
-                <Card key={label} className={cn(activa && 'border-dash-blue bg-dash-blue')}>
+                <Card key={label} className={cn(activa && TARJETA_SELECCIONADA)}>
                   <button
                     data-clinical-card
                     onClick={(e) => {
@@ -126,15 +126,15 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                     aria-expanded={activa}
                     className="flex w-full items-center gap-2.5 px-4 py-3"
                   >
-                    <Icon className={cn('size-4 shrink-0', activa ? 'text-white' : 'text-ink')} />
-                    <span className={cn('truncate text-[13px] font-semibold', activa ? 'text-white' : 'text-ink')}>
+                    <Icon className="size-4 shrink-0 text-ink" />
+                    <span className="truncate text-[13px] font-semibold text-ink">
                       {label}
                     </span>
-                    <Globo n={items[label].length} texto={['item on record', 'items on record']} invertido={activa} sinTooltip />
+                    <Globo n={items[label].length} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
                     <ChevronDown
                       className={cn(
                         'ml-auto size-4 shrink-0 transition-transform',
-                        activa ? 'rotate-180 text-white' : 'text-ink-muted',
+                        'text-ink-muted', activa && 'rotate-180',
                       )}
                     />
                   </button>

@@ -80,8 +80,8 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
       data-tour={tour}
       className={cn(
         'inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-md border text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors',
-        /* En hoy, todo el bloque queda activo como un filtro aplicado (ui/filter-menu): borde y texto azules sobre celeste. */
-        enHoy ? 'border-dash-blue bg-info-bg [&_button]:text-dash-blue [&_button:hover]:bg-dash-blue/10' : 'border-line bg-surface',
+        /* En hoy, todo el bloque queda seleccionado como un filtro aplicado: azul pleno y texto blanco (README, 2026-11-28). */
+        enHoy ? 'border-dash-blue bg-dash-blue [&_button]:text-white [&_button:hover]:bg-dash-blue-hover' : 'border-line bg-surface',
         className,
       )}
     >
@@ -100,11 +100,11 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
         <PopoverTrigger asChild>
           <button
             type="button"
-            className={cn(BOTON, 'min-w-0 gap-2 border-l px-3 font-medium whitespace-nowrap data-[state=open]:bg-surface-subtle sm:min-w-[184px]', enHoy ? 'border-dash-blue/30 data-[state=open]:bg-dash-blue/10' : 'border-line')}
+            className={cn(BOTON, 'min-w-0 gap-2 border-l px-3 font-medium whitespace-nowrap data-[state=open]:bg-surface-subtle sm:min-w-[184px]', enHoy ? 'border-white/30 data-[state=open]:bg-dash-blue-hover' : 'border-line')}
           >
-            <Calendar aria-hidden className="text-dash-blue size-4 shrink-0" />
+            <Calendar aria-hidden className={cn('size-4 shrink-0', enHoy ? 'text-white' : 'text-dash-blue')} />
             <span className="truncate">{value ? etiquetaPeriodo(value, periodo) : vacio ?? 'All dates'}</span>
-            <ChevronDown aria-hidden className={cn('size-3.5 shrink-0 transition-transform', enHoy ? 'text-dash-blue' : 'text-ink-muted', abierto && 'rotate-180')} />
+            <ChevronDown aria-hidden className={cn('size-3.5 shrink-0 transition-transform', enHoy ? 'text-white' : 'text-ink-muted', abierto && 'rotate-180')} />
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" collisionPadding={12} aria-label="Select date" className={POPOVER_FECHA}>
@@ -120,7 +120,7 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
         </PopoverContent>
       </Popover>
       {value && onClear && (
-        <button type="button" aria-label="Clear date" title="Clear date" onClick={onClear} className={cn(BOTON, 'w-8 border-l', enHoy ? 'border-dash-blue/30' : 'border-line')}>
+        <button type="button" aria-label="Clear date" title="Clear date" onClick={onClear} className={cn(BOTON, 'w-8 border-l', enHoy ? 'border-white/30' : 'border-line')}>
           <X className="size-3.5" />
         </button>
       )}

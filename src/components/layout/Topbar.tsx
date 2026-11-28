@@ -199,7 +199,7 @@ export function Campana({
         className="relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
       >
         <BellDot className="size-5" />
-        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} size="sm" sinTooltip className="absolute -top-0.5 -right-0.5" />
+        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-[360px] p-0">
@@ -226,9 +226,9 @@ export function Campana({
                 onSelect={() => { onAbrir?.(n.id); onVolverAlBanner?.(n.id); navigate(n.to) }}
                 className="items-start gap-2.5 py-2.5 pl-1.5"
               >
-                {/* La misma fila que Notifications: punto, ícono en círculo y negrita si no se leyó (notifications.md, 2026-11-28). */}
+                {/* La misma fila que Notifications: punto, ícono en cuadrado celeste y negrita si no se leyó (notifications.md, 2026-11-28). */}
                 <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-slate text-ink-slate">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg">
                   <n.icon className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1 pt-1.5">

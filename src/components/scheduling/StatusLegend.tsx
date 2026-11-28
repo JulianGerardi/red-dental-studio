@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Palette, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LEGEND, BLOCK_STYLE } from './calendar-data'
+import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
 /* El frame pone los siete estados en una barra a lo ancho. En pantalla chica
    había que arrastrarla de costado para leerla, y en grande ocupa una franja
@@ -49,7 +50,7 @@ export function StatusLegend() {
             return (
               <div key={state} className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
                 <span
-                  className="h-5 w-8 shrink-0 rounded-r-[3px] border-l-[3px]"
+                  className={cn(TARJETA_CON_BARRA, 'h-5 w-8 shrink-0')}
                   style={{ backgroundColor: s?.bg ?? 'var(--color-surface-muted)', borderLeftColor: s?.bar ?? 'var(--color-ink-faint)' }}
                 />
                 <span className="text-[13px] text-ink">{state}</span>

@@ -3,13 +3,14 @@ import { CalendarDays, FileSpreadsheet, User } from 'lucide-react'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { IconoArea } from './ScopeIcons'
 import { NOMBRE_AREA, type AreaTratamiento, type FindingStatus } from './data'
+import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
 /* Los datos de un finding arriba de Edit Finding, Edit Condition y Edit Procedure (Figma 5294:107675, 5301:149072 y
    5294:85084): una fila por dato, card blanca con la línea azul a la izquierda y sombra suave, con el ícono en un
    cuadradito, el rótulo en semibold y el valor a la derecha. La píldora del Figma mide 6,5 px de texto: acá usa la
    `Pill` chica del sistema (10 px), que sí se lee. Ver design-reference/figma/modulos/clinical-mode.md (2026-10-24). */
 
-const TARJETA = 'flex items-center gap-1.5 rounded-md border-l-[3px] border-dash-blue bg-surface px-2.5 py-3 pl-3.5 shadow-[0_1px_1.5px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.1)]'
+const TARJETA = `${TARJETA_CON_BARRA} flex items-center gap-1.5 border-l-dash-blue px-2.5 py-3 pl-3.5`
 
 export function FilaDato({ icono, rotulo, children }: { icono: ReactNode; rotulo: string; children?: ReactNode }) {
   return (

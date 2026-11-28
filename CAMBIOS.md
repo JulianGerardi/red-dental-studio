@@ -11,6 +11,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `dental/altoExamen.ts` (nuevo): Dental assessment guarda su alto y `PeriodontalExam` corta la grilla del perio a esa
   medida, con scroll interno. En `odontogram-theme.css` se sacan los `min-height` de la librería en Periodontal.
 
+### Seleccionado, contadores y cards con barra: un solo criterio ([#239](https://github.com/JulianGerardi/red-dental-studio/pull/239))
+- **Seleccionado:** `SELECCIONADO` (controles: azul pleno, texto blanco) y `TARJETA_SELECCIONADA` (cards y filas:
+  `dash-count-bg` + stroke gris, como Find patient) en `lib/estilos`. No dibujar selección a mano.
+- **Contadores:** `Globo` es punto y número azul (*Appointments · 9*); sin `size`; `aviso` = globo rojo, sólo la campana.
+  `ui/tabs` y `ui/list-group` lo usan (el nombre accesible de la pestaña sigue siendo "All (8)").
+- **`TARJETA_CON_BARRA`**: la única card con barra de color (calendario, hallazgos, consentimientos, Treatment panel…).
+- **`ui/ficha-turno`** (`FICHA_TURNO`, `FichaCabecera`, `FichaFila`): el detalle de Scheduling y la ficha rápida del
+  Dashboard son la misma card, con la barra del estado al costado. Se van `FilaDato` (PatientDetailsPopover) y `Fila`
+  (AppointmentDetailsDrawer). `Pill` acepta `style`.
+- Hovers de cards en gris (drawers de Clinical Mode, salas); ícono de notificaciones en cuadrado celeste; aire entre
+  etapas de la Waiting room; rótulos de Pending task con el contador azul. Reglas en `figma/README.md` (2026-11-28).
+
 ### Clinical Mode: Findings del mismo alto en todos los exámenes ([#238](https://github.com/JulianGerardi/red-dental-studio/pull/238))
 - `ExamLayout`: la lista de Findings vuelve a `lg:max-h-[70vh]` con scroll y el panel va con `lg:self-start` (sin blanco
   abajo). 8 findings de ejemplo más en `INITIAL_FINDINGS`.

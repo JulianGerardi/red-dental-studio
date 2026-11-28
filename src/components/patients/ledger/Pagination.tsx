@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { SELECCIONADO } from '@/lib/estilos'
 
 export function Pagination({
   pagina, paginas, onChange,
@@ -29,7 +30,7 @@ export function Pagination({
           onClick={() => onChange(p)}
           className={
             'flex size-7 items-center justify-center rounded-md text-xs font-semibold transition-colors '
-            + (p === pagina ? 'bg-dash-blue text-white' : 'text-ink-muted hover:bg-surface-muted')
+            + (p === pagina ? SELECCIONADO : 'text-ink-muted hover:bg-surface-muted')
           }
         >
           {p}

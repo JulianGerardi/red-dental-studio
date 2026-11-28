@@ -20,6 +20,7 @@ import {
   EXISTING_GROUPS, PROCEDURES, PROCEDURE_GROUPS, PROCEDURE_STATUSES, SCOPES, TREATMENT_AREAS,
   type Finding, type ProcedureFilter, type ProcedureOption, type ProcedureScope, type ProcedureStatus, type TreatmentArea,
 } from './data'
+import { SELECCIONADO } from '@/lib/estilos'
 
 export type ProcedureDraft = {
   procedure: ProcedureOption
@@ -282,7 +283,7 @@ export function NewProcedureDrawer({
                 {teeth.map((t) => (
                   <button
                     key={t} type="button" onClick={() => setTooth(t)} aria-pressed={t === current}
-                    className={`min-w-8 rounded-md px-2 py-1 text-sm font-bold transition-colors ${t === current ? 'bg-dash-blue text-white' : 'text-ink hover:bg-surface-muted'}`}
+                    className={`min-w-8 rounded-md px-2 py-1 text-sm font-bold transition-colors ${t === current ? SELECCIONADO : 'text-ink hover:bg-surface-muted'}`}
                   >
                     {t}
                   </button>

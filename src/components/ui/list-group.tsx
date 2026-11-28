@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ShowMore } from './show-more'
 import { TARJETA_INTERNA } from '@/lib/estilos'
+import { Globo } from '@/components/ui/globo'
 
 /* Filas dentro de una card, cada una en su card interna (TARJETA_INTERNA) y separadas, con rótulo opcional y el tope de
    ShowMore: se ven los primeros `limit` y "Show N more" abre el resto con scroll. Cards y no una caja con divisores: así
@@ -45,7 +46,7 @@ export function ListGroup({
   const rotulo = (
     <>
       {collapsible && <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', !abierto && '-rotate-90')} />}
-      {title} · {items.length}
+      {title}<Globo n={items.length} texto={['item', 'items']} sinTooltip />
     </>
   )
   const claseRotulo = cn('flex items-center gap-1 rounded text-[11px] font-semibold tracking-wide uppercase', LIST_GROUP_TONES[tone])

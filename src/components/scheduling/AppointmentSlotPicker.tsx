@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlarmClock, GripVertical } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
+import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
 /* Figma 3862:224820 "appointment-item-2" — la columna de 190px que acompaña al
    modal de New Appointment. No es parte del modal: en el frame arranca en
@@ -107,7 +108,7 @@ export function AppointmentSlotPicker({
                 <span className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-line-soft" />
 
                 {ocupada && (
-                  <span className="absolute inset-y-1 left-1 flex items-center rounded-r-md border-l-[3px] border-l-field-error bg-dash-bad-chip pr-2 pl-1.5">
+                  <span className={cn(TARJETA_CON_BARRA, 'absolute inset-y-1 left-1 flex items-center border-l-field-error bg-dash-bad-chip pr-2 pl-1.5')}>
                     <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-field-error text-white">
                       <AlarmClock className="size-3" />
                     </span>
@@ -122,7 +123,7 @@ export function AppointmentSlotPicker({
                       e.dataTransfer.effectAllowed = 'move'
                       e.dataTransfer.setData('text/plain', h)
                     }}
-                    className="border-l-dash-blue relative flex h-full cursor-grab items-center gap-1 rounded-r-[3px] border-l-[3px] bg-brand-tint px-1.5 active:cursor-grabbing"
+                    className={cn(TARJETA_CON_BARRA, 'relative flex h-full cursor-grab items-center gap-1 border-l-dash-blue bg-brand-tint px-1.5 active:cursor-grabbing')}
                   >
                     <GripVertical className="text-dash-blue size-3 shrink-0" />
                     <span className="min-w-0 leading-tight">

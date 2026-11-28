@@ -3,6 +3,7 @@ import { Calendar, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { MonthCalendar, POPOVER_FECHA, fechaTriggerClasses, primeroDelMes, sameDay } from '@/components/ui/date-picker'
 import { cn } from '@/lib/utils'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* Filtro de fecha de una lista (Notifications): un solo campo que filtra un día o un rango. Un clic en un día filtra ese
    día; un segundo clic cierra el rango. Atajos a la izquierda (Last 7 days…), puntos en los días con contenido y los días
@@ -95,7 +96,7 @@ export function DateFilterPanel({
             onClick={() => atajo(o.r)}
             className={cn(
               'h-8 rounded-md border px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue sm:border-transparent',
-              elegido(o.r) ? 'border-dash-blue bg-info-bg font-medium text-dash-blue' : 'border-line text-ink hover:bg-surface-muted',
+              elegido(o.r) ? cn(SELECCIONADO, 'font-medium') : 'border-line text-ink hover:bg-surface-muted',
             )}
           >
             {o.label}
@@ -137,7 +138,7 @@ export function DateFilter({
             type="button"
             disabled={disabled}
             aria-label={`${label}: ${texto}`}
-            className={cn(fechaTriggerClasses('toolbar'), value && 'border-dash-blue bg-info-bg pr-8 text-dash-blue hover:bg-info-bg')}
+            className={cn(fechaTriggerClasses('toolbar'), value && cn(SELECCIONADO, 'pr-8'))}
           >
             <Calendar aria-hidden />
             {texto}
@@ -152,7 +153,7 @@ export function DateFilter({
           type="button"
           onClick={() => onChange(null)}
           aria-label="Clear dates"
-          className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-dash-blue transition-colors hover:bg-dash-blue/10 focus-visible:outline-2 focus-visible:outline-dash-blue"
+          className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-dash-blue"
         >
           <X className="size-3.5" />
         </button>

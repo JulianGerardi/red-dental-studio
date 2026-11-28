@@ -876,3 +876,74 @@ otra tanda.
 
 **A validar con usuarios:** si el gris de hover alcanza en monitores con poco contraste (recepción), y si sin el fondo
 celeste las notificaciones sin leer se distinguen bien sólo con el punto y la negrita.
+
+## Regla: "Seleccionado", un solo dibujo (2026-11-28)
+
+Julián: al apretar una card de Appointments o de Rooms, los filtros, *Today* y las cards clínicas del Patient Dashboard se
+marcaban distinto (celeste con borde, anillo azul separado, azul pleno), y el *Week* del calendario iba azul sin borde.
+Se probó celeste con borde para todo y después azul pleno para todo; en las cards el azul pleno pesaba demasiado y
+Julián eligió el color de Find patient (Billing). Sin historia de Jira: es una regla visual del design system.
+
+1. **Controles** (pestañas, segmentados, filtros, chips, *Today*): `SELECCIONADO`, azul pleno con texto blanco, el mismo
+   par del botón principal; hover `dash-blue-hover`.
+2. **Cards y filas** (turno con su ficha abierta, fila del Dashboard, cabecera de la sala abierta, cards clínicas del
+   Patient Dashboard, opciones de listas y selectores, la locación actual del header): `TARJETA_SELECCIONADA`, el
+   `dash-count-bg` y el stroke gris (`shadow-inner-card`) de Find patient en Billing, con el texto como está. Antes: anillo azul separado (turno), azul pleno (cards clínicas), celeste con borde
+   (opciones de Settings, Scheduling, Apply to, locaciones).
+3. **Dónde va azul pleno:** `ui/tabs` y `ViewToggle` (Day/Week/Month, Inbox/Unread, Ledger), *Today* (todo el bloque de
+   fecha cuando se ve hoy), Filter, Columns y el filtro de fechas aplicados (antes celeste con borde), el menú del
+   paciente, los contadores de Clinical Mode, la lista de casos y el favorito de Treatment plan, los segmentados de
+   Vitals, Descriptors, Billing profile y la botonera de dientes, chips de Treatment panel, dientes de Lab order y New
+   procedure, superficies y acciones del odontograma, el ícono de info del diente, días de Location hours y la paginación
+   del Ledger.
+4. **Celeste con borde ya no marca nada como elegido.** Los turnos que faltan dentro de una sala abierta iban así; ahora
+   van en blanco y el estado lo dicen el punto y el texto (*Upcoming*, *In progress*). El celeste sin borde queda para
+   botones teñidos (Clinical Mode del menú del paciente, que suma hover `info-strong-bg`).
+5. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario (azul pleno); casillas, radios y
+   switches prendidos conservan su relleno.
+
+## Regla: contadores con punto y número (2026-11-28)
+
+Julián: en vez del globo relleno, "sólo el número, en azul", con la estructura del rótulo de la Waiting Room
+(*CHECKED IN · 1*): el punto y el número al lado. Reemplaza el punto 3 de *Globos y hovers*.
+
+1. **`ui/globo`** dibuja `· n`: punto `ink-faint` y número `dash-blue` en semibold, con el tamaño de letra del texto que
+   acompaña. Títulos de panel (*Appointments · 9*, *Waiting room · 8*, *Rooms · 6*, *Today appointments*, *Recent
+   patients*), cada sala, las cards clínicas (*Medication · 4*), los rótulos de etapa de la Waiting Room (ahora con el
+   número azul), los rótulos de grupo de Pending task (*CLINICAL NOTE · 2*), los de `ui/list-group` (*CLINICAL NOTE · 2* en Pending task), las pestañas de `ui/tabs` (*All · 8*;
+   en la activa, blanco; el lector sigue oyendo "All (8)"), el selector de locación del header (*Select location · 5*,
+   *Favorites · 1*), FilaDetalle y Permissions (*· 3/12*).
+2. Sobre un fondo azul (Filter y Columns aplicados, un contador abierto de Clinical Mode) va `invertido`: punto y número
+   en blanco. Los contadores de Clinical Mode son botones en píldora con el padding parejo (el `pr-1.5` era para el globo).
+3. **La campana es la única con globo, y en rojo** (`aviso`, `dash-bad-fg`): es lo único que pide atención.
+4. Siguen las reglas: en cero no se muestra, arriba de 99 "99+", tooltip y texto para el lector que dicen qué se cuenta.
+
+**A validar con usuarios:** si en recepción el número azul sin globo se encuentra tan rápido como antes, y si con *Today*
+en azul casi siempre (es la vista por defecto) el bloque de fecha compite con el botón principal.
+
+## Regla: cards con barra de color, una sola (2026-11-28)
+
+Julián: las cards con barra de color a la izquierda tenían que verse igual en toda la app; en Scheduling el turno del
+calendario tenía la barra recta, sin redondeo de ese lado y sin stroke. Sin historia de Jira: regla visual.
+
+1. **`TARJETA_CON_BARRA`** (`lib/estilos`): la card interna (`rounded-lg`, `bg-surface`, stroke gris `shadow-inner-card`)
+   con barra de 3 px que sigue el redondeo; el color va aparte (`border-l-<tono>` o `borderLeftColor`). La referencia es
+   la card de turno del Patient Dashboard (`TarjetaTurno`).
+2. **Pasaron a ella:** el turno del calendario (Day/Week/Month, la muestra de la leyenda, la grilla de horarios de un
+   empleado y los bloques del selector de horario de New appointment; el fondo sigue siendo el del estado), *Reason for
+   visit* de la ficha rápida, hallazgos (`FindingCard`, `LinkedFindingCard`, `DatosHallazgo`), radiografías, el bloque de
+   consentimiento, `RecordRow`, las preguntas, procedimientos y workflows de Treatment panel y las condiciones de
+   Treatment plan. Antes convivían barras de 2, 3 y 4 px, esquinas rectas, bordes de 1 px y sombras sueltas.
+3. **Hover de las cards en los drawers de Clinical Mode** con la regla de *Globos y hovers*: gris `surface-muted`, sin
+   levantar sombra ni pintar el borde de azul (Treatment plan, procedimientos, chips y superficies del odontograma,
+   hallazgos de Confirm procedure, workflows); lo elegido, con `TARJETA_SELECCIONADA` (cards) o `SELECCIONADO`
+   (controles). Las tarjetas de turno dentro de una sala también pasan de sombra a gris.
+4. **Ficha del turno, una sola** (`ui/ficha-turno`): el detalle de Scheduling y la ficha rápida que se abre desde los turnos
+   y las salas del Dashboard eran dos cards distintas (una con el color del estado en un borde arriba, la otra gris, con
+   avatar grande, cajas sueltas y el botón verde arriba). Ahora las dos son `FICHA_TURNO`: blanca, `rounded-xl`, barra
+   del color del estado al costado; `FichaCabecera` (avatar 36, nombre que lleva a la ficha, bajada, pill de estado,
+   íconos de acción y la X), filas `FichaFila` (ícono gris, texto y valor a la derecha) y la acción principal abajo, a lo
+   ancho (*Check in* en Scheduling, *Start encounter* en el Dashboard). El contenido de cada una no cambió: en el
+   Dashboard siguen *Reason for visit* con la tabla de procedimientos, peso, altura, teléfono, última visita y seguro.
+5. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
+   `dash-busy-fg`), como Pending task y las métricas del Dashboard: el círculo no se usaba en ningún otro lado.

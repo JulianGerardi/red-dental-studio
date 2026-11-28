@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { buttonClasses } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { BOTON_EXPANDIBLE, ETIQUETA_EXPANDIBLE } from '@/lib/estilos'
+import { BOTON_EXPANDIBLE, ETIQUETA_EXPANDIBLE, SELECCIONADO } from '@/lib/estilos'
 import { ProblemList } from '@/components/clinical/ProblemList'
 import { NavegacionClinica } from '@/components/clinical/RecordDetail'
 
@@ -30,7 +30,7 @@ export function ProblemListFlotante({ procedimientoInicial, conTexto }: {
               {conTexto ? (
                 <button
                   type="button"
-                  className={cn(buttonClasses({ variant: 'secondary', size: 'md' }), abierta && 'bg-surface-muted')}
+                  className={cn(buttonClasses({ variant: 'secondary', size: 'md' }), abierta && SELECCIONADO)}
                 >
                   <Table2 /> View Problem List
                 </button>
@@ -38,7 +38,7 @@ export function ProblemListFlotante({ procedimientoInicial, conTexto }: {
                 <button
                   type="button"
                   aria-label="View problem list"
-                  className={cn(BOTON_ACCION, abierta && 'border-dash-blue bg-dash-count-bg text-dash-blue-hover hover:bg-dash-count-bg')}
+                  className={cn(BOTON_ACCION, abierta && SELECCIONADO)}
                 >
                   <Table2 className="size-[18px] shrink-0" />
                   <span className={ETIQUETA_EXPANDIBLE}>View problem list</span>

@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { BLOCK_STYLE, fmtExacta, type EventoConFecha } from './calendar-data'
+import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
 /* Un turno en el calendario. Ver Elements / Appointment cards.
 
@@ -16,8 +17,8 @@ import { BLOCK_STYLE, fmtExacta, type EventoConFecha } from './calendar-data'
 export type FormaTurno = 'bloque' | 'chip' | 'fila'
 
 const FORMA: Record<FormaTurno, string> = {
-  bloque: 'cursor-grab overflow-hidden px-1.5 py-1 transition-shadow hover:shadow-md active:cursor-grabbing',
-  chip: 'flex cursor-grab items-center gap-1.5 overflow-hidden px-1.5 py-1 active:cursor-grabbing',
+  bloque: 'cursor-grab overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
+  chip: 'flex cursor-grab items-center gap-1.5 overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
   fila: 'flex items-center gap-2 px-2.5 py-2',
 }
 
@@ -32,7 +33,7 @@ export function TurnoCalendario({
     <button
       type="button"
       {...props}
-      className={cn('rounded-r-[3px] border-l-[3px] text-left', FORMA[forma], className)}
+      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], className)}
       style={{ backgroundColor: s.bg, borderLeftColor: s.bar, ...style }}
     >
       {forma === 'bloque' && (
