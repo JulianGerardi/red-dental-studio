@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
-### Clinical Mode: Dental assessment y Periodontal como red.dev ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Clinical Mode: Dental assessment y Periodontal como red.dev ([#237](https://github.com/JulianGerardi/red-dental-studio/pull/237))
 - **Acciones de los exámenes** (`ExamLayout`): Add Procedure, Add Condition y View Problem List con texto visible
   (`ui/button` secondary md) y fijas arriba al scrollear. `ProblemListFlotante` suma `conTexto`.
 - **Selected area desde el chart** (`dental/seleccionChart.ts`): piezas, cuadrante, arcada o Mouth. Ya no hay área fija.
