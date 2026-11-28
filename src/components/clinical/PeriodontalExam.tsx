@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChartColumn, Check, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { LIENZO_CHART } from '@/lib/estilos'
+import { LIENZO_CHART, TARJETA_PANEL } from '@/lib/estilos'
 import { Alert } from '@/components/ui/alert'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -127,7 +127,7 @@ export function PeriodontalExam() {
           </div>
         </div>
 
-        <div ref={setLienzo} className={cn('relative flex min-w-0 flex-col gap-3 overflow-x-auto rounded-xl border border-line p-4', LIENZO_CHART)} data-examen>
+        <div ref={setLienzo} className={cn('relative flex min-w-0 flex-col gap-3 overflow-x-auto p-4', TARJETA_PANEL, LIENZO_CHART)} data-examen>
           <OdontogramEmbed
             vista="perio" arcadaPerio={arcada === 'Maxilar' ? 0 : 1} controlesAbiertos={false} onCerrarControles={() => {}}
             accionesBarra={borrador ? undefined : <BotoneraDientes raiz={lienzo} denticion={false} />}

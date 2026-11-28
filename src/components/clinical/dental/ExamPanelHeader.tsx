@@ -18,7 +18,7 @@ export function ExamPanelHeader({
     <div className="flex w-full flex-wrap items-center justify-between gap-2">
       <Tabs aria-label="Exam panel" tabs={EXAM_PANEL_TABS} value={tab} onChange={onTabChange} />
       {tab === 'Findings' ? (
-        <button type="button" disabled title="Available once the exam has been charted" className="flex h-7 items-center gap-1.5 rounded-md bg-surface-muted px-2.5 text-[11px] font-semibold text-ink-faint">
+        <button type="button" disabled className="flex h-7 items-center gap-1.5 rounded-md bg-surface-muted px-2.5 text-[11px] font-semibold text-ink-faint">
           <Plus className="size-3" /> No finding
         </button>
       ) : (

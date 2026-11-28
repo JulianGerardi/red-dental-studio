@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: cards de los exámenes parejas y tooltips como red.dev ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+- Card de Dental assessment, Periodontal, Extraoral e Intraoral con `TARJETA_PANEL` (sin `border`); el `.chart` de la
+  librería como tarjeta interna en `odontogram-theme.css`. Extraoral e Intraoral centran el gráfico.
+- Sin tooltip en Add Procedure, Add Condition, View Problem List (`conTexto`) y No finding. `BotoneraDientes`: tooltip
+  con el texto de red.dev (`ayuda`) sólo en arcadas, cuadrantes, Mouth, Clear y flechas; se va `angosto`.
+
 ### Clinical Mode: Periodontal del alto de Dental assessment ([#240](https://github.com/JulianGerardi/red-dental-studio/pull/240))
 - `ExamLayout` suma `findingsAlAlto`: Findings hasta el final del examen con scroll adentro. Lo usan Dental assessment y
   Periodontal; los demás exámenes no cambian.
