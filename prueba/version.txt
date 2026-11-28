@@ -1,1 +1,1 @@
-claude/clinical-overview-tab e9cb4f4f5ceb65a9453d7931e0155044aa0844a7
+claude/normalizar-hovers-globos ada38e97649ded17e1292b64a0b8c995340368f4
