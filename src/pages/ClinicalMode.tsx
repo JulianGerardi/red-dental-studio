@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Stethoscope } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
+import { TARJETA_PANEL } from '@/lib/estilos'
 import { EmptyState } from '@/components/ui/empty-state'
 import { OdontogramaOverview } from '@/components/clinical/OdontogramaOverview'
 import { ClinicalTopBar } from '@/components/clinical/ClinicalTopBar'
@@ -159,19 +160,24 @@ export default function ClinicalMode() {
       <div className="mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
       <h1 className="sr-only">Clinical Mode · {nombrePaciente ?? 'John Smith'}</h1>
-      <ClinicalTopBar
-        volverA={`/patients/${id ?? patient.id}`}
-        encuentro={encuentro}
-        onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
-        onOverview={() => setEnOverview(true)}
-        enOverview={enOverview}
-      />
-
-      <div className="mt-4">
-        <ClinicalToolbar
-          pestana={enOverview ? ('' as Pestana) : pestana}
-          onPestana={irA}
-        />
+      {/* Barra y botonera en una sola card, como la opción A (clinical-mode.md, 2026-11-28). */}
+      <div className={TARJETA_PANEL}>
+        <div className="px-4 py-3 sm:px-5">
+          <ClinicalTopBar
+            volverA={`/patients/${id ?? patient.id}`}
+            paciente={nombrePaciente ?? 'John Smith'}
+            encuentro={encuentro}
+            onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
+            onOverview={() => setEnOverview(true)}
+            enOverview={enOverview}
+          />
+        </div>
+        <div className="border-t border-line-soft px-4 pt-3 pb-2 sm:px-5">
+          <ClinicalToolbar
+            pestana={enOverview ? ('' as Pestana) : pestana}
+            onPestana={irA}
+          />
+        </div>
       </div>
 
       {/* Los findings son del paciente: el provider queda montado al cambiar de examen y los conserva. */}

@@ -4579,3 +4579,58 @@ y el ⋮ de una Pending trae *Edit, Request, Cancel, Delete*.
 - **Patient Summary:** el ojo pasa a un ⋮ con *View clinical note*. Una nota ajena sin permiso no tiene menú.
 
 **Regla para las tablas de Clinical Mode:** el contenido de una fila se abre desde su ⋮, nunca tocando la fila.
+
+## Barra y botonera en una card (2026-11-28)
+
+Sin historia de Jira: pedido de diseño de Julián. Se le mostraron cuatro propuestas con la misma información (ficha
+del paciente en una card, barra liviana en grupos, banda de modo clínico y botonera lateral) y eligió la **A**, con
+dos cambios suyos: Exit y Overview quedan como estaban y la botonera conserva sus pestañas.
+
+- **Una sola card** (`TARJETA_PANEL`) con dos filas: la barra arriba y la botonera abajo, separadas por una línea.
+- **Barra**: Exit y Overview (íconos que se abren con su texto, igual que antes) · las constantes con su rótulo
+  (Age / Sex / Height / Weight) · los contadores **con su nombre** y el número en una pastilla; el 0 va en gris ·
+  al final CC y TR, el profesional y el botón del encuentro.
+- **Botón del encuentro igual al del Patient Dashboard**: el mismo verde (`bg-green`), radio de 8, texto de 13/600 y
+  chevron separado. Los estilos viven en `lib/encuentro` (`BOTON_ENCUENTRO`) y los usan las dos pantallas.
+- **Switch Exams / Records** en lugar del desplegable "Exams" (resuelve la anomalía 79). Cada lado vuelve al último
+  examen o registro abierto (por defecto Vitals y Treatment plan). Las pestañas no cambian.
+- **Anchos**: en una fila desde 1440px (era 1420 antes de dejar Exit siempre visible). Más angosto, los contadores bajan a su propia línea: la fila completa más el
+  hover de Exit no entraba (a 1440 queda justa). En tablet el grupo del encuentro también envuelve; en el teléfono
+  todo envuelve y el botón del encuentro ocupa el ancho entero.
+- e2e: los que abrían el menú "Exams" ahora usan el switch Records.
+
+### Ajustes de Julián sobre la card (2026-11-28)
+
+- **Sombra**: la card ya usaba `shadow-panel`, la misma de Treatment plan, el odontograma y las cards del Patient
+  Dashboard (medido con los estilos calculados).
+- **Contadores más chicos, con el hover de la app**: son el botón secundario `sm` (28 px) en pill, con `ui/count`; el
+  0 en gris y el abierto en `surface-muted`. **Overview** inactivo tiene el mismo hover gris que Exit; activo sigue azul.
+- **Paciente junto a sus constantes**: avatar y nombre con el mismo rótulo y valor (Patient / Age / Sex / Height /
+  Weight). Ahora es el nombre real del paciente (`John Smith` en `/patients/1`). **Anomalía:** el "Julio Perez" del
+  Figma era el profesional (es un proveedor en los datos, "Dr. Julio Perez"); Julián lo leyó como el paciente. El
+  profesional dejó de verse en la barra.
+- **Un solo verde**: el CC completo usa `bg-green`, el de Start encounter y la ficha del paciente (antes
+  `status-ok`, #28c563). `ClinicalBadge` sólo se usa en esta barra.
+- **El popover de los contadores con el lenguaje de la app** (`ClinicalPopover`, también en el Patient Dashboard):
+  fondo blanco con el borde y la sombra de los menús, filas con hover gris en vez del azul, estado con `ui/pill`,
+  editar con el botón ghost y "Add …" como botón secundario a lo ancho. El de Referrals y CC/TR, igual.
+
+### Avatar fuera y todo con piezas de la app (2026-11-28)
+
+- **Sin avatar del paciente.** Su cuadrado azul quedaba al lado del de Overview y se leían como dos botones iguales.
+  Se descartaron achicarlo (seguía siendo un cuadrado azul junto a otro) y separarlo (costaba ancho en una fila que
+  ya entra justa). El nombre queda como un dato más: rótulo Patient y valor, igual que Age o Sex. El avatar sigue
+  siendo uno solo para toda la app (azul): no se inventó una variante gris.
+- **Contador abierto en azul**, con `Count active`: el mismo lenguaje que las cards clínicas del Patient Dashboard
+  (Medication, Allergies) cuando están abiertas. Cerrado, hover del botón secundario (`surface-subtle`), el de Cancel,
+  Export o Filter.
+- **Switch Exams / Records = `ui/tabs`** (sm): el segmentado de la app, con la activa en azul. Es `role=tab`; los e2e
+  lo buscan así.
+
+### Globo, Exit visible y aire (2026-11-28)
+
+- Los contadores llevan el **`Globo`** de la app (`dashboard/primitives`, "el único contador"): azul con número
+  blanco; abierto, invertido. Con 0 no se muestra, como en toda la app (Referrals queda sólo con su nombre).
+- **Exit Clinical Mode siempre con su texto**, a pedido de Julián; Overview sigue abriéndose al pasar el mouse.
+- Más aire entre el bloque del paciente y los contadores (8 px más a cada lado de la regla).
+- La fila entra en una línea desde **1440px** (medido con el hover de Overview: 1294 de 1304).
