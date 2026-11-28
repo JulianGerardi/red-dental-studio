@@ -1,1 +1,1 @@
-claude/location-hover 208feb83a3ed0d2a8bfc7dc84afd8266d376534b
+claude/cards-examenes f7d01c7448ebedd247f5ac5a587617928c7658f0
