@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: a la ficha se entra sólo desde el ⋮ (Patient Summary, Lab order, Prescription y Referral) ([#230](https://github.com/JulianGerardi/red-dental-studio/pull/230))
+- **Sin clic en la fila** en las cuatro tablas (`RegistrosPanel` y `PatientSummaryPanel` pierden `onRowClick`).
+- **Lab order, Prescription y Referral:** *Edit* en Pending; fuera de Pending, *View* (sólo lectura) y *Edit* apagado.
+- **Patient Summary:** el ojo pasa a un ⋮ con *View clinical note*.
+- Regla y porqué en `modulos/clinical-mode.md` (octava vuelta).
+
+### Patient Summary: varios procedimientos con "+N" y la lista ([#230](https://github.com/JulianGerardi/red-dental-studio/pull/230))
+- *Procedures*: con uno, el código como texto; con varios, el primero y "+N" (texto azul), que abre *Procedures (N)* con
+  `ui/popover`: código, nombre y zona · estado de cada uno, sin abrir la nota. Escenarios de 1, 2, 3 y 6 en
+  `data/historial`. Detalle en `modulos/clinical-mode.md` (séptima vuelta).
+
 ### Lab order, Prescription y Referral: el paginador de todas las tablas (CON-2212, CON-2214, CON-2321) ([#231](https://github.com/JulianGerardi/red-dental-studio/pull/231))
 - El paginador sólo aparece con más de una página y estas tablas tenían 9, 7 y 7 registros. Se suman registros viejos
   de ejemplo, todos cerrados, hasta las cantidades del paciente en red.dev (15, 20 y 14): se ve `‹ 1 2 ›`.
