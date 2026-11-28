@@ -8,7 +8,7 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { BOTON_ENCUENTRO, type EstadoEncuentro } from '@/lib/encuentro'
-import { BOTON_EXPANDIBLE } from '@/lib/estilos'
+import { BOTON_EXPANDIBLE, SELECCIONADO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
 import { ENCUENTRO_HOY } from '@/data/historial'
@@ -210,8 +210,8 @@ export function ClinicalTopBar({
   const cuenta = (c: Contador) =>
     CATEGORIA_DE[c.id] ? items[CATEGORIA_DE[c.id]].length : c.items.length
 
-  /* Contadores: botón secundario de la app en pill con el Globo; abierto, azul como las cards clínicas del Patient Dashboard
-     (clinical-mode.md, 2026-11-28). */
+  /* Contadores: botón secundario de la app en pill con el Globo; abierto, azul pleno como las cards clínicas del Patient
+     Dashboard (README, "Seleccionado", 2026-11-28). */
   const contadorBoton = (c: Contador) => {
     const on = flot?.tipo === 'contador' && flot.c.id === c.id
     const n = cuenta(c)
@@ -224,8 +224,8 @@ export function ClinicalTopBar({
           setFlot(on ? null : { tipo: 'contador', c, rect: e.currentTarget.getBoundingClientRect() })
         }
         className={cn(
-          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-full pr-1.5',
-          on && 'border-dash-blue bg-dash-blue text-white hover:bg-dash-blue-hover active:bg-dash-blue-active',
+          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-full',
+          on && SELECCIONADO,
         )}
       >
         {c.titulo}

@@ -1,6 +1,7 @@
 import { forwardRef, Fragment, type ButtonHTMLAttributes } from 'react'
 import { ListFilter, Search, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { SELECCIONADO } from '@/lib/estilos'
 import { Globo } from '@/components/ui/globo'
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -40,7 +41,7 @@ const TAMANO = {
 export const filterTriggerClasses = (size: keyof typeof TAMANO = 'md', aplicado = false) => cn(
   'focus-visible:outline-dash-blue inline-flex shrink-0 items-center rounded-md border font-medium whitespace-nowrap shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors disabled:pointer-events-none disabled:opacity-50',
   TAMANO[size],
-  aplicado ? 'border-dash-blue bg-info-bg text-dash-blue' : 'data-[state=open]:border-dash-blue border-line bg-surface text-ink hover:bg-surface-muted',
+  aplicado ? SELECCIONADO : 'data-[state=open]:border-dash-blue border-line bg-surface text-ink hover:bg-surface-muted',
 )
 
 /* El botón del filtro. Solo, sin menú, sirve para los filtros que todavía no filtran. */
@@ -60,7 +61,7 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
   >
     <ListFilter aria-hidden />
     Filter
-    <Globo n={count} texto={['filter applied', 'filters applied']} size="sm" sinTooltip />
+    <Globo n={count} texto={['filter applied', 'filters applied']} invertido sinTooltip />
   </button>
 ))
 FilterTrigger.displayName = 'FilterTrigger'

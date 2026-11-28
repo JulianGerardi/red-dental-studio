@@ -256,3 +256,5 @@ Parte de la regla de globos y hovers ([README](../README.md), 2026-11-28). Sin h
    negrita, como en el Inbox de Notion.
 4. El globo de la campana es `ui/globo` sm: crece con dos dígitos y pasa a "99+" (antes era un círculo fijo de 16 px).
 5. *Mark all as read* del panel es `ui/button` link (subrayado al pasar el mouse) y el ojo de la fila va en negro.
+
+**Actualización (2026-11-28, contadores):** el globo de la campana pasa a rojo (`Globo aviso`); los demás contadores son punto y número azul. Ver [README](../README.md), *Contadores con punto y número*.

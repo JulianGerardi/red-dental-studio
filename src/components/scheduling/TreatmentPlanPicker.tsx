@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Pill } from '@/components/ui/pill'
 import { InfoTip } from '@/components/ui/info-tip'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -80,7 +81,7 @@ export function Seleccionable({
       className={cn(
         'flex w-full cursor-pointer gap-3 rounded-lg border text-left transition-colors',
         barra && 'border-l-[3px]',
-        on ? 'border-dash-blue bg-info-subtle' : 'border-line bg-surface hover:bg-surface-muted',
+        on ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted',
         className,
       )}
     >

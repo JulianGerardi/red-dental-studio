@@ -10,6 +10,7 @@ import { aviso } from '@/components/ui/toaster'
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { slug } from '@/data/patientsStore'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 export type Appointment = {
   name: string
@@ -45,7 +46,7 @@ export const ACCION_TURNO: Record<AccionTurno, ButtonVariant> = {
    - La acción que sigue (Check Out, Cancel) va a lo ancho del pie: es lo que
      más se toca en la lista, y así se toca sin apuntar.
    - Click en la card abre la ficha rápida del paciente anclada a ella; el
-     anillo azul marca cuál la abrió mientras está abierta.
+     la card que la abrió queda seleccionada (celeste con borde) mientras está abierta.
    - La misma card sirve para Appointments y Waiting Room: un turno se ve igual
      antes y después de llegar. */
 export function AppointmentCard({
@@ -59,7 +60,7 @@ export function AppointmentCard({
   appt: Appointment
   /** Identifica la card entre los dos paneles. */
   id?: string
-  /** Con el popup abierto: la card queda marcada con el anillo azul. */
+  /** Con el popup abierto: la card queda seleccionada (TARJETA_SELECCIONADA). */
   activa?: boolean
   onSelect?: (appt: Appointment, el: HTMLElement, id?: string) => void
   onEdit?: (appt: Appointment) => void
@@ -80,10 +81,7 @@ export function AppointmentCard({
       className={cn(
         'flex flex-col gap-2.5 p-3',
         onSelect && 'cursor-pointer transition-colors hover:bg-surface-muted',
-        /* Mismo anillo que el FAB de Scheduling: outline + offset, con el
-           hueco transparente para que se vea el fondo del panel. */
-        '[outline-style:solid] outline-[3px] outline-offset-[3px] outline-transparent transition-[outline-color]',
-        activa && 'outline-[var(--color-dash-ring)]',
+        activa && TARJETA_SELECCIONADA,
       )}
       onClick={(e) => onSelect?.(appt, e.currentTarget, id)}
     >

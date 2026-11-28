@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { TARJETA_PANEL } from '@/lib/estilos'
+import { TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
@@ -227,7 +227,7 @@ export function PatientSidePanel({
         <Link
           to={`${basePath}/clinical-mode`}
           data-tour="pat-clinical-mode"
-          className="text-dash-blue flex w-full items-center justify-center gap-2 rounded-md bg-info-bg py-2 text-[13px] font-medium"
+          className="text-dash-blue flex w-full items-center justify-center gap-2 rounded-md bg-info-bg py-2 text-[13px] font-medium transition-colors hover:bg-info-strong-bg"
         >
           <Eye className="size-3.5" /> Clinical Mode
         </Link>
@@ -244,7 +244,7 @@ export function PatientSidePanel({
             <Link
               to={`${basePath}/clinical-mode`}
               aria-label="Clinical Mode"
-              className="text-dash-blue flex size-9 items-center justify-center rounded-md bg-info-bg"
+              className="text-dash-blue flex size-9 items-center justify-center rounded-md bg-info-bg transition-colors hover:bg-info-strong-bg"
             >
               <Eye className="size-4" />
             </Link>
@@ -296,7 +296,7 @@ export function PatientSidePanel({
             'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
             colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
             section === key
-              ? 'bg-dash-blue border-dash-blue text-white'
+              ? `${SELECCIONADO} lg:border lg:border-dash-blue`
               : 'border-line bg-surface text-ink hover:bg-surface-muted lg:bg-transparent',
           )
           const contenido = (

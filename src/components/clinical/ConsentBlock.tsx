@@ -5,7 +5,7 @@ import { CircleCheck, CircleAlert, Download, FileSignature, FileText, History, M
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { CONSENTIMIENTO, type Firma, type Procedimiento } from '@/data/treatment-plan'
-import { ICONO_SUELTO } from '@/lib/estilos'
+import { ICONO_SUELTO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Pill } from '@/components/ui/pill'
 
@@ -137,8 +137,8 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
 
   return (
     <div
-      className="relative flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-surface shadow-panel py-2 pr-2 pl-4"
-      style={{ borderLeftWidth: 3, borderLeftColor: t.bar }}
+      className={cn(TARJETA_CON_BARRA, 'relative flex flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-4')}
+      style={{ borderLeftColor: t.bar }}
     >
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <FileSignature className={cn('size-4 shrink-0', t.icono)} aria-hidden />

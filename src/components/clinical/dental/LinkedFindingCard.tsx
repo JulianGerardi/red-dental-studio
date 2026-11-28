@@ -1,5 +1,7 @@
+import { cn } from '@/lib/utils'
 import { Calendar, Link2, Link2Off } from 'lucide-react'
 import { STATUS_STYLE, type Finding } from './data'
+import { TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Un hallazgo del examen para vincular al procedimiento: estado y fecha arriba, el nombre del hallazgo y, si tiene,
    sus superficies; link/unlink a la derecha. */
@@ -13,7 +15,7 @@ export function LinkedFindingCard({
   const style = STATUS_STYLE[finding.status]
   const nombre = finding.condition.charAt(0).toUpperCase() + finding.condition.slice(1)
   return (
-    <div className={`flex items-center gap-2 rounded-md border border-l-[3px] border-line bg-surface px-3 py-2.5 ${style.rail} ${linked ? 'border-dash-blue' : ''}`}>
+    <div className={cn(TARJETA_CON_BARRA, 'flex items-center gap-2 px-3 py-2.5', style.rail, linked && TARJETA_SELECCIONADA)}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className={`flex items-center gap-1 text-[11px] font-semibold ${style.text}`}>

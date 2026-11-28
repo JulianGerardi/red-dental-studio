@@ -11,8 +11,8 @@ export type EstadoFila = 'default' | 'selected' | 'inactive' | 'error' | 'disabl
 export const ESTADOS_FILA: EstadoFila[] = ['default', 'selected', 'inactive', 'error', 'disabled']
 
 const CAJA: Record<EstadoFila, string> = {
-  default: 'border-line bg-surface hover:border-line-strong',
-  selected: 'border-dash-blue bg-surface',
+  default: 'border-line bg-surface hover:bg-surface-muted',
+  selected: 'border-line bg-dash-count-bg',
   inactive: 'border-input-inactive bg-input-inactive-bg',
   error: 'border-field-error bg-dash-bad-bg',
   disabled: 'border-line bg-surface-muted',

@@ -1,6 +1,6 @@
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { cn } from '@/lib/utils'
-import { PADDING_PAGINA, ICONO_TACHO } from '@/lib/estilos'
+import { PADDING_PAGINA, ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Trash2, FileText, Pencil, Ban, UserMinus, Plus, TriangleAlert } from 'lucide-react'
@@ -417,7 +417,7 @@ export function SettingsEmployeeDetail() {
                             key={j}
                             type="button"
                             onClick={() => aviso.info(`${b.sala}, ${b.horas}`)}
-                            className="rounded-r-[3px] border-l-[3px] px-2 py-2 text-left transition-shadow hover:shadow-md"
+                            className={cn(TARJETA_CON_BARRA, 'px-2 py-2 text-left transition-[filter] hover:brightness-[0.97]')}
                             style={{ backgroundColor: t.bg, borderLeftColor: t.bar }}
                           >
                             <span className="block text-[11px] font-medium" style={{ color: t.fg }}>
