@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, TriangleAlert, X } from 'lucide-react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { OdontogramShell, clearSelection, type OdontogramThemeConfig } from 'react-advanced-odontogram'
+import { OdontogramShell, clearSelection, setPerioRowVisibility, type OdontogramThemeConfig, type PerioRowId } from 'react-advanced-odontogram'
 import { cn } from '@/lib/utils'
 import { OdontogramPanel } from '@/components/clinical/dental/OdontogramPanel'
 import { ToothInfoTrigger } from '@/components/clinical/dental/ToothInfoTrigger'
@@ -109,11 +109,17 @@ function EnBarra({ contenedor, children }: { contenedor: HTMLElement; children: 
       if (origen && el.parentElement !== origen) origen.appendChild(el)
     }
   }, [contenedor])
-  return <span ref={envoltorio} className="mr-auto flex min-w-0 items-center gap-1">{children}</span>
+  return <span ref={envoltorio} className="flex min-w-0 flex-1 items-center gap-1">{children}</span>
+}
+
+/* Las filas del chart periodontal de red.dev: sin Miller, PI, GI, mPI, mBI, CEJ ni concavidad; con KG y GT (clinical-mode.md, 2026-11-28). */
+const FILAS_PERIO: Record<PerioRowId, boolean> = {
+  plaque: true, bop: true, cal: true, gm: true, pd: true, furcation: true, mobility: true, kg: true, gt: true,
+  miller: false, pi: false, gi: false, mpi: false, mbi: false, cej: false, rootConcavity: false,
 }
 
 export function OdontogramEmbed({
-  controlesAbiertos, onCerrarControles, accionesBarra,
+  controlesAbiertos, onCerrarControles, accionesBarra, vista, arcadaPerio,
 }: {
   /** Controls, Statuses, Tooth details, Orthodontics, Caries y Diagnoses
       viven en un panel flotante que abre el FAB del examen, y se recorren
@@ -123,8 +129,29 @@ export function OdontogramEmbed({
   onCerrarControles: () => void
   /** Lo que va a la izquierda de la barra de Odontogram / Periodontal Status (la botonera de selección de DentAssmt). */
   accionesBarra?: React.ReactNode
+  /** Cada examen muestra una sola vista, sin el switch Odontogram / Periodontal Status: Dental assessment el odontograma
+      y Periodontal el sondaje (como red.dev). Sin `vista`, el switch queda. */
+  vista?: 'odontogram' | 'perio'
+  /** En Periodontal la arcada (0 Maxillary, 1 Mandibular) la elige el examen, arriba a la derecha. */
+  arcadaPerio?: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
+
+  /* La vista fija del examen: la librería recuerda la última, así que se corrige cada vez que se rearma. */
+  useEffect(() => {
+    const raiz = ref.current
+    if (!raiz || !vista) return
+    if (vista === 'perio') (Object.keys(FILAS_PERIO) as PerioRowId[]).forEach((id) => setPerioRowVisibility(id, FILAS_PERIO[id]))
+    const id = vista === 'perio' ? 'appViewDentalChart' : 'appViewOdontogram'
+    const corregir = () => {
+      const boton = raiz.querySelector<HTMLButtonElement>(`#${id}`)
+      if (boton && !boton.classList.contains('is-active')) boton.click()
+    }
+    corregir()
+    const observer = new MutationObserver(corregir)
+    observer.observe(raiz, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [vista])
   const [pasos, setPasos] = useState<Paso[]>([])
   const [infoNodo, setInfoNodo] = useState<HTMLElement | null>(null)
   const [barraNodo, setBarraNodo] = useState<HTMLElement | null>(null)
@@ -273,13 +300,14 @@ export function OdontogramEmbed({
         controlesAbiertos && !minimizado && 'controles-abiertos',
       )}
       style={VARIABLES}
+      data-vista={vista}
     >
       <OdontogramShell themeConfig={TEMA} language="en" numberingSystem="UNIVERSAL" />
       <CarasLinguales raiz={ref.current} />
-      <PeriodontalTabs raiz={ref.current} />
+      <PeriodontalTabs raiz={ref.current} arcada={arcadaPerio} />
       <PerioPdArrastre raiz={ref.current} />
       {barraNodo && accionesBarra && <EnBarra contenedor={barraNodo}>{accionesBarra}</EnBarra>}
-      {barraNodo && (infoNodo || perioNodo) && (
+      {barraNodo && vista !== 'perio' && (infoNodo || perioNodo) && (
         <ToothInfoTrigger
           nodo={infoNodo}
           perioNodo={perioNodo}

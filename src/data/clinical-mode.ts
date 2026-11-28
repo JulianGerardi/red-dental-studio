@@ -120,6 +120,15 @@ export const PROBLEMAS: Problema[] = [
   { id: 'p12', fecha: '06/10/2026', ubicacion: '-', pieza: 1, superficie: '-', condicion: 'Impacted third molar', examen: 'Radiography', proveedor: 'Perez Martinez', nota: 'Patient prefers to wait until symptoms appear.', estado: 'Patient declined' },
   { id: 'p13', fecha: '06/02/2026', ubicacion: '-', pieza: 9, superficie: 'I', condicion: 'Enamel hypoplasia', examen: 'Dental assessment', proveedor: 'Michael Johnson', estado: 'No treatment needed' },
   { id: 'p14', fecha: '05/15/2026', ubicacion: '-', pieza: 12, superficie: '-', condicion: 'Gingival recession', examen: 'Periodontal', proveedor: 'Perez Martinez', estado: 'Discarded' },
+  /* Los activos del paciente de red.dev, para que la tabla pagine como allá (clinical-mode.md, 2026-11-28). */
+  { id: 'p15', fecha: '05/14/2026', ubicacion: '-', pieza: 10, superficie: 'D', condicion: 'Dental calculus', examen: 'Periodontal', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p16', fecha: '05/14/2026', ubicacion: '-', pieza: 11, superficie: 'D', condicion: 'Dental calculus', examen: 'Periodontal', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p17', fecha: '05/14/2026', ubicacion: 'Upper left', superficie: '-', condicion: 'Localized moderate chronic periodontitis', examen: 'Periodontal', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p18', fecha: '03/30/2026', ubicacion: '-', pieza: 15, superficie: '-', condicion: 'Screw endosteal dental implant, two-piece', examen: 'Dental assessment', proveedor: 'Perez Martinez', estado: 'Active' },
+  { id: 'p19', fecha: '03/30/2026', ubicacion: '-', pieza: 13, superficie: '-', condicion: 'Screw endosteal dental implant, two-piece', examen: 'Dental assessment', proveedor: 'Perez Martinez', estado: 'Active' },
+  { id: 'p20', fecha: '12/05/2025', ubicacion: '-', pieza: 4, superficie: '-', condicion: 'Acute apical abscess', examen: 'Dental assessment', proveedor: 'Perez Martinez', estado: 'Active' },
+  { id: 'p21', fecha: '12/01/2025', ubicacion: '-', pieza: 30, superficie: 'D, O', condicion: 'Root caries', examen: 'Dental assessment', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p22', fecha: '12/01/2025', ubicacion: '-', pieza: 6, superficie: 'I, M', condicion: 'Root caries', examen: 'Dental assessment', proveedor: 'Michael Johnson', estado: 'Active' },
 ]
 
 /* Pending: el caso del procedimiento se aceptó y espera para hacerse (CON-4052); no se elige a mano. */
