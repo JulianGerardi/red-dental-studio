@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: header y botonera en una card ([#232](https://github.com/JulianGerardi/red-dental-studio/pull/232))
+- Barra y botonera en una sola card. Barra: *Exit Clinical Mode* siempre con texto, Overview, el paciente con sus
+  constantes (Patient / Age / Sex / Height / Weight), contadores con nombre y `Globo`, CC/TR y el botón del encuentro.
+- El botón del encuentro sale de `lib/encuentro` › `BOTON_ENCUENTRO`, compartido con `PatientSidePanel`; CC usa el
+  mismo verde (`bg-green`). `ClinicalTopBar` recibe `paciente` (el "Julio Perez" del Figma era el profesional).
+- El desplegable "Exams" pasa a un switch Exams / Records con `ui/tabs` (`role=tab`); las pestañas no cambian.
+- `ClinicalPopover` (también en el Patient Dashboard): fondo de menú, filas con hover gris, `Pill` y botones estándar.
+- Una fila desde 1440px; más angosto, los contadores bajan a su línea. Detalle en `modulos/clinical-mode.md`.
+
 ### Lab order y Prescription: lo que faltaba para coincidir con red.dev (CON-2214, CON-2212) ([#226](https://github.com/JulianGerardi/red-dental-studio/pull/226))
 - **Teeth & surface** arranca en *Permanent* con el dibujo a la vista, sin *Initialize…*; la lista de temporarios se
   llama *Pediatric*. **Prescription** muestra la pestaña *Medication 1* desde la primera medicación.
