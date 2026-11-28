@@ -61,7 +61,7 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
   >
     <ListFilter aria-hidden />
     Filter
-    <Globo n={count} texto={['filter applied', 'filters applied']} size="sm" invertido sinTooltip />
+    <Globo n={count} texto={['filter applied', 'filters applied']} invertido sinTooltip />
   </button>
 ))
 FilterTrigger.displayName = 'FilterTrigger'

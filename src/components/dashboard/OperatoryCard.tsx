@@ -55,10 +55,10 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   const cabecera = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-1">
           <span className="text-dash-name truncate text-sm leading-none font-semibold">{room.name}</span>
           {/* Cuenta turnos, no personas; el tooltip lo aclara (CON-4180; dashboard.md, 2026-11-28). */}
-          <Globo n={cuantos} texto={['appointment today', 'appointments today']} invertido={abierta} />
+          <Globo n={cuantos} texto={['appointment today', 'appointments today']} className="text-sm leading-none" />
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <StatusPill tone={TONE[status]}>{status}</StatusPill>
@@ -75,7 +75,7 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 
   return (
-    <div className={cn('flex flex-col overflow-hidden rounded-lg border', OPERATORY_SURFACES[status], abierta && 'border-dash-blue')}>
+    <div className={cn('flex flex-col overflow-hidden rounded-lg border', OPERATORY_SURFACES[status])}>
       {onToggle ? (
         <button
           type="button" aria-expanded={!!abierta} onClick={onToggle} title={abierta ? `Hide ${room.name}'s day` : `Show ${room.name}'s day`}

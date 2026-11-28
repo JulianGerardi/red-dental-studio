@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SELECCIONADO } from '@/lib/estilos'
+import { Globo } from '@/components/ui/globo'
 
 /* Tabs de la app: un control segmentado -caja gris con la pestaña activa en
    azul-, el mismo que ya usaban a mano Ledger, Billing, Account, Employees,
@@ -94,6 +95,8 @@ export function Tabs<T extends string>({
             type="button"
             role="tab"
             aria-selected={activa}
+            /* El lector oye "All (9)": el contador es sólo el dibujo. */
+            aria-label={t.count && typeof (t.label ?? t.value) === 'string' ? `${t.label ?? t.value} (${t.count})` : undefined}
             tabIndex={activa ? 0 : -1}
             disabled={t.disabled}
             onClick={() => onChange(t.value)}
@@ -115,7 +118,7 @@ export function Tabs<T extends string>({
           >
             {Icono && <Icono aria-hidden />}
             {t.label ?? t.value}
-            {t.count !== undefined && t.count > 0 && <span className={cn('tabular-nums', activa ? 'text-white/80' : 'text-ink-faint')}>({t.count})</span>}
+            {t.count !== undefined && <Globo n={t.count} texto={['item', 'items']} invertido={activa} sinTooltip />}
             {t.alerta && (
               <>
                 <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', activa ? 'bg-surface ring-2 ring-field-error' : 'bg-field-error')} />

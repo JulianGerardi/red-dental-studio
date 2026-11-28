@@ -42,20 +42,20 @@ test('Con muchos turnos cada columna lleva su total y Show more', async ({ app, 
 test('Check in pasa la cita a la Waiting room y Check out la saca', async ({ app, screen }) => {
   await app.open('/')
   await expect(screen.getByRole('heading', 'Appointments 9 appointments to check in')).toBeVisible()
-  await expect(screen.getByText('Checked in · 1')).toBeVisible()
-  await expect(screen.getByText('On hold · 2')).toBeVisible()
-  await expect(screen.getByText('Ready to check out · 5')).toBeVisible()
+  await expect(screen.getByText(/^Checked in\s*·\s*1 patients?$/)).toBeVisible()
+  await expect(screen.getByText(/^On hold\s*·\s*2 patients?$/)).toBeVisible()
+  await expect(screen.getByText(/^Ready to check out\s*·\s*5 patients?$/)).toBeVisible()
   /* La fila dibuja su versión angosta y la ancha; se ve una. */
   await expect(screen.getByText(/^Waiting · 12 min$/).first()).toBeVisible()
 
   await screen.getByRole('button', /^Check in/).first().tap()
   await expect(screen.getByRole('heading', 'Appointments 8 appointments to check in')).toBeVisible()
   await expect(screen.getByRole('heading', 'Waiting room 9 patients in the waiting room')).toBeVisible()
-  await expect(screen.getByText('Checked in · 2')).toBeVisible()
+  await expect(screen.getByText(/^Checked in\s*·\s*2 patients?$/)).toBeVisible()
 
   await screen.getByRole('button', /^Check out/).first().tap()
   await expect(screen.getByRole('heading', 'Waiting room 8 patients in the waiting room')).toBeVisible()
-  await expect(screen.getByText('Ready to check out · 4')).toBeVisible()
+  await expect(screen.getByText(/^Ready to check out\s*·\s*4 patients?$/)).toBeVisible()
 })
 
 /* Las salas cerradas dicen quién está ahora y quién sigue; sin turnos, No bookings y no Unavailable. */
@@ -79,7 +79,7 @@ test('Pending task: tabs por tipo acotan la lista', async ({ app, screen }) => {
 
   await screen.getByRole('tab', /^Referrals/).tap()
   await expect(screen.getByText('Complete this task')).toHaveCount(2)
-  await expect(screen.getByText('Referrals · 2')).toBeVisible()
+  await expect(screen.getByText(/^Referrals\s*·\s*2 items?$/)).toBeVisible()
   /* Las dos entran sin pasar el tope: Pending task se queda sin botón. */
   await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(2)
 
@@ -122,7 +122,7 @@ test('La Waiting room se filtra por Visit stage', async ({ app, screen }) => {
   await screen.getByRole('menuitemcheckbox', /Ready to check out/).tap()
   await screen.getByRole('menuitemcheckbox', /Ready to check out/).press('Escape')
   await expect(screen.getByRole('heading', 'Waiting room 5 patients in the waiting room')).toBeVisible()
-  await expect(screen.getByText('On hold · 2')).toHaveCount(0)
+  await expect(screen.getByText(/^On hold\s*·\s*2 patients?$/)).toHaveCount(0)
   await expect(screen.getByRole('button', /^Check out/)).toHaveCount(5)
 })
 

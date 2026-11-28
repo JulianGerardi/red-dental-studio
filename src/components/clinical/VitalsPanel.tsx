@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui/alert'
 import {
   VITALES, VITAL_COLOR, AVISO_PRESION, type Vital, type EstadoVital,
 } from '@/data/clinical-mode'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* Figma 4106:205304 "Vitals — Section (Entry Form)", con sus cuatro estados:
    vacío, cargado, con indicadores de estado y con el aviso azul.
@@ -216,7 +216,7 @@ export function TarjetaVital({ v, aviso: conAviso }: { v: Vital; aviso?: boolean
               onClick={() => setGrupo(g)}
               className={cn(
                 'rounded-md px-3 py-1 text-[12px] font-medium transition-colors',
-                grupo === g ? TARJETA_SELECCIONADA : 'text-ink-medium hover:bg-surface',
+                grupo === g ? SELECCIONADO : 'text-ink-medium hover:bg-surface',
               )}
             >
               {g}
@@ -253,7 +253,7 @@ export function TarjetaVital({ v, aviso: conAviso }: { v: Vital; aviso?: boolean
               onClick={() => setUnidad(u)}
               className={cn(
                 'rounded-md px-3 py-1 text-[12px] font-medium transition-colors',
-                unidad === u ? TARJETA_SELECCIONADA : 'text-ink-medium hover:bg-surface',
+                unidad === u ? SELECCIONADO : 'text-ink-medium hover:bg-surface',
               )}
             >
               {u}

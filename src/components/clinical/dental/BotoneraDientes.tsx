@@ -5,7 +5,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { UNIVERSAL_A_FDI } from './estadoOdontograma'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* La botonera de la app real (red.dev, Dental assessment): dentición, arcadas, cuadrantes, limpiar y moverse de pieza en
    pieza. Maneja la selección de la librería del odontograma: sus botones de selección (por id) para todas y las arcadas, y
@@ -19,7 +19,7 @@ const CUADRANTES = [1, 2, 3, 4].map((q) => UNIVERSAL_A_FDI.slice((q - 1) * 8, q 
 
 const GRUPO = 'inline-flex shrink-0 items-stretch divide-x divide-line overflow-hidden rounded-md border border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]'
 const SEGMENTO = 'flex h-8 items-center gap-1.5 px-2.5 text-[13px] font-medium text-ink-medium transition-colors hover:bg-surface-muted hover:text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-dash-blue'
-const ELEGIDO = `${TARJETA_SELECCIONADA} hover:text-white`
+const ELEGIDO = `${SELECCIONADO} hover:text-white`
 
 type Grupo = 'all' | 'upper' | 'lower' | `q${number}` | null
 

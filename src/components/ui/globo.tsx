@@ -1,41 +1,46 @@
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
-/* El único contador de la app, el de la campana: azul con el número en blanco. Cero no se muestra, tope 99+, y el texto
-   dice qué se cuenta. md (20 px) junto a un título; sm (16 px) sobre un ícono o dentro de un botón (README, "Globos y
-   hovers", 2026-11-28). */
-export const GLOBO_TAMANOS = {
-  md: 'h-5 min-w-5 px-1.5 text-[11px]',
-  sm: 'h-4 min-w-4 px-1 text-[10px]',
-} as const
-
-export function Globo({ n, texto, valor, invertido, sinTooltip, size = 'md', className }: {
+/* El contador de la app: punto y número azul al lado de lo que cuenta ("Appointments · 9"), con la estructura del rótulo
+   de la Waiting Room ("CHECKED IN · 1"); toma el tamaño de letra del texto que acompaña. Sólo la campana va en globo
+   rojo (`aviso`): es lo único que pide atención. Cero no se muestra, tope 99+, y el texto dice qué se cuenta (README,
+   "Contadores", 2026-11-28). */
+export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, className }: {
   n: number
   /** Qué se cuenta, en singular y plural ("appointment to check in"): lo dicen el tooltip y el lector de pantalla. */
   texto: [string, string]
   /** Lo que se ve en vez del número, para una proporción ("7/9"). Con valor, el cero también se muestra. */
   valor?: string
-  /** Sobre un fondo azul (la card clínica abierta): fondo claro con el número azul. */
+  /** Sobre un fondo azul (un filtro aplicado, un contador abierto): punto y número en blanco. */
   invertido?: boolean
   /** Dentro de un botón no va tooltip: alcanza con el texto para el lector. */
   sinTooltip?: boolean
-  size?: keyof typeof GLOBO_TAMANOS
+  /** El globo rojo de la campana: avisa que hay algo sin leer. */
+  aviso?: boolean
   className?: string
 }) {
   if (n <= 0 && valor === undefined) return null
-  const detalle = `${valor ?? n} ${n === 1 ? texto[0] : texto[1]}`
-  const globo = (
+  const nombre = n === 1 ? texto[0] : texto[1]
+  const detalle = `${valor ?? n} ${nombre}`
+  const numero = valor ?? (n > 99 ? '99+' : n)
+  /* El número se lee como está y el lector suma qué se cuenta; con "99+" lee el número exacto. */
+  const contenido = numero === '99+'
+    ? <><span aria-hidden>{numero}</span><span className="sr-only">{detalle}</span></>
+    : <>{numero}<span className="sr-only"> {nombre}</span></>
+  const globo = aviso ? (
     <span
       data-slot="globo"
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full leading-none font-semibold whitespace-nowrap tabular-nums',
-        GLOBO_TAMANOS[size],
-        invertido ? 'bg-info-bg text-dash-blue' : 'bg-dash-blue text-white',
+        'inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-dash-bad-fg px-1 text-[10px] leading-none font-semibold whitespace-nowrap text-white tabular-nums dark:bg-dash-bad-hover',
         className,
       )}
     >
-      <span aria-hidden>{valor ?? (n > 99 ? '99+' : n)}</span>
-      <span className="sr-only">{detalle}</span>
+      {contenido}
+    </span>
+  ) : (
+    <span data-slot="globo" className={cn('inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap tabular-nums', className)}>
+      <span aria-hidden className={invertido ? 'text-white/70' : 'text-ink-faint'}>·</span>
+      <span className={cn('font-semibold', invertido ? 'text-white' : 'text-dash-blue')}>{contenido}</span>
     </span>
   )
   if (sinTooltip) return globo

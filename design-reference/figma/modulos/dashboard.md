@@ -1280,3 +1280,7 @@ que no hicieron check in, no los del día); y si con tantos globos azules juntos
 **Actualización (2026-11-28, globos y hovers):** `Globo` se movió a `ui/globo` y ahora lo usan también la campana, Filter
 y Columns (tamaño sm, 16 px) y lo que quedaba con `ui/count` (FilaDetalle, PermissionsPicker), que se borró. Ver la regla
 en el [README](../README.md).
+
+**Actualización (2026-11-28, contadores y seleccionado):** los contadores de los paneles y las salas son punto y número azul (*Appointments · 9*), y la card de turno o la sala abierta se marcan con el `dash-count-bg` de Find patient. Ver [README](../README.md).
+
+**Waiting room (2026-11-28):** las etapas (*Checked in*, *On hold*, *Ready to check out*) se separan 16 px entre sí y el rótulo 8 px de sus cards; antes iban pegados.

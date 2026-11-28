@@ -126,15 +126,15 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                     aria-expanded={activa}
                     className="flex w-full items-center gap-2.5 px-4 py-3"
                   >
-                    <Icon className={cn('size-4 shrink-0', activa ? 'text-white' : 'text-ink')} />
-                    <span className={cn('truncate text-[13px] font-semibold', activa ? 'text-white' : 'text-ink')}>
+                    <Icon className="size-4 shrink-0 text-ink" />
+                    <span className="truncate text-[13px] font-semibold text-ink">
                       {label}
                     </span>
-                    <Globo n={items[label].length} texto={['item on record', 'items on record']} invertido={activa} sinTooltip />
+                    <Globo n={items[label].length} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
                     <ChevronDown
                       className={cn(
                         'ml-auto size-4 shrink-0 transition-transform',
-                        activa ? 'rotate-180 text-white' : 'text-ink-muted',
+                        'text-ink-muted', activa && 'rotate-180',
                       )}
                     />
                   </button>

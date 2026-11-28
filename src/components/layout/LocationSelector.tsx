@@ -3,6 +3,7 @@ import { MapPin, ChevronDown, Search, Check, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
+import { Globo } from '@/components/ui/globo'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
 
@@ -52,11 +53,11 @@ export function Fila({
     <div
       className={cn(
         'flex items-start gap-2.5 rounded-[10px] border border-l-[3px] p-2.5 transition-colors',
-        actual ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-transparent hover:bg-surface-muted',
+        actual ? cn('border-transparent', TARJETA_SELECCIONADA) : 'border-transparent hover:bg-surface-muted',
       )}
     >
       <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-start gap-2.5 text-left">
-        <span className="bg-dash-count-bg text-dash-blue-hover flex size-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold">
+        <span className={cn('text-dash-blue-hover flex size-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold', actual ? 'bg-surface' : 'bg-dash-count-bg')}>
           {iniciales(loc.name)}
         </span>
         <span className="min-w-0 flex-1">
@@ -174,15 +175,10 @@ export function LocationSelector() {
             'motion-safe:animate-[loc-in_140ms_ease-out]',
           )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-base leading-[1.3] font-semibold text-ink">Select location</p>
-            {/* Contador en texto plano: es un dato de contexto, no un estado
-                que merezca una pastilla de color. Y sigue a la lista — el
-                frame decía 40 con dos. */}
-            <span className="shrink-0 text-[11px] text-ink-faint">
-              {total} {total === 1 ? 'location' : 'locations'}
-            </span>
-          </div>
+          {/* El contador de la app al lado del título; sigue a la lista (el frame decía 40 con dos). */}
+          <p className="text-base leading-[1.3] font-semibold text-ink">
+            Select location <Globo n={total} texto={['location', 'locations']} sinTooltip />
+          </p>
 
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
@@ -202,7 +198,7 @@ export function LocationSelector() {
             {favs.length > 0 && (
               <>
                 <p className="px-1 pt-1 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
-                  Favorites
+                  Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} sinTooltip />
                 </p>
                 {favs.map((loc) => (
                   <Fila
@@ -217,7 +213,7 @@ export function LocationSelector() {
               <>
                 {favs.length > 0 && (
                   <p className="px-1 pt-2 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
-                    All locations
+                    All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} sinTooltip />
                   </p>
                 )}
                 {resto.map((loc) => (

@@ -20,7 +20,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, TARJETA_SELECCIONADA, SELECCIONADO } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO } from '@/lib/estilos'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button, buttonClasses } from '@/components/ui/button'
@@ -426,7 +426,7 @@ export function Rail({
         aria-current={vista === 'unassigned' ? 'page' : undefined}
         className={cn(
           'flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors',
-          vista === 'unassigned' ? TARJETA_SELECCIONADA : 'text-ink hover:bg-surface-muted',
+          vista === 'unassigned' ? SELECCIONADO : 'text-ink hover:bg-surface-muted',
         )}
       >
         <Captions className="size-4 shrink-0" /> Unassigned items
@@ -466,7 +466,7 @@ export function Rail({
                           aria-label={`${c.nombre}, ${c.estado}`}
                           className={cn(
                             'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors',
-                            on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
+                            on ? SELECCIONADO : 'hover:bg-surface-muted',
                           )}
                         >
                           <span className="bg-warning flex size-5 shrink-0 items-center justify-center rounded text-white">

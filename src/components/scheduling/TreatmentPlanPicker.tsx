@@ -81,7 +81,7 @@ export function Seleccionable({
       className={cn(
         'flex w-full cursor-pointer gap-3 rounded-lg border text-left transition-colors',
         barra && 'border-l-[3px]',
-        on ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-line bg-surface hover:bg-surface-muted',
+        on ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted',
         className,
       )}
     >

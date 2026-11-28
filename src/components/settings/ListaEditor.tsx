@@ -87,7 +87,7 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
     <li
       className={cn(
         'flex items-start gap-2 rounded-lg border py-2.5 pr-2 pl-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-dash-blue/40',
-        elegido ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-line bg-surface hover:bg-surface-muted',
+        elegido ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted',
       )}
     >
       {to ? (

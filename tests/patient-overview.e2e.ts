@@ -36,7 +36,7 @@ test('Pending task: tabs por tipo acotan la lista y el resto se ve scrolleando, 
 
   await screen.getByRole('tab', /^Referrals/).tap()
   await expect(screen.getByText('Complete this task')).toHaveCount(2)
-  await expect(screen.getByText('Referrals · 2')).toBeVisible()
+  await expect(screen.getByText(/^Referrals\s*·\s*2 items?$/)).toBeVisible()
 
   await screen.getByRole('tab', /^All/).tap()
   // Llegar a la última fila montada acerca el scroll al final y carga la tanda siguiente.

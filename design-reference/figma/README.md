@@ -881,29 +881,42 @@ celeste las notificaciones sin leer se distinguen bien sólo con el punto y la n
 
 Julián: al apretar una card de Appointments o de Rooms, los filtros, *Today* y las cards clínicas del Patient Dashboard se
 marcaban distinto (celeste con borde, anillo azul separado, azul pleno), y el *Week* del calendario iba azul sin borde.
-Primero se probó celeste con borde para todo; Julián eligió **azul pleno con texto blanco**, el mismo par del botón
-principal. Sin historia de Jira: es una regla visual del design system.
+Se probó celeste con borde para todo y después azul pleno para todo; en las cards el azul pleno pesaba demasiado y
+Julián eligió el color de Find patient (Billing). Sin historia de Jira: es una regla visual del design system.
 
-1. **Lo elegido, abierto o aplicado es azul pleno (`dash-blue`) con texto blanco**; al pasar el mouse, `dash-blue-hover`.
-   Dos constantes en `lib/estilos`: `SELECCIONADO` para controles con borde (pestañas, filtros, chips, días, superficies)
-   y `TARJETA_SELECCIONADA` para cards y filas. Esta suma `sobre-azul` (`index.css`): adentro, los textos `ink-*`,
-   `dash-name`, `dash-muted` y `text-dash-blue` pasan a blanco, y lo que tiene superficie propia (botones blancos, la caja
-   gris de la hora, pills, campos) conserva sus colores. Los avatares azules llevan un filo blanco y los radios se dibujan
-   en blanco. El globo va `invertido`.
-2. **Dónde:** la card de turno con su ficha abierta (antes un anillo azul separado) y la fila del Dashboard; la cabecera
-   de la sala abierta; las cards clínicas del Patient Dashboard y los contadores de Clinical Mode; *Today* (todo el bloque
-   de fecha cuando se ve hoy), Filter y Columns aplicados y el filtro de fechas con valor (antes celeste con borde);
-   `ui/tabs` y `ViewToggle` (Day/Week/Month, Inbox/Unread, Ledger); el menú del paciente; la lista de casos y el favorito
-   de Treatment plan; los segmentados de Vitals, Descriptors, Billing profile y la botonera de dientes; chips de Treatment
-   panel; dientes de Lab order y New procedure; superficies y acciones del odontograma; el ícono de info del diente; días
-   de Location hours; la paginación del Ledger; las opciones del filtro de Scheduling, de Apply to, de las listas de
-   Settings, del seguro por defecto, del plan de tratamiento y la locación actual; las filas marcadas de Apply credit.
-3. **Celeste con borde no se usa para "elegido".** Los turnos que faltan dentro de una sala abierta iban así; ahora van en
-   blanco y el estado lo dicen el punto y el texto (*Upcoming*, *In progress*). El celeste sin borde queda para botones
-   teñidos (Clinical Mode del menú del paciente, que suma hover `info-strong-bg`) y para resaltar un destino al arrastrar
-   en el calendario.
-4. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario ya eran azul pleno; casillas,
-   radios y switches prendidos conservan su relleno (son controles de formulario).
+1. **Controles** (pestañas, segmentados, filtros, chips, *Today*): `SELECCIONADO`, azul pleno con texto blanco, el mismo
+   par del botón principal; hover `dash-blue-hover`.
+2. **Cards y filas** (turno con su ficha abierta, fila del Dashboard, cabecera de la sala abierta, cards clínicas del
+   Patient Dashboard, opciones de listas y selectores, la locación actual del header): `TARJETA_SELECCIONADA`, el
+   `dash-count-bg` y el stroke gris (`shadow-inner-card`) de Find patient en Billing, con el texto como está. Antes: anillo azul separado (turno), azul pleno (cards clínicas), celeste con borde
+   (opciones de Settings, Scheduling, Apply to, locaciones).
+3. **Dónde va azul pleno:** `ui/tabs` y `ViewToggle` (Day/Week/Month, Inbox/Unread, Ledger), *Today* (todo el bloque de
+   fecha cuando se ve hoy), Filter, Columns y el filtro de fechas aplicados (antes celeste con borde), el menú del
+   paciente, los contadores de Clinical Mode, la lista de casos y el favorito de Treatment plan, los segmentados de
+   Vitals, Descriptors, Billing profile y la botonera de dientes, chips de Treatment panel, dientes de Lab order y New
+   procedure, superficies y acciones del odontograma, el ícono de info del diente, días de Location hours y la paginación
+   del Ledger.
+4. **Celeste con borde ya no marca nada como elegido.** Los turnos que faltan dentro de una sala abierta iban así; ahora
+   van en blanco y el estado lo dicen el punto y el texto (*Upcoming*, *In progress*). El celeste sin borde queda para
+   botones teñidos (Clinical Mode del menú del paciente, que suma hover `info-strong-bg`).
+5. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario (azul pleno); casillas, radios y
+   switches prendidos conservan su relleno.
 
-**A validar con usuarios:** si con *Today* en azul casi siempre (es la vista por defecto) el bloque de fecha compite con
-el botón principal de la pantalla, y si una card de turno en azul se sigue leyendo bien de lejos en recepción.
+## Regla: contadores con punto y número (2026-11-28)
+
+Julián: en vez del globo relleno, "sólo el número, en azul", con la estructura del rótulo de la Waiting Room
+(*CHECKED IN · 1*): el punto y el número al lado. Reemplaza el punto 3 de *Globos y hovers*.
+
+1. **`ui/globo`** dibuja `· n`: punto `ink-faint` y número `dash-blue` en semibold, con el tamaño de letra del texto que
+   acompaña. Títulos de panel (*Appointments · 9*, *Waiting room · 8*, *Rooms · 6*, *Today appointments*, *Recent
+   patients*), cada sala, las cards clínicas (*Medication · 4*), los rótulos de etapa de la Waiting Room (ahora con el
+   número azul), los rótulos de `ui/list-group` (*CLINICAL NOTE · 2* en Pending task), las pestañas de `ui/tabs` (*All · 8*;
+   en la activa, blanco; el lector sigue oyendo "All (8)"), el selector de locación del header (*Select location · 5*,
+   *Favorites · 1*), FilaDetalle y Permissions (*· 3/12*).
+2. Sobre un fondo azul (Filter y Columns aplicados, un contador abierto de Clinical Mode) va `invertido`: punto y número
+   en blanco.
+3. **La campana es la única con globo, y en rojo** (`aviso`, `dash-bad-fg`): es lo único que pide atención.
+4. Siguen las reglas: en cero no se muestra, arriba de 99 "99+", tooltip y texto para el lector que dicen qué se cuenta.
+
+**A validar con usuarios:** si en recepción el número azul sin globo se encuentra tan rápido como antes, y si con *Today*
+en azul casi siempre (es la vista por defecto) el bloque de fecha compite con el botón principal.

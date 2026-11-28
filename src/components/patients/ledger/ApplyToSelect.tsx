@@ -45,7 +45,7 @@ export function ApplyToSelect({
                   key={o.clave} onSelect={() => onChange(o.clave)}
                   className={cn(
                     'gap-3 rounded-lg border px-2.5 py-2',
-                    elegida ? cn('border-dash-blue focus:bg-dash-blue-hover', TARJETA_SELECCIONADA) : 'border-transparent focus:bg-surface-muted',
+                    elegida ? cn('border-transparent focus:bg-dash-count-bg', TARJETA_SELECCIONADA) : 'border-transparent focus:bg-surface-muted',
                   )}
                 >
                   <span

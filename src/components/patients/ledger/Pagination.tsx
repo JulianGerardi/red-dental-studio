@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { SELECCIONADO } from '@/lib/estilos'
 
 export function Pagination({
   pagina, paginas, onChange,
@@ -30,7 +30,7 @@ export function Pagination({
           onClick={() => onChange(p)}
           className={
             'flex size-7 items-center justify-center rounded-md text-xs font-semibold transition-colors '
-            + (p === pagina ? TARJETA_SELECCIONADA : 'text-ink-muted hover:bg-surface-muted')
+            + (p === pagina ? SELECCIONADO : 'text-ink-muted hover:bg-surface-muted')
           }
         >
           {p}

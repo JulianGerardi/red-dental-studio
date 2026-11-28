@@ -329,7 +329,7 @@ export function OpcionDrawer({ on, onMarcar, onElegir, children }: { on: boolean
       onDoubleClick={onElegir}
       className={cn(
         'flex items-start justify-between gap-3 rounded-lg border bg-surface p-3 text-left transition-colors',
-        on ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-line hover:bg-surface-muted',
+        on ? TARJETA_SELECCIONADA : 'border-line hover:bg-surface-muted',
       )}
     >
       {children}
