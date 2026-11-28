@@ -1,15 +1,15 @@
 import { useState, type ComponentType } from 'react'
-import { ArrowRightLeft, FileText, FlaskConical, Pill as IconoPastilla, Plus, type LucideIcon } from 'lucide-react'
+import { ArrowRightLeft, Eye, FileText, FlaskConical, Pill as IconoPastilla, Plus, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ICONO_SUELTO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipMas } from '@/components/ui/chip'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
-import { DropdownMenuLabel } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuLabel } from '@/components/ui/dropdown-menu'
 import { FilterMenu, type FilterGroup } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { ItemsTarea, TONO_ESTADO, useAccionesTarea, type AccionUI } from '@/components/dashboard/tareas'
+import { ItemsTarea, TONO_ESTADO, esEditable, useAccionesTarea, type AccionUI } from '@/components/dashboard/tareas'
 import { nombreMedicacion } from '@/data/recetas'
 import { LabOrderDetail } from './LabOrderDetail'
 import { PrescriptionDetail } from './PrescriptionDetail'
@@ -177,12 +177,14 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
         rows={visibles}
         rowKey={(r) => r.id}
         rowLabel={c.rotulo}
-        onRowClick={(r) => setVista({ modo: 'ficha', id: r.id })}
         toolbarStart={<FilterMenu label={`Filter ${c.plural}`} groups={grupos} />}
         actions={nuevo}
         rowActions={(r) => (
           <>
             <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Options</DropdownMenuLabel>
+            {/* A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28): Edit en Pending; fuera de Pending, View en sólo
+                lectura (clinical-mode.md, octava vuelta). */}
+            {!esEditable(r) && <DropdownMenuItem className="text-[13px]" onSelect={() => setVista({ modo: 'ficha', id: r.id })}><Eye className="size-3.5" /> View</DropdownMenuItem>}
             <ItemsTarea task={r} onAccion={hacer} editarApagado />
           </>
         )}

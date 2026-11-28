@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CircleCheck, CircleX, ClipboardList, Download, Eye, Lock } from 'lucide-react'
-import { ICONO_SUELTO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
@@ -9,6 +8,7 @@ import { DateNav } from '@/components/ui/date-nav'
 import { FilterMenu, type FilterGroup } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { abrirHoja } from '@/components/dashboard/documentoTarea'
 import { PACIENTE } from '@/data/treatment-plan'
 import type { EncuentroHistorial, EstadoHistorial } from '@/data/historial'
@@ -136,11 +136,6 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
     hecho('derivaciones', 'Ref', 40, (e) => e.eventos.referrals.length > 0),
     hecho('laboratorios', 'Lab', 40, (e) => e.eventos.lab_orders.length > 0),
     hecho('recetas', 'Prescription', 84, (e) => e.eventos.prescriptions.length > 0),
-    { key: 'ver', header: 'Actions', width: 60, align: 'right', locked: true, cell: (e) => seAbre(e) && (
-      <button type="button" aria-label={`View clinical note of the ${rotulo(e)}`} title="View clinical note" onClick={(ev) => { ev.stopPropagation(); abrir(e.id) }} className={ICONO_SUELTO}>
-        <Eye className="size-4" />
-      </button>
-    ) },
   ]
 
   return (
@@ -150,8 +145,8 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
         rows={visibles}
         rowKey={(e) => e.id}
         rowLabel={rotulo}
-        onRowClick={(e) => abrir(e.id)}
-        /* Sin permiso para leer la nota: no hay nada que abrir ni que bajar. */
+        /* A la nota se entra sólo desde el ⋮ (Julián, 2026-11-28). Sin permiso para leerla, no hay nada que abrir ni bajar. */
+        rowActions={(e) => <DropdownMenuItem className="text-[13px]" onSelect={() => abrir(e.id)}><Eye className="size-3.5" /> View clinical note</DropdownMenuItem>}
         isRowDisabled={(e) => !seAbre(e)}
         selectable
         selected={elegidos}

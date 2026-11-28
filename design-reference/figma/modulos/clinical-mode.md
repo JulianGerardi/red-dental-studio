@@ -4530,3 +4530,18 @@ radiografías y selladores).
 
 **A validar:** si "+N" se entiende como "ver todos"; en red.dev la flecha aparece aunque haya uno solo.
 
+### Octava vuelta (2026-11-28): a la ficha se entra sólo desde el ⋮
+
+Julián: *"para acceder al interior de cada lista, tanto en Patient Summary como en Lab order, Prescription y Referral,
+sólo entrás desde el ellipsis, de acuerdo a las acciones que ya armamos"*. En red.dev, la fila de Lab order no abre nada
+y el ⋮ de una Pending trae *Edit, Request, Cancel, Delete*.
+
+- **Las cuatro tablas pierden el clic en la fila** (`onRowClick`). Lo que sí queda en la fila: la casilla, el "+N" de
+  Procedures y el PDF.
+- **Lab order, Prescription y Referral:** en Pending se entra con *Edit*. Fuera de Pending, *Edit* sigue apagado (con
+  su tooltip, como red.dev) y se suma *View* arriba, que abre la ficha en sólo lectura; sin él, una orden entregada o una
+  receta vencida no tendrían cómo abrirse, y la ficha es donde está su documento siempre.
+- **Patient Summary:** el ojo pasa a un ⋮ con *View clinical note*. Una nota ajena sin permiso no tiene menú.
+
+**Regla para las tablas de Clinical Mode:** el contenido de una fila se abre desde su ⋮, nunca tocando la fila.
+

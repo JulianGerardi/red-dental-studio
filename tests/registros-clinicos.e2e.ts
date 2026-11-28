@@ -23,16 +23,16 @@ test('Sin encuentro abierto se crea y se edita; lo que ya no está en Pending se
   await screen.getByRole('button', /^Show 1 more medications/).first().tap()
   await expect(screen.getByText('Ibuprofen 400 mg').first()).toBeVisible()
   await expect(screen.getByRole('button', /New prescription/)).toBeVisible()
-  await screen.getByText('Chlorhexidine gluconate 0.12%').first().tap()
+  await screen.getByRole('button', /^Actions for prescription of Chlorhexidine gluconate 0.12%/).first().tap()
+  await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByText('Read-only mode')).toHaveCount(0)
   await expect(screen.getByRole('button', 'Save')).toBeEnabled()
   await screen.getByRole('button', 'Back to prescriptions').tap()
-  /* Una receta Active no se edita, con o sin encuentro: en el ⋮, Edit está apagado (como red.dev) y la fila la abre en
-     sólo lectura. */
+  /* Una receta Active no se edita, con o sin encuentro: en el ⋮, Edit está apagado (como red.dev) y View la abre en
+     sólo lectura. A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28). */
   await screen.getByRole('button', /^Actions for prescription of Ibuprofen 600 mg, Active/).tap()
   await expect(screen.getByRole('menuitem', 'Edit')).toHaveAttribute('aria-disabled', 'true')
-  await screen.getByRole('menu').press('Escape')
-  await screen.getByText('Ibuprofen 600 mg').first().tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByText('This prescription cannot be edited because it is not in an editable state.')).toBeVisible()
   await expect(screen.getByRole('button', 'Save')).toBeDisabled()
 })
@@ -148,17 +148,17 @@ test('Prescription: Filter por estado y provider, Expire en una Active y Delete 
   await screen.getByRole('dialog', 'Delete prescription').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The prescription has been successfully deleted.')).toBeVisible()
   await expect(screen.getByText(/Showing 1 to 6 of 6 results/)).toBeVisible()
-  /* Fuera de Pending el ⋮ sólo trae Edit, apagado. */
+  /* Fuera de Pending el ⋮ trae View y Edit, apagado. */
   await screen.getByRole('button', /^Actions for prescription of .*Expired/).first().tap()
-  await expect(screen.getByRole('menuitem')).toHaveCount(1)
+  await expect(screen.getByRole('menuitem')).toHaveCount(2)
   await expect(screen.getByRole('menuitem', 'Edit')).toHaveAttribute('aria-disabled', 'true')
-  await screen.getByRole('menu').press('Escape')
   /* La ficha muestra el documento siempre, como red.dev: en una receta vencida está disponible (la tabla, sólo en Active). */
-  await screen.getByRole('row', /Expired/).first().tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByRole('button', 'PDF')).not.toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('button', 'Back to prescriptions').tap()
   /* En Pending, apagado y dice por qué. */
-  await screen.getByRole('row', /Pending/).first().tap()
+  await screen.getByRole('button', /^Actions for prescription of .*Pending/).first().tap()
+  await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByRole('button', /^PDF: The document is available once the prescription is active/)).toHaveAttribute('aria-disabled', 'true')
 })
 
@@ -224,8 +224,9 @@ test('Lab order: Request desde la ficha guarda los cambios pendientes y la orden
   await screen.getByRole('dialog', 'Request lab order').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('Read-only mode')).toBeVisible()
   await screen.getByRole('button', 'Back to lab orders').tap()
-  /* Ya no está en Pending: la fila la abre en sólo lectura (el ⋮ trae Edit apagado). */
-  await screen.getByRole('row', /Smile Lab Studio.*Requested/).first().tap()
+  /* Ya no está en Pending: View la abre en sólo lectura (Edit, apagado). */
+  await screen.getByRole('button', /^Actions for lab order for Smile Lab Studio, Requested/).first().tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByLabel(/Dental work requested/)).toHaveValue('Final: zirconia crown, shade B2.')
 
   await screen.getByRole('link', 'Exit Clinical Mode').tap()
@@ -265,7 +266,8 @@ test('Lab order: New crea en Pending; Request, Delay y Deliver siguen la máquin
   await expect(screen.getByText('The lab order has been successfully marked as Delayed.')).toBeVisible()
 
   /* La ficha de una orden que ya no se edita: sólo lectura, con lo cargado y su ⋮. */
-  await screen.getByText(/^Delayed$/).first().tap()
+  await screen.getByRole('button', /^Actions for lab order .*Delayed/).first().tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByText('This lab order cannot be edited because it is not in an editable state.')).toBeVisible()
   await expect(screen.getByLabel(/Dental work requested/)).toHaveValue('Zirconia crown, shade A2.')
   await screen.getByRole('button', /^Actions for Lab order/).tap()
@@ -293,8 +295,9 @@ test('Referral: New crea en Pending, se pide y se rechaza (CON-2322, CON-2394, C
   await expect(screen.getByText('The referral has been successfully created.')).toBeVisible()
   await expect(screen.getByText(/Showing 1 to 8 of 8 results/)).toBeVisible()
 
-  /* La fila abre la ficha; desde su ⋮ se pide y después se rechaza. */
-  await screen.getByText('Dr. Priya Shah').first().tap()
+  /* Edit, desde el ⋮, abre la ficha; desde el ⋮ de la ficha se pide y después se rechaza. */
+  await screen.getByRole('button', /^Actions for referral to Dr. Priya Shah/).first().tap()
+  await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByRole('textbox', /^Referral note/)).toHaveValue('Please evaluate for periodontal surgery.')
   await screen.getByRole('button', /^Actions for Referral/).tap()
   await screen.getByRole('menuitem', 'Request').tap()

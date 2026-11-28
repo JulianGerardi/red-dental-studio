@@ -6,7 +6,12 @@ import { expect } from 'e2e'
    CON-3773). Ver design-reference/figma/modulos/clinical-mode.md (2026-11-27, Patient Summary). */
 
 const LISTA = '/patients/john-smith/clinical-mode?tab=Patient%20summary'
-const ojo = (fecha: string) => new RegExp(`^View clinical note of the encounter of ${fecha}`)
+const menu = (fecha: string) => new RegExp(`^Actions for encounter of ${fecha.replace(/\//g, '\\/')}`)
+/* A la nota se entra sólo desde el ⋮ de la fila (Julián, 2026-11-28). */
+const verNota = async (screen: { getByRole: (r: string, n?: string | RegExp) => any }, fecha: string) => {
+  await screen.getByRole('button', menu(fecha)).tap()
+  await screen.getByRole('menuitem', 'View clinical note').tap()
+}
 const firmar = async (screen: { getByRole: (r: string, n?: string | RegExp) => any }) => {
   const login = screen.getByRole('dialog', 'Login to sign document')
   await expect(login.getByRole('button', 'Sign')).toBeDisabled()
@@ -20,9 +25,9 @@ test('La lista pagina de a 10 y filtra por estado; un encuentro cancelado abre e
   await expect(screen.getByText(/Showing 1 to 10 of 23 results/)).toBeVisible()
   /* Una nota ajena sin permiso no se abre ni se elige. */
   await expect(screen.getByText('Access restricted')).toBeVisible()
-  await expect(screen.getByRole('button', ojo('09/22/2026'))).toHaveCount(0)
-  /* Cancelado: el ojo abre el error de red.dev, con View PDF apagado y Return. */
-  await screen.getByRole('button', ojo('10/20/2026')).tap()
+  await expect(screen.getByRole('button', menu('09/22/2026'))).toHaveCount(0)
+  /* Cancelado: View clinical note abre el error de red.dev, con View PDF apagado y Return. */
+  await verNota(screen, '10/20/2026')
   await expect(screen.getByText('Clinical note can only be rendered for an active or finished encounter')).toBeVisible()
   await expect(screen.getByRole('button', 'View PDF')).toBeDisabled()
   await screen.getByRole('button', 'Return').tap()
@@ -38,12 +43,12 @@ test('La lista pagina de a 10 y filtra por estado; un encuentro cancelado abre e
   await expect(screen.getByText(/Showing 1 to 2 of 2 results/)).toBeVisible()
 })
 
-test('El ojo abre la nota; al volver, la página y lo elegido siguen como estaban', async ({ app, screen }) => {
+test('El ⋮ abre la nota; al volver, la página y lo elegido siguen como estaban', async ({ app, screen }) => {
   await app.open(LISTA)
   await screen.getByRole('checkbox', 'Select encounter of 11/20/2026, Root canal follow-up').tap()
   await screen.getByRole('button', 'Next page').tap()
   await expect(screen.getByText(/Showing 11 to 20 of 23 results/)).toBeVisible()
-  await screen.getByRole('button', ojo('08/05/2026')).tap()
+  await verNota(screen, '08/05/2026')
   await expect(screen.getByRole('heading', 'Clinical note - Julio Perez')).toBeVisible()
   /* Firmada: sin Sign, con View PDF y Add addendum. */
   await expect(screen.getByRole('button', 'View PDF')).toBeVisible()
@@ -55,7 +60,7 @@ test('El ojo abre la nota; al volver, la página y lo elegido siguen como estaba
 
 test('Una nota sin firmar de un encuentro Completed se firma con el login y el encuentro pasa a Fulfilled', async ({ app, screen }) => {
   await app.open(LISTA)
-  await screen.getByRole('button', ojo('11/20/2026')).tap()
+  await verNota(screen, '11/20/2026')
   await screen.getByRole('button', 'Sign clinical note').tap()
   await firmar(screen)
   await expect(screen.getByText('Clinical note signed.')).toBeVisible()
@@ -84,17 +89,17 @@ test('Con el encuentro en curso la nota se ve pero todavía no se firma; cerrado
   await screen.getByRole('button', 'Start encounter').tap()
   await expect(screen.getByText(/Showing 1 to 10 of 24 results/)).toBeVisible()
   await expect(screen.getByRole('row', /11\/27\/2026/)).toContainText('In progress')
-  await screen.getByRole('button', ojo('11/27/2026')).tap()
+  await verNota(screen, '11/27/2026')
   await expect(screen.getByRole('button', 'Sign clinical note')).toHaveCount(0)
   await screen.getByRole('button', 'Back to history').tap()
 
   /* Cerrado solo a las 48 h: la nota quedó generada y se puede firmar. */
-  await screen.getByRole('button', ojo('11/03/2026')).tap()
+  await verNota(screen, '11/03/2026')
   await expect(screen.getByRole('button', 'Sign clinical note')).toBeVisible()
   await screen.getByRole('button', 'Back to history').tap()
 
   /* Como red.dev: la de otro provider también ofrece firmar; el login dice quién firma (CON-3648). */
-  await screen.getByRole('button', ojo('10/27/2026')).tap()
+  await verNota(screen, '10/27/2026')
   await expect(screen.getByRole('button', 'Sign clinical note')).toBeVisible()
 })
 
