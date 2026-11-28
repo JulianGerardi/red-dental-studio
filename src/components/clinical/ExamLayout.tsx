@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Plus, Stethoscope, type LucideIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { buttonClasses } from '@/components/ui/button'
@@ -86,7 +87,7 @@ export const useFindingsEstado = () => useContext(FindingsCtx)
 /** Extraoral e Intraoral: las regiones elegidas en el gráfico, sobre las que se carga lo nuevo. */
 export type RegionesElegidas = { elegidas: string[]; quitar: (region: string) => void; limpiar: () => void; tipo: 'Extraoral' | 'Intraoral' }
 
-export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, children }: {
+export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, findingsAlAlto: alAlto, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
   /** El examen, como lo nombra la Problem List: es el Source exam de lo que se carga acá. */
@@ -105,6 +106,8 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   condiciones?: Condicion[]
   /** Sin Add Condition (el borrador de un examen periodontal, como red.dev). */
   sinCondicion?: boolean
+  /** Findings hasta el final del examen (Dental assessment y Periodontal); sin esto, 70vh. */
+  findingsAlAlto?: boolean
   children: ReactNode
 }) {
   /* Fuera de ClinicalMode (un story) no hay provider: el examen usa su propio estado. */
@@ -214,10 +217,12 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       {conFindings && (
-        <div className="order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px] lg:self-start">
+        <div className={cn('order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px]', !alAlto && 'lg:self-start')}>
           <ExamPanelHeader tab={reviewState.tab} onTabChange={reviewState.setTab} onNewReview={reviewState.openDialog} />
-          {/* El mismo alto en todos los exámenes (70vh) y scroll adentro; el panel termina con la lista (clinical-mode.md, 2026-11-28). */}
-          <div className="flex w-full flex-col gap-3 lg:max-h-[70vh] lg:overflow-y-auto">
+          {/* Dental assessment y Periodontal: la lista llega hasta el final del examen y scrollea adentro. El resto, 70vh y
+              el panel termina con la lista (clinical-mode.md, 2026-11-28). */}
+          <div className={cn('relative w-full', alAlto && 'lg:min-h-[420px] lg:flex-1')}>
+          <div className={cn('flex w-full flex-col gap-3 lg:overflow-y-auto', alAlto ? 'lg:absolute lg:inset-0' : 'lg:max-h-[70vh]')}>
             {reviewState.tab === 'Findings' ? (
               findings.map((f) => (
                 <FindingCard
@@ -228,6 +233,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
             ) : (
               <ReviewList reviews={reviewState.reviews} />
             )}
+          </div>
           </div>
         </div>
       )}

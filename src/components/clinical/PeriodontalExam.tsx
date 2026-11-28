@@ -13,6 +13,7 @@ import { ExamLayout } from './ExamLayout'
 import { BotoneraDientes } from './dental/BotoneraDientes'
 import { CONDICIONES } from './dental/condiciones'
 import { leerArea } from './dental/seleccionChart'
+import { altoDental } from './dental/altoExamen'
 import { descartarBorrador, elegirExamen, empezarBorrador, examenElegido, guardarBorrador, listaExamenes } from './dental/examenesPerio'
 
 /* Periodontal, como red.dev: el aviso, el selector de exámenes con New exam, Summary y Maxilar / Mandibular, la botonera de
@@ -83,9 +84,32 @@ export function PeriodontalExam() {
     aviso.ok(`Periodontal exam saved on ${nuevo.fecha}.`)
   }
 
+  /* El examen mide lo mismo que Dental assessment: la grilla se corta a lo que sobra y scrollea adentro (desde lg). */
+  const [bloque, setBloque] = useState<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!bloque) return
+    let pedido: ReturnType<typeof setTimeout> | undefined
+    const ajustar = () => {
+      const cuerpos = [...bloque.querySelectorAll<HTMLElement>('.perio-tabs-cuerpo')]
+      const visible = cuerpos.find((c) => c.offsetHeight > 0)
+      if (!visible) return
+      if (window.innerWidth < 1024) { cuerpos.forEach((c) => c.style.removeProperty('max-height')); return }
+      const sobra = bloque.offsetHeight - altoDental(bloque.offsetWidth)
+      const alto = `${Math.max(160, Math.round(visible.offsetHeight - sobra))}px`
+      cuerpos.forEach((c) => { if (c.style.maxHeight !== alto) c.style.maxHeight = alto })
+    }
+    const pedir = () => { clearTimeout(pedido); pedido = setTimeout(ajustar) }
+    const ro = new ResizeObserver(pedir)
+    ro.observe(bloque)
+    const mo = new MutationObserver(pedir)
+    mo.observe(bloque, { childList: true, subtree: true })
+    pedir()
+    return () => { clearTimeout(pedido); ro.disconnect(); mo.disconnect() }
+  }, [bloque])
+
   return (
-    <ExamLayout examen="Periodontal" seleccion={leerArea} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador}>
-      <div className="flex min-w-0 flex-col gap-3">
+    <ExamLayout examen="Periodontal" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador}>
+      <div ref={setBloque} className="flex min-w-0 flex-col gap-3">
         {!borrador && (
           <Alert tone="info" title="To record findings, a periodontal exam must exist.">
             Use the exam selector to choose the most recent exam, or click New exam to create a new one.

@@ -4767,3 +4767,20 @@ mismo alto que en Dental assessment.
 - **8 findings más** (los del paciente de red.dev: calculus en 10 y 11, periodontitis Upper left, implante en 15, pieza
   16 ausente, absceso en 5, root caries en 24 y bleeding gums en 2): 13 cards, la lista scrollea.
 - El chart periodontal vuelve a su scroll interno de 70vh (se saca el "entero" de la segunda vuelta).
+
+### Cuarta vuelta (2026-11-28): Periodontal del alto de Dental assessment y Findings hasta el final
+
+Julián, con captura de Dental assessment: el panel de Findings quedaba más corto que el chart (blanco abajo); tiene que
+llegar hasta el final del examen. Y Periodontal, cortado al mismo alto que Dental assessment, con scroll adentro. Los
+otros exámenes no se tocan.
+
+- **Findings hasta el final del examen, sólo en Dental assessment y Periodontal** (`ExamLayout findingsAlAlto`): el panel
+  mide lo que el examen y la lista lo llena con scroll adentro. El resto de los exámenes sigue con 70vh y el panel
+  termina con la lista (tercera vuelta).
+- **Periodontal mide lo mismo que Dental assessment** (`dental/altoExamen.ts`): Dental assessment guarda el alto de su
+  chart al verse; Periodontal corta su grilla (`.perio-tabs-cuerpo`) a lo que sobra y scrollea adentro, también en el
+  borrador de New exam. Sin medida (se entra directo a Periodontal), sale de la proporción del chart: 607 px + 14,45 % del
+  ancho. Desde `lg`; mínimo 160 px de grilla.
+- Para poder achicar, en Periodontal se sacan los mínimos de la librería (`.perio-inline-panel` 480 px y
+  `.perio-overlay-body` 240 px).
+- Medido: 1280 → 776 / 776, 1536 y 1920 → 813 / 813 (Dental assessment / Periodontal); Extraoral sin cambios.
