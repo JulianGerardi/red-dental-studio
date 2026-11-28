@@ -168,13 +168,13 @@ export default function ClinicalMode() {
             paciente={nombrePaciente ?? 'John Smith'}
             encuentro={encuentro}
             onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
-            onOverview={() => setEnOverview(true)}
-            enOverview={enOverview}
           />
         </div>
         <div className="border-t border-line-soft px-4 pt-3 pb-2 sm:px-5">
           <ClinicalToolbar
             pestana={enOverview ? ('' as Pestana) : pestana}
+            enOverview={enOverview}
+            onOverview={() => setEnOverview(true)}
             onPestana={irA}
           />
         </div>

@@ -8,7 +8,7 @@ const meta = {
   component: ClinicalTopBar,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   decorators: [conPacientes],
-  args: { volverA: '/patients/patient-0001', encuentro: 'sinEmpezar', onEncuentro: () => {}, onOverview: () => {}, enOverview: false },
+  args: { volverA: '/patients/patient-0001', encuentro: 'sinEmpezar', onEncuentro: () => {} },
 } satisfies Meta<typeof ClinicalTopBar>
 
 export default meta

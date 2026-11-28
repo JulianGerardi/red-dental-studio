@@ -3,13 +3,15 @@ import { cn } from '@/lib/utils'
 import { Tabs } from '@/components/ui/tabs'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 
-/* Botonera de Clinical Mode. Las pestañas son las de siempre; el desplegable "Exams" pasó a un switch Exams / Records
-   a la vista (el ui/tabs de la app), que vuelve al último examen o registro abierto (clinical-mode.md, 2026-11-28). */
+/* Botonera de Clinical Mode. Las pestañas son las de siempre; el switch Overview / Exams / Records (ui/tabs) vuelve al
+   overview o al último examen o registro abierto (clinical-mode.md, 2026-11-28). */
 export function ClinicalToolbar({
-  pestana, onPestana,
+  pestana, onPestana, enOverview = false, onOverview,
 }: {
   pestana: Pestana
   onPestana: (p: Pestana) => void
+  enOverview?: boolean
+  onOverview?: () => void
 }) {
   const ultimo = useRef<{ exams: Pestana; records: Pestana }>({ exams: 'Vitals', records: 'Treatment plan' })
   const juego = useRef<'exams' | 'records'>('exams')
@@ -21,10 +23,14 @@ export function ClinicalToolbar({
     <div className="flex items-center gap-[10.64px]">
       <Tabs
         size="sm"
-        aria-label="Exams or records"
-        tabs={[{ value: 'exams', label: 'Exams' }, { value: 'records', label: 'Records' }]}
-        value={juego.current}
-        onChange={(j) => onPestana(ultimo.current[j])}
+        aria-label="Clinical sections"
+        tabs={[
+          ...(onOverview ? [{ value: 'overview' as const, label: 'Overview' }] : []),
+          { value: 'exams' as const, label: 'Exams' },
+          { value: 'records' as const, label: 'Records' },
+        ]}
+        value={enOverview ? 'overview' : juego.current}
+        onChange={(j) => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))}
         className="shrink-0 self-start"
       />
 

@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
-  ChevronLeft, ChevronDown, PanelsTopLeft,
+  ChevronLeft, ChevronDown,
   Pause, FileText, CircleCheck, LogOut,
 } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { BOTON_ENCUENTRO, type EstadoEncuentro } from '@/lib/encuentro'
-import { BOTON_EXPANDIBLE, ETIQUETA_EXPANDIBLE } from '@/lib/estilos'
+import { BOTON_EXPANDIBLE } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
 import { ENCUENTRO_HOY } from '@/data/historial'
@@ -29,16 +29,8 @@ import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clini
 const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 
-/* Barra de 4235:135661. Todo va en una fila pegada, con la misma separación
-   entre piezas: nada se estira. Antes el grupo del medio crecía y dejaba un
-   hueco enorme antes de Start Encounter.
-
-   Exit y Overwiev (la caja con texto del frame) van sólo con el ícono, a
-   pedido de Julián: al pasar el mouse el botón muestra su caja y se abre con
-   el texto adentro. 36px en reposo: 8 de padding + 1 de borde + el ícono de
-   18. Al abrirse empujan lo de al lado, no lo tapan. */
+/* Exit usa la caja del botón expandible, con el texto siempre a la vista (clinical-mode.md, 2026-11-28). */
 const BOTON = BOTON_EXPANDIBLE
-const ETIQUETA = ETIQUETA_EXPANDIBLE
 
 /* Todo lo que cuelga de la barra —los contadores y las pills CC/TR— usa el
    mismo desplegable flotante. Va en portal y con posición fija: la barra
@@ -196,14 +188,12 @@ export function OpcionesEncuentro({ estado, onCambiar, onCompletar }: {
 }
 
 export function ClinicalTopBar({
-  volverA, paciente = 'John Smith', encuentro, onEncuentro, onOverview, enOverview,
+  volverA, paciente = 'John Smith', encuentro, onEncuentro,
 }: {
   volverA: string
   paciente?: string
   encuentro: EstadoEncuentro
   onEncuentro: (estado: EstadoEncuentro, mensaje: string) => void
-  onOverview: () => void
-  enOverview: boolean
 }) {
   const [flot, setFlot] = useState<Flot | null>(null)
   const [items, setItems] = useState(ITEMS_INICIALES)
@@ -295,34 +285,17 @@ export function ClinicalTopBar({
   return (
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
-    <div className="relative flex flex-wrap items-center gap-3 min-[1440px]:flex-nowrap">
-      {/* Exit con su texto siempre a la vista; Overview se abre con el texto al pasar el mouse (clinical-mode.md, 2026-11-28). */}
-      <span className="flex shrink-0 items-center gap-[9.82px]">
-        <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-subtle')}>
-          <ChevronLeft className="size-[18px] shrink-0" />
-          <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
-        </Link>
-        <button
-          onClick={onOverview}
-          aria-label="Overview"
-          aria-current={enOverview ? 'page' : undefined}
-          className={cn(
-            BOTON,
-            'font-semibold',
-            enOverview
-              ? 'bg-dash-blue hover:bg-dash-blue-hover border-transparent text-white hover:border-transparent'
-              : 'hover:bg-surface-subtle',
-          )}
-        >
-          <PanelsTopLeft className="size-[18px] shrink-0" />
-          <span className={ETIQUETA}>Overview</span>
-        </button>
-      </span>
+    <div className="relative flex flex-wrap items-center gap-3 min-[1320px]:flex-nowrap">
+      {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
+      <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-subtle')}>
+        <ChevronLeft className="size-[18px] shrink-0" />
+        <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
+      </Link>
       <span className="h-8 w-px shrink-0 bg-line max-md:hidden" />
 
       {/* El paciente va con sus constantes, con la misma forma de rótulo y valor. */}
       <dl className="flex shrink-0 items-center gap-3 max-md:flex-wrap">
-        {/* Sin avatar: su cuadrado azul competía con Overview (clinical-mode.md, 2026-11-28). */}
+        {/* Sin avatar (clinical-mode.md, 2026-11-28). */}
         <div className="flex flex-col">
           <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">Patient</dt>
           <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{paciente}</dd>
@@ -334,10 +307,10 @@ export function ClinicalTopBar({
           </div>
         ))}
       </dl>
-      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1439px]:hidden" />
+      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1319px]:hidden" />
 
-      {/* Por debajo de 1440 los contadores bajan a su propia línea: la fila más el hover de Exit no entra. */}
-      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1439px]:order-last max-[1439px]:w-full">{CONTADORES.map(contadorBoton)}</span>
+      {/* Por debajo de 1320 los contadores bajan a su propia línea: la fila no entra. */}
+      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1319px]:order-last max-[1319px]:w-full">{CONTADORES.map(contadorBoton)}</span>
 
       <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
         <span className="flex shrink-0 items-center gap-2">{pastillas}</span>
