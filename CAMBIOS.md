@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: Periodontal del alto de Dental assessment ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+- `ExamLayout` suma `findingsAlAlto`: Findings hasta el final del examen con scroll adentro. Lo usan Dental assessment y
+  Periodontal; los demás exámenes no cambian.
+- `dental/altoExamen.ts` (nuevo): Dental assessment guarda su alto y `PeriodontalExam` corta la grilla del perio a esa
+  medida, con scroll interno. En `odontogram-theme.css` se sacan los `min-height` de la librería en Periodontal.
+
 ### Clinical Mode: Findings del mismo alto en todos los exámenes ([#238](https://github.com/JulianGerardi/red-dental-studio/pull/238))
 - `ExamLayout`: la lista de Findings vuelve a `lg:max-h-[70vh]` con scroll y el panel va con `lg:self-start` (sin blanco
   abajo). 8 findings de ejemplo más en `INITIAL_FINDINGS`.

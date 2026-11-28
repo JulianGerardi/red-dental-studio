@@ -832,3 +832,9 @@
   border-radius: 9999px;
   background: var(--medida);
 }
+
+/* Periodontal mide lo mismo que Dental assessment (`PeriodontalExam` corta la grilla): sin los mínimos de la librería. */
+.odonto-embed[data-vista='perio'] .perio-inline-panel,
+.odonto-embed[data-vista='perio'] .perio-overlay-body {
+  min-height: 0;
+}
