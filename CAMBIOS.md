@@ -5,6 +5,19 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: Dental assessment y Periodontal como red.dev ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+- **Acciones de los exámenes** (`ExamLayout`): Add Procedure, Add Condition y View Problem List con texto visible
+  (`ui/button` secondary md) y fijas arriba al scrollear. `ProblemListFlotante` suma `conTexto`.
+- **Selected area desde el chart** (`dental/seleccionChart.ts`): piezas, cuadrante, arcada o Mouth. Ya no hay área fija.
+- **New Condition** nuevo (`dental/NewConditionDrawer.tsx`, lista por examen en `dental/condiciones.ts`), con
+  Applies / Does not apply por pieza; New Procedure valida igual y muestra el Validation warning si el área no coincide.
+- **Periodontal** (`PeriodontalExam.tsx`): selector de exámenes, New exam como borrador con Cancel / Save measures,
+  Summary, Maxilar / Mandibular y los colores de red.dev. Cada examen guarda su sondaje (`dental/examenesPerio.ts`).
+- `BotoneraDientes` como red.dev (sin "All", con Mouth y Clear); `OdontogramEmbed` suma `vista` y `arcadaPerio`.
+- **react-advanced-odontogram 2.9.0** (CSS regenerado con `npm run odontogram:css`). `PeriodontalTabs` se adapta: expande
+  `repeat()` y retoma la grilla cuando la librería la rearma.
+- Problem List: 8 findings activos más (paginador). Findings del examen llenan el alto del panel.
+
 ### Clinical Mode: lienzo de los charts en blanco y botonera pareja ([#236](https://github.com/JulianGerardi/red-dental-studio/pull/236))
 - Fondo de los charts (Overview, Dental assessment, Intra/Extra oral) en blanco con `lib/estilos` › `LIENZO_CHART`,
   con tokens; reemplaza los `style` con hex.

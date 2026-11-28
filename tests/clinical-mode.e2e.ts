@@ -119,8 +119,11 @@ test('Periodontal: el examen de octubre trae su sondaje y New exam arranca en bl
   await expect(screen.getByText('26.7%').last()).toBeVisible()
   await screen.getByRole('button', 'Periodontal summary').tap()
 
+  // New exam abre un borrador en blanco: el examen existe recién con Save measures (red.dev).
   await screen.getByRole('button', 'New exam').tap()
-  await expect(screen.getByText(/Periodontal exam created on/)).toBeVisible()
+  await expect(screen.getByRole('button', 'Add Condition')).toHaveCount(0)
+  await screen.getByRole('button', 'Save measures').tap()
+  await expect(screen.getByText(/Periodontal exam saved on/)).toBeVisible()
   await screen.getByRole('button', 'Periodontal summary').tap()
   await expect(screen.getByText('26.7%')).toHaveCount(0)
   await screen.getByRole('button', 'Periodontal summary').tap()
@@ -389,7 +392,7 @@ test('Problem list: Edit abre Edit finding y guarda la nota', async ({ app, scre
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'View problem list').tap()
   await screen.getByPlaceholder('Search problem list').fill('calculus')
-  await screen.getByRole('button', /Actions for Dental calculus/).tap()
+  await screen.getByRole('button', /Actions for Dental calculus/).first().tap()
   await screen.getByRole('menuitem', /Edit/).tap()
   const editar = screen.getByRole('dialog', 'Edit finding')
   await expect(editar.getByText('22 · Permanent')).toBeVisible()

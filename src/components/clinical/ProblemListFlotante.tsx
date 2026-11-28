@@ -30,7 +30,7 @@ export function ProblemListFlotante({ procedimientoInicial, conTexto }: {
               {conTexto ? (
                 <button
                   type="button"
-                  className={cn(buttonClasses({ variant: 'secondary', size: 'md' }), abierta && 'border-dash-blue bg-dash-count-bg text-dash-blue-hover hover:bg-dash-count-bg')}
+                  className={cn(buttonClasses({ variant: 'secondary', size: 'md' }), abierta && 'bg-surface-muted')}
                 >
                   <Table2 /> View Problem List
                 </button>

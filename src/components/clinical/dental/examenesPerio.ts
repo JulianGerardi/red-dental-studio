@@ -1,5 +1,5 @@
 import { getStatusChart, importStatus } from 'react-advanced-odontogram'
-import { fdiDe } from './estadoOdontograma'
+import { editarGuardado, fdiDe } from './estadoOdontograma'
 
 /* Los exámenes periodontales del paciente (selector Exams y New exam de red.dev). El sondaje vive por pieza en el
    odontograma (`teeth[n].perio` y `mobility`): al cambiar de examen se guarda el del que se deja y se carga el elegido.
@@ -34,14 +34,17 @@ function leerSondaje(): Sondaje {
   return Object.fromEntries(Object.entries(teeth).map(([n, t]) => [n, { perio: t.perio, mobility: t.mobility }]))
 }
 
-function escribirSondaje(s: Sondaje = {}) {
-  const estado = structuredClone(getStatusChart()) as Estado
+function conSondaje(estado: Estado, s: Sondaje = {}): Estado {
   Object.entries(estado.teeth ?? {}).forEach(([n, t]) => {
     if (s[n]?.perio) t.perio = s[n].perio
     else delete t.perio
     t.mobility = s[n]?.mobility ?? 'none'
   })
-  importStatus(estado)
+  return estado
+}
+
+function escribirSondaje(s?: Sondaje) {
+  importStatus(conSondaje(structuredClone(getStatusChart()) as Estado, s))
 }
 
 /** Guarda el sondaje del examen que se deja y carga el del elegido. */
@@ -52,12 +55,23 @@ export function elegirExamen(id: string) {
   escribirSondaje(guardados[id])
 }
 
-/** New exam: uno nuevo arriba de la lista, con el chart en blanco. */
-export function nuevoExamen(fecha: string): ExamenPerio {
-  const nuevo = { id: `pe-${Date.now()}`, fecha }
+/** New exam: el chart queda en blanco para cargar; el examen recién existe con Save measures (red.dev). */
+export function empezarBorrador() {
   guardados[elegido] = leerSondaje()
+  escribirSondaje()
+}
+
+/** Save measures: el borrador pasa a ser el examen más reciente, con lo cargado. */
+export function guardarBorrador(fecha: string): ExamenPerio {
+  const nuevo = { id: `pe-${Date.now()}`, fecha }
   examenes = [nuevo, ...examenes]
   elegido = nuevo.id
-  escribirSondaje()
   return nuevo
+}
+
+/** Cancel del borrador: vuelve el examen que estaba elegido, con su sondaje. Al salir del examen la librería ya no está:
+    se corrige la copia guardada. */
+export function descartarBorrador({ saliendo = false } = {}) {
+  if (saliendo) editarGuardado((e) => conSondaje(structuredClone(e) as Estado, guardados[elegido]))
+  else escribirSondaje(guardados[elegido])
 }

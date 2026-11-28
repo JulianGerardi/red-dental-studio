@@ -23,7 +23,7 @@ export function ExamPanelHeader({
         </button>
       ) : (
         <button type="button" onClick={onNewReview} className={buttonClasses({ size: 'sm' })}>
-          <Plus className="size-3" /> Review exam
+          <Plus className="size-3" /> Review Exam
         </button>
       )}
     </div>

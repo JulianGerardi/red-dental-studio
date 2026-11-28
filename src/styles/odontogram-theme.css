@@ -798,3 +798,42 @@
 .odonto-embed .perio-tabs-sin-cabecera {
   display: none;
 }
+
+/* Periodontal Status con los colores de red.dev: cada chip con el borde de su medida (activo, relleno) y un punto del
+   mismo color en cada fila (`PeriodontalTabs`). Ver clinical-mode.md (2026-11-28, segunda vuelta). */
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='none'] { --medida: #3b7bff; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd'] { --medida: #3b82f6; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cal'] { --medida: #8b5cf6; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='gr'] { --medida: #38bdf8; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cairo'] { --medida: #0369a1; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='kg'] { --medida: #a16207; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='bop'] { --medida: #dc2626; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='plaque'] { --medida: #38bdf8; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pi'] { --medida: #6366f1; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='gi'] { --medida: #84cc16; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='mpi'] { --medida: #94a3b8; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='mbi'] { --medida: #78716c; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd5'] { --medida: #fb923c; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd6'] { --medida: #dc2626; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer] {
+  border-color: var(--medida);
+  background: #fff;
+  color: #1e2a3a;
+}
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer].is-active {
+  background: var(--medida);
+  border-color: var(--medida);
+  color: #fff;
+}
+.odonto-embed .perio-measure-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--medida);
+}
+
+/* En el examen Periodontal el chart va entero y scrollea la página, como red.dev (clinical-mode.md, 2026-11-28). */
+.odonto-embed[data-vista='perio'] .perio-tabs-cuerpo {
+  max-height: none;
+}

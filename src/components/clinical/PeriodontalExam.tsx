@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ChartColumn, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChartColumn, Check, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LIENZO_CHART } from '@/lib/estilos'
 import { Alert } from '@/components/ui/alert'
@@ -13,7 +13,7 @@ import { ExamLayout } from './ExamLayout'
 import { BotoneraDientes } from './dental/BotoneraDientes'
 import { CONDICIONES } from './dental/condiciones'
 import { leerArea } from './dental/seleccionChart'
-import { elegirExamen, examenElegido, listaExamenes, nuevoExamen } from './dental/examenesPerio'
+import { descartarBorrador, elegirExamen, empezarBorrador, examenElegido, guardarBorrador, listaExamenes } from './dental/examenesPerio'
 
 /* Periodontal, como red.dev: el aviso, el selector de exámenes con New exam, Summary y Maxilar / Mandibular, la botonera de
    selección y el chart de sondaje de la librería. Ver design-reference/figma/modulos/clinical-mode.md (2026-11-28). */
@@ -67,23 +67,36 @@ export function PeriodontalExam() {
     elegirExamen(id)
     setElegido(id)
   }
-  const crear = () => {
-    const nuevo = nuevoExamen(ahora())
+  /* New exam abre un borrador: sin aviso, selector, Add Condition ni botonera, y Cancel / Save measures al pie (red.dev). */
+  const [borrador, setBorrador] = useState(false)
+  const enBorrador = useRef(false)
+  useEffect(() => { enBorrador.current = borrador }, [borrador])
+  /* Salir del examen con el borrador abierto lo descarta. */
+  useEffect(() => () => { if (enBorrador.current) descartarBorrador({ saliendo: true }) }, [])
+  const empezar = () => { empezarBorrador(); setBorrador(true) }
+  const cancelar = () => { descartarBorrador(); setBorrador(false) }
+  const guardar = () => {
+    const nuevo = guardarBorrador(ahora())
     setExamenes(listaExamenes())
     setElegido(nuevo.id)
-    aviso.ok(`Periodontal exam created on ${nuevo.fecha}.`)
+    setBorrador(false)
+    aviso.ok(`Periodontal exam saved on ${nuevo.fecha}.`)
   }
 
   return (
-    <ExamLayout examen="Periodontal" seleccion={leerArea} condiciones={CONDICIONES.Periodontal}>
+    <ExamLayout examen="Periodontal" seleccion={leerArea} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador}>
       <div className="flex min-w-0 flex-col gap-3">
-        <Alert tone="info" title="To record findings, a periodontal exam must exist.">
-          Use the exam selector to choose the most recent exam, or click New exam to create a new one.
-        </Alert>
+        {!borrador && (
+          <Alert tone="info" title="To record findings, a periodontal exam must exist.">
+            Use the exam selector to choose the most recent exam, or click New exam to create a new one.
+          </Alert>
+        )}
 
         <div className="flex flex-wrap items-end gap-3">
-          <SelectField label="Exams" value={fechaDe(elegido)} onChange={cambiar} options={examenes.map((e) => e.fecha)} className="w-full sm:w-[280px]" />
-          <Button size="md" onClick={crear}><Plus /> New exam</Button>
+          {!borrador && <>
+            <SelectField label="Exams" value={fechaDe(elegido)} onChange={cambiar} options={examenes.map((e) => e.fecha)} className="w-full sm:w-[280px]" />
+            <Button size="md" onClick={empezar}><Plus /> New exam</Button>
+          </>}
           <div className="ml-auto flex items-center gap-2">
             <Resumen />
             <Tabs aria-label="Arch" tabs={ARCADAS} value={arcada} onChange={setArcada} />
@@ -93,9 +106,16 @@ export function PeriodontalExam() {
         <div ref={setLienzo} className={cn('relative flex min-w-0 flex-col gap-3 overflow-x-auto rounded-xl border border-line p-4', LIENZO_CHART)} data-examen>
           <OdontogramEmbed
             vista="perio" arcadaPerio={arcada === 'Maxilar' ? 0 : 1} controlesAbiertos={false} onCerrarControles={() => {}}
-            accionesBarra={<BotoneraDientes raiz={lienzo} denticion={false} />}
+            accionesBarra={borrador ? undefined : <BotoneraDientes raiz={lienzo} denticion={false} />}
           />
         </div>
+
+        {borrador && (
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="md" onClick={cancelar}><X /> Cancel</Button>
+            <Button size="md" onClick={guardar}><Check /> Save measures</Button>
+          </div>
+        )}
       </div>
     </ExamLayout>
   )

@@ -77,7 +77,7 @@ export const useFindingsEstado = () => useContext(FindingsCtx)
 /** Extraoral e Intraoral: las regiones elegidas en el gráfico, sobre las que se carga lo nuevo. */
 export type RegionesElegidas = { elegidas: string[]; quitar: (region: string) => void; limpiar: () => void; tipo: 'Extraoral' | 'Intraoral' }
 
-export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, children }: {
+export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
   /** El examen, como lo nombra la Problem List: es el Source exam de lo que se carga acá. */
@@ -94,6 +94,8 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   seleccion?: () => AreaElegida
   /** Con lista propia, Add Condition abre New Condition de red.dev en vez del drawer por código. */
   condiciones?: Condicion[]
+  /** Sin Add Condition (el borrador de un examen periodontal, como red.dev). */
+  sinCondicion?: boolean
   children: ReactNode
 }) {
   /* Fuera de ClinicalMode (un story) no hay provider: el examen usa su propio estado. */
@@ -205,7 +207,9 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
       {conFindings && (
         <div className="order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px]">
           <ExamPanelHeader tab={reviewState.tab} onTabChange={reviewState.setTab} onNewReview={reviewState.openDialog} />
-          <div className="flex w-full flex-col gap-3 lg:max-h-[70vh] lg:overflow-y-auto">
+          {/* La lista llena el alto del panel (el del examen) y scrollea adentro: sin blanco abajo (clinical-mode.md, 2026-11-28). */}
+          <div className="relative w-full lg:min-h-[420px] lg:flex-1">
+          <div className="flex w-full flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto">
             {reviewState.tab === 'Findings' ? (
               findings.map((f) => (
                 <FindingCard
@@ -217,6 +221,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
               <ReviewList reviews={reviewState.reviews} />
             )}
           </div>
+          </div>
         </div>
       )}
 
@@ -225,7 +230,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
             flotando, sin cambiar de vista. */}
         <TooltipProvider delayDuration={400}>
         <div className="bg-page-background sticky top-0 z-20 -my-1 flex flex-wrap items-center gap-2 py-1">
-          {ACCIONES_EXAMEN.map(({ label, ayuda, icono: Icono, modo }) => (
+          {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, ayuda, icono: Icono, modo }) => (
             <Tooltip key={label}>
               <TooltipTrigger asChild>
                 <button type="button" onClick={() => abrir(modo)} className={buttonClasses({ variant: 'secondary', size: 'md' })}>

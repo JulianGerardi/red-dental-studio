@@ -4735,3 +4735,25 @@ nada allá).
   está en el export. Quedan pendientes hasta que la librería las traiga.
 - En la vista periodontal no hay piezas dibujadas: elegir un cuadrante, una arcada o Mouth funciona (chip y validación
   por su rango), pero ← → y el clic por pieza no marcan columnas.
+
+### Segunda vuelta (2026-11-28): correcciones de Julián
+
+- **View Problem List** abierto ya no se pinta celeste con borde azul: queda con el gris del hover de `ui/button`
+  secondary (`bg-surface-muted`), como Add Procedure y Add Condition.
+- **Paginador en la Problem List flotante.** Es el mismo pie de todas las tablas (`PieTabla`) y sólo aparece con más de
+  una página: con 6 activos no se veía. Como en Prescription / Lab order, se sumaron 8 activos que el paciente tiene en
+  red.dev (Dental calculus 10 y 11, Localized moderate chronic periodontitis Upper left, los implantes de 13 y 15, Acute
+  apical abscess y dos Root caries): 14 activos, `‹ 1 2 ›`.
+- **Periodontal Status con los colores de red.dev**: cada chip con el borde de su medida y relleno al activarse (PD
+  #3b82f6, CAL #8b5cf6, Recession #38bdf8, Cairo #0369a1, KG #a16207, BOP #dc2626, Plaque #38bdf8, PI #6366f1, GI #84cc16,
+  mPI #94a3b8, mBI #78716c, ≥5mm #fb923c, ≥6mm #dc2626) y el punto de color en cada fila (`.perio-measure-dot`, lo pone
+  `PeriodontalTabs`; GM #14b8a6, Furcation #f97316, Mobility #ec4899, GT #0e7490). Son colores del chart clínico, en el
+  CSS del tema de la librería como el resto de su paleta.
+- **Findings sin blanco abajo**: la lista ya no tiene tope de 70vh; llena el alto del panel, que es el del examen, y
+  scrollea adentro.
+- **Review exam** estaba: pestaña con "+ Review Exam" (ahora en Title Case como red.dev), su diálogo con la firma y el
+  historial.
+- **New exam abre un borrador, como red.dev**: se van el aviso, el selector, New exam, Add Condition y la botonera; el
+  chart queda en blanco y al pie van **Cancel** y **Save measures**. El examen se suma a la lista recién con Save
+  measures (con la fecha y hora de ese momento). Cancel, o salir del examen con el borrador abierto, vuelve al examen que
+  estaba elegido con su sondaje (`examenesPerio`: `empezarBorrador`, `guardarBorrador`, `descartarBorrador`).
