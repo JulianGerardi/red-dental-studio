@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
@@ -42,7 +43,7 @@ export function CajaIcono({ estado, className, children }: { estado: EstadoFila;
 }
 
 export function ProcedureRow({
-  procedure, estado = 'default', scopes, scope, onSelect, onScope,
+  procedure, estado = 'default', scopes, scope, onSelect, onScope, validacion,
 }: {
   procedure: ProcedureOption
   estado?: EstadoFila
@@ -52,6 +53,8 @@ export function ProcedureRow({
   scope?: ProcedureScope | null
   onSelect?: () => void
   onScope?: (s: ProcedureScope) => void
+  /** Contra las piezas elegidas en el chart (red.dev): "Applies" o el motivo del "Does not apply". */
+  validacion?: { aplica: true } | { aplica: false; motivo: string }
 }) {
   const apagada = estado === 'disabled'
   return (
@@ -62,6 +65,9 @@ export function ProcedureRow({
         <span className="mt-1 block">
           <span className={cn('rounded px-1.5 py-0.5 text-[11px] font-semibold', apagada || estado === 'inactive' ? 'bg-surface-muted text-ink-muted' : 'bg-dash-count-bg text-dash-blue')}>{procedure.area}</span>
         </span>
+        {validacion && (validacion.aplica
+          ? <span className="mt-1.5 flex items-center gap-1.5 text-[11px] text-dash-ok-fg"><CircleCheck className="size-3.5 shrink-0" />Applies</span>
+          : <span className="mt-1.5 flex items-start gap-1.5 text-[11px] text-field-error"><CircleAlert className="mt-px size-3.5 shrink-0" />Does not apply: {validacion.motivo}</span>)}
       </button>
       <TooltipProvider delayDuration={200}>
         <span className="flex shrink-0 items-center gap-2">

@@ -43,7 +43,8 @@ function ajustarColumnas(arco: HTMLElement) {
     const actual = arco.style.gridTemplateColumns
     if (!actual) return
     if (actual === arco.dataset.columnasPropias) return
-    const partes = actual.split(' ')
+    /* Desde la 2.9 la librería escribe `220px repeat(16, 46px)`: se expande antes de partir. */
+    const partes = actual.replace(/repeat\((\d+),\s*([^)]+)\)/g, (_, n: string, v: string) => Array(Number(n)).fill(v.trim()).join(' ')).split(/\s+/)
     /* `minmax(0, Nfr)`, no `Nfr` a secas: un track `fr` sin mínimo explícito
        vale `minmax(auto, Nfr)` -su "auto" es el min-content del contenido
        más ancho de esa columna en CUALQUIER fila-, así que con checkboxes o
@@ -69,10 +70,33 @@ function ajustarColumnas(arco: HTMLElement) {
   }
 }
 
-export function PeriodontalTabs({ raiz }: { raiz: HTMLElement | null }) {
+/* El punto de color de cada fila, como red.dev: la medida sale del rótulo. Ver clinical-mode.md (2026-11-28). */
+const COLOR_FILA: [RegExp, string][] = [
+  [/BOP/, '#dc2626'], [/SUP/, '#16a34a'], [/CALC/, '#eab308'], [/CAL/, '#8b5cf6'], [/GM/, '#14b8a6'], [/PD/, '#3b82f6'],
+  [/Furcation/, '#f97316'], [/Plaque/, '#38bdf8'], [/Mobility/, '#ec4899'], [/Keratinized/, '#a16207'], [/Thickness/, '#0e7490'],
+]
+
+function pintarFilas(raiz: HTMLElement) {
+  raiz.querySelectorAll<HTMLElement>('.perio-fullgrid-row-label').forEach((l) => {
+    if (l.querySelector('.perio-measure-dot')) return
+    const color = COLOR_FILA.find(([re]) => re.test(l.textContent ?? ''))?.[1]
+    if (!color) return
+    const punto = document.createElement('span')
+    punto.className = 'perio-measure-dot'
+    punto.style.setProperty('--medida', color)
+    l.prepend(punto)
+  })
+}
+
+export function PeriodontalTabs({ raiz, arcada }: {
+  raiz: HTMLElement | null
+  /** La arcada elegida desde afuera (el examen Periodontal): sin las pestañas propias. */
+  arcada?: number
+}) {
   const [scroller, setScroller] = useState<HTMLElement | null>(null)
   const [arcos, setArcos] = useState<HTMLElement[]>([])
-  const [activa, setActiva] = useState(0)
+  const [propia, setActiva] = useState(0)
+  const activa = arcada ?? propia
   const cuerpos = useRef<(HTMLDivElement | null)[]>([])
 
   /* El tab se desmonta entero al cambiar a Odontogram/Diagnoses -no es un
@@ -82,32 +106,34 @@ export function PeriodontalTabs({ raiz }: { raiz: HTMLElement | null }) {
      montaje (marcado con `data-tabs`). */
   useEffect(() => {
     if (!raiz) return
-    let pedido = 0
+    let pedido: ReturnType<typeof setTimeout> | undefined
     const revisar = () => {
+      pintarFilas(raiz)
       const encontrado = raiz.querySelector<HTMLElement>('.perio-fullgrid-scroll')
       if (!encontrado) {
         setScroller(null)
         setArcos([])
         return
       }
-      if (encontrado.dataset.tabs) return
+      /* La librería (2.9) rearma la grilla al cambiar qué filas se ven: si vuelven a aparecer arcos sueltos, se toman los nuevos. */
       const hijos = [...encontrado.querySelectorAll<HTMLElement>(':scope > .perio-fullgrid-arch')]
       if (hijos.length !== 2) return
+      const primera = !encontrado.dataset.tabs
       encontrado.dataset.tabs = 'si'
       encontrado.classList.add('perio-tabs-raiz')
       hijos.forEach((h) => encontrado.removeChild(h))
       setScroller(encontrado)
       setArcos(hijos)
-      setActiva(0)
+      if (primera) setActiva(0)
     }
     revisar()
     const observer = new MutationObserver(() => {
-      cancelAnimationFrame(pedido)
-      pedido = requestAnimationFrame(revisar)
+      clearTimeout(pedido)
+      pedido = setTimeout(revisar)
     })
     observer.observe(raiz, { childList: true, subtree: true })
     return () => {
-      cancelAnimationFrame(pedido)
+      clearTimeout(pedido)
       observer.disconnect()
     }
   }, [raiz])
@@ -117,7 +143,7 @@ export function PeriodontalTabs({ raiz }: { raiz: HTMLElement | null }) {
   useEffect(() => {
     arcos.forEach((arco, i) => {
       const cuerpo = cuerpos.current[i]
-      if (cuerpo && arco.parentElement !== cuerpo) cuerpo.appendChild(arco)
+      if (cuerpo && arco.parentElement !== cuerpo) cuerpo.replaceChildren(arco)
       ajustarColumnas(arco)
     })
   }, [arcos])
@@ -126,7 +152,7 @@ export function PeriodontalTabs({ raiz }: { raiz: HTMLElement | null }) {
 
   return createPortal(
     <>
-      <div className="perio-tabs-cabecera">
+      <div className={cn('perio-tabs-cabecera', arcada !== undefined && 'perio-tabs-sin-cabecera')}>
         {arcos.map((_, i) => (
           <button
             key={i}

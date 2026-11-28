@@ -1,34 +1,34 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Baby, Eraser, PanelBottom, PanelTop, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Baby, Eraser, PanelBottom, PanelTop, Smile, UserRound, type LucideIcon } from 'lucide-react'
 import { applyPrimaryDentition, clearSelection, resetMouth } from 'react-advanced-odontogram'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { UNIVERSAL_A_FDI } from './estadoOdontograma'
+import { marcarGrupo, type GrupoChart } from './seleccionChart'
 import { SELECCIONADO } from '@/lib/estilos'
 
-/* La botonera de la app real (red.dev, Dental assessment): dentición, arcadas, cuadrantes, limpiar y moverse de pieza en
-   pieza. Maneja la selección de la librería del odontograma: sus botones de selección (por id) para todas y las arcadas, y
-   clic con CMD/CTRL sobre cada pieza para los cuadrantes. La librería numera en FDI; la pantalla, en Universal (1-32).
-
-   Cada grupo es un control segmentado (botones unidos, con un solo borde): se lee de un vistazo qué va con qué y ocupa
-   poco, para compartir la fila con Odontogram / Periodontal Status. Lo elegido queda en azul hasta que la selección cambia
-   desde el chart. Ver design-reference/figma/modulos/clinical-mode.md. */
+/* La botonera de red.dev (Dental assessment y Periodontal): dentición, arcadas, cuadrantes, Mouth, Clear y moverse de pieza
+   en pieza, en controles segmentados de la app. Lo elegido es el Selected area de los drawers (seleccionChart). La librería
+   numera en FDI; la pantalla, en Universal. Ver design-reference/figma/modulos/clinical-mode.md. */
 
 const CUADRANTES = [1, 2, 3, 4].map((q) => UNIVERSAL_A_FDI.slice((q - 1) * 8, q * 8))
 
 const GRUPO = 'inline-flex shrink-0 items-stretch divide-x divide-line overflow-hidden rounded-md border border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]'
-const SEGMENTO = 'flex h-8 items-center gap-1.5 px-2.5 text-[13px] font-medium text-ink-medium transition-colors hover:bg-surface-muted hover:text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-dash-blue'
+const SEGMENTO = 'flex h-8 items-center gap-1.5 px-2.5 text-[13px] font-medium text-ink-medium transition-colors hover:bg-surface-muted hover:text-ink active:bg-line focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-dash-blue'
 const ELEGIDO = `${SELECCIONADO} hover:text-white`
 
-type Grupo = 'all' | 'upper' | 'lower' | `q${number}` | null
-
-export function BotoneraDientes({ raiz }: { raiz: HTMLElement | null }) {
+export function BotoneraDientes({ raiz, denticion: conDenticion = true }: {
+  raiz: HTMLElement | null
+  /** Permanent / Primary: Dental assessment sí, Periodontal no (como red.dev). */
+  denticion?: boolean
+}) {
   const [denticion, setDenticion] = useState<'permanent' | 'primary'>('permanent')
-  const [grupo, setGrupo] = useState<Grupo>(null)
+  const [grupo, setGrupoLocal] = useState<GrupoChart>(null)
   const [confirmando, setConfirmando] = useState(false)
   /* Mientras la botonera hace sus propios clics sobre las piezas, no cuentan como "la cambiaron desde el chart". */
   const propio = useRef(false)
+  const setGrupo = (g: GrupoChart) => { setGrupoLocal(g); marcarGrupo(g) }
 
   const embed = () => raiz?.querySelector<HTMLElement>('.odonto-embed') ?? null
 
@@ -42,6 +42,8 @@ export function BotoneraDientes({ raiz }: { raiz: HTMLElement | null }) {
     el.addEventListener('click', alTocar, true)
     return () => el.removeEventListener('click', alTocar, true)
   }, [raiz])
+
+  useEffect(() => () => marcarGrupo(null), [])
 
   const pulsarDeLaLibreria = (id: string) => {
     clearSelection()
@@ -62,9 +64,9 @@ export function BotoneraDientes({ raiz }: { raiz: HTMLElement | null }) {
     setGrupo(null)
   }
 
-  /* Un segmento: con ícono y texto, o sólo el ícono con su tooltip. Con poco ancho, `angosto` esconde el texto y
-     `iconoAncho` el ícono. `max-[1400px]:hidden` y no `hidden …:inline`: la librería del odontograma pisa `.hidden`. */
-  const segmento = (label: string, onClick: () => void, o: { icono?: LucideIcon; texto?: string; on?: boolean; soloIcono?: boolean; angosto?: boolean; iconoAncho?: boolean } = {}) => {
+  /* Un segmento: con ícono y texto, o sólo el ícono con su tooltip. Con poco ancho, `angosto` esconde el texto.
+     `max-[1400px]:hidden` y no `hidden …:inline`: la librería del odontograma pisa `.hidden`. */
+  const segmento = (label: string, onClick: () => void, o: { icono?: LucideIcon; on?: boolean; soloIcono?: boolean; angosto?: boolean } = {}) => {
     const Icono = o.icono
     const boton = (
       <button
@@ -74,8 +76,8 @@ export function BotoneraDientes({ raiz }: { raiz: HTMLElement | null }) {
         aria-pressed={o.on}
         className={cn(SEGMENTO, (o.soloIcono || o.angosto) && 'px-2', o.angosto && 'min-[1400px]:px-2.5', o.on && ELEGIDO)}
       >
-        {Icono && <Icono className={cn('size-3.5 shrink-0', o.iconoAncho && 'max-[1400px]:hidden')} />}
-        {!o.soloIcono && <span className={o.angosto ? 'max-[1400px]:hidden' : undefined}>{o.texto ?? label}</span>}
+        {Icono && <Icono className="size-3.5 shrink-0" />}
+        {!o.soloIcono && <span className={o.angosto ? 'max-[1400px]:hidden' : undefined}>{label}</span>}
       </button>
     )
     if (!o.soloIcono && !o.angosto) return <span key={label} className="flex">{boton}</span>
@@ -90,22 +92,23 @@ export function BotoneraDientes({ raiz }: { raiz: HTMLElement | null }) {
 
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-2" role="toolbar" aria-label="Tooth selection">
-        {grupoDe('Dentition', <>
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Tooth selection">
+        {conDenticion && grupoDe('Dentition', <>
           {segmento('Permanent', () => denticion === 'primary' && setConfirmando(true), { icono: UserRound, on: denticion === 'permanent', angosto: true })}
           {segmento('Primary', () => { if (denticion !== 'primary') { applyPrimaryDentition(); setDenticion('primary'); setGrupo(null) } }, { icono: Baby, on: denticion === 'primary', angosto: true })}
         </>)}
         {grupoDe('Arches', <>
-          {segmento('All teeth', () => { pulsarDeLaLibreria('btnSelectAll'); setGrupo('all') }, { texto: 'All', on: grupo === 'all' })}
-          {segmento('Upper arch', () => { pulsarDeLaLibreria('btnSelectUpper'); setGrupo('upper') }, { icono: PanelTop, texto: 'Upper', on: grupo === 'upper', iconoAncho: true })}
-          {segmento('Lower arch', () => { pulsarDeLaLibreria('btnSelectLower'); setGrupo('lower') }, { icono: PanelBottom, texto: 'Lower', on: grupo === 'lower', iconoAncho: true })}
+          {segmento('Upper arch', () => { pulsarDeLaLibreria('btnSelectUpper'); setGrupo('upper') }, { icono: PanelTop, on: grupo === 'upper', angosto: true })}
+          {segmento('Lower arch', () => { pulsarDeLaLibreria('btnSelectLower'); setGrupo('lower') }, { icono: PanelBottom, on: grupo === 'lower', angosto: true })}
         </>)}
-        {grupoDe('Quadrants', CUADRANTES.map((fdis, i) => segmento(`Q${i + 1}`, () => { elegir(fdis); setGrupo(`q${i + 1}`) }, { on: grupo === `q${i + 1}` })))}
+        {grupoDe('Quadrants', CUADRANTES.map((fdis, i) => segmento(`Q${i + 1}`, () => { elegir(fdis); setGrupo(`q${i + 1}` as GrupoChart) }, { on: grupo === `q${i + 1}` })))}
+        {grupoDe('Mouth', segmento('Mouth', () => { pulsarDeLaLibreria('btnSelectAll'); setGrupo('mouth') }, { icono: Smile, on: grupo === 'mouth', angosto: true }))}
+        {grupoDe('Clear', segmento('Clear', () => { clearSelection(); setGrupo(null) }, { icono: Eraser, angosto: true }))}
         {grupoDe('Move', <>
           {segmento('Previous tooth', () => mover(-1), { icono: ArrowLeft, soloIcono: true })}
           {segmento('Next tooth', () => mover(1), { icono: ArrowRight, soloIcono: true })}
         </>)}
-        {grupoDe('Clear', segmento('Clear selection', () => { clearSelection(); setGrupo(null) }, { icono: Eraser, soloIcono: true }))}
+        <span className="w-full text-right text-[11px] text-ink-faint">Click: one tooth · Ctrl/Cmd + click: multiple</span>
 
         {/* La librería no tiene "volver a permanente": vuelve con su reinicio, que también borra lo marcado. Se avisa. */}
         {confirmando && (

@@ -11,9 +11,9 @@ test('la app abre en el dashboard', async ({ app, screen }) => {
 test('Add procedure carga un D0120 desde DentAssmt', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').first().tap()
-  await screen.getByRole('button', 'Add procedure').tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
 
-  const drawer = screen.getByRole('dialog', 'New procedure')
+  const drawer = screen.getByRole('dialog', 'New Procedure')
   await expect(drawer).toBeVisible()
   await drawer.getByRole('button', /^D0120\s*-/).first().tap()
   // Sin superficie, Procedure ya es el último paso antes de guardar: el botón dice Save.
@@ -32,9 +32,10 @@ test('Add procedure carga un D0120 desde DentAssmt', async ({ app, screen }) => 
 test('Surfaces aparece sólo con un procedimiento de diente + superficie', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').first().tap()
-  await screen.getByRole('button', 'Add procedure').tap()
+  await screen.getByRole('option', /^13$/).first().tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
 
-  const drawer = screen.getByRole('dialog', 'New procedure')
+  const drawer = screen.getByRole('dialog', 'New Procedure')
   await drawer.getByRole('button', 'D2140 on surface').tap()
   await drawer.getByRole('button', /Next step/).tap()
   await expect(drawer.getByText('Apply to unset')).toBeVisible()
@@ -48,46 +49,46 @@ test('Surfaces aparece sólo con un procedimiento de diente + superficie', async
   await drawer.getByRole('button', /^Save/).tap()
 })
 
-test('Existing no tiene Link to finding: Descriptors es el único paso antes de guardar', async ({ app, screen }) => {
+/* New Condition como red.dev (2026-11-28): la lista del examen, validada contra lo elegido en el chart, y Descriptors como
+   paso opcional antes de guardar. */
+test('New Condition de DentAssmt: la pieza elegida es el Selected area y Descriptors es opcional', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').first().tap()
-  await screen.getByRole('button', 'Add condition').tap()
+  await screen.getByRole('option', /^14$/).first().tap()
+  await screen.getByRole('button', 'Add Condition').tap()
 
-  const drawer = screen.getByRole('dialog', 'New condition')
-  await drawer.getByRole('button', 'D2740 on tooth').tap()
-  // Sin superficie, Descriptors es el paso que sigue a Procedure; no hay Link to finding/diagnosis en una condition.
+  const drawer = screen.getByRole('dialog', 'New Condition')
+  await expect(drawer.getByRole('button', 'Remove 14')).toBeVisible()
+  await drawer.getByRole('option', /^Enamel caries/).tap()
   await drawer.getByRole('button', /Next step/).tap()
   await expect(drawer.getByText(/tap a pill again to clear it/i)).toBeVisible()
-  await drawer.getByRole('button', /^Save/).tap()
-  await expect(screen.getByText(/D2740 charted as existing/)).toBeVisible()
-})
-
-/* La guía visual de descriptores (Figma Platform Design, 5294:107675): se elige al crear la condition y se puede
-   corregir después desde Edit, sin perder lo que no se tocó. */
-test('Add condition con descriptores: se eligen al crear y se corrigen desde Edit', async ({ app, screen }) => {
-  await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', 'Dental assessment').first().tap()
-  await screen.getByRole('button', 'Add condition').tap()
-
-  const drawer = screen.getByRole('dialog', 'New condition')
-  await drawer.getByRole('button', 'D2740 on tooth').tap()
-  await drawer.getByRole('button', /Next step/).tap()
   await drawer.getByRole('button', 'Painful').tap()
   await drawer.getByRole('button', 'Round').tap()
   await drawer.getByRole('button', /^Save/).tap()
-  await expect(screen.getByText(/D2740 charted as existing/)).toBeVisible()
+  await expect(screen.getByText(/Enamel caries charted on tooth 14/)).toBeVisible()
   await expect(screen.getByText('Descriptors: Painful, Round')).toBeVisible()
 
-  await screen.getByRole('button', /^Actions for Tooth 13$/).tap()
+  await screen.getByRole('button', /^Actions for Tooth 14$/).tap()
   await screen.getByRole('menuitem', 'Edit').tap()
-  // Una condition cargada siempre es un finding: el drawer se titula Edit finding; el diente encabeza la rueda.
   const editar = screen.getByRole('dialog', 'Edit finding')
-  await expect(editar.getByText('13 · Permanent')).toBeVisible()
-  // Con un diente no van descriptores: sólo General information, sin pestañas (2026-11-25).
-  await expect(editar.getByRole('tab', 'Descriptors')).toHaveCount(0)
+  await expect(editar.getByText('14 · Permanent')).toBeVisible()
   await editar.getByLabel('Notes').fill('Check again at next visit.')
   await editar.getByRole('button', /^Save/).tap()
   await expect(screen.getByText('Descriptors: Painful, Round')).toBeVisible()
+})
+
+/* Con un cuadrante elegido, un procedimiento de arcada frena con el Validation warning de red.dev. */
+test('New Procedure: el área elegida no coincide con la del procedimiento', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode')
+  await screen.getByRole('button', 'Dental assessment').first().tap()
+  await screen.getByRole('button', 'Q1').tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
+
+  const drawer = screen.getByRole('dialog', 'New Procedure')
+  await expect(drawer.getByRole('button', 'Remove Q1')).toBeVisible()
+  await drawer.getByRole('button', /^D5110\s*-/).first().tap()
+  await drawer.getByRole('button', /^Save/).tap()
+  await expect(screen.getByText(/does not match the anatomical configuration/)).toBeVisible()
 })
 
 test('Overview: el chart de DentAssmt muestra la última condición y sigue a Add condition', async ({ app, screen }) => {
@@ -95,17 +96,40 @@ test('Overview: el chart de DentAssmt muestra la última condición y sigue a Ad
   await expect(screen.getByText(/Last Condition: Caries/)).toBeVisible()
   await expect(screen.getByText('Last update: 06/20/2025')).toBeVisible()
 
-  // Show details lleva a DentAssmt, donde se carga otra con Add condition.
+  // Show details lleva a DentAssmt con la pieza elegida, donde se carga otra con Add Condition.
   await screen.getByRole('button', 'Show details').tap()
-  await screen.getByRole('button', 'Add condition').tap()
-  const drawer = screen.getByRole('dialog', 'New condition')
-  await drawer.getByRole('button', 'D2740 on tooth').tap()
+  await screen.getByRole('button', 'Add Condition').tap()
+  const drawer = screen.getByRole('dialog', 'New Condition')
+  await drawer.getByRole('option', /^Dental plaque on tooth/).tap()
   await drawer.getByRole('button', /Next step/).tap()
   await drawer.getByRole('button', /^Save/).tap()
-  await expect(screen.getByText(/D2740 charted as existing/)).toBeVisible()
+  await expect(screen.getByText(/Dental plaque on tooth charted on/)).toBeVisible()
 
   await screen.getByRole('tab', 'Overview').tap()
-  await expect(screen.getByText(/Last Condition: Crown/)).toBeVisible()
+  await expect(screen.getByText(/Last Condition: Dental plaque on tooth/)).toBeVisible()
+})
+
+/* Periodontal como red.dev: selector de exámenes con New exam, Maxilar / Mandibular y cada examen con su sondaje. */
+test('Periodontal: el examen de octubre trae su sondaje y New exam arranca en blanco', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=Periodontal')
+  await expect(screen.getByText('To record findings, a periodontal exam must exist.')).toBeVisible()
+  await screen.getByRole('button', /01\/16\/2026/).first().tap()
+  await screen.getByRole('button', '10/13/2025 12:51 PM').last().tap()
+  await screen.getByRole('button', 'Periodontal summary').tap()
+  await expect(screen.getByText('26.7%').last()).toBeVisible()
+  await screen.getByRole('button', 'Periodontal summary').tap()
+
+  // New exam abre un borrador en blanco: el examen existe recién con Save measures (red.dev).
+  await screen.getByRole('button', 'New exam').tap()
+  await expect(screen.getByRole('button', 'Add Condition')).toHaveCount(0)
+  await screen.getByRole('button', 'Save measures').tap()
+  await expect(screen.getByText(/Periodontal exam saved on/)).toBeVisible()
+  await screen.getByRole('button', 'Periodontal summary').tap()
+  await expect(screen.getByText('26.7%')).toHaveCount(0)
+  await screen.getByRole('button', 'Periodontal summary').tap()
+
+  await screen.getByRole('tab', 'Mandibular').tap()
+  await expect(screen.getByText('Lingual PD').first()).toBeVisible()
 })
 
 test('CC y TR siguen a los workflows de Treatment: completar Triage pone TR en verde', async ({ app, screen }) => {
@@ -254,7 +278,7 @@ test('Extraoral: elegir regiones en el gráfico y cargar una condition', async (
 
   await screen.getByRole('button', /^Scalp$/).tap()
   await screen.getByRole('button', /^Right forehead$/).first().tap()
-  await screen.getByRole('button', 'Add condition').tap()
+  await screen.getByRole('button', 'Add Condition').tap()
 
   const drawer = screen.getByRole('dialog', 'New condition')
   await expect(drawer.getByText('Scalp')).toBeVisible()
@@ -276,15 +300,15 @@ test('Intraoral: sin región elegida no deja cargar; con una, la condition va a 
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Intraoral').tap()
 
-  await screen.getByRole('button', 'Add condition').tap()
+  await screen.getByRole('button', 'Add Condition').tap()
   await expect(screen.getByText('Select at least one area on the chart to add a condition.')).toBeVisible()
   await expect(screen.getByRole('dialog', 'New condition')).toHaveCount(0)
-  await screen.getByRole('button', 'Add procedure').tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
   await expect(screen.getByText('Select at least one area on the chart to add a procedure.')).toBeVisible()
-  await expect(screen.getByRole('dialog', 'New procedure')).toHaveCount(0)
+  await expect(screen.getByRole('dialog', 'New Procedure')).toHaveCount(0)
 
   await screen.getByRole('button', /^Left hard palate$/).tap()
-  await screen.getByRole('button', 'Add condition').tap()
+  await screen.getByRole('button', 'Add Condition').tap()
   const drawer = screen.getByRole('dialog', 'New condition')
   await expect(drawer.getByText('Left hard palate')).toBeVisible()
   await drawer.getByPlaceholder('Search conditions').fill('Absc')
@@ -307,9 +331,9 @@ test('Extraoral: Add procedure va a la región elegida en el gráfico', async ({
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Extraoral').tap()
   await screen.getByRole('button', /^Scalp$/).tap()
-  await screen.getByRole('button', 'Add procedure').tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
 
-  const nuevo = screen.getByRole('dialog', 'New procedure')
+  const nuevo = screen.getByRole('dialog', 'New Procedure')
   await expect(nuevo.getByRole('button', 'Remove Scalp')).toBeVisible()
   await nuevo.getByRole('button', /^D0120\s*-/).first().tap()
   await nuevo.getByRole('button', /^Save/).tap()
@@ -326,9 +350,10 @@ test('Extraoral: Add procedure va a la región elegida en el gráfico', async ({
 test('Edit procedure: pestañas General information, Findings y Diagnostic', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').first().tap()
-  await screen.getByRole('button', 'Add procedure').tap()
-  const nuevo = screen.getByRole('dialog', 'New procedure')
-  await nuevo.getByRole('button', /^D0120\s*-/).first().tap()
+  await screen.getByRole('option', /^13$/).first().tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
+  const nuevo = screen.getByRole('dialog', 'New Procedure')
+  await nuevo.getByRole('button', /^D2740\s*-/).first().tap()
   await nuevo.getByRole('button', /^Save/).tap()
   await nuevo.getByRole('button', 'Close').tap()
 
@@ -337,7 +362,7 @@ test('Edit procedure: pestañas General information, Findings y Diagnostic', asy
   const editar = screen.getByRole('dialog', 'Edit procedure')
   await expect(editar.getByText('Creation date')).toBeVisible()
   await expect(editar.getByText('Fee')).toBeVisible()
-  // El área de tratamiento con que se guardó (CON-3700): D0120 sobre el diente 13.
+  // El área de tratamiento con que se guardó (CON-3700): D2740 sobre la pieza 13, la elegida en el chart.
   await expect(editar.getByText(/^Tooth$/)).toBeVisible()
   await editar.getByRole('tab', 'Findings').tap()
   await expect(editar.getByText('Link findings')).toBeVisible()
@@ -367,7 +392,7 @@ test('Problem list: Edit abre Edit finding y guarda la nota', async ({ app, scre
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'View problem list').tap()
   await screen.getByPlaceholder('Search problem list').fill('calculus')
-  await screen.getByRole('button', /Actions for Dental calculus/).tap()
+  await screen.getByRole('button', /Actions for Dental calculus/).first().tap()
   await screen.getByRole('menuitem', /Edit/).tap()
   const editar = screen.getByRole('dialog', 'Edit finding')
   await expect(editar.getByText('22 · Permanent')).toBeVisible()
@@ -381,8 +406,9 @@ test('Problem list: Edit abre Edit finding y guarda la nota', async ({ app, scre
 test('New procedure: el buscador independiente elige un procedimiento de la lista', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').first().tap()
-  await screen.getByRole('button', 'Add procedure').tap()
-  const drawer = screen.getByRole('dialog', 'New procedure')
+  await screen.getByRole('option', /^13$/).first().tap()
+  await screen.getByRole('button', 'Add Procedure').tap()
+  const drawer = screen.getByRole('dialog', 'New Procedure')
   await drawer.getByPlaceholder('Search by code or description').fill('crown')
   await drawer.getByRole('button', /^D2740 - Crown.*Quadrant/).tap()
   await expect(drawer.getByRole('button', /^D0120\s*-/).first()).toBeVisible()

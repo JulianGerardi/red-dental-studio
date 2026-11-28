@@ -12,6 +12,9 @@ export const fdiDe = (universal: number) => UNIVERSAL_A_FDI[universal - 1] ?? 0
 let guardado: unknown = { teeth: { [fdiDe(ULTIMA_CONDICION.pieza ?? 0)]: { caries: ['caries-occlusal'] } } }
 let aElegir: number | null = null
 
+/** Cambia la copia guardada sin la librería montada (salir de Periodontal con un borrador abierto). */
+export const editarGuardado = (cambio: (estado: unknown) => unknown) => { guardado = cambio(guardado) }
+
 /** "Show details" del Overview: DentAssmt abre con esta pieza elegida. */
 export const elegirAlAbrir = (pieza: number) => { aElegir = pieza }
 

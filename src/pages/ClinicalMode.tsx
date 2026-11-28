@@ -8,6 +8,7 @@ import { OdontogramaOverview } from '@/components/clinical/OdontogramaOverview'
 import { ClinicalTopBar } from '@/components/clinical/ClinicalTopBar'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 import { ClinicalToolbar } from '@/components/clinical/ClinicalToolbar'
+import { PeriodontalExam } from '@/components/clinical/PeriodontalExam'
 import { DentalAssessmentExam } from '@/components/clinical/DentalAssessmentExam'
 import { ExtraOralExam } from '@/components/clinical/ExtraOralExam'
 import { IntraOralExam } from '@/components/clinical/IntraOralExam'
@@ -132,6 +133,8 @@ export default function ClinicalMode() {
             ? <PatientSummaryPanel />
             : pestana === 'Dental assessment'
               ? <DentalAssessmentExam />
+              : pestana === 'Periodontal'
+                ? <PeriodontalExam />
               : pestana === 'Extraoral'
                 ? <ExtraOralExam />
                 : pestana === 'Intraoral'
