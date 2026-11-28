@@ -4634,3 +4634,13 @@ dos cambios suyos: Exit y Overview quedan como estaban y la botonera conserva su
 - **Exit Clinical Mode siempre con su texto**, a pedido de Julián; Overview sigue abriéndose al pasar el mouse.
 - Más aire entre el bloque del paciente y los contadores (8 px más a cada lado de la regla).
 - La fila entra en una línea desde **1440px** (medido con el hover de Overview: 1294 de 1304).
+
+## Patient Summary: Exams, Ref, Lab y Prescription alineados (2026-11-28)
+
+Sin historia de Jira; pedido de Julián: el ícono de *Prescription* no quedaba alineado como los otros y dejaba mucho
+espacio. Las cuatro columnas de tilde y cruz medían distinto (52, 40, 40 y 84 px, la última por el título más largo) y el
+ícono iba a la izquierda: el de Prescription quedaba corrido y con un hueco antes de *Actions*. Ahora las cuatro miden
+72 px y van centradas (título e ícono), así quedan a la misma distancia una de otra. Para que la tabla no crezca a 1440,
+*Date* pasa de 172 a 156, *Provider* de 144 a 132 y *Procedures* de 132 a 124. Debajo de ~1400 px la tabla ya
+scrolleaba de costado y sigue igual.
+

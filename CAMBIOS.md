@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Patient Summary: Exams, Ref, Lab y Prescription alineados ([#233](https://github.com/JulianGerardi/red-dental-studio/pull/233))
+- Las cuatro columnas de tilde y cruz miden lo mismo (72 px) y van centradas: el ícono de *Prescription* ya no queda
+  corrido ni deja un hueco antes de *Actions*. *Date*, *Provider* y *Procedures* ceden lo que suman, así la tabla no crece.
+
 ### Clinical Mode: header y botonera en una card ([#232](https://github.com/JulianGerardi/red-dental-studio/pull/232))
 - Barra y botonera en una sola card. Barra: *Exit Clinical Mode* siempre con texto, Overview, el paciente con sus
   constantes (Patient / Age / Sex / Height / Weight), contadores con nombre y `Globo`, CC/TR y el botón del encuentro.
