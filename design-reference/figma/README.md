@@ -920,3 +920,23 @@ Julián: en vez del globo relleno, "sólo el número, en azul", con la estructur
 
 **A validar con usuarios:** si en recepción el número azul sin globo se encuentra tan rápido como antes, y si con *Today*
 en azul casi siempre (es la vista por defecto) el bloque de fecha compite con el botón principal.
+
+## Regla: cards con barra de color, una sola (2026-11-28)
+
+Julián: las cards con barra de color a la izquierda tenían que verse igual en toda la app; en Scheduling el turno del
+calendario tenía la barra recta, sin redondeo de ese lado y sin stroke. Sin historia de Jira: regla visual.
+
+1. **`TARJETA_CON_BARRA`** (`lib/estilos`): la card interna (`rounded-lg`, `bg-surface`, stroke gris `shadow-inner-card`)
+   con barra de 3 px que sigue el redondeo; el color va aparte (`border-l-<tono>` o `borderLeftColor`). La referencia es
+   la card de turno del Patient Dashboard (`TarjetaTurno`).
+2. **Pasaron a ella:** el turno del calendario (Day/Week/Month, la muestra de la leyenda, la grilla de horarios de un
+   empleado y los bloques del selector de horario de New appointment; el fondo sigue siendo el del estado), *Reason for
+   visit* de la ficha rápida, hallazgos (`FindingCard`, `LinkedFindingCard`, `DatosHallazgo`), radiografías, el bloque de
+   consentimiento, `RecordRow`, las preguntas, procedimientos y workflows de Treatment panel y las condiciones de
+   Treatment plan. Antes convivían barras de 2, 3 y 4 px, esquinas rectas, bordes de 1 px y sombras sueltas.
+3. **Hover de las cards en los drawers de Clinical Mode** con la regla de *Globos y hovers*: gris `surface-muted`, sin
+   levantar sombra ni pintar el borde de azul (Treatment plan, procedimientos, chips y superficies del odontograma,
+   hallazgos de Confirm procedure, workflows); lo elegido, con `TARJETA_SELECCIONADA` (cards) o `SELECCIONADO`
+   (controles). Las tarjetas de turno dentro de una sala también pasan de sombra a gris.
+4. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
+   `dash-busy-fg`), como Pending task y las métricas del Dashboard: el círculo no se usaba en ningún otro lado.

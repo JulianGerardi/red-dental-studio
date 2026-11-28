@@ -1,5 +1,5 @@
 import { FileText, Trash2, MoreVertical, Plus } from 'lucide-react'
-import { ICONO_TACHO } from '@/lib/estilos'
+import { ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { aviso } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
@@ -33,7 +33,7 @@ export function RecordRow({
 }) {
   const initials = provider.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   return (
-    <div className="border-l-primary flex items-center gap-6 rounded-lg border border-l-4 bg-background px-4 py-3 shadow-sm">
+    <div className={cn(TARJETA_CON_BARRA, 'flex items-center gap-6 border-l-dash-blue px-4 py-3')}>
       <div className="flex w-[190px] shrink-0 items-center gap-3">
         <Avatar initials={initials} size={36} />
         <span className="min-w-0 leading-tight">

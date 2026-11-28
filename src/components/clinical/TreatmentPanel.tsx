@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
 import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, MoreVertical, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_SUELTO, SELECCIONADO } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -45,7 +45,7 @@ export function QuestionBlock({
   }
   return (
     <div className="flex flex-col gap-2">
-      <div className={cn('flex flex-col gap-2 rounded-lg border-l-2 px-3 py-2.5', contestada(v) ? 'border-l-dash-blue bg-info-bg' : 'border-l-line bg-surface-alt')}>
+      <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', contestada(v) ? 'border-l-dash-blue' : 'border-l-line-strong')}>
         <div>
           <p className="text-[12px] font-semibold text-ink">
             {pregunta.texto}
@@ -69,7 +69,7 @@ export function QuestionBlock({
               return (
                 <button
                   key={o} type="button" aria-pressed={on} onClick={() => elegir(o)}
-                  className={cn(CHIP, on ? SELECCIONADO : 'hover:border-dash-blue border-line bg-surface text-ink')}
+                  className={cn(CHIP, on ? SELECCIONADO : 'border-line bg-surface text-ink hover:bg-surface-muted')}
                 >
                   {o}
                 </button>
@@ -97,12 +97,12 @@ export function WorkflowCard({
   completo: boolean
   onElegir: () => void
 }) {
-  const suave = seleccionado ? 'text-white/80' : 'text-ink-muted'
+  const suave = 'text-ink-muted'
   return (
     <div
       className={cn(
-        'flex items-center gap-2 rounded-md border px-3 py-2 transition-colors',
-        seleccionado ? SELECCIONADO : 'hover:border-dash-blue border-line border-l-4 border-l-line-strong bg-surface text-ink',
+        TARJETA_CON_BARRA, 'flex items-center gap-2 px-3 py-2 text-ink transition-colors',
+        seleccionado ? cn('border-l-dash-blue', TARJETA_SELECCIONADA) : 'border-l-line-strong hover:bg-surface-muted',
       )}
     >
       <button type="button" onClick={onElegir} aria-pressed={seleccionado} className="min-w-0 flex-1 text-left">
@@ -114,13 +114,13 @@ export function WorkflowCard({
       </button>
       {completo && (
         <ConAyuda texto="Completed">
-          <span className="inline-flex"><CircleCheck className={cn('size-4', seleccionado ? 'text-white' : 'text-status-ok')} aria-label="Completed" /></span>
+          <span className="inline-flex"><CircleCheck className="size-4 text-status-ok" aria-label="Completed" /></span>
         </ConAyuda>
       )}
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Actions for ${wf.nombre}`}
-          className={seleccionado ? 'text-dash-blue flex size-6 shrink-0 items-center justify-center rounded bg-surface' : ICONO_SUELTO}
+          className={ICONO_SUELTO}
         >
           <MoreVertical className="size-4" />
         </DropdownMenuTrigger>
@@ -247,7 +247,7 @@ export function TreatmentPlansCard({ onTreatmentPlan }: { onTreatmentPlan?: () =
               {abierto && (
                 <ul className="flex flex-col gap-1.5 pb-2">
                   {procedimientosDe(c).slice(0, 3).map((p) => (
-                    <li key={p.id} className="flex items-start gap-1 rounded-md border-l-2 border-l-status-ok bg-surface-alt py-2 pr-1 pl-2.5">
+                    <li key={p.id} className={cn(TARJETA_CON_BARRA, 'flex items-start gap-1 border-l-status-ok py-2 pr-1 pl-2.5')}>
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-2 text-[12px] text-ink">
                           <Pill tone={TONO_PROCEDIMIENTO[p.estado]} size="sm">{p.estado}</Pill>

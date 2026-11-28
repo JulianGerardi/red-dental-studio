@@ -144,7 +144,7 @@ export function LineaDelDia({ room, turnos, onSelect }: {
             </div>
             <div className="pb-2">
               {onSelect ? (
-                <button type="button" onClick={(e) => onSelect(t, e.currentTarget)} className={cn(claseCard, 'hover:shadow-inner-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
+                <button type="button" onClick={(e) => onSelect(t, e.currentTarget)} className={cn(claseCard, 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
                   {contenido}
                 </button>
               ) : <div className={claseCard}>{contenido}</div>}

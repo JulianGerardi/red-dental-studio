@@ -9,7 +9,7 @@ import {
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useAnclaje } from '@/lib/anclaje'
-import { ICONO_SUELTO } from '@/lib/estilos'
+import { ICONO_SUELTO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 
 /* Figma 4430:57474 — rediseño del popup del paciente (357×488).
@@ -184,7 +184,7 @@ export function PatientDetailsPopover({
           Se mantiene "Reason for visit" escrito completo y el icono de
           historia clínica, que Julián pidió al mejorar este bloque; el frame
           sigue diciendo "Rsn for Visit" con el icono de tamaño de texto. */}
-      <div className="border-l-dash-blue mt-3 overflow-hidden rounded-lg border border-line border-l-[3px] bg-surface">
+      <div className={cn(TARJETA_CON_BARRA, 'mt-3 overflow-hidden border-l-dash-blue')}>
         {/* El motivo envuelve en vez de cortarse: con "Reason" escrito completo
             no entra en una línea, y truncarlo era justo lo que había que
             arreglar acá. */}

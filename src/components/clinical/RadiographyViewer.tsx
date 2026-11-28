@@ -9,7 +9,7 @@ import { FilterTrigger } from '@/components/ui/filter-menu'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
-import { BOTON_ICONO_REDONDO, ICONO_TACHO } from '@/lib/estilos'
+import { BOTON_ICONO_REDONDO, ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import {
   HALLAZGOS, ZONAS, PROCEDIMIENTOS_CONDICION, type Hallazgo, type Radiografia,
 } from '@/data/clinical-mode'
@@ -56,7 +56,7 @@ export function FichaHallazgo({ h, onBorrar }: { h: Hallazgo; onBorrar: () => vo
     <div
       /* shrink-0: la lista es flex con alto máximo, y sin esto las cards se
          achicaban hasta recortar Condition y Descriptors. */
-      className="shrink-0 overflow-hidden rounded-md border-l-[4px] bg-surface-alt p-3"
+      className={cn(TARJETA_CON_BARRA, 'shrink-0 overflow-hidden p-3')}
       style={{ borderLeftColor: ACENTO[h.estado] }}
     >
       <div className="flex items-center gap-2">

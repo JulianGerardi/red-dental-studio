@@ -20,7 +20,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, SELECCIONADO } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button, buttonClasses } from '@/components/ui/button'
@@ -320,8 +320,8 @@ export function DialogoCompletar({ onClose, onConfirm }: {
             <div
               key={c.id}
               className={cn(
-                'rounded-r-md border border-l-[3px] border-line-soft border-l-dash-ok-fg p-3 transition-colors',
-                on && 'border-dash-blue border-l-dash-ok-fg bg-dash-count-bg',
+                TARJETA_CON_BARRA, 'border-l-dash-ok-fg p-3 transition-colors',
+                on && TARJETA_SELECCIONADA,
               )}
             >
               <div className="flex items-center gap-2">

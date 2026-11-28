@@ -54,6 +54,11 @@ export const TARJETA_PANEL = 'rounded-lg bg-surface shadow-panel'
    shadow-inner-card (Julián, 2026-10-06: "el stroke de las cards, un gris más tenue y la línea más finita"). */
 export const TARJETA_INTERNA = 'rounded-lg bg-surface shadow-inner-card'
 
+/* La card con barra de color a la izquierda (turnos, hallazgos, eventos del calendario, consentimientos): la interna con
+   una barra de 3 px que sigue el redondeo; el color va aparte (border-l-<tono> o borderLeftColor). README, "Cards con
+   barra", 2026-11-28. */
+export const TARJETA_CON_BARRA = `${TARJETA_INTERNA} border-l-[3px]`
+
 /* Lo elegido, abierto o aplicado (README, "Seleccionado", 2026-11-28). SELECCIONADO, en controles (pestañas, filtros,
    chips, segmentados, Today): azul pleno con texto blanco, como el botón principal. TARJETA_SELECCIONADA, en cards y
    filas (turnos, salas, cards clínicas, opciones de una lista): el celeste grisáceo y el stroke gris de Find patient. */
