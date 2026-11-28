@@ -5,6 +5,7 @@ import { FieldError, ModalShell, OptionCheckbox, PersonaFila, PersonSearchField,
 import { useFormPasos } from '@/lib/useFormPasos'
 import { DIRECTORIO, type PersonaDirectorio } from '@/data/personas'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Add Relationship: antes una pantalla aparte (Figma 3716:61372, 3716:62815 y 3716:63601); ahora el drawer de
    Confidentally 2.0 con sus pasos: buscar o crear a la persona, sus datos de contacto y la relación con el paciente.
@@ -34,12 +35,10 @@ export function OpcionDireccion({ texto, elegida, onElegir }: { texto: string; e
       onClick={onElegir}
       className={cn(
         'flex min-h-11 items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-left text-[13px] text-ink',
-        elegida ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+        elegida ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
       )}
     >
-      <span className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border-2', elegida ? 'border-dash-blue' : 'border-ink-faint')}>
-        {elegida && <span className="bg-dash-blue size-[7px] rounded-full" />}
-      </span>
+      <RadioMark on={elegida} />
       {texto}
     </button>
   )

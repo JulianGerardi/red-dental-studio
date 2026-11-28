@@ -73,7 +73,7 @@ export default function Pdfs() {
                   aria-current={p.id === pdf.id ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-dash-blue',
-                    p.id === pdf.id ? 'bg-dash-count-bg font-semibold text-dash-blue' : 'text-ink-soft hover:bg-surface-subtle',
+                    p.id === pdf.id ? 'bg-dash-count-bg font-semibold text-dash-blue' : 'text-ink-soft hover:bg-surface-muted',
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{p.nombre}</span>

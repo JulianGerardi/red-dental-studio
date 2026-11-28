@@ -7,6 +7,7 @@ import { Panel } from '@/components/dashboard/primitives'
 import { EVENTS, type ApptState } from '@/components/scheduling/calendar-data'
 import { MOVIMIENTOS, conSaldo, moneda, GUARANTOR } from '@/data/ledger'
 import { MANDIBULAR } from '@/data/odontogram'
+import { Button } from '@/components/ui/button'
 
 /* Figma 3749:72258. Ver design-reference/figma/modulos/login.md.
    El panel de la izquierda lo pinta azul liso; acá lleva widgets propios con
@@ -318,12 +319,9 @@ export default function Login() {
             </span>
           </label>
 
-          <button
-            type="submit"
-            className="bg-dash-blue hover:bg-dash-blue-hover mt-6 h-10 rounded-md text-[13px] font-semibold text-white transition-colors"
-          >
+          <Button type="submit" className="mt-6 h-10">
             Login
-          </button>
+          </Button>
 
           <p className="mt-6 text-center text-[13px] text-ink-soft">
             Don&apos;t have an account?{' '}

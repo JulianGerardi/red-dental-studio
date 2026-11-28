@@ -1,3 +1,4 @@
+import { Pill } from '@/components/ui/pill'
 import { buttonClasses } from '@/components/ui/button'
 import { useRef, useState } from 'react'
 import { Minus, Plus, Paperclip, Mic } from 'lucide-react'
@@ -142,9 +143,9 @@ export function CampoNumero({
         <button
           onClick={() => onChange(acotar(valor - paso))}
           aria-label={`Decrease ${label ?? 'value'}`}
-          className="bg-dash-blue hover:bg-dash-blue-hover flex size-7 shrink-0 items-center justify-center rounded-full text-white transition-colors"
+          className={buttonClasses({ size: 'sm', iconOnly: true, className: 'rounded-full' })}
         >
-          <Minus className="size-3.5" />
+          <Minus />
         </button>
         <input
           value={valor}
@@ -159,9 +160,9 @@ export function CampoNumero({
         <button
           onClick={() => onChange(acotar(valor + paso))}
           aria-label={`Increase ${label ?? 'value'}`}
-          className="bg-dash-blue hover:bg-dash-blue-hover flex size-7 shrink-0 items-center justify-center rounded-full text-white transition-colors"
+          className={buttonClasses({ size: 'sm', iconOnly: true, className: 'rounded-full' })}
         >
-          <Plus className="size-3.5" />
+          <Plus />
         </button>
       </div>
     </div>
@@ -195,9 +196,9 @@ export function TarjetaVital({ v, aviso: conAviso }: { v: Vital; aviso?: boolean
           <span className="block text-[17px] font-bold text-ink">{v.titulo}</span>
           <span className="block text-[12px] text-ink-medium">{v.subtitulo}</span>
         </span>
-        <span className={cn('shrink-0 rounded-full border px-2 py-[2px] text-[11px] font-semibold', VITAL_COLOR[estado].pill)}>
+        <Pill className={cn('shrink-0', VITAL_COLOR[estado].pill)}>
           {estado}
-        </span>
+        </Pill>
       </div>
 
       {/* El aviso no está por defecto: aparece cuando el valor se va del rango

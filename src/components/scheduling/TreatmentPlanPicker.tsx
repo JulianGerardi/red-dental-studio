@@ -3,6 +3,7 @@ import { Pill } from '@/components/ui/pill'
 import { InfoTip } from '@/components/ui/info-tip'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PATIENT_APPOINTMENT_TONES, type PatientAppointmentStatus } from '@/components/patients/PatientAppointmentCard'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Diseño propio de las cards de "Link to treatment plan visit"
    (Figma 4430:61940). No replica el frame: está armado con piezas que ya
@@ -45,19 +46,8 @@ const ESTADO = {
   Inprogress: { pill: 'border-dash-busy-fg bg-dash-busy-bg text-dash-busy-fg', barra: '#1d56bc' },
 }
 
-export function Radio({ on, className }: { on: boolean; className?: string }) {
-  return (
-    <span
-      className={cn(
-        'flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-        on ? 'border-dash-blue' : 'border-line-strong',
-        className,
-      )}
-    >
-      {on && <span className="bg-dash-blue size-2.5 rounded-full" />}
-    </span>
-  )
-}
+/* Alias del radio de la app, para los que ya lo importaban de acá. */
+export const Radio = RadioMark
 
 /* Contenedor seleccionable. Es un div con role=radio y no un <button> para
    poder anidar adentro el botón que despliega los procedimientos. */
@@ -90,7 +80,7 @@ export function Seleccionable({
       className={cn(
         'flex w-full cursor-pointer gap-3 rounded-lg border text-left transition-colors',
         barra && 'border-l-[3px]',
-        on ? 'border-dash-blue bg-info-subtle' : 'border-line bg-surface hover:bg-surface-subtle',
+        on ? 'border-dash-blue bg-info-subtle' : 'border-line bg-surface hover:bg-surface-muted',
         className,
       )}
     >
@@ -109,9 +99,9 @@ export function PlanCard({ plan, on, onClick }: { plan: Plan; on: boolean; onCli
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[13px] font-bold text-ink">{plan.doctor}</span>
-          <span className={cn('shrink-0 rounded-full border px-2 py-[2px] text-[11px] font-semibold', e.pill)}>
+          <Pill className={cn('shrink-0', e.pill)}>
             {plan.estado}
-          </span>
+          </Pill>
         </div>
         <p className="mt-0.5 truncate text-xs text-ink-muted">{plan.therapy}</p>
         {/* Conteos en texto, no en pill. Una pill marca un estado —Accepted,

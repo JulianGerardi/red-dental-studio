@@ -33,6 +33,7 @@ import {
   type Sala, type TurnoSala, type Excepcion,
 } from '@/data/location-detail'
 import { formatMDY } from '@/lib/fecha'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Figma 3864:277885 "Settings — Location": Information / Working Hours /
    Rooms / Exceptions. Reemplaza lo que había antes en esta ruta —la ficha de
@@ -60,22 +61,13 @@ export function SwitchOpenClose({ on, onChange, labels = ['Open', 'Close'], labe
   label?: string
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className="flex items-center gap-2 text-[13px]"
-    >
-      <span className={cn('flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors', on ? 'bg-dash-blue' : 'bg-line-strong')}>
-        <span className={cn('size-4 rounded-full bg-surface transition-transform', on && 'translate-x-4')} />
-      </span>
+    <label className="flex w-fit items-center gap-2 text-[13px]">
+      <SwitchUI checked={on} onCheckedChange={onChange} aria-label={label} />
       {/* Azul, no verde: el switch ya es azul cuando está en Open, y el
           texto va del mismo color en vez de meter un segundo significado
           -verde- que el resto del sistema reserva para "Active"/"Completado". */}
       <span className={cn('font-medium', on ? 'text-dash-blue' : 'text-ink-muted')}>{on ? labels[0] : labels[1]}</span>
-    </button>
+    </label>
   )
 }
 

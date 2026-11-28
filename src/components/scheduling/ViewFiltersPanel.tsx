@@ -81,7 +81,7 @@ export function OpcionFiltro({
       className={cn(
         'flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors',
         'focus-visible:outline-dash-blue focus-visible:outline-2 focus-visible:-outline-offset-2',
-        on ? 'bg-info-bg' : 'hover:bg-surface-subtle',
+        on ? 'bg-info-bg' : 'hover:bg-surface-muted',
         className,
       )}
     >

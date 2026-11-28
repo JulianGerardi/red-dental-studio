@@ -47,7 +47,7 @@ const ACCIONES_EXAMEN: { label: string; ayuda: string; icono: LucideIcon; modo: 
   { label: 'Add procedure', ayuda: 'Chart a planned procedure', icono: Plus, modo: 'procedure' },
   { label: 'Add condition', ayuda: 'Chart a condition or work the patient already has', icono: Stethoscope, modo: 'condition' },
 ]
-const BOTON_ACCION = cn(BOTON_EXPANDIBLE, 'border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-subtle')
+const BOTON_ACCION = cn(BOTON_EXPANDIBLE, 'border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-muted')
 
 function useEstadoFindings() {
   const [findings, setFindings] = useState<Finding[]>(INITIAL_FINDINGS)

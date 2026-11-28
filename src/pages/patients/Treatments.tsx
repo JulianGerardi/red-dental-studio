@@ -6,6 +6,7 @@ import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 3768:803852 (poblado) y 3769:808875 (vacío).
    Sección "Patient Profile — Treatment Plan & Documents". */
@@ -56,9 +57,9 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
           <span className="block truncate text-[13px] font-bold text-ink">{plan.patient}</span>
           <span className="block text-[11px] text-ink-muted">Patient</span>
         </span>
-        <span className={cn('shrink-0 rounded-full border px-2.5 py-[2px] text-[11px] font-semibold', BADGE[plan.estado])}>
+        <Pill className={cn('shrink-0', BADGE[plan.estado])}>
           {plan.estado}
-        </span>
+        </Pill>
       </header>
 
       <div className="bg-surface-subtle px-4 py-3">

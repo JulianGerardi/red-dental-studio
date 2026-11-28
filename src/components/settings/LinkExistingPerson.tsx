@@ -3,6 +3,7 @@ import { Search, Delete, X } from 'lucide-react'
 import { LinkPersonCheckbox, FieldLabel } from '@/components/patients/form'
 import { EMPLEADOS, type Empleado } from '@/data/employees'
 import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 
 /* Compartido por la ficha de empleado y "New employee". Ver
    design-reference/figma/modulos/employees.md. */
@@ -47,18 +48,15 @@ export function LinkExistingPerson({
                 </button>
               )}
             </div>
-            <button
-              type="button" aria-label="Reset selection" onClick={limpiar}
-              className="bg-dash-blue hover:bg-dash-blue-hover flex size-9 shrink-0 items-center justify-center rounded-md text-white transition-colors"
-            >
-              <Delete className="size-4" />
-            </button>
+            <Button variant="secondary" iconOnly aria-label="Reset selection" onClick={limpiar}>
+              <Delete />
+            </Button>
           </div>
 
           {resultados.map((p) => (
             <button
               key={p.id} type="button" onClick={() => { onSeleccionar(p); setBusqueda(p.nombre) }}
-              className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3 text-left hover:bg-surface-subtle"
+              className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3 text-left hover:bg-surface-muted"
             >
               <Avatar initials={p.iniciales} size={36} />
               <span className="min-w-0 leading-tight">

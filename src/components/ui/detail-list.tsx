@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Count } from '@/components/ui/count'
+import { Globo } from '@/components/ui/globo'
 
 /* Lista de detalle: lo que se despliega debajo de una fila de tabla (Clinical Mode). Una fila por tema, una
    debajo de la otra y sin cards, con el título a la izquierda y los datos a la derecha. Sólo lectura: cada dato lleva a
@@ -32,7 +32,7 @@ export function FilaDetalle({ titulo, cuenta, children }: { titulo: string; cuen
     <section className="grid gap-x-4 gap-y-1 border-t border-line-soft py-2 first:border-t-0 first:pt-0 last:pb-0 @md:grid-cols-[150px_minmax(0,1fr)]">
       <header className="flex min-h-6 items-center gap-2 self-start">
         <h4 className="text-[11px] font-semibold text-ink-muted">{titulo}</h4>
-        {cuenta !== undefined && <Count>{cuenta}</Count>}
+        {cuenta !== undefined && <Globo n={cuenta} texto={['item', 'items']} />}
       </header>
       <div className="min-w-0">{children}</div>
     </section>

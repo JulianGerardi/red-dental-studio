@@ -2,6 +2,7 @@ import { FileText, TriangleAlert, ArrowRight } from 'lucide-react'
 import { InnerCard } from './primitives'
 import { aviso } from '@/components/ui/toaster'
 import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 
 export type PendingTask = {
   /** Identifica la tarea: el menú y Complete this Task la cambian por id (dashboard.md, 2026-11-20). */
@@ -61,13 +62,9 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={() => completarTarea(task)}
-        className="bg-dash-blue hover:bg-dash-blue-hover flex w-full items-center justify-center gap-1.5 rounded-lg py-2.5 text-[13px] font-medium text-white transition-colors"
-      >
-        Complete this task <ArrowRight className="size-3.5" />
-      </button>
+      <Button onClick={() => completarTarea(task)} className="w-full">
+        Complete this task <ArrowRight />
+      </Button>
     </InnerCard>
   )
 }

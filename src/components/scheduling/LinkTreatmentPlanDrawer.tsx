@@ -4,6 +4,8 @@ import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { OptionCheckbox } from '@/components/patients/form'
+import { RadioMark } from '@/components/ui/radio-mark'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 3862:230569 "Link Treatment Plan Modal": es un drawer anclado a la
    derecha, a toda la altura, no un modal centrado. */
@@ -47,20 +49,17 @@ export function LinkTreatmentPlanDrawer({ onClose }: { onClose: () => void }) {
                 onClick={() => setPlan(p.id)}
                 className={cn(
                   'rounded-lg border p-3 text-left transition-colors',
-                  on ? 'border-dash-blue' : 'border-transparent hover:bg-surface-subtle',
+                  on ? 'border-dash-blue' : 'border-transparent hover:bg-surface-muted',
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-dash-ok-fg bg-surface px-2 py-[2px] text-[11px] font-semibold text-dash-ok-fg">
+                  <Pill tone="success" className="bg-surface">
                     Check in
-                  </span>
+                  </Pill>
                   <span className="text-[13px] font-bold text-ink">{p.date}</span>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
-                  <span className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border-2',
-                    on ? 'border-dash-blue' : 'border-ink-faint')}>
-                    {on && <span className="bg-dash-blue size-2 rounded-full" />}
-                  </span>
+                  <RadioMark on={on} />
                   <span className="text-[13px] font-bold text-ink">{p.doctor}</span>
                   <span className="text-line">|</span>
                   <span className="text-[12px] text-ink-muted">{p.therapy}</span>
@@ -81,7 +80,7 @@ export function LinkTreatmentPlanDrawer({ onClose }: { onClose: () => void }) {
                 onClick={() => setVisit(v.id)}
                 className={cn(
                   'rounded-lg border p-3 text-left transition-colors',
-                  on ? 'border-dash-blue' : 'border-transparent hover:bg-surface-subtle',
+                  on ? 'border-dash-blue' : 'border-transparent hover:bg-surface-muted',
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -118,7 +117,7 @@ export function LinkTreatmentPlanDrawer({ onClose }: { onClose: () => void }) {
         <div className="mt-6 flex justify-end gap-3 pb-2">
           <button
             onClick={onClose}
-            className="h-9 rounded-md border border-line bg-surface px-6 text-[13px] font-medium hover:bg-surface-subtle"
+            className="h-9 rounded-md border border-line bg-surface px-6 text-[13px] font-medium hover:bg-surface-muted"
           >
             Cancel
           </button>

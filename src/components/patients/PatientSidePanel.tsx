@@ -16,6 +16,7 @@ import { useNotaPendiente } from '@/lib/notaClinica'
 import { ClinicalNoteDialog, OpcionesEncuentro } from '@/components/clinical/ClinicalTopBar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { BOTON_ENCUENTRO, setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 3646:58836 — panel izquierdo del dashboard del paciente. */
 
@@ -214,9 +215,9 @@ export function PatientSidePanel({
         </div>
         <div className={cn('flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
           <p className="truncate text-lg font-bold text-ink">{name}</p>
-          <span className="rounded-full border border-dash-ok-fg bg-dash-ok-bg px-2 py-[2px] text-[11px] font-semibold text-dash-ok-fg">
+          <Pill tone="success">
             Active
-          </span>
+          </Pill>
           <p className="text-[11px] text-ink-muted">50 years</p>
         </div>
       </div>

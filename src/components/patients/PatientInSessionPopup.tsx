@@ -247,7 +247,7 @@ export function PatientInSessionPopup({ onRect }: {
                     type="button"
                     aria-label={`Check out ${p.name}`}
                     onClick={() => setOcultos((prev) => new Set(prev).add(i))}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-faint hover:bg-surface-slate hover:text-ink"
+                    className="flex size-6 items-center justify-center rounded-md text-ink-faint hover:bg-surface-muted hover:text-ink"
                   >
                     <LogOut className="size-3.5" />
                   </button>
@@ -360,7 +360,7 @@ export function PatientInSessionPopup({ onRect }: {
                   : `Currently being seen: ${primero.name}. Drag to move.`
                 : 'Currently being seen: no patients. Drag to move.'
           }
-          className="flex shrink-0 cursor-grab items-center py-2.5 pr-2 pl-2.5 active:cursor-grabbing hover:bg-surface-subtle"
+          className="flex shrink-0 cursor-grab items-center py-2.5 pr-2 pl-2.5 active:cursor-grabbing hover:bg-surface-muted"
         >
           {abierto ? (
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-muted">

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Count } from '@/components/ui/count'
+import { Globo } from '@/components/ui/globo'
 import { Switch } from '@/components/ui/switch'
 import { TARJETA_INTERNA } from '@/lib/estilos'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
@@ -59,7 +59,7 @@ export function PermissionsPicker({
               >
                 <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', !abierta && '-rotate-90')} />
                 <span className="truncate text-[12px] font-semibold text-ink">{c.nombre}</span>
-                <Count active={tildados > 0} className="tabular-nums">{tildados}/{ids.length}</Count>
+                <Globo n={ids.length} valor={`${tildados}/${ids.length}`} texto={['permission granted', 'permissions granted']} sinTooltip />
               </button>
               <label className="flex shrink-0 items-center gap-2 text-[12px] text-ink-muted">
                 <span className="max-sm:sr-only">All permissions</span>

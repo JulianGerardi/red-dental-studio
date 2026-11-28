@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { PADDING_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
 import { useTema, type Tema } from '@/lib/tema'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Settings → Preferences (red.dev: Account Preferences). El tema de quien usa la app: se aplica al elegir, sin Save, como
    en red.dev. Una card con una fila por sección: a la izquierda qué es, a la derecha las opciones.
@@ -22,9 +23,7 @@ function moverConFlechas(e: KeyboardEvent<HTMLDivElement>) {
 
 function Punto({ on }: { on: boolean }) {
   return (
-    <span className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border-2', on ? 'border-dash-blue' : 'border-ink-faint')}>
-      {on && <span className="size-[7px] rounded-full bg-dash-blue" />}
-    </span>
+    <RadioMark on={on} />
   )
 }
 

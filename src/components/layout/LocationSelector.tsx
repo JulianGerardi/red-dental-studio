@@ -51,7 +51,7 @@ export function Fila({
     <div
       className={cn(
         'flex items-start gap-2.5 rounded-[10px] border border-l-[3px] p-2.5 transition-colors',
-        actual ? 'border-dash-blue bg-info-subtle' : 'border-transparent hover:bg-surface-subtle',
+        actual ? 'border-dash-blue bg-info-subtle' : 'border-transparent hover:bg-surface-muted',
       )}
     >
       <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-start gap-2.5 text-left">
@@ -80,7 +80,7 @@ export function Fila({
         onClick={onFavorita}
         aria-label={favorita ? `Remove ${loc.name} from favorites` : `Add ${loc.name} to favorites`}
         aria-pressed={favorita}
-        className="shrink-0 rounded p-1 transition-colors hover:bg-black/5"
+        className="shrink-0 rounded p-1 transition-colors hover:bg-surface-muted"
       >
         <Star className={cn('size-4', favorita ? 'fill-amber-400 text-amber-400' : 'text-ink-faint')} />
       </button>

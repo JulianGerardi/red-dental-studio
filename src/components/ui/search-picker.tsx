@@ -85,7 +85,7 @@ export function SearchPicker<T>({
             {resultados.map((item) => (
               <button
                 key={getId(item)} type="button" onClick={() => elegir(item)}
-                className={cn(TARJETA_INTERNA, 'group flex w-full items-center gap-2 p-3 text-left transition-colors hover:bg-dash-count-bg/40 focus-visible:outline-2 focus-visible:outline-dash-blue')}
+                className={cn(TARJETA_INTERNA, 'group flex w-full items-center gap-2 p-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
               >
                 <span className="min-w-0 flex-1">{renderOption(item)}</span>
                 <IconoAccion aria-hidden className="size-4 shrink-0 text-dash-blue opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />

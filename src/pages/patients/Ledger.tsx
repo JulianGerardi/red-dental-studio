@@ -441,7 +441,7 @@ export default function Ledger() {
                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarFila(m.id) }
                       }}
                       className={cn(
-                        'group/fila flex cursor-pointer items-center gap-3 px-3 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-subtle',
+                        'group/fila flex cursor-pointer items-center gap-3 px-3 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted',
                         resaltada === m.id ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
                       )}
                     >

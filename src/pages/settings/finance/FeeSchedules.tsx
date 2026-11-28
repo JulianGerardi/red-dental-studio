@@ -112,7 +112,7 @@ function MenuVersion({ opciones, actual, onElegir }: { opciones: OpcionVersion[]
   if (opciones.length < 2) return <span className={caja}>{contenido}</span>
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`Version ${actual.fecha} ${actual.estado}`} className={cn(caja, 'hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
+      <DropdownMenuTrigger aria-label={`Version ${actual.fecha} ${actual.estado}`} className={cn(caja, 'hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
         {contenido}
         <ChevronDown className="size-4 text-ink-muted" aria-hidden />
       </DropdownMenuTrigger>
