@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Check, ChevronDown, TriangleAlert } from 'lucide-react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* Panel de controles del odontograma, dibujado con los componentes de esta
    app en vez de estilar el markup de la librería.
@@ -147,7 +148,7 @@ export function CruzSuperficies({ celdas, onCambio, bloqueo }: { celdas: Celda[]
               'flex items-center justify-center rounded-md border text-[13px] font-semibold transition-colors',
               LUGAR[c.pos] ?? '',
               c.activo
-                ? 'border-dash-blue bg-dash-blue text-white'
+                ? SELECCIONADO
                 : 'border-line bg-surface text-ink-muted hover:border-dash-blue hover:text-dash-blue',
             )}
           >
@@ -321,7 +322,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
               className={cn(
                 'h-8 rounded-md border px-3 text-[12px] font-medium transition-colors disabled:opacity-50',
                 accionActiva === c.clave
-                  ? 'border-dash-blue bg-dash-blue text-white'
+                  ? SELECCIONADO
                   : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',
               )}
             >

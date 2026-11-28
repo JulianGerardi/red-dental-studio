@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { ICONO_SUELTO } from '@/lib/estilos'
+import { ICONO_SUELTO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Radio } from './TreatmentPlanPicker'
 import { Avatar } from '@/components/ui/avatar'
 
@@ -81,7 +81,7 @@ export function OpcionFiltro({
       className={cn(
         'flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors',
         'focus-visible:outline-dash-blue focus-visible:outline-2 focus-visible:-outline-offset-2',
-        on ? 'bg-info-bg' : 'hover:bg-surface-muted',
+        on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
         className,
       )}
     >

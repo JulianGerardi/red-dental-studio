@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
 import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, MoreVertical, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_SUELTO } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -69,7 +69,7 @@ export function QuestionBlock({
               return (
                 <button
                   key={o} type="button" aria-pressed={on} onClick={() => elegir(o)}
-                  className={cn(CHIP, on ? 'border-dash-blue bg-dash-blue text-white' : 'hover:border-dash-blue border-line bg-surface text-ink')}
+                  className={cn(CHIP, on ? SELECCIONADO : 'hover:border-dash-blue border-line bg-surface text-ink')}
                 >
                   {o}
                 </button>
@@ -102,7 +102,7 @@ export function WorkflowCard({
     <div
       className={cn(
         'flex items-center gap-2 rounded-md border px-3 py-2 transition-colors',
-        seleccionado ? 'border-dash-blue bg-dash-blue text-white' : 'hover:border-dash-blue border-line border-l-4 border-l-line-strong bg-surface text-ink',
+        seleccionado ? SELECCIONADO : 'hover:border-dash-blue border-line border-l-4 border-l-line-strong bg-surface text-ink',
       )}
     >
       <button type="button" onClick={onElegir} aria-pressed={seleccionado} className="min-w-0 flex-1 text-left">

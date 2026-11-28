@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { DESCRIPTOR_ROWS, type DescriptorRow } from './data'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* La guía visual de descriptores de una condition, con el diseño de Figma *Platform Design* 5294:107675 ("Edit finding",
    Selected Descriptors): una fila por atributo, con el rótulo a la izquierda y las opciones como un control segmentado
@@ -27,7 +28,7 @@ export function DescriptorFields({
                   onClick={() => onChange({ ...value, [row.id]: on ? '' : opt })}
                   className={cn(
                     'min-w-[52px] flex-1 rounded-[4px] px-2 py-[3px] text-center text-[10px] leading-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue',
-                    on ? 'bg-dash-blue text-white' : 'text-ink-muted hover:bg-surface',
+                    on ? TARJETA_SELECCIONADA : 'text-ink-muted hover:bg-surface',
                   )}
                 >
                   {opt}

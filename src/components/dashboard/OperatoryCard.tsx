@@ -5,6 +5,7 @@ import type { Appointment } from './AppointmentCard'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import type { ResumenSala } from './dashboard-data'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* No bookings: hoy no tiene turnos, no que esté fuera de servicio (eso es Unavailable). Ver dashboard.md, 2026-11-19. */
 export type OperatoryStatus = 'Available' | 'Busy' | 'No bookings' | 'Unavailable'
@@ -57,7 +58,7 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
         <span className="flex min-w-0 items-center gap-2">
           <span className="text-dash-name truncate text-sm leading-none font-semibold">{room.name}</span>
           {/* Cuenta turnos, no personas; el tooltip lo aclara (CON-4180; dashboard.md, 2026-11-28). */}
-          <Globo n={cuantos} texto={['appointment today', 'appointments today']} />
+          <Globo n={cuantos} texto={['appointment today', 'appointments today']} invertido={abierta} />
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <StatusPill tone={TONE[status]}>{status}</StatusPill>
@@ -74,11 +75,11 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 
   return (
-    <div className={cn('flex flex-col overflow-hidden rounded-lg border', OPERATORY_SURFACES[status], abierta && 'shadow-panel')}>
+    <div className={cn('flex flex-col overflow-hidden rounded-lg border', OPERATORY_SURFACES[status], abierta && 'border-dash-blue')}>
       {onToggle ? (
         <button
           type="button" aria-expanded={!!abierta} onClick={onToggle} title={abierta ? `Hide ${room.name}'s day` : `Show ${room.name}'s day`}
-          className="flex w-full min-w-0 flex-col gap-1.5 rounded-lg px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+          className={cn('flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', abierta ? TARJETA_SELECCIONADA : 'rounded-lg')}
         >
           {cabecera}
         </button>
@@ -126,10 +127,9 @@ export function LineaDelDia({ room, turnos, onSelect }: {
             </span>
           </>
         )
-        const claseCard = cn(
-          'flex w-full min-w-0 items-start gap-2 rounded-lg border p-2 text-left',
-          hecho ? 'border-line-row bg-surface' : 'border-dash-blue bg-info-bg',
-        )
+        /* Celeste con borde es "seleccionado": los turnos que faltan van en blanco y el estado lo dicen el punto y el texto
+           (README, "Seleccionado", 2026-11-28). */
+        const claseCard = 'flex w-full min-w-0 items-start gap-2 rounded-lg border border-line-row bg-surface p-2 text-left'
         return (
           <li key={i} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2">
             <div className="relative flex flex-col items-center pt-2">

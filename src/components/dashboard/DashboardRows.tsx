@@ -7,6 +7,7 @@ import { completarTarea, type PendingTask } from './PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
    mismo que cada card del Figma, en una fila. Mismos datos, mismos chips y mismas acciones; cambia sólo cómo se acomodan.
@@ -83,7 +84,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
           if ((e.target as HTMLElement).closest('button, a, [role="menu"], [role="menuitem"]')) return
           onSelect(appt, e.currentTarget, id)
         })}
-        className={cn('rounded-lg p-2.5 transition-colors', onSelect && 'cursor-pointer hover:bg-surface-muted', activa && 'bg-info-bg hover:bg-info-bg')}
+        className={cn('rounded-lg p-2.5 transition-colors', onSelect && 'cursor-pointer hover:bg-surface-muted', activa && TARJETA_SELECCIONADA)}
       >
         {/* La hora en la caja gris de la card (reloj y hora), del alto de la fila (Julián, 2026-10-13). */}
         <div className="flex items-stretch gap-2.5 @4xl:hidden">

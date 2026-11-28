@@ -16,7 +16,7 @@ import { creadosDe } from '@/components/clinical/registros'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
 import { ShowMore } from '@/components/ui/show-more'
 import { EditContactModal } from '@/pages/patients/EditContactModal'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
 import { PatientAppointmentCard, type PatientAppointmentStatus } from '@/components/patients/PatientAppointmentCard'
 import { PendingDocuments } from '@/components/patients/PendingDocuments'
@@ -114,7 +114,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
             {CLINICAL.map(({ label, icon: Icon }) => {
               const activa = open?.label === label
               return (
-                <Card key={label} className={cn(activa && 'border-dash-blue bg-dash-blue')}>
+                <Card key={label} className={cn(activa && TARJETA_SELECCIONADA)}>
                   <button
                     data-clinical-card
                     onClick={(e) => {

@@ -8,7 +8,7 @@ import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { TARJETA_PANEL } from '@/lib/estilos'
+import { TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Patrón común de Coverage tables y Consent templates: lista a la izquierda y editor a la derecha, en dos cards. Ver
    settings-billing.md y consents.md (2026-11-24, estandarización). */
@@ -87,7 +87,7 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
     <li
       className={cn(
         'flex items-start gap-2 rounded-lg border py-2.5 pr-2 pl-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-dash-blue/40',
-        elegido ? 'border-dash-blue bg-info-bg' : 'border-line bg-surface hover:bg-surface-muted',
+        elegido ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-line bg-surface hover:bg-surface-muted',
       )}
     >
       {to ? (

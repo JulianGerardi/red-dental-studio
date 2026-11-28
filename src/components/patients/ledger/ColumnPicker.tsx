@@ -28,7 +28,7 @@ export function ColumnPicker<T extends string>({
       {/* Mismo botón que el filtro: azul cuando se cambiaron las columnas de entrada. */}
       <DropdownMenuTrigger className={filterTriggerClasses(size, cambiado)}>
         <Columns3 aria-hidden /> Columns
-        {cambiado && <Globo n={columnas.length} valor={`${columnas.length - ocultas.length}/${columnas.length}`} texto={['column visible', 'columns visible']} size="sm" sinTooltip />}
+        {cambiado && <Globo n={columnas.length} valor={`${columnas.length - ocultas.length}/${columnas.length}`} texto={['column visible', 'columns visible']} size="sm" invertido sinTooltip />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[200px]">
         <DropdownMenuLabel className="text-[11px] tracking-wide text-ink-muted uppercase">

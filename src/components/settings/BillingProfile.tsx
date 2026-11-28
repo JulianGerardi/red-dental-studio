@@ -23,6 +23,7 @@ import {
   TIPOS_FISCALES, NPI_VALIDO, FISCAL_VALIDO, textoDireccion, textoTelefono, type TipoFiscal,
 } from '@/data/billingProfiles'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Piezas compartidas del Insurance / Billing Profile de Location y de provider. Ver figma/modulos/billing-profile.md. */
 
@@ -307,8 +308,8 @@ export function ContractedWith({
                   onClick={() => setLetra(l === 'All' ? '' : l)}
                   className={cn(
                     'focus-visible:outline-dash-blue flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[12px] font-medium transition-colors',
-                    /* Como Tabs: gris y azul sólo la activa; en azul suelto parecían links (billing-profile.md, 2026-11-20). */
-                    activa ? 'bg-dash-blue text-white' : 'text-ink-slate hover:bg-surface-muted hover:text-ink-soft',
+                    /* Como Tabs: gris y seleccionada sólo la activa; en azul suelto parecían links (billing-profile.md, 2026-11-20). */
+                    activa ? TARJETA_SELECCIONADA : 'text-ink-slate hover:bg-surface-muted hover:text-ink-soft',
                     'disabled:pointer-events-none disabled:text-ink-faint/60',
                   )}
                 >

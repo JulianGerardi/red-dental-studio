@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { Info } from 'lucide-react'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { ToothInfoPanel, useResumenDental, usePerioResumen, hayHallazgo } from '@/components/clinical/dental/ToothInfoPanel'
-import { BOTON_ICONO_REDONDO } from '@/lib/estilos'
+import { BOTON_ICONO_REDONDO, SELECCIONADO } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 
 /* "Tooth information" deja de ser un paso más del panel flotante: ahora es
@@ -82,7 +82,7 @@ export function ToothInfoTrigger({
             className={cn(
               BOTON_ICONO_REDONDO,
               'relative ml-2',
-              abierto && 'border-dash-blue bg-info-bg text-dash-blue hover:bg-info-bg',
+              abierto && SELECCIONADO,
             )}
           >
             <Info className="size-4" />

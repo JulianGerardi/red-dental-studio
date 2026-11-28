@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapPin, ChevronDown, Search, Check, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
@@ -51,7 +52,7 @@ export function Fila({
     <div
       className={cn(
         'flex items-start gap-2.5 rounded-[10px] border border-l-[3px] p-2.5 transition-colors',
-        actual ? 'border-dash-blue bg-info-subtle' : 'border-transparent hover:bg-surface-muted',
+        actual ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-transparent hover:bg-surface-muted',
       )}
     >
       <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-start gap-2.5 text-left">

@@ -20,7 +20,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO } from '@/lib/estilos'
+import { ICONO_SUELTO, TARJETA_SELECCIONADA, SELECCIONADO } from '@/lib/estilos'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button, buttonClasses } from '@/components/ui/button'
@@ -426,7 +426,7 @@ export function Rail({
         aria-current={vista === 'unassigned' ? 'page' : undefined}
         className={cn(
           'flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors',
-          vista === 'unassigned' ? 'bg-dash-blue text-white' : 'text-ink hover:bg-surface-muted',
+          vista === 'unassigned' ? TARJETA_SELECCIONADA : 'text-ink hover:bg-surface-muted',
         )}
       >
         <Captions className="size-4 shrink-0" /> Unassigned items
@@ -466,7 +466,7 @@ export function Rail({
                           aria-label={`${c.nombre}, ${c.estado}`}
                           className={cn(
                             'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors',
-                            on ? 'bg-dash-blue text-white' : 'hover:bg-surface-muted',
+                            on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
                           )}
                         >
                           <span className="bg-warning flex size-5 shrink-0 items-center justify-center rounded text-white">
@@ -846,7 +846,7 @@ export function VistaCaso({
             aria-pressed={favorito}
             className={cn(
               'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
-              favorito ? 'bg-dash-blue text-white' : 'border border-line bg-surface text-ink hover:bg-surface-muted',
+              favorito ? cn('border', SELECCIONADO) : 'border border-line bg-surface text-ink hover:bg-surface-muted',
             )}
           >
             <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />

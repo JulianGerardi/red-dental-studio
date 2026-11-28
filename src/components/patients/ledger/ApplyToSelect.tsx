@@ -1,5 +1,6 @@
 import { Building2, Check, ChevronDown, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { FieldError, FieldLabel, control } from '@/components/patients/form'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ALCANCE_GUARANTOR, type OpcionAplicaA } from '@/lib/ledgerAplicacion'
@@ -44,7 +45,7 @@ export function ApplyToSelect({
                   key={o.clave} onSelect={() => onChange(o.clave)}
                   className={cn(
                     'gap-3 rounded-lg border px-2.5 py-2',
-                    elegida ? 'border-dash-blue bg-info-bg focus:bg-info-bg' : 'border-transparent focus:bg-surface-muted',
+                    elegida ? cn('border-dash-blue focus:bg-dash-blue-hover', TARJETA_SELECCIONADA) : 'border-transparent focus:bg-surface-muted',
                   )}
                 >
                   <span

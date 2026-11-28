@@ -20,6 +20,7 @@ import type { Denticion, Laboratorio } from '@/data/laboratorios'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
 import { formatMDY } from '@/lib/fecha'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* La ficha de una Lab order: la misma para New lab order, Edit y la vista de una orden que ya no se edita. Mismos datos
    y acciones que red.dev (videos de Julián del 2026-11-20 al 27) con el armado de FichaClinica: quién la pide y cuándo
@@ -214,8 +215,8 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
                                   <button
                                     key={d} type="button" aria-pressed={actual === d} onClick={() => setActual(d)} aria-label={`${editable ? 'Edit' : 'View'} surfaces of tooth ${d}`}
                                     className={cn(
-                                      'flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[12px] font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
-                                      actual === d ? 'bg-dash-blue text-white' : 'bg-dash-count-bg text-dash-blue hover:bg-dash-count-bg/70',
+                                      'flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-[12px] font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+                                      actual === d ? SELECCIONADO : 'border-transparent bg-dash-count-bg text-dash-blue hover:bg-dash-count-bg/70',
                                     )}
                                   >
                                     {d}
