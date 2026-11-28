@@ -4,15 +4,16 @@ import { createPortal } from 'react-dom'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Button } from '@/components/ui/button'
+import { Pill, type PillTone } from '@/components/ui/pill'
 import type { ClinicalItem } from '@/data/clinicalItems'
 
 /* Figma 3646:59881 — al abrir una card clínica, la card se pinta de azul y
    cuelga un popup debajo con la lista de ítems. */
 
-const BADGE = {
-  Prescribed: 'border-dash-blue bg-info-bg text-dash-blue',
-  Completed: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg',
-}
+/* Con el lenguaje de los menús de la app: fondo blanco, filas con hover gris, Pill y botones estándar (clinical-mode.md,
+   2026-11-28). */
+const TONO: Record<ClinicalItem['status'], PillTone> = { Prescribed: 'info', Completed: 'success' }
 
 export function ClinicalPopover({
   title,
@@ -74,45 +75,36 @@ export function ClinicalPopover({
       role="dialog"
       aria-label={title}
       style={{ left, top, width: ancho }}
-      className="motion-safe:animate-[fab-panel-in_160ms_cubic-bezier(0.16,1,0.3,1)] absolute z-40 origin-top rounded-lg border border-line bg-info-subtle p-2 shadow-floating"
+      className="motion-safe:animate-[fab-panel-in_160ms_cubic-bezier(0.16,1,0.3,1)] absolute z-40 origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10"
     >
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-0.5">
         {items.length === 0 && (
           <EmptyState title="Nothing recorded" detail={`No ${title.toLowerCase()} for this patient yet.`} className="py-6" />
         )}
 
-        {/* El azul es hover, no selección: en el Figma el primer ítem aparece
-            pintado porque el frame quedó capturado con el mouse encima. */}
         {items.map((it) => (
           <div
             key={it.id}
-            className="group rounded-md border border-transparent bg-surface px-3 py-2 transition-colors hover:border-dash-blue hover:bg-info-bg"
+            className="rounded-md px-2.5 py-2 transition-colors hover:bg-surface-subtle"
           >
             {/* El nombre va en su propia línea. Compartiendo fila con la pill,
                 el "Since" y los dos íconos, en un panel angosto se truncaba
                 hasta desaparecer: colgado del contador de la barra clínica no
                 se leía qué medicación era. */}
             <div className="flex items-start gap-2">
-              <span className="group-hover:text-dash-blue min-w-0 flex-1 text-[13px] font-semibold break-words text-ink transition-colors">
+              <span className="min-w-0 flex-1 text-[13px] font-semibold break-words text-ink">
                 {it.name}
               </span>
-              <span className={cn('shrink-0 rounded-full border px-2 py-[1px] text-[11px] font-semibold', BADGE[it.status])}>
-                {it.status}
-              </span>
+              <Pill tone={TONO[it.status]} size="sm" className="shrink-0">{it.status}</Pill>
             </div>
             <div className="mt-1 flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate text-[11px] tracking-wide text-ink-faint">
+              <span className="min-w-0 flex-1 truncate text-[11px] tracking-wide text-ink-muted">
                 {it.detail}
               </span>
               <span className="shrink-0 text-[11px] text-ink-muted">Since: {it.since}</span>
-              <button
-                type="button"
-                aria-label={`Edit ${it.name}`}
-                onClick={() => onEdit(it)}
-                className="shrink-0 text-ink hover:opacity-60"
-              >
-                <Pencil className="size-3.5" />
-              </button>
+              <Button variant="ghost" size="sm" iconOnly aria-label={`Edit ${it.name}`} onClick={() => onEdit(it)} className="-my-1.5">
+                <Pencil />
+              </Button>
               <button
                 type="button"
                 aria-label={`Delete ${it.name}`}
@@ -126,13 +118,9 @@ export function ClinicalPopover({
         ))}
 
         {/* Alta desde el propio listado; el botón + de la card hace lo mismo. */}
-        <button
-          type="button"
-          onClick={onAdd}
-          className="text-dash-blue hover:bg-dash-count-bg flex items-center justify-center gap-1.5 rounded-md border border-dashed border-info-line px-3 py-2 text-xs font-medium transition-colors"
-        >
-          <Plus className="size-3.5" /> Add {title}
-        </button>
+        <Button variant="secondary" size="sm" onClick={onAdd} className="mt-1 w-full">
+          <Plus /> Add {title}
+        </Button>
       </div>
     </div>,
     document.body,

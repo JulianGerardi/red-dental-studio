@@ -3,13 +3,13 @@ import { cn } from '@/lib/utils'
 
 /* Los badges clínicos del header: CC (Chief Complaint) y TR (Triage), con tilde o cruz, en los estados del design
    system 2.0 (Figma 254:2930): active (lleno), inactive (suave) y disabled (gris). `md` es el tamaño del header, más
-   grande que el de Figma para que el tilde se lea. Ver design-reference/figma/modulos/clinical-mode.md. */
+   grande que el de Figma para que el tilde se lea. El verde lleno es el de Start encounter (clinical-mode.md, 2026-11-28). */
 export type TipoBadge = 'CC' | 'TR'
 export type ResultadoBadge = 'ok' | 'no'
 export type EstadoBadge = 'active' | 'inactive' | 'disabled'
 
 const TONO: Record<ResultadoBadge, Record<EstadoBadge, string>> = {
-  ok: { active: 'bg-status-ok text-white', inactive: 'bg-status-ok-muted text-status-ok-strong', disabled: 'bg-surface-muted text-line-strong' },
+  ok: { active: 'bg-green text-white', inactive: 'bg-status-ok-muted text-status-ok-strong', disabled: 'bg-surface-muted text-line-strong' },
   no: { active: 'bg-required text-white', inactive: 'bg-status-bad-muted text-status-bad-strong', disabled: 'bg-surface-muted text-line-strong' },
 }
 const TAMANO = {

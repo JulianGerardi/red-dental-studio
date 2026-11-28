@@ -1,26 +1,24 @@
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 
-/* Treatment plan desde el menú Exams: los planes por fecha y qué se puede hacer según el estado del caso. */
+/* Treatment plan desde el switch Exams / Records: los planes por fecha y qué se puede hacer según el estado del caso. */
 
-test('el menú Exams abre los registros', async ({ app, screen }) => {
+test('el switch Records muestra los registros y Exams vuelve al último examen', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
+  await screen.getByRole('button', 'Intraoral').tap()
+  await screen.getByRole('tab', 'Records').tap()
   for (const r of ['Treatment plan', 'Treatment', 'Patient summary', 'Lab order', 'Prescription', 'Referral']) {
-    await expect(screen.getByRole('menuitem', r)).toBeVisible()
+    await expect(screen.getByRole('button', r)).toBeVisible()
   }
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
   await expect(screen.getByRole('button', 'Unassigned items')).toBeVisible()
-  // Con un registro abierto, las pestañas son los registros y "Exams" vuelve a los exámenes.
-  await expect(screen.getByRole('button', 'Lab order')).toBeVisible()
-  await screen.getByRole('button', 'Exams').tap()
-  await expect(screen.getByRole('button', 'Dental assessment')).toBeVisible()
+  await expect(screen.getByRole('tab', 'Records')).toHaveAttribute('aria-selected', 'true')
+  await screen.getByRole('tab', 'Exams').tap()
+  await expect(screen.getByRole('button', 'Intraoral')).toHaveAttribute('aria-current', 'page')
 })
 
 test('en Planning se edita y desde Presented no', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
+  await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
 
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
@@ -41,8 +39,7 @@ test('en Planning se edita y desde Presented no', async ({ app, screen }) => {
 
 test('las filas de las visitas se marcan y el menú cambia con el estado', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
+  await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
 
@@ -59,8 +56,7 @@ test('las filas de las visitas se marcan y el menú cambia con el estado', async
    Waiting for consent, Start y Complete también; con el plan aceptado, Complete pasa por el consentimiento. */
 test('Complete bloqueado mientras se planea o espera el consentimiento; aceptado pide Consent required', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
+  await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
 
   // Planning: Complete deshabilitado, sin Start, con Delete; sin columna Consent.
@@ -212,8 +208,7 @@ test('Delete en un caso: Delete from Tx lo deja en Unassigned', async ({ app, sc
 /* Cada fila se despliega con el detalle de la Problem list: en un caso, con el estado de su consentimiento. */
 test('las filas del caso y las sueltas se despliegan con su detalle', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
+  await screen.getByRole('tab', 'Records').tap()
   await screen.getByText(/^D0120 Periodic oral evaluation$/).first().tap()
   await expect(screen.getByText('No treatment linked.')).toBeVisible()
   await expect(screen.getByRole('button', 'Collapse all')).toBeVisible()
@@ -244,8 +239,7 @@ test('el Total amount de la card abre Estimate details y se actualiza', async ({
 
 test('el aviso del caso pide confirmar y desde Presented la estimación queda bloqueada', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
+  await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
 
@@ -283,8 +277,7 @@ test('Prototype controls: el cálculo que falla deja el anterior y el escenario 
 /* Prototipo de CON-4052: un suelto también pasa por su consentimiento; si el envío falla, el procedimiento no cambia. */
 test('Unassigned: Complete pide el consentimiento del procedimiento suelto', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Treatment plan').tap()
+  await screen.getByRole('tab', 'Records').tap()
   await screen.getByRole('button', /Actions for D2330/).tap()
   await screen.getByRole('menuitem', /Complete/).tap()
   const dialogo = screen.getByRole('dialog', 'Consent required')

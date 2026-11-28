@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, Play, Pause, CircleCheck, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
+  ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,7 +15,7 @@ import { PatientMenuPreview } from './patient-menu-preview'
 import { useNotaPendiente } from '@/lib/notaClinica'
 import { ClinicalNoteDialog, OpcionesEncuentro } from '@/components/clinical/ClinicalTopBar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { BOTON_ENCUENTRO, setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
 
 /* Figma 3646:58836 — panel izquierdo del dashboard del paciente. */
 
@@ -370,20 +370,7 @@ export function PendingSignatureButton({ soloIcono, className, ...props }: React
 }
 
 
-/* Figma (Design System) 7740:12244, con los estados de CON-1612 y las mismas opciones que la barra de Clinical Mode
-   (clinical-mode.md, 2026-11-13): sin empezar "Start encounter" (lleva a Clinical Mode, CON-2994), en curso "Complete
-   Encounter" y en pausa "Pending encounter" en ámbar. El estado es uno solo para la ficha y Clinical Mode.
-
-   El verde queda en #1e9850, el de la plataforma, y no en el #28c563 del
-   design system: es el mismo botón que el popup del paciente, que Julián pidió
-   alinear. El ámbar sí es el #ffb82c del sistema, pero con texto oscuro: el
-   frame lo pone en blanco y sobre ese fondo no se lee. */
-const VERDE = 'bg-green text-white hover:bg-green-deep dark:hover:bg-green dark:hover:brightness-110'
-const ENCUENTRO: Record<EstadoEncuentro, { label: string; clase: string; icono: React.ReactNode }> = {
-  sinEmpezar: { label: 'Start encounter', clase: VERDE, icono: <Play className="size-3.5 shrink-0" /> },
-  enCurso: { label: 'Complete encounter', clase: VERDE, icono: <CircleCheck className="size-3.5 shrink-0" /> },
-  enPausa: { label: 'Pending encounter', clase: 'bg-amber text-amber-fg hover:bg-amber-hover', icono: <Pause className="size-3.5 shrink-0" /> },
-}
+/* Figma (Design System) 7740:12244, estados de CON-1612. El botón es el mismo que en Clinical Mode: lib/encuentro (clinical-mode.md, 2026-11-28). */
 
 /** Deja el botón de encuentro en un estado desde afuera (Storybook). */
 export const setEncounterState = setEstadoEncuentro
@@ -392,7 +379,7 @@ export function EncounterButton({ basePath = '/patients/john-smith' }: { basePat
   const [estadoCompartido, setEstado] = useEstadoEncuentro()
   const vista = useContext(PatientMenuPreview)
   const estado = vista.encounter ?? estadoCompartido
-  const actual = ENCUENTRO[estado]
+  const actual = BOTON_ENCUENTRO[estado]
   const navegar = useNavigate()
   const [nota, setNota] = useState(false)
   const cambiar = (e: EstadoEncuentro, mensaje: string) => { setEstado(e); aviso.ok(mensaje) }
@@ -411,7 +398,7 @@ export function EncounterButton({ basePath = '/patients/john-smith' }: { basePat
           }}
           className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 py-2', estado === 'sinEmpezar' ? 'rounded-lg' : 'rounded-l-lg', FOCO)}
         >
-          {actual.icono} <span className="truncate">{actual.label}</span>
+          <actual.Icono className="size-3.5 shrink-0" /> <span className="truncate">{actual.label}</span>
         </button>
         {estado !== 'sinEmpezar' && (
           <DropdownMenu {...(vista.encounterOptions ? { open: true, modal: false } : {})}>

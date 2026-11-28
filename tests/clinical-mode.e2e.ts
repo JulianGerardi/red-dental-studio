@@ -165,8 +165,8 @@ test('el detalle de un procedimiento lleva a su caso y a su hallazgo', async ({ 
 /* Lab order sobre la tabla estándar: Filter filtra por estado; el flujo completo está en registros-clinicos.e2e.ts. */
 test('Lab order filtra por estado', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', /^Exams/).tap()
-  await screen.getByRole('menuitem', 'Lab order').tap()
+  await screen.getByRole('tab', 'Records').tap()
+  await screen.getByRole('button', 'Lab order').tap()
   await expect(screen.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
 
   await screen.getByRole('button', 'Filter lab orders').tap()
