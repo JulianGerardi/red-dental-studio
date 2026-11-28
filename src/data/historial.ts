@@ -92,9 +92,10 @@ const SIN_EVENTOS: EventosHistorial = {
 type Base = Pick<EncuentroHistorial, 'id' | 'fecha' | 'estado' | 'nota' | 'motivo' | 'provider'> & Partial<Omit<EncuentroHistorial, 'eventos'>> & { eventos?: Partial<EventosHistorial> }
 const encuentro = ({ eventos, ...e }: Base): EncuentroHistorial => ({ horario: '09:00 AM to 09:45 AM', zona: BSAS, procedimientos: [], ...e, eventos: { ...SIN_EVENTOS, ...eventos } })
 
-/* Las visitas anteriores: todas cerradas y firmadas por quien atendió. */
+/* Las visitas anteriores: cerradas (Fulfilled) y, como en red.dev, casi todas sin firmar: la nota ofrece Sign clinical
+   note. Sólo las que tienen `firmada` muestran Add addendum (recorrido del 2026-11-28, clinical-mode.md). */
 const control = (id: string, fecha: string, firmada: string, provider: string, motivo: string, procedimientos: ProcedimientoHistorial[], eventos: Partial<EventosHistorial> = {}, extra: Partial<Omit<EncuentroHistorial, 'eventos'>> = {}) =>
-  encuentro({ id, fecha, estado: 'Fulfilled', nota: 'Signed', firmada, provider, motivo, procedimientos, eventos, ...extra })
+  encuentro({ id, fecha, estado: 'Fulfilled', nota: firmada ? 'Signed' : 'Unsigned', firmada: firmada || undefined, provider, motivo, procedimientos, eventos, ...extra })
 
 const PROFILAXIS = proc('D1110', 'Prophylaxis – adult', '')
 const EVALUACION = proc('D0120', 'Periodic oral evaluation – established patient', '')
@@ -164,19 +165,19 @@ export const ENCUENTROS_HISTORIAL: EncuentroHistorial[] = [
   }),
   /* Sin permiso para leer la nota de otro provider (CON-3508, CON-4158). */
   encuentro({ id: 'enc-0922', fecha: '09/22/2026', estado: 'Fulfilled', nota: 'Restricted', motivo: 'Oral surgery consult', provider: 'Dr. Daniel Anderson' }),
-  control('enc-0914', '09/14/2026', 'September 14, 2026', PROVIDER_SESION, 'Extraction', [proc('D7140', 'Extraction – erupted tooth or exposed root', '#32')], {
+  control('enc-0914', '09/14/2026', '', PROVIDER_SESION, 'Extraction', [proc('D7140', 'Extraction – erupted tooth or exposed root', '#32')], {
     vitals: vitales(),
     intraoral_findings: [hallazgo('Pericoronitis', 'Right Mandibular Gingiva', 'severity: moderate')],
     prescriptions: [receta('Take after meals. Stop ibuprofen if stomach pain appears.', AMOXICILINA, IBUPROFENO)],
   }, { horario: '02:30 PM to 03:10 PM' }),
-  control('enc-0901', '09/01/2026', 'September 1, 2026', 'Dr. Elena Martinez', 'Denture impression', [proc('D5110', 'Complete denture – maxillary', 'Upper arch', 'in progress')], {
+  control('enc-0901', '09/01/2026', '', 'Dr. Elena Martinez', 'Denture impression', [proc('D5110', 'Complete denture – maxillary', 'Upper arch', 'in progress')], {
     lab_orders: [orden('Smile Lab Studio', 'Custom tray and bite rim, maxillary.', '2026-09-15', 'Denture plan', 'Complete denture – maxillary', '', 'Yes')],
   }),
-  control('enc-0825', '08/25/2026', 'August 25, 2026', PROVIDER_SESION, 'Filling', [proc('D2140', 'Amalgam – one surface, primary or permanent', '#30/O'), proc('D0220', 'Intraoral – periapical first radiographic image', '#30')], {
+  control('enc-0825', '08/25/2026', '', PROVIDER_SESION, 'Filling', [proc('D2140', 'Amalgam – one surface, primary or permanent', '#30/O'), proc('D0220', 'Intraoral – periapical first radiographic image', '#30')], {
     dental_assessment_findings: [conNota('Caries', '#30/O', 'Extent: Moderate')],
   }),
   /* Sólo los signos vitales, como la de Andy Davis en red.dev: Exams en la nota y tilde en la columna. */
-  control('enc-0812', '08/12/2026', 'August 12, 2026', 'Dr. Andy Davis', 'Extraction', [], { vitals: [{ measurement: 'Weight', value: '186 lbs' }] }),
+  control('enc-0812', '08/12/2026', '', 'Dr. Andy Davis', 'Extraction', [], { vitals: [{ measurement: 'Weight', value: '186 lbs' }] }),
   control('enc-0805', '08/05/2026', 'August 5, 2026', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], {
     vitals: vitales(),
     periodontal_exams: [{
@@ -186,26 +187,26 @@ export const ENCUENTROS_HISTORIAL: EncuentroHistorial[] = [
       has_bleeding: true, bleeding: [{ tooth: '19', surface: 'B' }], has_suppuration: false, suppuration: [],
     }],
   }),
-  control('enc-0612', '06/12/2026', 'June 12, 2026', 'Dr. Emily Chen', 'Sensitivity check', [], {
+  control('enc-0612', '06/12/2026', '', 'Dr. Emily Chen', 'Sensitivity check', [], {
     ros: [ROS_GENERAL],
     dental_assessment_findings: [conNota('Gingival recession', '#6/B', 'Extent: 2 mm')],
   }, { zona: 'Europe/Berlin' }),
   encuentro({ id: 'enc-0518', fecha: '05/18/2026', estado: 'Cancelled', nota: 'Unsigned', motivo: 'Cleaning', provider: 'Dr. Elena Martinez' }),
-  control('enc-0407', '04/07/2026', 'April 7, 2026', PROVIDER_SESION, 'Night guard delivery', [proc('D9944', 'Occlusal guard – hard appliance, full arch', 'Upper arch')]),
-  control('enc-0316', '03/16/2026', 'March 16, 2026', PROVIDER_SESION, 'Night guard impression', [proc('D9944', 'Occlusal guard – hard appliance, full arch', 'Upper arch', 'in progress')], {
+  control('enc-0407', '04/07/2026', '', PROVIDER_SESION, 'Night guard delivery', [proc('D9944', 'Occlusal guard – hard appliance, full arch', 'Upper arch')]),
+  control('enc-0316', '03/16/2026', '', PROVIDER_SESION, 'Night guard impression', [proc('D9944', 'Occlusal guard – hard appliance, full arch', 'Upper arch', 'in progress')], {
     lab_orders: [orden('Olivos Laboratory', 'Hard occlusal guard, maxillary.', '2026-04-06', 'Night guard', 'Occlusal guard – hard appliance, full arch', '')],
   }),
-  control('enc-0203', '02/03/2026', 'February 3, 2026', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], { vitals: vitales() }),
-  control('enc-1118-25', '11/18/2025', 'November 18, 2025', 'Dr. Elena Martinez', 'Sealant', [proc('D1351', 'Sealant – per tooth', '#13')]),
-  control('enc-0902-25', '09/02/2025', 'September 2, 2025', PROVIDER_SESION, 'Whitening consult', [], {
+  control('enc-0203', '02/03/2026', '', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], { vitals: vitales() }),
+  control('enc-1118-25', '11/18/2025', '', 'Dr. Elena Martinez', 'Sealant', [proc('D1351', 'Sealant – per tooth', '#13')]),
+  control('enc-0902-25', '09/02/2025', '', PROVIDER_SESION, 'Whitening consult', [], {
     intraoral_findings: [hallazgo('Extrinsic staining', '#8/B, #9/B')],
   }),
-  control('enc-0805-25', '08/05/2025', 'August 5, 2025', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION]),
-  control('enc-0520-25', '05/20/2025', 'May 20, 2025', 'Dr. Emily Chen', 'Filling', [proc('D2391', 'Resin-based composite – one surface, posterior', '#3/O')], {
+  control('enc-0805-25', '08/05/2025', '', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION]),
+  control('enc-0520-25', '05/20/2025', '', 'Dr. Emily Chen', 'Filling', [proc('D2391', 'Resin-based composite – one surface, posterior', '#3/O')], {
     referrals: [{ referral: 'Dr. Laura Kim', specialties: 'Orthodontics', notes: 'Evaluate crowding in the lower anterior teeth.', documents_sent: 'No', referral_procedures: [] }],
   }),
-  control('enc-0211-25', '02/11/2025', 'February 11, 2025', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], { vitals: vitales() }),
-  control('enc-0114-25', '01/14/2025', 'January 14, 2025', PROVIDER_SESION, 'New patient exam', [proc('D0150', 'Comprehensive oral evaluation – new or established patient', ''), proc('D0210', 'Intraoral – comprehensive series of radiographic images', '')], {
+  control('enc-0211-25', '02/11/2025', '', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], { vitals: vitales() }),
+  control('enc-0114-25', '01/14/2025', '', PROVIDER_SESION, 'New patient exam', [proc('D0150', 'Comprehensive oral evaluation – new or established patient', ''), proc('D0210', 'Intraoral – comprehensive series of radiographic images', '')], {
     ros: [ROS_GENERAL],
     vitals: vitales(),
     radiographic_exams: [radiografia('01/14/2025', conNota('Impacted third molar', '#32', 'Position: Mesioangular'))],
