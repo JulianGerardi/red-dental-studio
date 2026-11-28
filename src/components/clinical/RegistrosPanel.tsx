@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react'
-import { ArrowRightLeft, FileText, FlaskConical, Pill as IconoPastilla, Plus, Trash2, type LucideIcon } from 'lucide-react'
+import { ArrowRightLeft, FileText, FlaskConical, Pill as IconoPastilla, Plus, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_SUELTO, ICONO_TACHO } from '@/lib/estilos'
+import { ICONO_SUELTO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipMas } from '@/components/ui/chip'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
@@ -9,7 +9,7 @@ import { DropdownMenuLabel } from '@/components/ui/dropdown-menu'
 import { FilterMenu, type FilterGroup } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { ItemsTarea, TONO_ESTADO, accionesDe, useAccionesTarea, type AccionUI } from '@/components/dashboard/tareas'
+import { ItemsTarea, TONO_ESTADO, useAccionesTarea, type AccionUI } from '@/components/dashboard/tareas'
 import { nombreMedicacion } from '@/data/recetas'
 import { LabOrderDetail } from './LabOrderDetail'
 import { PrescriptionDetail } from './PrescriptionDetail'
@@ -64,8 +64,6 @@ const CONFIG: Record<TipoRegistro, {
   estados: string[]
   Ficha: ComponentType<PropsFicha>
   columnas: DataTableColumn<Registro>[]
-  /** *Delete* va como tacho en la fila (Referral, como red.dev) y no en el ⋮ (Lab order y Prescription; Julián, 2026-11-28). */
-  tachoEnFila?: boolean
   /** Qué nombra a la fila para el lector de pantalla. */
   rotulo: (r: Registro) => string
 }> = {
@@ -87,7 +85,7 @@ const CONFIG: Record<TipoRegistro, {
     rotulo: (r) => `prescription of ${r.receta?.medicaciones.map(nombreMedicacion).join(', ') || r.person}, ${r.state}, created ${r.register}`,
   },
   Referrals: {
-    nombre: 'referral', plural: 'referrals', icono: ArrowRightLeft, Ficha: ReferralDetail, tachoEnFila: true,
+    nombre: 'referral', plural: 'referrals', icono: ArrowRightLeft, Ficha: ReferralDetail,
     estados: ['Pending', 'Requested', 'Completed', 'Rejected', 'Canceled'],
     columnas: [
       proveedor('Referring provider'),
@@ -172,25 +170,10 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
       </button>
     ),
   }
-  /* Delete en la fila, entre el documento y el ⋮ como red.dev, con el tacho de la app; sólo se borra en Pending
-     (CON-2356), en el resto se ve apagado. */
-  const columnaTacho: DataTableColumn<Registro> = {
-    key: 'borrar', header: 'Delete', width: 64, cell: (r) => (
-      <button
-        type="button" disabled={!accionesDe(r).includes('Delete')} aria-label={`Delete the ${c.rotulo(r)}`}
-        title={accionesDe(r).includes('Delete') ? 'Delete' : `This ${c.nombre} can only be deleted while Pending.`}
-        onClick={(e) => { e.stopPropagation(); hacer(r, 'Delete') }}
-        className={cn(ICONO_TACHO, 'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent')}
-      >
-        <Trash2 className="size-4" />
-      </button>
-    ),
-  }
-
   return (
     <div>
       <DataTable
-        columns={[...c.columnas, columnaPdf, ...(c.tachoEnFila ? [columnaTacho] : [])]}
+        columns={[...c.columnas, columnaPdf]}
         rows={visibles}
         rowKey={(r) => r.id}
         rowLabel={c.rotulo}
@@ -200,7 +183,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
         rowActions={(r) => (
           <>
             <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Options</DropdownMenuLabel>
-            <ItemsTarea task={r} onAccion={hacer} editarApagado sin={c.tachoEnFila ? ['Delete'] : []} />
+            <ItemsTarea task={r} onAccion={hacer} editarApagado />
           </>
         )}
         pageSize={10}

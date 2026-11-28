@@ -153,9 +153,23 @@ test('Prescription: Filter por estado y provider, Expire en una Active y Delete 
   await expect(screen.getByRole('menuitem')).toHaveCount(1)
   await expect(screen.getByRole('menuitem', 'Edit')).toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('menu').press('Escape')
-  /* La ficha muestra el documento siempre, como red.dev: apagado mientras no existe. */
+  /* La ficha muestra el documento siempre, como red.dev: en una receta vencida está disponible (la tabla, sólo en Active). */
   await screen.getByRole('row', /Expired/).first().tap()
-  await expect(screen.getByRole('button', /^PDF: The document is only available while the prescription is active/)).toHaveAttribute('aria-disabled', 'true')
+  await expect(screen.getByRole('button', 'PDF')).not.toHaveAttribute('aria-disabled', 'true')
+  await screen.getByRole('button', 'Back to prescriptions').tap()
+  /* En Pending, apagado y dice por qué. */
+  await screen.getByRole('row', /Pending/).first().tap()
+  await expect(screen.getByRole('button', /^PDF: The document is available once the prescription is active/)).toHaveAttribute('aria-disabled', 'true')
+})
+
+test('Referral: Delete va en el ⋮ de una Pending, como en Lab order y Prescription', async ({ app, screen }) => {
+  await abrir(app, screen, 'Referral')
+  await expect(screen.getByRole('button', /^Delete the referral/)).toHaveCount(0)
+  await screen.getByRole('button', /^Actions for referral to .*, Pending/).first().tap()
+  await screen.getByRole('menuitem', 'Delete').tap()
+  await screen.getByRole('dialog', 'Delete referral').getByRole('button', 'Confirm').tap()
+  await expect(screen.getByText('The referral has been successfully deleted.')).toBeVisible()
+  await expect(screen.getByText(/Showing 1 to 6 of 6 results/)).toBeVisible()
 })
 
 /* Request desde la ficha deja la orden sin edición: lo que se cambió y no se guardó sale igual en el pedido, y lo creado

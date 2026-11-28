@@ -73,14 +73,18 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
 /* Por qué todavía (o ya) no hay documento, según el registro y su estado (clinical-mode.md, 2026-11-28). */
 const SIN_DOCUMENTO: Record<string, (estado: string) => string> = {
   'Lab orders': (e) => (e === 'Pending' ? 'The document is generated when the lab order is requested.' : 'This lab order was canceled before it was requested: it has no document.'),
-  Prescriptions: (e) => (e === 'Pending' ? 'The document is available once the prescription is active.' : 'The document is only available while the prescription is active.'),
+  Prescriptions: () => 'The document is available once the prescription is active.',
   Referrals: (e) => (e === 'Pending' ? 'The document is generated when the referral is requested.' : 'The document is only available while the referral is requested.'),
 }
+
+/* Como red.dev: la ficha de una Prescription muestra su documento también cuando venció o se canceló (la tabla, sólo en
+   Active). */
+const DOCUMENTO_EN_FICHA: Record<string, string[]> = { Prescriptions: ['Active', 'Expired', 'Canceled'] }
 
 /** El documento en el título de la ficha, como red.dev: siempre a la vista al editar o ver un registro; apagado (con el
  *  motivo en un tooltip, también con el teclado) mientras no existe. */
 export function BotonDocumento({ registro, onAccion }: { registro: PendingTask; onAccion: (t: PendingTask, a: 'PDF') => void }) {
-  if (registro.pdf) return <Button variant="secondary" onClick={() => onAccion(registro, 'PDF')}><FileText /> PDF</Button>
+  if (registro.pdf || DOCUMENTO_EN_FICHA[registro.kind]?.includes(registro.state)) return <Button variant="secondary" onClick={() => onAccion(registro, 'PDF')}><FileText /> PDF</Button>
   const motivo = SIN_DOCUMENTO[registro.kind]?.(registro.state) ?? 'No document yet.'
   return (
     <TooltipProvider delayDuration={100}>
