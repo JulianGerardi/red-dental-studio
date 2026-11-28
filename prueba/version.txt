@@ -1,1 +1,1 @@
-claude/amazing-bohr-6ljbpm 88ade6a81fc77bdde2e520d29380a6de7c0c0982
+claude/clinical-mode-header 14f196a49601dbad271c0a2f6c308f10e884c0bd
