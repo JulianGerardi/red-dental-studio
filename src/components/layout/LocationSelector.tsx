@@ -52,11 +52,12 @@ export function Fila({
   return (
     <div
       className={cn(
-        'flex items-start gap-2.5 rounded-[10px] border border-l-[3px] p-2.5 transition-colors',
-        actual ? cn('border-transparent', TARJETA_SELECCIONADA) : 'border-transparent hover:bg-surface-muted',
+        /* Padding parejo de los cuatro lados y la estrella centrada con la fila (README, "Seleccionado", 2026-11-28). */
+        'flex items-center gap-2.5 rounded-lg p-2.5 transition-colors',
+        actual ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
       )}
     >
-      <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-start gap-2.5 text-left">
+      <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
         <span className={cn('text-dash-blue-hover flex size-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold', actual ? 'bg-surface' : 'bg-dash-count-bg')}>
           {iniciales(loc.name)}
         </span>
@@ -82,7 +83,7 @@ export function Fila({
         onClick={onFavorita}
         aria-label={favorita ? `Remove ${loc.name} from favorites` : `Add ${loc.name} to favorites`}
         aria-pressed={favorita}
-        className="shrink-0 rounded p-1 transition-colors hover:bg-surface-muted"
+        className="flex size-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-dash-blue"
       >
         <Star className={cn('size-4', favorita ? 'fill-amber-400 text-amber-400' : 'text-ink-faint')} />
       </button>

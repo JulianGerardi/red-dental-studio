@@ -899,7 +899,10 @@ Julián eligió el color de Find patient (Billing). Sin historia de Jira: es una
 4. **Celeste con borde ya no marca nada como elegido.** Los turnos que faltan dentro de una sala abierta iban así; ahora
    van en blanco y el estado lo dicen el punto y el texto (*Upcoming*, *In progress*). El celeste sin borde queda para
    botones teñidos (Clinical Mode del menú del paciente, que suma hover `info-strong-bg`).
-5. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario (azul pleno); casillas, radios y
+5. **Selector de locación del header:** las filas tenían un borde izquierdo transparente de 3 px (resto de una barra vieja)
+   que corría el contenido y dejaba el hover desparejo, y la estrella iba arriba. Ahora padding de 10 px en los cuatro
+   lados, avatar y estrella centrados con la fila, y la estrella con hover blanco sobre el gris de la fila.
+6. **Sin cambio:** el ítem activo del menú lateral y el círculo de "hoy" del calendario (azul pleno); casillas, radios y
    switches prendidos conservan su relleno.
 
 ## Regla: contadores con punto y número (2026-11-28)
