@@ -4485,3 +4485,14 @@ alguna fila se muestra dentro del archivo, mismo caso para referral".
 3. **Igual que red.dev** (Julián: "no debe haber diferencias con red"): la ficha de una Prescription prende el
    documento en Active, Expired y Canceled, y la tabla sólo en Active (`DOCUMENTO_EN_FICHA`). Lab order y Referral, la
    misma regla en ficha y tabla.
+
+## CON-2212 · CON-2214 · CON-2321 · El paginador en las tres tablas (2026-11-28, 3ª vuelta)
+
+Julián: "las tablas de prescription, referral y lab order les falta el paginado que usamos en todas las tablas".
+
+- **Ya era el mismo pie** (`PieTabla` de `ui/data-table`), pero el paginador sólo aparece con más de una página (regla de
+  *Tablas estandarizadas v2*, figma/README.md) y las tablas tenían 9, 7 y 7 registros. Se dejó la regla como está y se
+  sumaron registros viejos, todos cerrados (Delivered, Rejected, Canceled, Expired, Completed), hasta las cantidades del
+  paciente de red.dev: **15 lab orders, 20 prescriptions y 14 referrals**. Así se ve `‹ 1 2 ›`, como en red.dev.
+- No cambian Pending Task ni los filtros probados (no hay registros abiertos nuevos).
+- Si Julián prefiere el paginador también con una sola página, es un cambio de la regla para todas las tablas.
