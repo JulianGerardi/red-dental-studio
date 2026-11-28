@@ -77,7 +77,7 @@ export function Sidebar({
       'flex items-center rounded-md text-sm font-medium transition-colors',
       'mx-3 gap-3 px-3 py-2',
       expanded ? '' : 'md:mx-0 md:size-8 md:justify-center md:px-0 md:py-0',
-      active ? 'bg-dash-blue text-white' : 'text-dash-muted hover:bg-black/5',
+      active ? 'bg-dash-blue text-white' : 'text-dash-muted hover:bg-surface-muted',
     )
 
   return (

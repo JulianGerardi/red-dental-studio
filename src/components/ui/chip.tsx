@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /* Chip: algo elegido que se puede sacar (un código CDT, un filtro aplicado). Celeste con texto azul y la ✕ a la derecha.
-   No es un estado (eso es Pill) ni una cuenta (Count). Julián, 2026-10-09: había seis chips a mano con colores distintos.
+   No es un estado (eso es Pill) ni una cuenta (Globo). Julián, 2026-10-09: había seis chips a mano con colores distintos.
    Ver Elements / Chips. */
 /* blue: lo elegido (el de siempre). neutral: un dato al lado de otro que se quiere destacar (Carrier junto al Plan en
    el buscador de suscripciones de Insurance, 2026-11-10). */

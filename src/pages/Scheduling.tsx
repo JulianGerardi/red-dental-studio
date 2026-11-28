@@ -181,18 +181,10 @@ export default function Scheduling() {
               Register appointment abría el mismo modal que New appointment. */}
           {PENDIENTES && (
             <>
-              <button
-                onClick={() => aviso.info('Event scheduling is not available in this release.')}
-                className="bg-dash-blue hover:bg-dash-blue-hover h-8 rounded-md px-4 text-xs font-medium text-white transition-colors"
-              >
-                Event
-              </button>
-              <button
-                onClick={() => setPanel('new')}
-                className="bg-dash-blue hover:bg-dash-blue-hover flex h-8 items-center gap-1.5 rounded-md px-4 text-xs font-medium text-white transition-colors"
-              >
-                <Plus className="size-3.5" /> Register appointment
-              </button>
+              <Button size="md" onClick={() => aviso.info('Event scheduling is not available in this release.')}>Event</Button>
+              <Button size="md" onClick={() => setPanel('new')}>
+                <Plus /> Register appointment
+              </Button>
             </>
           )}
           <Button size="md" onClick={() => setPanel('new')} data-tour="sched-new">

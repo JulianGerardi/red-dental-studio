@@ -20,7 +20,7 @@ import { ClinicalBadge, type TipoBadge } from '@/components/clinical/ClinicalBad
 import { useWorkflows } from '@/components/clinical/WorkflowsContext'
 import { WORKFLOWS, WORKFLOW_DEL_BADGE, contestada, preguntasVisibles, textoRespuesta, type ProgresoWorkflow } from '@/data/workflows'
 import { Button, buttonClasses } from '@/components/ui/button'
-import { Globo } from '@/components/dashboard/primitives'
+import { Globo } from '@/components/ui/globo'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
@@ -287,7 +287,7 @@ export function ClinicalTopBar({
        final, CC/TR y encuentro. */
     <div className="relative flex flex-wrap items-center gap-3 min-[1320px]:flex-nowrap">
       {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
-      <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-subtle')}>
+      <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
         <ChevronLeft className="size-[18px] shrink-0" />
         <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
       </Link>

@@ -17,6 +17,8 @@ import { ANCHO_PAGINA } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
 import { useTema } from '@/lib/tema'
+import { Globo } from '@/components/ui/globo'
+import { Button } from '@/components/ui/button'
 
 /* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco.
    El glifo ⌘ del buscador aparece solo en el frame Provider — en recepcionista
@@ -72,7 +74,7 @@ export function Topbar({
           aria-expanded={expanded}
           className={cn(
             'flex size-8 items-center justify-center rounded-md border border-line bg-surface',
-            'text-ink-soft transition-all duration-150 hover:bg-surface-subtle',
+            'text-ink-soft transition-all duration-150 hover:bg-surface-muted',
             'active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100',
           )}
         >
@@ -197,11 +199,7 @@ export function Campana({
         className="relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
       >
         <BellDot className="size-5" />
-        {sinLeer > 0 && (
-          <span className="bg-dash-blue absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full text-[10px] font-semibold text-white">
-            {sinLeer}
-          </span>
-        )}
+        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} size="sm" sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-[360px] p-0">
@@ -210,9 +208,9 @@ export function Campana({
             Notifications {sinLeer > 0 && <span className="font-normal text-ink-muted">({sinLeer} unread)</span>}
           </DropdownMenuLabel>
           {sinLeer > 0 && onMarcarTodasLeidas && (
-            <button type="button" onClick={onMarcarTodasLeidas} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-dash-blue hover:bg-info-bg">
-              <CheckCheck className="size-3.5" /> Mark all as read
-            </button>
+            <Button variant="link" size="sm" onClick={onMarcarTodasLeidas}>
+              <CheckCheck /> Mark all as read
+            </Button>
           )}
         </div>
         <DropdownMenuSeparator className="m-0" />
@@ -228,14 +226,17 @@ export function Campana({
                 onSelect={() => { onAbrir?.(n.id); onVolverAlBanner?.(n.id); navigate(n.to) }}
                 className="items-start gap-2.5 py-2.5 pl-1.5"
               >
-                <span aria-hidden className={cn('mt-[7px] size-1.5 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
-                <n.icon className="mt-0.5 size-4 shrink-0 text-ink-muted" />
-                <span className="min-w-0 flex-1">
+                {/* La misma fila que Notifications: punto, ícono en círculo y negrita si no se leyó (notifications.md, 2026-11-28). */}
+                <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-slate text-ink-slate">
+                  <n.icon className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1 pt-1.5">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className={cn('truncate text-[13px] text-ink', n.estado === 'read' ? 'font-medium' : 'font-semibold')}>{n.titulo}</span>
+                    <span className={cn('truncate text-[13px] leading-5 text-ink', n.estado === 'unread' ? 'font-semibold' : 'font-medium')}>{n.titulo}</span>
                     <span className="shrink-0 text-[11px] text-ink-faint">{haceCuanto(n.hace)}</span>
                   </span>
-                  <span className="block text-[12px] leading-snug text-ink-muted">{n.detalle}</span>
+                  <span className={cn('block text-[12px] leading-snug', n.estado === 'unread' ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
                   {ocultas.includes(n.id) && (
                     <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-faint">
                       <EyeOff className="size-3" /> Hidden from banner

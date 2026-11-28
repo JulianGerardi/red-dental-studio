@@ -85,7 +85,7 @@ export function ClinicalPopover({
         {items.map((it) => (
           <div
             key={it.id}
-            className="rounded-md px-2.5 py-2 transition-colors hover:bg-surface-subtle"
+            className="rounded-md px-2.5 py-2 transition-colors hover:bg-surface-muted"
           >
             {/* El nombre va en su propia línea. Compartiendo fila con la pill,
                 el "Since" y los dos íconos, en un panel angosto se truncaba

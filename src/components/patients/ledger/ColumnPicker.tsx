@@ -4,6 +4,7 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { filterTriggerClasses } from '@/components/ui/filter-menu'
+import { Globo } from '@/components/ui/globo'
 
 /* Elegir qué columnas se ven. Lo tenía sólo la tabla de asignación; la de
    Transactions quedó sin control hasta que Julián pidió emparejarlas con
@@ -27,11 +28,7 @@ export function ColumnPicker<T extends string>({
       {/* Mismo botón que el filtro: azul cuando se cambiaron las columnas de entrada. */}
       <DropdownMenuTrigger className={filterTriggerClasses(size, cambiado)}>
         <Columns3 aria-hidden /> Columns
-        {cambiado && (
-          <span className="bg-dash-blue flex h-4 items-center justify-center rounded-full px-1.5 text-[10px] leading-none font-semibold text-white tabular-nums">
-            {columnas.length - ocultas.length}/{columnas.length}
-          </span>
-        )}
+        {cambiado && <Globo n={columnas.length} valor={`${columnas.length - ocultas.length}/${columnas.length}`} texto={['column visible', 'columns visible']} size="sm" sinTooltip />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[200px]">
         <DropdownMenuLabel className="text-[11px] tracking-wide text-ink-muted uppercase">

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { X, ArrowRight, ArrowLeft, ChevronDown, BookOpen } from 'lucide-react'
 import type { Topic } from './topics'
+import { Button } from '@/components/ui/button'
 
 /* Explica un tema encima de la pantalla real. Ver
    design-reference/figma/modulos/help.md. */
@@ -104,35 +105,21 @@ export function CoachMark({
           )}
 
           <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <button
-              type="button" onClick={onBackToHelp}
-              className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-ink-muted hover:bg-surface-muted"
-            >
-              <BookOpen className="size-3" /> Back to help
-            </button>
+            <Button variant="ghost" size="sm" onClick={onBackToHelp}>
+              <BookOpen /> Back to help
+            </Button>
             <span className="ml-auto flex items-center gap-2">
               {onPrev && (
-                <button
-                  type="button" onClick={onPrev}
-                  className="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[12px] font-medium text-ink hover:bg-surface-subtle"
-                >
-                  <ArrowLeft className="size-3" /> Back
-                </button>
+                <Button variant="secondary" size="sm" onClick={onPrev}>
+                  <ArrowLeft /> Back
+                </Button>
               )}
               {onNext ? (
-                <button
-                  type="button" onClick={onNext}
-                  className="bg-dash-blue hover:bg-dash-blue-hover flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-semibold text-white"
-                >
-                  Next <ArrowRight className="size-3" />
-                </button>
+                <Button size="sm" onClick={onNext}>
+                  Next <ArrowRight />
+                </Button>
               ) : (
-                <button
-                  type="button" onClick={onClose}
-                  className="bg-dash-blue hover:bg-dash-blue-hover rounded-md px-2.5 py-1.5 text-[12px] font-semibold text-white"
-                >
-                  Done
-                </button>
+                <Button size="sm" onClick={onClose}>Done</Button>
               )}
             </span>
           </div>

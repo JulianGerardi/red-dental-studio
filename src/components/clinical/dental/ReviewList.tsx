@@ -32,7 +32,7 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
               </span>
               <button
                 type="button" aria-label={`Read the review from ${r.date}`} onClick={() => setLeyendo(r)}
-                className="flex size-8 items-center justify-center rounded-md border border-line text-ink-muted hover:bg-surface-subtle"
+                className="flex size-8 items-center justify-center rounded-md border border-line text-ink-muted hover:bg-surface-muted"
               >
                 <NotebookText className="size-3.5" />
               </button>

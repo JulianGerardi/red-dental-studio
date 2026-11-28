@@ -302,7 +302,7 @@ export function Describir({ desc, listo }: { desc: Descripcion; listo: boolean }
         <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[11.5px] text-ink-muted">{!listo ? 'Cargando los componentes de la app…' : desc.clave ? 'Enter para armar · con Gemini' : 'Enter para armar · sin IA, por palabras clave'}</span>
           {ocupado ? (
-            <button type="button" onClick={desc.detener} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-surface-subtle">
+            <button type="button" onClick={desc.detener} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-surface-muted">
               <Square className="size-3 fill-current" /> Detener
             </button>
           ) : (

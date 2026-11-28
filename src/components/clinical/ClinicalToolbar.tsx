@@ -61,7 +61,7 @@ export function ClinicalToolbar({
                   'lg:grow',
                   on
                     ? 'bg-dash-blue font-semibold text-white'
-                    : 'border border-line bg-surface font-medium text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-subtle',
+                    : 'border border-line bg-surface font-medium text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-muted',
                 )}
               >
                 {p}

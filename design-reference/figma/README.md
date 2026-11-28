@@ -841,3 +841,38 @@ Se revierten textos copiados de red.dev o del Figma: *Treatment plan* (treatment
 **A validar con usuarios:** si *Ledger* en Settings se confunde con el Ledger del paciente (si pasa, se renombra en el
 menú, el rastro y el título a la vez, p. ej. *Ledger options*), y si en Edit patient falta el nombre del paciente en el
 rastro (hoy `Patients / Edit patient`, decisión de patients.md).
+
+## Regla: globos y hovers, un solo criterio (2026-11-28)
+
+Julián: "veo inconsistencias en los globos de notificaciones o cuando abro el panel de notificaciones; unifiquemos
+criterios". La auditoría encontró siete dibujos de contador, cuatro grises de hover y el celeste de "sin leer" usado como
+hover en los menús. Sin historia de Jira: es una regla visual del design system.
+
+1. **Un solo gris de hover: `surface-muted`.** Para todo lo neutro sobre blanco: botones ghost y secondary, íconos
+   sueltos, filas, ítems de menú y opciones de listas. Presionado, `line`. Se dejó de usar `surface-subtle` como hover
+   (casi no se veía sobre blanco: 60 usos), `surface-alt`, `line-soft`, `page-background` y `black/5` (invisible en modo
+   oscuro: Sidebar, LocationSelector, Consents, RolesLocation, PatientDetailsPopover).
+2. **Celeste sólo para estado** (`info-bg`, `dash-count-bg`): elegido, actual, sin leer. Nunca para hover. Por eso
+   `ui/dropdown-menu` resalta en gris (antes `accent`, celeste) y el combobox de `form.tsx` y `ui/search-picker` también.
+   Sobre un fondo de color (el banner ámbar, un segmentado gris) el hover es blanco (`surface`).
+3. **Un solo contador: `ui/globo`** (se movió de `dashboard/primitives`). Azul con el número en blanco; en cero no se
+   muestra; arriba de 99, "99+"; tooltip y texto para el lector que dicen qué se cuenta. **md** (20 px) junto a un
+   título; **sm** (16 px) sobre un ícono o dentro de un botón: la campana, Filter y Columns. `valor` muestra una
+   proporción (Columns "7/9", Permissions "3/12"). `ui/count` (celeste) se borró: FilaDetalle y PermissionsPicker usan
+   el globo. Las pestañas siguen con "(n)": son totales, no avisos.
+4. **La campana y Notifications dibujan la misma fila:** punto azul y negrita si no se leyó, ícono en círculo gris,
+   hover gris. Se sacó el fondo celeste de las filas sin leer de la pantalla (el hover lo tapaba y en el panel no
+   estaba). *Mark all as read* del panel es `ui/button` link; el ícono de acción de la fila va en negro (`ICONO_SUELTO`).
+5. **Piezas a mano pasadas a `ui/`:** los primarios azules (Confibot, PendingTaskCard, CoachMark, Login, Scheduling,
+   Vitals, New Procedure) a `ui/button`; *Reset selection* de LinkExistingPerson pasó a secondary (no es la acción
+   principal). Los cinco switches a mano (`settings/primitives` Toggle, LocationDetail, RolesLocation, LedgerOptions,
+   Insurance, que era más chico) usan `ui/switch`, que toma el dibujo que más se repetía: 36×20, azul y gris. Los seis
+   radios a mano (puntos de 7, 8 y 10 px) usan `ui/radio-mark`. Las pills a mano (px-2 py-[2px], que no era ningún
+   tamaño) usan `ui/pill`, que ahora acepta colores propios por `className` sin `tone`.
+
+**Queda afuera, a propósito:** botones teñidos de azul que son azules en reposo (crédito del Ledger, Treatment Panel):
+su hover es un azul más fuerte, no un estado. Las casillas a mano (`form.tsx` y otras) contra `ui/checkbox` quedan para
+otra tanda.
+
+**A validar con usuarios:** si el gris de hover alcanza en monitores con poco contraste (recepción), y si sin el fondo
+celeste las notificaciones sin leer se distinguen bien sólo con el punto y la negrita.

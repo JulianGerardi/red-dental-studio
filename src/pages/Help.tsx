@@ -36,7 +36,7 @@ export default function Help() {
             <div key={m.id} className="overflow-hidden rounded-lg bg-surface shadow-panel">
               <button
                 type="button" onClick={() => alternar(m.id)} aria-expanded={abierto}
-                className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-surface-subtle"
+                className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-surface-muted"
               >
                 <span className="bg-dash-count-bg text-dash-blue flex size-7 shrink-0 items-center justify-center rounded-lg">
                   <Icon className="size-4" />

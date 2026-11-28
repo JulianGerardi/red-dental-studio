@@ -1,31 +1,19 @@
 import { PADDING_PAGINA } from '@/lib/estilos'
 import { useMemo, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { DataTable, TextCell } from '@/components/ui/data-table'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { Tabs } from '@/components/ui/tabs'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Settings → Ledger. Figma 4293:57917.
    Ver design-reference/figma/modulos/settings-ledger.md. */
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onChange}
-      className={cn(
-        'relative h-5 w-9 shrink-0 rounded-full transition-colors',
-        on ? 'bg-dash-blue' : 'bg-line-strong',
-      )}
-    >
-      <span className={cn('absolute top-0.5 size-4 rounded-full bg-surface transition-all', on ? 'left-[18px]' : 'left-0.5')} />
-    </button>
+    <SwitchUI checked={on} onCheckedChange={() => onChange()} aria-label={label} />
   )
 }
 

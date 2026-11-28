@@ -354,7 +354,7 @@ export function OptionCheckbox({
       className={cn(
         'flex w-full items-start gap-2.5 rounded-lg border bg-surface p-3 text-left transition-colors',
         'focus-visible:border-dash-blue focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+        on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
         className,
       )}
     >
@@ -413,7 +413,7 @@ export function CollapsibleFields({
         aria-expanded={abierto}
         aria-controls={id}
         onClick={() => setAbierto((v) => !v)}
-        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue"
+        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue"
       >
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block text-[13px] font-semibold text-ink">
@@ -690,7 +690,7 @@ export function PersonSearchField({
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActiva(i)}
                   onClick={() => elegir(v)}
-                  className={cn('flex items-center gap-3 rounded-md p-2 text-left', i === activa ? 'bg-dash-count-bg/40' : 'hover:bg-dash-count-bg/40')}
+                  className={cn('flex items-center gap-3 rounded-md p-2 text-left', i === activa ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
                 >
                   <PersonaFila nombre={nombreDe(v)} subtitulo={subtitulo?.(v)} chips={chips?.(v)} />
                 </button>

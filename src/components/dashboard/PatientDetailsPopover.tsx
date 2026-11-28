@@ -121,7 +121,7 @@ export function PatientDetailsPopover({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-3 right-3 rounded-full p-1.5 text-ink transition-colors hover:bg-black/5"
+        className="absolute top-3 right-3 rounded-full p-1.5 text-ink transition-colors hover:bg-surface-muted"
       >
         <X className="size-5" />
       </button>

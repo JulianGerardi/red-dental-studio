@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { ModalShell, SelectField } from '@/components/patients/form'
 import { aviso } from '@/components/ui/toaster'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Figma 3864:267207 "New hours". Aviso ámbar con barra de acento, locación,
    rangos horarios con su nota de zona horaria, los días de repetición y el
@@ -128,12 +129,10 @@ export function NewHoursModal({ onClose }: { onClose: () => void }) {
                   onClick={() => setAlcance(a)}
                   className={cn(
                     'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-[13px]',
-                    on ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+                    on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
                   )}
                 >
-                  <span className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border-2', on ? 'border-dash-blue' : 'border-ink-faint')}>
-                    {on && <span className="bg-dash-blue size-2 rounded-full" />}
-                  </span>
+                  <RadioMark on={on} />
                   {a}
                 </button>
               )

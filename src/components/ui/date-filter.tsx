@@ -95,7 +95,7 @@ export function DateFilterPanel({
             onClick={() => atajo(o.r)}
             className={cn(
               'h-8 rounded-md border px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue sm:border-transparent',
-              elegido(o.r) ? 'border-dash-blue bg-info-bg font-medium text-dash-blue' : 'border-line text-ink hover:bg-surface-subtle',
+              elegido(o.r) ? 'border-dash-blue bg-info-bg font-medium text-dash-blue' : 'border-line text-ink hover:bg-surface-muted',
             )}
           >
             {o.label}

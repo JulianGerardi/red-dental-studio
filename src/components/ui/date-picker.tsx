@@ -41,7 +41,7 @@ export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
   'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   variant === 'field'
     ? 'h-8 hover:border-line-strong focus:outline-none focus-visible:border-dash-blue'
-    : 'h-8 font-medium hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+    : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
 )
 
 /** El popover del calendario: el de Radix, a 12px del borde de la pantalla. */
@@ -113,7 +113,7 @@ export function MonthCalendar({
               onFocus={() => onHover?.(d)}
               className={cn(
                 'relative flex size-9 items-center justify-center rounded-md text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-35',
-                extremo ? 'bg-primary text-primary-foreground' : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-accent',
+                extremo ? 'bg-primary text-primary-foreground' : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-surface-muted',
                 !extremo && sameDay(d, new Date()) && 'font-semibold text-dash-blue',
                 !extremo && !medio && fuera && 'text-muted-foreground opacity-50',
               )}
@@ -261,7 +261,7 @@ export function NavBtn({
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={cn(
-        'border-input hover:bg-accent hover:text-accent-foreground inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
+        'border-input hover:bg-surface-muted hover:text-ink inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
         hidden && 'invisible',
       )}
     >

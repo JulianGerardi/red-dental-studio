@@ -53,7 +53,7 @@ export function ToothCell({
             ? 'font-bold text-field-error'
             : finding
               ? 'text-dash-blue font-bold'
-              : 'text-muted-foreground hover:bg-muted font-medium',
+              : 'text-muted-foreground hover:bg-surface-muted font-medium',
       )}
     >
       {tooth.number}

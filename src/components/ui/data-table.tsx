@@ -322,10 +322,10 @@ export function DataTable<T>({
                     onClick={alHacerClic ? (e) => { if (!(e.target as HTMLElement).closest('[role="separator"]')) alHacerClic() } : undefined}
                     onKeyDown={alHacerClic ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alHacerClic() } } : undefined}
                     className={cn(
-                      'group/fila flex items-center gap-3 px-4 transition-colors focus-visible:outline-none focus-visible:bg-surface-subtle',
+                      'group/fila flex items-center gap-3 px-4 transition-colors focus-visible:outline-none focus-visible:bg-surface-muted',
                       TABLA_TEXTO,
                       ALTO_FILA[density],
-                      off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'cursor-pointer hover:bg-surface-subtle',
+                      off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'cursor-pointer hover:bg-surface-muted',
                     )}
                   >
                     {reorder && (

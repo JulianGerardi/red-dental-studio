@@ -20,6 +20,7 @@ import {
 import { aviso } from '@/components/ui/toaster'
 import { CONTENEDOR_PAGINA, TARJETA_PANEL, TABLA_LINK, BOTON_BORRAR } from '@/lib/estilos'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Figma 3817:865128 "Insurance", frames 3817:865704 y 3831:897436.
 
@@ -58,18 +59,10 @@ const COLUMNAS: DataTableColumn<PlanPaciente>[] = [
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={() => onChange(!on)}
-      className="flex items-center gap-2 text-[13px] text-ink"
-    >
-      <span className={cn('flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors', on ? 'bg-dash-blue' : 'bg-line-strong')}>
-        <span className={cn('size-3 rounded-full bg-surface transition-transform', on && 'translate-x-3')} />
-      </span>
+    <label className="flex w-fit items-center gap-2 text-[13px] text-ink">
+      <SwitchUI checked={on} onCheckedChange={onChange} />
       {label}
-    </button>
+    </label>
   )
 }
 

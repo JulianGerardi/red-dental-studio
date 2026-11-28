@@ -49,7 +49,7 @@ export function RadiographyUpload({ onCancel, onSave }: { onCancel: () => void; 
             JPEG, PND, PDF, and MP4 formats, up to 50MB
           </span>
         </span>
-        <label className="h-9 cursor-pointer rounded-md border border-line bg-surface px-4 text-[13px] leading-9 font-medium hover:bg-surface-subtle">
+        <label className="h-9 cursor-pointer rounded-md border border-line bg-surface px-4 text-[13px] leading-9 font-medium hover:bg-surface-muted">
           Select file
           <input
             type="file"
@@ -78,7 +78,7 @@ export function RadiographyUpload({ onCancel, onSave }: { onCancel: () => void; 
               setUrl('')
               aviso.ok('File added to the queue.')
             }}
-            className="h-10 shrink-0 rounded-md border border-line px-5 text-[13px] font-medium hover:bg-surface-subtle disabled:opacity-50"
+            className="h-10 shrink-0 rounded-md border border-line px-5 text-[13px] font-medium hover:bg-surface-muted disabled:opacity-50"
           >
             Upload
           </button>
@@ -125,7 +125,7 @@ export function RadiographyUpload({ onCancel, onSave }: { onCancel: () => void; 
       <div className="flex flex-nowrap items-center justify-end gap-3">
         <button
           onClick={onCancel}
-          className="h-9 shrink-0 rounded-md border border-line px-4 text-[13px] font-medium whitespace-nowrap hover:bg-surface-subtle"
+          className="h-9 shrink-0 rounded-md border border-line px-4 text-[13px] font-medium whitespace-nowrap hover:bg-surface-muted"
         >
           Cancel
         </button>

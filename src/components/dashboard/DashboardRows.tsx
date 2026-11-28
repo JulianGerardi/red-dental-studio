@@ -83,7 +83,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
           if ((e.target as HTMLElement).closest('button, a, [role="menu"], [role="menuitem"]')) return
           onSelect(appt, e.currentTarget, id)
         })}
-        className={cn('rounded-lg p-2.5 transition-colors', onSelect && 'cursor-pointer hover:bg-surface-alt', activa && 'bg-info-bg hover:bg-info-bg')}
+        className={cn('rounded-lg p-2.5 transition-colors', onSelect && 'cursor-pointer hover:bg-surface-muted', activa && 'bg-info-bg hover:bg-info-bg')}
       >
         {/* La hora en la caja gris de la card (reloj y hora), del alto de la fila (Julián, 2026-10-13). */}
         <div className="flex items-stretch gap-2.5 @4xl:hidden">
