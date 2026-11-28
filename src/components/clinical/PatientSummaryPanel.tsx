@@ -8,6 +8,7 @@ import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-
 import { DateNav } from '@/components/ui/date-nav'
 import { FilterMenu, type FilterGroup } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { abrirHoja } from '@/components/dashboard/documentoTarea'
 import { PACIENTE } from '@/data/treatment-plan'
 import type { EncuentroHistorial, EstadoHistorial } from '@/data/historial'
@@ -37,13 +38,43 @@ function NotaCelda({ nota }: Pick<EncuentroHistorial, 'nota'>) {
   return <Pill tone={nota === 'Signed' ? 'success' : 'warning'}>{nota}</Pill>
 }
 
-/* Los procedimientos del encuentro, como texto, igual que Provider: los códigos separados por coma, cortados con "…" si
-   no entran, y el detalle al pasar el mouse (Julián, 2026-11-28: sin chips). */
+/* Los procedimientos del encuentro, como texto, igual que Provider (Julián: sin chips). Uno, el código; varios, el primero
+   y "+N", que abre la lista con código, nombre, zona y estado, como el desplegable Procedures (N) de red.dev
+   (clinical-mode.md, séptima vuelta). */
 function ProcedimientosCelda({ e }: { e: EncuentroHistorial }) {
   const todos = e.procedimientos
   if (!todos.length) return <span className="text-ink-muted">No procedures</span>
-  const detalle = todos.map((p) => `${p.code} · ${p.description}${p.location ? ` · ${p.location}` : ''} [${p.status}]`).join('\n')
-  return <span title={detalle} className="truncate">{todos.map((p) => p.code).join(', ')}</span>
+  const [primero, ...resto] = todos
+  const nombre = (p: typeof primero) => `${p.code} · ${p.description}`
+  if (!resto.length) return <span title={nombre(primero)} className="truncate">{primero.code}</span>
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span title={nombre(primero)} className="truncate">{primero.code}</span>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button" onClick={(ev) => ev.stopPropagation()}
+            aria-label={`Show all ${todos.length} procedures of the encounter of ${e.fecha}`}
+            className="shrink-0 rounded font-semibold text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue"
+          >
+            +{resto.length}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" collisionPadding={12} onClick={(ev) => ev.stopPropagation()} className="w-80 max-w-[calc(100vw-24px)] p-0">
+          <p className="border-b border-line-row px-3 py-2 text-[12px] font-semibold text-ink-muted">Procedures ({todos.length})</p>
+          <ul className="max-h-64 overflow-y-auto py-1">
+            {todos.map((p) => (
+              <li key={`${p.code}-${p.location}`} className="px-3 py-1.5 text-[13px]">
+                <span className="font-semibold text-ink">{p.code}</span>
+                <span className="block text-ink-soft">{p.description}</span>
+                <span className="block text-[11px] text-ink-muted">{[p.location, p.status === 'completed' ? 'Completed' : 'In progress'].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </PopoverContent>
+      </Popover>
+    </span>
+  )
 }
 
 /* Si en el encuentro hubo exámenes, derivaciones, órdenes o recetas, como red.dev: tilde verde si hubo (CON-3012,

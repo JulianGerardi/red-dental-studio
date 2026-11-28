@@ -26,8 +26,12 @@ test('La lista pagina de a 10 y filtra por estado; un encuentro cancelado abre e
   await expect(screen.getByText('Clinical note can only be rendered for an active or finished encounter')).toBeVisible()
   await expect(screen.getByRole('button', 'View PDF')).toBeDisabled()
   await screen.getByRole('button', 'Return').tap()
-  /* Los procedimientos van como texto, igual que Provider. */
-  await expect(screen.getByText('D2950, D2750, D0220')).toBeVisible()
+  /* Los procedimientos van como texto; con varios, "+N" abre la lista sin abrir la nota. */
+  await screen.getByRole('button', 'Show all 3 procedures of the encounter of 10/06/2026').tap()
+  await expect(screen.getByText('Procedures (3)')).toBeVisible()
+  await expect(screen.getByText('Intraoral – periapical first radiographic image')).toBeVisible()
+  await expect(screen.getByRole('button', 'Back to history')).toHaveCount(0)
+  await screen.getByText('Procedures (3)').press('Escape')
 
   await screen.getByRole('button', 'Filter encounters').tap()
   await screen.getByRole('menuitemcheckbox', /Cancelled/).tap()

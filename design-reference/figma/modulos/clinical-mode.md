@@ -4513,3 +4513,20 @@ D0220`), cortados con "…" si no entran y con el código, el nombre, la zona y 
 Sin procedimientos, *No procedures* en gris. red.dev usa un desplegable (*Procedures (1)*); queda anotado como
 diferencia.
 
+### Séptima vuelta (2026-11-28): varios procedimientos
+
+Julián: *"cuando tenés varios debería ver cómo mostramos varios procedures; hacé varios escenarios"*. El texto con comas
+de la sexta vuelta se cortaba con "…" y no dejaba ver el resto. Ahora:
+
+| Procedimientos | Celda |
+|---|---|
+| Ninguno | *No procedures*, en gris |
+| Uno | El código como texto, igual que Provider (el nombre al pasar el mouse) |
+| Varios | El primer código y "+N" en azul (texto, sin pill). "+N" abre *Procedures (N)*: cada uno con código, nombre y zona · estado; con muchos, la lista scrollea adentro |
+
+Es el desplegable *Procedures (N)* de red.dev con `ui/popover`, sin abrir la nota (no dispara el clic de la fila).
+Escenarios en `data/historial`: 1 (09/14, 09/01…), 2 (11/03, 08/25), 3 (10/06) y 6 (08/05/2026, la limpieza con
+radiografías y selladores).
+
+**A validar:** si "+N" se entiende como "ver todos"; en red.dev la flecha aparece aunque haya uno solo.
+

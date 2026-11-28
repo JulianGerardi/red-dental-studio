@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Patient Summary: varios procedimientos con "+N" y la lista
+- *Procedures*: con uno, el código como texto; con varios, el primero y "+N" (texto azul), que abre *Procedures (N)* con
+  `ui/popover`: código, nombre y zona · estado de cada uno, sin abrir la nota. Escenarios de 1, 2, 3 y 6 en
+  `data/historial`. Detalle en `modulos/clinical-mode.md` (séptima vuelta).
+
 ### Patient Summary: Procedures como texto, igual que Provider ([#229](https://github.com/JulianGerardi/red-dental-studio/pull/229))
 - La columna *Procedures* deja el chip y el "+N" (`ChipMas`) y pasa a texto: los códigos separados por coma, con "…" si
   no entran y el detalle de cada uno en el `title`. Detalle en `modulos/clinical-mode.md` (sexta vuelta).

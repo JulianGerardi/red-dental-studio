@@ -178,7 +178,11 @@ export const ENCUENTROS_HISTORIAL: EncuentroHistorial[] = [
   }),
   /* Sólo los signos vitales, como la de Andy Davis en red.dev: Exams en la nota y tilde en la columna. */
   control('enc-0812', '08/12/2026', '', 'Dr. Andy Davis', 'Extraction', [], { vitals: [{ measurement: 'Weight', value: '186 lbs' }] }),
-  control('enc-0805', '08/05/2026', 'August 5, 2026', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], {
+  /* El de más procedimientos: limpieza completa con radiografías y selladores (seis códigos). */
+  control('enc-0805', '08/05/2026', 'August 5, 2026', PROVIDER_SESION, 'Cleaning', [
+    PROFILAXIS, EVALUACION, proc('D0274', 'Bitewings – four radiographic images', ''), proc('D1206', 'Topical application of fluoride varnish', ''),
+    proc('D1351', 'Sealant – per tooth', '#18'), proc('D1351', 'Sealant – per tooth', '#31'),
+  ], {
     vitals: vitales(),
     periodontal_exams: [{
       exam_date: '08/05/2026', reviewed: false, new_charting: true,
