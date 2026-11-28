@@ -1,9 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Plus, Stethoscope, type LucideIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { BOTON_EXPANDIBLE, ETIQUETA_EXPANDIBLE } from '@/lib/estilos'
+import { buttonClasses } from '@/components/ui/button'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { registroDeHallazgo, useVerRegistro } from '@/components/clinical/RecordDetail'
 import { ExamPanelHeader } from './dental/ExamPanelHeader'
@@ -12,6 +11,9 @@ import { ReviewExamDialog } from './dental/ReviewExamDialog'
 import { FindingCard } from './dental/FindingCard'
 import { FindingActionsMenu } from './dental/FindingActionsMenu'
 import { NewProcedureDrawer, type ProcedureDraft } from './dental/NewProcedureDrawer'
+import { NewConditionDrawer, type CondicionDraft } from './dental/NewConditionDrawer'
+import { piezasAusentes, type AreaElegida } from './dental/seleccionChart'
+import type { Condicion } from './dental/condiciones'
 import { precioUcr } from '@/data/finanzas'
 import { EditFindingDrawer } from './dental/EditFindingDrawer'
 import { textoDescriptores } from './dental/DescriptorFields'
@@ -41,13 +43,13 @@ const INITIAL_REVIEWS: ExamReview[] = [
   { id: 'R-1', date: '01/12/2026', provider: 'Daniel Anderson', note: 'Charting checked against the radiographs. Caries on tooth 3 confirmed, the rest of the arch is unremarkable. Cleared for treatment planning.' },
 ]
 
-/* Las acciones de todos los exámenes: blancas, y al pasar el mouse se abren con su texto como Exit clinical Mode. El
-   tooltip no repite el nombre, que ya se lee en el botón: dice qué hace. */
+/* Las acciones de todos los exámenes, con su texto siempre visible como red.dev (Julián, 2026-11-28). El tooltip dice qué
+   hace cada una. */
 const ACCIONES_EXAMEN: { label: string; ayuda: string; icono: LucideIcon; modo: 'procedure' | 'condition' }[] = [
-  { label: 'Add procedure', ayuda: 'Chart a planned procedure', icono: Plus, modo: 'procedure' },
-  { label: 'Add condition', ayuda: 'Chart a condition or work the patient already has', icono: Stethoscope, modo: 'condition' },
+  { label: 'Add Procedure', ayuda: 'Chart a planned procedure', icono: Plus, modo: 'procedure' },
+  { label: 'Add Condition', ayuda: 'Chart a condition or work the patient already has', icono: Stethoscope, modo: 'condition' },
 ]
-const BOTON_ACCION = cn(BOTON_EXPANDIBLE, 'border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-muted')
+const SIN_AREA: AreaElegida = { chips: [], piezas: [], grupo: null }
 
 function useEstadoFindings() {
   const [findings, setFindings] = useState<Finding[]>(INITIAL_FINDINGS)
@@ -75,7 +77,7 @@ export const useFindingsEstado = () => useContext(FindingsCtx)
 /** Extraoral e Intraoral: las regiones elegidas en el gráfico, sobre las que se carga lo nuevo. */
 export type RegionesElegidas = { elegidas: string[]; quitar: (region: string) => void; limpiar: () => void; tipo: 'Extraoral' | 'Intraoral' }
 
-export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, children }: {
+export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
   /** El examen, como lo nombra la Problem List: es el Source exam de lo que se carga acá. */
@@ -88,6 +90,10 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   /** Con regiones, Add Procedure y Add Condition piden al menos una elegida (red.dev, Julián 2026-10-28) y New
      Procedure se carga sobre ellas en vez de sobre un diente. */
   regiones?: RegionesElegidas
+  /** Dental assessment y Periodontal: lo elegido en el chart es el Selected area de los drawers (red.dev). */
+  seleccion?: () => AreaElegida
+  /** Con lista propia, Add Condition abre New Condition de red.dev en vez del drawer por código. */
+  condiciones?: Condicion[]
   children: ReactNode
 }) {
   /* Fuera de ClinicalMode (un story) no hay provider: el examen usa su propio estado. */
@@ -95,6 +101,10 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   const { findings, setFindings, reviews: reviewState, setUltima } = useContext(FindingsCtx) ?? local
 
   const [procedureOpen, setProcedureOpen] = useState<'procedure' | 'condition' | null>(null)
+  const [condicionOpen, setCondicionOpen] = useState(false)
+  /* Lo elegido en el chart y las piezas ausentes, leídos al abrir el drawer. */
+  const [area, setArea] = useState<AreaElegida>(SIN_AREA)
+  const [ausentes, setAusentes] = useState<number[]>([])
   const [editing, setEditing] = useState<Finding | null>(null)
   const [confirming, setConfirming] = useState<{ action: Exclude<FindingAction, 'edit'>; finding: Finding } | null>(null)
   /* View full record de cada finding: el drawer de la Problem List, sin salir del examen. */
@@ -127,13 +137,32 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
     return id
   }
 
+  /** New Condition de red.dev: un finding por lo elegido en el chart. */
+  function saveCondicion(d: CondicionDraft) {
+    const tooth = !area.grupo && d.piezas.length === 1 ? d.piezas[0]! : null
+    const lugar = tooth !== null ? `Tooth ${tooth}` : d.chips.join(', ') || 'Mouth'
+    setFindings((f) => [
+      {
+        id: `F-${Date.now()}`, area: lugar, condition: d.condicion.nombre, descriptor: textoDescriptores(d.descriptors),
+        date: HOY, status: 'Active', tooth, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [],
+        examen, kind: 'condition', descriptors: d.descriptors,
+        treatmentArea: tooth !== null ? { tipo: 'Tooth', valor: String(tooth) } : area.grupo === 'upper' || area.grupo === 'lower' ? { tipo: 'Arch', valor: area.grupo === 'upper' ? 'Maxillary' : 'Mandibular' } : area.grupo?.startsWith('q') ? { tipo: 'Quadrant', valor: lugar } : { tipo: 'Mouth', valor: lugar },
+      },
+      ...f,
+    ])
+    setUltima({ condicion: d.condicion.nombre, actualizado: formatMDY(new Date()), pieza: tooth, examen })
+    aviso.ok(`${d.condicion.nombre} charted on ${lugar.toLowerCase()}.`)
+  }
+
   /** Add Procedure / Add Condition. En Extraoral e Intraoral, sin región elegida avisa en vez de abrir. */
   function abrir(modo: 'procedure' | 'condition') {
     if (regiones && !regiones.elegidas.length) {
       aviso.warn(`Select at least one area on the chart to add a ${modo}.`)
       return
     }
+    if (seleccion) { setArea(seleccion()); setAusentes(piezasAusentes()) }
     if (modo === 'condition' && onCondicion) onCondicion()
+    else if (modo === 'condition' && condiciones) setCondicionOpen(true)
     else setProcedureOpen(modo)
   }
 
@@ -192,21 +221,21 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
       )}
 
       <div className="order-1 flex min-w-0 flex-1 flex-col gap-3 lg:order-2">
-        {/* Las acciones arriba del contenido del examen. La Problem list se abre flotando, sin cambiar de vista. */}
+        {/* Las acciones arriba del contenido, siempre a la vista: quedan fijas al scrollear el chart. La Problem list se abre
+            flotando, sin cambiar de vista. */}
         <TooltipProvider delayDuration={400}>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="bg-page-background sticky top-0 z-20 -my-1 flex flex-wrap items-center gap-2 py-1">
           {ACCIONES_EXAMEN.map(({ label, ayuda, icono: Icono, modo }) => (
             <Tooltip key={label}>
               <TooltipTrigger asChild>
-                <button type="button" aria-label={label} onClick={() => abrir(modo)} className={BOTON_ACCION}>
-                  <Icono className="size-[18px] shrink-0" />
-                  <span className={ETIQUETA_EXPANDIBLE}>{label}</span>
+                <button type="button" onClick={() => abrir(modo)} className={buttonClasses({ variant: 'secondary', size: 'md' })}>
+                  <Icono /> {label}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6} className="bg-tooltip text-white">{ayuda}</TooltipContent>
             </Tooltip>
           ))}
-          <ProblemListFlotante />
+          <ProblemListFlotante conTexto />
           {extra && <div className="ml-auto flex items-center gap-2">{extra}</div>}
         </div>
         </TooltipProvider>
@@ -221,11 +250,17 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
         teeth={quadrantTeeth(9)}
         regiones={regiones?.elegidas}
         onRemoveRegion={regiones?.quitar}
+        seleccion={seleccion ? area : undefined}
+        ausentes={ausentes}
         findings={findings}
         onClose={() => { setProcedureOpen(null); regiones?.limpiar() }}
         onSave={saveProcedure}
         onLink={linkProcedure}
       />
+
+      {condiciones && (
+        <NewConditionDrawer open={condicionOpen} area={area} ausentes={ausentes} condiciones={condiciones} onClose={() => setCondicionOpen(false)} onSave={saveCondicion} />
+      )}
 
       <EditFindingDrawer
         finding={editing}

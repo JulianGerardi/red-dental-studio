@@ -790,3 +790,11 @@
   background: var(--color-dash-blue);
   color: #fff;
 }
+
+/* Cada examen con su vista fija (Dental assessment: odontograma; Periodontal: sondaje), sin el switch de la librería, y
+   en Dental assessment sin Status / Plan, como red.dev (clinical-mode.md, 2026-11-28). */
+.odonto-embed[data-vista] #appViewToggle,
+.odonto-embed[data-vista='odontogram'] #chartModeToggle,
+.odonto-embed .perio-tabs-sin-cabecera {
+  display: none;
+}

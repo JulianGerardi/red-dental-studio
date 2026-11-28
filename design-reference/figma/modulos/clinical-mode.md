@@ -4672,3 +4672,66 @@ scrolleaba de costado y sigue igual.
   en 28 (se veían más chicas que las pestañas).
 - En desktop las pestañas se reparten el ancho (`lg:grow`) y la tira termina en el mismo borde que Start encounter;
   en angosto scrollean. La fila de la botonera, 12 px arriba y abajo.
+
+## CON-3745 · CON-3746 · CON-3748 · CON-3750 · CON-1780 · CON-1781 · Dental assessment y Periodontal como red.dev (2026-11-28)
+
+Pedido de Julián: copiar a la perfección el funcionamiento de Dental assessment y Periodontal de red.dev, con el diseño de
+la app, y dejar visibles Add Procedure, Add Condition y View Problem List. Recorrido en red.dev el mismo día (sin guardar
+nada allá).
+
+**Lo que hace red.dev y quedó igual acá**
+
+1. **Acciones visibles.** Add Procedure, Add Condition y View Problem List con su texto siempre a la vista (`ui/button`
+   secondary md), ya no los íconos que se abrían con el hover. Además quedan **fijas arriba** al scrollear el chart (en
+   red.dev se van con el scroll: es lo que pidió Julián con "visibles"). Vale para todos los exámenes (`ExamLayout`).
+   `ProblemListFlotante` suma `conTexto`; el Overview sigue con el botón que se abre.
+2. **Botonera de selección** (`BotoneraDientes`): Permanent / Primary, Upper arch / Lower arch, Q1–Q4, Mouth, Clear y
+   ← →, con la ayuda "Click: one tooth · Ctrl/Cmd + click: multiple" abajo a la derecha. Se fue "All" (en red.dev es
+   Mouth). En Periodontal va sin Permanent / Primary, como allá.
+3. **Un examen, una vista.** Dental assessment muestra sólo el Dental chart y Periodontal sólo el sondaje: se oculta el
+   switch Odontogram / Periodontal Status de la librería (`OdontogramEmbed vista`). En Dental assessment también se va
+   Status / Plan, que red.dev no tiene.
+4. **Selected area = lo elegido en el chart** (`dental/seleccionChart.ts`). Antes el drawer abría siempre con "Upper
+   left" fijo. Ahora: piezas sueltas como chips ("3", "14"), o Mouth / Upper arch / Lower arch / Q1–Q4 si se eligió con la
+   botonera. Cada chip se saca con su ✕. Sin nada elegido, el procedimiento va a la boca (Full mouth).
+5. **New Condition** (`dental/NewConditionDrawer.tsx`, lista en `dental/condiciones.ts`): la lista de condiciones de cada
+   examen, copiada de red.dev (15 en Dental assessment, 8 en Periodontal), con búsqueda, **Filter → Treatment Area** y los
+   íconos de área a la derecha. Cada fila se valida contra las piezas elegidas: "Applies" en verde o **"Does not apply:
+   Tooth 3: … requires a present tooth (slot missing)."** en rojo, y esa no se puede elegir. Las ausentes salen del
+   odontograma (`getOdontogramSummary().missingList`).
+6. **New Procedure** valida igual cada código (por pieza o superficie) y, si el área elegida no es la que pide el
+   procedimiento (uno de arcada con un cuadrante, uno de pieza sin pieza), frena con el **Validation warning** de red.dev
+   ("The current treatment area selection does not match…", sólo Cancel).
+7. **Periodontal** (`PeriodontalExam.tsx`, antes "Planned"): el aviso "To record findings, a periodontal exam must
+   exist…", **Exams** (selector) + **New exam**, **Summary** (Avg PD, Avg CAL, BOP%, Charted sites, Worst CAL, Max PD,
+   Max furcation, PI%: los números que calcula la librería), **Maxilar / Mandibular** arriba a la derecha (`ui/tabs`,
+   controla `PeriodontalTabs`), la botonera y el chart de sondaje con sus chips (None, PD, CAL, Recession… ≥6mm).
+8. **Cada examen periodontal con su sondaje** (`dental/examenesPerio.ts`): al cambiar de examen se guarda el que se deja
+   (`teeth[n].perio` y `mobility` del export) y se carga el elegido, sin tocar el odontograma. El de 10/13/2025 trae datos
+   de ejemplo (piezas 2–5 y 30); New exam arranca en blanco con la fecha y hora de ahora.
+
+**Decisiones**
+
+- **Descriptors sigue en New Condition** como paso opcional (Julián, 2026-10-22), aunque red.dev guarda en un solo paso.
+  Por eso el pie del primer paso dice Next Step y no Save.
+- Títulos en Title Case como red.dev: "New Procedure", "New Condition".
+- **Librería a 2.9.0** (de 2.5.0): trae la visibilidad de filas del perio. Se dejan las de red.dev (BOP, CAL, GM, PD,
+  Furcation, Plaque, palatal/lingual, Mobility, KG, GT) y se ocultan Miller, PI, GI, mPI, mBI, CEJ y concavidad.
+  `npm run odontogram:css` regeneró el CSS acotado.
+- La 2.9 escribe las columnas como `repeat(16, 46px)` y rearma la grilla al cambiar qué filas se ven: `PeriodontalTabs`
+  expande el `repeat` y vuelve a tomar los arcos nuevos (antes quedaban dos copias). Usa `setTimeout` en vez de
+  `requestAnimationFrame`, que no corre con el pane oculto.
+
+**Anomalías de red.dev**
+
+- "Partial edentulism" dice "**Total acquired absence** requires a present tooth": copiado tal cual.
+- Con Mouth elegido en Periodontal, el Selected area de red.dev decía "Mandibular". Acá dice "Mouth".
+- El cartel "Loading chart / Syncing procedures…" de red.dev queda trabado sobre el chart (hay que recargar): acá no hay
+  carga.
+
+**Lo que no se pudo copiar**
+
+- Las filas **SUP** y **CALC** del perio de red.dev no existen en la librería pública (ni en 2.9.0); el dato `sup` sí
+  está en el export. Quedan pendientes hasta que la librería las traiga.
+- En la vista periodontal no hay piezas dibujadas: elegir un cuadrante, una arcada o Mouth funciona (chip y validación
+  por su rango), pero ← → y el clic por pieza no marcan columnas.
