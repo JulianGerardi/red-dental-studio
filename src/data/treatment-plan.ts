@@ -132,11 +132,16 @@ export type Caso = {
 /* Los planes del paciente. La pantalla los agrupa por fecha de creación (DD/MM/YYYY, como la app real), la más nueva
    arriba; los de una fecha son las alternativas de un grupo: al aceptar una, las otras se descartan.
    El total sale de los fees: es el mismo número que desglosa Estimate details (clinical-mode.md, 2026-10-28). */
+/** La suma de los fees, con dos decimales (sin el "$"). */
+export const sumaFees = (ps: Procedimiento[]) => ps.filter((p) => p.estado !== 'Removed')
+  .reduce((t, p) => t + (Number(p.fee.replace(/[^0-9.]/g, '')) || 0), 0)
+  .toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/* El total de cada visita también sale de sus fees: el dato a mano decía "$96.000" (clinical-mode.md, 2026-11-29). */
 const totalDeFees = (c: Caso): Caso => ({
   ...c,
-  total: c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed')
-    .reduce((t, p) => t + (Number(p.fee.replace(/[^0-9.]/g, '')) || 0), 0)
-    .toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  total: sumaFees(c.visitas.flatMap((v) => v.procedimientos)),
+  visitas: c.visitas.map((v) => ({ ...v, total: `$${sumaFees(v.procedimientos)}` })),
 })
 
 export const CASOS: Caso[] = ([

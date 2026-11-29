@@ -1,10 +1,16 @@
 import { Drawer } from '@/components/ui/drawer'
-import { consentimientoCerrado, tieneDocumento } from '@/components/clinical/ConsentDetail'
+import { Firmado, FirmaPaciente, FirmaProveedor, consentimientoCerrado, tieneDocumento } from '@/components/clinical/ConsentDetail'
+import { hojaConsentimientoCaso, rechazaCaso, tituloConsentimientoCaso } from '@/components/clinical/hojasConsentimiento'
+import { AFIRMACIONES } from '@/pdfs/plantillas'
+import { Button } from '@/components/ui/button'
+import { DocumentHtml } from '@/components/ui/document-html'
+import { DocumentViewer } from '@/components/ui/document-viewer'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { useState } from 'react'
 import { CircleCheck, CircleAlert, Download, FileSignature, FileText, History, MoreVertical, PenLine, RefreshCw, Send, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
-import { CONSENTIMIENTO, type Firma, type Procedimiento } from '@/data/treatment-plan'
+import { CONSENTIMIENTO, type Caso, type Firma, type Procedimiento } from '@/data/treatment-plan'
 import { ICONO_SUELTO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Pill } from '@/components/ui/pill'
@@ -15,6 +21,7 @@ const TONO = {
   Pending: { bar: 'var(--color-warn-fg)', pill: 'border-warn-fg bg-warn-bg text-warn-fg', icono: 'text-warn-fg' },
   Signed: { bar: 'var(--color-dash-ok-fg)', pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', icono: 'text-dash-ok-fg' },
   Expired: { bar: 'var(--color-dash-bad-fg)', pill: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg', icono: 'text-dash-bad-fg' },
+  Discarded: { bar: 'var(--color-ink-faint)', pill: 'border-line-strong bg-surface-muted text-ink-muted', icono: 'text-ink-muted' },
 }
 
 export function FilaFirma({ f }: { f: Firma }) {
@@ -107,7 +114,9 @@ const ACCIONES_DOCUMENTO: { label: string; icono: LucideIcon }[] = [
 
 /* El consentimiento del caso, no el de cada procedimiento. `firmado`: el caso ya pasó Waiting for consent, las dos
    firmas están. Al juntar las dos avisa (`onFirmado`): el caso que esperaba el consentimiento pasa a Accepted (CON-2980). */
-export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbrirProcedimiento, historial: historialPedido, onHistorial }: {
+export function ConsentBlock({ caso, firmado = false, onFirmado, procedimientos, onAbrirProcedimiento, historial: historialPedido, onHistorial }: {
+  /** El caso: da el título, aceptación o rechazo (descartado) y la hoja (clinical-mode.md, 2026-11-29). */
+  caso?: Caso
   firmado?: boolean
   onFirmado?: () => void
   /** Los procedimientos del caso: sus consentimientos van en el historial. */
@@ -117,7 +126,13 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
   historial?: boolean
   onHistorial?: (abierto: boolean) => void
 } = {}) {
-  const [firmas, setFirmas] = useState(() => (firmado
+  const descartado = !!caso && rechazaCaso(caso)
+  const titulo = caso ? tituloConsentimientoCaso(caso) : CONSENTIMIENTO.titulo
+  const [abierto, setAbierto] = useState(false)
+  const [firmando, setFirmando] = useState<Firma['rol'] | null>(null)
+  const [firmas, setFirmas] = useState(() => (descartado
+    ? CONSENTIMIENTO.firmas.map((f) => ({ ...f, estado: 'Pending' as const, fecha: undefined }))
+    : firmado
     ? CONSENTIMIENTO.firmas.map((f) => ({ ...f, estado: 'Signed' as const, fecha: f.fecha ?? '05/14/2026' }))
     : CONSENTIMIENTO.firmas))
   const [historialLocal, setHistorialLocal] = useState(false)
@@ -125,15 +140,16 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
   const setHistorial = (abierto: boolean) => { setHistorialLocal(abierto); onHistorial?.(abierto) }
 
   const pendientes = firmas.filter((f) => f.estado === 'Pending')
-  const estado = pendientes.length === 0 ? 'Signed' : CONSENTIMIENTO.estado
+  const estado = descartado ? 'Discarded' : pendientes.length === 0 ? 'Signed' : CONSENTIMIENTO.estado
   const t = TONO[estado]
 
   const firmar = (rol: Firma['rol']) => {
     const nuevas = firmas.map((f) => (f.rol === rol ? { ...f, estado: 'Signed' as const, fecha: '05/14/2026' } : f))
     setFirmas(nuevas)
     if (nuevas.every((f) => f.estado === 'Signed') && onFirmado) onFirmado()
-    else aviso.ok(`${CONSENTIMIENTO.titulo} signed as ${rol.toLowerCase()}.`)
+    else aviso.ok(`${titulo} signed as ${rol.toLowerCase()}.`)
   }
+  const nombreDe = (rol: Firma['rol']) => firmas.find((f) => f.rol === rol)?.nombre ?? ''
 
   return (
     <div
@@ -142,7 +158,10 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
     >
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <FileSignature className={cn('size-4 shrink-0', t.icono)} aria-hidden />
-        <span className="text-[14px] font-bold text-ink">{CONSENTIMIENTO.titulo}</span>
+        {/* Como en red.dev, el título abre el documento. */}
+        <button type="button" onClick={() => setAbierto(true)} className="min-w-0 truncate text-left text-[14px] font-bold text-ink hover:text-dash-blue hover:underline">
+          {titulo}
+        </button>
         <Pill size="sm" className={cn('shrink-0', t.pill)}>
           {estado}
         </Pill>
@@ -173,15 +192,15 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
           {/* Sin fila de botones al pie, las acciones —incluida la firma pendiente— viven acá. */}
           <DropdownMenuContent align="end" className="w-[210px]">
             <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Signatures</DropdownMenuLabel>
-            {pendientes.length ? pendientes.map((f) => (
-              <DropdownMenuItem key={f.rol} onSelect={() => firmar(f.rol)} className="gap-2 text-[13px]">
+            {descartado ? <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No longer available for signature</p> : pendientes.length ? pendientes.map((f) => (
+              <DropdownMenuItem key={f.rol} onSelect={() => { setAbierto(true); setFirmando(f.rol) }} className="gap-2 text-[13px]">
                 <PenLine className="size-4 text-ink-muted" /> Sign as {f.rol.toLowerCase()}
               </DropdownMenuItem>
             )) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">All signatures collected</p>}
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Document</DropdownMenuLabel>
             {ACCIONES_DOCUMENTO.map(({ label, icono: Icono }) => (
-              <DropdownMenuItem key={label} onSelect={() => aviso.info(`${label} is not available in this release.`)} className="gap-2 text-[13px]">
+              <DropdownMenuItem key={label} onSelect={() => (label === 'Open document' ? setAbierto(true) : aviso.info(`${label} is not available in this release.`))} className="gap-2 text-[13px]">
                 <Icono className="size-4 text-ink-muted" /> {label}
               </DropdownMenuItem>
             ))}
@@ -193,6 +212,40 @@ export function ConsentBlock({ firmado = false, onFirmado, procedimientos, onAbr
       <span className="flex basis-full flex-wrap items-center gap-x-5 gap-y-1 pb-1">
         {firmas.map((f) => <FilaFirma key={f.rol} f={f} />)}
       </span>
+
+      {abierto && (
+        <TooltipProvider delayDuration={200}>
+          <DocumentViewer
+            title={titulo}
+            status={<Pill size="sm" className={t.pill}>{estado}</Pill>}
+            onBack={() => { setAbierto(false); setFirmando(null) }}
+            onPdf={() => aviso.info('View PDF is not available in this release.')}
+            notice={descartado ? 'Consent discarded. This consent is no longer available for signature or decisions.' : undefined}
+            noticeTone="neutral"
+            footer={!descartado && pendientes.length ? (
+              <>
+                {firmas.map((f) => (
+                  <span key={f.rol} className={f.rol === 'Provider' ? 'ml-auto' : undefined}>
+                    {f.estado === 'Signed' ? <Firmado rol={f.rol} fecha={f.fecha ?? ''} /> : (
+                      <Button variant={f.rol === 'Provider' ? 'primary' : 'secondary'} size="md" onClick={() => setFirmando(f.rol)}>
+                        <PenLine /> {f.rol} signature
+                      </Button>
+                    )}
+                  </span>
+                ))}
+              </>
+            ) : undefined}
+          >
+            <DocumentHtml html={caso ? hojaConsentimientoCaso(caso, firmas) : ''} title={titulo} />
+          </DocumentViewer>
+          {firmando === 'Patient' && (
+            <FirmaPaciente nombre={nombreDe('Patient')} descripcion={titulo} reconocimientos={AFIRMACIONES} onClose={() => setFirmando(null)} onFirmar={() => { firmar('Patient'); setFirmando(null) }} />
+          )}
+          {firmando === 'Provider' && (
+            <FirmaProveedor nombre={nombreDe('Provider')} onClose={() => setFirmando(null)} onFirmar={() => { firmar('Provider'); setFirmando(null) }} />
+          )}
+        </TooltipProvider>
+      )}
 
       {historial && (
         <PanelHistorial

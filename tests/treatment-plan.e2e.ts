@@ -160,11 +160,11 @@ test('la columna Consent abre el consentimiento y ahí firman paciente y provide
   await app.open('/patients/patient-0001/clinical-mode?case=c3')
   await screen.getByRole('button', /Open consent for D2391: Requested/).tap()
   await expect(screen.getByRole('heading', /Procedure Consent - D2391/)).toBeVisible()
-  // El paciente marca las afirmaciones en el documento antes de firmar.
-  await expect(screen.getByRole('button', /Patient signature/)).toBeDisabled()
-  for (let i = 0; i < 5; i++) await screen.getByRole('checkbox').nth(i).tap()
+  // La hoja es la plantilla de src/pdfs: el paciente marca las afirmaciones en la ventana de firma, antes de firmar.
   await screen.getByRole('button', /Patient signature/).tap()
   const paciente = screen.getByRole('dialog', 'Patient signature')
+  await expect(paciente.getByRole('button', /Adopt and sign/)).toBeDisabled()
+  for (let i = 0; i < 5; i++) await paciente.getByRole('checkbox').nth(i).tap()
   await expect(paciente.getByLabel('Initials')).toHaveValue('JP')
   await paciente.getByRole('button', /Adopt and sign/).tap()
   await expect(screen.getByText(/Patient signed/)).toBeVisible()
@@ -306,5 +306,23 @@ test('al cambiar de caso queda una sola card de Informed consent', async ({ app,
   await screen.getByRole('button', /04\/17\/2026/).tap()
   await screen.getByRole('button', /Implant Option/).tap()
   await screen.getByRole('button', /Bridge Option/).tap()
-  await expect(screen.getByText('Informed Consent for Dental Treatment – Prueba 1')).toBeVisible()
+  await expect(screen.getByRole('button', 'Informed Consent for Dental Treatment – Bridge Option')).toHaveCount(1)
+  await expect(screen.getByRole('button', /Informed Refusal of Dental Treatment/)).toHaveCount(0)
+})
+
+/* El consentimiento del caso, como red.dev: el título abre la hoja de src/pdfs (aceptación, o rechazo si el caso se
+   descartó) con las firmas abajo (clinical-mode.md, 2026-11-29). */
+test('el consentimiento del caso abre su documento y el caso descartado lleva el rechazo', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?case=c3')
+  await screen.getByRole('button', 'Informed Consent for Dental Treatment – Restorative Plan').tap()
+  await expect(screen.getByRole('heading', 'Informed Consent for Dental Treatment – Restorative Plan')).toBeVisible()
+  await screen.getByRole('button', /Provider signature/).tap()
+  await expect(screen.getByRole('dialog', 'Provider signature')).toBeVisible()
+  await screen.getByRole('button', 'Cancel').tap()
+  await screen.getByRole('button', 'Back').tap()
+
+  await app.open('/patients/patient-0001/clinical-mode?case=c6')
+  await screen.getByRole('button', 'Informed Refusal of Dental Treatment – Implant Option').tap()
+  await expect(screen.getByText(/Consent discarded/)).toBeVisible()
+  await expect(screen.getByRole('button', /Provider signature|Patient signature/)).toHaveCount(0)
 })

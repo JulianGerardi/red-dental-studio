@@ -4833,3 +4833,75 @@ a lo que usamos como métricas".
 - Figma: reemplazada la pantalla *06 · Estimate details* de *Treatment Plan — Cases* (Flows, nodo 722:4393).
 
 Código: `clinical/EstimateDetails.tsx`.
+
+## Relevamiento en red.dev: consentimientos del caso, del procedimiento y Estimate details (2026-11-29)
+
+Pedido de Julián: "los pdf de esta sección no están alineados a los pdf que tenemos diseñados" y "fijate en red todo este flujo". Sin cambios todavía; esperan su ok.
+
+## Consentimiento del caso (card arriba del caso)
+- Card: ícono naranja, título "{Informed Consent for Dental Treatment | Informed Refusal of Dental Treatment} – {case}",
+  "Provider: Pending/Signed • Patient: Pending/Signed", pill de estado (Accepted / Discarded), botón historial, ⋮ "Consent Actions"
+  (discarded: "No consent actions available").
+- Clic en el título → /clinical-mode/treatment-plan/consent/{id}?caseId= : Back | título | View PDF; "Preparing document…";
+  hoja en iframe. Discarded: banner abajo naranja "Consent discarded / This consent is no longer available for signature or decisions."
+
+## Documento (mismo para aceptación y rechazo; cambia la sección final)
+1. Membrete: círculo con inicial "D", "Red Dental Studio" en azul + "TREATMENT PLAN & CONSENT"; derecha: nombre en negrita, Address:, Phone:, Email:.
+2. Caja gris: "This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent."
+3. Barra: "Dental Treatment Plan & Informed Consent"
+4. Provider / Patient Name / Patient DOB / Treatment Plan Name / Treatment Plan Date / Treatment Plan Type (+ descripción de la categoría, ej. "Ongoing recall and preventive care after active treatment; monitor outcomes.")
+5. "Treatment Plan Summary": por visita (Visit 1 $X), tabla CDT PROCEDURE | TOOTH/AREA | FINDING | DIAGNOSIS | PHASE | FEE.
+   "Total Case Est $X"; (aceptación) Estimated Insurance Portion / Estimated Deductible Applied / Estimated Insurance Adjustments / Estimated Patient Portion;
+   "Insurance estimates are NOT guarantees of payment. Patient responsible for all balances."
+6. "Plan Discussion": Benefits and Goals, Risks, Alternatives, Indications, Consequences No Treatment (listas, dependen de la categoría del plan).
+7. Purpose, Scope, and Shared Understanding · Plan Modification · Changes in Goals or Preferences · Partial Treatment / Withdrawal ·
+   Patient Responsibilities · Provider Discretion and Safety (+ HIPAA) · Affirmations (3).
+8. Aceptación: "Authorization and Consent" (texto). Rechazo: "Declination of Treatment / Informed Refusal" (texto largo).
+9. Patient/Guardian Signature: + Date. 10. "Provider Attestation": "I, {provider}, hereby attest that:" 8 ítems; caja gris con firma,
+   "Provider Signature:", "Provider Printed Name:", "Date:".
+
+## Diferencias con nuestras plantillas (src/pdfs)
+- Nuestro treatment-acceptance / treatment-refusal: secciones Accepted/Declined treatment (tabla Code|Description|Area|Fee|Insurance|Adjustment|Patient),
+  Estimate, Consent (html), Patient acknowledgment (4 casillas), firmas. red.dev: un solo documento "Treatment Plan & Consent" con
+  Plan Discussion por categoría, condiciones, Affirmations, Authorization o Declination y Provider Attestation; columnas Finding, Diagnosis, Phase, Fee.
+- La app (ConsentBlock) muestra el consentimiento del caso pero "Open document" dice not available.
+- Procedure consent de la app (ConsentDocument) sigue con el diseño viejo (grilla de 3 columnas, secciones numeradas) — la plantilla procedure-consent ya cambió el 27 y 28/11.
+
+## Procedure consent en red.dev
+- Columna Consent: tooltip "Procedure Consent - {código} {nombre}" / "Consent requested, pending patient signature."
+- Hoja: arriba a la derecha "Consent created" + fecha; "INFORMED CONSENT"; título del template; cajas Patient (nombre, DOB, Patient ID),
+  Provider (nombre, rol), Appointment, Procedure (código — nombre, Tooth/area), Diagnosis, Clinical findings, el texto del template,
+  Patient acknowledgment (4 viñetas, no casillas), Patient/Guardian Signature (Date and time [Completed when signed]).
+- Requested: pie sólo con *Patient Signature*. Menú ⋮ de la fila: Actions → Edit.
+
+## Estimate details en red.dev (/clinical-mode/treatment-plan/estimation?caseId=)
+- "Back to Case"; "Estimate details" + "Locked at presentation"; "These amounts are the estimate frozen when the treatment plan was presented."
+- Métricas: Plan case total · Estimated deductible applied · Estimated insurance coverage · Estimated insurance adjustments · Patient Portion
+  (cards blancas con borde, valor negro, sin ícono ni ⓘ).
+- Columnas: Procedure · Amount Charged · Allowable Amount · Coverage, % (naranja) · Copayment, $ (azul) · Deductibles Applied (ⓘ:
+  Deductible Type, Deductible Remaining) · Insurance Port. · Credit Adj. · Guarantor (celda verde). Fila de visita plegable; sin total.
+- En la app los rótulos vienen del prototipo de Julián (2026-10-28): Insurance portion, Insurance adjustments, Patient portion, Case total.
+
+## CON-2923 · CON-4119 · Los consentimientos de Treatment plan con las plantillas de PDF (2026-11-29)
+
+Julián dijo "sí, todo" a la propuesta del relevamiento de arriba.
+
+- **Consentimiento del procedimiento** (`ConsentDetail`, `VistaConsentimiento`): la hoja es la plantilla
+  `procedure-consent` en `DocumentHtml`, como la nota clínica (`clinical/hojasConsentimiento.ts`). Como la hoja es un
+  iframe, el paciente marca los cinco reconocimientos en la ventana *Patient signature* (Adopt and sign apagado hasta
+  marcarlos); firmado, la hoja los muestra marcados. *Patient signature* ya no espera las casillas en la hoja.
+- **Consentimiento del caso** (`ConsentBlock`): título con el nombre del caso, como red.dev ("Informed Consent for Dental
+  Treatment – {caso}"; descartado: "Informed Refusal of Dental Treatment – {caso}", estado *Discarded* y sin firmas). El
+  título y *Open document* abren el visor con la plantilla de aceptación o rechazo; abajo *Patient signature* y *Provider
+  signature* (las afirmaciones se marcan en la ventana del paciente). *Sign as…* del menú abre el visor con esa firma.
+  Descartado: aviso "Consent discarded. This consent is no longer available for signature or decisions." y sin pie.
+- **Total de cada visita** con dos decimales, calculado de los fees como el del caso (`sumaFees`); decía "$96.000".
+- **Estimate details** sigue con los rótulos del prototipo de Julián; los de red.dev quedan anotados arriba.
+
+Anomalías: el tipo de plan de red.dev (Maintenance, Disease Control, Definitive / Rehabilitation…) no está en los datos: la
+app usa las categorías Preventive, Restorative… y la hoja de ejemplo va con *Definitive / Rehabilitation*. El paciente del
+consentimiento del caso es el de sus firmas (John Smith), el del procedimiento es Julio Perez y la ficha es Mara Otero: datos
+de ejemplo que ya no coincidían. Sin recapturar en Figma (se hace al documentar).
+
+Código: `clinical/{hojasConsentimiento.ts,ConsentBlock,ConsentDetail,TreatmentPlanSection}.tsx`, `data/treatment-plan.ts`,
+`pdfs/plantillas.ts`, `tests/treatment-plan.e2e.ts`.
