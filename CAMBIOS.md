@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Selector de locación y salas: hover parejo y borde gris ([#242](https://github.com/JulianGerardi/red-dental-studio/pull/242))
+- `LocationSelector` › `Fila`: sin el borde izquierdo transparente de 3 px; padding parejo, avatar y estrella centrados,
+  estrella con hover blanco.
+- `OperatoryCard`: abierta o en hover, borde y línea del día en `border-line-row` (antes, el color del estado).
+
 ### Clinical Mode: Periodontal del alto de Dental assessment ([#240](https://github.com/JulianGerardi/red-dental-studio/pull/240))
 - `ExamLayout` suma `findingsAlAlto`: Findings hasta el final del examen con scroll adentro. Lo usan Dental assessment y
   Periodontal; los demás exámenes no cambian.
