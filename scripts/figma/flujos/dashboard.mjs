@@ -38,7 +38,7 @@ export default {
       resumen: 'Ver el estado de cada sala y su día.',
       pantallas: [
         { nombre: 'Room expanded', ruta: '/', hacer: clic(/^Operatory 1/), nota: 'Tocar una sala despliega su día (no filtra Waiting Room). Estados: Available, Busy, Unavailable.' },
-        { nombre: 'Filter waiting room', ruta: '/', hacer: pasos(clic(/Filter waiting room/), clic(/Operatory 4/, 'menuitemcheckbox')), nota: 'Waiting Room se filtra con su propio Filter.' },
+        { nombre: 'Filter waiting room', ruta: '/', hacer: pasos(clic(/Filter waiting room/), clic(/Checked in/, 'menuitemcheckbox')), nota: 'Waiting room se filtra por etapa de la visita con su propio Filter (CON-4178).' },
       ],
     },
     {

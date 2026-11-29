@@ -13,7 +13,7 @@ export default {
       resumen: 'Email y contraseña. Sin historia en Jira para el clon.',
       pantallas: [
         { nombre: 'Login', ruta: '/login', nota: 'Formulario a la derecha; a la izquierda, lo que ofrece la plataforma.' },
-        { nombre: 'Login · required', hacer: clic('Login'), nota: 'Login sin datos marca los campos.' },
+        { nombre: 'Signed in', hacer: clic('Login'), nota: 'Login entra al Dashboard. El prototipo no valida las credenciales: en el backend, email y contraseña son obligatorios.' },
         { nombre: 'Forgot your password?', ruta: '/forgot-password', nota: 'Pide el email para mandar el link de reseteo.' },
         { nombre: 'Reset link sent', hacer: async (p) => { await p.getByRole('textbox').first().fill('sarah@clinic.com'); await p.getByRole('button', { name: 'Send reset link' }).click() }, nota: 'Confirma que el link se envió.' },
       ],

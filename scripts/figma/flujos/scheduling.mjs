@@ -23,8 +23,8 @@ export default {
       pantallas: [
         { nombre: 'Week view', ruta: '/scheduling', alto: 'fijo', nota: 'Vista por defecto. Previous / Today / Next mueven el rango.' },
         { nombre: 'Day view', hacer: clic('Day'), alto: 'fijo', nota: 'Day: una columna por sala o provider.' },
-        { nombre: 'Month view', hacer: clic('Month'), alto: 'fijo', nota: 'Month: el mes con los turnos de cada día.' },
-        { nombre: 'View filters', ruta: '/scheduling', hacer: clic(/^View$/), alto: 'fijo', nota: 'View elige estados, providers y salas que se muestran.' },
+        { nombre: 'Month view', hacer: clic('Month', 'tab'), alto: 'fijo', nota: 'Month: el mes con los turnos de cada día.' },
+        { nombre: 'View filters', ruta: '/scheduling', hacer: clic(/^Filter calendar/), alto: 'fijo', nota: 'Filter elige estados, providers y salas que se muestran.' },
         { nombre: 'Status legend', ruta: '/scheduling', hacer: clic('Status legend'), alto: 'fijo', nota: 'Status legend explica el color de cada estado.' },
       ],
     },
