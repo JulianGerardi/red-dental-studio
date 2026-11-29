@@ -97,11 +97,18 @@
 
 /* Radios, bordes y tipografía del sistema. */
 .odonto-embed .card,
-.odonto-embed .chart,
 .odonto-embed .panel {
   border-radius: 12px;
   border: 1px solid #e4e4e7;
   box-shadow: none;
+}
+
+/* El Dental chart y el Periodontal Status son cards dentro de la card del examen: `TARJETA_INTERNA` de la app, sin
+   stroke propio (clinical-mode.md, 2026-11-28). */
+.odonto-embed .chart {
+  border: 0;
+  border-radius: 8px;
+  box-shadow: var(--shadow-inner-card);
 }
 
 .odonto-embed .btn,

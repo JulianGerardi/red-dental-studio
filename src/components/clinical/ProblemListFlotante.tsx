@@ -24,17 +24,17 @@ export function ProblemListFlotante({ procedimientoInicial, conTexto }: {
   return (
     <TooltipProvider delayDuration={400}>
       <Popover open={abierta} onOpenChange={setAbierta}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <PopoverTrigger asChild>
-              {conTexto ? (
-                <button
-                  type="button"
-                  className={cn(buttonClasses({ variant: 'secondary', size: 'md' }), abierta && SELECCIONADO)}
-                >
-                  <Table2 /> View Problem List
-                </button>
-              ) : (
+        {conTexto ? (
+          /* En los exámenes, con su texto y sin tooltip, como red.dev. */
+          <PopoverTrigger asChild>
+            <button type="button" className={cn(buttonClasses({ variant: 'secondary', size: 'md' }), abierta && SELECCIONADO)}>
+              <Table2 /> View Problem List
+            </button>
+          </PopoverTrigger>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
                 <button
                   type="button"
                   aria-label="View problem list"
@@ -43,11 +43,11 @@ export function ProblemListFlotante({ procedimientoInicial, conTexto }: {
                   <Table2 className="size-[18px] shrink-0" />
                   <span className={ETIQUETA_EXPANDIBLE}>View problem list</span>
                 </button>
-              )}
-            </PopoverTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6} className="bg-tooltip text-white">Open the patient&apos;s problem list</TooltipContent>
-        </Tooltip>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="bg-tooltip text-white">Open the patient&apos;s problem list</TooltipContent>
+          </Tooltip>
+        )}
         {/* Ancho para que la tabla entre entera, y alto hasta el borde de la pantalla con scroll adentro: con una fila
             abierta se salía por abajo. Ver clinical-mode.md (2026-10-09). */}
         <PopoverContent

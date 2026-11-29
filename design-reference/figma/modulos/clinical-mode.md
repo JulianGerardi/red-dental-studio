@@ -4784,3 +4784,33 @@ otros exámenes no se tocan.
 - Para poder achicar, en Periodontal se sacan los mínimos de la librería (`.perio-inline-panel` 480 px y
   `.perio-overlay-body` 240 px).
 - Medido: 1280 → 776 / 776, 1536 y 1920 → 813 / 813 (Dental assessment / Periodontal); Extraoral sin cambios.
+
+### Quinta vuelta (2026-11-28): cards de los exámenes y tooltips como red.dev
+
+Julián: unas cards tenían stroke y otras no (Extraoral, Intraoral, Dental assessment, Periodontal, Radiographic); todas
+con el mismo estilo que el panel de Findings y la barra de Clinical Mode. Y sacar los tooltips de los botones que red.dev
+no tiene.
+
+- **Card del examen = `TARJETA_PANEL`** (sombra, sin borde, radio 8) en Dental assessment, Periodontal, Extraoral e
+  Intraoral, con el punteado de `LIENZO_CHART`. Radiographic y Vitals ya lo eran.
+- **Las cards de adentro** (Dental chart y Periodontal Status, `.chart` de la librería) pasan a `TARJETA_INTERNA`: sin
+  borde, línea fina con `--shadow-inner-card` y radio 8. La grilla del perio mantiene su borde (es una tabla).
+- **Extraoral e Intraoral**: el gráfico va centrado en el alto de la card; en Extraoral las cabezas quedaban arriba y
+  el resto vacío.
+- **Tooltips como red.dev** (revisado el `title` de cada botón): Add Procedure, Add Condition, View Problem List,
+  Permanent / Primary y No finding **no** tienen; se sacaron. Sí tienen y quedan, con el texto de red.dev: Upper arch
+  "Select upper arch", Lower arch "Select lower arch", Q1–Q4 "Quadrant N (upper right…)", Mouth "Select all visible
+  teeth", Clear "Clear selection" y las flechas "Previous tooth" / "Next tooth". Los textos de la botonera ya no se
+  esconden en pantallas angostas (red.dev los muestra siempre).
+- El botón de View Problem List del Overview (sólo ícono) conserva su tooltip: sin él no se sabe qué hace.
+
+### Sexta vuelta (2026-11-28): pills de Referrals, Medications, Conditions y Allergy como el Patient Dashboard
+
+Julián: igualar esas pills a las cards clínicas del Patient Dashboard, manteniendo lo que ya tienen: el radio y el
+desplegable, que se veía muy junto.
+
+- **Radio de 8 px** (`rounded-lg`), el de las cards clínicas del dashboard, en vez de pill redonda. Mismo botón
+  secondary sm, mismo Globo y mismo abierto en azul pleno (`SELECCIONADO`).
+- **El desplegable mide 560 px** (`ClinicalPopover anchoMinimo`), como el que cuelga de una card del dashboard (~576 a
+  1536). Con 360 px el nombre, la dosis, la fecha, el estado y las acciones quedaban apretados. Mismo separación al
+  ancla (6 px) y mismo contenido. En pantallas angostas no pasa del ancho de la ventana.

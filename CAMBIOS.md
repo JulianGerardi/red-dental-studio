@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Clinical Mode: cards de los exámenes parejas y tooltips como red.dev ([#241](https://github.com/JulianGerardi/red-dental-studio/pull/241))
+- Card de Dental assessment, Periodontal, Extraoral e Intraoral con `TARJETA_PANEL` (sin `border`); el `.chart` de la
+  librería como tarjeta interna en `odontogram-theme.css`. Extraoral e Intraoral centran el gráfico.
+- Sin tooltip en Add Procedure, Add Condition, View Problem List (`conTexto`) y No finding. `BotoneraDientes`: tooltip
+  con el texto de red.dev (`ayuda`) sólo en arcadas, cuadrantes, Mouth, Clear y flechas; se va `angosto`.
+- Pills de Referrals / Medications / Conditions / Allergy con radio de 8 px (`rounded-lg`) y su desplegable de 560 px
+  (`ClinicalPopover` suma `anchoMinimo`, por defecto 360), como en el Patient Dashboard.
+
 ### Selector de locación y salas: hover parejo y borde gris ([#242](https://github.com/JulianGerardi/red-dental-studio/pull/242))
 - `LocationSelector` › `Fila`: sin el borde izquierdo transparente de 3 px; padding parejo, avatar y estrella centrados,
   estrella con hover blanco.

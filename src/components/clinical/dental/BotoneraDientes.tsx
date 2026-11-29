@@ -12,6 +12,7 @@ import { SELECCIONADO } from '@/lib/estilos'
    en pieza, en controles segmentados de la app. Lo elegido es el Selected area de los drawers (seleccionChart). La librería
    numera en FDI; la pantalla, en Universal. Ver design-reference/figma/modulos/clinical-mode.md. */
 
+const CUADRANTE_NOMBRE = ['upper right', 'upper left', 'lower left', 'lower right']
 const CUADRANTES = [1, 2, 3, 4].map((q) => UNIVERSAL_A_FDI.slice((q - 1) * 8, q * 8))
 
 const GRUPO = 'inline-flex shrink-0 items-stretch divide-x divide-line overflow-hidden rounded-md border border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]'
@@ -64,27 +65,27 @@ export function BotoneraDientes({ raiz, denticion: conDenticion = true }: {
     setGrupo(null)
   }
 
-  /* Un segmento: con ícono y texto, o sólo el ícono con su tooltip. Con poco ancho, `angosto` esconde el texto.
-     `max-[1400px]:hidden` y no `hidden …:inline`: la librería del odontograma pisa `.hidden`. */
-  const segmento = (label: string, onClick: () => void, o: { icono?: LucideIcon; on?: boolean; soloIcono?: boolean; angosto?: boolean } = {}) => {
+  /* Un segmento con su ícono y texto. El tooltip sólo donde red.dev lo tiene, con su texto (`ayuda`); las flechas son
+     sólo ícono. */
+  const segmento = (label: string, onClick: () => void, o: { icono?: LucideIcon; on?: boolean; soloIcono?: boolean; ayuda?: string } = {}) => {
     const Icono = o.icono
     const boton = (
       <button
         type="button"
         onClick={onClick}
-        aria-label={label}
+        aria-label={o.soloIcono ? label : undefined}
         aria-pressed={o.on}
-        className={cn(SEGMENTO, (o.soloIcono || o.angosto) && 'px-2', o.angosto && 'min-[1400px]:px-2.5', o.on && ELEGIDO)}
+        className={cn(SEGMENTO, o.soloIcono && 'px-2', o.on && ELEGIDO)}
       >
         {Icono && <Icono className="size-3.5 shrink-0" />}
-        {!o.soloIcono && <span className={o.angosto ? 'max-[1400px]:hidden' : undefined}>{label}</span>}
+        {!o.soloIcono && <span>{label}</span>}
       </button>
     )
-    if (!o.soloIcono && !o.angosto) return <span key={label} className="flex">{boton}</span>
+    if (!o.ayuda) return <span key={label} className="flex">{boton}</span>
     return (
       <Tooltip key={label}>
         <TooltipTrigger asChild>{boton}</TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4} className={cn('bg-tooltip text-white', o.angosto && 'min-[1400px]:hidden')}>{label}</TooltipContent>
+        <TooltipContent side="top" sideOffset={4} className="bg-tooltip text-white">{o.ayuda}</TooltipContent>
       </Tooltip>
     )
   }
@@ -94,19 +95,19 @@ export function BotoneraDientes({ raiz, denticion: conDenticion = true }: {
     <TooltipProvider delayDuration={150}>
       <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Tooth selection">
         {conDenticion && grupoDe('Dentition', <>
-          {segmento('Permanent', () => denticion === 'primary' && setConfirmando(true), { icono: UserRound, on: denticion === 'permanent', angosto: true })}
-          {segmento('Primary', () => { if (denticion !== 'primary') { applyPrimaryDentition(); setDenticion('primary'); setGrupo(null) } }, { icono: Baby, on: denticion === 'primary', angosto: true })}
+          {segmento('Permanent', () => denticion === 'primary' && setConfirmando(true), { icono: UserRound, on: denticion === 'permanent' })}
+          {segmento('Primary', () => { if (denticion !== 'primary') { applyPrimaryDentition(); setDenticion('primary'); setGrupo(null) } }, { icono: Baby, on: denticion === 'primary' })}
         </>)}
         {grupoDe('Arches', <>
-          {segmento('Upper arch', () => { pulsarDeLaLibreria('btnSelectUpper'); setGrupo('upper') }, { icono: PanelTop, on: grupo === 'upper', angosto: true })}
-          {segmento('Lower arch', () => { pulsarDeLaLibreria('btnSelectLower'); setGrupo('lower') }, { icono: PanelBottom, on: grupo === 'lower', angosto: true })}
+          {segmento('Upper arch', () => { pulsarDeLaLibreria('btnSelectUpper'); setGrupo('upper') }, { icono: PanelTop, on: grupo === 'upper', ayuda: 'Select upper arch' })}
+          {segmento('Lower arch', () => { pulsarDeLaLibreria('btnSelectLower'); setGrupo('lower') }, { icono: PanelBottom, on: grupo === 'lower', ayuda: 'Select lower arch' })}
         </>)}
-        {grupoDe('Quadrants', CUADRANTES.map((fdis, i) => segmento(`Q${i + 1}`, () => { elegir(fdis); setGrupo(`q${i + 1}` as GrupoChart) }, { on: grupo === `q${i + 1}` })))}
-        {grupoDe('Mouth', segmento('Mouth', () => { pulsarDeLaLibreria('btnSelectAll'); setGrupo('mouth') }, { icono: Smile, on: grupo === 'mouth', angosto: true }))}
-        {grupoDe('Clear', segmento('Clear', () => { clearSelection(); setGrupo(null) }, { icono: Eraser, angosto: true }))}
+        {grupoDe('Quadrants', CUADRANTES.map((fdis, i) => segmento(`Q${i + 1}`, () => { elegir(fdis); setGrupo(`q${i + 1}` as GrupoChart) }, { on: grupo === `q${i + 1}`, ayuda: `Quadrant ${i + 1} (${CUADRANTE_NOMBRE[i]})` })))}
+        {grupoDe('Mouth', segmento('Mouth', () => { pulsarDeLaLibreria('btnSelectAll'); setGrupo('mouth') }, { icono: Smile, on: grupo === 'mouth', ayuda: 'Select all visible teeth' }))}
+        {grupoDe('Clear', segmento('Clear', () => { clearSelection(); setGrupo(null) }, { icono: Eraser, ayuda: 'Clear selection' }))}
         {grupoDe('Move', <>
-          {segmento('Previous tooth', () => mover(-1), { icono: ArrowLeft, soloIcono: true })}
-          {segmento('Next tooth', () => mover(1), { icono: ArrowRight, soloIcono: true })}
+          {segmento('Previous tooth', () => mover(-1), { icono: ArrowLeft, soloIcono: true, ayuda: 'Previous tooth' })}
+          {segmento('Next tooth', () => mover(1), { icono: ArrowRight, soloIcono: true, ayuda: 'Next tooth' })}
         </>)}
         <span className="w-full text-right text-[11px] text-ink-faint">Click: one tooth · Ctrl/Cmd + click: multiple</span>
 

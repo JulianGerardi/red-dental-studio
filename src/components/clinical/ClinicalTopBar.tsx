@@ -75,6 +75,10 @@ export function Flotante({
   )
 }
 
+/* El desplegable de Allergy, Conditions y Medications con el ancho del de las cards del Patient Dashboard: con 360 px la
+   fila (nombre, dosis, fecha, estado y acciones) quedaba apretada (clinical-mode.md, 2026-11-28). */
+const ANCHO_LISTA_CLINICA = 560
+
 /* Referrals cuenta lo suyo; las clínicas cuentan lo que hay en la lista. */
 export function ListaContador({ c }: { c: Contador }) {
   if (c.items.length === 0) return <p className="mt-1.5 text-[12px] text-ink-muted">{c.vacio}</p>
@@ -210,8 +214,8 @@ export function ClinicalTopBar({
   const cuenta = (c: Contador) =>
     CATEGORIA_DE[c.id] ? items[CATEGORIA_DE[c.id]].length : c.items.length
 
-  /* Contadores: botón secundario de la app en pill con el Globo; abierto, azul pleno como las cards clínicas del Patient
-     Dashboard (README, "Seleccionado", 2026-11-28). */
+  /* Contadores: botón secundario de la app con el Globo y el radio de las cards clínicas del Patient Dashboard (8 px);
+     abierto, azul pleno (README, "Seleccionado", 2026-11-28). */
   const contadorBoton = (c: Contador) => {
     const on = flot?.tipo === 'contador' && flot.c.id === c.id
     const n = cuenta(c)
@@ -224,7 +228,7 @@ export function ClinicalTopBar({
           setFlot(on ? null : { tipo: 'contador', c, rect: e.currentTarget.getBoundingClientRect() })
         }
         className={cn(
-          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-full',
+          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-lg',
           on && SELECCIONADO,
         )}
       >
@@ -347,6 +351,7 @@ export function ClinicalTopBar({
           title={CATEGORIA_DE[flot.c.id]}
           anchor={flot.rect}
           items={items[CATEGORIA_DE[flot.c.id]]}
+          anchoMinimo={ANCHO_LISTA_CLINICA}
           onAdd={() => setClinico({ cat: CATEGORIA_DE[flot.c.id] })}
           onEdit={(it) => setClinico({ cat: CATEGORIA_DE[flot.c.id], item: it })}
           onDelete={borrarItem(CATEGORIA_DE[flot.c.id])}

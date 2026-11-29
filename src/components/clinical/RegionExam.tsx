@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { LIENZO_CHART } from '@/lib/estilos'
+import { LIENZO_CHART, TARJETA_PANEL } from '@/lib/estilos'
 import { useState, type ReactNode } from 'react'
 import { aviso } from '@/components/ui/toaster'
 import { ExamFindingsProvider, ExamLayout, useFindingsEstado } from './ExamLayout'
@@ -85,7 +85,7 @@ export function RegionExamInterno<R extends string>({ examen, diagrama }: { exam
       examen={examen} onCondicion={() => setOpen(true)}
       regiones={{ elegidas: pending, quitar: (r) => alternar(r as R), limpiar: () => setPending([]), tipo: examen === 'Extraoral' ? 'Extraoral' : 'Intraoral' }}
     >
-      <div className={cn('h-full rounded-xl border border-line p-6', LIENZO_CHART)}>
+      <div className={cn('flex h-full flex-col justify-center p-6', TARJETA_PANEL, LIENZO_CHART)}>
         {diagrama({ pending, active: [...activas] as R[], onToggle: alternar })}
       </div>
 

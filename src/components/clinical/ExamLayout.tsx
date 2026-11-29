@@ -2,7 +2,6 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Plus, Stethoscope, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { buttonClasses } from '@/components/ui/button'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { registroDeHallazgo, useVerRegistro } from '@/components/clinical/RecordDetail'
@@ -53,11 +52,10 @@ const INITIAL_REVIEWS: ExamReview[] = [
   { id: 'R-1', date: '01/12/2026', provider: 'Daniel Anderson', note: 'Charting checked against the radiographs. Caries on tooth 3 confirmed, the rest of the arch is unremarkable. Cleared for treatment planning.' },
 ]
 
-/* Las acciones de todos los exámenes, con su texto siempre visible como red.dev (Julián, 2026-11-28). El tooltip dice qué
-   hace cada una. */
-const ACCIONES_EXAMEN: { label: string; ayuda: string; icono: LucideIcon; modo: 'procedure' | 'condition' }[] = [
-  { label: 'Add Procedure', ayuda: 'Chart a planned procedure', icono: Plus, modo: 'procedure' },
-  { label: 'Add Condition', ayuda: 'Chart a condition or work the patient already has', icono: Stethoscope, modo: 'condition' },
+/* Las acciones de todos los exámenes, con su texto siempre visible y sin tooltip, como red.dev (Julián, 2026-11-28). */
+const ACCIONES_EXAMEN: { label: string; icono: LucideIcon; modo: 'procedure' | 'condition' }[] = [
+  { label: 'Add Procedure', icono: Plus, modo: 'procedure' },
+  { label: 'Add Condition', icono: Stethoscope, modo: 'condition' },
 ]
 const SIN_AREA: AreaElegida = { chips: [], piezas: [], grupo: null }
 
@@ -241,23 +239,16 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
       <div className="order-1 flex min-w-0 flex-1 flex-col gap-3 lg:order-2">
         {/* Las acciones arriba del contenido, siempre a la vista: quedan fijas al scrollear el chart. La Problem list se abre
             flotando, sin cambiar de vista. */}
-        <TooltipProvider delayDuration={400}>
         <div className="bg-page-background sticky top-0 z-20 -my-1 flex flex-wrap items-center gap-2 py-1">
-          {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, ayuda, icono: Icono, modo }) => (
-            <Tooltip key={label}>
-              <TooltipTrigger asChild>
-                <button type="button" onClick={() => abrir(modo)} className={buttonClasses({ variant: 'secondary', size: 'md' })}>
-                  <Icono /> {label}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6} className="bg-tooltip text-white">{ayuda}</TooltipContent>
-            </Tooltip>
+          {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, icono: Icono, modo }) => (
+            <button key={label} type="button" onClick={() => abrir(modo)} className={buttonClasses({ variant: 'secondary', size: 'md' })}>
+              <Icono /> {label}
+            </button>
           ))}
           <ProblemListFlotante conTexto />
           {extra && <div className="ml-auto flex items-center gap-2">{extra}</div>}
         </div>
-        </TooltipProvider>
-        {/* El panel propio del examen estira su fondo hasta el borde de la columna de Findings (clinical-mode.md, 2026-10-29). */}
+                {/* El panel propio del examen estira su fondo hasta el borde de la columna de Findings (clinical-mode.md, 2026-10-29). */}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
 
