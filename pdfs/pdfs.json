@@ -499,6 +499,28 @@
         }
       ]
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb"
+      },
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Complete note from the reconstruction spec: Vital Signs, Medical History, Exams, Consent Summary, Operative Report, Workflows, orders and addenda after the signature; strict omission (a section without activity does not print)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-2975",
       "CON-3081",
@@ -647,6 +669,20 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-1122",
       "CON-1418",
@@ -732,6 +768,20 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-1649",
       "CON-1657",
@@ -839,6 +889,24 @@
         }
       ]
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Everything in the red.dev document, in its order: Lab Order ID, Patient Phone, Email and Expiration Date in the header; Patient Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications (the red.dev arches: Permanent, Primary or Mixed), Special Instructions and Documents Uploaded. New: has_teeth, special_instructions, has_documents, dentition = Mixed"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Attachments as annexes, one page each (annex_label, name, file_type, is_image, file_url)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-2215",
       "CON-2220",
@@ -853,7 +921,7 @@
     "name": "Prescription",
     "generated": "PDF icon of an Active prescription (Pending tasks, Clinical Mode, patient documents).",
     "signed_by": "The prescriber.",
-    "layout": "proposal, pending approval",
+    "layout": "same as the app",
     "template": "prescription.html",
     "sample_pdf": "prescription.pdf",
     "variables": [
@@ -942,10 +1010,30 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Prescription ID back (eight characters, as red.dev), Valid From and Patient Information; header like red.dev. The app opens this template from the prescription (Clinical Mode, Pending tasks): it is now the same as the app"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Medications without boxes, like the rest of the sections"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-2230",
       "CON-2287",
       "CON-3034",
+      "CON-2212",
+      "CON-2354",
       "CON-4115"
     ]
   },
@@ -1076,11 +1164,31 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Findings and diagnoses of each procedure (CON-2616); attachments as annexes, one page each"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-2322",
       "CON-3033",
       "CON-3128",
       "CON-2616",
+      "CON-2321",
+      "CON-2323",
       "CON-4115"
     ]
   },
@@ -1234,6 +1342,24 @@
       "deductible_applied": "$50.00",
       "case_notes": "Root canal first; crown once the tooth is asymptomatic."
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Findings and diagnoses under each procedure (CON-2204); Area instead of Tooth; the same amounts as the acceptance consent (Fee, Insurance, Adjustment, Patient and the Estimate block)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-1634",
       "CON-2036",
@@ -1318,6 +1444,20 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-195",
       "CON-4119",
@@ -1457,6 +1597,24 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Findings and diagnoses under each procedure; amounts like the treatment plan"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-2923",
       "CON-2715",
@@ -1558,6 +1716,24 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
+    "changes": [
+      {
+        "date": "2026-11-28",
+        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Findings and diagnoses under each procedure"
+      },
+      {
+        "date": "2026-11-27",
+        "what": "Section titles in blue, without numbers or boxes"
+      },
+      {
+        "date": "2026-11-25",
+        "what": "First version"
+      }
+    ],
     "jira": [
       "CON-2923",
       "CON-2716",
