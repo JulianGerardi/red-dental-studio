@@ -1,0 +1,65 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-DeHZSEgm.js";import{a as n,r}from"./button-CTFqj8Pa.js";import{T as i,b as a,v as o}from"./tareas-B7w75FF7.js";import{i as s,r as c}from"./pill-D-BXXKGp.js";import{n as l,t as u}from"./document-viewer-RSf3GQn9.js";import{n as d,t as f}from"./document-sheet-vb3WEaot.js";import{f as p,i as m,t as h,u as g}from"./kit-Di92TvVK.js";import{n as _,t as v}from"./document-html-BHr2zmNB.js";var y,b,x,S,C,w,T,E,D,O;function k(){return(k=e((()=>{p(),a(),n(),_(),d(),l(),s(),y=t(),b={title:`Components/Overlays/DocumentViewer`,parameters:{layout:`fullscreen`,docs:{story:{inline:!1,iframeHeight:760},jira:[`CON-2731`,`CON-2727`,`CON-2728`,`CON-2730`],description:{component:[`El visor de documentos a pantalla completa: barra con *Back*, el título y su estado, *View PDF* a la derecha, un aviso opcional debajo y la hoja en el centro. Lo usan el consentimiento, la nota clínica de Patient Summary y los PDF de Lab order, Prescription y Referral.`,``,"La hoja puede ser `DocumentSheet` (armada con piezas: membrete, datos en tres columnas, secciones numeradas y firmas) o `DocumentHtml` (la plantilla de `src/pdfs` completada, la misma que recibe el backend).",``,`**Probalo:** en *Playground* prendé *loading* (Preparing document…), escribí un aviso o sumá la barra de abajo.`].join(`
+`)}}},args:{title:`Lab order`,loading:!1,notice:``,conPie:!1},argTypes:{title:{control:`text`},loading:{control:`boolean`,description:`Preparing document… en lugar de la hoja; View PDF espera.`},notice:{control:`text`,description:`Una línea debajo de la barra (firma pendiente, cambios sin guardar).`},conPie:{control:`boolean`,description:`La barra de abajo, sólo cuando hay algo para hacer.`}}},x=i(`Lab orders`)[0],S=o(x)??`<!DOCTYPE html><p>Lab order</p>`,C=()=>{},w={render:e=>(0,y.jsx)(u,{title:e.title,subtitle:x.person,status:(0,y.jsx)(c,{tone:`warning`,size:`sm`,children:x.state}),backLabel:`Back to lab orders`,onBack:C,onPdf:C,loading:e.loading,notice:e.notice||void 0,footer:e.conPie?(0,y.jsxs)(`div`,{className:`flex justify-end gap-2`,children:[(0,y.jsx)(r,{variant:`secondary`,children:`Cancel`}),(0,y.jsx)(r,{children:`Sign`})]}):void 0,children:(0,y.jsx)(v,{html:S,title:e.title})})},T={name:`DocumentSheet`,parameters:{controls:{disable:!0},layout:`padded`},render:()=>(0,y.jsx)(f,{clinic:{initials:`AB`,name:`Abril Dental Studio`,detail:`123 Biscayne Blvd, Miami, FL`},meta:[`Consent sent`,`09/23/2026 — 10:30 AM`],type:`Informed consent`,title:`Crown – porcelain/ceramic`,summary:[{label:`Patient`,value:`John Smith`},{label:`Date of birth`,value:`11/02/1975`},{label:`Provider`,value:`Dr. Elena Martinez`}],sections:[{title:`Procedure`,content:`Preparation of tooth 19 and placement of a ceramic crown.`},{title:`Risks`,content:`Sensitivity, fracture of the crown, need for root canal treatment.`}],signatures:[{role:`Patient / legal guardian`,name:`John Smith`},{role:`Provider`,name:`Dr. Elena Martinez`,signed:{date:`09/23/2026`,text:`Elena Martinez`}}],footer:`Abril Dental Studio · Informed consent · John Smith`})},E={parameters:{controls:{disable:!0},layout:`padded`},render:()=>(0,y.jsx)(m,{children:(0,y.jsx)(h,{titulo:`Parts`,children:(0,y.jsx)(g,{partes:[[`Barra`,`Back con su destino, subtítulo, título, estado y View PDF (en el celular, sólo el ícono).`,`DocumentViewer`],[`Aviso`,`Una línea debajo de la barra, en el tono de lo que pasa.`,`notice · noticeTone`],[`Hoja HTML`,`La plantilla de src/pdfs con sus datos, en un iframe aislado.`,`DocumentHtml`],[`Hoja armada`,`Membrete, datos en tres columnas, secciones numeradas y firmas.`,`DocumentSheet`],[`Pie`,`Sólo si hay algo para hacer (Sign, Add addendum).`,`footer`]]})})})},D={parameters:{controls:{disable:!0}},render:()=>(0,y.jsx)(u,{title:`Clinical note`,subtitle:`John Smith`,onBack:C,onPdf:C,pdfDisabled:!0,loading:!0,notice:`This note is not signed yet.`,noticeTone:`info`,children:(0,y.jsx)(v,{html:S,title:`Clinical note`})})},O=[`Playground`,`Sheet`,`Parts`,`States`],w.parameters={...w.parameters,docs:{...w.parameters?.docs,source:{originalSource:`{
+  render: a => <DocumentViewer title={a.title} subtitle={registro.person} status={<Pill tone="warning" size="sm">{registro.state}</Pill>} backLabel="Back to lab orders" onBack={nada} onPdf={nada} loading={a.loading} notice={a.notice || undefined} footer={a.conPie ? <div className="flex justify-end gap-2"><Button variant="secondary">Cancel</Button><Button>Sign</Button></div> : undefined}>
+      <DocumentHtml html={html} title={a.title} />
+    </DocumentViewer>
+}`,...w.parameters?.docs?.source}}},T.parameters={...T.parameters,docs:{...T.parameters?.docs,source:{originalSource:`{
+  name: 'DocumentSheet',
+  parameters: {
+    controls: {
+      disable: true
+    },
+    layout: 'padded'
+  },
+  render: () => <DocumentSheet clinic={{
+    initials: 'AB',
+    name: 'Abril Dental Studio',
+    detail: '123 Biscayne Blvd, Miami, FL'
+  }} meta={['Consent sent', '09/23/2026 — 10:30 AM']} type="Informed consent" title="Crown – porcelain/ceramic" summary={[{
+    label: 'Patient',
+    value: 'John Smith'
+  }, {
+    label: 'Date of birth',
+    value: '11/02/1975'
+  }, {
+    label: 'Provider',
+    value: 'Dr. Elena Martinez'
+  }]} sections={[{
+    title: 'Procedure',
+    content: 'Preparation of tooth 19 and placement of a ceramic crown.'
+  }, {
+    title: 'Risks',
+    content: 'Sensitivity, fracture of the crown, need for root canal treatment.'
+  }]} signatures={[{
+    role: 'Patient / legal guardian',
+    name: 'John Smith'
+  }, {
+    role: 'Provider',
+    name: 'Dr. Elena Martinez',
+    signed: {
+      date: '09/23/2026',
+      text: 'Elena Martinez'
+    }
+  }]} footer="Abril Dental Studio · Informed consent · John Smith" />
+}`,...T.parameters?.docs?.source}}},E.parameters={...E.parameters,docs:{...E.parameters?.docs,source:{originalSource:`{
+  parameters: {
+    controls: {
+      disable: true
+    },
+    layout: 'padded'
+  },
+  render: () => <Lienzo>
+      <Bloque titulo="Parts">
+        <TablaPartes partes={[['Barra', 'Back con su destino, subtítulo, título, estado y View PDF (en el celular, sólo el ícono).', 'DocumentViewer'], ['Aviso', 'Una línea debajo de la barra, en el tono de lo que pasa.', 'notice · noticeTone'], ['Hoja HTML', 'La plantilla de src/pdfs con sus datos, en un iframe aislado.', 'DocumentHtml'], ['Hoja armada', 'Membrete, datos en tres columnas, secciones numeradas y firmas.', 'DocumentSheet'], ['Pie', 'Sólo si hay algo para hacer (Sign, Add addendum).', 'footer']]} />
+      </Bloque>
+    </Lienzo>
+}`,...E.parameters?.docs?.source}}},D.parameters={...D.parameters,docs:{...D.parameters?.docs,source:{originalSource:`{
+  parameters: {
+    controls: {
+      disable: true
+    }
+  },
+  render: () => <DocumentViewer title="Clinical note" subtitle="John Smith" onBack={nada} onPdf={nada} pdfDisabled loading notice="This note is not signed yet." noticeTone="info">
+      <DocumentHtml html={html} title="Clinical note" />
+    </DocumentViewer>
+}`,...D.parameters?.docs?.source}}}})))()}k();export{E as Parts,w as Playground,T as Sheet,D as States,O as __namedExportsOrder,b as default};

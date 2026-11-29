@@ -1,1 +1,1 @@
-claude/auditoria-ds f6693e66f8da9f638ee562a8aec187bbbdf38ae4
+claude/storybook-al-dia 9ef982876c32c70d4b9b93331660d5418930fce2
