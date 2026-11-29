@@ -1,1 +1,1 @@
-claude/auditoria-ds c0c0f8f4624b64f6c4b95468a11ed349ad628839
+claude/auditoria-ds f6693e66f8da9f638ee562a8aec187bbbdf38ae4
