@@ -9,7 +9,7 @@ import { FinanzasProvider } from '@/data/finanzasStore'
 import { ARANCELES, TELEFONO_VACIO } from '@/data/finanzas'
 
 const meta = {
-  title: 'Components/Finance/PlanDrawer',
+  title: 'Modules/Finance/PlanDrawer',
   component: PlanDrawer,
   parameters: {
     layout: 'fullscreen',

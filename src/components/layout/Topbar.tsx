@@ -289,7 +289,7 @@ export function GlobalSearch({ showCommandHint }: { showCommandHint: boolean }) 
         placeholder="Search..."
         className={cn(
           'h-7 w-full rounded-md border border-line bg-surface pl-8 text-[12px] font-medium',
-          'shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint',
+          'shadow-xs placeholder:text-ink-faint',
           'focus:border-dash-blue focus:outline-none',
           showCommandHint ? 'pr-8' : 'pr-3',
         )}

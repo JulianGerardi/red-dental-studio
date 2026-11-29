@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Pagination } from './Pagination'
 
 const meta = {
-  title: 'Components/Ledger/Pagination',
+  title: 'Modules/Ledger/Pagination',
   component: Pagination,
   args: { pagina: 1, paginas: 6, onChange: () => {} },
 } satisfies Meta<typeof Pagination>

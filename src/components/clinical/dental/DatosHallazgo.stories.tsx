@@ -8,7 +8,7 @@ const TIPOS_AREA: TipoArea[] = ['Tooth', 'Range', 'Quadrant', 'Arch', 'Mouth', '
 /* Las filas de datos de un finding, iguales en Edit Finding, Edit Procedure y el detalle de la Problem List.
    Decisiones en design-reference/figma/modulos/clinical-mode.md (2026-10-27 y 2026-10-28). */
 const meta = {
-  title: 'Components/Clinical/Dental/DatosHallazgo',
+  title: 'Modules/Clinical/Dental/DatosHallazgo',
   parameters: {
     layout: 'padded',
     docs: {

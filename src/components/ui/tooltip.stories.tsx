@@ -4,7 +4,7 @@ import { Button } from './button'
 import { CalendarRange } from 'lucide-react'
 
 const meta = {
-  title: 'Components/UI/Tooltip',
+  title: 'Components/Overlays/Tooltip',
   component: Tooltip,
   parameters: { docs: { description: { component: 'El nombre de algo que se muestra sólo como ícono. **Probalo** en *Playground*: texto, lado, disparador, abierto fijo o al pasar el mouse, y demora.' } } },
 } satisfies Meta<typeof Tooltip>

@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { TARJETA_SELECCIONADA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Pill } from '@/components/ui/pill'
 import { InfoTip } from '@/components/ui/info-tip'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -43,8 +43,8 @@ export type Visita = {
 export type TurnoVinculado = { fecha: string; hora: string; estado: PatientAppointmentStatus }
 
 const ESTADO = {
-  Accepted: { pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', barra: '#1a804d' },
-  Inprogress: { pill: 'border-dash-busy-fg bg-dash-busy-bg text-dash-busy-fg', barra: '#1d56bc' },
+  Accepted: { pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', barra: 'var(--color-dash-ok-fg)' },
+  Inprogress: { pill: 'border-dash-busy-fg bg-dash-busy-bg text-dash-busy-fg', barra: 'var(--color-dash-blue)' },
 }
 
 /* Alias del radio de la app, para los que ya lo importaban de acá. */
@@ -151,7 +151,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
       {on && (
         <div className="w-full px-3 pb-3">
           <div className="overflow-hidden rounded-lg border border-line-row bg-surface">
-            <div className="flex h-8 items-center gap-3 border-b border-line-row bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted">
+            <div className={TABLA_MINI_ENCABEZADO}>
               <span className="w-[52px] shrink-0">Code</span>
               <span className="min-w-0 flex-1">Procedure</span>
             </div>
@@ -161,7 +161,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
                 return (
                   <div
                     key={p}
-                    className="flex h-8 items-center gap-3 border-b border-line-soft px-3 text-[11px] last:border-0"
+                    className={TABLA_MINI_FILA}
                   >
                     <span className="text-dash-blue w-[52px] shrink-0 font-medium">{code}</span>
                     <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>

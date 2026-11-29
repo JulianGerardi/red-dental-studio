@@ -3,7 +3,7 @@ import { CoachMark } from './CoachMark'
 import { TOPICS } from './topics'
 
 const meta = {
-  title: 'Components/Help/CoachMark',
+  title: 'Modules/Help/CoachMark',
   component: CoachMark,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: {

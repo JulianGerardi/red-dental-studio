@@ -3,7 +3,7 @@ import { CalendarDays, Mail, Phone } from 'lucide-react'
 import { conPacientes } from '@/design-system/decorators'
 import { EncounterButton, InfoBlock, PendingSignatureButton } from './PatientSidePanel'
 
-const meta = { title: 'Components/Patients/PatientSidePanel parts', parameters: { layout: 'padded' }, decorators: [conPacientes] } satisfies Meta
+const meta = { title: 'Modules/Patients/PatientSidePanel parts', parameters: { layout: 'padded' }, decorators: [conPacientes] } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

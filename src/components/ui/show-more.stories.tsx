@@ -19,7 +19,7 @@ const filas = (n: number) => (
 type Args = { total: number; limit: number; enCaja: boolean }
 
 const meta = {
-  title: 'Elements/Show more',
+  title: 'Components/Text and data display/Show more',
   parameters: {
     layout: 'padded',
     docs: {

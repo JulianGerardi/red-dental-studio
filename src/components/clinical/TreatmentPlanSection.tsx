@@ -738,7 +738,7 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
 /* El turno de la visita (como "No appointment" en la app real): sin turno, avisa que el encuentro no tiene uno activo;
    con turno, muestra la fecha y abre el detalle. */
 export function CitaVisita({ cita }: { cita?: Cita }) {
-  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-muted'
+  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-xs transition-colors hover:bg-surface-muted'
   if (!cita) {
     return (
       <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(boton, 'text-ink-medium')}>

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Switch } from './switch'
 
 const meta = {
-  title: 'Components/UI/Switch',
+  title: 'Components/Forms and input/Switch',
   component: Switch,
   argTypes: { size: { control: 'select', options: ['default', 'sm'] } },
   parameters: { docs: { description: { component: 'Prende o apaga algo que tiene efecto enseguida. **Probalo** en *Playground*.' } } },

@@ -6,7 +6,7 @@ import { SETTINGS_ICONS } from '@/pages/Settings'
 import { Bloque, Forzar, Lienzo, Muestra, Muestras, Tabla, TablaPartes, Token, useMedidas } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Settings/SettingsSectionCard',
+  title: 'Modules/Settings/SettingsSectionCard',
   component: SettingsSectionCard,
   parameters: {
     layout: 'padded',

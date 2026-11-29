@@ -129,7 +129,7 @@ la app esté aprobada y publicada.
    cosas, Storybook y Figma:
    - **Storybook:** story del componente, ruta en `Pages.stories.tsx` y sección con fecha en `design-system.md`; correr
      `ds:check`; pasarle el link de localhost del DS (con Storybook andando), por ejemplo
-     `http://localhost:6006/?path=/docs/elements-cards--docs`, y el de prueba `…/prueba/storybook/`.
+     `http://localhost:6006/?path=/docs/components-text-and-data-display-cards--docs`, y el de prueba `…/prueba/storybook/`.
    - **Figma:** actualizar la página del módulo en el archivo *Screens & Flows* (ver *Documentación en Figma*) y pasarle
      el link a la sección que cambió.
 
@@ -197,9 +197,16 @@ Lo que se arma tiene que estar **estrictamente alineado al design system y a su 
   el código, las stories o la descripción. Al documentar una pieza, sumar las suyas.
 - `ds:check` falla si una función de React con mayúscula no está importada por ninguna story (o en
   `src/design-system/exentos.json`), si falta un estado soportado o si aparece un hex con token.
-- Cada página sigue la estructura de *Elements / Buttons*: descripción que termina en "**Probalo:**", Playground con
+- Cada página sigue la estructura de *Components / Actions / Buttons*: descripción que termina en "**Probalo:**", Playground con
   controles, Parts, States y Specs, armados con `src/design-system/kit.tsx` (drawers: `kit-drawer.tsx`). Nada de
   listas sueltas de stories.
+- **Secciones, como atlassian.design:** *Foundations* (color, tipo, espaciado, elevación, estados de interacción),
+  *Components* (las piezas de `ui/`, por categoría: Actions, Forms and input, Navigation, Messaging, Overlays, Status
+  indicators, Text and data display), *Patterns* (cómo se combinan: tablas, drawers, vacíos y errores, confirmaciones,
+  estructura de página), *Content* (cómo se escribe), *Modules* (las piezas de cada módulo), *Screens* (las rutas) y
+  *Resources* (Changelog, leído de `CAMBIOS.md`, y Audit). El título de la story decide la sección: `Components/<Categoría>/X`,
+  `Modules/<Módulo>/X`, `Screens/Parts/X`. Una regla nueva que cruza módulos va a *Patterns* o *Foundations*, con su Do / Don't
+  (`src/design-system/guias/guia.tsx`).
 
 ## Documentación en Figma
 

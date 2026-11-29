@@ -25,9 +25,17 @@ npm run ds:tokenize      # pasa colores escritos a mano a su token
 
 ## Estructura del sidebar
 
+Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con esa fecha al final):
+
 - **Welcome**: qué es, cómo está ordenado y cómo probar un elemento.
-- **Foundations**: Colors, Typography, Radius and shadows. Todo calculado
-  leyendo `src/index.css`.
+- **Foundations**: Colors, Typography, Spacing and sizing, Radius and shadows e Interaction states.
+- **Components**: las piezas de `ui/`, por categoría (Actions, Forms and input, Navigation, Messaging, Overlays, Status
+  indicators, Text and data display). Antes estaban partidas entre *Elements* y *Components / UI*.
+- **Patterns**: Tables, Forms and drawers, Empty loading and error, Confirm and delete, Page structure.
+- **Content**: Writing guidelines.
+- **Modules**: las piezas de cada módulo (antes *Components / <módulo>*).
+- **Screens**: las rutas y sus partes (antes *Pages*).
+- **Resources**: Changelog (lee `CAMBIOS.md`) y Audit.
 - **El sitio** (`src/design-system/Sitio.tsx`): el design system se ve como
   un sitio de documentación con la estética de primer.style, no como
   Storybook. `.storybook/manager.ts` oculta el menú, la barra de herramientas
@@ -1344,3 +1352,75 @@ Documenta lo publicado en el PR #160 (documentación en el PR #164). Decisiones 
 3. **Tables (DataTable) → Pattern for every table**: *Link* aclara que en Settings el nombre es texto (`PersonCell` sin
    `to` dibuja texto) y suma la fila *Row actions*: ícono a la izquierda, nombre corto, *Edit* primero.
 4. **Drawer** y **Tabs**: dejan de citar el drawer de Edit Patient con pestañas.
+
+## Auditoría de consistencia y estructura como Atlassian (2026-11-28)
+
+Pedido de Julián: revisar toda la app (diseño, colores, estados, tablas), documentar lo que faltaba desde el 2026-11-18 y
+ordenar el Storybook "como Atlassian Design System". Sin historia de Jira para la auditoría ni la estructura (es diseño);
+las piezas documentadas citan las suyas.
+
+**Estructura** (`.storybook/preview.tsx`, `Sitio.tsx` › `SECCIONES`, `buscar.ts` › `Seccion`): siete secciones arriba
+—Foundations, Components, Patterns, Content, Modules, Screens, Resources— y Builder. Los títulos de 236 stories cambiaron
+(`Elements/X` y `Components/UI/X` → `Components/<Categoría>/X`; `Components/<Módulo>/X` → `Modules/<Módulo>/X`; `Pages` →
+`Screens`; `Audit/X` → `Resources/Audit/X`) y los ids que los citaban se reescribieron (Tables, stories clínicas,
+CLAUDE.md). Las portadas nuevas (`portadas/*.mdx`) salen solas del índice.
+
+**Páginas nuevas de guía** (`src/design-system/guias/`, con `guia.tsx`: `Reglas`, `SiNo` —el par Do / Don't—, `Valores` y
+`Vivo`, todo con piezas reales):
+
+| Página | Qué dice |
+|---|---|
+| *Foundations / Spacing and sizing* | 28 / 32 / 36 por nivel (card, página, formulario), campos de 36, padding de página y cards, las dos densidades de tabla |
+| *Foundations / Interaction states* | hover `surface-muted`, presionado `line`, foco `outline-2 offset-2 dash-blue`, deshabilitado `opacity-40`, `SELECCIONADO` / `TARJETA_SELECCIONADA`, error en el campo, loading en el botón |
+| *Patterns / Tables* | DataTable, Name, alineación, pill md en celdas, ⋮ al final, pie único, sin reflow |
+| *Patterns / Forms and drawers* | cuándo drawer con pasos, pestañas o ConfirmDialog; campos de a dos; error en el campo |
+| *Patterns / Empty, loading and error* | EmptyState, Alert, Toast, loading, Show more |
+| *Patterns / Confirm and delete* | Undo en el toast, ConfirmDialog con la pregunta y el verbo, tacho rojo |
+| *Patterns / Page structure* | rastro = H1, cards, contadores, listas largas |
+| *Content / Writing guidelines* | voz, sentence case, cada tipo de texto |
+| *Resources / Changelog* | lee `CAMBIOS.md` con `?raw`, por mes |
+
+**Páginas de piezas nuevas** (lo que estaba en `exentos.json` "hasta documentar la tanda" y las 53 funciones sin story):
+*Modules / Clinical / Lab order, Prescription and Referral* (RegistrosPanel, las tres fichas, FichaClinica, Teeth &
+surface, Adjuntos, Credenciales, New laboratory, New provider), *Patient summary* (tabla, nota, firma y addendum, la hoja de
+una tarea), *Periodontal and conditions* (PeriodontalExam, NewConditionDrawer, ProcedureEstimate), *End encounter*;
+*Modules / Dashboard / Waiting room and task menu* (WaitingRoomList, MenuTarea, Cancel y No show); *Modules / Ledger /
+Ledger drawers parts* (AccionesLedger, ShellLedger, SeccionLedger, CampoFecha, ApplyToSelect, PillTipo); *Modules /
+Settings / List and editor* (ListaEditor, BillingHeader, AssignmentsTab, RoleCard, PermissionsPicker, RoleDrawer);
+*Components / Forms and input / DateNav* y *SearchInput*; *Components / Text and data display / StatCard*; *Components /
+Overlays / DocumentViewer* (con DocumentSheet y DocumentHtml). Suman historias: *Tabs → TabLinks*, *Chips → ChipMas*,
+*Tables → PieTabla*, *SearchPicker → Disabled*, *Settings primitives → Disabled*, *LedgerAllocationTable → Loading*.
+*Screens* suma Clinical note, Roles, New role, Role detail y Preferences (las cuatro rutas que faltaban). *LabOrderPanel*
+deja de describir la barra vieja (View history, New prescription).
+
+`ds:check` en verde: 637 de 637 funciones, 120 de 120 componentes con sus estados, 51 de 51 rutas. Las piezas internas que
+no se exportan quedan en `exentos.json` con la página donde se ven.
+
+**Auditoría** (código y medición con Playwright de 29 pantallas a 1512 px). Se corrigió, sin cambiar el tono de ninguna
+pieza (regla de *Todo sale del design system*):
+
+1. **Deshabilitado:** convivían `opacity-30/35/40/50/70`; queda `opacity-40` (el de `Button`) en controles, menús,
+   switch, filtros, fecha, tablas inactivas y tareas.
+2. **Foco:** sale `outline-dash-ring`, `ring-2` y `ring-ring` (Billing, New condition); todo `outline-2 offset-2 dash-blue`.
+3. **Sombra:** `shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]` escrita 28 veces en 27 archivos pasa a `shadow-xs` (mismo valor).
+4. **Alturas:** los controles de 40 px (URL de radiografías, Load more de New procedure, Clinical Mode del menú del
+   paciente) pasan a 36.
+5. **Tablas chicas:** encabezados de 28, 32 y 36 px → `TABLA_MINI_ENCABEZADO` / `TABLA_MINI_FILA` (36, px-3, 12px) en Apply
+   credit, el detalle de visitas, el popover del paciente y el resumen del diente. El Ledger usa el encabezado de 44 y el
+   px-4 de DataTable.
+6. **Pills en tablas:** md en las celdas (Ledger, Billing, Problem list, historial de Account); sm en cards y listas.
+7. **Casillas:** las tres nativas (Apply credit, Account) pasan a `ui/checkbox`; `OptionCheckbox` marca lo elegido con
+   `TARJETA_SELECCIONADA` (antes borde azul, que la regla de *Seleccionado* ya había retirado).
+8. **Botón tonal (nuevo, a aprobar):** `Button variant="tonal"` (`info-bg`, texto azul, hover `info-strong-bg`) reemplaza
+   cinco botones celestes armados a mano (Clinical Mode del menú del paciente, Apply credit del Ledger y su detalle,
+   Generate narrative).
+9. **Hex con el mismo valor que un token** pasan al token (barras de consentimientos, planes y signos vitales): se ven
+   igual en claro y siguen el modo oscuro.
+10. **Código muerto:** se borran `clinical/panels.tsx` (cinco paneles viejos) y `RecordRow`, que seguían con los tokens de
+    shadcn y el Storybook mostraba como vigentes.
+
+**Propuestas, no aplicadas (cambian el color de una pieza):** la barra de progreso de Treatments (`#ef4444` / `#28c563`
+→ `dash-bad-fg` / `green`), el rojo de *Discarded* en radiografías (`#d20319` → `dash-bad-fg`), los dos colores de
+empresa del horario de un empleado (no hay token; habría que sumar dos), el celeste del rango y los días de otro mes del
+date picker (`accent` / `muted-foreground` de shadcn → `dash-count-bg` / `ink-faint`), las flechas del date picker al
+50 % hasta el hover, y el fondo de las cards de Settings (`accent` → `brand-tint`).

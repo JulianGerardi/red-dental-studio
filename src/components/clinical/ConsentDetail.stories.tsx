@@ -16,7 +16,7 @@ const ESTADOS: ConsentProcedimiento[] = ['Not required', 'Not generated', 'Reque
 type Args = { consent: 'Requested' | 'Accepted' | 'Rejected'; from: 'Consent column' | 'Sign now · Start' | 'Sign now · Complete' }
 
 const meta = {
-  title: 'Components/Clinical/ConsentDetail',
+  title: 'Modules/Clinical/ConsentDetail',
   parameters: {
     layout: 'fullscreen',
     docs: {

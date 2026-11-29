@@ -7,7 +7,7 @@ import { esperar } from '@/design-system/play'
 import { ExamFindingsProvider, ExamLayout } from './ExamLayout'
 
 const meta = {
-  title: 'Components/Clinical/ExamLayout',
+  title: 'Modules/Clinical/ExamLayout',
   component: ExamLayout,
   parameters: {
     layout: 'padded',

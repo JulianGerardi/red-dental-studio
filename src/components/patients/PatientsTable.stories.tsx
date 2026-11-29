@@ -8,7 +8,7 @@ const FILAS: PatientRow[] = [
 ]
 
 const meta = {
-  title: 'Components/Patients/PatientsTable',
+  title: 'Modules/Patients/PatientsTable',
   component: PatientsTable,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { rows: FILAS },

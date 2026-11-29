@@ -192,7 +192,7 @@ export function DocsPage() {
   const idPagina = historia ? `${historia.id.split('--')[0]}--docs` : undefined
   /* Foundations y Audit son páginas de una sola historia que ya se explica
      sola: se muestra tal cual, sin marco de ejemplo. */
-  const informe = todas.length === 1 && historia?.name !== 'Playground' && (seccion === 'Foundations' || seccion === 'Audit' || !componente)
+  const informe = todas.length === 1 && historia?.name !== 'Playground' && (seccion === 'Foundations' || seccion === 'Resources' || seccion === 'Patterns' || seccion === 'Content' || !componente)
 
   const descripcionDocs = (historia?.parameters?.docs as { description?: { component?: string } } | undefined)?.description?.component
   const descripcion = descripcionDocs ?? (componente ? comentarioAMarkdown(comentarioDe(componente)).replace(/^Figma[^—\-.:]*?\d+:\d+\s*[—\-.:]?\s*/i, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase()) : '')

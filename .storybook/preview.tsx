@@ -21,7 +21,7 @@ const preview: Preview = {
          elemento. Las páginas de Audit, que no tienen controles, lo ocultan. */
       showPanel: true,
       storySort: {
-        order: ['Welcome', 'Foundations', ['Overview', 'Colors', 'Typography', 'Radius and shadows'], 'Elements', ['Overview', 'Page header', 'Buttons', 'Fields', 'Tabs', 'Pills', 'Counts', 'Cards', 'Appointment cards', 'Tables', 'Navigation', 'Patient menu'], 'Components', ['Overview'], 'Pages', ['Overview'], 'Audit', ['Overview']],
+        order: ['Welcome', 'Foundations', ['Overview', 'Colors', 'Typography', 'Spacing and sizing', 'Radius and shadows', 'Interaction states'], 'Components', ['Overview', 'Actions', 'Forms and input', 'Navigation', 'Messaging', 'Overlays', 'Status indicators', 'Text and data display'], 'Patterns', ['Overview'], 'Content', ['Overview'], 'Modules', ['Overview'], 'Screens', ['Overview'], 'Resources', ['Overview', 'Changelog', 'Audit']],
       },
     },
   },
@@ -44,7 +44,7 @@ const preview: Preview = {
        alrededor y el fondo gris de la app, para que no quede pegada al borde.
        Los modales se ven igual: se abren sobre todo el recuadro. */
     (Story, ctx) =>
-      ctx.parameters.layout === 'fullscreen' && ctx.title.startsWith('Components/') && window.parent !== window && window.parent !== window.top ? (
+      ctx.parameters.layout === 'fullscreen' && (ctx.title.startsWith('Components/') || ctx.title.startsWith('Modules/')) && window.parent !== window && window.parent !== window.top ? (
         <div className="bg-page-background min-h-screen p-6">
           <Story />
         </div>

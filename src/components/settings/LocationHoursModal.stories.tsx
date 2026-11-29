@@ -9,7 +9,7 @@ import { HORARIO_SEMANAL } from '@/data/location-detail'
 const SEMANA = Object.values(HORARIO_SEMANAL)
 
 const meta = {
-  title: 'Components/Settings/LocationHoursModal',
+  title: 'Modules/Settings/LocationHoursModal',
   component: LocationHoursModal,
   parameters: {
     layout: 'fullscreen',

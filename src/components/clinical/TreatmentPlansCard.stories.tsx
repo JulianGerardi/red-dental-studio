@@ -6,7 +6,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 type Args = { width: number }
 
 const meta = {
-  title: 'Components/Clinical/Treatment plans card',
+  title: 'Modules/Clinical/Treatment plans card',
   parameters: {
     layout: 'padded',
     docs: {

@@ -83,7 +83,7 @@ export function RadiographyPanel() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search radiographs"
           aria-label="Search images"
-          className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none"
+          className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
         />
       </div>
       <Button variant="secondary" size="lg" onClick={() => setVista('subir')}><Plus /> Add image</Button>

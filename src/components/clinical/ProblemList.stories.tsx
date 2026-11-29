@@ -6,7 +6,7 @@ import { NoteCell, ProblemList, ToothCell } from './ProblemList'
 import { escribir, esperar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/ProblemList',
+  title: 'Modules/Clinical/ProblemList',
   component: ProblemList,
   parameters: {
     layout: 'padded',

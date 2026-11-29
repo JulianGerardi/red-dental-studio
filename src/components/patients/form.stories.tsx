@@ -5,7 +5,7 @@ import {
 } from './form'
 
 const meta = {
-  title: 'Components/Patients/Form layout',
+  title: 'Modules/Patients/Form layout',
   parameters: { layout: 'padded' },
   decorators: [(Story) => <div className="w-[360px]"><Story /></div>],
 } satisfies Meta

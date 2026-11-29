@@ -15,7 +15,7 @@ function Editor({ wf, inicial }: { wf: typeof CC; inicial?: ProgresoWorkflow }) 
 }
 
 const meta = {
-  title: 'Components/Clinical/NarrativeEditor',
+  title: 'Modules/Clinical/NarrativeEditor',
   component: NarrativeEditor,
   parameters: {
     layout: 'fullscreen',

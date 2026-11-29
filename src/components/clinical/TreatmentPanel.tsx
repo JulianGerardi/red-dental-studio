@@ -315,7 +315,7 @@ export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => vo
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a section by name" aria-label="Search a section by name"
-                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none"
+                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
               />
             </div>
 
@@ -365,7 +365,7 @@ export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => vo
           </div>
 
           <footer className="mt-auto flex flex-wrap justify-end gap-2 px-4 pb-4">
-            <Button variant="secondary" size="md" onClick={() => setEditor(true)} className="bg-dash-count-bg text-dash-blue border-transparent hover:bg-info-bg">
+            <Button variant="tonal" size="md" onClick={() => setEditor(true)}>
               <Sparkles /> {estado.narrativa ? 'Edit narrative' : 'Generate narrative'}
             </Button>
             <ConAyuda texto={!pasoAbierto ? 'Open a step to save it' : pasoListo(pasoAbierto, r) ? `Save ${pasoAbierto.nombre}` : 'Answer the required questions to save this step'}>

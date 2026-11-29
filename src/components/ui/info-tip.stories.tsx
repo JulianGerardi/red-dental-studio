@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 type Args = { title: string; text: string; open: boolean }
 
 const meta = {
-  title: 'Components/UI/InfoTip',
+  title: 'Components/Messaging/InfoTip',
   parameters: {
     layout: 'padded',
     docs: {

@@ -22,7 +22,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Pages/Parts/Billing',
+  title: 'Screens/Parts/Billing',
   parameters: {
     layout: 'padded',
     docs: {

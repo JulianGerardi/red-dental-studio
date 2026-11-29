@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Fila } from './Login'
 
-const meta = { title: 'Pages/Parts/Login row', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Screens/Parts/Login row', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

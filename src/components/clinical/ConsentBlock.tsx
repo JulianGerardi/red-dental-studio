@@ -12,9 +12,9 @@ import { Pill } from '@/components/ui/pill'
 /* Figma 4122:250449, rediseñado: una sola fila con el documento, su estado y las dos firmas. Ver clinical-mode.md. */
 
 const TONO = {
-  Pending: { bar: '#99660d', pill: 'border-warn-fg bg-warn-bg text-warn-fg', icono: 'text-warn-fg' },
-  Signed: { bar: '#1a804d', pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', icono: 'text-dash-ok-fg' },
-  Expired: { bar: '#b22626', pill: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg', icono: 'text-dash-bad-fg' },
+  Pending: { bar: 'var(--color-warn-fg)', pill: 'border-warn-fg bg-warn-bg text-warn-fg', icono: 'text-warn-fg' },
+  Signed: { bar: 'var(--color-dash-ok-fg)', pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', icono: 'text-dash-ok-fg' },
+  Expired: { bar: 'var(--color-dash-bad-fg)', pill: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg', icono: 'text-dash-bad-fg' },
 }
 
 export function FilaFirma({ f }: { f: Firma }) {

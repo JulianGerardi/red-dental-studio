@@ -3,7 +3,7 @@ import { Page } from './Page'
 import { PaginaDeRecetas, meta as datos, recetas, type Receta } from './Recipes'
 
 const meta = {
-  title: 'Audit/Cards in code',
+  title: 'Resources/Audit/Cards in code',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

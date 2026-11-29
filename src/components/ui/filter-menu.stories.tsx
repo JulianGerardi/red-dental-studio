@@ -11,7 +11,7 @@ import { userEvent, within } from 'storybook/test'
 type Args = { kind: 'multiple' | 'single' | 'with search'; size: 'sm' | 'md'; counts: boolean; disabled: boolean }
 
 const meta = {
-  title: 'Elements/Filter',
+  title: 'Components/Forms and input/Filter',
   parameters: {
     layout: 'padded',
     docs: {

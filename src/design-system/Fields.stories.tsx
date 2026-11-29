@@ -29,7 +29,7 @@ type Args = {
 const OPCIONES = ['Female', 'Male', 'Other']
 
 const meta = {
-  title: 'Elements/Fields',
+  title: 'Components/Forms and input/Fields',
   component: TextField,
   parameters: {
     layout: 'padded',

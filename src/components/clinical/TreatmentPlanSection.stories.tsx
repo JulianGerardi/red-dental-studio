@@ -5,7 +5,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPlanSection',
+  title: 'Modules/Clinical/TreatmentPlanSection',
   component: TreatmentPlanSection,
   parameters: {
     layout: 'padded',

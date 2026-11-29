@@ -23,7 +23,7 @@ const Caja = ({ ancho, children }: { ancho?: number; children: React.ReactNode }
 type Args = { piece: 'Appointment row' | 'Task row'; action: AccionTurno; width: number; selected: boolean }
 
 const meta = {
-  title: 'Components/Dashboard/Dashboard rows',
+  title: 'Modules/Dashboard/Dashboard rows',
   parameters: {
     layout: 'padded',
     docs: {

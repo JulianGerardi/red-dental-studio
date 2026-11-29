@@ -76,7 +76,7 @@ export function OdontogramaOverview({ ampliado = false, onAmpliar, onDetalle, ul
         onClick={onAmpliar}
         aria-label={ampliado ? 'Collapse chart' : 'Expand chart'}
         aria-pressed={ampliado}
-        className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-lg border border-line bg-surface shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-muted"
+        className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-lg border border-line bg-surface shadow-xs hover:bg-surface-muted"
       >
         {ampliado ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
       </button>

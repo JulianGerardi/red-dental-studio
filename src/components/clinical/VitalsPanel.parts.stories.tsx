@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { VITALES } from '@/data/clinical-mode'
 import { CampoNumero, Medidor, TarjetaVital } from './VitalsPanel'
 
-const meta = { title: 'Components/Clinical/VitalsPanel parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Clinical/VitalsPanel parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

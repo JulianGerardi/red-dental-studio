@@ -21,7 +21,7 @@ type Parte = (typeof PARTES)[number]
 type Args = { parte: Parte; carrier: string; plan: string; feeSchedule: string; coverageTable: string }
 
 const meta = {
-  title: 'Pages/Parts/Billing settings',
+  title: 'Screens/Parts/Billing settings',
   parameters: {
     layout: 'padded',
     docs: {

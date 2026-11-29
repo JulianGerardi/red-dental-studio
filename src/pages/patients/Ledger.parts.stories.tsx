@@ -5,14 +5,14 @@ import { AccionesFila, Household } from './Ledger'
 /* Las piezas del Ledger del paciente que no son la pantalla entera. Decisiones en
    design-reference/figma/modulos/ledger.md (2026-11-12, CON-3753, CON-3755, CON-4076). */
 const meta = {
-  title: 'Pages/Parts/Ledger',
+  title: 'Screens/Parts/Ledger',
   parameters: {
     layout: 'padded',
     docs: {
       decisionsFrom: 'pages/patients/Ledger.tsx',
       jira: ['CON-3732', 'CON-3753', 'CON-3755', 'CON-4076'],
       description: {
-        component: 'Dos piezas del Ledger (`@/pages/patients/Ledger`). **Household** aparece en *Guarantor View*: quiénes comparten la cuenta, con el garante primero (CON-4076). **Row actions** es el ⋮ de una fila: *Apply credit* si el pago dejó crédito sin aplicar y *Estimation details* si el cargo viene de un caso (CON-3753, CON-3755); sin ninguna de las dos, la fila no lleva menú.\n\n**Probalo:** abrí el ⋮ de cada ejemplo. La pantalla completa está en [Pages / Patient ledger](/docs/pages--docs).',
+        component: 'Dos piezas del Ledger (`@/pages/patients/Ledger`). **Household** aparece en *Guarantor View*: quiénes comparten la cuenta, con el garante primero (CON-4076). **Row actions** es el ⋮ de una fila: *Apply credit* si el pago dejó crédito sin aplicar y *Estimation details* si el cargo viene de un caso (CON-3753, CON-3755); sin ninguna de las dos, la fila no lleva menú.\n\n**Probalo:** abrí el ⋮ de cada ejemplo. La pantalla completa está en [Pages / Patient ledger](/docs/screens--docs).',
       },
     },
   },

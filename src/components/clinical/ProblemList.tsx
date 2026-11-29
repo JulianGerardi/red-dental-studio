@@ -81,7 +81,7 @@ export function ToothCell({ pieza }: { pieza?: number }) {
 const cuenta = <E extends string>(filas: { estado: E }[], e: E) => filas.filter((f) => f.estado === e).length
 const texto = (t: string) => <span className="truncate">{t || '-'}</span>
 /* En minúscula inicial, como las pills de toda la app (Julián, 2026-10-14). */
-const estadoPill = (tono: PillTone, e: string) => <Pill tone={tono} size="sm" className="whitespace-nowrap">{e}</Pill>
+const estadoPill = (tono: PillTone, e: string) => <Pill tone={tono} className="whitespace-nowrap">{e}</Pill>
 
 export function ProblemList({ procedimientoInicial }: {
   /** Abre en Procedures con esa fila desplegada (View procedure del detalle del Ledger). */
@@ -237,7 +237,7 @@ export function ProblemList({ procedimientoInicial }: {
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problem list" aria-label="Search problem list"
-                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none"
+                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
               />
             </div>
             {pestana === 'Problem list' ? (

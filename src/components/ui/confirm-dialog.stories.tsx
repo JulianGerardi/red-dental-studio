@@ -8,7 +8,7 @@ type Icono = 'auto' | 'warning' | 'delete'
 type Args = { title: string; text: string; confirmLabel: string; tone: 'primary' | 'danger'; icon: Icono; otherAction: boolean; loading: boolean }
 
 const meta = {
-  title: 'Elements/ConfirmDialog',
+  title: 'Components/Overlays/ConfirmDialog',
   parameters: {
     layout: 'fullscreen',
     docs: {

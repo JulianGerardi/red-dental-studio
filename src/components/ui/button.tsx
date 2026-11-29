@@ -15,6 +15,8 @@ export const BUTTON_VARIANTS = {
   secondary: 'border border-line bg-surface text-ink hover:bg-surface-muted active:bg-line focus-visible:outline-dash-blue',
   /** Baja jerarquía, sin caja: barras de herramientas y acciones de fila. */
   ghost: 'text-ink-soft hover:bg-surface-muted hover:text-ink active:bg-line focus-visible:outline-dash-blue',
+  /** Acción secundaria que tiene que destacarse sin competir con la principal: Clinical Mode, Apply credit, Generate narrative. */
+  tonal: 'bg-info-bg text-dash-blue hover:bg-info-strong-bg active:bg-info-strong-bg focus-visible:outline-dash-blue',
   /** Se lee como un link: navegar o ver más. */
   link: 'text-dash-blue underline-offset-2 hover:underline active:text-dash-blue-active focus-visible:outline-dash-blue',
   /** Borra o descarta. Casi siempre dentro de un diálogo de confirmación. */

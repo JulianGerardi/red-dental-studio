@@ -7,7 +7,7 @@ import { ARANCELES } from '@/data/finanzas'
 type Args = { feeSchedule: string }
 
 const meta = {
-  title: 'Components/Finance/CompareFeesDrawer',
+  title: 'Modules/Finance/CompareFeesDrawer',
   parameters: {
     layout: 'fullscreen',
     docs: {

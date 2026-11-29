@@ -90,7 +90,7 @@ export function BotonDocumento({ registro, onAccion }: { registro: PendingTask; 
     <TooltipProvider delayDuration={100}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="secondary" aria-disabled aria-label={`PDF: ${motivo}`} className="cursor-not-allowed opacity-50 hover:bg-surface active:bg-surface"><FileText /> PDF</Button>
+          <Button variant="secondary" aria-disabled aria-label={`PDF: ${motivo}`} className="cursor-not-allowed opacity-40 hover:bg-surface active:bg-surface"><FileText /> PDF</Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-[240px] text-center">{motivo}</TooltipContent>
       </Tooltip>

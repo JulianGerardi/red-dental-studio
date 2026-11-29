@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { NOTIFICACIONES } from '@/data/notificaciones'
 import { Campana, GlobalSearch, MenuCuenta } from './Topbar'
 
-const meta = { title: 'Components/Layout/Topbar parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Layout/Topbar parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

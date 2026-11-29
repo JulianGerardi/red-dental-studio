@@ -28,7 +28,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Cards',
+  title: 'Components/Text and data display/Cards',
   component: Card,
   parameters: {
     layout: 'padded',

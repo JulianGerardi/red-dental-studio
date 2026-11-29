@@ -3,7 +3,7 @@ import { RADIOGRAFIAS } from '@/data/clinical-mode'
 import { RadiographyViewer } from './RadiographyViewer'
 
 const meta = {
-  title: 'Components/Clinical/RadiographyViewer',
+  title: 'Modules/Clinical/RadiographyViewer',
   component: RadiographyViewer,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { estudios: RADIOGRAFIAS, actual: RADIOGRAFIAS[0], onCambiar: () => {}, onVolver: () => {}, onSubir: () => {} },

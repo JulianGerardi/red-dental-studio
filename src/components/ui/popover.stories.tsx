@@ -3,7 +3,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHead
 import { Button } from './button'
 
 const meta = {
-  title: 'Components/UI/Popover',
+  title: 'Components/Overlays/Popover',
   component: Popover,
   parameters: { docs: { description: { component: 'Un panel chico que se abre al lado de un botón y queda abierto hasta cerrarlo. **Probalo** en *Playground*: contenido, lado, alineación y ancho.' } } },
 } satisfies Meta<typeof Popover>

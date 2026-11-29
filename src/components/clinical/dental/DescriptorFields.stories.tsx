@@ -5,14 +5,14 @@ import { DESCRIPTOR_ROWS } from './data'
 import { Bloque, ConRotulo, Lienzo, Tabla, useMedidas } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Clinical/Dental/DescriptorFields',
+  title: 'Modules/Clinical/Dental/DescriptorFields',
   component: DescriptorFields,
   parameters: {
     layout: 'padded',
     docs: {
       description: {
         component: [
-          'La guía visual de descriptores de una condition: doce filas, una por atributo, cada una con sus opciones como píldoras de una sola elección. Ninguna es obligatoria -una condition puede no tener nada elegido, o sólo algunas filas-. La usan [New Condition](/docs/components-clinical-dental-newproceduredrawer--docs) (paso *Descriptors*) y [Edit Finding](/docs/components-clinical-dental-editfindingdrawer--docs), sólo en una condition.',
+          'La guía visual de descriptores de una condition: doce filas, una por atributo, cada una con sus opciones como píldoras de una sola elección. Ninguna es obligatoria -una condition puede no tener nada elegido, o sólo algunas filas-. La usan [New Condition](/docs/modules-clinical-dental-newproceduredrawer--docs) (paso *Descriptors*) y [Edit Finding](/docs/modules-clinical-dental-editfindingdrawer--docs), sólo en una condition.',
           '',
           '**Tomadas de la app real** (red.dev, Extraoral e Intraoral, New Condition → Select descriptors), no del Figma: Quantity, Symmetry, Size, Shape, Borders, Colors, Surface, Consistency, Mobility, Pain, Bleeding y Exudate, con las mismas opciones -confirmado el 2026-10-24 con grabaciones de pantalla de Julián en los dos exámenes-.',
           '',

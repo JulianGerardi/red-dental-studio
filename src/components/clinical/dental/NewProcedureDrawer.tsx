@@ -299,7 +299,7 @@ export function NewProcedureDrawer({
                 </button>
                 <button
                   type="button" disabled={!currentSurfaces.length} onClick={applyToUnset}
-                  className={buttonClasses({ variant: 'secondary', className: 'h-10' })}
+                  className={buttonClasses({ variant: 'secondary' })}
                 >
                   Apply to unset
                 </button>

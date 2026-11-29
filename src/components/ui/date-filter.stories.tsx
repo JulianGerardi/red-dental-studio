@@ -8,7 +8,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 type Args = { value: 'all dates' | 'preset' | 'one day' | 'range'; markedDays: boolean; disabled: boolean }
 
 const meta = {
-  title: 'Elements/Date filter',
+  title: 'Components/Forms and input/Date filter',
   parameters: {
     layout: 'padded',
     docs: {

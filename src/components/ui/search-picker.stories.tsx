@@ -22,21 +22,21 @@ const Opcion = ({ c }: { c: Carrier }) => (
 
 type Args = { multiple: boolean; accion: 'agregar' | 'vincular'; placeholder: string; emptyText: string }
 
-function Demo({ multiple, accion, placeholder, emptyText, inicial = [] }: Args & { inicial?: Carrier[] }) {
+function Demo({ multiple, accion, placeholder, emptyText, inicial = [], disabled }: Args & { inicial?: Carrier[]; disabled?: boolean }) {
   const [elegidos, setElegidos] = useState<Carrier[]>(inicial)
   return (
     <div className="h-[320px] w-[420px] max-w-full">
       <SearchPicker
         items={CARRIERS} getId={(c) => c.id} getText={(c) => `${c.nombre} ${c.payer}`} renderOption={(c) => <Opcion c={c} />}
         selected={elegidos} onSelect={(c) => setElegidos(multiple ? [...elegidos, c] : [c])} onRemove={(c) => setElegidos(elegidos.filter((e) => e.id !== c.id))}
-        multiple={multiple} accion={accion} placeholder={placeholder} emptyText={emptyText} ariaLabel="Carrier" tituloElegidos="Selected carriers"
+        multiple={multiple} accion={accion} placeholder={placeholder} emptyText={emptyText} ariaLabel="Carrier" tituloElegidos="Selected carriers" disabled={disabled}
       />
     </div>
   )
 }
 
 const meta = {
-  title: 'Components/UI/SearchPicker',
+  title: 'Components/Forms and input/SearchPicker',
   parameters: {
     layout: 'padded',
     docs: {
@@ -96,3 +96,6 @@ export const States: Story = {
     </Lienzo>
   ),
 }
+
+/* Apagado mientras falta un dato previo (Plan Name hasta elegir carrier, CON-3259). */
+export const Disabled: Story = { parameters: { controls: { disable: true } }, render: () => <Demo multiple={false} accion="agregar" placeholder="Search carrier" emptyText="No results" disabled /> }

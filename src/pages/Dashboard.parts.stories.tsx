@@ -9,7 +9,7 @@ import { tokensDe } from '@/design-system/medir'
 type Args = { day: 'Another day' | 'Today'; markedDays: boolean }
 
 const meta = {
-  title: 'Pages/Parts/Dashboard',
+  title: 'Screens/Parts/Dashboard',
   parameters: {
     layout: 'padded',
     docs: {

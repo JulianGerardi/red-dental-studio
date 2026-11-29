@@ -10,7 +10,7 @@ const BASE: Finding = {
 const ESTADOS: FindingStatus[] = ['Active', 'Monitoring', 'In treatment', 'Treated', 'Externally treated', 'No treatment needed', 'Patient declined', 'Clinic declined', 'Discarded']
 
 const meta = {
-  title: 'Components/Clinical/Dental/FindingCard',
+  title: 'Modules/Clinical/Dental/FindingCard',
   component: FindingCard,
   args: { finding: BASE },
   decorators: [(Story) => <div className="w-[360px]"><Story /></div>],

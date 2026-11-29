@@ -6,7 +6,7 @@ import { Codigo, Page, Seccion } from './Page'
    scripts/ds-coverage.mjs. Es lo que hace que "todo documentado" se pueda
    medir: si algo falta, acá aparece en rojo. */
 const meta = {
-  title: 'Audit/Documentation coverage',
+  title: 'Resources/Audit/Documentation coverage',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

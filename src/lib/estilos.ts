@@ -7,7 +7,7 @@
 
    `BOTON_ICONO` (cuadrado) queda para los flotantes que no son redondos. */
 export const BOTON_ICONO =
-  'flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-muted'
+  'flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink shadow-xs transition-colors hover:bg-surface-muted'
 
 export const BOTON_ICONO_REDONDO =
   'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] transition-colors hover:bg-surface-muted'
@@ -68,7 +68,7 @@ export const TARJETA_SELECCIONADA = 'bg-dash-count-bg shadow-inner-card hover:bg
 /* Botón de ícono que al pasar el mouse (o con el foco) muestra su caja y se abre con el texto adentro: Exit clinical Mode,
    Overwiev y las acciones del examen en Clinical Mode. El texto va en un span con ETIQUETA_EXPANDIBLE. */
 export const BOTON_EXPANDIBLE =
-  'group/btn flex h-9 shrink-0 items-center justify-center rounded-lg border border-transparent px-2 text-[13px] font-medium text-ink transition-colors hover:border-line hover:bg-surface hover:shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus-visible:border-line focus-visible:bg-surface'
+  'group/btn flex h-9 shrink-0 items-center justify-center rounded-lg border border-transparent px-2 text-[13px] font-medium text-ink transition-colors hover:border-line hover:bg-surface hover:shadow-xs focus-visible:border-line focus-visible:bg-surface'
 /* El texto está siempre en el DOM, sólo sin ancho: se abre con el hover o con el foco del teclado. El tope (128) apenas
    pasa la etiqueta más larga (View Problem List, 111): con más aire la animación tardaba en arrancar al cerrarse. */
 export const ETIQUETA_EXPANDIBLE =
@@ -83,6 +83,9 @@ export const TABLA_TEXTO = 'text-[13px] text-ink-soft'
 export const TABLA_MARCO = 'rounded-lg border border-line-row bg-surface'
 export const TABLA_ENCABEZADO = 'min-h-11 items-center rounded-t-[7px] bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted'
 export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:rounded-b-[7px] ${TABLA_TEXTO}`
+/* La tabla chica que va adentro de una card, un popover o un drawer (Code / Procedure, Apply credit): 36 px. */
+export const TABLA_MINI_ENCABEZADO = 'flex h-9 items-center gap-3 bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted'
+export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink-soft'
 export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline'
 
 /* Lienzo de los charts (Overview, Dental assessment, Intra/Extra oral): blanco con el punteado del frame, con tokens

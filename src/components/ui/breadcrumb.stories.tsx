@@ -12,7 +12,7 @@ const migas = (texto: string): Miga[] => {
 type Args = { trail: string }
 
 const meta = {
-  title: 'Elements/Breadcrumb',
+  title: 'Components/Navigation/Breadcrumb',
   parameters: {
     layout: 'padded',
     docs: {

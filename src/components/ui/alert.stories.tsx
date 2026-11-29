@@ -15,7 +15,7 @@ const USO: Record<AlertTone, string> = {
 }
 
 const meta = {
-  title: 'Elements/Alert',
+  title: 'Components/Messaging/Alert',
   component: Alert,
   parameters: {
     layout: 'padded',

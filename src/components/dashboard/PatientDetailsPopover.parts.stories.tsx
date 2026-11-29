@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CalendarDays, Mail, Phone } from 'lucide-react'
 import { FichaFila } from '@/components/ui/ficha-turno'
 
-const meta = { title: 'Components/Dashboard/PatientDetailsPopover parts' } satisfies Meta
+const meta = { title: 'Modules/Dashboard/PatientDetailsPopover parts' } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

@@ -5,7 +5,7 @@ import { Cabecera, ColumnaHoras, VistaDia, VistaMes, VistaSemana } from './Calen
 const props = { eventos: EVENTOS_INICIALES, fecha: FECHA_ANCLA, onMover: () => {}, onAbrir: () => {} }
 
 const meta = {
-  title: 'Components/Scheduling/CalendarViews',
+  title: 'Modules/Scheduling/CalendarViews',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
 } satisfies Meta
 

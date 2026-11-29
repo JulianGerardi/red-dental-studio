@@ -5,7 +5,7 @@ import { TarjetaTurno } from './TarjetaTurno'
 /* La base de PatientAppointmentCard y SolicitudCard. La página completa (las dos lado a lado, partes, estados y
    specs) está en Elements / Appointment cards. */
 const meta = {
-  title: 'Components/Scheduling/TarjetaTurno',
+  title: 'Modules/Scheduling/TarjetaTurno',
   component: TarjetaTurno,
   args: {
     tono: 'info', etiqueta: 'Booked', nombre: 'Maria Abril Viola', motivo: 'Routine cleaning appointment',

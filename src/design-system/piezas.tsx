@@ -40,7 +40,7 @@ const RIEL = [House, Users, CalendarRange, CreditCard]
 
 export const PIEZAS: Pieza[] = [
   {
-    titulo: 'Buttons', seccion: 'Elements', que: 'Cinco variantes y tres tamaños para toda acción.',
+    titulo: 'Buttons', seccion: 'Components', que: 'Siete variantes y tres tamaños para toda acción.',
     muestra: (
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Button>Save</Button>
@@ -50,11 +50,11 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Fields', seccion: 'Elements', que: 'Texto, selección, fecha y búsqueda, con error y ayuda.',
+    titulo: 'Fields', seccion: 'Components', que: 'Texto, selección, fecha y búsqueda, con error y ayuda.',
     muestra: <TextField label="Patient name" value="Maria Abril Viola" onChange={() => {}} className="w-[230px]" />,
   },
   {
-    titulo: 'Tables', seccion: 'Elements', que: 'Buscar, filtrar, ordenar y achicar columnas, como en el Ledger.', ancho: 2, arriba: true,
+    titulo: 'Tables', seccion: 'Components', que: 'Buscar, filtrar, ordenar y achicar columnas, como en el Ledger.', ancho: 2, arriba: true,
     muestra: (
       <div className="w-[460px] max-w-full">
         <DataTable
@@ -71,11 +71,11 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Tabs', seccion: 'Elements', que: 'Cambiar de vista dentro de un mismo bloque.',
+    titulo: 'Tabs', seccion: 'Components', que: 'Cambiar de vista dentro de un mismo bloque.',
     muestra: <Tabs tabs={['Findings', 'Diagnostics']} value="Findings" onChange={() => {}} aria-label="Example" />,
   },
   {
-    titulo: 'Pills', seccion: 'Elements', que: 'El estado de algo, con seis tonos para toda la app.',
+    titulo: 'Pills', seccion: 'Components', que: 'El estado de algo, con seis tonos para toda la app.',
     muestra: (
       <div className="flex max-w-[220px] flex-wrap justify-center gap-1.5">
         <Pill tone="success">Active</Pill>
@@ -87,7 +87,7 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Appointment cards', seccion: 'Elements', que: 'Un turno en el Dashboard, Patients, el paciente y la agenda.',
+    titulo: 'Appointment cards', seccion: 'Components', que: 'Un turno en el Dashboard, Patients, el paciente y la agenda.',
     muestra: (
       <div className="flex w-[240px] flex-col gap-2">
         <AppointmentCard appt={{ name: 'Noah James', initials: 'NJ', provider: 'Dr. Elena Martinez', operatory: 'Operatory 2', time: '10:00' }} compact />
@@ -96,7 +96,7 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Patient menu', seccion: 'Elements', que: 'El panel de la ficha del paciente: secciones, encuentro y datos.', arriba: true,
+    titulo: 'Patient menu', seccion: 'Components', que: 'El panel de la ficha del paciente: secciones, encuentro y datos.', arriba: true,
     muestra: (
       <div className="w-[218px] origin-top scale-[0.62]">
         <PatientMenuPreview.Provider value={{ collapsed: false, encounter: 'sinEmpezar' }}>
@@ -116,7 +116,7 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Page header', seccion: 'Elements', que: 'Rastro, título, bajada y la acción principal de cada pantalla.',
+    titulo: 'Page header', seccion: 'Components', que: 'Rastro, título, bajada y la acción principal de cada pantalla.',
     muestra: (
       <div className="flex w-[300px] flex-col gap-3">
         <Breadcrumb items={[{ label: 'Settings', to: '/settings' }, { label: 'Accounts' }]} />
@@ -125,7 +125,7 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Cards', seccion: 'Elements', que: 'La caja que agrupa un bloque de información.',
+    titulo: 'Cards', seccion: 'Components', que: 'La caja que agrupa un bloque de información.',
     muestra: (
       <Card className="w-[240px]">
         <CardHeader>
@@ -139,7 +139,7 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
-    titulo: 'Navigation', seccion: 'Elements', que: 'El menú lateral de la app: colapsado, expandido y su tooltip.',
+    titulo: 'Navigation', seccion: 'Components', que: 'El menú lateral de la app: colapsado, expandido y su tooltip.',
     muestra: (
       <div className="flex items-center gap-3">
         <div className="flex flex-col items-center gap-1 rounded-xl border border-line bg-surface-subtle p-1.5">

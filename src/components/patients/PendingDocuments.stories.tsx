@@ -3,7 +3,7 @@ import { PendingDocuments } from './PendingDocuments'
 import { DOCS_PENDIENTES } from '@/data/pendingDocuments'
 
 const meta = {
-  title: 'Components/Patients/PendingDocuments',
+  title: 'Modules/Patients/PendingDocuments',
   component: PendingDocuments,
   parameters: {
     layout: 'padded',

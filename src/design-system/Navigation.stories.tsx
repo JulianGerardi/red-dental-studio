@@ -27,7 +27,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Navigation',
+  title: 'Components/Navigation/Navigation',
   parameters: {
     layout: 'fullscreen',
     router: false,

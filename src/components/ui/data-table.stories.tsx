@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Pencil, Plus, Trash2, Users } from 'lucide-react'
-import { AmountCell, DataTable, PersonCell, RowChevron, TextCell, type DataTableColumn } from './data-table'
+import { AmountCell, DataTable, PersonCell, PieTabla, RowChevron, TextCell, type DataTableColumn } from './data-table'
 import { Button } from './button'
 import { DropdownMenuItem } from './dropdown-menu'
 import { Pill, type PillTone } from './pill'
@@ -62,7 +62,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Tables',
+  title: 'Components/Text and data display/Tables',
   parameters: {
     layout: 'padded',
     docs: {
@@ -370,6 +370,28 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Row that unfolds</td><td>Flecha al inicio que gira al abrir, clic en toda la fila, <i>Collapse all / Expand all</i> desde que hay una abierta y el detalle alineado con la primera columna. Igual en todas las tablas (Julián, 2026-10-18)</td><td className="font-mono text-xs">rowDetail · RowChevron</td></tr>
           <tr><td className="font-semibold">Exceptions</td><td>El color semántico de un dato (crédito en verde, vencido en rojo) y las pills de estado</td><td>—</td></tr>
         </Tabla>
+      </Bloque>
+    </Lienzo>
+  ),
+}
+
+/* El pie de toda tabla, también de las propias (Ledger, Treatment Plan). */
+function Pie({ total }: { total: number }) {
+  const [pagina, setPagina] = useState(1)
+  const [filas, setFilas] = useState(10)
+  const paginas = Math.max(1, Math.ceil(total / filas))
+  const desde = total ? (pagina - 1) * filas + 1 : 0
+  return <PieTabla desde={desde} hasta={Math.min(pagina * filas, total)} total={total} pagina={pagina} paginas={paginas} onPagina={setPagina} filasPorPagina={filas} onFilasPorPagina={(n) => { setFilas(n); setPagina(1) }} />
+}
+
+export const Footer: Story = {
+  name: 'PieTabla (footer)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Lienzo>
+      <Bloque titulo="Footer" nota="Showing X to Y of N results (siempre results), Rows per page 10 / 25 / 50 y el paginador, que sólo aparece con más de una página.">
+        <Muestra titulo="339 results"><div className="w-[760px] rounded-b-lg border border-line-row bg-surface"><Pie total={339} /></div></Muestra>
+        <Muestra titulo="One page: no paginator"><div className="w-[760px] rounded-b-lg border border-line-row bg-surface"><Pie total={7} /></div></Muestra>
       </Bloque>
     </Lienzo>
   ),

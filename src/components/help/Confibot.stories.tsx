@@ -27,7 +27,7 @@ function Escena({ alto = 220, fab = false, children }: { alto?: number; fab?: bo
 }
 
 const meta = {
-  title: 'Components/Help/Confibot',
+  title: 'Modules/Help/Confibot',
   parameters: {
     layout: 'fullscreen',
     docs: {

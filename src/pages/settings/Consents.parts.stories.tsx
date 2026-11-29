@@ -20,7 +20,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Pages/Parts/Consents',
+  title: 'Screens/Parts/Consents',
   parameters: {
     layout: 'padded',
     docs: {
@@ -236,7 +236,7 @@ export const States: Story = {
             <Estado titulo="New" nota="New Consent Template, sin botón de activar. Tocá Save para ver los errores." ancho={560}><Editor /></Estado>
             <Estado titulo="Validation errors" nota="Save con faltantes: el aviso rojo arriba y cada campo obligatorio con su error." ancho={560}><Editor intentado /></Estado>
             <Estado titulo="Narrow footer" nota="En 320px Cancel y Save bajan juntos a una segunda línea y Preview queda solo arriba. Es un iframe de 320px: el pie fijo queda al pie de la ventana." ancho={320}>
-              <iframe title="Narrow footer" src="iframe.html?id=pages-parts-consents--narrow-footer&viewMode=story" className="h-[568px] w-[320px] border-0 bg-page-background" />
+              <iframe title="Narrow footer" src="iframe.html?id=screens-parts-consents--narrow-footer&viewMode=story" className="h-[568px] w-[320px] border-0 bg-page-background" />
             </Estado>
           </Fila>
         </Bloque>

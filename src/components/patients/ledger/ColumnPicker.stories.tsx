@@ -14,7 +14,7 @@ const COLUMNAS = [
 type Col = (typeof COLUMNAS)[number]['id']
 
 const meta = {
-  title: 'Components/Ledger/ColumnPicker',
+  title: 'Modules/Ledger/ColumnPicker',
   component: ColumnPicker,
   parameters: {
     docs: {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AppointmentCardCompacta, MenuCard } from './AppointmentCard'
 
-const meta = { title: 'Components/Dashboard/AppointmentCard parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Dashboard/AppointmentCard parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

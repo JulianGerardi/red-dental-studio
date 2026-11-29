@@ -47,7 +47,7 @@ const PILL: Record<Hallazgo['estado'], string> = {
   Discarded: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg',
 }
 const ACENTO: Record<Hallazgo['estado'], string> = {
-  Active: '#1e9850',
+  Active: 'var(--color-green)',
   Discarded: '#d20319',
 }
 

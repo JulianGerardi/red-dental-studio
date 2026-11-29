@@ -19,7 +19,7 @@ const IDS = { Abril: 'abril', 'Bayside Dental': 'bayside', 'Northgate Clinic': '
 const conStores = (hijos: ReactNode) => <FinanzasProvider><BillingProfilesProvider>{hijos}</BillingProfilesProvider></FinanzasProvider>
 
 const meta = {
-  title: 'Components/Settings/LocationInsuranceDefaults',
+  title: 'Modules/Settings/LocationInsuranceDefaults',
   parameters: {
     layout: 'padded',
     docs: {

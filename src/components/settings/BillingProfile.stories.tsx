@@ -19,7 +19,7 @@ type Args = { owner: 'Location · Abril' | 'Location · Bayside' | 'Provider · 
 const conStores = (hijos: ReactNode) => <FinanzasProvider><BillingProfilesProvider>{hijos}</BillingProfilesProvider></FinanzasProvider>
 
 const meta = {
-  title: 'Components/Settings/BillingProfile',
+  title: 'Modules/Settings/BillingProfile',
   parameters: {
     layout: 'padded',
     docs: {

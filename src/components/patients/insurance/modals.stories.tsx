@@ -4,7 +4,7 @@ import { FilaLectura, ManageSubscriptionModal, NewDependerModal, NewSubscription
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Patients/Insurance modals',
+  title: 'Modules/Patients/Insurance modals',
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
 } satisfies Meta
 

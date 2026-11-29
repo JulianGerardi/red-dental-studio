@@ -1,4 +1,4 @@
-import { buttonClasses } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
 import { ICONO_TACHO } from '@/lib/estilos'
 import { useState } from 'react'
 import { FileText, Trash2, LoaderCircle } from 'lucide-react'
@@ -69,19 +69,19 @@ export function RadiographyUpload({ onCancel, onSave }: { onCancel: () => void; 
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="Add file URL"
-            className="focus:border-dash-blue h-10 min-w-0 flex-1 rounded-md border border-line px-3 text-[13px] placeholder:text-ink-faint focus:outline-none"
+            className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
           />
-          <button
+          <Button
+            variant="secondary"
             disabled={!url.trim()}
             onClick={() => {
               sumar(url.split('/').pop() || 'file')
               setUrl('')
               aviso.ok('File added to the queue.')
             }}
-            className="h-10 shrink-0 rounded-md border border-line px-5 text-[13px] font-medium hover:bg-surface-muted disabled:opacity-50"
           >
             Upload
-          </button>
+          </Button>
         </div>
       </div>
 

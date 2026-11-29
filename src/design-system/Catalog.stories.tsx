@@ -5,7 +5,7 @@ import { Codigo, Page } from './Page'
 import { IrA, paginaDeArchivo, useIndice } from './Mapa'
 
 const meta = {
-  title: 'Components/Catalog',
+  title: 'Modules/Catalog',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

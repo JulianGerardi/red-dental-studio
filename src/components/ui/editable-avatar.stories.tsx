@@ -7,7 +7,7 @@ import { Bloque, ConRotulo, Forzar, Lienzo, Muestras, Tabla, TablaPartes, Token 
 const FOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1a4da9"/><circle cx="32" cy="26" r="11" fill="#fff" opacity=".9"/><path d="M12 60c3-12 12-18 20-18s17 6 20 18" fill="#fff" opacity=".9"/></svg>')}`
 
 const meta = {
-  title: 'Components/UI/EditableAvatar',
+  title: 'Components/Forms and input/EditableAvatar',
   component: EditableAvatar,
   parameters: {
     layout: 'padded',

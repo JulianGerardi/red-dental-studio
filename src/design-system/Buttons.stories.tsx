@@ -4,7 +4,7 @@ import { elementosDe, familiaBoton, meta, recetas } from './Recipes'
 import { ColoresEnUso, EstadosDeLaApp, TamanosEnUso, TodoLoEncontrado } from './spec'
 
 const meta_ = {
-  title: 'Audit/Buttons in code',
+  title: 'Resources/Audit/Buttons in code',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

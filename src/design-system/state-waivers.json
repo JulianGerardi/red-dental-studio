@@ -78,5 +78,35 @@
       "na": true,
       "reason": "El detector lee el atributo `loading=\"lazy\"` de la imagen; la bandera no tiene un estado de carga propio."
     }
+  },
+  "components/layout/Topbar.tsx": {
+    "selected": {
+      "na": true,
+      "reason": "Lo elegido es la locación actual dentro de LocationSelector (TARJETA_SELECCIONADA); se documenta en Modules / Layout / LocationSelector."
+    }
+  },
+  "components/patients/ledger/AplicarCreditoModal.tsx": {
+    "selected": {
+      "story": "components/patients/ledger/AplicarCreditoModal.stories.tsx#Default",
+      "reason": "Los cargos tildados se marcan con TARJETA_SELECCIONADA: se ve al tildar uno en Default."
+    }
+  },
+  "components/patients/ledger/CreditAdjustmentPanel.tsx": {
+    "loading": {
+      "story": "components/patients/ledger/LedgerAllocationTable.stories.tsx#Loading",
+      "reason": "La carga es la de la tabla de aplicación al cambiar Apply to; se muestra en LedgerAllocationTable › Loading."
+    }
+  },
+  "components/patients/ledger/PatientPaymentPanel.tsx": {
+    "loading": {
+      "story": "components/patients/ledger/LedgerAllocationTable.stories.tsx#Loading",
+      "reason": "La carga es la de la tabla de aplicación al cambiar Apply to; se muestra en LedgerAllocationTable › Loading."
+    }
+  },
+  "components/ui/date-nav.tsx": {
+    "disabled": {
+      "na": true,
+      "reason": "`disabled:` sólo apaga una flecha en el límite del calendario; el bloque no tiene un estado deshabilitado propio."
+    }
   }
 }

@@ -5,7 +5,7 @@ import { SCOPES } from './data'
 
 /* Los íconos son blancos (design system 2.0): se muestran sobre su cuadrado, como en las filas. */
 const meta = {
-  title: 'Components/Clinical/Dental/ScopeIcon',
+  title: 'Modules/Clinical/Dental/ScopeIcon',
   component: ScopeIcon,
   args: { scope: 'Tooth' },
   argTypes: { scope: { control: 'select', options: SCOPES } },

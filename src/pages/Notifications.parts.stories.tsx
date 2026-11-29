@@ -21,7 +21,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Pages/Parts/Notifications',
+  title: 'Screens/Parts/Notifications',
   parameters: {
     layout: 'padded',
     docs: {

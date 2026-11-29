@@ -307,7 +307,7 @@ export function SelectorProcedimientos({ elegidos, onCambiar, error }: {
           placeholder="Search procedures"
           aria-invalid={error || undefined}
           className={cn(
-            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none',
+            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none',
             q ? 'pr-9' : 'pr-3',
             error ? 'border-field-error' : 'focus:border-dash-blue border-line',
           )}

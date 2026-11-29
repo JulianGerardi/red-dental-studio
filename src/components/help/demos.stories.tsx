@@ -4,7 +4,7 @@ import * as demos from './demos'
 /* Las mini-demos animadas que acompañan cada tema de Help. Se listan todas las
    exportadas: si se agrega una, aparece sola. */
 const meta = {
-  title: 'Components/Help/Demos',
+  title: 'Modules/Help/Demos',
   parameters: { layout: 'padded' },
 } satisfies Meta
 

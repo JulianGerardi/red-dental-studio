@@ -68,7 +68,7 @@ export function LedgerAllocationTable({
                       aria-label={`Applied to ${c.descripcion}`}
                       aria-invalid={excedido || undefined}
                       className={cn(
-                        'h-8 w-full rounded-md border bg-surface px-2 text-right text-[13px] tabular-nums shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none',
+                        'h-8 w-full rounded-md border bg-surface px-2 text-right text-[13px] tabular-nums shadow-xs placeholder:text-ink-faint focus:outline-none',
                         excedido ? 'border-field-error' : 'border-line focus:border-dash-blue',
                       )}
                     />

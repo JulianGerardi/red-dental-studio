@@ -16,7 +16,7 @@ const fuera = (t: TurnoLocacion) => {
 const pendiente = (t: TurnoLocacion) => t.estado === 'Proposed' || t.estado === 'Booked'
 
 const meta = {
-  title: 'Components/Settings/HoursAppointmentsDialog',
+  title: 'Modules/Settings/HoursAppointmentsDialog',
   component: HoursAppointmentsDialog,
   parameters: {
     layout: 'fullscreen',

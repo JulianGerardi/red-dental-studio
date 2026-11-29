@@ -235,7 +235,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
                 disabled={c.off}
                 onChange={(e) => { elegirEnSelect(c.el, e.target.value); releer(); onTocar?.() }}
                 className={cn(
-                  'h-9 w-full min-w-0 appearance-none rounded-md border pr-8 pl-2.5 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors',
+                  'h-9 w-full min-w-0 appearance-none rounded-md border pr-8 pl-2.5 text-[13px] shadow-xs transition-colors',
                   'focus:border-dash-blue focus:ring-2 focus:ring-dash-blue/20 focus:outline-none',
                   c.off ? 'border-line bg-surface-subtle text-ink-faint' : 'border-line bg-surface text-ink hover:bg-surface-muted',
                 )}
@@ -273,7 +273,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
               disabled={c.off}
               onClick={() => { tocarCheckbox(c.el); releer(); onTocar?.() }}
               className={cn(
-                'flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors disabled:opacity-50',
+                'flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors disabled:opacity-40',
                 c.activo ? cn(SELECCIONADO, 'font-medium') : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',
               )}
             >
@@ -320,7 +320,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
                 onTocar?.()
               }}
               className={cn(
-                'h-8 rounded-md border px-3 text-[12px] font-medium transition-colors disabled:opacity-50',
+                'h-8 rounded-md border px-3 text-[12px] font-medium transition-colors disabled:opacity-40',
                 accionActiva === c.clave
                   ? SELECCIONADO
                   : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Input } from './input'
 
 const meta = {
-  title: 'Components/UI/Input',
+  title: 'Components/Forms and input/Input',
   component: Input,
   args: { placeholder: 'Search patient…', className: 'w-[280px]' },
 } satisfies Meta<typeof Input>

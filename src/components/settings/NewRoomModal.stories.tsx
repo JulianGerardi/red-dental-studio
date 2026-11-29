@@ -3,7 +3,7 @@ import { NewRoomModal } from './NewRoomModal'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Settings/NewRoomModal',
+  title: 'Modules/Settings/NewRoomModal',
   component: NewRoomModal,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { onClose: () => {}, onGuardar: () => {} },

@@ -3,7 +3,7 @@ import { RadioMark } from './radio-mark'
 import { Bloque, ConRotulo, Lienzo, Muestras } from '@/design-system/kit'
 
 const meta = {
-  title: 'Elements/Radio mark',
+  title: 'Components/Forms and input/Radio mark',
   component: RadioMark,
   parameters: {
     layout: 'padded',

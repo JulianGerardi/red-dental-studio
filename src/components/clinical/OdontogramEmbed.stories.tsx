@@ -3,7 +3,7 @@ import { OdontogramEmbed } from './OdontogramEmbed'
 import { pulsar } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/OdontogramEmbed',
+  title: 'Modules/Clinical/OdontogramEmbed',
   component: OdontogramEmbed,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { controlesAbiertos: false, onCerrarControles: () => {} },

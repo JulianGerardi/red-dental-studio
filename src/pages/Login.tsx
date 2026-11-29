@@ -275,7 +275,7 @@ export default function Login() {
 
           <label className="mt-7 flex flex-col gap-2">
             <span className="text-xs font-medium text-ink">Email<span className="text-required">*</span></span>
-            <span className="focus-within:border-dash-blue flex h-10 items-center gap-2.5 rounded-md border border-line bg-surface px-3 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors">
+            <span className="focus-within:border-dash-blue flex h-10 items-center gap-2.5 rounded-md border border-line bg-surface px-3 shadow-xs transition-colors">
               <Mail className="size-4 shrink-0 text-ink-faint" />
               <input
                 type="email"
@@ -298,7 +298,7 @@ export default function Login() {
                 Forgot your password?
               </Link>
             </span>
-            <span className="focus-within:border-dash-blue flex h-10 items-center gap-2.5 rounded-md border border-line bg-surface px-3 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors">
+            <span className="focus-within:border-dash-blue flex h-10 items-center gap-2.5 rounded-md border border-line bg-surface px-3 shadow-xs transition-colors">
               <Lock className="size-4 shrink-0 text-ink-faint" />
               <input
                 type={verClave ? 'text' : 'password'}

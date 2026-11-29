@@ -51,7 +51,7 @@ function Ejemplo({ filas, vacia, mas, ancho }: Args) {
 }
 
 const meta = {
-  title: 'Components/UI/DetailList',
+  title: 'Components/Text and data display/DetailList',
   parameters: {
     layout: 'padded',
     docs: {

@@ -3,7 +3,7 @@ import { CalendarDays, HandCoins, Receipt, Wallet } from 'lucide-react'
 import { StatStrip } from './StatStrip'
 
 const meta = {
-  title: 'Components/Dashboard/StatStrip',
+  title: 'Modules/Dashboard/StatStrip',
   component: StatStrip,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
 } satisfies Meta<typeof StatStrip>

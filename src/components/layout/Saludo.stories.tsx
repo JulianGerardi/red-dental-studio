@@ -10,7 +10,7 @@ type Args = { mode: 'Animated' | 'Greeting' | 'Date' }
 const DIA = new Date(2026, 1, 28)
 
 const meta = {
-  title: 'Components/Layout/Greeting',
+  title: 'Modules/Layout/Greeting',
   parameters: {
     layout: 'padded',
     docs: {

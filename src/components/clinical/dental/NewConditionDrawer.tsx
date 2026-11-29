@@ -95,7 +95,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                       onClick={() => !motivo && setElegida(c.nombre)}
                       onKeyDown={(e) => { if (!motivo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setElegida(c.nombre) } }}
                       className={cn(
-                        'flex w-full items-start gap-2 rounded-md border px-3 py-[11px] text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-dash-blue',
+                        'flex w-full items-start gap-2 rounded-md border px-3 py-[11px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
                         motivo ? 'cursor-not-allowed border-field-error bg-dash-bad-bg' : on ? 'cursor-pointer border-line bg-dash-count-bg' : 'cursor-pointer border-line bg-surface hover:bg-surface-muted',
                       )}
                     >

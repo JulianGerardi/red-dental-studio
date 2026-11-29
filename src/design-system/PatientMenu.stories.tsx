@@ -38,7 +38,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Patient menu',
+  title: 'Components/Navigation/Patient menu',
   parameters: {
     layout: 'fullscreen',
     router: false,

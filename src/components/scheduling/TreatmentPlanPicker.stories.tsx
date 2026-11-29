@@ -15,7 +15,7 @@ const ESTADOS: TurnoVinculado['estado'][] = ['Booked', 'Fulfilled', 'No show', '
 type Args = { seleccionada: boolean; vinculada: boolean; estado: TurnoVinculado['estado'] }
 
 const meta = {
-  title: 'Components/Scheduling/TreatmentPlanPicker',
+  title: 'Modules/Scheduling/TreatmentPlanPicker',
   parameters: {
     layout: 'padded',
     docs: {

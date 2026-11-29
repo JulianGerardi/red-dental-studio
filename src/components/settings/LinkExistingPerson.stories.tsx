@@ -4,7 +4,7 @@ import type { Empleado } from '@/data/employees'
 import { LinkExistingPerson } from './LinkExistingPerson'
 
 const meta = {
-  title: 'Components/Settings/LinkExistingPerson',
+  title: 'Modules/Settings/LinkExistingPerson',
   component: LinkExistingPerson,
   args: { vincular: true, onVincular: () => {}, vinculado: null, onSeleccionar: () => {} },
   decorators: [(Story) => <div className="h-72 w-[420px]"><Story /></div>],

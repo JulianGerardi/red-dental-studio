@@ -5,7 +5,7 @@ import { NotificacionesProvider } from '@/data/notificacionesStore'
 import { AppShell } from './AppShell'
 
 const meta = {
-  title: 'Components/Layout/AppShell',
+  title: 'Modules/Layout/AppShell',
   component: AppShell,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } }, router: false },
 } satisfies Meta<typeof AppShell>

@@ -39,7 +39,7 @@ const TAMANO = {
 /* El aspecto del botón del filtro. Lo comparten los otros botones de herramientas de una tabla (Columns), para que la
    fila se vea pareja. */
 export const filterTriggerClasses = (size: keyof typeof TAMANO = 'md', aplicado = false) => cn(
-  'focus-visible:outline-dash-blue inline-flex shrink-0 items-center rounded-md border font-medium whitespace-nowrap shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors disabled:pointer-events-none disabled:opacity-50',
+  'focus-visible:outline-dash-blue inline-flex shrink-0 items-center rounded-md border font-medium whitespace-nowrap shadow-xs transition-colors disabled:pointer-events-none disabled:opacity-40',
   TAMANO[size],
   aplicado ? SELECCIONADO : 'data-[state=open]:border-dash-blue border-line bg-surface text-ink hover:bg-surface-muted',
 )

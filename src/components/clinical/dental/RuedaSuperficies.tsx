@@ -47,7 +47,7 @@ export function RuedaSuperficies({ diente, value, onChange, size = 160, disabled
   return (
     <svg
       viewBox={VISTA} width={size} height={size} role="group" aria-label={diente ? `Surfaces of tooth ${diente}` : 'Tooth surfaces'}
-      aria-disabled={apagada || undefined} className={cn('max-w-full shrink-0', !diente && 'opacity-50')}
+      aria-disabled={apagada || undefined} className={cn('max-w-full shrink-0', !diente && 'opacity-40')}
     >
       {zonas.map((s, i) => {
         const zona = ZONAS[i]!

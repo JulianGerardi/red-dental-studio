@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { userEvent, within } from 'storybook/test'
-import { CirclePlus, History } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
@@ -22,20 +22,18 @@ function Panel({ orders, width }: Args) {
 }
 
 const meta = {
-  title: 'Components/Clinical/LabOrderPanel',
+  title: 'Modules/Clinical/LabOrderPanel',
   parameters: {
     layout: 'padded',
     docs: {
       story: { inline: false, iframeHeight: 760 },
       description: {
         component: [
-          'La pestaña **Lab Order** de Clinical Mode (Figma 4070:148911, el listado). Desde el 2026-10-08 usa la estética del resto de la app: la card de la página (sombra, sin borde) con la **tabla estándar** (Elements / Tables) adentro, igual que la Problem List del Overview.',
+          'La pestaña **Lab order** de Clinical Mode: `LabOrderPanel` es `RegistrosPanel` con `kind="Lab orders"`, el mismo panel de Prescription y Referral. Tabla estándar con *Filter* (Status y Provider) y *New lab order*; el ⋮ de cada fila con las acciones de su estado; el pie de todas las tablas.',
           '',
-          '**Barra:** el buscador primero y después **Filter** (Elements / Filter) con los estados de la orden, su cantidad y el punto del color de su pill; a la derecha *View History* (secundario) y *New Prescription* (la acción principal), los dos con `ui/button`. **Tabla:** Provider y Patient con las iniciales del equipo, la pill de estado, las fechas (la de vencimiento en rojo si vence pronto) y el kebab de fila (*View order*, *Edit order* y, si sigue abierta, *Cancel order* con Undo). **Pie:** el de la tabla estándar, con *Show* 5 / 10 / 20 y la paginación.',
+          'El detalle completo (las tres pestañas, las fichas y sus partes) está en **Modules / Clinical / Lab order, Prescription and Referral**.',
           '',
-          '"active prescriptions" y "New prescription" son texto de Prescription que quedó en el frame (anomalía 85): se copian tal cual. El detalle de la orden y el modal *New Laboratory* quedan pendientes.',
-          '',
-          '**Probalo:** en *Playground* buscá, filtrá por estado, abrí el menú de una fila y cancelá una orden; desde *Controls* cambiá cuántas órdenes hay (0 muestra el vacío) y el ancho.',
+          '**Probalo:** en *Playground* filtrá por estado, abrí el menú de una fila y entrá a una ficha; desde *Controls* cambiá cuántas órdenes hay (0 muestra el vacío) y el ancho.',
         ].join('\n'),
       },
     },
@@ -59,11 +57,10 @@ export const Parts: Story = {
   parameters: { controls: { disable: true }, docs: { story: { inline: true } } },
   render: () => (
     <Lienzo>
-      <Bloque titulo="Toolbar" nota="El buscador y Filter a la izquierda; las acciones a la derecha. Todo de 36px de alto.">
+      <Bloque titulo="Toolbar" nota="Sólo Filter y New (sin buscador ni filtro de fecha, como red.dev), en md: el nivel de página.">
         <Muestras>
           <ConRotulo rotulo="Filter (sin aplicar / con 2 estados)"><span className="flex gap-2"><FilterTrigger /><FilterTrigger count={2} /></span></ConRotulo>
-          <ConRotulo rotulo="View History · secondary lg"><Button variant="secondary"><History /> View history</Button></ConRotulo>
-          <ConRotulo rotulo="New Prescription · primary lg"><Button><CirclePlus /> New prescription</Button></ConRotulo>
+          <ConRotulo rotulo="New lab order · primary md"><Button size="md"><Plus /> New lab order</Button></ConRotulo>
         </Muestras>
       </Bloque>
       <Bloque titulo="Status pills" nota="ORDEN_TONO: el mismo tono en la tabla, en el punto del filtro y en el detalle de la Problem List (RecordDetail).">
@@ -74,10 +71,8 @@ export const Parts: Story = {
       <Bloque titulo="What each part does">
         <Tabla encabezado={['Part', 'What it does', 'Component']} minimo={720}>
           <tr><td className="font-semibold">Card</td><td>La card de la página: blanca, sombra, sin borde, 16px de aire.</td><td><code>TARJETA_PANEL</code></td></tr>
-          <tr><td className="font-semibold">Search</td><td>Filtra mientras se tipea por provider, paciente o estado.</td><td><code>DataTable search</code></td></tr>
           <tr><td className="font-semibold">Filter</td><td>Estados de la orden, de a varios, con cantidad y color; sin nada tildado se ve todo. Se borra con Clear all.</td><td><code>DataTable filter</code> → FilterMenu</td></tr>
-          <tr><td className="font-semibold">View history</td><td>Acción secundaria. Avisa que no está en esta versión.</td><td><code>Button secondary</code></td></tr>
-          <tr><td className="font-semibold">New prescription</td><td>La acción principal. Avisa que no está en esta versión.</td><td><code>Button</code></td></tr>
+          <tr><td className="font-semibold">New lab order</td><td>La acción principal: abre la ficha vacía en Pending.</td><td><code>Button</code></td></tr>
           <tr><td className="font-semibold">Provider · Patient</td><td>El Avatar y el nombre, sin link.</td><td>como <code>PersonCell</code></td></tr>
           <tr><td className="font-semibold">Status</td><td>La pill del estado.</td><td><code>Pill</code></td></tr>
           <tr><td className="font-semibold">Expiration date</td><td>En rojo y semibold si vence pronto (<code>urgente</code>).</td><td>—</td></tr>

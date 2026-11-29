@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ClinicalPopover } from './ClinicalPopover'
 
 const meta = {
-  title: 'Components/Patients/ClinicalPopover',
+  title: 'Modules/Patients/ClinicalPopover',
   component: ClinicalPopover,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: {
