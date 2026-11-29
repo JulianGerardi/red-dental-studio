@@ -2,11 +2,11 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 /* Badge: la etiqueta de estado del sistema original (shadcn), con colores
-   fijos de Tailwind. Ver Components / UI / Badge.
+   fijos de Tailwind. Ver Components / Status indicators / Badge.
 
    Por qué así:
    - Ninguna pantalla la usa: para estados, la app usa Pill
-     (Elements / Pills), que toma sus colores de los tokens. Queda documentada
+     (Components / Status indicators / Pills), que toma sus colores de los tokens. Queda documentada
      para que se vea la diferencia y no se vuelva a usar por error. */
 
 const variants = {

@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 
 /* Card de la portada de Settings: cada sección de la configuración es una
    card con ícono, título y bajada que lleva a su pantalla. La card entera es
-   el link. Ver Elements / Cards en Storybook. */
+   el link. Ver Components / Text and data display / Cards en Storybook. */
 export function SettingsSectionCard({
   to, icon: Icon, title, description, detail, atajos,
 }: {

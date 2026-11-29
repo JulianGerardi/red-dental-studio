@@ -9,6 +9,9 @@ import { Dispositivos } from './Dispositivos'
 import { paginaDeArchivo, useIndice } from './Mapa'
 import { Enlace } from './navegar'
 import { Sitio, idPortada } from './Sitio'
+import { SiNo } from './guias/guia'
+import { USOS } from './guias/usos'
+import cobertura from './generated/coverage.json'
 
 /* La página de cada componente, con la estética de primer.style: rastro,
    nombre, una frase de qué es, pestañas subrayadas (Overview para probarlo y
@@ -208,8 +211,17 @@ export function DocsPage() {
 
   const tieneControles = !!historia && Object.keys(historia.argTypes ?? {}).length > 0 && !historia.parameters?.controls?.disable
   const conDispositivos = !!historia && !informe && !historia.parameters?.docs?.devices?.disable
+  /* El Do / Don't de cada página de Components (guias/usos.tsx), como la pestaña Usage de atlassian.design. */
+  const siNo = seccion === 'Components' ? USOS[nombre] : undefined
+  /* Una pieza que ninguna pantalla importa: se avisa arriba, como un componente deprecado de Atlassian. */
+  /* La lista de ds-coverage (exportados que sólo importan las stories), por archivo y nombre: la misma que ve ds:check. */
+  const archivoPagina = rutaComponente?.replace(/^\/src\//, '')
+  const listaSinUso = cobertura.sinUso as string[]
+  const exportadosArchivo = componente ? [...componente.matchAll(/export (?:function|const) ([A-Z]\w*)/g)].map((m) => m[1]) : []
+  const sinUso = (seccion === 'Components' || seccion === 'Modules') && !!archivoPagina && (
+    listaSinUso.includes(`${archivoPagina}#${nombre}`) || (exportadosArchivo.length > 0 && exportadosArchivo.every((e) => listaSinUso.includes(`${archivoPagina}#${e}`))))
   const pestanas: Pestana[] = ['Overview']
-  if (archivosDeDecision.length || conDispositivos || usos) pestanas.push('Guidelines')
+  if (siNo || archivosDeDecision.length || conDispositivos || usos) pestanas.push('Guidelines')
   if (fuente || stories) pestanas.push('Code')
   const [pestana, setPestana] = useState<Pestana>('Overview')
   const cuerpo = useRef<HTMLDivElement>(null)
@@ -271,6 +283,7 @@ export function DocsPage() {
                     {pestanas.includes('Code') && <button type="button" onClick={() => irA('Code', 'ds-codigo')} className={LINK}>Code</button>}
                   </Tarjeta>
                   <Tarjeta icono={Users} titulo="Usage" etiqueta={usos ? `Used in ${usos.length} ${usos.length === 1 ? 'file' : 'files'}` : 'Not in the app'}>
+                    {siNo && <button type="button" onClick={() => irA('Guidelines', 'ds-sino')} className={LINK}>Do and don't</button>}
                     {usos && <button type="button" onClick={() => irA('Guidelines', 'ds-usos')} className={LINK}>Where</button>}
                     {conDispositivos && <button type="button" onClick={() => irA('Guidelines', 'ds-dispositivos')} className={LINK}>Devices</button>}
                     {todas.length > 1 && <button type="button" onClick={() => document.getElementById('ds-ejemplos')?.scrollIntoView({ behavior: 'smooth' })} className={LINK}>Examples</button>}
@@ -283,6 +296,11 @@ export function DocsPage() {
                     {jira.length > 8 && <span className="text-ink-muted">+{jira.length - 8}</span>}
                   </Tarjeta>
                 </div>
+              )}
+              {sinUso && (
+                <p role="note" className="mt-6 max-w-[72ch] rounded-lg border border-warn-fg/30 bg-warn-bg px-4 py-3 text-[14px] leading-relaxed text-warn-fg">
+                  <b className="font-semibold">Not used in the app.</b> Ninguna pantalla importa esta pieza (se lee del código): queda documentada como referencia. No la uses en algo nuevo; si hace falta, se revisa antes.
+                </p>
               )}
               {resto && (
                 <div className="ds-prosa mt-8 max-w-[72ch]">
@@ -316,6 +334,11 @@ export function DocsPage() {
 
           {pestana === 'Guidelines' && (
             <>
+              {siNo && (
+                <Seccion id="ds-sino" titulo="Do and don't" nota="Cuándo va y cuándo no, con la pieza real.">
+                  <div className="flex flex-col gap-4">{siNo.map((u, i) => <SiNo key={i} si={u.si} no={u.no} />)}</div>
+                </Seccion>
+              )}
               {archivosDeDecision.length > 0 && (
                 <Seccion id="ds-decisiones" titulo="Why it looks like this" nota="Las decisiones de diseño, leídas de los comentarios del código: cada una con la línea a la que se refiere.">
                   {archivosDeDecision.length === 1 ? (

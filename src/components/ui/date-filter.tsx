@@ -8,7 +8,7 @@ import { SELECCIONADO } from '@/lib/estilos'
 /* Filtro de fecha de una lista (Notifications): un solo campo que filtra un día o un rango. Un clic en un día filtra ese
    día; un segundo clic cierra el rango. Atajos a la izquierda (Last 7 days…), puntos en los días con contenido y los días
    que vienen deshabilitados. Se aplica al tocar, como Filter. El campo y el calendario son los del DatePicker
-   (`fechaTriggerClasses`, `MonthCalendar`). Ver Elements / Date filter y design-reference/figma/modulos/notifications.md
+   (`fechaTriggerClasses`, `MonthCalendar`). Ver Components / Forms and input / Date filter y design-reference/figma/modulos/notifications.md
    (2026-10-12). */
 
 export type DateRange = { from: Date; to: Date }

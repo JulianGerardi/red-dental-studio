@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
    contenido y pie) llevan la escala de la app: título 14 semibold, bajada 13,
    20px de margen interno. Sin borde y con la sombra de los paneles del Dashboard
    (Julián, 2026-10-06: las cards generales llevan sombra, no stroke); las cards
-   que van adentro de otra usan InnerCard. Ver Elements / Cards en Storybook. */
+   que van adentro de otra usan InnerCard. Ver Components / Text and data display / Cards en Storybook. */
 export const Card = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={cn('rounded-lg bg-card shadow-panel', className)} {...p} />
 )

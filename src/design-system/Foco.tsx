@@ -5,7 +5,7 @@ import { useIndice } from './Mapa'
 import { Enlace } from './navegar'
 
 /* Una historia sola, a pantalla completa (un Playground abierto con "Full
-   screen", una pantalla de Pages, un ejemplo encontrado con el buscador):
+   screen", una pantalla de Screens, un ejemplo encontrado con el buscador):
    una barra fina para volver a su página y la historia debajo. Reemplaza al
    Storybook, que en esta vista tiene el menú y las barras ocultas. */
 

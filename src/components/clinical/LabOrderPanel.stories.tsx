@@ -165,7 +165,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Toolbar</td><td>Alto 36 · search 260 · Filter md · botones lg · 8 entre piezas · 12 hasta la tabla</td></tr>
           <tr><td className="font-semibold">Table</td><td>La estándar: encabezado 44 en <Token nombre="surface-alt" />, filas 56, texto 13px <Token nombre="ink-soft" />, divisor <Token nombre="line-row" /></td></tr>
           <tr><td className="font-semibold">Columns</td><td>Provider y Patient se estiran (mín. 160) · Status 110 · Updated 110 · Created 110 · Expiration Date 120 · Actions 40</td></tr>
-          <tr><td className="font-semibold">People</td><td>Avatar de 32 (Elements / Avatars); nombre 13px medium <Token nombre="ink" /></td></tr>
+          <tr><td className="font-semibold">People</td><td>Avatar de 32 (Components / Text and data display / Avatars); nombre 13px medium <Token nombre="ink" /></td></tr>
           <tr><td className="font-semibold">Expiring soon</td><td>Semibold <Token nombre="dash-bad-fg" /></td></tr>
           <tr><td className="font-semibold">Rows per page</td><td>10 (entran las 9 del frame), con Show 5 / 10 / 20</td></tr>
         </Tabla>

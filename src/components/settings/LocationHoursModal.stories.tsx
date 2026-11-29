@@ -69,7 +69,7 @@ export const Parts: Story = {
         <TablaPartes partes={[
           ['Time ranges', 'Start Time y End Time de a dos, con la ✕ para quitar una fila cuando hay más de una.', 'SelectField'],
           ['Add another time range', 'Suma una fila vacía.', 'Link azul con CirclePlus'],
-          ['Repeat on days', 'Siete botones S M T W T F S. El día de origen va relleno y fijo; el resto con borde azul cuando está elegido.', 'button aria-pressed'],
+          ['Repeat on days', 'Siete botones S M T W T F S. El día de origen va relleno y fijo; los demás, en azul pleno (SELECCIONADO) cuando están elegidos.', 'button aria-pressed'],
           ['Replace working hours?', 'Pregunta antes de pisar el horario distinto de otro día abierto.', 'ConfirmDialog primary'],
           ['Footer', 'Cancel y Save del mismo ancho.', 'DrawerActions'],
         ]} />
@@ -84,7 +84,7 @@ export const States: Story = {
     <EstadosDelDrawer estados={[
       { estado: 'Closed day', cuando: 'Desde el switch Open: una fila vacía y el día de origen fijo.', story: 'Playground' },
       { estado: 'Edit hours', cuando: 'Las franjas del día cargadas para editarlas.', story: 'Edit Hours' },
-      { estado: 'Other days selected', cuando: 'El día de origen relleno (no se saca) y otros días con borde azul.', story: 'Other Days Selected' },
+      { estado: 'Other days selected', cuando: 'El día de origen relleno (no se saca) y los otros elegidos también en azul pleno.', story: 'Other Days Selected' },
       { estado: 'Validation errors', cuando: 'Required., Start time must be earlier than end time., Time interval must be at least 30 minutes., This time interval overlaps with another. y Select at least one day.', story: 'With Validation Errors' },
       { estado: 'Replace question', cuando: 'Save con un día adicional Open y otro horario. Cancel vuelve al panel sin guardar.', story: 'Replace Question' },
       { estado: 'Waiting on appointments', cuando: 'onGuardar devolvió false: el panel sigue abierto mientras HoursAppointmentsDialog resuelve los turnos.' },

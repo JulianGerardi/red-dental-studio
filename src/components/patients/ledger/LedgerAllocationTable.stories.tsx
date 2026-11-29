@@ -111,7 +111,7 @@ export const Specs: Story = {
       </Bloque>
       <Bloque titulo="Rules">
         <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] text-ink-medium">
-          <li>A row that unfolds always shows the chevron, as in every other table (Elements / Tables → Rules).</li>
+          <li>A row that unfolds always shows the chevron, as in every other table (Components / Text and data display / Tables → Rules).</li>
           <li>Typing in Applied never opens or closes the row.</li>
         </ul>
       </Bloque>

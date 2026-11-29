@@ -38,7 +38,7 @@ export function useIndiceSitio() {
 }
 
 /* La lista de una sección: primero las páginas sueltas, después los grupos
-   (los módulos de Components, Screens y Parts de Pages), plegables. */
+   (los módulos de Components, Screens y Parts de Screens), plegables. */
 function Lista({ indice, seccion, actual, alElegir }: { indice: Pagina[]; seccion: Seccion; actual?: string; alElegir?: () => void }) {
   const [filtro, setFiltro] = useState('')
   const propias = indice.filter((p) => p.seccion === seccion && p.id !== idPortada(seccion))

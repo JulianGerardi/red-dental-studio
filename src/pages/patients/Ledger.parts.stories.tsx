@@ -12,7 +12,7 @@ const meta = {
       decisionsFrom: 'pages/patients/Ledger.tsx',
       jira: ['CON-3732', 'CON-3753', 'CON-3755', 'CON-4076'],
       description: {
-        component: 'Dos piezas del Ledger (`@/pages/patients/Ledger`). **Household** aparece en *Guarantor View*: quiénes comparten la cuenta, con el garante primero (CON-4076). **Row actions** es el ⋮ de una fila: *Apply credit* si el pago dejó crédito sin aplicar y *Estimation details* si el cargo viene de un caso (CON-3753, CON-3755); sin ninguna de las dos, la fila no lleva menú.\n\n**Probalo:** abrí el ⋮ de cada ejemplo. La pantalla completa está en [Pages / Patient ledger](/docs/screens--docs).',
+        component: 'Dos piezas del Ledger (`@/pages/patients/Ledger`). **Household** aparece en *Guarantor View*: quiénes comparten la cuenta, con el garante primero (CON-4076). **Row actions** es el ⋮ de una fila: *Apply credit* si el pago dejó crédito sin aplicar y *Estimation details* si el cargo viene de un caso (CON-3753, CON-3755); sin ninguna de las dos, la fila no lleva menú.\n\n**Probalo:** abrí el ⋮ de cada ejemplo. La pantalla completa está en [Screens / Patient ledger](/docs/screens--docs).',
       },
     },
   },

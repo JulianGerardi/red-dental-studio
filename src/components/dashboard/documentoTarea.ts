@@ -290,8 +290,8 @@ export function pdfDeDocumento(doc: Documento) {
 
   const contenido = ops.join('\n')
   const objetos = [
-    '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Catalog /Screens 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>',
+    '<< /Type /Screens /Kids [3 0 R] /Count 1 >>',
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 ${ALTO}] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 8 0 R >> >> /Contents 4 0 R >>`,
     `<< /Length ${contenido.length} >>\nstream\n${contenido}\nendstream`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',

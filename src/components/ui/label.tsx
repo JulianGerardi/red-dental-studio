@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
-/* Label: el rótulo de un campo (shadcn). Ver Components / UI / Label.
+/* Label: el rótulo de un campo (shadcn). Ver Components / Forms and input / Label.
 
    Por qué así:
    - Va asociado al campo (htmlFor) para que tocar el rótulo enfoque el campo

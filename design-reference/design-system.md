@@ -1424,3 +1424,27 @@ pieza (regla de *Todo sale del design system*):
 empresa del horario de un empleado (no hay token; habría que sumar dos), el celeste del rango y los días de otro mes del
 date picker (`accent` / `muted-foreground` de shadcn → `dash-count-bg` / `ink-faint`), las flechas del date picker al
 50 % hasta el hover, y el fondo de las cards de Settings (`accent` → `brand-tint`).
+
+## Storybook al día: Do and don't en todas las guías, piezas sin uso y textos viejos (2026-11-29)
+
+Julián: "hay cosas desactualizadas … fijate que el do y don't en algunos está y en otros no". Sin historia de Jira.
+
+1. **Do and don't, como la pestaña Usage de atlassian.design.** Las 50 páginas de *Components* lo muestran en
+   *Guidelines* (primera sección, y un atajo en Overview): `src/design-system/guias/usos.tsx` (`USOS`, clave = título de
+   la página) con piezas reales. *Foundations* lo suma en Colors, Typography (más la escala: 20/600, 15/700, 14/700, 13,
+   12, 11) y Radius and shadows; *Patterns* y *Content* ya lo tenían. Las piezas de *Modules* y *Screens* siguen las reglas
+   de su componente y de los patrones (Atlassian tampoco lo pone en piezas de producto). Welcome suma *Usalo bien*.
+2. **Piezas sin uso marcadas.** DocsPage muestra *Not used in the app* cuando la pieza (o todo lo que exporta su archivo)
+   está en `coverage.json › sinUso`, la misma lista de `ds:check`. Se borró `settings/RoleDrawer` (los roles se editan
+   en su página desde el #206) y *Assignments* aclara que la columna vieja pasó a la pestaña del editor (#213).
+3. **Textos y ejemplos viejos corregidos:** nombres de secciones (121 menciones de *Elements / …*, *Components / UI / …*,
+   *Pages / Parts …* en descripciones y comentarios), FilterMenu md = 32 px, Cards (hover gris, elegida
+   `TARJETA_SELECCIONADA`, sin anillo azul; suma *Card with a color bar* y la lista *Cards in the app* deja StatCard viejo
+   y PendingTaskCard por StatCard de `ui/` y TaskRow), filas sin leer de Notifications sin celeste, foco `dash-blue` en
+   InfoTip, Billing y Confibot, la selección del Dashboard y de Location hours, ViewFiltersPanel, Add relationship y
+   Treatment plan picker. *Appointment popover* no abría (dos routers).
+4. **Código alineado a la regla de Seleccionado** (lo que la auditoría del 28 no vio): Add relationship (persona elegida y
+   dirección), Roles por locación, New hours (días en azul pleno, alcance con `TARJETA_SELECCIONADA`) y la opción elegida de
+   Treatment plan dejan el borde azul. Foco `outline-dash-ring` → `dash-blue` en InfoTip, Patient in session y Confibot.
+5. **Verificación:** las 264 páginas de docs abiertas en el Storybook compilado con Playwright: ninguna con error (la de
+   EstimateDetails muestra a propósito el texto de su estado de error).

@@ -11,7 +11,6 @@ import { BillingHeader } from '@/components/finance/BillingHeader'
 import { EncabezadoEditor, ItemLista, PanelLista, PieEditor } from './ListaEditor'
 import { PermissionsPicker } from './PermissionsPicker'
 import { RoleCard } from './RoleCard'
-import { RoleDrawer } from './RoleDrawer'
 
 const meta = {
   title: 'Modules/Settings/List and editor',
@@ -25,7 +24,7 @@ const meta = {
           '',
           '**Billing** (`BillingHeader`): título, la acción de la sección y debajo *Fee schedules · Carriers · Coverage tables* con `TabLinks`. **Assignments** de un fee schedule: Locations, Insurance plans, Providers y Patients con *Remove*.',
           '',
-          '**Roles:** cada rol en una card (`RoleCard`) con su estado, *System role*, permisos y Updated; la página del rol (`/settings/roles/:id`) con los permisos por categoría (`PermissionsPicker`: plegable, "3/12" y *All permissions*). Un rol del sistema es sólo lectura (CON-4065).',
+          '**Roles:** cada rol en una card (`RoleCard`) con su estado, *System role*, permisos y Updated; la página del rol (`/settings/roles/:id`, también *New role* y *Duplicate*; el drawer de antes se borró) con los permisos por categoría (`PermissionsPicker`: plegable, "3/12" y *All permissions*). Un rol del sistema es sólo lectura (CON-4065).',
           '',
           '**Probalo:** en *Playground* buscá y elegí un ítem; en *Roles* tildá permisos.',
         ].join('\n'),
@@ -69,7 +68,7 @@ export const Parts: Story = {
           ['Título del editor', 'El nombre del ítem o New …, con su estado al lado.', 'EncabezadoEditor'],
           ['Pie del editor', 'Fijo abajo: Preview a la izquierda, Cancel y Save a la derecha.', 'PieEditor'],
           ['Billing', 'Título, acción y las tres secciones como TabLinks.', 'BillingHeader'],
-          ['Roles', 'Card del rol y los permisos por categoría.', 'RoleCard · PermissionsPicker · RoleDrawer'],
+          ['Roles', 'Card del rol y los permisos por categoría.', 'RoleCard · PermissionsPicker'],
         ]} />
       </Bloque>
       <Bloque titulo="Billing header"><BillingHeader accion={<Button size="md">New fee schedule</Button>} /></Bloque>
@@ -107,7 +106,6 @@ function Permisos({ readOnly }: { readOnly?: boolean }) {
 
 export const Roles: Story = {
   render: () => {
-    const rol = ROLES_INICIALES[0]!
     return (
       <Lienzo>
         <Bloque titulo="Role cards">
@@ -117,9 +115,6 @@ export const Roles: Story = {
         </Bloque>
         <Bloque titulo="Permissions"><div className="max-w-[640px]"><Permisos /></div></Bloque>
         <Bloque titulo="Permissions, system role (read only)"><div className="max-w-[640px]"><Permisos readOnly /></div></Bloque>
-        <Bloque titulo="Role drawer (view)" nota={`${rol.nombre}: el drawer de ver un rol.`}>
-          <RoleDrawer modo="ver" rol={rol} nombresUsados={[]} onClose={nada} onGuardar={nada} />
-        </Bloque>
       </Lienzo>
     )
   },

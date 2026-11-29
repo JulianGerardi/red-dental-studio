@@ -14,7 +14,7 @@ export default function ForgotPassword() {
         <div className="w-full max-w-md">
           <div className="space-y-2">
             <div className="mb-3">
-              {/* La marca de la clínica, no una persona: queda redonda (Elements / Avatars es sólo para personas). */}
+              {/* La marca de la clínica, no una persona: queda redonda (Components / Text and data display / Avatars es sólo para personas). */}
               <span className="bg-dash-blue flex size-[60px] text-white items-center justify-center rounded-full font-medium">RD</span>
             </div>
             {/* Mismo título que Login, que es la pantalla de al lado (auditoría de normalización). */}

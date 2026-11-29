@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { aCss, coloresDeTema, gruposDeTokens, hslAHex, tokensClaros } from './tokens'
 import { Codigo, Page, Seccion } from './Page'
+import { SiNo } from './guias/guia'
 
 const meta = {
   title: 'Foundations/Colors',
@@ -86,6 +87,19 @@ export const Tokens: Story = {
         <p className="text-[13px] text-ink-medium">
           <Codigo>--radius: {tokensClaros.radius}</Codigo> - de ahí salen <Codigo>rounded-sm</Codigo>, <Codigo>rounded-md</Codigo> y <Codigo>rounded-lg</Codigo>.
         </p>
+      </Seccion>
+
+      <Seccion titulo="Do / Don't" nota="Sólo los tokens que ya existen; no se suman colores ni se cambia el de una pieza sin aprobación.">
+        <div className="flex flex-col gap-4">
+          <SiNo
+            si={{ texto: 'El token del rol: dash-bad-fg para borrar, dash-ok-fg para lo que está bien.', ejemplo: <span className="text-[13px] font-semibold text-dash-bad-fg">Delete</span> }}
+            no={{ texto: 'Un hex a mano, aunque se parezca: no sigue el modo oscuro.', ejemplo: <span className="text-[13px] font-semibold" style={{ color: '#d20319' }}>Delete</span> }}
+          />
+          <SiNo
+            si={{ texto: 'Celeste sólo para estado (elegido, actual, sin leer).', ejemplo: <span className="rounded-md bg-dash-count-bg px-3 py-1.5 text-[13px]">Selected row</span> }}
+            no={{ texto: 'Celeste como hover: el hover es gris.', ejemplo: <span className="rounded-md bg-info-bg px-3 py-1.5 text-[13px] text-ink-muted">Hovered row</span> }}
+          />
+        </div>
       </Seccion>
     </Page>
   ),

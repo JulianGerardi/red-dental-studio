@@ -78,8 +78,8 @@ export const Specs: Story = {
     <Lienzo>
       <Bloque titulo="Finding record">
         <Tabla encabezado={['Item', 'Value']} minimo={560}>
-          <tr><td className="font-semibold">Where</td><td>Primer ítem del menú de cada finding (Components / Clinical / Dental / FindingActionsMenu).</td></tr>
-          <tr><td className="font-semibold">What opens</td><td>El drawer lg de View full record de la Problem List (Components / Clinical / RecordDetail): los datos del finding (con Descriptors) y Procedures, Treatment, Referrals, Lab orders y Source exam.</td></tr>
+          <tr><td className="font-semibold">Where</td><td>Primer ítem del menú de cada finding (Modules / Clinical / Dental / FindingActionsMenu).</td></tr>
+          <tr><td className="font-semibold">What opens</td><td>El drawer lg de View full record de la Problem List (Modules / Clinical / RecordDetail): los datos del finding (con Descriptors) y Procedures, Treatment, Referrals, Lab orders y Source exam.</td></tr>
           <tr><td className="font-semibold">Links</td><td>Un hallazgo o procedimiento vinculado cambia el drawer a ese registro; un caso, una orden, una derivación o un examen llevan a su pestaña y el drawer se cierra.</td></tr>
         </Tabla>
       </Bloque>

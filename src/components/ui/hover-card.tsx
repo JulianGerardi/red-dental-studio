@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { HoverCard as HoverCardPrimitive } from "radix-ui"
 
 /* HoverCard: información de consulta que aparece al pasar el mouse sobre
-   algo (la ficha de un diente en el odontograma). Ver Components / UI / HoverCard.
+   algo (la ficha de un diente en el odontograma). Ver Components / Overlays / HoverCard.
 
    Por qué así:
    - Para leer, no para actuar: no tiene botones propios que haya que alcanzar

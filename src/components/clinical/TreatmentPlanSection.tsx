@@ -170,7 +170,7 @@ export function AccionCaso({
 /* ── Diálogos ─────────────────────────────────────────────────────── */
 
 /* Con contenido para elegir (Move to, New group, Complete, Delete case) se abre como drawer; si es sólo una pregunta
-   (Discard, Expire, Present…) es una confirmación chica. Ver Components / UI / Drawer. */
+   (Discard, Expire, Present…) es una confirmación chica. Ver Components / Overlays / Drawer. */
 export function Dialogo({
   titulo, bajada, texto, children, onConfirm, onClose, confirmar = 'Confirm', cierra = true,
 }: {
@@ -211,8 +211,8 @@ export function OpcionRadio({
     <button
       onClick={onClick}
       className={cn(
-        'flex gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
+        'flex gap-3 rounded-lg px-3.5 py-3 text-left transition-colors',
+        on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
       )}
     >
       <RadioMark on={on} className="mt-0.5" />

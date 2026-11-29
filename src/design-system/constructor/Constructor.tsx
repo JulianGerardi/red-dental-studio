@@ -470,7 +470,7 @@ function Editor({ b, cambiar, ctx }: { b: Bloque; cambiar: (x: Partial<Bloque>) 
         </>
       )
     case 'paginacion':
-      return <Elegir label="Pages" value={String(b.paginas)} opciones={['2', '3', '5', '10', '20']} onChange={(v) => c({ paginas: Number(v) })} />
+      return <Elegir label="Screens" value={String(b.paginas)} opciones={['2', '3', '5', '10', '20']} onChange={(v) => c({ paginas: Number(v) })} />
     case 'busqueda':
       return (
         <>

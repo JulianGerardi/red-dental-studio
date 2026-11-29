@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Accion, FilaNotificacion, VACIO, VACIO_FECHAS, type Vista } from './Notifications'
 
 /* La fila de Notifications, documentada como Elements (Playground, Parts, States, Types, Row action, Specs). La
-   pantalla completa está en Pages › Notifications. */
+   pantalla completa está en Screens › Notifications. */
 
 type Args = {
   title: string
@@ -29,7 +29,7 @@ const meta = {
       decisionsFrom: 'pages/Notifications.tsx',
       description: {
         component: [
-          'Una notificación de la pantalla *Notifications* (`@/pages/Notifications`), con la lógica del Inbox de Notion. La pantalla completa, con sus pestañas *Inbox* y *Unread*, está en *Pages*.',
+          'Una notificación de la pantalla *Notifications* (`@/pages/Notifications`), con la lógica del Inbox de Notion. La pantalla completa, con sus pestañas *Inbox* y *Unread*, está en *Screens*.',
           '',
           '**Estados:** *Unread* (punto azul, fondo apenas azul, título en negrita) · *Read* (texto más apagado). Abrirla la marca leída. *Pending* y *Archived* se sacaron (Julián, 2026-10-13).',
           '',
@@ -41,7 +41,7 @@ const meta = {
           '',
           '**En el celular** no hay hover: el ojo queda siempre a la vista (ver *Guidelines › On each device*).',
           '',
-          '**Con muchas notificaciones:** el filtro de fecha (*Elements / Date filter*) en la fila de las pestañas acota los números, la lista y *Mark all as read*; lo de más de una semana se agrupa por mes (*Earlier this month*, *September*…), no en un solo *Older*.',
+          '**Con muchas notificaciones:** el filtro de fecha (*Components / Forms and input / Date filter*) en la fila de las pestañas acota los números, la lista y *Mark all as read*; lo de más de una semana se agrupa por mes (*Earlier this month*, *September*…), no en un solo *Older*.',
           '',
           '**Probalo:** en *Playground* cambiá estado, tipo, texto y hace cuánto llegó desde *Controls*; pasá el mouse por la fila y tocá el ojo.',
         ].join('\n'),
@@ -332,7 +332,7 @@ function Medir() {
       </Bloque>
       <Bloque titulo="Colors" nota="Los tokens de cada parte. Salen de Notifications.tsx y su valor de src/index.css.">
         <Tabla encabezado={['Part', 'Token']} minimo={480}>
-          <tr><td className="font-semibold">Unread row</td><td><Token nombre="info-bg" /> at 50% · dot <Token nombre="dash-blue" /></td></tr>
+          <tr><td className="font-semibold">Unread row</td><td>Sin fondo: dot <Token nombre="dash-blue" /> y el título en bold (regla de Globos y hovers, 2026-11-28)</td></tr>
           <tr><td className="font-semibold">Hover</td><td><Token nombre="surface-subtle" /></td></tr>
           <tr><td className="font-semibold">Icon</td><td><Token nombre="surface-slate" /> · icon <Token nombre="ink-slate" /></td></tr>
           <tr><td className="font-semibold">Action link</td><td><Token nombre="dash-blue" /></td></tr>

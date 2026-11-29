@@ -44,7 +44,7 @@ const meta = {
           '- **Billing:** un link directo a la pantalla de Billing, sin menú. Fee Schedules, Carriers y Coverage Table están sólo en Settings → Billing, y ahí el que queda en azul es Settings.',
           '- **En el celular:** el menú es un panel de 234px que tapa el contenido y se cierra solo al elegir una pantalla (ver *On each device*).',
           '',
-          'El menú del paciente está en *Elements / Patient menu*.',
+          'El menú del paciente está en *Components / Navigation / Patient menu*.',
           '',
           '**Probalo:** en *Playground* elegí la pantalla y usá el botón de la barra de arriba; pasá el mouse por los íconos y por Settings. Con *open* dejás abierto un tooltip o un menú.',
         ].join('\n'),

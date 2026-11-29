@@ -1,6 +1,6 @@
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 
-/* Piezas para documentar un drawer de formulario con la estructura de Elements / Buttons: sus pasos (Parts), sus
+/* Piezas para documentar un drawer de formulario con la estructura de Components / Actions / Buttons: sus pasos (Parts), sus
    estados y sus medidas (Specs). El drawer vivo va en el Playground; acá van las tablas. */
 
 export type PasoDoc = { nombre: string; secciones: string; obligatorios: string }
@@ -53,7 +53,7 @@ export function EstadosDelDrawer({ estados }: { estados: EstadoDoc[] }) {
 export function SpecsDelDrawer({ filas, titulo = 'Specs' }: { filas: [string, string][]; titulo?: string }) {
   return (
     <Lienzo>
-      <Bloque titulo={titulo} nota={titulo === 'Specs' ? 'Lo común a todos los drawers (márgenes, título, secciones sin caja, pie) está en Components / UI / Drawer.' : undefined}>
+      <Bloque titulo={titulo} nota={titulo === 'Specs' ? 'Lo común a todos los drawers (márgenes, título, secciones sin caja, pie) está en Components / Overlays / Drawer.' : undefined}>
         <Tabla encabezado={['Item', 'Value']} minimo={560}>
           {filas.map(([k, v]) => (
             <tr key={k}>

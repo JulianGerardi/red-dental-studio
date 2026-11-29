@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { Switch as SwitchPrimitive } from "radix-ui"
 
 /* Switch: prende o apaga algo que tiene efecto enseguida (un template de
-   consentimiento activo o no). Ver Components / UI / Switch.
+   consentimiento activo o no). Ver Components / Forms and input / Switch.
 
    Por qué así:
    - Switch y no casilla cuando el cambio se aplica al instante; la casilla

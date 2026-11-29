@@ -67,7 +67,7 @@ const SECCIONES: { nombre: string; que: string }[] = [
 export function Mapa({ buscador = true }: { buscador?: boolean }) {
   const entradas = useIndice()
   const [q, setQ] = useState('')
-  /* Las pantallas son stories de un mismo título (Pages): cada una va aparte. */
+  /* Las pantallas son stories de un mismo título (Screens): cada una va aparte. */
   const lista = useMemo(() => {
     if (!entradas) return []
     const pantallas = entradas.filter((e) => e.title === 'Screens' && e.type === 'story').map((e) => ({ ...e, title: `Screens/Screens/${e.name}` }))
@@ -92,7 +92,7 @@ export function Mapa({ buscador = true }: { buscador?: boolean }) {
       {SECCIONES.map((s) => {
         const deSeccion = lista.filter((e) => e.title.split('/')[0] === s.nombre && coincide(e))
         if (!deSeccion.length) return null
-        /* Components y Pages se agrupan por módulo (el segundo nivel). */
+        /* Components y Screens se agrupan por módulo (el segundo nivel). */
         const grupos = new Map<string, Entrada[]>()
         for (const e of deSeccion) {
           const partes = e.title.split('/')

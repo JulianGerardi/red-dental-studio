@@ -108,7 +108,7 @@ export const MoveVisitQuestion: Story = {
   render: () => <MoverVisitaDialog visita="Visit 2" turno={VINCULADA} onConfirm={() => {}} onCancel={() => {}} />,
 }
 
-/* La tarjeta seleccionable base: elegida (borde azul) y sin elegir. */
+/* La tarjeta seleccionable base: elegida (TARJETA_SELECCIONADA) y sin elegir. */
 export const SelectableCard: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -136,7 +136,7 @@ export const Specs: Story = {
       </Bloque>
       <Bloque titulo="Move question">
         <Tabla encabezado={['Part', 'Value']} minimo={560}>
-          <tr><td className="font-semibold">Component</td><td>ConfirmDialog (Elements / ConfirmDialog), 420px, centered; it is a yes or no question, so it is not a drawer</td></tr>
+          <tr><td className="font-semibold">Component</td><td>ConfirmDialog (Components / Overlays / ConfirmDialog), 420px, centered; it is a yes or no question, so it is not a drawer</td></tr>
           <tr><td className="font-semibold">Title</td><td>Move treatment visit?</td></tr>
           <tr><td className="font-semibold">Text</td><td>"Visit N is linked to the appointment on {'{date}'} at {'{time}'}." and "Continuing will unlink this visit from that appointment and link it to the appointment you are saving."</td></tr>
           <tr><td className="font-semibold">Buttons</td><td>Cancel (secondary) · Move visit (primary: it is not destructive, the visit keeps its data)</td></tr>

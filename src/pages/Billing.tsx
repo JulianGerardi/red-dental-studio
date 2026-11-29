@@ -361,7 +361,7 @@ export function AccionesPaciente({ onAccion }: {
   )
 }
 
-/* `inicial` sólo lo usan las stories (Pages › Parts › Billing): la ruta abre en el resumen, sin paciente. */
+/* `inicial` sólo lo usan las stories (Screens › Parts › Billing): la ruta abre en el resumen, sin paciente. */
 const [MES_HOY, DIA_HOY, ANIO_HOY] = HOY_BILLING.split('/').map(Number)
 /** El día de hoy de los datos de prueba (un cargo no se postea con fecha futura). */
 const HOY = new Date(ANIO_HOY, MES_HOY - 1, DIA_HOY)

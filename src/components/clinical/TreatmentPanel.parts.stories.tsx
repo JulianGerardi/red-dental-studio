@@ -56,7 +56,7 @@ function Filtros({ inicial }: { inicial: TipoFiltros }) {
     </div>
   )
 }
-/* Los filtros aplicados en Workflows: un chip por filtro para sacarlo, y Clear. El menú es Elements / Filter. */
+/* Los filtros aplicados en Workflows: un chip por filtro para sacarlo, y Clear. El menú es Components / Forms and input / Filter. */
 export const FiltersApplied: Story = { render: () => <Filtros inicial={{ categorias: ['Questionnaire', 'Emergency'], q: 'history' }} /> }
 
 /* La narrativa guardada, resumida arriba de los pasos. */
@@ -68,4 +68,4 @@ export const Narrative: Story = {
   ),
 }
 
-/* La card Treatment plans del workflow tiene su propia página: Components / Clinical / Treatment plans card. */
+/* La card Treatment plans del workflow tiene su propia página: Modules / Clinical / Treatment plans card. */
