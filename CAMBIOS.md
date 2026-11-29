@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-28
 
+### Salas del Dashboard: hover gris con el filo de las cards ([#243](https://github.com/JulianGerardi/red-dental-studio/pull/243))
+- `OperatoryCard`: en hover, la sala entera en `surface-muted` con borde `black/12` (`white/14` en oscuro), el filo de
+  `shadow-inner-card`; abierta, cabecera `bg-dash-count-bg` y el mismo borde. Reemplaza el `line-row` de #242.
+
 ### Clinical Mode: cards de los exámenes parejas y tooltips como red.dev ([#241](https://github.com/JulianGerardi/red-dental-studio/pull/241))
 - Card de Dental assessment, Periodontal, Extraoral e Intraoral con `TARJETA_PANEL` (sin `border`); el `.chart` de la
   librería como tarjeta interna en `odontogram-theme.css`. Extraoral e Intraoral centran el gráfico.
