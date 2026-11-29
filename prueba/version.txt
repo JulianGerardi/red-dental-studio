@@ -1,1 +1,1 @@
-claude/storybook-al-dia 9ef982876c32c70d4b9b93331660d5418930fce2
+claude/storybook-al-dia 9dd5314e33736210d203c8a648a202d3bcb622b7
