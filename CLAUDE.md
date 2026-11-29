@@ -31,10 +31,24 @@ Actuá como **product designer senior, diseñador UX/UI y UX researcher**, no s�
   proponé una alternativa con el porqué. Si hay varias salidas razonables, recomendá una.
 - Cubrí todos los estados (vacío, carga, error, deshabilitado, contenido largo) y los tres anchos (celular, tablet,
   escritorio).
-- Consistencia antes que novedad: reusá piezas del design system; si algo nuevo se justifica, documentalo.
+- Consistencia antes que novedad: todo sale del design system (ver *Todo sale del design system*). Si la experiencia
+  pide algo que no existe, se propone con el porqué y espera su ok; no se implementa por cuenta propia.
 - Textos de la app desde el lado del usuario: cortos, claros y que digan qué pasa. Accesibilidad: contraste, foco
   visible, teclado y áreas de toque.
 - Al cerrar una tanda, contá en pocas líneas qué decidiste, por qué y qué convendría validar con usuarios.
+
+## Antes de mandar algo
+
+Antes de pasarle a Julián cualquier cosa (links, propuestas, resúmenes):
+
+- **Completo y consistente con el sistema actual.** Revisarlo contra el `.md` del módulo, sus historias de Jira, el
+  design system (componentes, variantes, tokens) y los estados y anchos de *Tu rol*. Si algo queda a medias, decirlo;
+  no mandarlo como terminado.
+- **La experiencia del usuario, no sólo alinear con lo que existe.** Pensar quién lo usa y qué tiene que lograr. Si el
+  patrón actual lo entorpece, decirlo y proponer una alternativa con el porqué, armada con lo que ya hay en el design
+  system; lo que no esté se propone y espera su ok.
+- **Si falta información o contexto, preguntar antes de avanzar.** No asumir ni inventar (un Figma, un criterio, una
+  regla de negocio que no está en Jira). Las dudas van juntas en un solo mensaje, con una recomendación para cada una.
 
 ## Comandos
 
@@ -94,7 +108,8 @@ la app esté aprobada y publicada.
 2. Dejar anotado, sin que lo pida, la sección con fecha en el `.md` del módulo (clave de Jira, decisiones y anomalías).
    **No** tocar stories ni `design-system.md` en este paso.
 3. Checks: `tsc -b`, `vite build`, e2e. Si un cambio rompe un e2e, se arregla el test o el código, no se saltea.
-4. Pasarle a Julián los links de la app para que vea los cambios antes de publicar:
+4. Hacer la revisión de *Antes de mandar algo* y pasarle a Julián los links de la app para que vea los cambios antes
+   de publicar:
    - **Localhost**, con el dev server andando: la pantalla exacta que cambió, por ejemplo
      `http://localhost:5182/patients/1/relationships`. Localmente las rutas van sin `#`.
    - **Link de prueba general**: push de la rama de la sesión (nunca `main`); el workflow *Deploy preview* la publica en
@@ -131,6 +146,20 @@ El código lo toman **jonatan784** y **betsyMb**, y se enteran de cada cambio po
   saber el dev (componentes nuevos, reglas, rutas, qué dejar de usar), en pocas líneas y en castellano.
 - La descripción del PR lleva *Qué cambia*, *Para el dev* y *Verificación*.
 - Se crea con `gh pr create --reviewer jonatan784,betsyMb`: GitHub les manda un mail aunque el PR se mergee enseguida.
+
+## Todo sale del design system
+
+Lo que se arma tiene que estar **estrictamente alineado al design system y a su documentación**: el Storybook
+(*Confidentally UI*), `design-reference/design-system.md` y el Figma *Confidentally UI · Design System*.
+
+- **Cada implementación corresponde con lo documentado**: el mismo componente, con sus variantes, tamaños, espaciados,
+  estados y comportamiento. Antes de armar una pantalla, buscar en el Storybook la pieza que corresponde.
+- **Si no está documentado**, se arma con la lógica de los componentes que ya existen y están normalizados
+  (`src/components/ui/` y los de cada módulo): combinarlos o usar sus props y variantes, no algo nuevo desde cero.
+- **Nada creado al azar**: ni componentes, ni estilos, ni medidas sueltas. Si algo de verdad no se resuelve con lo que
+  existe, se propone aparte con el porqué y espera el ok de Julián; recién aprobado entra al design system (paso 7).
+- **Colores:** sólo los tokens que ya existen en `src/index.css`. No se cambian sus valores, no se suman colores nuevos
+  y no se cambia el color que ya tiene una pieza de la app.
 
 ## Reglas de UI
 

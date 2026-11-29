@@ -3,6 +3,17 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-11-29
+
+### CLAUDE.md: revisar antes de mandar y todo sale del design system ([#244](https://github.com/JulianGerardi/red-dental-studio/pull/244))
+- **Antes de mandar algo:** completo y consistente con el sistema actual, pensado desde la experiencia del usuario y, si
+  falta información o contexto, se pregunta antes de avanzar.
+- **Todo sale del design system:** cada implementación corresponde con lo documentado en el Storybook y el Figma del
+  design system; si no está, se arma con la lógica de los componentes normalizados. Nada creado al azar y sin tocar
+  los colores establecidos (sólo tokens de `src/index.css`, sin cambiar valores ni sumar colores). Lo que no se resuelva
+  con lo que existe se propone y espera el ok de Julián.
+- **Para el dev:** sólo reglas de trabajo; no cambian componentes, rutas ni tokens.
+
 ## 2026-11-28
 
 ### Salas del Dashboard: hover gris con el filo de las cards ([#243](https://github.com/JulianGerardi/red-dental-studio/pull/243))
