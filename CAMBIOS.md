@@ -5,6 +5,19 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
+### Auditoría de consistencia, Storybook como Atlassian y PDFs con su historial ([#245](https://github.com/JulianGerardi/red-dental-studio/pull/245))
+- **Un valor por estado:** deshabilitado `opacity-40`, foco `outline-2 outline-offset-2 outline-dash-blue`, `shadow-xs` en
+  campos y botones, controles de 28 / 32 / 36 (nada de 40). Regla en `design-reference/figma/README.md`.
+- **Tablas:** la chica dentro de una card, popover o drawer usa `TABLA_MINI_ENCABEZADO` / `TABLA_MINI_FILA` (`lib/estilos`);
+  pill md en celdas de tabla, sm en cards y listas.
+- **Nuevo:** `Button variant="tonal"` para los botones celestes (Clinical Mode, Apply credit, Generate narrative).
+- **Dejar de usar:** `<input type="checkbox">` (va `ui/checkbox`), `disabled:opacity-50`, `ring` para el foco y la sombra
+  arbitraria. Se borraron `clinical/panels.tsx` y `RecordRow`.
+- **Storybook:** secciones Foundations, Components (por categoría), Patterns, Content, Modules, Screens y Resources; los ids de
+  las páginas cambiaron (`elements-*` → `components-<categoría>-*`, `components-<módulo>-*` → `modules-*`, `pages--*` →
+  `screens--*`). Detalle en `design-reference/design-system.md` (2026-11-28).
+- **PDFs:** `pdfs.json` suma `changes` (fecha y qué) por documento; Prescription pasa a *Same as the app*.
+
 ### CLAUDE.md: revisar antes de mandar y todo sale del design system ([#244](https://github.com/JulianGerardi/red-dental-studio/pull/244))
 - **Antes de mandar algo:** completo y consistente con el sistema actual, pensado desde la experiencia del usuario y, si
   falta información o contexto, se pregunta antes de avanzar.
