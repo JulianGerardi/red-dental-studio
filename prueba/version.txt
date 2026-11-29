@@ -1,1 +1,1 @@
-claude/cards-examenes 745708ac07fddaef0ea76dce89152aea5168fa24
+claude/rooms-hover-stroke 742d2e98b868db18f90bd067f42ccf87b1073e8c
