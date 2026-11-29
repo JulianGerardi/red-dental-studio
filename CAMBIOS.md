@@ -10,6 +10,8 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   librería como tarjeta interna en `odontogram-theme.css`. Extraoral e Intraoral centran el gráfico.
 - Sin tooltip en Add Procedure, Add Condition, View Problem List (`conTexto`) y No finding. `BotoneraDientes`: tooltip
   con el texto de red.dev (`ayuda`) sólo en arcadas, cuadrantes, Mouth, Clear y flechas; se va `angosto`.
+- Pills de Referrals / Medications / Conditions / Allergy con radio de 8 px (`rounded-lg`) y su desplegable de 560 px
+  (`ClinicalPopover` suma `anchoMinimo`, por defecto 360), como en el Patient Dashboard.
 
 ### Clinical Mode: Periodontal del alto de Dental assessment ([#240](https://github.com/JulianGerardi/red-dental-studio/pull/240))
 - `ExamLayout` suma `findingsAlAlto`: Findings hasta el final del examen con scroll adentro. Lo usan Dental assessment y

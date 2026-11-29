@@ -23,9 +23,12 @@ export function ClinicalPopover({
   onEdit,
   onDelete,
   onClose,
+  anchoMinimo = 360,
 }: {
   title: string
   anchor: DOMRect
+  /** Ancho mínimo del panel; colgado de un contador de la barra clínica, el del dashboard (560). */
+  anchoMinimo?: number
   items: ClinicalItem[]
   onAdd: () => void
   onEdit: (it: ClinicalItem) => void
@@ -54,7 +57,7 @@ export function ClinicalPopover({
      Toma el ancho del ancla, pero nunca menos de 300: colgado de una card del
      dashboard eso es el ancho de la card, y colgado de un contador de la barra
      clínica —46px— el panel quedaba en una tira ilegible. */
-  const ancho = Math.min(Math.max(anchor.width, 360), window.innerWidth - 16)
+  const ancho = Math.min(Math.max(anchor.width, anchoMinimo), window.innerWidth - 16)
   const left = Math.max(8, Math.min(anchor.left, window.innerWidth - ancho - 8)) + window.scrollX
   const [top, setTop] = useState(anchor.bottom + 6 + window.scrollY)
 

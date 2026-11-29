@@ -4803,3 +4803,14 @@ no tiene.
   teeth", Clear "Clear selection" y las flechas "Previous tooth" / "Next tooth". Los textos de la botonera ya no se
   esconden en pantallas angostas (red.dev los muestra siempre).
 - El botón de View Problem List del Overview (sólo ícono) conserva su tooltip: sin él no se sabe qué hace.
+
+### Sexta vuelta (2026-11-28): pills de Referrals, Medications, Conditions y Allergy como el Patient Dashboard
+
+Julián: igualar esas pills a las cards clínicas del Patient Dashboard, manteniendo lo que ya tienen: el radio y el
+desplegable, que se veía muy junto.
+
+- **Radio de 8 px** (`rounded-lg`), el de las cards clínicas del dashboard, en vez de pill redonda. Mismo botón
+  secondary sm, mismo Globo y mismo abierto en azul pleno (`SELECCIONADO`).
+- **El desplegable mide 560 px** (`ClinicalPopover anchoMinimo`), como el que cuelga de una card del dashboard (~576 a
+  1536). Con 360 px el nombre, la dosis, la fecha, el estado y las acciones quedaban apretados. Mismo separación al
+  ancla (6 px) y mismo contenido. En pantallas angostas no pasa del ancho de la ventana.
