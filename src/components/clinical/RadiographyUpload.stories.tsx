@@ -3,7 +3,7 @@ import { RadiographyUpload } from './RadiographyUpload'
 import { escribir } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/RadiographyUpload',
+  title: 'Modules/Clinical/RadiographyUpload',
   component: RadiographyUpload,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { onCancel: () => {}, onSave: () => {} },

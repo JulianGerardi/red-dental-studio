@@ -5,7 +5,8 @@ import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
-import { TARJETA_PANEL } from '@/lib/estilos'
+import { TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Alert } from '@/components/ui/alert'
 import { COLOR, completar, variablesDe } from '@/pdfs/marco'
 import { CATEGORIAS, PDFS, ejemploDe, htmlDe, llevaFirmas, sinFirmas, type Pdf } from '@/pdfs/plantillas'
 
@@ -44,6 +45,7 @@ export default function Pdfs() {
       <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-faint">
         The documents the platform generates as PDF. They all share one A4 sheet; only the sections and the {'{{variables}}'} change.
       </p>
+      <Ultimos />
 
       {/* En celular la lista se vuelve un select, como en la página de mails. */}
       <label className="mt-4 block lg:hidden">
@@ -73,7 +75,7 @@ export default function Pdfs() {
                   aria-current={p.id === pdf.id ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-dash-blue',
-                    p.id === pdf.id ? 'bg-dash-count-bg font-semibold text-dash-blue' : 'text-ink-soft hover:bg-surface-muted',
+                    p.id === pdf.id ? `${TARJETA_SELECCIONADA} font-semibold text-ink` : 'text-ink-soft hover:bg-surface-muted',
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{p.nombre}</span>
@@ -125,6 +127,19 @@ export default function Pdfs() {
   )
 }
 
+const fechaCorta = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+
+/* Lo último que cambió en las plantillas: para que el backend sepa qué actualizar sin abrir cada documento. */
+function Ultimos() {
+  const ultima = PDFS.flatMap((p) => p.cambios.map(([f]) => f)).sort().at(-1) ?? ''
+  const tocados = PDFS.filter((p) => p.cambios.some(([f]) => f === ultima))
+  return (
+    <Alert tone="info" className="mt-4 max-w-[920px]" title={`Updated ${fechaCorta(ultima)}`}>
+      {tocados.length === PDFS.length ? `All ${PDFS.length} templates` : `${tocados.length} of ${PDFS.length} templates (${tocados.map((p) => p.nombre).join(', ')})`} changed. Each document lists its changes under Changes; pdfs.json carries them in <code className="font-mono text-[12px]">changes</code>.
+    </Alert>
+  )
+}
+
 function FichaPdf({ pdf }: { pdf: Pdf }) {
   const { variables, listas } = useMemo(() => variablesDe(htmlDe(pdf), ejemploDe(pdf, ASSETS)), [pdf])
   const filas: [string, React.ReactNode][] = [
@@ -151,11 +166,20 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
         ))}
         {pdf.completado && (
           <>
-            <dt className="text-ink-muted">Proposed</dt>
+            <dt className="text-ink-muted">{pdf.origen === 'propuesta' ? 'Proposed' : 'Added'}</dt>
             <dd className="text-ink">{pdf.completado.join(' · ')}</dd>
           </>
         )}
       </dl>
+      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Changes</p>
+      <ol className="flex flex-col gap-1.5">
+        {pdf.cambios.map(([fecha, que], i) => (
+          <li key={`${fecha}-${i}`} className="grid grid-cols-[96px_1fr] gap-x-3 text-[13px]">
+            <time dateTime={fecha} className="text-ink-muted tabular-nums">{fechaCorta(fecha)}</time>
+            <span className="text-ink">{que}</span>
+          </li>
+        ))}
+      </ol>
       <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Variables ({variables.length})</p>
       <ul className="flex flex-wrap gap-1.5">{variables.map((v) => chip(`{{${v}}}`))}</ul>
       {Object.keys(listas).length > 0 && (

@@ -3,7 +3,7 @@ import { ReviewExamDialog } from './ReviewExamDialog'
 import { escribir } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/Dental/ReviewExamDialog',
+  title: 'Modules/Clinical/Dental/ReviewExamDialog',
   component: ReviewExamDialog,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { open: true, onCancel: () => {}, onConfirm: () => {} },

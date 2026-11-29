@@ -38,7 +38,7 @@ export const primeroDelMes = (d: Date) => new Date(d.getFullYear(), d.getMonth()
 
 /* El campo de fecha, compartido con DateFilter para que no se separen. */
 export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
-  'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-xs transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0',
   variant === 'field'
     ? 'h-8 hover:border-line-strong focus:outline-none focus-visible:border-dash-blue'
     : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
@@ -112,7 +112,7 @@ export function MonthCalendar({
               onMouseEnter={() => onHover?.(d)}
               onFocus={() => onHover?.(d)}
               className={cn(
-                'relative flex size-9 items-center justify-center rounded-md text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-35',
+                'relative flex size-9 items-center justify-center rounded-md text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-40',
                 extremo ? 'bg-primary text-primary-foreground' : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-surface-muted',
                 !extremo && sameDay(d, new Date()) && 'font-semibold text-dash-blue',
                 !extremo && !medio && fuera && 'text-muted-foreground opacity-50',

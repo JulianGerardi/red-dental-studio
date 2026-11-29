@@ -7,7 +7,7 @@ import { Pill } from './pill'
 import { Bloque, Lienzo } from '@/design-system/kit'
 
 const meta = {
-  title: 'Elements/Appointment popover',
+  title: 'Components/Overlays/Appointment popover',
   component: FichaCabecera,
   decorators: [(S) => <MemoryRouter><S /></MemoryRouter>],
   parameters: {

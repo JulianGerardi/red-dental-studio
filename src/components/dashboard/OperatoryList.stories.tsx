@@ -21,7 +21,7 @@ const turnos = (n: number): (Appointment & { completado?: boolean })[] =>
 type Args = { rooms: number; width: number }
 
 const meta = {
-  title: 'Components/Dashboard/Operatory list',
+  title: 'Modules/Dashboard/Operatory list',
   parameters: {
     layout: 'padded',
     docs: {

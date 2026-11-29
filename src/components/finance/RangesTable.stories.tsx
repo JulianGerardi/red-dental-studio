@@ -7,7 +7,7 @@ import { COBERTURAS, type Rango, type TipoCobertura } from '@/data/finanzas'
 type Args = { tabla: string; tipo: TipoCobertura; ancho: number }
 
 const meta = {
-  title: 'Components/Finance/RangesTable',
+  title: 'Modules/Finance/RangesTable',
   parameters: {
     layout: 'padded',
     docs: {

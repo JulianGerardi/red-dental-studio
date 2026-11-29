@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AppointmentCard } from './AppointmentCard'
 
 const meta = {
-  title: 'Components/Dashboard/AppointmentCard',
+  title: 'Modules/Dashboard/AppointmentCard',
   component: AppointmentCard,
   args: {
     appt: { name: 'Noah James', initials: 'NJ', provider: 'Dr. Elena Martinez', operatory: 'Operatory 2', time: '10:00', accion: 'Check out' },

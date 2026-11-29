@@ -14,7 +14,7 @@ const tareas = (n: number) => DIA_CARGADO.tasks.slice(0, n).map((t, i) => <TaskR
 type Args = { title: string; tone: ListGroupTone; items: number; collapsible: boolean; limit: number }
 
 const meta = {
-  title: 'Elements/List group',
+  title: 'Components/Text and data display/List group',
   parameters: {
     layout: 'padded',
     docs: {

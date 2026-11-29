@@ -25,7 +25,7 @@ const etiquetas = (lista: OpcionVista[], todos: string) =>
 type Args = { width: number; status: string; provider: string; room: string; search: string; longNames: boolean }
 
 const meta = {
-  title: 'Components/Scheduling/ViewFiltersPanel',
+  title: 'Modules/Scheduling/ViewFiltersPanel',
   parameters: {
     layout: 'padded',
     docs: {

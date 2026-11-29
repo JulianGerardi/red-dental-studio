@@ -5,7 +5,7 @@ import { EstadosDelDrawer, PasosDelDrawer, SpecsDelDrawer } from '@/design-syste
 import { escribir, esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Patients/AddRelationshipDrawer',
+  title: 'Modules/Patients/AddRelationshipDrawer',
   component: AddRelationshipDrawer,
   parameters: {
     layout: 'fullscreen',

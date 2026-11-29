@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { EditFindingDrawer, EditFindingView } from './EditFindingDrawer'
 
 const meta = {
-  title: 'Components/Clinical/Dental/EditFindingDrawer',
+  title: 'Modules/Clinical/Dental/EditFindingDrawer',
   component: EditFindingDrawer,
   parameters: {
     layout: 'fullscreen',
@@ -12,7 +12,7 @@ const meta = {
         component: [
           'Editar un finding, en el mismo drawer de la derecha que New Procedure/New Condition: estado, fecha, zona, condición y descriptores arriba (`FindingCard`); Provider, Surfaces (si tiene pieza) y Notes abajo.',
           '',
-          '**Descriptors sólo en una condition** (`finding.kind === "condition"`): la guía visual de [DescriptorFields](/docs/components-clinical-dental-descriptorfields--docs), cargada con lo que ya tenía elegido. Un procedure no la lleva.',
+          '**Descriptors sólo en una condition** (`finding.kind === "condition"`): la guía visual de [DescriptorFields](/docs/modules-clinical-dental-descriptorfields--docs), cargada con lo que ya tenía elegido. Un procedure no la lleva.',
           '',
           '**Probalo:** en *Default* tocá otra píldora de Borders o Surface y guardá: la línea "Descriptors" de la card de arriba no cambia -es una foto de cuando se abrió el drawer-, pero la Problem List sí queda con lo nuevo.',
         ].join('\n'),

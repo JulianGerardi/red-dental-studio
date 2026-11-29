@@ -272,3 +272,19 @@ Lab order (8) y Prescription (1) de red.dev, en sólo lectura.
 - **Referred Provider** imprime teléfono, mail y dirección: `ProveedorDerivacion` los guarda y New provider los carga.
 - `pdfs.json › sample_data` trae sólo lo que usa cada plantilla.
 - Pendiente (baja): con dentición Primary queda un hueco entre el título y el dibujo (las dos arcadas comparten viewBox).
+
+## 2026-11-28 · Historial de cambios por documento y Prescription como la app (CON-2212, CON-2354, CON-2321)
+
+Julián: "actualizá el archivo de pdf con lo nuevo que hicimos". Las plantillas ya seguían al código (`pdfs:exportar
+--check` en verde); lo que no decía la página era **qué cambió**, y dos documentos seguían con un estado viejo.
+
+1. **`cambios` en cada plantilla** (`Pdf.cambios`: fecha y qué, lo último primero) con lo de las tandas del 25, 27 y 28:
+   la página lo muestra en *Changes* de cada documento y arriba un aviso con la última fecha y cuántas plantillas
+   cambiaron. `pdfs.json` lo lleva en `changes` (`date`, `what`) para el backend.
+2. **Prescription pasa a *Same as the app*:** desde el 27 la app abre esta plantilla desde la receta (Clinical Mode,
+   Pending tasks) y los campos son los de New prescription; el PDF real de red.dev ya se comparó. Suma CON-2212 y CON-2354.
+3. **Referral sigue como propuesta**, pero sin la línea vieja *"the app PDF only lists the task data"* (dejó de ser
+   cierto el 27): lo propuesto es el armado, porque no hay un PDF de Referral en red.dev para comparar. Suma CON-2321 y
+   CON-2323.
+4. En los documentos *Same as the app*, lo completado se rotula *Added* (antes *Proposed*, que confundía).
+5. La lista de la izquierda marca el documento elegido con `TARJETA_SELECCIONADA` (regla de *Seleccionado*).

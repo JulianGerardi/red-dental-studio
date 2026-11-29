@@ -4,7 +4,7 @@ import { ChargeAdjustmentPanel } from './ChargeAdjustmentPanel'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Ledger/ChargeAdjustmentPanel',
+  title: 'Modules/Ledger/ChargeAdjustmentPanel',
   component: ChargeAdjustmentPanel,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { movs: MOVIMIENTOS, garante: GUARANTOR, dependientes: DEPENDIENTES, onCancelar: () => {}, onGuardar: () => {} },

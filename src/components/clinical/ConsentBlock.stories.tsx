@@ -3,7 +3,7 @@ import { ConsentBlock } from './ConsentBlock'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/ConsentBlock',
+  title: 'Modules/Clinical/ConsentBlock',
   component: ConsentBlock,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
 } satisfies Meta<typeof ConsentBlock>

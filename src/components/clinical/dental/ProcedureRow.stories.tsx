@@ -10,7 +10,7 @@ const D0120 = PROCEDURES.find((p) => p.code === 'D0120')!
 const D2140 = PROCEDURES.find((p) => p.code === 'D2140')!
 
 const meta = {
-  title: 'Components/Clinical/Dental/ProcedureRow',
+  title: 'Modules/Clinical/Dental/ProcedureRow',
   component: ProcedureRow,
   parameters: {
     layout: 'padded',

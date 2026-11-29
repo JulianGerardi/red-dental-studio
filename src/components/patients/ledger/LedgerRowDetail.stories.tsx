@@ -69,7 +69,7 @@ function Ejemplo({ transaccion, ancho }: Args) {
 }
 
 const meta = {
-  title: 'Components/Ledger/LedgerRowDetail',
+  title: 'Modules/Ledger/LedgerRowDetail',
   parameters: {
     layout: 'padded',
     docs: {

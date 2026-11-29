@@ -5,7 +5,7 @@ import { Arch, ToothCell } from './Odontogram'
 const exam = makeMockExam()
 
 const meta = {
-  title: 'Components/Clinical/Odontogram parts',
+  title: 'Modules/Clinical/Odontogram parts',
   parameters: { layout: 'padded' },
 } satisfies Meta
 

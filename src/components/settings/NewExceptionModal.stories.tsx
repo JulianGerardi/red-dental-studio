@@ -3,7 +3,7 @@ import { NewExceptionModal } from './NewExceptionModal'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Settings/NewExceptionModal',
+  title: 'Modules/Settings/NewExceptionModal',
   component: NewExceptionModal,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { onClose: () => {}, onGuardar: () => {} },

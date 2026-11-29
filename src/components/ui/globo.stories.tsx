@@ -4,7 +4,7 @@ import { Globo } from './globo'
 import { Bloque, ConRotulo, Lienzo, Muestras, Tabla, Token } from '@/design-system/kit'
 
 const meta = {
-  title: 'Elements/Counts',
+  title: 'Components/Status indicators/Counts',
   component: Globo,
   parameters: {
     layout: 'padded',

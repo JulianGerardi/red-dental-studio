@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Link, useNavigate } from 'react-router-dom'
@@ -227,7 +228,7 @@ export function PatientSidePanel({
         <Link
           to={`${basePath}/clinical-mode`}
           data-tour="pat-clinical-mode"
-          className="text-dash-blue flex w-full items-center justify-center gap-2 rounded-md bg-info-bg py-2 text-[13px] font-medium transition-colors hover:bg-info-strong-bg"
+          className={buttonClasses({ variant: 'tonal', className: 'w-full' })}
         >
           <Eye className="size-3.5" /> Clinical Mode
         </Link>
@@ -244,7 +245,7 @@ export function PatientSidePanel({
             <Link
               to={`${basePath}/clinical-mode`}
               aria-label="Clinical Mode"
-              className="text-dash-blue flex size-9 items-center justify-center rounded-md bg-info-bg transition-colors hover:bg-info-strong-bg"
+              className={buttonClasses({ variant: 'tonal', iconOnly: true })}
             >
               <Eye className="size-4" />
             </Link>
@@ -291,7 +292,7 @@ export function PatientSidePanel({
       )}>
         {NAV.map(({ key, icon: Icon, to }) => {
           const clase = cn(
-            'flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
+            'flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
             FOCO,
             'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
             colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',

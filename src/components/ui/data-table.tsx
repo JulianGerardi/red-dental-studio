@@ -192,7 +192,7 @@ export function DataTable<T>({
   return (
     <div className={cn('flex flex-col gap-3', llenar && 'lg:min-h-0 lg:flex-1')}>
       {hayBarra && (
-        <div className={cn('flex flex-wrap items-center gap-2', inactiva && 'pointer-events-none opacity-50')} aria-disabled={inactiva || undefined}>
+        <div className={cn('flex flex-wrap items-center gap-2', inactiva && 'pointer-events-none opacity-40')} aria-disabled={inactiva || undefined}>
           {toolbarStart}
           {search && (
             <div className="relative w-[260px] max-w-full">
@@ -203,7 +203,7 @@ export function DataTable<T>({
                 onChange={(e) => { setQ(e.target.value); reiniciar() }}
                 placeholder={search.placeholder ?? 'Search'}
                 aria-label={search.placeholder ?? 'Search'}
-                className="h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
+                className="h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
               />
             </div>
           )}

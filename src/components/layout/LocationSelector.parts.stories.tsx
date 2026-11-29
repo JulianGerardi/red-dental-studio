@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Fila, LOCATIONS } from './LocationSelector'
 
-const meta = { title: 'Components/Layout/LocationSelector parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Layout/LocationSelector parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

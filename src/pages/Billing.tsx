@@ -89,7 +89,7 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
     key: 'pendiente', header: 'Trans. bal.', width: 80, align: 'right',
     cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-faint">—</span>),
   },
-  estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'} size="sm">{m.estado}</Pill> },
+  estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'}>{m.estado}</Pill> },
 }
 /* Resumen y Guarantor View: las columnas de actividad de red.dev. Patient View: las del Ledger del paciente (CDT Code y el
    Type con nombre completo), como red.dev, sin Ledger Bal. (los saldos de la cuenta salieron de Billing el 2026-10-19). */
@@ -135,7 +135,7 @@ export function ResultadoPaciente({ paciente, saldo, elegido, onElegir }: {
       onClick={onElegir}
       className={cn(
         TARJETA_INTERNA,
-        'flex w-full items-center gap-2.5 p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring',
+        'flex w-full items-center gap-2.5 p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
         elegido ? 'bg-dash-count-bg' : 'hover:bg-surface-muted',
       )}
     >

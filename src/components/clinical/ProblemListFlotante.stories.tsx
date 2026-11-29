@@ -3,7 +3,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { ProblemListFlotante } from './ProblemListFlotante'
 
 const meta = {
-  title: 'Components/Clinical/ProblemListFlotante',
+  title: 'Modules/Clinical/ProblemListFlotante',
   component: ProblemListFlotante,
   parameters: {
     layout: 'fullscreen',

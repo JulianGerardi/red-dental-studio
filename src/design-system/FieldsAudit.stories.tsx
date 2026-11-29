@@ -4,7 +4,7 @@ import { elementosDe, meta as datos, recetas, type Receta } from './Recipes'
 import { ColoresEnUso, EstadosDeLaApp, ROLES_COLOR, TamanosEnUso, TodoLoEncontrado } from './spec'
 
 const meta = {
-  title: 'Audit/Fields in code',
+  title: 'Resources/Audit/Fields in code',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

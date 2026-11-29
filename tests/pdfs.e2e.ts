@@ -10,9 +10,13 @@ test('Elegir un PDF muestra cuándo se genera, de dónde sale el diseño, sus va
 
   await screen.getByRole('link', /^Prescription/).tap()
   await expect(screen.getByRole('heading', /^Prescription$/)).toBeVisible()
-  await expect(screen.getByText(/^Proposal · pending approval$/)).toBeVisible()
+  await expect(screen.getByText(/^Same as the app$/)).toBeVisible()
   await expect(screen.getByText(/^\{\{#medications\}\}$/)).toBeVisible()
   await expect(screen.getByText(/^\{\{drug_name\}\}$/)).toBeVisible()
+  await expect(screen.getByText(/^Prescription ID back/)).toBeVisible()
+
+  await screen.getByRole('link', /^Referral/).tap()
+  await expect(screen.getByText(/^Proposal · pending approval$/)).toBeVisible()
 })
 
 test('La vista previa cambia entre datos de ejemplo, variables y el PDF, y entre firmado y sin firmar', async ({ app, screen }) => {

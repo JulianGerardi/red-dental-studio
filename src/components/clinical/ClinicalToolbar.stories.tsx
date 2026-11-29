@@ -4,7 +4,7 @@ import type { Pestana } from '@/data/clinical-mode'
 import { ClinicalToolbar } from './ClinicalToolbar'
 
 const meta = {
-  title: 'Components/Clinical/ClinicalToolbar',
+  title: 'Modules/Clinical/ClinicalToolbar',
   component: ClinicalToolbar,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { pestana: 'Vitals' as Pestana, onPestana: () => {} },

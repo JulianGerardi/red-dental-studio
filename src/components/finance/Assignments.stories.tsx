@@ -7,7 +7,7 @@ import { ARANCELES, ASEGURADORAS, PLANES } from '@/data/finanzas'
 type Args = { feeSchedule: string; vista: 'Count' | 'Drawer' }
 
 const meta = {
-  title: 'Components/Finance/Assignments',
+  title: 'Modules/Finance/Assignments',
   parameters: {
     layout: 'padded',
     docs: {

@@ -108,11 +108,11 @@ export function Medidor({
       >
         <path d={d} fill="none" stroke="#dbeafe" strokeWidth={GROSOR} strokeLinecap="round" />
         <path
-          d={d} fill="none" stroke={color} strokeWidth={GROSOR} strokeLinecap="round"
+          d={d} fill="none" style={{ stroke: color }} strokeWidth={GROSOR} strokeLinecap="round"
           strokeDasharray={LARGO} strokeDashoffset={LARGO * (1 - pct)}
         />
         <circle cx={kx} cy={ky} r={GROSOR / 2 + 4} fill="#fff" />
-        <circle cx={kx} cy={ky} r={GROSOR / 2 - 3} fill={color} />
+        <circle cx={kx} cy={ky} r={GROSOR / 2 - 3} style={{ fill: color }} />
       </svg>
       {/* El valor se apoya en la base del semicírculo, que es donde el arco
           deja aire. */}
@@ -187,7 +187,7 @@ export function TarjetaVital({ v, aviso: conAviso }: { v: Vital; aviso?: boolean
   const principal = v.campos[0]
   const pct = Math.min(1, Math.max(0, (valores[0] - principal.min) / (principal.max - principal.min)))
   const estado = estadoDe(valores[0], principal.min, principal.max)
-  const color = estado === 'Normal' ? '#1d56bc' : VITAL_COLOR[estado].arco
+  const color = estado === 'Normal' ? 'var(--color-dash-blue)' : VITAL_COLOR[estado].arco
   const texto = v.campos.length > 1 ? `${valores[0]}/${valores[1]}` : String(valores[0])
 
   return (

@@ -4,7 +4,7 @@ import { CountryFlag } from './country-flag'
 
 /* La bandera de un país, decorativa: el código o el nombre van al lado en texto (patients.md, 2026-11-04). */
 const meta = {
-  title: 'Components/UI/CountryFlag',
+  title: 'Components/Forms and input/CountryFlag',
   component: CountryFlag,
   parameters: {
     layout: 'padded',

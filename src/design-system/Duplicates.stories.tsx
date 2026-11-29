@@ -25,7 +25,7 @@ import { Codigo, Page, Seccion } from './Page'
    dibuja con su código real y se mide en pantalla (tamaño, radio, borde,
    fondo), así las diferencias salen del DOM y no de una descripción. */
 const meta = {
-  title: 'Audit/Duplicates',
+  title: 'Resources/Audit/Duplicates',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

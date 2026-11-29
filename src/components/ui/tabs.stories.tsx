@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CalendarDays, CreditCard, FileText, Receipt } from 'lucide-react'
-import { Tabs, type TabItem } from './tabs'
+import { MemoryRouter } from 'react-router-dom'
+import { TabLinks, Tabs, type TabItem } from './tabs'
 import { Bloque, ConRotulo, Lienzo, Muestras, Tabla, Token, useMedidas } from '@/design-system/kit'
 
 const NOMBRES = ['Transactions', 'Patient Payment', 'Credit Adjustment', 'Charge Adjustment', 'Statements', 'Claims', 'Payment Plans', 'Collections', 'Refunds', 'Write-offs']
@@ -20,7 +21,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Tabs',
+  title: 'Components/Navigation/Tabs',
   parameters: {
     layout: 'padded',
     docs: {
@@ -204,5 +205,24 @@ export const Specs: Story = {
         </Tabla>
       </Bloque>
     </Lienzo>
+  ),
+}
+
+/* Pestañas que cambian de pantalla: links con aria-current (Billing en Settings, 2026-11-26). */
+export const Links: Story = {
+  name: 'TabLinks (screens)',
+  parameters: { controls: { disable: true }, router: false },
+  render: () => (
+    <MemoryRouter initialEntries={['/settings/finance/carriers']}>
+      <Lienzo>
+        <Bloque titulo="TabLinks" nota="El mismo dibujo que Tabs, pero cada opción es otra pantalla: un link con aria-current, que respeta el aviso de cambios sin guardar y se puede abrir en otra pestaña. Settings › Billing: Fee schedules · Carriers · Coverage tables.">
+          <TabLinks aria-label="Billing sections" actual="/settings/finance/carriers" items={[
+            { to: '/settings/finance/fee-schedule', label: 'Fee schedules' },
+            { to: '/settings/finance/carriers', label: 'Carriers' },
+            { to: '/settings/finance/coverage-table', label: 'Coverage tables' },
+          ]} />
+        </Bloque>
+      </Lienzo>
+    </MemoryRouter>
   ),
 }

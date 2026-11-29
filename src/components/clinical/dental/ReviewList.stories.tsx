@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ReviewList } from './ReviewList'
 
 const meta = {
-  title: 'Components/Clinical/Dental/ReviewList',
+  title: 'Modules/Clinical/Dental/ReviewList',
   component: ReviewList,
   args: {
     reviews: [

@@ -3,7 +3,7 @@ import { conHelp } from '@/design-system/decorators'
 import { Sidebar } from './Sidebar'
 
 const meta = {
-  title: 'Components/Layout/Sidebar',
+  title: 'Modules/Layout/Sidebar',
   component: Sidebar,
   args: { expanded: false },
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },

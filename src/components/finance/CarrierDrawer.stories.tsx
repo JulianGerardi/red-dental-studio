@@ -5,7 +5,7 @@ import { EstadosDelDrawer, PasosDelDrawer, SpecsDelDrawer } from '@/design-syste
 import { FinanzasProvider } from '@/data/finanzasStore'
 
 const meta = {
-  title: 'Components/Finance/CarrierDrawer',
+  title: 'Modules/Finance/CarrierDrawer',
   component: CarrierDrawer,
   parameters: {
     layout: 'fullscreen',

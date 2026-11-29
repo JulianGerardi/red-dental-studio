@@ -164,7 +164,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
       <button
         type="button" disabled={!r.pdf} aria-label={`View PDF of the ${c.rotulo(r)}`} title={r.pdf ? 'View PDF' : 'No document yet'}
         onClick={(e) => { e.stopPropagation(); hacer(r, 'PDF') }}
-        className={cn(ICONO_SUELTO, 'disabled:cursor-not-allowed disabled:opacity-30')}
+        className={cn(ICONO_SUELTO, 'disabled:cursor-not-allowed disabled:opacity-40')}
       >
         <FileText className="size-4" />
       </button>

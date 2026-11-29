@@ -4,7 +4,7 @@ import { AppointmentDetailsDrawer } from './AppointmentDetailsDrawer'
 import { FichaFila as Fila } from '@/components/ui/ficha-turno'
 
 const meta = {
-  title: 'Components/Scheduling/AppointmentDetailsDrawer',
+  title: 'Modules/Scheduling/AppointmentDetailsDrawer',
   component: AppointmentDetailsDrawer,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: {

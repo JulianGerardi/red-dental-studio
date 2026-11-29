@@ -13,7 +13,7 @@ import { AGREGAR, type TipoBloque } from './constructor/bloques'
    .storybook/manager.ts), así que se ve como un sitio de documentación y no
    como una herramienta. Está armado a la manera de primer.style. */
 
-export const SECCIONES: Seccion[] = ['Foundations', 'Elements', 'Components', 'Pages', 'Audit']
+export const SECCIONES: Seccion[] = ['Foundations', 'Components', 'Patterns', 'Content', 'Modules', 'Screens', 'Resources']
 
 /* Las páginas de piezas que el constructor sabe armar: su botón flotante
    abre el constructor con ese bloque ya agregado. */

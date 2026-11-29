@@ -11,7 +11,7 @@ import { Bloque, Lienzo, Muestra, Tabla, TablaPartes } from '@/design-system/kit
 type Args = { appointments: number }
 
 const meta = {
-  title: 'Pages/Parts/Patient Overview',
+  title: 'Screens/Parts/Patient Overview',
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -39,7 +39,7 @@ export default meta
 type Story = StoryObj<Args>
 
 const sinControles = { controls: { disable: true } }
-const PLAYGROUND = 'pages-parts-patient-overview--playground'
+const PLAYGROUND = 'screens-parts-patient-overview--playground'
 
 /* La pantalla en su propio iframe: la columna de turnos depende del ancho de la ventana. */
 export const Playground: Story = {

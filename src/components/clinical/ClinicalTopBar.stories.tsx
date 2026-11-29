@@ -4,7 +4,7 @@ import { ClinicalTopBar } from './ClinicalTopBar'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/ClinicalTopBar',
+  title: 'Modules/Clinical/ClinicalTopBar',
   component: ClinicalTopBar,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   decorators: [conPacientes],

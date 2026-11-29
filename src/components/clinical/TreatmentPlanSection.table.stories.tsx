@@ -53,7 +53,7 @@ function Ejemplo({ filas: clave, detalle, seleccion, abierta, ancho }: Args) {
 }
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPlanSection table',
+  title: 'Modules/Clinical/TreatmentPlanSection table',
   parameters: {
     layout: 'padded',
     docs: {

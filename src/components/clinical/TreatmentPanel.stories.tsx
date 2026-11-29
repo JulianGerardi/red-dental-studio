@@ -5,7 +5,7 @@ import { WorkflowsProvider } from './WorkflowsContext'
 import { escribir, esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPanel',
+  title: 'Modules/Clinical/TreatmentPanel',
   component: TreatmentPanel,
   parameters: {
     layout: 'padded',

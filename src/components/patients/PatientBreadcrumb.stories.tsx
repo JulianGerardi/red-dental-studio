@@ -7,7 +7,7 @@ type Args = { name: string; section: (typeof SECCIONES)[number] }
 const seccionDe = (s: Args['section']) => (s === 'Overview' ? undefined : s)
 
 const meta = {
-  title: 'Components/Patients/PatientBreadcrumb',
+  title: 'Modules/Patients/PatientBreadcrumb',
   parameters: {
     layout: 'padded',
     docs: {

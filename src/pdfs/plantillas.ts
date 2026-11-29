@@ -19,6 +19,8 @@ export interface Pdf {
   origen: Origen
   /** Qué partes se completaron porque no vienen de la app ni de Jira. */
   completado?: string[]
+  /** Qué cambió en la plantilla, lo último primero: [fecha ISO, qué]. Lo lee el backend en pdfs.json. Ver pdfs.md. */
+  cambios: [string, string][]
   jira: string[]
   hoja: Hoja
   /** Los datos de ejemplo, específicos de este documento (los comunes van en COMUNES). */
@@ -106,6 +108,13 @@ export const PDFS: Pdf[] = [
       'Sections, texts and order from the clinical notes of red.dev (Patient Summary, 2026-11-28): Medical History; Exams with Review of Systems, Vital Signs, Physical, Extraoral and Intraoral; Prescription; Lab Order; Additional Notes and the provider',
       'Dental Assessment, Radiographic and Periodontal exams, Treatment Plan, Operative Report, Workflows, Referral and the encounter questionnaires: from Jira (CON-2975, CON-3081, CON-3605, CON-3668); not in the red.dev notes we saw',
       'Addenda (CON-2730), after the signature',
+    ],
+    cambios: [
+      ['2026-11-28', 'Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb'],
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Complete note from the reconstruction spec: Vital Signs, Medical History, Exams, Consent Summary, Operative Report, Workflows, orders and addenda after the signature; strict omission (a section without activity does not print)'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
     ],
     jira: ['CON-2975', 'CON-3081', 'CON-3605', 'CON-3668', 'CON-2727', 'CON-2728', 'CON-2730', 'CON-2731', 'CON-2816', 'CON-2617', 'CON-1619', 'CON-2055', 'CON-2191', 'CON-2615', 'CON-2614', 'CON-2616', 'CON-2620', 'CON-2621', 'CON-2937', 'CON-2641', 'CON-2643', 'CON-4115'],
     hoja: {
@@ -242,6 +251,11 @@ export const PDFS: Pdf[] = [
     firma: 'The provider who did the exam.',
     origen: 'propuesta',
     completado: ['The whole layout: no PDF of this exam exists yet', 'Columns from the Periodontal chart (Miller class, PD, CAL, BOP)'],
+    cambios: [
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-1122', 'CON-1418', 'CON-1428', 'CON-4115'],
     hoja: {
       tipo: 'Periodontal exam',
@@ -289,6 +303,11 @@ export const PDFS: Pdf[] = [
     firma: 'The provider who read the images.',
     origen: 'propuesta',
     completado: ['The whole layout: no PDF of this exam exists yet'],
+    cambios: [
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-1649', 'CON-1657', 'CON-1658', 'CON-4115'],
     hoja: {
       tipo: 'Radiographic exam',
@@ -324,6 +343,12 @@ export const PDFS: Pdf[] = [
     firma: 'Not signed. It goes to the receiving laboratory.',
     origen: 'app',
     completado: ['Same data and order as the red.dev document; attachments also go as annexes, one page each'],
+    cambios: [
+      ['2026-11-28', 'Everything in the red.dev document, in its order: Lab Order ID, Patient Phone, Email and Expiration Date in the header; Patient Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications (the red.dev arches: Permanent, Primary or Mixed), Special Instructions and Documents Uploaded. New: has_teeth, special_instructions, has_documents, dentition = Mixed'],
+      ['2026-11-27', 'Attachments as annexes, one page each (annex_label, name, file_type, is_image, file_url)'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-2215', 'CON-2220', 'CON-2584', 'CON-2643', 'CON-4115'],
     hoja: {
       tipo: 'Lab order',
@@ -364,9 +389,15 @@ export const PDFS: Pdf[] = [
     nombre: 'Prescription',
     cuando: 'PDF icon of an Active prescription (Pending tasks, Clinical Mode, patient documents).',
     firma: 'The prescriber.',
-    origen: 'propuesta',
-    completado: ['Layout: the app PDF only lists the task data', 'Fields from New Prescription (CON-2230)'],
-    jira: ['CON-2230', 'CON-2287', 'CON-3034', 'CON-4115'],
+    origen: 'app',
+    completado: ['Directions sentence and the generic / controlled lines, from the red.dev PDF; the fields are the same as New prescription (CON-2230)'],
+    cambios: [
+      ['2026-11-28', 'Prescription ID back (eight characters, as red.dev), Valid From and Patient Information; header like red.dev. The app opens this template from the prescription (Clinical Mode, Pending tasks): it is now the same as the app'],
+      ['2026-11-27', 'Medications without boxes, like the rest of the sections'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
+    jira: ['CON-2230', 'CON-2287', 'CON-3034', 'CON-2212', 'CON-2354', 'CON-4115'],
     hoja: {
       tipo: 'Prescription',
       titulo: '{{patient_name}}',
@@ -402,8 +433,14 @@ export const PDFS: Pdf[] = [
     cuando: 'While the referral is Requested; the document icon in the referrals table, in the referral and in Pending tasks.',
     firma: 'The referring provider. It goes to the referred contact.',
     origen: 'propuesta',
-    completado: ['Layout: the app PDF only lists the task data', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
-    jira: ['CON-2322', 'CON-3033', 'CON-3128', 'CON-2616', 'CON-4115'],
+    completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
+    cambios: [
+      ['2026-11-28', 'Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral'],
+      ['2026-11-27', 'Findings and diagnoses of each procedure (CON-2616); attachments as annexes, one page each'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
+    jira: ['CON-2322', 'CON-3033', 'CON-3128', 'CON-2616', 'CON-2321', 'CON-2323', 'CON-4115'],
     hoja: {
       tipo: 'Referral',
       titulo: '{{patient_name}}',
@@ -447,6 +484,12 @@ export const PDFS: Pdf[] = [
     firma: 'Not signed. The patient accepts it with the treatment acceptance consent.',
     origen: 'propuesta',
     completado: ['The whole layout', 'Findings and diagnoses of each procedure (CON-2204)', 'Amounts and estimate disclaimer from Estimate details'],
+    cambios: [
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Findings and diagnoses under each procedure (CON-2204); Area instead of Tooth; the same amounts as the acceptance consent (Fee, Insurance, Adjustment, Patient and the Estimate block)'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-1634', 'CON-2036', 'CON-1598', 'CON-2204', 'CON-3710', 'CON-4115'],
     hoja: {
       tipo: 'Treatment plan',
@@ -479,6 +522,11 @@ export const PDFS: Pdf[] = [
     cuando: 'When the consent is requested; View consent and Download PDF in the treatment plan.',
     firma: 'The patient (or legal guardian) and the provider.',
     origen: 'app',
+    cambios: [
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-195', 'CON-4119', 'CON-4115'],
     hoja: {
       tipo: 'Informed consent',
@@ -511,6 +559,12 @@ export const PDFS: Pdf[] = [
     firma: 'The patient (or legal guardian) and the provider.',
     origen: 'propuesta',
     completado: ['The whole layout', 'The acknowledgment statements', 'Findings and diagnoses of each procedure (CON-2204)'],
+    cambios: [
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Findings and diagnoses under each procedure; amounts like the treatment plan'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'],
     hoja: {
       tipo: 'Treatment acceptance consent',
@@ -546,6 +600,12 @@ export const PDFS: Pdf[] = [
     firma: 'The patient (or legal guardian) and the provider.',
     origen: 'propuesta',
     completado: ['The whole layout', 'The acknowledgment statements', 'Findings and diagnoses of each procedure (CON-2204)'],
+    cambios: [
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Findings and diagnoses under each procedure'],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
     jira: ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
     hoja: {
       tipo: 'Informed refusal',

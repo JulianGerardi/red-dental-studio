@@ -12,7 +12,7 @@ type Args = { title: string; description: string; steps: number; size: DrawerSiz
 const PASOS = ['General', 'Contact', 'Demographic', 'Review']
 
 const meta = {
-  title: 'Components/UI/Drawer',
+  title: 'Components/Overlays/Drawer',
   parameters: {
     layout: 'fullscreen',
     docs: {

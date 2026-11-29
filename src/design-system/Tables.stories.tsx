@@ -15,19 +15,19 @@ const fuentes = import.meta.glob('/src/**/*.tsx', { query: '?raw', import: 'defa
 type Tabla = { nombre: string; archivo: string; historia: string; uso: string; archivoCompartido?: boolean }
 
 const TABLAS: Tabla[] = [
-  { nombre: 'Patients list', archivo: 'components/patients/PatientsTable.tsx', historia: 'components-patients-patientstable--default', uso: 'The list of patients. The name links to the patient’s record.' },
-  { nombre: 'Team (Settings)', archivo: 'pages/settings/Employees.tsx', historia: 'pages--settings-team', uso: 'The employees of the practice.' },
-  { nombre: 'Accounts (Settings)', archivo: 'pages/settings/Accounts.tsx', historia: 'pages--settings-accounts', uso: 'The platform accounts, filtered by status with a select.' },
-  { nombre: 'Locations (Settings)', archivo: 'pages/settings/Locations.tsx', historia: 'pages--settings-locations', uso: 'The practice locations. The name links to the location.' },
-  { nombre: 'Insurance (Patient)', archivo: 'pages/patients/Insurance.tsx', historia: 'pages--patient-insurance', uso: 'The patient’s insurance plans. The priority is changed by dragging a row.' },
-  { nombre: 'Ledger (Patient)', archivo: 'pages/patients/Ledger.tsx', historia: 'pages--patient-ledger', uso: 'The patient’s financial entries, with Patient / Guarantor views. It has the most features.' },
-  { nombre: 'Ledger allocation', archivo: 'components/patients/ledger/LedgerAllocationTable.tsx', historia: 'components-ledger-ledgerallocationtable--playground', uso: 'The charges a payment is applied to. It has its own set of 12 columns.' },
-  { nombre: 'Documents (Patient)', archivo: 'pages/patients/Documents.tsx', historia: 'pages--patient-documents', uso: 'The patient’s documents and their signature status.' },
-  { nombre: 'Recent activity (Billing)', archivo: 'pages/Billing.tsx', historia: 'pages--billing', uso: 'The latest financial movements. Clicking a row selects that patient.' },
-  { nombre: 'Problem list (Clinical)', archivo: 'components/clinical/ProblemList.tsx', historia: 'components-clinical-problemlist--playground', uso: 'The patient’s problems in Clinical Mode.' },
-  { nombre: 'Lab orders (Clinical)', archivo: 'components/clinical/LabOrderPanel.tsx', historia: 'components-clinical-laborderpanel--playground', uso: 'The lab orders in Clinical Mode, on the standard table with search, status filter and row menu.' },
-  { nombre: 'Procedures (Treatment plan)', archivo: 'components/clinical/TreatmentPlanSection.tsx', historia: 'components-clinical-treatmentplansection--playground', uso: 'The procedures of a treatment case, with checkbox selection.' },
-  { nombre: 'Insurance summary (Patient overview)', archivo: 'pages/PatientDetail.tsx', historia: 'pages--patient-overview', uso: 'The insurance table inside the patient overview: a compact <table>.', archivoCompartido: true },
+  { nombre: 'Patients list', archivo: 'components/patients/PatientsTable.tsx', historia: 'modules-patients-patientstable--default', uso: 'The list of patients. The name links to the patient’s record.' },
+  { nombre: 'Team (Settings)', archivo: 'pages/settings/Employees.tsx', historia: 'screens--settings-team', uso: 'The employees of the practice.' },
+  { nombre: 'Accounts (Settings)', archivo: 'pages/settings/Accounts.tsx', historia: 'screens--settings-accounts', uso: 'The platform accounts, filtered by status with a select.' },
+  { nombre: 'Locations (Settings)', archivo: 'pages/settings/Locations.tsx', historia: 'screens--settings-locations', uso: 'The practice locations. The name links to the location.' },
+  { nombre: 'Insurance (Patient)', archivo: 'pages/patients/Insurance.tsx', historia: 'screens--patient-insurance', uso: 'The patient’s insurance plans. The priority is changed by dragging a row.' },
+  { nombre: 'Ledger (Patient)', archivo: 'pages/patients/Ledger.tsx', historia: 'screens--patient-ledger', uso: 'The patient’s financial entries, with Patient / Guarantor views. It has the most features.' },
+  { nombre: 'Ledger allocation', archivo: 'components/patients/ledger/LedgerAllocationTable.tsx', historia: 'modules-ledger-ledgerallocationtable--playground', uso: 'The charges a payment is applied to. It has its own set of 12 columns.' },
+  { nombre: 'Documents (Patient)', archivo: 'pages/patients/Documents.tsx', historia: 'screens--patient-documents', uso: 'The patient’s documents and their signature status.' },
+  { nombre: 'Recent activity (Billing)', archivo: 'pages/Billing.tsx', historia: 'screens--billing', uso: 'The latest financial movements. Clicking a row selects that patient.' },
+  { nombre: 'Problem list (Clinical)', archivo: 'components/clinical/ProblemList.tsx', historia: 'modules-clinical-problemlist--playground', uso: 'The patient’s problems in Clinical Mode.' },
+  { nombre: 'Lab orders (Clinical)', archivo: 'components/clinical/LabOrderPanel.tsx', historia: 'modules-clinical-laborderpanel--playground', uso: 'The lab orders in Clinical Mode, on the standard table with search, status filter and row menu.' },
+  { nombre: 'Procedures (Treatment plan)', archivo: 'components/clinical/TreatmentPlanSection.tsx', historia: 'modules-clinical-treatmentplansection--playground', uso: 'The procedures of a treatment case, with checkbox selection.' },
+  { nombre: 'Insurance summary (Patient overview)', archivo: 'pages/PatientDetail.tsx', historia: 'screens--patient-overview', uso: 'The insurance table inside the patient overview: a compact <table>.', archivoCompartido: true },
 ]
 
 /* Funciones que no se ven en el DOM de la tabla: se leen del archivo. */
@@ -37,7 +37,7 @@ const DEL_CODIGO: [string, RegExp][] = [
 ]
 
 const meta = {
-  title: 'Audit/Tables in the app',
+  title: 'Resources/Audit/Tables in the app',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 

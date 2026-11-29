@@ -215,7 +215,7 @@ export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMen
       <DropdownMenuItem
         key={a} aria-disabled={!!motivo || undefined} variant={DESTRUCTIVA.includes(a) ? 'destructive' : 'default'}
         onSelect={(e) => { if (motivo) { e.preventDefault(); return } onAccion(task, a) }}
-        className={cn('text-[13px]', motivo && 'cursor-not-allowed opacity-50')}
+        className={cn('text-[13px]', motivo && 'cursor-not-allowed opacity-40')}
       >
         <Icono className="size-3.5" /> {ETIQUETA[a] ?? a}
       </DropdownMenuItem>

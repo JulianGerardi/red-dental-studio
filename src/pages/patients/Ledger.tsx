@@ -12,7 +12,7 @@ import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { StatCard } from '@/components/ui/stat-card'
 import { PageTitle } from '@/components/ui/page-title'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
 import { PostPaymentDialog } from '@/components/billing/PostPaymentDialog'
 import type { TipoAjusteBilling } from '@/data/billing'
 import {
@@ -107,7 +107,7 @@ const COLUMNAS: ColumnaLedger[] = [
           type="button"
           data-apply-credit
           aria-label={`Apply ${moneda(m.creditoDisponible ?? 0)} credit from ${m.descripcion}`}
-          className="text-dash-blue inline-flex items-center gap-1.5 rounded-md border border-info-line bg-info-bg px-1.5 py-1 text-[12px] font-medium whitespace-nowrap tabular-nums hover:bg-info-strong-bg"
+          className={buttonClasses({ variant: 'tonal', size: 'sm', className: 'px-1.5 tabular-nums' })}
         >
           <HandCoins className="size-3.5 shrink-0" />
           {moneda(m.creditoDisponible ?? 0)} · Apply
@@ -370,7 +370,7 @@ export default function Ledger() {
               ni en CON-3753). Sin Export statement: no está en red.dev (ledger.md, 2026-11-20). */}
           <div className="mt-4 flex w-full flex-col overflow-hidden rounded-lg border border-line-row bg-surface lg:flex-1">
           {/* Pestañas a la izquierda, Columns en la otra punta, como Billing (ledger.md, 2026-11-20). */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-row px-3 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-row px-4 py-2.5">
             <Tabs size="sm" className="shrink-0" aria-label="Ledger view" tabs={VISTAS} value={vista} onChange={(v) => { setVista(v); setPagina(1) }} />
             <div className="flex items-center gap-2">
             {filasPagina.length > 0 && (
@@ -389,7 +389,7 @@ export default function Ledger() {
           </div>
           <div ref={refVisible} data-tabla-scroll className="w-full overflow-x-auto lg:flex lg:flex-1 lg:flex-col">
             <div style={{ minWidth: anchoMinimo }} className="lg:flex lg:flex-1 lg:flex-col">
-              <div data-tabla-header className="group/fila flex items-center gap-3 bg-surface-alt px-3 py-3 text-[11px] font-semibold text-ink-muted">
+              <div data-tabla-header className="group/fila flex h-11 items-center gap-3 bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted">
                 <span className="w-4 shrink-0" aria-hidden />
                 {columnasVisibles.map((c, i) => (
                   <span
@@ -441,7 +441,7 @@ export default function Ledger() {
                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarFila(m.id) }
                       }}
                       className={cn(
-                        'group/fila flex cursor-pointer items-center gap-3 px-3 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted',
+                        'group/fila flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted',
                         resaltada === m.id ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
                       )}
                     >

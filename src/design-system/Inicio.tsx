@@ -67,7 +67,7 @@ export function Inicio() {
             <p className="m-0 min-h-5 text-[12.5px] text-ink-muted tabular-nums">
               {indice && (
                 <>
-                  <b className="font-semibold text-ink">{cuenta('Components') + cuenta('Elements')}</b> piezas · <b className="font-semibold text-ink">{indice.filter((p) => p.grupo === 'Screens').length}</b> pantallas · <b className="font-semibold text-ink">{ejemplos}</b> ejemplos en vivo, leídos del mismo código que la app.
+                  <b className="font-semibold text-ink">{cuenta('Modules') + cuenta('Components')}</b> piezas · <b className="font-semibold text-ink">{indice.filter((p) => p.grupo === 'Screens').length}</b> pantallas · <b className="font-semibold text-ink">{ejemplos}</b> ejemplos en vivo, leídos del mismo código que la app.
                 </>
               )}
             </p>
@@ -145,7 +145,7 @@ export function Inicio() {
           <details className="mt-4">
             <summary className="cursor-pointer font-semibold text-ink">Para quien programa</summary>
             <ul className="mt-3 mb-0 flex flex-col gap-1.5 pl-5 text-[14px]">
-              <li>Un color escrito a mano cambia sólo ese lugar: conviene pasarlo a token (ver <i>Audit / Colors in code</i>).</li>
+              <li>Un color escrito a mano cambia sólo ese lugar: conviene pasarlo a token (ver <i>Resources / Audit / Colors in code</i>).</li>
               <li>Un componente nuevo necesita su <code>.stories.tsx</code>. <code>npm run ds:coverage</code> lista lo que falta.</li>
             </ul>
             <pre className="mt-3 mb-0 overflow-x-auto rounded-lg bg-surface-subtle p-3 text-[12.5px] ring-1 ring-line">{'npm run storybook        # el design system en localhost:6006\nnpm run ds:coverage      # lo que todavía no tiene story\nnpm run build-storybook  # versión estática'}</pre>

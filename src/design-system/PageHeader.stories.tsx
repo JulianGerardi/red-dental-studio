@@ -30,7 +30,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Page header',
+  title: 'Components/Navigation/Page header',
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -85,13 +85,13 @@ const Buscador = () => (
     <input
       placeholder="Search..."
       aria-label="Search"
-      className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none"
+      className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
     />
   </div>
 )
 
 const Filtro = () => (
-  <select aria-label="Filter by status" className="focus:border-dash-blue h-9 shrink-0 rounded-md border border-line bg-white px-3 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus:outline-none">
+  <select aria-label="Filter by status" className="focus:border-dash-blue h-9 shrink-0 rounded-md border border-line bg-white px-3 text-[13px] shadow-xs focus:outline-none">
     {['All', 'Active', 'Draft', 'Pending'].map((f) => <option key={f}>{f}</option>)}
   </select>
 )

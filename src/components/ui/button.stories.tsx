@@ -15,12 +15,13 @@ const USO: Record<ButtonVariant, string> = {
   primary: 'The main action of the screen or dialog. Only one per view.',
   secondary: 'Next to the primary one: Cancel, Back, Export.',
   ghost: 'Low emphasis, no box: toolbars and row actions.',
+  tonal: 'Secondary action that has to stand out without competing with the primary: Clinical Mode, Apply credit, Generate narrative.',
   link: 'Reads as a link: navigate or see more.',
   destructive: 'Deletes or discards. Usually inside a confirmation dialog.',
   success: 'Starts or arrives: Check In on an appointment. Same green as the Check In pill.',
 }
 /* El texto de ejemplo de cada variante: el que tiene en la app. */
-const TEXTO: Partial<Record<ButtonVariant, string>> = { destructive: 'Delete', success: 'Check in' }
+const TEXTO: Partial<Record<ButtonVariant, string>> = { destructive: 'Delete', success: 'Check in', tonal: 'Clinical Mode' }
 const ALTO: Record<ButtonSize, string> = { sm: '28px', md: '32px', lg: '36px' }
 
 /* Estado forzado con el addon de pseudo-estados: la clase va en un
@@ -28,7 +29,7 @@ const ALTO: Record<ButtonSize, string> = { sm: '28px', md: '32px', lg: '36px' }
 const PSEUDO: Record<Estado, string> = { default: '', hover: 'pseudo-hover-all', pressed: 'pseudo-active-all', focus: 'pseudo-focus-visible-all pseudo-focus-all' }
 
 const meta = {
-  title: 'Elements/Buttons',
+  title: 'Components/Actions/Buttons',
   component: Button,
   parameters: {
     layout: 'padded',

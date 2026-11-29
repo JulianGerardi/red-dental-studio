@@ -4,7 +4,7 @@ import { Card, RadiographyPanel } from './RadiographyPanel'
 import { escribir, esperar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/RadiographyPanel',
+  title: 'Modules/Clinical/RadiographyPanel',
   component: RadiographyPanel,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
 } satisfies Meta<typeof RadiographyPanel>

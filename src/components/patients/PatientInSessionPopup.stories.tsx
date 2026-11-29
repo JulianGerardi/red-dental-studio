@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PatientInSessionPopup } from './PatientInSessionPopup'
 
 const meta = {
-  title: 'Components/Patients/PatientInSessionPopup',
+  title: 'Modules/Patients/PatientInSessionPopup',
   component: PatientInSessionPopup,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   decorators: [(Story) => <div className="relative h-[520px]"><Story /></div>],

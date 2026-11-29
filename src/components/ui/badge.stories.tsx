@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Badge } from './badge'
 
 const meta = {
-  title: 'Components/UI/Badge',
+  title: 'Components/Status indicators/Badge',
   component: Badge,
   args: { children: 'Active', variant: 'active' },
   argTypes: { variant: { control: 'select', options: ['active', 'inactive', 'neutral', 'self', 'warning'] } },

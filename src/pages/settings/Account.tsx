@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { PADDING_PAGINA } from '@/lib/estilos'
 import { useState } from 'react'
 import { PageTitle } from '@/components/ui/page-title'
@@ -53,7 +54,7 @@ const HISTORIAL_PROPIO: { plan: string; estado: EstadoSuscripcion; vence: string
 type FilaHistorial = (typeof HISTORIAL_PROPIO)[number]
 const COLUMNAS_HISTORIAL: DataTableColumn<FilaHistorial>[] = [
   { key: 'plan', header: 'Plan', cell: (h) => <TextCell strong>{h.plan}</TextCell> },
-  { key: 'estado', header: 'Status', cell: (h) => <Pill tone={ESTADO_TONO[h.estado]} size="sm">{h.estado}</Pill> },
+  { key: 'estado', header: 'Status', cell: (h) => <Pill tone={ESTADO_TONO[h.estado]}>{h.estado}</Pill> },
   { key: 'vence', header: 'Expired on', cell: (h) => <span className="tabular-nums">{h.vence}</span> },
   { key: 'licencias', header: 'License', cell: (h) => <span className="tabular-nums">{h.licencias}</span> },
   { key: 'creado', header: 'Created at', cell: (h) => <span className="tabular-nums">{h.creado}</span> },
@@ -211,12 +212,7 @@ export function SettingsAccount() {
 
                 <Card title="Contact information">
                   <label className="mb-4 flex items-center gap-2 text-[13px] text-ink-soft">
-                    <input
-                      type="checkbox"
-                      checked={copiarContacto}
-                      onChange={(e) => setCopiarContacto(e.target.checked)}
-                      className="accent-dash-blue size-4 rounded border-line"
-                    />
+                    <Checkbox on={copiarContacto} onChange={setCopiarContacto} label="Copy contact information from account" />
                     Copy contact information from account
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -240,12 +236,7 @@ export function SettingsAccount() {
 
                 <Card title="Address information">
                   <label className="mb-4 flex items-center gap-2 text-[13px] text-ink-soft">
-                    <input
-                      type="checkbox"
-                      checked={copiarDomicilio}
-                      onChange={(e) => setCopiarDomicilio(e.target.checked)}
-                      className="accent-dash-blue size-4 rounded border-line"
-                    />
+                    <Checkbox on={copiarDomicilio} onChange={setCopiarDomicilio} label="Copy address information from account" />
                     Copy address information from account
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">

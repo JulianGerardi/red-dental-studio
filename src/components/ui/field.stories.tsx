@@ -3,7 +3,7 @@ import { Eye } from 'lucide-react'
 import { Field } from './field'
 
 const meta = {
-  title: 'Components/UI/Field',
+  title: 'Components/Forms and input/Field',
   component: Field,
   args: { label: 'Email', id: 'email', placeholder: 'name@clinic.com', colSpan: 'col-span-12' },
   decorators: [(Story) => <div className="grid w-[320px] grid-cols-12"><Story /></div>],

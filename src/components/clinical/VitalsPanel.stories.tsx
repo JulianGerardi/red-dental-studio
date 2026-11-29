@@ -3,7 +3,7 @@ import { VitalsPanel } from './VitalsPanel'
 import { escribir } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/VitalsPanel',
+  title: 'Modules/Clinical/VitalsPanel',
   component: VitalsPanel,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
 } satisfies Meta<typeof VitalsPanel>

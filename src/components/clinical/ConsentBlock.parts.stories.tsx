@@ -3,7 +3,7 @@ import { CONSENTIMIENTO } from '@/data/treatment-plan'
 import { FilaFirma, PanelHistorial } from './ConsentBlock'
 
 const meta = {
-  title: 'Components/Clinical/ConsentBlock parts',
+  title: 'Modules/Clinical/ConsentBlock parts',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 420 } } },
 } satisfies Meta
 

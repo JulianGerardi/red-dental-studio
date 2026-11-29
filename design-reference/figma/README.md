@@ -954,3 +954,23 @@ calendario tenía la barra recta, sin redondeo de ese lado y sin stroke. Sin his
    Dashboard siguen *Reason for visit* con la tabla de procedimientos, peso, altura, teléfono, última visita y seguro.
 5. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
    `dash-busy-fg`), como Pending task y las métricas del Dashboard: el círculo no se usaba en ningún otro lado.
+
+## Regla: un solo valor por estado, tamaño y tabla (auditoría del 2026-11-28)
+
+Julián: "analizá toda la app … que todo esté perfectamente alineado". Sin historia de Jira (regla visual). Medidas con
+Playwright en 29 pantallas y conteo en el código; el detalle y lo que quedó como propuesta, en `design-system.md`
+(2026-11-28).
+
+1. **Deshabilitado = `opacity-40`** y `cursor-not-allowed` en todo control (antes 30, 35, 40, 50 y 70 %).
+2. **Foco = `outline-2 outline-offset-2 outline-dash-blue`** (sin `ring`, sin `dash-ring`).
+3. **Sombra chica de campos y botones = `shadow-xs`** (no la clase arbitraria).
+4. **Controles de 28 / 32 / 36**: nada de 40.
+5. **Tabla chica dentro de una card, popover o drawer = `TABLA_MINI_ENCABEZADO` / `TABLA_MINI_FILA`** (36 px). La de
+   pantalla, `DataTable` (44 / 56).
+6. **Pill md en celdas de tabla, sm en cards, listas y drawers.**
+7. **Casillas con `ui/checkbox`**; una opción en card elegida, `TARJETA_SELECCIONADA`.
+8. **Botón celeste = `Button variant="tonal"`** (nuevo, espera ok): no se arma a mano.
+
+Queda para decidir (cambia color): Treatments, *Discarded* de radiografías, colores de empresa del horario de empleados,
+date picker y cards de Settings. **A validar con usuarios:** si el 40 % de deshabilitado se distingue en monitores de
+recepción con poco contraste.

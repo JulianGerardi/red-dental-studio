@@ -7,7 +7,7 @@ import { PantallaReal } from './pantalla'
 const Pantalla = ({ ruta }: { ruta: string }) => <PantallaReal ruta={ruta} />
 
 const meta = {
-  title: 'Pages',
+  title: 'Screens',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen', router: false, options: { showPanel: false } },
 } satisfies Meta
@@ -34,6 +34,8 @@ export const PatientRelationships = pantalla(`${P}/relationships`)
 export const AddRelationship = pantalla(`${P}/relationships/new`)
 export const EditPatient = pantalla(`${P}/edit`)
 export const ClinicalMode = pantalla(`${P}/clinical-mode`)
+/* La nota clínica de una tarea de Pending Task, para firmar (CON-2731). */
+export const ClinicalNote = pantalla(`${P}/clinical-note/paciente-clinical-note-1`)
 export const Scheduling = pantalla('/scheduling')
 export const Billing = pantalla('/billing')
 export const Help = pantalla('/help')
@@ -69,4 +71,7 @@ export const SettingsCoverageTables = pantalla('/settings/finance/coverage-table
 export const SettingsNewCoverageTable = pantalla('/settings/finance/coverage-table/new')
 export const SettingsEditCoverageTable = pantalla('/settings/finance/coverage-table/standard-ppo/edit')
 export const SettingsCoverageTableRedirect = pantalla('/settings/finance/coverage-table/premium-ppo')
-export const SettingsPlaceholder = pantalla('/settings/roles')
+export const SettingsRoles = pantalla('/settings/roles')
+export const SettingsNewRole = pantalla('/settings/roles/new')
+export const SettingsRoleDetail = pantalla('/settings/roles/insurance-permisions')
+export const SettingsPreferences = pantalla('/settings/preferences')

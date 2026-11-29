@@ -18,7 +18,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Components/Dashboard/Panel and StatusPill',
+  title: 'Modules/Dashboard/Panel and StatusPill',
   parameters: {
     layout: 'padded',
     docs: {

@@ -262,9 +262,9 @@ export const PROCEDIMIENTOS_ORDEN = ['pr15']
 export type EstadoVital = 'Normal' | 'Elevated' | 'Dangerously low'
 
 export const VITAL_COLOR: Record<EstadoVital, { arco: string; pill: string }> = {
-  Normal:            { arco: '#1a804d', pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg' },
-  Elevated:          { arco: '#d4900c', pill: 'border-warn-fg bg-warn-bg text-warn-fg' },
-  'Dangerously low': { arco: '#b22626', pill: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg' },
+  Normal:            { arco: 'var(--color-dash-ok-fg)', pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg' },
+  Elevated:          { arco: 'var(--color-warn-fg)', pill: 'border-warn-fg bg-warn-bg text-warn-fg' },
+  'Dangerously low': { arco: 'var(--color-dash-bad-fg)', pill: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg' },
 }
 
 export type Vital = {

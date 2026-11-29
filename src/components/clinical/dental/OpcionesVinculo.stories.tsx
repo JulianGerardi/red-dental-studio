@@ -5,13 +5,13 @@ import { PROCEDURES } from './data'
 /* Las cards de resultado de los buscadores de New Procedure / New Condition (SearchPicker). Decisiones en
    design-reference/figma/modulos/clinical-mode.md (2026-10-20 y 2026-10-24). */
 const meta = {
-  title: 'Components/Clinical/Dental/OpcionesVinculo',
+  title: 'Modules/Clinical/Dental/OpcionesVinculo',
   parameters: {
     layout: 'padded',
     docs: {
       jira: ['CON-2083', 'CON-1751'],
       description: {
-        component: 'Lo que muestra cada resultado de los buscadores de *New Procedure* y *New Condition* (CON-2083, CON-1751): un **finding** para vincular (condición, área, estado y fecha), un **diagnóstico** (código y descripción), una **condición** (con su grupo) y un **procedimiento** (código CDT y nombre). Van adentro de [SearchPicker](/docs/components-ui-searchpicker--docs).\n\n**Probalo:** cada story es una card; *WithoutDetail* muestra las que no traen el dato opcional.',
+        component: 'Lo que muestra cada resultado de los buscadores de *New Procedure* y *New Condition* (CON-2083, CON-1751): un **finding** para vincular (condición, área, estado y fecha), un **diagnóstico** (código y descripción), una **condición** (con su grupo) y un **procedimiento** (código CDT y nombre). Van adentro de [SearchPicker](/docs/components-forms-and-input-searchpicker--docs).\n\n**Probalo:** cada story es una card; *WithoutDetail* muestra las que no traen el dato opcional.',
       },
     },
   },

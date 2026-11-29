@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { SurfaceWheel, type Surface } from './SurfaceWheel'
 
 const meta = {
-  title: 'Components/Clinical/Dental/SurfaceWheel',
+  title: 'Modules/Clinical/Dental/SurfaceWheel',
   component: SurfaceWheel,
   args: { value: ['O'], onChange: () => {}, size: 220 },
 } satisfies Meta<typeof SurfaceWheel>

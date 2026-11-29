@@ -394,7 +394,7 @@ export function Describir({ desc, listo }: { desc: Descripcion; listo: boolean }
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-medium text-ink-medium">Probá con</span>
           {EJEMPLOS.map((e) => (
-            <button key={e} type="button" onClick={() => enviar(e)} disabled={!listo} className="rounded-lg border border-line bg-white px-2.5 py-2 text-left text-[12.5px] leading-snug text-ink hover:border-dash-blue disabled:opacity-50">
+            <button key={e} type="button" onClick={() => enviar(e)} disabled={!listo} className="rounded-lg border border-line bg-white px-2.5 py-2 text-left text-[12.5px] leading-snug text-ink hover:border-dash-blue disabled:opacity-40">
               {e}
             </button>
           ))}

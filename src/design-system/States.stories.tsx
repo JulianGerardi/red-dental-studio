@@ -6,7 +6,7 @@ import { Codigo, Page, Seccion } from './Page'
    hover, foco, active y disabled con la cantidad de veces que se usan. Un
    mismo estado dibujado de cinco maneras distintas se ve acá, en la tabla. */
 const meta = {
-  title: 'Audit/States in code',
+  title: 'Resources/Audit/States in code',
   parameters: { layout: 'fullscreen', options: { showPanel: false }, pseudo: {} },
 } satisfies Meta
 

@@ -3,7 +3,7 @@ import { esperar, pulsarRol, secuencia } from '@/design-system/play'
 import { EditConditionDrawer } from './EditConditionDrawer'
 
 const meta = {
-  title: 'Components/Clinical/Dental/EditConditionDrawer',
+  title: 'Modules/Clinical/Dental/EditConditionDrawer',
   component: EditConditionDrawer,
   parameters: {
     layout: 'fullscreen',
@@ -11,7 +11,7 @@ const meta = {
       jira: ['CON-2770', 'CON-1751'],
       story: { inline: false, iframeHeight: 640 },
       description: {
-        component: '**Edit Finding** de una condition cargada en un diente (Figma 5301:149072; CON-2770): arriba los datos del finding de lectura, y en pestañas lo que se edita -superficies, descriptores y notas-. Un solo *Save* guarda todo. Lo abre [EditFindingDrawer](/docs/components-clinical-dental-editfindingdrawer--docs), que elige el drawer según el tipo de finding.\n\n**Probalo:** en *Default* cambiá de pestaña y elegí otro descriptor; *Descriptors* abre directo en esa pestaña.',
+        component: '**Edit Finding** de una condition cargada en un diente (Figma 5301:149072; CON-2770): arriba los datos del finding de lectura, y en pestañas lo que se edita -superficies, descriptores y notas-. Un solo *Save* guarda todo. Lo abre [EditFindingDrawer](/docs/modules-clinical-dental-editfindingdrawer--docs), que elige el drawer según el tipo de finding.\n\n**Probalo:** en *Default* cambiá de pestaña y elegí otro descriptor; *Descriptors* abre directo en esa pestaña.',
       },
     },
   },

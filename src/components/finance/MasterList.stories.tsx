@@ -10,7 +10,7 @@ import { ARANCELES, TONO_ARANCEL } from '@/data/finanzas'
 type Args = { elegido: string; conFiltro: boolean; ancho: number }
 
 const meta = {
-  title: 'Components/Finance/MasterList',
+  title: 'Modules/Finance/MasterList',
   parameters: {
     layout: 'padded',
     docs: {

@@ -11,7 +11,7 @@ const HALLAZGOS: Finding[] = [
 ]
 
 const meta = {
-  title: 'Components/Clinical/Dental/NewProcedureDrawer',
+  title: 'Modules/Clinical/Dental/NewProcedureDrawer',
   component: NewProcedureDrawer,
   parameters: {
     layout: 'fullscreen',
@@ -19,7 +19,7 @@ const meta = {
       story: { inline: false, iframeHeight: 720 },
       description: {
         component: [
-          "Add Procedure y Add Condition del odontograma. Los pasos dependen de lo elegido: **Procedure**; **Surfaces** si el procedimiento elegido va en superficie, sea Planned o Existing; **Descriptors**, sólo desde Add Condition (la guía visual de [DescriptorFields](/docs/components-clinical-dental-descriptorfields--docs)); y, sólo para Planned, **Link to finding** (los hallazgos por nombre) y **Link to diagnosis** (los diagnósticos por código y superficie, sin estado ni fecha).",
+          "Add Procedure y Add Condition del odontograma. Los pasos dependen de lo elegido: **Procedure**; **Surfaces** si el procedimiento elegido va en superficie, sea Planned o Existing; **Descriptors**, sólo desde Add Condition (la guía visual de [DescriptorFields](/docs/modules-clinical-dental-descriptorfields--docs)); y, sólo para Planned, **Link to finding** (los hallazgos por nombre) y **Link to diagnosis** (los diagnósticos por código y superficie, sin estado ni fecha).",
           "",
           "**Vincular pide un procedimiento ya cargado:** el paso de Procedure (y Surfaces, si lo hay) termina en Save, que guarda el procedimiento ahí mismo, sin vínculos todavía. Recién con eso guardado aparecen Link to finding y Link to diagnosis, para agregarle los vínculos al procedimiento que ya existe; su Save los guarda y cierra.",
           "",

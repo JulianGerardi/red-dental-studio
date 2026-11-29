@@ -17,6 +17,7 @@ export const PILL_TONES: Record<PillTone, string> = {
   purple: 'border-purple-fg bg-purple-bg text-purple-fg',
 }
 
+/* md en las celdas de una tabla; sm en cards, listas, drawers y filas compactas. */
 export const PILL_SIZES = {
   md: 'px-2.5 py-[3px] text-[11px]',
   sm: 'px-2 py-[1px] text-[11px]',

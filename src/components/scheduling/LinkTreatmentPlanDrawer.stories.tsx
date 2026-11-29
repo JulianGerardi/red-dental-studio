@@ -3,7 +3,7 @@ import { LinkTreatmentPlanDrawer } from './LinkTreatmentPlanDrawer'
 import { userEvent, within } from 'storybook/test'
 
 const meta = {
-  title: 'Components/Scheduling/LinkTreatmentPlanDrawer',
+  title: 'Modules/Scheduling/LinkTreatmentPlanDrawer',
   component: LinkTreatmentPlanDrawer,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { onClose: () => {} },

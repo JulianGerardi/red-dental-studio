@@ -3,7 +3,7 @@ import { RowActionsMenu } from './row-actions-menu'
 import { DropdownMenuItem } from './dropdown-menu'
 
 const meta = {
-  title: 'Components/UI/RowActionsMenu',
+  title: 'Components/Actions/RowActionsMenu',
   component: RowActionsMenu,
   args: { label: 'Sarah Stone', children: null },
 } satisfies Meta<typeof RowActionsMenu>

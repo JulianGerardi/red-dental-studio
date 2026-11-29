@@ -4,7 +4,7 @@ import { EstadosDelDrawer, PasosDelDrawer, SpecsDelDrawer } from '@/design-syste
 import { esperar, pulsar, pulsarRol, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Scheduling/NewAppointmentModal',
+  title: 'Modules/Scheduling/NewAppointmentModal',
   component: NewAppointmentModal,
   parameters: {
     layout: 'fullscreen',

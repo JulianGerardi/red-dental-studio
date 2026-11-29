@@ -5,7 +5,7 @@ import { WORKFLOWS, PROGRESO_INICIAL, type CategoriaWorkflow, type Valor } from 
 import { FiltrosAplicados, NarrativeSummary, QuestionBlock, WorkflowCard, WorkflowProgress, type Filtros as TipoFiltros } from './TreatmentPanel'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPanel parts',
+  title: 'Modules/Clinical/TreatmentPanel parts',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 560 } } },
   decorators: [(Story) => <TooltipProvider><Story /></TooltipProvider>],
 } satisfies Meta

@@ -8,15 +8,17 @@ import { paginas, type Entrada } from './Mapa'
 
 export const historias = import.meta.glob('/src/**/*.stories.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
-export type Seccion = 'Foundations' | 'Elements' | 'Components' | 'Pages' | 'Audit' | 'Builder'
+export type Seccion = 'Foundations' | 'Components' | 'Patterns' | 'Content' | 'Modules' | 'Screens' | 'Resources' | 'Builder'
 
 /* Qué hay en cada sección, para las portadas y el buscador. */
 export const QUE_SECCION: Record<Seccion, string> = {
-  Foundations: 'Colores, tipografía, radios y sombras: los valores de los que sale todo lo demás.',
-  Elements: 'Las piezas estándar para armar pantallas, cada una con su Playground para probarla.',
-  Components: 'Cada pieza de cada módulo de la app (Dashboard, Patients, Scheduling, Clinical…), por separado.',
-  Pages: 'Las pantallas completas de la app, con sus rutas reales, y las partes de cada una.',
-  Audit: 'Lo que el código hace hoy y se aparta del estándar: colores sin token, estados, duplicados.',
+  Foundations: 'Color, tipografía, espaciado, elevación y estados de interacción: los valores de los que sale todo lo demás.',
+  Components: 'Las piezas estándar para armar pantallas, por categoría (acciones, formularios, navegación, mensajes, overlays, estados y datos), cada una con su Playground.',
+  Patterns: 'Cómo se combinan las piezas para resolver un problema que se repite: tablas, formularios en drawer, estados vacíos, confirmaciones, selección.',
+  Content: 'Cómo se escribe la app: tono, botones, títulos, mensajes de error y avisos.',
+  Modules: 'Cada pieza de cada módulo de la app (Dashboard, Patients, Scheduling, Clinical…), por separado.',
+  Screens: 'Las pantallas completas de la app, con sus rutas reales, y las partes de cada una.',
+  Resources: 'Qué cambió en cada tanda y la auditoría: lo que el código hace hoy y se aparta del estándar.',
   Builder: 'Armá un componente con las piezas reales de la app y llevate su código.',
 }
 
@@ -98,7 +100,7 @@ export function armarIndice(entradas: Entrada[]): Pagina[] {
     if (e.type !== 'story') continue
     ejemplosPorArchivo.set(e.importPath, [...(ejemplosPorArchivo.get(e.importPath) ?? []), { nombre: e.name, id: e.id }])
   }
-  const normales = paginas(entradas.filter((e) => e.title !== 'Pages' && e.title !== 'Welcome')).map((e): Pagina => {
+  const normales = paginas(entradas.filter((e) => e.title !== 'Screens' && e.title !== 'Welcome')).map((e): Pagina => {
     const partes = e.title.split('/')
     return {
       id: e.id,
@@ -112,11 +114,11 @@ export function armarIndice(entradas: Entrada[]): Pagina[] {
   })
   /* Las pantallas son stories de un mismo título: cada una es una página. */
   const pantallas = entradas
-    .filter((e) => e.title === 'Pages' && e.type === 'story')
+    .filter((e) => e.title === 'Screens' && e.type === 'story')
     .map((e): Pagina => ({
       id: e.id,
       titulo: e.name,
-      seccion: 'Pages',
+      seccion: 'Screens',
       grupo: 'Screens',
       descripcion: `La pantalla ${e.name} completa, como se ve en la app.`,
       ejemplos: [],
@@ -133,7 +135,7 @@ function alternativas(palabra: string): string[] {
   return [...alts]
 }
 
-const PESO_SECCION: Record<Seccion, number> = { Builder: 10, Elements: 8, Foundations: 6, Pages: 3, Components: 0, Audit: -4 }
+const PESO_SECCION: Record<Seccion, number> = { Builder: 10, Components: 8, Foundations: 6, Patterns: 5, Content: 4, Screens: 3, Modules: 0, Resources: -4 }
 
 export function buscar(indice: Pagina[], consulta: string, max = Infinity): Resultado[] {
   const palabras = normalizar(consulta).split(/[\s/,]+/).filter(Boolean)

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PatientCard } from './PatientCard'
 
 const meta = {
-  title: 'Components/Patients/PatientCard',
+  title: 'Modules/Patients/PatientCard',
   component: PatientCard,
   args: {
     row: { id: 'patient-0001', name: 'Sarah Stone', initials: 'SS', birthday: '04/02/1991', email: 'sarah.stone@mail.com', status: 'Active' },

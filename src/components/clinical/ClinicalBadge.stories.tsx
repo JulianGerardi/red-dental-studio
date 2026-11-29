@@ -9,7 +9,7 @@ const ESTADOS: EstadoBadge[] = ['active', 'inactive', 'disabled']
 const NOMBRE: Record<TipoBadge, string> = { CC: 'Chief Complaint', TR: 'Triage' }
 
 const meta = {
-  title: 'Components/Clinical/ClinicalBadge',
+  title: 'Modules/Clinical/ClinicalBadge',
   component: ClinicalBadge,
   parameters: {
     layout: 'padded',

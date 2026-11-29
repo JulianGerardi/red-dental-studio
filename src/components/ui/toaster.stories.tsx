@@ -3,7 +3,7 @@ import { Toaster, aviso } from './toaster'
 import { Button } from './button'
 
 const meta = {
-  title: 'Components/UI/Toast',
+  title: 'Components/Messaging/Toast',
   component: Toaster,
   parameters: { docs: { description: { component: 'El aviso que confirma o rechaza cada acción, abajo a la izquierda. Se dispara con `aviso.ok / error / warn / info` (el `<Toaster />` ya está montado en la app y en el preview). **Probalo** en *Playground*: tipo, título, mensaje y acción. Con título, el mensaje explica la regla que frenó la acción (*Procedure cannot be updated*).' } } },
 } satisfies Meta

@@ -33,7 +33,7 @@ const abrir = async (c: { canvasElement: HTMLElement }) => {
 }
 
 const meta = {
-  title: 'Components/Clinical/Dental/FindingActionsMenu',
+  title: 'Modules/Clinical/Dental/FindingActionsMenu',
   parameters: {
     layout: 'padded',
     docs: {

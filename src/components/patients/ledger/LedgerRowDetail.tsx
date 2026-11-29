@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/button'
 import { useState, type ReactNode } from 'react'
 import { ChevronsDownUp, ChevronsUpDown, HandCoins } from 'lucide-react'
 import { ModalShell } from '@/components/patients/form'
@@ -153,7 +154,7 @@ export const ROTULO_TIPO: Record<string, string> = {
 /** La pastilla de Type en las tablas del Ledger y de Billing. */
 export function PillTipo({ m }: { m: Movimiento }) {
   const tipo = nombreTipo(m)
-  return <Pill tone={TONO_TIPO[tipo]} size="sm" className="whitespace-nowrap">{ROTULO_TIPO[tipo] ?? tipo}</Pill>
+  return <Pill tone={TONO_TIPO[tipo]} className="whitespace-nowrap">{ROTULO_TIPO[tipo] ?? tipo}</Pill>
 }
 const esCargo = (m: Movimiento) => m.monto > 0
 const cuenta = (m: Movimiento) => (alcanceDe(m) === 'guarantor' ? 'Guarantor / account' : m.paciente)
@@ -287,7 +288,7 @@ export function FilasTransaccion({ m, aplicaciones = APLICACIONES, movimientos =
   )
 }
 
-const BOTON_CREDITO = 'text-dash-blue inline-flex items-center gap-1.5 rounded-md border border-info-line bg-info-bg px-2.5 py-1 text-[12px] font-medium hover:bg-info-strong-bg'
+const BOTON_CREDITO = buttonClasses({ variant: 'tonal', size: 'sm' })
 
 /** El contenido del detalle, sin el marco. Las cuatro transacciones de la historia llevan su lista (título, filas y pie
     con su acción y Read-only summary); Insurance Payment, los datos de siempre. Lo usan el Ledger y la tabla de Billing

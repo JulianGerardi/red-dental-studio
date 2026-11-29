@@ -16,7 +16,7 @@ const base = estimacionesIniciales(CASOS)[caso.id]
 type Args = { status: Estimacion['estado']; lockedCase: boolean }
 
 const meta = {
-  title: 'Components/Clinical/EstimateDetails',
+  title: 'Modules/Clinical/EstimateDetails',
   parameters: {
     layout: 'fullscreen',
     docs: {

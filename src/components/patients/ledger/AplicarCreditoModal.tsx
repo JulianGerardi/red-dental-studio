@@ -1,6 +1,7 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { TARJETA_SELECCIONADA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { ModalShell } from '@/components/patients/form'
 import { DrawerActions } from '@/components/ui/drawer'
 import { moneda, type Movimiento } from '@/data/ledger'
@@ -127,7 +128,7 @@ export function AplicarCreditoModal({
                vive adentro de un modal, sin el ancho de página completo. */
             <div className="overflow-x-auto">
             <div className="min-w-[600px]">
-              <div className="flex h-9 items-center gap-3 border-t border-line-row bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted">
+              <div className={cn(TABLA_MINI_ENCABEZADO, 'border-t border-line-row')}>
                 <span className="w-[18px] shrink-0" />
                 <span className="w-[92px] shrink-0">Date</span>
                 <span className="w-[56px] shrink-0">Code</span>
@@ -142,15 +143,9 @@ export function AplicarCreditoModal({
                   const valor = Number(aplicado[c.id]) || 0
                   const despues = Math.max(c.monto - valor, 0)
                   return (
-                    <div key={c.id} className={cn('flex items-center gap-3 border-t border-line-soft px-3 py-2 text-[13px] text-ink-soft', marcado && TARJETA_SELECCIONADA)}>
+                    <div key={c.id} className={cn(TABLA_MINI_FILA, 'text-[13px]', marcado && TARJETA_SELECCIONADA)}>
                       <span className="w-[18px] shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={marcado}
-                          onChange={() => alternarSeleccion(c)}
-                          aria-label={`Select ${c.descripcion}`}
-                          className="accent-dash-blue size-[15px]"
-                        />
+                        <Checkbox on={marcado} onChange={() => alternarSeleccion(c)} label={`Select ${c.descripcion}`} />
                       </span>
                       <span className="w-[92px] shrink-0">{c.fecha}</span>
                       <span className="text-dash-blue w-[56px] shrink-0 font-medium">{c.codigo}</span>

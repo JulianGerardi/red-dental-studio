@@ -1016,7 +1016,7 @@ export function Constructor() {
                   <button type="button" onClick={editarCopia} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-dash-blue px-3.5 text-[14px] font-medium text-white hover:bg-dash-blue-hover">
                     <Pencil className="size-4" /> Edit a copy
                   </button>
-                  <button type="button" onClick={bajarPng} disabled={bajando || !visto.bloques.length} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-white px-3.5 text-[14px] font-medium text-ink hover:bg-surface-muted disabled:opacity-50">
+                  <button type="button" onClick={bajarPng} disabled={bajando || !visto.bloques.length} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-white px-3.5 text-[14px] font-medium text-ink hover:bg-surface-muted disabled:opacity-40">
                     <Download className="size-4" /> {bajando ? 'Saving…' : 'PNG'}
                   </button>
                 </div>
@@ -1115,7 +1115,7 @@ export function Constructor() {
                 <button type="button" onClick={compartir} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2 text-[13px] font-medium text-ink hover:bg-surface-muted">
                   <Link2 className="size-4" /> Share link
                 </button>
-                <button type="button" onClick={bajarPng} disabled={bajando || !d.bloques.length} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2 text-[13px] font-medium text-ink hover:bg-surface-muted disabled:opacity-50">
+                <button type="button" onClick={bajarPng} disabled={bajando || !d.bloques.length} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2 text-[13px] font-medium text-ink hover:bg-surface-muted disabled:opacity-40">
                   <Download className="size-4" /> {bajando ? 'Saving…' : 'PNG'}
                 </button>
               </div>

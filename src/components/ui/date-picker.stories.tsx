@@ -9,7 +9,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 type Args = { variant: 'field' | 'toolbar'; value: 'empty' | 'chosen'; markedDays: boolean; error: boolean }
 
 const meta = {
-  title: 'Components/UI/DatePicker',
+  title: 'Components/Forms and input/DatePicker',
   parameters: {
     layout: 'padded',
     docs: {

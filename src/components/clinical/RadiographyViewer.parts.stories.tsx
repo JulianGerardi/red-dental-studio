@@ -3,7 +3,7 @@ import { HALLAZGOS } from '@/data/clinical-mode'
 import { FichaHallazgo, NewCondition, Placa } from './RadiographyViewer'
 
 const meta = {
-  title: 'Components/Clinical/RadiographyViewer parts',
+  title: 'Modules/Clinical/RadiographyViewer parts',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 520 } } },
 } satisfies Meta
 

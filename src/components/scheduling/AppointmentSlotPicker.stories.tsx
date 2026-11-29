@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AppointmentSlotPicker } from './AppointmentSlotPicker'
 
 const meta = {
-  title: 'Components/Scheduling/AppointmentSlotPicker',
+  title: 'Modules/Scheduling/AppointmentSlotPicker',
   component: AppointmentSlotPicker,
   args: { onPick: () => {}, paciente: 'Maria Abril Viola' },
 } satisfies Meta<typeof AppointmentSlotPicker>

@@ -9,7 +9,7 @@ import {
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useAnclaje } from '@/lib/anclaje'
-import { TARJETA_INTERNA } from '@/lib/estilos'
+import { TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { FICHA_ACCION, FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
@@ -151,8 +151,8 @@ export function PatientDetailsPopover({
             {/* Misma tabla que Insurance y Documents: cabecera #f9f9f9 y filas
                 finas. Con scroll, así no hay ningún "+N" que no lleve a nada. */}
             <div className="mt-2 overflow-hidden rounded-lg border border-line-row">
-              <div className="flex h-7 items-center gap-3 border-b border-line-row bg-surface-alt px-2.5 text-[11px] font-semibold text-ink-muted">
-                <span className="w-[46px] shrink-0">Code</span>
+              <div className={TABLA_MINI_ENCABEZADO}>
+                <span className="w-[52px] shrink-0">Code</span>
                 <span className="min-w-0 flex-1">Procedure</span>
               </div>
               <div className="max-h-[132px] overflow-y-auto">
@@ -161,9 +161,9 @@ export function PatientDetailsPopover({
                   return (
                     <div
                       key={p}
-                      className="flex h-8 items-center gap-3 border-b border-line-soft px-2.5 text-[11px] last:border-0"
+                      className={TABLA_MINI_FILA}
                     >
-                      <span className="text-dash-blue w-[46px] shrink-0 font-medium">{code}</span>
+                      <span className="text-dash-blue w-[52px] shrink-0 font-medium">{code}</span>
                       <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>
                     </div>
                   )

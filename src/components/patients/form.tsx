@@ -1,3 +1,4 @@
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { buttonClasses } from '@/components/ui/button'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Drawer, DrawerSection, useEnDrawer, type DrawerSize } from '@/components/ui/drawer'
@@ -40,7 +41,7 @@ export function FieldHint({ children }: { children?: React.ReactNode }) {
    deshabilitado gris. Lo usan todos los campos de este archivo. */
 export const control = (error?: string) =>
   cn(
-    'w-full rounded-md border bg-surface text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none',
+    'w-full rounded-md border bg-surface text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none',
     'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-faint disabled:shadow-none',
     error ? 'border-field-error focus:border-field-error' : 'focus:border-dash-blue border-line',
   )
@@ -301,7 +302,7 @@ export function DateField({
             aria-invalid={!!error || undefined}
             className={cn(
               'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-faint',
-              'shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus:outline-none',
+              'shadow-xs focus:outline-none',
               error ? 'border-field-error' : 'focus:border-dash-blue border-line',
             )}
           >
@@ -352,16 +353,16 @@ export function OptionCheckbox({
         onChange?.(!on)
       }}
       className={cn(
-        'flex w-full items-start gap-2.5 rounded-lg border bg-surface p-3 text-left transition-colors',
-        'focus-visible:border-dash-blue focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
+        'flex w-full items-start gap-2.5 rounded-lg p-3 text-left transition-colors',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-40',
+        on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
         className,
       )}
     >
       <span
         className={cn(
-          'mt-px flex size-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors',
-          on ? 'bg-dash-blue border-dash-blue' : 'border-ink-faint bg-surface',
+          'mt-px flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+          on ? 'bg-dash-blue border-dash-blue' : 'border-line-strong bg-surface',
         )}
       >
         {on && <Check className="size-3 text-white" strokeWidth={3} />}
@@ -854,7 +855,7 @@ export function FormFooter({
       <button
         type="button"
         onClick={onCancel}
-        className={buttonClasses({ variant: 'secondary', size: 'md', className: 'px-6 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]' })}
+        className={buttonClasses({ variant: 'secondary', size: 'md', className: 'px-6 shadow-xs' })}
       >
         {cancelLabel}
       </button>

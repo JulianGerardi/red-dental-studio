@@ -23,7 +23,7 @@ function Ejemplo({ cargos, ancho }: Args) {
 }
 
 const meta = {
-  title: 'Components/Ledger/LedgerAllocationTable',
+  title: 'Modules/Ledger/LedgerAllocationTable',
   parameters: {
     layout: 'padded',
     docs: {
@@ -117,4 +117,10 @@ export const Specs: Story = {
       </Bloque>
     </Lienzo>
   ),
+}
+
+/* Mientras se cargan los cargos del alcance elegido en Apply payment to (CON-3738). */
+export const Loading: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <div style={{ width: 1100, maxWidth: '100%' }}><LedgerAllocationTable cargos={[]} aplicado={{}} onAplicado={() => {}} cargando aplicadoTotal={0} noAplicado={0} /></div>,
 }

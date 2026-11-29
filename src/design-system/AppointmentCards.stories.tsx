@@ -68,7 +68,7 @@ const franjaDe = (t: string) => {
 }
 
 const meta = {
-  title: 'Elements/Appointment cards',
+  title: 'Components/Text and data display/Appointment cards',
   parameters: {
     layout: 'padded',
     docs: {

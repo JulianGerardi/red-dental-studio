@@ -7,7 +7,7 @@ import { Pill } from '@/components/ui/pill'
 import { Lienzo, Muestra, TablaPartes } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Settings/SettingsPageHeader',
+  title: 'Modules/Settings/SettingsPageHeader',
   component: SettingsPageHeader,
   parameters: {
     layout: 'padded',

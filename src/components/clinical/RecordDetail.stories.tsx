@@ -43,7 +43,7 @@ function EnFila({ tipo, procedure, problem, ancho }: Args) {
 }
 
 const meta = {
-  title: 'Components/Clinical/RecordDetail',
+  title: 'Modules/Clinical/RecordDetail',
   parameters: {
     layout: 'padded',
     docs: {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Spotlight } from './CoachMark'
 
-const meta = { title: 'Components/Help/CoachMark parts', parameters: { layout: 'fullscreen' } } satisfies Meta
+const meta = { title: 'Modules/Help/CoachMark parts', parameters: { layout: 'fullscreen' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

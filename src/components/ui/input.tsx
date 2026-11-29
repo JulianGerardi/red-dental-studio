@@ -20,7 +20,7 @@ export const Input = React.forwardRef<
       'placeholder:text-muted-foreground',
       'focus:border-black focus:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none',
       'active:outline-none active:ring-0',
-      'disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+      'disabled:cursor-not-allowed disabled:opacity-40 md:text-sm',
       className,
     )}
     {...props}

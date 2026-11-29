@@ -8,7 +8,7 @@ import {
 } from './TreatmentPlanSection'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPlanSection parts',
+  title: 'Modules/Clinical/TreatmentPlanSection parts',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 560 } } },
 } satisfies Meta
 

@@ -6,7 +6,7 @@ const CARIES: Finding = { id: 'F-1', area: 'Tooth 19', condition: 'chronic ename
 const CORONA: Finding = { id: 'F-6', area: 'Tooth 19', condition: 'D2740 - Crown – porcelain/ceramic', descriptor: 'Tooth', date: 'May 14, 2026', status: 'Externally treated', tooth: 19, provider: 'Emily Chen', surfaces: [], notes: '', linked: ['F-1'], diagnoses: [], kind: 'procedure', fee: 1200 }
 
 const meta = {
-  title: 'Components/Clinical/Dental/EditProcedureDrawer',
+  title: 'Modules/Clinical/Dental/EditProcedureDrawer',
   component: EditProcedureDrawer,
   parameters: {
     layout: 'fullscreen',
@@ -14,7 +14,7 @@ const meta = {
       jira: ['CON-2083', 'CON-1751', 'CON-3900'],
       story: { inline: false, iframeHeight: 640 },
       description: {
-        component: '**Edit Procedure** (Figma 5294:85084; CON-2083, CON-1751): los datos del procedimiento arriba y, en pestañas, la información general (provider, notas, fee si existe) y los hallazgos y diagnósticos vinculados. Recibe todos los findings del paciente para ofrecer con cuál vincularlo. Lo abre [EditFindingDrawer](/docs/components-clinical-dental-editfindingdrawer--docs) cuando el finding es un procedimiento.\n\n**Probalo:** en *Default* cambiá de pestaña; *WithoutLinks* es un procedimiento sin hallazgos vinculados.',
+        component: '**Edit Procedure** (Figma 5294:85084; CON-2083, CON-1751): los datos del procedimiento arriba y, en pestañas, la información general (provider, notas, fee si existe) y los hallazgos y diagnósticos vinculados. Recibe todos los findings del paciente para ofrecer con cuál vincularlo. Lo abre [EditFindingDrawer](/docs/modules-clinical-dental-editfindingdrawer--docs) cuando el finding es un procedimiento.\n\n**Probalo:** en *Default* cambiá de pestaña; *WithoutLinks* es un procedimiento sin hallazgos vinculados.',
       },
     },
   },

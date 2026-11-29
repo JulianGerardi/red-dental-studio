@@ -56,10 +56,12 @@ export function paginaDeArchivo(entradas: Entrada[], archivo: string) {
 
 const SECCIONES: { nombre: string; que: string }[] = [
   { nombre: 'Foundations', que: 'Colores, tipografía, radios y sombras.' },
-  { nombre: 'Elements', que: 'Las piezas estándar, con Playground para probarlas.' },
-  { nombre: 'Components', que: 'Las piezas de cada módulo de la app.' },
-  { nombre: 'Pages', que: 'Las pantallas completas.' },
-  { nombre: 'Audit', que: 'Lo que el código hace hoy y se aparta del estándar.' },
+  { nombre: 'Components', que: 'Las piezas estándar, por categoría, con Playground para probarlas.' },
+  { nombre: 'Patterns', que: 'Cómo se combinan las piezas para problemas que se repiten.' },
+  { nombre: 'Content', que: 'Cómo se escriben los textos de la app.' },
+  { nombre: 'Modules', que: 'Las piezas de cada módulo de la app.' },
+  { nombre: 'Screens', que: 'Las pantallas completas.' },
+  { nombre: 'Resources', que: 'Qué cambió y la auditoría del código.' },
 ]
 
 export function Mapa({ buscador = true }: { buscador?: boolean }) {
@@ -68,8 +70,8 @@ export function Mapa({ buscador = true }: { buscador?: boolean }) {
   /* Las pantallas son stories de un mismo título (Pages): cada una va aparte. */
   const lista = useMemo(() => {
     if (!entradas) return []
-    const pantallas = entradas.filter((e) => e.title === 'Pages' && e.type === 'story').map((e) => ({ ...e, title: `Pages/Screens/${e.name}` }))
-    return [...paginas(entradas.filter((e) => e.title !== 'Pages')), ...pantallas]
+    const pantallas = entradas.filter((e) => e.title === 'Screens' && e.type === 'story').map((e) => ({ ...e, title: `Screens/Screens/${e.name}` }))
+    return [...paginas(entradas.filter((e) => e.title !== 'Screens')), ...pantallas]
   }, [entradas])
 
   if (!entradas) return <p style={{ color: '#71717a', fontSize: 13 }}>Loading the map…</p>
@@ -84,7 +86,7 @@ export function Mapa({ buscador = true }: { buscador?: boolean }) {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Find a page: button, sidebar, ledger…"
           aria-label="Find a page"
-          className="h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
+          className="h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
         />
       </div>}
       {SECCIONES.map((s) => {

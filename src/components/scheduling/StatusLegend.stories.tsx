@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { StatusLegend } from './StatusLegend'
 
 const meta = {
-  title: 'Components/Scheduling/StatusLegend',
+  title: 'Modules/Scheduling/StatusLegend',
   component: StatusLegend,
   decorators: [(Story) => <div className="h-72 w-[320px]"><Story /></div>],
 } satisfies Meta<typeof StatusLegend>

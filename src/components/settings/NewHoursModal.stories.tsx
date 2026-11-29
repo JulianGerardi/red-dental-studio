@@ -3,7 +3,7 @@ import { NewHoursModal } from './NewHoursModal'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Settings/NewHoursModal',
+  title: 'Modules/Settings/NewHoursModal',
   component: NewHoursModal,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { onClose: () => {} },

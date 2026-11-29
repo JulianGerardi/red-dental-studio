@@ -9,7 +9,7 @@ type Args = { total: number; current: number; names: boolean }
 const NOMBRES = ['Procedure', 'Surfaces', 'Link to finding', 'Review']
 
 const meta = {
-  title: 'Elements/StepIndicator',
+  title: 'Components/Navigation/StepIndicator',
   parameters: {
     layout: 'padded',
     docs: {

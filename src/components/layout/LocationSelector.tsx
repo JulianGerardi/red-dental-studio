@@ -187,7 +187,7 @@ export function LocationSelector() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search..."
-              className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] font-medium shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none"
+              className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] font-medium shadow-xs placeholder:text-ink-faint focus:outline-none"
             />
           </div>
 
