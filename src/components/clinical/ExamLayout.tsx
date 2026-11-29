@@ -85,7 +85,7 @@ export const useFindingsEstado = () => useContext(FindingsCtx)
 /** Extraoral e Intraoral: las regiones elegidas en el gráfico, sobre las que se carga lo nuevo. */
 export type RegionesElegidas = { elegidas: string[]; quitar: (region: string) => void; limpiar: () => void; tipo: 'Extraoral' | 'Intraoral' }
 
-export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, findingsAlAlto: alAlto, children }: {
+export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, findingsAlAlto: alAlto, acciones, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
   /** El examen, como lo nombra la Problem List: es el Source exam de lo que se carga acá. */
@@ -106,6 +106,9 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   sinCondicion?: boolean
   /** Findings hasta el final del examen (Dental assessment y Periodontal); sin esto, 70vh. */
   findingsAlAlto?: boolean
+  /** Las acciones propias del examen en lugar de Add Procedure / Add Condition / View Problem List (Vitals: Vital
+      measures, como red.dev). */
+  acciones?: ReactNode
   children: ReactNode
 }) {
   /* Fuera de ClinicalMode (un story) no hay provider: el examen usa su propio estado. */
@@ -240,12 +243,14 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
         {/* Las acciones arriba del contenido, siempre a la vista: quedan fijas al scrollear el chart. La Problem list se abre
             flotando, sin cambiar de vista. */}
         <div className="bg-page-background sticky top-0 z-20 -my-1 flex flex-wrap items-center gap-2 py-1">
+          {acciones ?? <>
           {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, icono: Icono, modo }) => (
             <button key={label} type="button" onClick={() => abrir(modo)} className={buttonClasses({ variant: 'secondary', size: 'md' })}>
               <Icono /> {label}
             </button>
           ))}
           <ProblemListFlotante conTexto />
+          </>}
           {extra && <div className="ml-auto flex items-center gap-2">{extra}</div>}
         </div>
                 {/* El panel propio del examen estira su fondo hasta el borde de la columna de Findings (clinical-mode.md, 2026-10-29). */}

@@ -489,3 +489,34 @@ test('End Encounter registra fases en orden, completa antes de tiempo y cierra e
   await expect(screen.getByText('Encounter completed.')).toBeVisible()
   await expect(screen.getByRole('dialog', 'Clinical note')).toBeVisible()
 })
+
+/* Vitals como red.dev (CON-1575, CON-2827 a CON-2830, CON-3188): arranca vacío, cada valor muestra su categoría de Jira, el
+   BMI se calcula y Save lo suma a Vital measures (2026-11-29). */
+test('Vitals: categorías de Jira, BMI calculado y Save al historial', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=Vitals')
+  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+
+  await screen.getByRole('textbox', 'Systolic').fill('135')
+  await screen.getByRole('textbox', 'Diastolic').fill('85')
+  await expect(screen.getByText('Stage 1 HTN')).toBeVisible()
+  await screen.getByRole('textbox', 'Temperature').fill('100.2')
+  await expect(screen.getByText('Out of range')).toBeVisible()
+  await screen.getByRole('textbox', 'Temperature').fill('120')
+  await expect(screen.getByText('Temperature must be between 93.0°F and 108.0°F')).toBeVisible()
+  await screen.getByRole('textbox', 'Temperature').fill('100.2')
+
+  await screen.getByRole('textbox', 'Weight in lb').fill('180')
+  await screen.getByRole('tab', 'Height').tap()
+  await screen.getByLabel('Height feet').fill('5')
+  await screen.getByLabel('Height inches').fill('9')
+  await screen.getByRole('tab', 'BMI').tap()
+  await expect(screen.getByText('26.58')).toBeVisible()
+  await expect(screen.getByText('Overweight')).toBeVisible()
+
+  await screen.getByRole('button', 'Save').tap()
+  await expect(screen.getByText('Vital measures saved.')).toBeVisible()
+  await screen.getByRole('button', 'Vital measures').tap()
+  const flotante = screen.getByRole('dialog', 'Vital measures')
+  await flotante.getByRole('tab', 'Table').tap()
+  await expect(flotante.getByText(/Showing 1 to 6 of 6 results/)).toBeVisible()
+})
