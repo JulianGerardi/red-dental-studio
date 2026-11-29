@@ -4814,3 +4814,22 @@ desplegable, que se veía muy junto.
 - **El desplegable mide 560 px** (`ClinicalPopover anchoMinimo`), como el que cuelga de una card del dashboard (~576 a
   1536). Con 360 px el nombre, la dosis, la fecha, el estado y las acciones quedaban apretados. Mismo separación al
   ancla (6 px) y mismo contenido. En pantallas angostas no pasa del ancho de la ventana.
+
+## CON-3710 · CON-2529 · Estimate details con las métricas y la tabla del sistema (2026-11-29)
+
+**CON-3710, CON-2529.** Julián: rediseñar Estimate "en base a lo que armamos en tablas"; "las métricas no están alineadas
+a lo que usamos como métricas".
+
+- **Métricas = `ui/stat-card`** (`interna enFila`), como Ledger, Billing y Edit Account: ícono, rótulo, ⓘ con qué cuenta
+  y el valor en azul. Se fueron la bajada (*Presented estimate* / *Previous calculation* / *Estimated amount*) y el fondo
+  celeste de *Patient portion*: la regla de StatCard es sin bajada y todas iguales. Que los montos son la foto presentada o
+  el cálculo anterior lo siguen diciendo la pill, la bajada del título y el rótulo de *Procedure breakdown*. Grilla por
+  contenedor: 1 → 2 → 3 → 5 columnas. Íconos: Receipt, CircleMinus, ShieldCheck, Scale, UserRound. Los ⓘ son textos
+  nuevos (explican la métrica; no cambian datos).
+- **Tabla**: marco `TABLA_MARCO`, texto `TABLA_TEXTO`, encabezado de 44 y filas de 44 (la densidad compact de DataTable),
+  `px-4` en los bordes. La flecha de la visita es `RowChevron`. Código y nombre del procedimiento como en la tabla de las
+  visitas del caso (sin el código en negrita), y la columna *Patient portion* sin el tinte celeste ni el azul: ninguna
+  tabla de la app destaca una columna. Sigue siendo `<table>` (no DataTable) por las filas de visita y el total del pie.
+- Figma: reemplazada la pantalla *06 · Estimate details* de *Treatment Plan — Cases* (Flows, nodo 722:4393).
+
+Código: `clinical/EstimateDetails.tsx`.
