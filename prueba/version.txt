@@ -1,1 +1,1 @@
-claude/rooms-hover-stroke 742d2e98b868db18f90bd067f42ccf87b1073e8c
+claude/pensive-dijkstra-lsv3gb-2 7b2d1a5a98599928ee5283da951e297b27c1224a
