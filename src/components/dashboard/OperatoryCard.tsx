@@ -5,7 +5,6 @@ import type { Appointment } from './AppointmentCard'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import type { ResumenSala } from './dashboard-data'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* No bookings: hoy no tiene turnos, no que esté fuera de servicio (eso es Unavailable). Ver dashboard.md, 2026-11-19. */
 export type OperatoryStatus = 'Available' | 'Busy' | 'No bookings' | 'Unavailable'
@@ -75,11 +74,13 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 
   return (
-    <div className={cn('flex flex-col overflow-hidden rounded-lg border transition-colors', OPERATORY_SURFACES[status], abierta ? 'border-line-row' : onToggle && 'hover:border-line-row')}>
+    /* Abierta o con el mouse encima, el borde es el filo de las cards (negro 12 %, el de shadow-inner-card), que se ve sobre
+       el gris; quieta y cerrada, el color del estado (README, "Seleccionado"). */
+    <div className={cn('flex flex-col overflow-hidden rounded-lg border transition-colors', OPERATORY_SURFACES[status], abierta ? 'border-black/12 bg-surface dark:border-white/14' : onToggle && 'hover:border-black/12 hover:bg-surface-muted dark:hover:border-white/14')}>
       {onToggle ? (
         <button
           type="button" aria-expanded={!!abierta} onClick={onToggle} title={abierta ? `Hide ${room.name}'s day` : `Show ${room.name}'s day`}
-          className={cn('flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', abierta ? TARJETA_SELECCIONADA : 'rounded-lg hover:bg-surface-muted')}
+          className={cn('flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', abierta ? 'bg-dash-count-bg' : 'rounded-lg')}
         >
           {cabecera}
         </button>
