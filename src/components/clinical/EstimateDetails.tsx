@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { PageTitle } from '@/components/ui/page-title'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { StatCard } from '@/components/ui/stat-card'
+import { InfoTip } from '@/components/ui/info-tip'
 import { RowChevron } from '@/components/ui/data-table'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SelectField } from '@/components/patients/form'
@@ -27,7 +28,7 @@ export const estimacionEditable = (caso: Caso, e: Estimacion) =>
 export const situacionDe = (caso: Caso, e: Estimacion): Situacion =>
   e.forzar === 'bloqueada' ? 'bloqueada' : estimacionEditable(caso, e) || e.estado === 'sin-calcular' ? e.estado : 'bloqueada'
 
-/* Al día no lleva bajada: no hay nada que avisar (Julián, 2026-10-28). */
+/* Al día dice que no hubo cambios y cuándo se calculó, como red.dev (2026-11-29). */
 
 const ESTADO: Record<Situacion, { tono: PillTone; icono: LucideIcon; texto: string }> = {
   'sin-calcular': { tono: 'neutral', icono: Circle, texto: 'Not calculated' },
@@ -40,7 +41,7 @@ const ESTADO: Record<Situacion, { tono: PillTone; icono: LucideIcon; texto: stri
 
 const DESCRIPCION: Record<Situacion, string> = {
   'sin-calcular': 'Generate an estimate before presenting this treatment plan.',
-  'al-dia': '',
+  'al-dia': 'No changes affecting estimates have been detected since the last calculation.',
   desactualizada: 'Changes affecting estimates were detected. Amounts shown reflect the previous calculation.',
   calculando: 'Calculating with the latest plan information. Previous results remain visible until the update completes.',
   fallo: 'Changes affecting estimates were detected. Amounts shown reflect the previous calculation.',
@@ -50,15 +51,16 @@ const DESCRIPCION: Record<Situacion, string> = {
 /* En celular la columna Procedure queda fija y los montos scrollean de costado. */
 const FIJA = 'max-md:sticky max-md:left-0 max-md:z-[1] max-md:shadow-[1px_0_0_var(--color-line-row)]'
 
+/* Los rótulos de red.dev (2026-11-29). */
 const COLUMNAS: { label: string; clave: keyof TotalesEstimacion | 'cobertura' }[] = [
   { label: 'Amount charged', clave: 'cobrado' },
   { label: 'Allowable amount', clave: 'permitido' },
-  { label: 'Coverage %', clave: 'cobertura' },
-  { label: 'Copayment', clave: 'copago' },
-  { label: 'Deductible applied', clave: 'deducible' },
-  { label: 'Insurance portion', clave: 'seguro' },
-  { label: 'Insurance adjustment', clave: 'ajuste' },
-  { label: 'Patient portion', clave: 'paciente' },
+  { label: 'Coverage, %', clave: 'cobertura' },
+  { label: 'Copayment, $', clave: 'copago' },
+  { label: 'Deductibles applied', clave: 'deducible' },
+  { label: 'Insurance port.', clave: 'seguro' },
+  { label: 'Credit adj.', clave: 'ajuste' },
+  { label: 'Guarantor', clave: 'paciente' },
 ]
 
 export function EstimateDetails({ caso, estimacion, onVolver, onCalcular }: {
@@ -88,24 +90,27 @@ export function EstimateDetails({ caso, estimacion, onVolver, onCalcular }: {
   /* Las métricas son StatCard, como Ledger y Billing: ícono, ⓘ y valor en azul, sin bajada (clinical-mode.md, 2026-11-29). */
   const resumen: { label: string; value: number; icon: LucideIcon; info: string }[] = [
     { label: 'Plan case total', value: total.cobrado, icon: Receipt, info: 'Sum of the amount charged for every procedure in this case.' },
-    { label: 'Deductible applied', value: total.deducible, icon: CircleMinus, info: 'Part of the insurance deductible applied to this case.' },
-    { label: 'Insurance portion', value: total.seguro, icon: ShieldCheck, info: 'What insurance is estimated to pay.' },
-    { label: 'Insurance adjustments', value: total.ajuste, icon: Scale, info: 'Difference between the amount charged and the allowable amount.' },
+    { label: 'Estimated deductible applied', value: total.deducible, icon: CircleMinus, info: 'Part of the insurance deductible applied to this case.' },
+    { label: 'Estimated insurance coverage', value: total.seguro, icon: ShieldCheck, info: 'What insurance is estimated to pay.' },
+    { label: 'Estimated insurance adjustments', value: total.ajuste, icon: Scale, info: 'Difference between the amount charged and the allowable amount.' },
     { label: 'Patient portion', value: total.paciente, icon: UserRound, info: 'What the patient is estimated to pay.' },
   ]
 
   /* Calcular está siempre a mano mientras se planea (CON-3710: para corroborar). Al día baja a secundario. */
   const accion = editable && (
+    <span className="flex flex-col items-start gap-1 sm:items-end">
     <Button
       variant={situacion === 'al-dia' ? 'secondary' : 'primary'}
       loading={situacion === 'calculando'}
       onClick={onCalcular}
-      className="min-w-[180px] self-start"
+      className="min-w-[180px]"
     >
       {situacion === 'calculando' ? 'Updating estimates…' : situacion === 'sin-calcular'
         ? <><Calculator /> Calculate estimates</>
         : <><RefreshCw /> {situacion === 'fallo' ? 'Retry update' : situacion === 'al-dia' ? 'Recalculate' : 'Update estimates'}</>}
     </Button>
+    {situacion !== 'sin-calcular' && <span className="text-[11px] text-ink-muted">Updates all treatment alternatives.</span>}
+    </span>
   )
 
   return (
@@ -124,8 +129,11 @@ export function EstimateDetails({ caso, estimacion, onVolver, onCalcular }: {
               <Icono className={cn('size-3', situacion === 'calculando' && 'animate-spin')} aria-hidden /> {texto}
             </Pill>
           </div>
+          {filas.length > 0 && situacion !== 'sin-calcular' && (
+            <p className="mt-1.5 text-[12px] text-ink-muted">Last calculated {estimacion.calculado ?? '11/29/2026 9:32 PM'}</p>
+          )}
           {descripcion && (
-            <p className="mt-2 max-w-[560px] text-[13px] leading-[1.5] text-ink-muted">{descripcion}</p>
+            <p className="mt-1 max-w-[560px] text-[13px] leading-[1.5] text-ink-muted">{descripcion}</p>
           )}
         </div>
         {accion}
@@ -199,7 +207,12 @@ export function EstimateDetails({ caso, estimacion, onVolver, onCalcular }: {
                           </td>
                           {COLUMNAS.map((c) => (
                             <td key={c.clave} className="px-3 text-right whitespace-nowrap tabular-nums last:pr-4">
-                              {c.clave === 'cobertura' ? `${f.cobertura}%` : dinero(f[c.clave])}
+                              {c.clave === 'cobertura' ? `${f.cobertura}%` : c.clave === 'deducible' ? (
+                                <span className="inline-flex items-center gap-1">
+                                  {dinero(f.deducible)}
+                                  <InfoTip title="Deductibles applied">{`Deductible type: ${f.tipoDeducible}. Deductible remaining: ${dinero(f.deducibleRestante)}.`}</InfoTip>
+                                </span>
+                              ) : dinero(f[c.clave])}
                             </td>
                           ))}
                         </tr>
@@ -208,16 +221,6 @@ export function EstimateDetails({ caso, estimacion, onVolver, onCalcular }: {
                   )
                 })}
               </tbody>
-              <tfoot>
-                <tr className="border-t border-line-row bg-surface-alt font-bold text-ink">
-                  <td className={cn(FIJA, 'h-11 bg-surface-alt px-4')}>Case total</td>
-                  {COLUMNAS.map((c) => (
-                    <td key={c.clave} className="px-3 text-right whitespace-nowrap tabular-nums last:pr-4">
-                      {c.clave === 'cobertura' ? '—' : dinero(total[c.clave])}
-                    </td>
-                  ))}
-                </tr>
-              </tfoot>
             </table>
           </div>
 

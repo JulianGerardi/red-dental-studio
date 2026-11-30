@@ -10,7 +10,6 @@ import { Tabs } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { FieldLabel, OptionCheckbox, TextField, control } from '@/components/patients/form'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
-import { RECONOCIMIENTOS_PACIENTE } from '@/components/settings/ConsentDocument'
 import { DocumentHtml } from '@/components/ui/document-html'
 import { hojaConsentimientoProcedimiento } from '@/components/clinical/hojasConsentimiento'
 import {
@@ -25,7 +24,7 @@ export type Firmante = keyof FirmasConsentimiento
 
 /* Estado del consentimiento de un procedimiento (los seis de CON-4119): ícono y palabra, en el color del estado. Con
    `onAbrir` es un botón que lleva al detalle del consentimiento. Ver clinical-mode.md (2026-11-11). */
-const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
+export const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
   'Not required': { icono: FileMinus2, clase: 'text-ink-faint', tono: 'neutral' },
   'Not generated': { icono: File, clase: 'text-ink-muted', tono: 'neutral' },
   Requested: { icono: FileClock, clase: 'text-warn-fg', tono: 'warning' },
@@ -83,8 +82,9 @@ export function EstadoConsentimiento({ estado, onAbrir, de, nombre }: {
 export const hoy = () => new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })
 
 /** El estado después de una firma: con las dos, Accepted; con una, sigue Requested. */
+/* Como red.dev (2026-11-29): el consentimiento del procedimiento lo firma sólo el paciente (o su tutor). */
 export function estadoTrasFirma(firmas: FirmasConsentimiento): ConsentProcedimiento {
-  return firmas.Patient && firmas.Provider ? 'Accepted' : 'Requested'
+  return firmas.Patient ? 'Accepted' : 'Requested'
 }
 
 /* El consentimiento de un procedimiento en el visor de documentos (ui/document-viewer, a pantalla completa): arriba Back,
@@ -109,7 +109,7 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
   }, [])
 
   /* Firmado por los dos o cerrado, no hay nada para hacer: sin barra de abajo (ui/document-viewer). */
-  const pendienteFirma = !cerrado && !(firmas.Patient && firmas.Provider)
+  const pendienteFirma = !cerrado && !firmas.Patient
   /* El aviso de arriba: ya no se firma, el pedido de Start o Complete que espera las firmas, o las dos firmas hechas. */
   const aviso_ = cerrado
     ? `${AYUDA_CONSENTIMIENTO[estado]} It can no longer be signed.`
@@ -121,7 +121,7 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
           {pendiente.restantes > 0 && ` ${pendiente.restantes} more consent${pendiente.restantes > 1 ? 's' : ''} to sign after this one.`}
         </>
       )
-      : !pendienteFirma ? `Patient signed ${firmas.Patient} · Provider signed ${firmas.Provider}` : undefined
+      : !pendienteFirma ? `Patient signed ${firmas.Patient}` : undefined
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -136,25 +136,14 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
       noticeTone={pendiente && !cerrado ? 'info' : 'neutral'}
       footer={pendienteFirma ? (
         <>
-          {/* Las dos firmas: la del paciente a la izquierda y la del provider a la derecha. */}
-          {firmas.Patient ? (
-            <Firmado rol="Patient" fecha={firmas.Patient} />
-          ) : (
-            <ConAyuda texto="Present the consent to the patient for signature">
-              <span>
-                <Button variant="secondary" size="md" onClick={() => setFirmando('Patient')}>
-                  <PenLine /> Patient signature
-                </Button>
-              </span>
-            </ConAyuda>
-          )}
-          <span className="ml-auto">
-            {firmas.Provider ? (
-              <Firmado rol="Provider" fecha={firmas.Provider} />
-            ) : (
-              <Button size="md" onClick={() => setFirmando('Provider')}><PenLine /> Provider signature</Button>
-            )}
-          </span>
+          {/* Sólo la firma del paciente, como red.dev. */}
+          <ConAyuda texto="Present the consent to the patient for signature">
+            <span>
+              <Button variant="secondary" size="md" onClick={() => setFirmando('Patient')}>
+                <PenLine /> Patient signature
+              </Button>
+            </span>
+          </ConAyuda>
         </>
       ) : undefined}
     >
@@ -162,10 +151,7 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
     </DocumentViewer>
 
       {firmando === 'Patient' && (
-        <FirmaPaciente nombre={PACIENTE} descripcion={`Procedure Consent - ${p.codigo} ${p.nombre}`} reconocimientos={RECONOCIMIENTOS_PACIENTE} onClose={() => setFirmando(null)} onFirmar={(r) => { onFirmar('Patient', r); setFirmando(null) }} />
-      )}
-      {firmando === 'Provider' && (
-        <FirmaProveedor nombre={p.proveedor} onClose={() => setFirmando(null)} onFirmar={(r) => { onFirmar('Provider', r); setFirmando(null) }} />
+        <FirmaPaciente nombre={PACIENTE} descripcion={`Procedure Consent - ${p.codigo} ${p.nombre}`} onClose={() => setFirmando(null)} onFirmar={(r) => { onFirmar('Patient', r); setFirmando(null) }} />
       )}
     </TooltipProvider>
   )
@@ -417,7 +403,7 @@ export function VistaConsentimiento({ procedimiento: p, onClose, cerrar = 'Close
       status={p.consentimiento ? <Pill tone={CONSENT[p.consentimiento].tono}>{p.consentimiento}</Pill> : undefined}
       backLabel={cerrar}
       onBack={onClose}
-      notice={`Patient: ${firmas.Patient ? `signed ${firmas.Patient}` : 'not signed'} · Provider: ${firmas.Provider ? `signed ${firmas.Provider}` : 'not signed'}`}
+      notice={`Patient: ${firmas.Patient ? `signed ${firmas.Patient}` : 'not signed'}`}
       noticeTone="neutral"
     >
       <DocumentHtml html={hojaConsentimientoProcedimiento({ ...p, proveedor })} title={`Procedure Consent - ${p.codigo} ${p.nombre}`} />

@@ -54,7 +54,7 @@ const pillEstado = (activo: boolean, estado?: EstadoLista) =>
 
 /* Un ítem de la lista: nombre y ⋮ en la primera línea, estado y datos secundarios debajo. Se abre con `to` (ruta) u
    `onElegir`. El menú: Activate o Deactivate y, después de una línea, Delete en rojo; `acciones` lo reemplaza. */
-export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra, onAlternar, onBorrar, acciones, bloqueado, abierto }: {
+export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra, onAlternar, onBorrar, acciones, bloqueado, abierto, etiqueta, sinMenu, icono }: {
   nombre: string
   activo: boolean
   /** La pill cuando no es Active / Inactive: los estados de un fee schedule. */
@@ -72,10 +72,16 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
   bloqueado?: string
   /** Sólo para las stories: deja el menú abierto. */
   abierto?: boolean
+  /** El nombre para el lector de pantalla, si no alcanza con el texto (Treatment plan: "caso, estado"). */
+  etiqueta?: string
+  /** Sin ⋮: un ítem que no es un registro (Unassigned items en Treatment plan). */
+  sinMenu?: boolean
+  /** Antes del nombre (el marcador del caso en Treatment plan). */
+  icono?: ReactNode
 }) {
   const contenido = (
     <>
-      <span className={cn('line-clamp-2 w-full text-sm font-semibold', activo ? 'text-ink' : 'text-ink-faint')}>{nombre}</span>
+      <span className={cn('flex w-full items-start gap-2 text-sm font-semibold', activo ? 'text-ink' : 'text-ink-faint')}>{icono}<span className="line-clamp-2 min-w-0 flex-1">{nombre}</span></span>
       <span className="flex flex-wrap items-center gap-1.5">
         <Pill tone={pillEstado(activo, estado).tono} size="sm">{pillEstado(activo, estado).nombre}</Pill>
         {extra}
@@ -91,11 +97,11 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
       )}
     >
       {to ? (
-        <Link to={to} aria-current={elegido ? 'page' : undefined} className={area}>{contenido}</Link>
+        <Link to={to} aria-current={elegido ? 'page' : undefined} aria-label={etiqueta} className={area}>{contenido}</Link>
       ) : (
-        <button type="button" onClick={onElegir} aria-current={elegido || undefined} className={area}>{contenido}</button>
+        <button type="button" onClick={onElegir} aria-current={elegido || undefined} aria-label={etiqueta} className={area}>{contenido}</button>
       )}
-      <RowActionsMenu label={nombre} abierto={abierto} className="-my-0.5">
+      {!sinMenu && <RowActionsMenu label={nombre} abierto={abierto} className="-my-0.5">
         {acciones ?? <>
         <DropdownMenuItem disabled={!!bloqueado} onSelect={onAlternar}>
           {activo ? <PowerOff className="size-4 shrink-0" /> : <Power className="size-4 shrink-0" />} {activo ? 'Deactivate' : 'Activate'}
@@ -106,7 +112,7 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
         </DropdownMenuItem>
         {bloqueado && <p className="max-w-[220px] px-1.5 pt-1 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueado}</p>}
         </>}
-      </RowActionsMenu>
+      </RowActionsMenu>}
     </li>
   )
 }
