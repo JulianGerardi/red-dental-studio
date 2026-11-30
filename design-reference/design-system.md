@@ -1507,3 +1507,20 @@ alineación del Topbar en pantallas anchas.
 - **Alineación del Topbar:** el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`, como la página.
   Antes, desde ~1480px (cuando entra el ancho máximo) el saludo quedaba 12px a la derecha del título; ahora el cuadrado
   y el título caen en el mismo borde, y el perfil en el borde derecho del contenido, en todos los anchos.
+
+## Recent patients: página propia en Modules / Patients (2026-11-30)
+
+Julián pidió documentar la card de Recent Patients (después de #269, 4 cards fijas). Sin historia de Jira propia: el
+módulo sólo tiene CON-2858 (Add Guardian) y los epics generales.
+
+- **El panel pasa a componente**, `patients/RecentPatientsPanel` (antes estaba escrito dentro de `pages/Patients.tsx`):
+  el mismo marcado, su buscador y `LIMITE_RECIENTES` (4). Así la página del Storybook dibuja el de la app, no una copia.
+- ***Modules / Patients / Recent patients*** con la estructura de Buttons: *Playground* (cuántos pacientes, el tope,
+  con o sin inactivos); *Parts* (Panel y Globo, Search, Card, Name, Status, Actions, Show more); *States* del panel
+  (Default, Show more abierto, pocos pacientes, vacío) y de la card (Active, Inactive, hover en el nombre, nombre y mail
+  largos, ⋮ abierto); *Specs* leídos de la pieza dibujada (panel 336 px; card 312 × 59, padding 10, radio 8; nombre
+  13 Semibold `dash-blue`; mail 11 Regular `ink-muted`) y colores.
+- Se borra `PatientCard.stories.tsx` (dos stories sueltas, Active e Inactive): la card vive en esta página.
+  `PatientCard` suma `menuAbierto`, sólo para la story del ⋮ abierto (como `RowActionsMenu.abierto`).
+- *Components / Cards* dibuja `PatientCard` directo y apunta a la página nueva; *Show more* corrige el límite de Recent
+  patients (4 fijas, `alPie`; decía "medido, llenarAlto").

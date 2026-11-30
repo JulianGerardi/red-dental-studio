@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Docs: Recent patients en Storybook ([#275](https://github.com/JulianGerardi/red-dental-studio/pull/275))
+- **`patients/RecentPatientsPanel`** (nuevo): el panel Recent patients sale de `pages/Patients.tsx` a un componente, sin
+  cambios visibles. `PatientCard` suma `menuAbierto` (sólo stories). `SEMILLA` de `patientsStore` pasa a exportarse.
+- **Storybook:** página *Modules / Patients / Recent patients* (Playground, Parts, States, Specs) con el panel y su card;
+  se borra `PatientCard.stories.tsx`.
+
 ### Menú ⋮ estándar en toda la app ([#273](https://github.com/JulianGerardi/red-dental-studio/pull/273))
 - **`RowActionsMenu`** pone solo el título *Actions* y el estilo de los ítems (ícono gris de 16 px, texto de 13 px, ancho
   mínimo 200 px). Nuevos en `ui/row-actions-menu`: `RowActionsGroup`, `RowActionsEmpty` y `porPeligro()`.
