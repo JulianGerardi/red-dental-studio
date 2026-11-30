@@ -8,10 +8,9 @@ import { CLINICA, MEMBRETE } from '@/data/clinica'
 /* "Patient acknowledgment" es el mismo texto en todos los consentimientos:
    no se edita por template, sólo se muestra acá. */
 export const RECONOCIMIENTOS_PACIENTE = [
-  'I have read and understand the information provided regarding the proposed treatment.',
-  'I have had the opportunity to ask questions and have received satisfactory answers.',
-  'I understand the potential risks, benefits, and alternatives to the proposed treatment.',
-  'I understand that I may choose to decline the proposed treatment.',
+  'I have read and understood the information provided.',
+  'I had the opportunity to ask questions.',
+  'My questions were answered to my satisfaction.',
   'I voluntarily consent to the proposed treatment.',
 ]
 export const AVISO_RECONOCIMIENTOS = 'All acknowledgment checkboxes must be completed before the patient can sign the consent.'

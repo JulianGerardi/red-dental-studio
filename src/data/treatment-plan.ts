@@ -59,8 +59,8 @@ export type Visita = { id: string; nombre: string; total: string; procedimientos
    su código, pieza y superficie: así la fila y su detalle dicen lo mismo. El resto queda como el frame. Ver
    clinical-mode.md (2026-10-13). */
 const DEL_PACIENTE: Record<string, Partial<Procedimiento>> = {
-  /* El consentimiento a medio firmar: el paciente ya firmó, falta el provider. */
-  c5v2p2: { codigo: 'D2950', nombre: 'Core buildup, including any pins when required', superficie: '-', pieza: '19', ubicacion: '-', firmas: { Patient: '04/29/2026' } },
+  /* Pedido y sin firmar: lo firma el paciente (red.dev, 2026-11-29). */
+  c5v2p2: { codigo: 'D2950', nombre: 'Core buildup, including any pins when required', superficie: '-', pieza: '19', ubicacion: '-' },
   c5v2p3: { codigo: 'D2954', nombre: 'Prefabricated post and core in addition to crown', superficie: '-', pieza: '19', ubicacion: '-' },
   c5v2p4: { codigo: 'D2750', nombre: 'Crown – porcelain fused to high noble metal', superficie: '-', pieza: '19', ubicacion: '-' },
   c5v2p5: { codigo: 'D0230', nombre: 'Intraoral – periapical each additional radiographic image', superficie: '-', pieza: '19', ubicacion: '-' },
@@ -127,6 +127,8 @@ export type Caso = {
   sinPermiso?: boolean
   /** Se aceptó alguna vez: un plan cancelado después de aceptar sigue mostrando los consentimientos (CON-4052). */
   aceptado?: boolean
+  /** Treatment Plan Category; sin ella no se presenta (red.dev, 2026-11-29). */
+  categoria?: string
 }
 
 /* Los planes del paciente. La pantalla los agrupa por fecha de creación (DD/MM/YYYY, como la app real), la más nueva
@@ -142,6 +144,7 @@ const totalDeFees = (c: Caso): Caso => ({
   ...c,
   total: sumaFees(c.visitas.flatMap((v) => v.procedimientos)),
   visitas: c.visitas.map((v) => ({ ...v, total: `$${sumaFees(v.procedimientos)}` })),
+  categoria: c.categoria ?? (c.estado === 'Planning' ? undefined : 'Definitive / Rehabilitation'),
 })
 
 export const CASOS: Caso[] = ([
@@ -168,7 +171,7 @@ export const CASOS: Caso[] = ([
     ],
   },
   {
-    id: 'c8', nombre: 'Orthodontic Plan', grupo: 'Orthodontics', estado: 'Pending',
+    id: 'c8', nombre: 'Orthodontic Plan', grupo: 'Orthodontics', estado: 'Presented',
     creado: '08/25/2026', creadoPor: 'Provider 1', total: '2,400.00',
     visitas: [
       { id: 'v1', nombre: 'Visit 1', total: '$2,400.000', procedimientos: visita('c8v1', ['Not generated', 'Not generated']) },
@@ -302,7 +305,8 @@ export const DIALOGOS = {
   },
   discard: {
     titulo: 'Discard case',
-    texto: ['Are you sure you want to discard this case?'],
+    texto: ['Are you sure you want to discard this case? This will send the corresponding consent forms to the patient.'],
+    confirmar: 'Discard case',
   },
   /* Del menú del caso en la app real (Actions Treatment): cierran el plan. */
   expire: {
@@ -350,7 +354,7 @@ export const OPCIONES_BORRAR_CASO = [
   {
     id: 'con-procedimientos',
     titulo: 'Delete case and procedures',
-    detalle: 'The procedure will remain in the current treatment plan and also be added to the selected destination plan.',
+    detalle: "Permanently delete the case and all associated procedures from the patient's clinical record.",
   },
   {
     id: 'solo-caso',
@@ -383,6 +387,20 @@ export const MOVER = {
 
 /* Modal "New case group" (4122:246100): un solo campo. */
 export const NUEVO_GRUPO = { titulo: 'New case group', campo: 'Case name' }
+
+/* Delete Treatment del menú en Planning, como red.dev (clinical-mode.md, 2026-11-29). */
+export const OPCIONES_BORRAR_PLAN = [
+  {
+    id: 'solo-plan',
+    titulo: 'Delete treatment plan',
+    detalle: 'Only remove the plan and its cases; the procedures remain available for reuse and are moved to the Unassigned category if they do not belong to another plan.',
+  },
+  {
+    id: 'con-procedimientos',
+    titulo: 'Delete treatment plan and procedures',
+    detalle: "Permanently delete the plan, its cases and only the procedures exclusive to this plan from the patient's clinical record.",
+  },
+]
 
 /* Modal "Complete procedure" (4122:250957). El texto pide **seleccionar** las
    condiciones ligadas, pero las tarjetas del frame no tienen con qué: se les
@@ -420,7 +438,7 @@ export const AYUDA_CONSENTIMIENTO: Partial<Record<ConsentProcedimiento, string>>
 /* Los textos del menú ⋮ de un procedimiento (prototipo de CON-4052). */
 export const MENU_PROCEDIMIENTO = {
   editar: { titulo: 'Edit procedure', texto: 'Only authorized fields can be edited. Notes do not change clinical state.' },
-  borrarSuelto: 'Are you sure you want to delete this procedure? This action cannot be undone.',
+  borrarSuelto: 'Are you sure you want to delete this procedure?',
   borrarEnCaso: {
     texto: 'Choose the scope of deletion.',
     tx: { titulo: 'Delete from Tx', texto: 'Remove from this case and keep the clinical record. Move to Unassigned if no associations remain.' },

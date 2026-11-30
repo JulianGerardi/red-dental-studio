@@ -1,10 +1,11 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, Pencil, Plus, MoreVertical, CornerUpLeft, ChevronDown, ChevronRight, Captions, Check, Eye, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, CheckCheck, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, Pencil, MoreVertical, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentBlock } from '@/components/clinical/ConsentBlock'
+import { useEstadoEncuentro } from '@/lib/encuentro'
 import { registrosDe, type Registro } from '@/components/clinical/registros'
 import { Avatar } from '@/components/ui/avatar'
 import { hojaConsentimientoCaso, tituloConsentimientoCaso } from '@/components/clinical/hojasConsentimiento'
@@ -13,7 +14,7 @@ import { DocumentViewer } from '@/components/ui/document-viewer'
 import { ResumenConsentimiento, sinPedir, useFlujoConsentimiento } from '@/components/clinical/ConsentRequiredDialog'
 import { ConsentDetail, EstadoConsentimiento, estadoTrasFirma, hoy, tieneDocumento, type Firmante } from '@/components/clinical/ConsentDetail'
 import {
-  ACCION, BLOQUEO_EJECUCION, DialogoBorrar, conColumnaConsent, DialogoCambioEstado, ItemsAcciones, TONO_PROCEDIMIENTO,
+  ACCION, BLOQUEO_EJECUCION, SIN_ENCUENTRO, DialogoBorrar, conColumnaConsent, DialogoCambioEstado, ItemsAcciones, TONO_PROCEDIMIENTO,
   accionesDe, completarDe, contextoDeCaso, type AccionProcedimiento, type ItemAccion,
 } from '@/components/clinical/accionesProcedimiento'
 import { PROBLEMAS, VINCULOS_PROCEDIMIENTO, type EstadoProcedimiento } from '@/data/clinical-mode'
@@ -21,14 +22,14 @@ import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawe
 import type { Finding } from '@/components/clinical/dental/data'
 import { bloqueoEstimadoDe, cambiosDeProcedimiento, findingDeProblema, findingDeProcedimiento } from '@/components/clinical/dental/registroComoFinding'
 import {
-  AYUDA_CONSENTIMIENTO, sumaFees, CASOS, NO_ASIGNADOS, CATEGORIAS, DIALOGOS, OPCIONES_BORRAR_CASO, MOVER,
+  AYUDA_CONSENTIMIENTO, sumaFees, CASOS, NO_ASIGNADOS, CATEGORIAS, DIALOGOS, OPCIONES_BORRAR_CASO, OPCIONES_BORRAR_PLAN, MOVER,
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
 import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { Button, buttonClasses } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -162,6 +163,12 @@ export function DialogoCierreBloqueado({ accion, grupos, onClose }: {
   )
 }
 
+/* El tooltip sólo cuando el botón está apagado: dice por qué (como red.dev). */
+function AyudaSi({ texto, activo, children }: { texto: string; activo: boolean; children: React.ReactElement }) {
+  if (!activo) return children
+  return <TooltipProvider delayDuration={150}><ConAyuda texto={texto}>{children}</ConAyuda></TooltipProvider>
+}
+
 /* Los mismos tonos que en Procedures del Overview; Removed es quitarlo del caso. */
 const ESTADO_TONO: Record<Procedimiento['estado'], PillTone> = { ...TONO_PROCEDIMIENTO, Removed: 'neutral' }
 
@@ -180,7 +187,7 @@ const ESTADO_TRAS: Partial<Record<ClaveDialogo, EstadoCaso>> = {
 
 /* El menú del caso, como en la app real: "Actions case" y "Actions treatment", según el estado. Lo que cierra o borra
    va en rojo. Ver clinical-mode.md. */
-type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'consent'; icono: LucideIcon; peligro?: boolean }
+type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment' | 'consent'; icono: LucideIcon; peligro?: boolean }
 const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff, peligro: true }
 const CANCELAR: AccionMenu = { label: 'Cancel', clave: 'cancel', icono: Ban, peligro: true }
 const CONSENTIMIENTO: AccionMenu = { label: 'Generate consent', clave: 'consent', icono: FilePen }
@@ -188,13 +195,20 @@ const CONSENTIMIENTO: AccionMenu = { label: 'Generate consent', clave: 'consent'
    muestran el bloque de consentimiento, la columna Consent ni el turno de cada visita. */
 export const SIN_CONSENTIMIENTO_NI_TURNO: EstadoCaso[] = ['Planning', 'Pending', 'Presented']
 
+/* Como red.dev (2026-11-29): Planning presenta directo (sin Finish planning); Accept y "Discarded" (así dice red.dev) son
+   acciones del caso; Delete Treatment va al pie en Planning. */
+const PRESENTAR: AccionMenu = { label: 'Present', clave: 'present', icono: Presentation }
 const ACCIONES_CASO: Partial<Record<EstadoCaso, AccionMenu[]>> = {
   Planning: [{ label: 'Delete', clave: 'delete', icono: Trash2, peligro: true }],
+  Presented: [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discarded', clave: 'discard', icono: CircleX, peligro: true }],
+}
+const ACCIONES_PIE: Partial<Record<EstadoCaso, AccionMenu[]>> = {
+  Planning: [{ label: 'Delete treatment', clave: 'deleteTreatment', icono: Trash2, peligro: true }],
 }
 const ACCIONES_TRATAMIENTO: Record<EstadoCaso, AccionMenu[]> = {
-  Planning: [{ label: 'Finish planning', clave: 'finish', icono: CheckCheck }, EXPIRAR, CANCELAR],
-  Pending: [{ label: 'Present', clave: 'present', icono: Presentation }, EXPIRAR, CANCELAR],
-  Presented: [{ label: 'Accept', clave: 'accept', icono: CircleCheck }, { label: 'Discard', clave: 'discard', icono: CircleX }, EXPIRAR, CANCELAR],
+  Planning: [PRESENTAR, EXPIRAR, CANCELAR],
+  Pending: [PRESENTAR, EXPIRAR, CANCELAR],
+  Presented: [EXPIRAR, CANCELAR],
   'Waiting for consent': [EXPIRAR, CANCELAR],
   Accepted: [CONSENTIMIENTO, EXPIRAR, CANCELAR],
   'In progress': [CONSENTIMIENTO, EXPIRAR, CANCELAR],
@@ -435,24 +449,28 @@ export function DialogoCompletar({ onClose, onConfirm }: {
   )
 }
 
-export function DialogoBorrarCaso({ onConfirm, onClose }: { onConfirm: (op: string) => void; onClose: () => void }) {
-  const [op, setOp] = useState(OPCIONES_BORRAR_CASO[0].id)
+/* Delete del caso y Delete Treatment del plan, como red.dev: "Select deletion type" y Delete apagado hasta elegir. */
+export function DialogoBorrarCaso({ nombre, plan, onConfirm, onClose }: { nombre?: string; plan?: boolean; onConfirm: (op: string) => void; onClose: () => void }) {
+  const [op, setOp] = useState<string | null>(null)
+  const opciones = plan ? OPCIONES_BORRAR_PLAN : OPCIONES_BORRAR_CASO
   return (
-    <Dialogo
-      titulo="Delete case"
-      texto={['Are you sure you want to delete this case?']}
-      onConfirm={() => onConfirm(op)}
-      onClose={onClose}
+    <ConfirmDialog
+      title={plan ? 'Delete treatment plan' : `Delete ${nombre ?? 'case'}`}
+      confirmLabel="Delete"
+      tone="danger"
+      icon="delete"
+      confirmDisabled={!op}
+      onCancel={onClose}
+      onConfirm={() => { if (op) { onConfirm(op); onClose() } }}
     >
-      {/* "Select destination case" es el rótulo del frame, aunque lo que se
-          elige acá sea el alcance del borrado. Se replica. */}
-      <p className="mt-4 text-[13px] font-semibold text-ink">Select destination case</p>
+      <p>{plan ? 'Are you sure you want to delete this treatment plan?' : 'Are you sure you want to delete this treatment case?'}</p>
+      <p className="mt-4 text-[13px] font-semibold text-ink">Select deletion type</p>
       <div className="mt-2 flex flex-col gap-2">
-        {OPCIONES_BORRAR_CASO.map((o) => (
+        {opciones.map((o) => (
           <OpcionRadio key={o.id} on={op === o.id} titulo={o.titulo} detalle={o.detalle} onClick={() => setOp(o.id)} />
         ))}
       </div>
-    </Dialogo>
+    </ConfirmDialog>
   )
 }
 
@@ -845,11 +863,12 @@ export function CitaVisita({ cita }: { cita?: Cita }) {
    siempre; lo que se hace con ellas depende del estado. */
 export function VistaCaso({
   caso, favorito, onFavorito, onDialogo, onMover, onCompletar, onAccion, onConsentimiento, onNuevaAlternativa, onVisitas, detalle, estimacion, onEstimado, onActualizar,
+  categoria: categoriaInicial, onCategoria,
 }: {
   caso: Caso
   favorito: boolean
   onFavorito: () => void
-  onDialogo: (d: ClaveDialogo | 'delete') => void
+  onDialogo: (d: ClaveDialogo | 'delete' | 'deleteTreatment') => void
   onMover: () => void
   /** Complete de la barra, con los procedimientos marcados. */
   onCompletar: (ids: string[]) => void
@@ -866,8 +885,14 @@ export function VistaCaso({
   onEstimado?: () => void
   /** Recalcula desde el aviso de CON-2529. */
   onActualizar?: () => void
+  /** Treatment Plan Category del caso; sin ella no se presenta. */
+  categoria?: string
+  onCategoria?: (v: string) => void
 }) {
-  const [categoria, setCategoria] = useState('')
+  const [categoria, setCategoriaLocal] = useState(categoriaInicial ?? '')
+  const setCategoria = (v: string) => { setCategoriaLocal(v); onCategoria?.(v) }
+  const [encuentro] = useEstadoEncuentro()
+  const conEncuentro = encuentro === 'enCurso'
   /* Un solo Collapse all / Expand all para las filas de todas las visitas. */
   const filas = useFilasAbiertas(caso.visitas.flatMap((v) => v.procedimientos.map((p) => p.id)))
   const [notas, setNotas] = useState('')
@@ -876,7 +901,7 @@ export function VistaCaso({
   const [seleccion, setSeleccion] = useState<string[]>([])
   const planificando = caso.estado === 'Planning' && !caso.sinPermiso
   /* Preview, como red.dev: el consentimiento del caso que va a firmar el paciente, sin firmas, una vez presentado. */
-  const conPreview = caso.estado === 'Pending' || caso.estado === 'Presented'
+  const conPreview = caso.estado === 'Presented'
   const [previa, setPrevia] = useState(false)
   /* Las acciones de cada fila según el plan (CON-4052); un caso de otra ubicación no se toca. Complete en la barra, sólo
      con el plan listo para hacerse. */
@@ -923,7 +948,9 @@ export function VistaCaso({
           >
             <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
           </button>
-          <span className="min-w-0 flex-1 text-[17px] font-bold text-ink">{caso.nombre}</span>
+          <span className="min-w-0 text-[17px] font-bold text-ink">{caso.nombre}</span>
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-ink-faint"><Pencil className="size-3.5" /></span>
+          <span className="flex-1" />
           {/* Plegado, el encabezado conserva lo que se consulta sin abrir: estado y total. */}
           {colapsado && (
             <span className="flex shrink-0 items-center gap-3">
@@ -934,26 +961,19 @@ export function VistaCaso({
           {/* En el orden de la app real: New Alternative Case, lápiz, ojo y Move to. */}
           <TooltipProvider delayDuration={150}>
             <span className="ml-auto flex shrink-0 items-center gap-3">
-              {planificando && (
-                <Button onClick={onNuevaAlternativa}>
-                  <Plus /> New alternative case
-                </Button>
-              )}
-              {planificando && (
-                <AccionCaso habilitado tooltip="Rename case" tooltipDeshabilitado="" onClick={() => aviso.info('Renaming a case is not available in this release.')} aria-label="Rename case" claseBoton="text-ink-medium">
-                  <Pencil className="size-4" />
-                </AccionCaso>
-              )}
-              {conPreview && (
-                <AccionCaso habilitado tooltip="Preview" tooltipDeshabilitado="" onClick={() => setPrevia(true)} aria-label="Preview case" claseBoton="text-ink-medium">
-                  <Eye className="size-4" />
-                </AccionCaso>
-              )}
-              {planificando && (
-                <button onClick={onMover} className="text-dash-blue flex items-center gap-1 text-[13px] font-semibold hover:underline">
-                  Move to <CornerUpLeft className="size-3.5" />
-                </button>
-              )}
+              {/* Como red.dev: New Alternative Case y Move to piden filas marcadas y un encuentro en curso. */}
+              <AyudaSi texto={!conEncuentro ? SIN_ENCUENTRO : 'Select procedures first.'} activo={!(planificando && conEncuentro && seleccion.length > 0)}>
+                <span>
+                  <Button disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
+                    New alternative case
+                  </Button>
+                </span>
+              </AyudaSi>
+              <AyudaSi texto={SIN_ENCUENTRO} activo={planificando && !conEncuentro}>
+                <span>
+                  <Button disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
+                </span>
+              </AyudaSi>
             </span>
           </TooltipProvider>
           <DropdownMenu>
@@ -966,8 +986,9 @@ export function VistaCaso({
               <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions case</DropdownMenuLabel>
               {accionesCaso.length ? accionesCaso.map(itemMenu) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No case actions available</p>}
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions treatment</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Treatment actions</DropdownMenuLabel>
               {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
+              {ACCIONES_PIE[caso.estado] && <><DropdownMenuSeparator />{ACCIONES_PIE[caso.estado]!.map(itemMenu)}</>}
             </DropdownMenuContent>
           </DropdownMenu>
           <button
@@ -988,9 +1009,8 @@ export function VistaCaso({
           <span className="text-[13px] text-ink">
             Create by: <span className="text-dash-blue font-medium">{caso.creadoPor}</span>
           </span>
-          <span className="ml-auto flex items-center gap-2 text-[13px] text-ink">
-            Status:
-            <Pill tone={TONO_CASO[caso.estado]} className="px-2 py-[2px]">{caso.estado}</Pill>
+          <span className="text-[13px] text-ink">
+            Status: <span className="text-ink-muted uppercase">{caso.estado === 'Waiting for consent' ? 'Accepted' : caso.estado}</span>
           </span>
         </div>
 
@@ -1010,6 +1030,8 @@ export function VistaCaso({
             <div className="w-[240px] max-w-full">
               <span className="block text-xs font-medium text-ink">Treatment plan category</span>
               <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
+              {/* Como red.dev: Preview debajo de la categoría, una vez presentado. */}
+              {conPreview && <Button size="sm" className="mt-1" onClick={() => setPrevia(true)}>Preview</Button>}
             </div>
           )}
           <div className="min-w-[260px] flex-1">
@@ -1041,7 +1063,7 @@ export function VistaCaso({
         </div>
         {previa && (
           <DocumentViewer title={tituloConsentimientoCaso(caso)} backLabel="Back to case" onBack={() => setPrevia(false)} onPdf={() => aviso.info('View PDF is not available in this release.')}>
-            <DocumentHtml html={hojaConsentimientoCaso(caso, [])} title={tituloConsentimientoCaso(caso)} />
+            <DocumentHtml html={hojaConsentimientoCaso({ ...caso, categoria: categoria || undefined }, [])} title={tituloConsentimientoCaso(caso)} />
           </DocumentViewer>
         )}
         {SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && estimacion && ['sin-calcular', 'al-dia', 'calculando'].includes(estimacion.estado) && (
@@ -1074,16 +1096,17 @@ export function VistaCaso({
       {/* El turno de la visita va afuera de su tabla, arriba a la derecha; la visita queda como estaba. */}
       {caso.visitas.map((v) => (
         <section key={v.id} aria-label={v.nombre} className="flex flex-col gap-2">
-          {!SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && <div className="flex justify-end"><CitaVisita cita={v.cita} /></div>}
+          {/* Como red.dev: "Visit 1 - $220" y el turno a la derecha, en todos los estados. */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[14px] font-semibold text-ink">{v.nombre} - {v.total}</p>
+            <CitaVisita cita={v.cita} />
+          </div>
           <div
             onDragOver={planificando ? sobre(v.id) : undefined}
             onDragLeave={planificando ? () => setSoltando(null) : undefined}
             onDrop={planificando ? soltar(v.id) : undefined}
             className={cn('overflow-hidden rounded-xl border bg-surface transition-colors', soltando === v.id ? 'border-dash-blue ring-dash-blue/30 ring-2' : 'border-line')}
           >
-            <div className="bg-dash-blue px-4 py-2 text-[13px] font-semibold text-white">
-              {v.nombre} - {v.total}
-            </div>
             <TablaProcedimientos
               filas={v.procedimientos}
               iconos
@@ -1150,7 +1173,10 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
   const [pendiente, setPendiente] = useState<{ verbo: 'Start' | 'Complete'; ids: string[]; cola: string[]; suelto: boolean; firmado?: boolean } | null>(
     () => (accionInicial && consentimientoInicial ? { verbo: accionInicial, ids: [consentimientoInicial], cola: [consentimientoInicial], suelto: false } : null),
   )
-  const [dialogo, setDialogo] = useState<ClaveDialogo | 'delete' | null>(null)
+  const [dialogo, setDialogo] = useState<ClaveDialogo | 'delete' | 'deleteTreatment' | null>(null)
+  const [categorias, setCategorias] = useState<Record<string, string>>(() => Object.fromEntries(CASOS.flatMap((c) => (c.categoria ? [[c.id, c.categoria]] : []))))
+  const [encuentroSeccion] = useEstadoEncuentro()
+  const conEncuentroSeccion = encuentroSeccion === 'enCurso'
   const [mover, setMover] = useState(false)
   const [grupo, setGrupo] = useState(false)
   /* Complete: los procedimientos del drawer y, si falta una firma, el diálogo de consentimiento encima. Start pasa
@@ -1195,7 +1221,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         marcar(() => ({ estado: 'fallo' }))
         return aviso.error('Update failed. Previous calculation preserved.')
       }
-      marcar((c) => ({ estado: 'al-dia', visitas: c.visitas }))
+      marcar((c) => ({ estado: 'al-dia', visitas: c.visitas, calculado: new Date().toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', '') }))
       aviso.ok(grupo.length > 1 ? `Estimates updated for ${grupo.length} treatment alternatives.` : 'Estimates updated.')
     }, 1200)
   }
@@ -1339,7 +1365,8 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
   const firmar = (id: string, rol: Firmante, rubrica: Rubrica) => {
     const p = buscar(id)
     const firmas = { ...p?.firmas, [rol]: hoy() }
-    const completo = !!(firmas.Patient && firmas.Provider)
+    /* Como red.dev: con la firma del paciente el consentimiento del procedimiento queda firmado. */
+    const completo = estadoTrasFirma(firmas) === 'Accepted'
     mapear([id], (x) => ({ ...x, firmas, consentimiento: estadoTrasFirma(firmas), rubricas: { ...x.rubricas, [rol]: rubrica } }))
     if (completo && pendiente?.cola.includes(id)) {
       const resto = pendiente.cola.filter((x) => x !== id)
@@ -1415,28 +1442,22 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         {vista === 'caso' && !SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && (
-          <ConsentBlock key={`consentimiento-${caso.id}`} caso={caso} firmado={caso.estado !== 'Waiting for consent'} onFirmado={casoFirmado} procedimientos={delCaso} onAbrirProcedimiento={(id) => abrirConsentimiento(id, true)} historial={historial} onHistorial={setHistorial} />
+          <ConsentBlock key={`consentimiento-${caso.id}`} caso={{ ...caso, categoria: categorias[caso.id] }} firmado={caso.estado !== 'Waiting for consent'} onFirmado={casoFirmado} procedimientos={delCaso} onAbrirProcedimiento={(id) => abrirConsentimiento(id, true)} historial={historial} onHistorial={setHistorial} />
         )}
 
         {vista === 'unassigned' ? (
           <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Unassigned</p>
-              {['New case group', 'New alternative case'].map((t) => (
-                <button
-                  key={t}
-                  onClick={t === 'New alternative case' ? () => setMover(true) : () => setGrupo(true)}
-                  className={buttonClasses()}
-                >
-                  <Plus className="size-3.5" /> {t}
-                </button>
-              ))}
-              <button
-                onClick={() => setMover(true)}
-                className="text-dash-blue flex shrink-0 items-center gap-1 text-[13px] font-semibold hover:underline"
-              >
-                Move to <CornerUpLeft className="size-3.5" />
-              </button>
+              {/* Como red.dev: New Treatment Group con filas marcadas; nada sin un encuentro en curso. */}
+              {([['New treatment group', () => setGrupo(true)], ['New alternative case', () => setMover(true)], ['Move to', () => setMover(true)]] as const).map(([t, f]) => {
+                const activo = conEncuentroSeccion && seleccion.length > 0
+                return (
+                  <AyudaSi key={t} texto={conEncuentroSeccion ? 'Select procedures first.' : SIN_ENCUENTRO} activo={!activo}>
+                    <span><Button disabled={!activo} onClick={f}>{t}</Button></span>
+                  </AyudaSi>
+                )
+              })}
             </div>
             {/* Con filas marcadas, la barra dice cuántas y ofrece qué hacer
                 con ellas: seleccionar sin acción no sirve de nada. */}
@@ -1471,7 +1492,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 filas={paginaSueltos.visibles}
                 seleccion={seleccion}
                 onSeleccion={setSeleccion}
-                acciones={(p) => accionesDe(p.estado, 'sin-plan')}
+                acciones={(p) => accionesDe(p.estado, 'sin-plan').map((g) => g.map((i) => (conEncuentroSeccion ? i : { ...i, bloqueada: true, motivo: SIN_ENCUENTRO })))}
                 onAccion={elegirAccion(true)}
                 detalle={detalle()}
                 abiertas={noAsignadas.abiertas}
@@ -1494,6 +1515,8 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
             onConsentimiento={tocarConsentimiento}
             onNuevaAlternativa={nuevaAlternativa}
             onVisitas={cambiarVisitas}
+            categoria={categorias[caso.id]}
+            onCategoria={(v) => setCategorias((cs) => ({ ...cs, [caso.id]: v }))}
             detalle={detalle(caso)}
             estimacion={estimacion}
             onEstimado={() => setVista('estimado')}
@@ -1520,7 +1543,8 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
           )
         }
         if (a === 'remove') {
-          return <Dialogo titulo={DIALOGOS.removeProcedure.titulo} texto={DIALOGOS.removeProcedure.texto} confirmar="Remove" onClose={cerrar} onConfirm={() => borrarDesdeMenu(p, 'caso', false)} />
+          const visita = caso.visitas.find((v) => v.procedimientos.some((x) => x.id === p.id))?.nombre ?? 'this visit'
+          return <Dialogo titulo="Remove from case" texto={[`This procedure only appears in ${visita}, so it will be removed from this case and return to Unassigned. It stays in the patient's clinical record.`]} onClose={cerrar} onConfirm={() => borrarDesdeMenu(p, 'caso', false)} />
         }
         if (a === 'delete') return <DialogoBorrar procedimiento={p} caso={deCaso} onCancel={cerrar} onConfirm={(al) => { cerrar(); borrarDesdeMenu(p, al, suelto) }} />
         if (a === 'refer' || a === 'discard' || a === 'discontinue') {
@@ -1530,21 +1554,32 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
       })()}
       {dialogo === 'delete' && (
         <DialogoBorrarCaso
+          nombre={caso.nombre}
           onClose={() => setDialogo(null)}
           onConfirm={(op) =>
             aviso.ok(op === 'solo-caso' ? 'Case deleted.' : 'Case and procedures deleted.')
           }
         />
       )}
+      {dialogo === 'deleteTreatment' && (
+        <DialogoBorrarCaso
+          plan
+          onClose={() => setDialogo(null)}
+          onConfirm={(op) => aviso.ok(op === 'solo-plan' ? 'Treatment plan deleted.' : 'Treatment plan and procedures deleted.')}
+        />
+      )}
       {(dialogo === 'expire' || dialogo === 'cancel') && registrosActivos().length > 0 ? (
         <DialogoCierreBloqueado accion={dialogo} grupos={registrosActivos()} onClose={() => setDialogo(null)} />
-      ) : dialogo && dialogo !== 'delete' && (
+      ) : dialogo && dialogo !== 'delete' && dialogo !== 'deleteTreatment' && (
         <Dialogo
           titulo={DIALOGOS[dialogo].titulo}
           texto={DIALOGOS[dialogo].texto}
           confirmar={(DIALOGOS[dialogo] as { confirmar?: string }).confirmar}
           onClose={() => setDialogo(null)}
           onConfirm={() => {
+            if (dialogo === 'present' && !categorias[caso.id]) {
+              return aviso.error('The case status cannot be changed to presented because no Treatment Plan Category has been selected.')
+            }
             const nuevo = ESTADO_TRAS[dialogo]
             /* Al aceptar, los procedimientos Planned pasan a Pending (CON-4052). */
             if (nuevo === 'Waiting for consent') {

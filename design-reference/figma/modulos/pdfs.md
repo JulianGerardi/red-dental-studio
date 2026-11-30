@@ -307,3 +307,8 @@ Julián: "los pdf de esta sección no están alineados a los pdf que tenemos dis
 
 Anomalías: en red.dev las afirmaciones y los reconocimientos son viñetas; acá quedan como casillas (el estilo de nuestras
 hojas) y la app las pide en la ventana de firma.
+
+## 2026-11-29 · Procedure consent: sólo firma el paciente (CON-4119)
+
+Como red.dev: el consentimiento del procedimiento lo firma el paciente (o su tutor) y los reconocimientos son los cuatro de
+red.dev en lista ("I have read and understood the information provided." …), no casillas. Sale la firma del provider.

@@ -5020,3 +5020,41 @@ firma del provider pide la contraseña del usuario. El caso de prueba queda en W
 8. Waiting for consent: red.dev muestra *Remove from case* apagado en la fila; acá no aparece.
 9. Visual: *Move to* botón primario, estados en mayúsculas, "Discarded" como acción del menú de Presented (acá *Discard*).
    Quedan con el design system.
+
+## CON-2529 · CON-4052 · CON-4119 · Treatment plan igual a red.dev (2026-11-29, segunda vuelta)
+
+Julián: "Alineá todo a red". Se relevaron en red.dev (caso "Audit RDS B") los diálogos que faltaban y se aplicaron las nueve
+diferencias de la sección anterior:
+
+1. **Encuentro en curso** (`useEstadoEncuentro`): sin él, New treatment group, New alternative case y Move to quedan
+   apagados con "You cannot create a new case without an encounter in progress." y el ⋮ de Unassigned, bloqueado con el
+   mismo motivo. Con encuentro, piden filas marcadas ("Select procedures first."). Reemplaza la decisión del 2026-11-25
+   sólo para Treatment plan.
+2. **Sin Finish planning**: Planning → Present (el caso c8 pasa de Pending a Presented). Present pide categoría: "The case
+   status cannot be changed to presented because no Treatment Plan Category has been selected." Menú como red.dev: Planning
+   *Actions case*: Delete · *Treatment actions*: Present, Expire, Cancel · Delete treatment; Presented *Actions case*:
+   Accept, **Discarded** (así en red.dev) · Expire, Cancel. Discard Case: "…This will send the corresponding consent forms
+   to the patient." La categoría vive por caso en la sección (`Caso.categoria`) y es el tipo de plan del consentimiento.
+3. **Visitas**: "Visit 1 - $220" como texto y el turno a la derecha en todos los estados (sin barra azul).
+4. **Estimate details**: métricas *Estimated deductible applied · Estimated insurance coverage · Estimated insurance
+   adjustments · Patient portion*; columnas *Coverage, % · Copayment, $ · Deductibles applied (ⓘ Deductible type /
+   Deductible remaining) · Insurance port. · Credit adj. · Guarantor*; sin fila de total; al día: "Last calculated …" y "No
+   changes affecting estimates have been detected since the last calculation."; Recalculate con "Updates all treatment
+   alternatives." Se mantienen StatCard y la tabla del sistema (pedido de Julián del mismo día).
+5. **Consentimiento del procedimiento**: lo firma sólo el paciente, sin casillas previas; los cuatro reconocimientos de
+   red.dev como viñetas (también en Settings › Consents). `estadoTrasFirma`: con la firma del paciente, Accepted.
+6. **Consent history**: popover con las versiones (estado, "Version N", fecha), no el drawer con la línea de tiempo.
+7. **Delete treatment** (Delete Treatment Plan con "Select deletion type") y **Delete del caso** con la copia de red.dev
+   ("Delete {caso}", Delete apagado hasta elegir). El lápiz va al lado del nombre en todos los estados y, como en red.dev,
+   no edita.
+8. **Remove from case** también en Waiting for consent, apagado con "Procedures cannot be removed from an accepted treatment
+   case."; su diálogo: "This procedure only appears in {visita}, so it will be removed from this case and return to
+   Unassigned…". Delete de la fila: "Delete procedure" / "Are you sure you want to delete this procedure?" (sin Delete from
+   Tx, que ahora es Remove from case).
+9. **Move to** y **New alternative case** como botones primarios; **Status** como texto en mayúsculas debajo de Create by.
+   Preview es un botón debajo de la categoría, en Presented.
+
+Se mantienen por el design system: las pills de estado de la tabla (sentence case y colores del sistema) y "Back to case".
+
+Código: `clinical/{TreatmentPlanSection,ConsentBlock,ConsentDetail,EstimateDetails,accionesProcedimiento,hojasConsentimiento}`,
+`data/{treatment-plan,estimaciones}.ts`, `pdfs/plantillas.ts`, `settings/ConsentDocument.tsx`, `tests/treatment-plan.e2e.ts`.

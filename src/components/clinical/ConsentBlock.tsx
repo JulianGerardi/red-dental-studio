@@ -1,17 +1,17 @@
-import { Drawer } from '@/components/ui/drawer'
-import { Firmado, FirmaPaciente, FirmaProveedor, consentimientoCerrado, tieneDocumento } from '@/components/clinical/ConsentDetail'
+import { Firmado, FirmaPaciente, FirmaProveedor } from '@/components/clinical/ConsentDetail'
 import { hojaConsentimientoCaso, rechazaCaso, tituloConsentimientoCaso } from '@/components/clinical/hojasConsentimiento'
 import { Button } from '@/components/ui/button'
 import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useState } from 'react'
-import { Archive, CircleCheck, CircleAlert, FileSignature, History, MoreVertical, PenLine } from 'lucide-react'
+import { Archive, CalendarDays, CircleCheck, CircleAlert, FileSignature, History, MoreVertical, PenLine } from 'lucide-react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { CONSENTIMIENTO, type Caso, type Firma, type Procedimiento } from '@/data/treatment-plan'
-import { ICONO_SUELTO, TARJETA_CON_BARRA } from '@/lib/estilos'
+import { ICONO_SUELTO, TARJETA_CON_BARRA, TARJETA_INTERNA } from '@/lib/estilos'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Pill } from '@/components/ui/pill'
 
@@ -41,75 +41,37 @@ export function FilaFirma({ f }: { f: Firma }) {
   )
 }
 
-/* El historial (el reloj del bloque): una sola línea de tiempo con el consentimiento del caso y los de cada procedimiento,
-   lo más nuevo arriba. Lo que está esperando una firma no tiene fecha y va primero. El bloque de la pantalla muestra sólo
-   el último consentimiento del caso. Ver clinical-mode.md (2026-11-02). */
-type Entrada = { id: string; fecha?: string; evento: string; documento: string; detalle?: string; abrir?: () => void; cerrado?: boolean }
-
-const tiempo = (f?: string) => (f ? new Date(f).getTime() : Infinity)
-
-function entradasDe(procedimientos: Pick<Procedimiento, 'id' | 'codigo' | 'nombre' | 'consentimiento' | 'firmas'>[], abrir?: (id: string) => void): Entrada[] {
-  const casos: Entrada[] = CONSENTIMIENTO.historial.map((h) => ({
-    id: h.id, fecha: h.fecha, evento: h.evento, documento: `Case consent ${h.version}`, detalle: h.autor,
-  }))
-  const procs = procedimientos.flatMap((p) => {
-    if (!tieneDocumento(p.consentimiento)) return []
-    const documento = `Procedure Consent - ${p.codigo} ${p.nombre}`
-    const abrirP = abrir && (() => abrir(p.id))
-    const firmas = p.firmas ?? {}
-    const faltan = (['Patient', 'Provider'] as const).filter((r) => !firmas[r])
-    const es: Entrada[] = []
-    /* Rechazado o descartado (CON-4119): ya no espera firmas; el evento es el estado. */
-    if (consentimientoCerrado(p.consentimiento)) {
-      es.push({ id: `${p.id}-cerrado`, evento: p.consentimiento === 'Rejected' ? 'Rejected by patient' : 'Discarded', documento, abrir: abrirP, cerrado: true })
-    } else if (faltan.length) {
-      es.push({
-        id: `${p.id}-espera`, evento: faltan.length === 2 ? 'Not signed yet' : `Awaiting ${faltan[0]!.toLowerCase()} signature`,
-        documento, detalle: 'Sent to the patient', abrir: abrirP,
-      })
-    }
-    ;(['Provider', 'Patient'] as const).forEach((r) => {
-      if (firmas[r]) es.push({ id: `${p.id}-${r}`, fecha: firmas[r], evento: `Signed by ${r.toLowerCase()}`, documento, abrir: abrirP })
-    })
-    return es
-  })
-  return [...procs, ...casos].sort((a, b) => tiempo(b.fecha) - tiempo(a.fecha))
-}
-
-export function PanelHistorial({ onClose, procedimientos = [], onAbrirProcedimiento }: {
-  onClose: () => void
-  procedimientos?: Pick<Procedimiento, 'id' | 'codigo' | 'nombre' | 'consentimiento' | 'firmas'>[]
-  onAbrirProcedimiento?: (id: string) => void
-}) {
-  const entradas = entradasDe(procedimientos, onAbrirProcedimiento)
+/* Consent history como red.dev (2026-11-29): un popover con las versiones del consentimiento del caso, la más nueva
+   arriba, cada una con su estado y su fecha. */
+export function PanelHistorial({ estadoActual = 'Requested' }: { estadoActual?: string }) {
+  const versiones = [...new Set(CONSENTIMIENTO.historial.map((h) => h.version))]
   return (
-    <Drawer open onClose={onClose} title="Consent history" description="The case consent and each procedure consent, newest first.">
-      <ol className="flex flex-col">
-        {entradas.map((h, i, todas) => (
-          <li key={h.id} className="flex gap-3">
-            <span className="flex flex-col items-center">
-              <span className={cn('mt-1 size-2 shrink-0 rounded-full', h.fecha ? (i === 0 ? 'bg-dash-blue' : 'bg-line-strong') : h.cerrado ? 'bg-ink-faint' : 'bg-warn-fg')} />
-              {i < todas.length - 1 && <span className="w-px flex-1 bg-line" />}
-            </span>
-            <span className="min-w-0 flex-1 pb-5">
-              <span className="block text-[13px] font-semibold text-ink">{h.evento}</span>
-              {h.abrir ? (
-                <button type="button" onClick={h.abrir} className="text-dash-blue block text-left text-[13px] font-medium hover:underline">{h.documento}</button>
-              ) : <span className="block text-[13px] font-medium text-ink-soft">{h.documento}</span>}
-              <span className="block text-[12px] text-ink-muted">{[h.fecha, h.detalle].filter(Boolean).join(' · ')}</span>
-            </span>
-          </li>
-        ))}
+    <div className="w-[300px] max-w-full">
+      <p className="flex items-center gap-2 text-[14px] font-semibold text-ink"><History className="size-4" aria-hidden /> Consent history</p>
+      <ol className="mt-3 flex flex-col gap-2">
+        {versiones.map((v, i) => {
+          const eventos = CONSENTIMIENTO.historial.filter((h) => h.version === v)
+          return (
+            <li key={v} className="flex items-center gap-3">
+              <span className={cn('size-2 shrink-0 rounded-full', i === 0 ? 'bg-dash-blue' : 'bg-line-strong')} aria-hidden />
+              <span className={cn(TARJETA_INTERNA, 'flex min-w-0 flex-1 flex-col gap-1 px-3 py-2')}>
+                <span className="flex items-center gap-2">
+                  <Pill size="sm" tone={i === 0 ? 'info' : 'neutral'} className="uppercase">{i === 0 ? estadoActual : 'Replaced'}</Pill>
+                  <span className="text-[13px] font-semibold text-ink">Version {v.replace(/^v/, '')}</span>
+                </span>
+                <span className="flex items-center gap-1 text-[12px] text-ink-muted"><CalendarDays className="size-3.5" aria-hidden /> {eventos.at(-1)!.fecha}</span>
+              </span>
+            </li>
+          )
+        })}
       </ol>
-    </Drawer>
+    </div>
   )
 }
 
-/* Las acciones del documento; el menú tiene el mismo diseño que el del caso (secciones con título, ícono en cada ítem). */
-
 /* El consentimiento del caso, no el de cada procedimiento. `firmado`: el caso ya pasó Waiting for consent, las dos
    firmas están. Al juntar las dos avisa (`onFirmado`): el caso que esperaba el consentimiento pasa a Accepted (CON-2980). */
-export function ConsentBlock({ caso, firmado = false, onFirmado, procedimientos, onAbrirProcedimiento, historial: historialPedido, onHistorial }: {
+export function ConsentBlock({ caso, firmado = false, onFirmado, historial: historialPedido, onHistorial }: {
   /** El caso: da el título, aceptación o rechazo (descartado) y la hoja (clinical-mode.md, 2026-11-29). */
   caso?: Caso
   firmado?: boolean
@@ -172,14 +134,16 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, procedimientos,
 
       <span className="flex shrink-0 items-center">
         {/* El historial es secundario: sólo el ícono, con su título. */}
-        <button
-          onClick={() => setHistorial(true)}
-          title="Consent history"
-          aria-label="Consent history"
-          className={`${ICONO_SUELTO} size-8`}
-        >
-          <History className="size-4" />
-        </button>
+        <Popover open={historial} onOpenChange={setHistorial}>
+          <PopoverTrigger asChild>
+            <button title="Consent history" aria-label="Consent history" className={`${ICONO_SUELTO} size-8`}>
+              <History className="size-4" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" aria-label="Consent history" className="w-auto p-4">
+            <PanelHistorial estadoActual={estado} />
+          </PopoverContent>
+        </Popover>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -242,22 +206,15 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, procedimientos,
       {descartando && (
         <ConfirmDialog
           title="Discard consent"
-          confirmLabel="Discard"
+          confirmLabel="Confirm"
           tone="danger"
           onCancel={() => setDescartando(false)}
           onConfirm={() => { setDescartando(false); setDescartadoAca(true); aviso.ok('Consent discarded.') }}
         >
-          Are you sure you want to discard this consent? It will no longer be available for signature or decisions.
+          Are you sure you want to discard this consent?
         </ConfirmDialog>
       )}
 
-      {historial && (
-        <PanelHistorial
-          onClose={() => setHistorial(false)}
-          procedimientos={procedimientos}
-          onAbrirProcedimiento={onAbrirProcedimiento}
-        />
-      )}
     </div>
   )
 }

@@ -9,6 +9,11 @@ import { DOCUMENTO_CONSENTIMIENTO, PACIENTE, type Caso, type Firma, type Procedi
 const hoja = (id: string) => htmlDe(PDFS.find((p) => p.id === id)!)
 const PACIENTE_DATOS: Datos = { ...COMUNES, patient_name: PACIENTE, patient_birth_date: '04/02/1991', patient_id: '12345432' }
 const ENVIADO = '09/23/2026 — 10:30 AM'
+/* Las descripciones de tipo de plan que se vieron en red.dev (2026-11-29). */
+const DESCRIPCION_TIPO: Record<string, string> = {
+  'Definitive / Rehabilitation': 'Definitive restorative/rehabilitative care after disease is controlled; may include elective care.',
+  Maintenance: 'Ongoing recall and preventive care after active treatment; monitor outcomes.',
+}
 
 const firmado = (prefijo: 'patient' | 'provider', fecha?: string, rubrica?: Rubrica): Datos =>
   fecha ? { [`${prefijo}_signed_date`]: fecha, [`${prefijo}_signature_image`]: rubrica?.imagen ?? '' } : {}
@@ -42,8 +47,10 @@ export function hojaConsentimientoCaso(caso: Caso, firmas: Firma[]) {
     ...PACIENTE_DATOS, patient_name: firmas.find((f) => f.rol === 'Patient')?.nombre ?? PACIENTE,
     provider_name: firmas.find((f) => f.rol === 'Provider')?.nombre ?? 'Perez Martinez',
     case_name: caso.nombre, plan_date: caso.creado, sent_date: ENVIADO,
-    /* El tipo de plan de red.dev (Treatment Plan Category) no está en los datos de ejemplo: va el de la plantilla. */
+    /* El tipo de plan es la Treatment Plan Category del caso; las listas de Plan discussion son las del ejemplo. */
     ...EJEMPLO_DISCUSION,
+    plan_type: caso.categoria ?? EJEMPLO_DISCUSION.plan_type,
+    plan_type_description: DESCRIPCION_TIPO[caso.categoria ?? EJEMPLO_DISCUSION.plan_type] ?? '',
     visits: caso.visitas.map((v, i) => ({
       visit_name: v.nombre, visit_fee: v.total,
       procedures: v.procedimientos.filter((p) => p.estado !== 'Removed').map((p) => ({
