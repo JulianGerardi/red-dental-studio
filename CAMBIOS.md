@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Clinical Mode: switches de Anthropometry arriba ([#251](https://github.com/JulianGerardi/red-dental-studio/pull/251))
+- **`VitalsPanel`**: el switch de unidad (lb / kg, ft / in / cm) sube a la fila de Weight / Height / BMI, a la derecha de
+  esas pestañas; ya no queda entre el medidor y el campo. BMI no tiene unidad: en esa pestaña no hay segundo switch.
+
 ### Treatment plan alineado a red.dev y con el diseño de Consents / Fee schedules ([#250](https://github.com/JulianGerardi/red-dental-studio/pull/250))
 - **Flujo como red.dev:** crear casos, New alternative case y Move to piden un encuentro en curso; Present sale directo de
   Planning (sin Finish planning) y pide categoría; menús y diálogos con la copia de red.dev; *Remove from case* en la fila;

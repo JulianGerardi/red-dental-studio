@@ -5128,3 +5128,12 @@ En red.dev cada card lleva título, subtítulo y una línea "Range: …" (BMI, n
   a la derecha (Weight dice "lb" como red.dev, no "lbs"). Campos y pie van abajo de todo, así en cada fila de cards quedan
   a la misma altura aunque una tenga pestañas o rótulos de más. BMI no lleva pie, como en red.dev.
 - Quedan los mensajes de error de Jira (no son textos fijos de la card).
+
+### Cuarta vuelta (2026-11-29): los switches de Anthropometry arriba
+
+Julián: "para que quede todo igual, los switch ponelos arriba a la izquierda".
+
+- El switch de unidad (lb / kg en Weight, ft / in / cm en Height) sube a la fila de Weight / Height / BMI, a la derecha de
+  esas pestañas. Así la card queda como las demás: switches, medidor, campo y pie, sin un switch entre el medidor y el
+  campo. BMI no tiene unidad, así que en esa pestaña no aparece el segundo switch.
+- BMI se probó: con 180 lb y 5'9" da 26.58 Overweight, igual que red.dev. Sin peso y altura cargados muestra "--".
