@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Figma: recaptura de las páginas con el header nuevo
+- **Figma Flows:** las 16 páginas que usan el app shell recapturadas con `main` (56 flujos, 235 pantallas): el saludo en
+  dos renglones, el logo como botón de colapsar y el Topbar alineado. Conectadas a la library (0 instancias locales).
+  Sin cambios en la app.
+- `scripts/figma/flujos/settings-employees.mjs`: *Unsaved changes* usa la pestaña *Information* (antes *Employee*).
+  Detalle en `design-reference/figma-docs.md`.
+
 ### Topbar alineado en pantallas anchas y docs del saludo y el logo ([#267](https://github.com/JulianGerardi/red-dental-studio/pull/267))
 - `Topbar`: el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`. Desde ~1480px el saludo quedaba
   12px a la derecha del título; ahora coinciden en todos los anchos, y el perfil termina en el borde derecho del
