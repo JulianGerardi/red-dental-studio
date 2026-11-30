@@ -26,6 +26,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
+import { marcarRecien } from '@/components/scheduling/TurnoCalendario'
 import { useFabDePagina } from '@/components/help/HelpProvider'
 
 
@@ -77,7 +78,7 @@ export default function Scheduling() {
         aviso.ok(
           `${ev.patient} moved to ${nueva.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${fmtExacta(hora)}.`,
         )
-        return { ...ev, fecha: nueva, start: hora }
+        return marcarRecien({ ...ev, fecha: nueva, start: hora })
       }),
     )
   }
@@ -115,7 +116,7 @@ export default function Scheduling() {
      puede caer en otro día que el que se está mirando: el sistema no cambia de
      pantalla solo, lo ofrece en el toast. */
   const agendarSolicitud = (s: Solicitud, d: DatosGuardado) => {
-    const nuevo = construirEvento(d)
+    const nuevo = marcarRecien(construirEvento(d))
     setEventos((prev) => [...prev, nuevo])
     setSolicitudes((prev) => prev.filter((x) => x.id !== s.id))
     const rotulo = nuevo.fecha.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -130,7 +131,7 @@ export default function Scheduling() {
      evento, sin nada que sacar de la lista de espera. Antes no pasaba
      `onGuardar` acá y el modal sólo mostraba un toast sin tocar la grilla. */
   const crearTurno = (d: DatosGuardado) => {
-    setEventos((prev) => [...prev, construirEvento(d)])
+    setEventos((prev) => [...prev, marcarRecien(construirEvento(d))])
     return false
   }
 
@@ -153,7 +154,7 @@ export default function Scheduling() {
   const guardarEdicion = (ev: EventoConFecha, inicial: DatosTurno, d: DatosGuardado) => {
     const nuevo = construirEvento(d)
     const mismasHoras = d.start === inicial.start && d.end === inicial.end
-    const actualizado = mismasHoras ? { ...nuevo, start: ev.start, duration: ev.duration } : nuevo
+    const actualizado = marcarRecien(mismasHoras ? { ...nuevo, start: ev.start, duration: ev.duration } : nuevo)
     setEventos((prev) => prev.map((e) => (e === ev ? actualizado : e)))
     const rotulo = actualizado.fecha.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     aviso.ok(`Appointment for ${d.patient} updated: ${rotulo}, ${fmtExacta(actualizado.start)}.`)

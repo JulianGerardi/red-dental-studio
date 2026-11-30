@@ -66,7 +66,7 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
   return (
     <li className={cn('group flex items-start gap-3 border-b border-line-row px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-muted')}>
       {/* El centro de todo es el del ícono (36px): el punto (8px) baja 14px, el título (20px de alto) 8px y la acción (28px) 4px. */}
-      <span aria-hidden className={cn('mt-3.5 size-2 shrink-0 rounded-full', sinLeer ? 'bg-dash-blue' : 'bg-transparent')} />
+      <span aria-hidden className={cn('mt-3.5 size-2 shrink-0 rounded-full bg-dash-blue transition-[scale,opacity] duration-(--duracion-media) ease-fluido', !sinLeer && 'scale-0 opacity-0')} />
       <span className={cn(CAJA_ICONO, 'size-9')}>
         <n.icon className="size-4" />
       </span>
@@ -75,7 +75,7 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
           {n.titulo}
           {sinLeer && <span className="sr-only"> (unread)</span>}
         </span>
-        <span className={cn('mt-0.5 block text-[13px] leading-snug', sinLeer ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
+        <span className={cn('mt-0.5 block text-[13px] leading-snug transition-colors duration-(--duracion-media)', sinLeer ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
         <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-faint">
           <span>{haceCuanto(n.hace)}</span>
           {n.autor && <><span aria-hidden>·</span><span>{n.autor}</span></>}

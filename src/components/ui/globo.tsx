@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -21,6 +22,13 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, punto, cl
   punto?: boolean
   className?: string
 }) {
+  /* El globo rojo salta cuando sube la cuenta (llegó algo o se marcó sin leer); al cargar no. */
+  const previo = useRef(n)
+  const [saltos, setSaltos] = useState(0)
+  useEffect(() => {
+    if (aviso && n > previo.current) setSaltos((s) => s + 1)
+    previo.current = n
+  }, [n, aviso])
   if (n <= 0 && valor === undefined) return null
   const nombre = n === 1 ? texto[0] : texto[1]
   const detalle = `${valor ?? n} ${nombre}`
@@ -35,8 +43,10 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, punto, cl
     </span>
   ) : aviso ? (
     <span
+      key={saltos}
       data-slot="globo"
       className={cn(
+        saltos > 0 && 'motion-safe:animate-[salto_var(--duracion-lenta)_var(--ease-fluido)]',
         'inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-dash-bad-fg px-1 text-[10px] leading-none font-semibold whitespace-nowrap text-white tabular-nums dark:bg-dash-bad-hover',
         className,
       )}
