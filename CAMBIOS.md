@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Pending documents: ícono, rótulo y botón como Pending task ([#254](https://github.com/JulianGerardi/red-dental-studio/pull/254))
+- `PendingDocuments`: ícono en el cuadrado celeste de Pending task, rótulo de grupo gris con `Globo` y la acción siempre
+  primaria sm. La fecha sigue en rojo sólo si está vencida.
+
 ### Docs: regla corregida de breadcrumb en Storybook y Figma ([#253](https://github.com/JulianGerardi/red-dental-studio/pull/253))
 - **Storybook:** *Modules / Settings / List and editor* dice que `PanelLista` no lleva título visible y suma *Specs*;
   *Patterns / Page structure* suma las reglas de pantalla única, lista y editor y la pestaña *Information*.
