@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { Bloque, ConRotulo, Lienzo, Muestras, TablaPartes } from '@/design-system/kit'
+import { Bloque, ConRotulo, Lienzo, Muestras, SpecsMedidas, TablaPartes } from '@/design-system/kit'
 import { ARANCELES } from '@/data/finanzas'
 import { FinanzasProvider } from '@/data/finanzasStore'
 import { ROLES_INICIALES } from '@/data/roles'
@@ -20,7 +20,7 @@ const meta = {
       jira: ['CON-3130', 'CON-3131', 'CON-3411', 'CON-4065', 'CON-57', 'CON-1151', 'CON-1369', 'CON-497', 'CON-1108'],
       description: {
         component: [
-          '**Lista y editor en una pantalla** (Consents, Fee schedules, Coverage tables): el panel de la izquierda (`PanelLista`, con buscador, Filter y pestañas), cada ítem (`ItemLista`: nombre, ⋮, estado y datos), el título del editor con el **nombre del ítem elegido** y su estado (`EncabezadoEditor`) y el pie fijo (`PieEditor`). El rastro y el H1 terminan en la sección.',
+          '**Lista y editor en una pantalla** (Consents, Fee schedules, Coverage tables): el panel de la izquierda (`PanelLista`, con buscador, Filter y pestañas), cada ítem (`ItemLista`: nombre, ⋮, estado y datos), el título del editor con el **nombre del ítem elegido** y su estado (`EncabezadoEditor`) y el pie fijo (`PieEditor`). El rastro y el H1 terminan en la sección; el panel **no lleva título propio** (repetiría el de la página, README *Regla corregida*, 2026-11-30): `titulo` queda como nombre accesible.',
           '',
           '**Billing** (`BillingHeader`): título, la acción de la sección y debajo *Fee schedules · Carriers · Coverage tables* con `TabLinks`. **Assignments** de un fee schedule: Locations, Insurance plans, Providers y Patients con *Remove*.',
           '',
@@ -63,7 +63,7 @@ export const Parts: Story = {
     <Lienzo>
       <Bloque titulo="Parts">
         <TablaPartes partes={[
-          ['Panel de la lista', 'Título, buscador sm, Filter y pestañas opcionales, la lista con scroll y el vacío.', 'PanelLista'],
+          ['Panel de la lista', 'Buscador sm, Filter y pestañas opcionales, la lista con scroll y el vacío. Sin título visible: titulo es el nombre accesible.', 'PanelLista'],
           ['Ítem', 'Nombre y ⋮ (Activate / Deactivate, Delete en rojo), estado y datos; elegido con TARJETA_SELECCIONADA.', 'ItemLista'],
           ['Título del editor', 'El nombre del ítem o New …, con su estado al lado.', 'EncabezadoEditor'],
           ['Pie del editor', 'Fijo abajo: Preview a la izquierda, Cancel y Save a la derecha.', 'PieEditor'],
@@ -94,6 +94,16 @@ export const States: Story = {
         </Muestras>
       </Bloque>
     </Lienzo>
+  ),
+}
+
+export const Specs: Story = {
+  render: () => (
+    <SpecsMedidas piezas={[
+      { nombre: 'PanelLista', selector: 'section', children: <PanelLista titulo="Fee schedules" q="" onQ={nada} placeholder="Search fee schedules" vacio={false}><ItemLista nombre="UCR - Red" activo elegido={false} onElegir={nada} /></PanelLista> },
+      { nombre: 'ItemLista', selector: 'li', children: <ul className="m-0 list-none p-0"><ItemLista nombre="UCR - Red" activo elegido onElegir={nada} estado={{ nombre: 'Default', tono: 'info' }} /></ul> },
+      { nombre: 'EncabezadoEditor', selector: 'h2', children: <EncabezadoEditor titulo="UCR - Red" activo /> },
+    ]} />
   ),
 }
 

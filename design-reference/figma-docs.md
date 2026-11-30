@@ -145,6 +145,11 @@ de módulo con el commit de `main` del día; todas eran del 14 o del 18/11. Camb
   respondió 504 en la mitad de las subidas y **todas terminaron igual**, tarde: antes de reintentar, mirar la página. Mientras
   Figma procesa una importación grande, el bridge queda ocupado varios minutos: vaciar las páginas antes de subir.
 
+2026-11-30 (PR #252, regla corregida de breadcrumb): en vez de recapturar, se cambió en el lugar. ✍️ Settings — Consent
+Templates y ⚙️ Settings — Billing & Ledger: se borró el `Heading 2` de las 13 `PanelLista` (Templates, Fee schedules,
+Coverage tables). ⚙️ Settings — Employees: las 8 pestañas *Employee* de la ficha pasan a *Information* (texto y capa
+`Tab - Information`). 🦷 Clinical Mode no se tocó: su rail es anterior al #250 y espera la recaptura de Treatment plan.
+
 **Recapturar una página ya conectada a la library** (Locations, 2026-11-16): después de ordenar y arreglar, correr los
 motores guardados en el archivo, en este orden y con `PAGES` = el nombre de la página: `motorLib`, `chipcountLib`, `binder`,
 `reconectarRun`, `rebindRun` y `estilosRun`. Se corren con `new AsyncFunction('PAGES', 't0', 'LIM', código)(PAGES,
