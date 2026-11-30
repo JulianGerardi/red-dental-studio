@@ -41,7 +41,7 @@ export default {
       pantallas: [
         { nombre: 'Primary Provider on', ruta: EMP, hacer: pasos(clic('Provider Info', 'tab'), (p) => p.getByRole('switch').first().click(), clic('Save')), nota: 'Con Primary Provider guardado aparece la pestaña del perfil.' },
         { nombre: 'Billing Profile', hacer: clic('Insurance / Billing Profile', 'tab'), nota: 'El perfil del provider: datos de facturación y Contracted With.' },
-        { nombre: 'Unsaved changes', hacer: pasos(clic('Cigna Dental contracted', 'checkbox'), clic('Employee', 'tab')), nota: 'Cambiar de pestaña con cambios sin guardar pide confirmación.' },
+        { nombre: 'Unsaved changes', hacer: pasos(clic('Cigna Dental contracted', 'checkbox'), clic('Information', 'tab')), nota: 'Cambiar de pestaña con cambios sin guardar pide confirmación.' },
         { nombre: 'Deactivate Primary Provider', ruta: '/settings/team/elena-martinez', hacer: pasos(clic('Provider Info', 'tab'), (p) => p.getByRole('switch').first().click(), clic('Save')), nota: 'Apagar Primary Provider pregunta antes; si está en Insurance Defaults, queda bloqueado (CON-4031).' },
       ],
     },
