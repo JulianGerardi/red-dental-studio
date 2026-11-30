@@ -11,6 +11,21 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - **Storybook:** página *Modules / Patients / Recent patients* (Playground, Parts, States, Specs) con el panel y su card;
   se borra `PatientCard.stories.tsx`.
 
+### Menú ⋮ estándar en toda la app ([#273](https://github.com/JulianGerardi/red-dental-studio/pull/273))
+- **`RowActionsMenu`** pone solo el título *Actions* y el estilo de los ítems (ícono gris de 16 px, texto de 13 px, ancho
+  mínimo 200 px). Nuevos en `ui/row-actions-menu`: `RowActionsGroup`, `RowActionsEmpty` y `porPeligro()`.
+- Los 7 menús armados a mano pasan a `RowActionsMenu` (consentimiento, caso, procedimiento, workflow, findings, citas del
+  Dashboard, Conditions). No usar `DropdownMenu` + `MoreVertical` a mano para un ⋮.
+- **Textos con sólo la acción** (*Edit*, *Cancel*, *Delete*, *Remove*; *View* para abrir el detalle) y **rojas juntas al
+  final**, después de una línea. *Deactivate* deja de ser rojo en Roles y planes de un carrier.
+- Regla en `design-reference/figma/README.md` ("menú ⋮ estándar").
+
+### Radiographic: la subida con la lógica de red.dev ([#274](https://github.com/JulianGerardi/red-dental-studio/pull/274))
+- **`RadiographyUpload`**: mismo diseño, lógica de red.dev (CON-1657/1658): lista vacía, PDF/JPG/PNG hasta 10 MB, avance
+  real, "Invalid file type or size." / "This image already exists.", URL que baja el archivo. `onSave` recibe los archivos.
+- Al guardar crea el estudio (Add Exam) o suma placas al abierto (+ del visor). `PlacaRx` suma `src`, `tipo`, `nombre` y
+  `bytes`; `PLACAS_SUBIDAS` muestra la imagen subida.
+
 ### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
 - **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra
   4 cards, igual que la app. Conectada a la library (0 instancias locales). Sin cambios en la app.

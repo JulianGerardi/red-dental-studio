@@ -266,15 +266,15 @@ export default function Dashboard() {
   /* El kebab de una cita Booked (CON-4177): Edit appointment, Mark as no-show sólo si ya pasó la hora y Cancel al final.
      Check In tiene su botón. */
   const accionesReservada = (a: Appointment): AccionMenu[] => [
-    { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(a, { clave: claveFecha(date), panel: 'appointments', index: dia.appointments.indexOf(a) }) },
+    { label: 'Edit', icon: Pencil, onSelect: () => editar(a, { clave: claveFecha(date), panel: 'appointments', index: dia.appointments.indexOf(a) }) },
     ...(puedeNoShow(a, date) ? [{ label: 'Mark as no-show', icon: UserX, onSelect: () => setCerrando({ tipo: 'noshow', turno: a }) }] : []),
-    { label: 'Cancel appointment', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: a }) },
+    { label: 'Cancel', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: a }) },
   ]
   /* En la Waiting Room: Edit appointment siempre (lo que deja editar depende de la etapa) y Cancel sólo en Checked in,
      con el encounter Planned (CON-1670). Check Out tiene su botón. */
   const accionesEspera = (p: EnEspera): AccionMenu[] => [
-    { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
-    ...(p.etapa === 'Checked in' ? [{ label: 'Cancel appointment', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }] : []),
+    { label: 'Edit', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
+    ...(p.etapa === 'Checked in' ? [{ label: 'Cancel', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }] : []),
   ]
 
   /* Lo que dice la ficha rápida de la visita: el estado del encounter (una cita Booked todavía no tiene) y Start

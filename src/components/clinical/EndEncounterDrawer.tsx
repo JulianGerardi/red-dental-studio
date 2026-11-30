@@ -7,8 +7,8 @@ import { Drawer } from '@/components/ui/drawer'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { ListGroup } from '@/components/ui/list-group'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ResumenConsentimiento } from '@/components/clinical/ConsentRequiredDialog'
@@ -90,51 +90,45 @@ function lineaFase(p: ProcedimientoCita) {
 export function MenuProcedimientoCita({ p, onDialogo }: { p: ProcedimientoCita; onDialogo: (d: Dialogo) => void }) {
   const a = accionPrincipal(p)
   const abierto = !esFinal(p)
-  const Etiqueta = ({ children }: { children: string }) => (
-    <DropdownMenuLabel className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{children}</DropdownMenuLabel>
-  )
   return (
     <>
       {abierto && a && a.tipo !== 'completar' && (
         <>
-          <Etiqueta>Phase</Etiqueta>
-          <DropdownMenuItem className="gap-2 text-[13px]" onSelect={() => ejecutar(p)}>
-            {a.tipo === 'start' ? <Play className="size-4 text-ink-muted" /> : <CircleCheck className="size-4 text-ink-muted" />} {a.label}
+          <RowActionsGroup>Phase</RowActionsGroup>
+          <DropdownMenuItem onSelect={() => ejecutar(p)}>
+            {a.tipo === 'start' ? <Play /> : <CircleCheck />} {a.tipo === 'start' ? 'Start' : a.label}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
         </>
       )}
       {abierto && (
         <>
-          <Etiqueta>Procedure</Etiqueta>
-          <DropdownMenuItem
-            className="gap-2 text-[13px]"
-            onSelect={() => (esAnticipado(p) ? onDialogo({ tipo: 'anticipado', p }) : ejecutar(p))}
-          >
-            <CircleCheck className="size-4 text-ink-muted" />
-            {registrosHoy(p).length && p.fases > 1 ? `Complete procedure at phase ${faseDeCierre(p)}` : 'Complete procedure'}
+          <RowActionsGroup>Procedure</RowActionsGroup>
+          <DropdownMenuItem onSelect={() => (esAnticipado(p) ? onDialogo({ tipo: 'anticipado', p }) : ejecutar(p))}>
+            <CircleCheck />
+            {registrosHoy(p).length && p.fases > 1 ? `Complete at phase ${faseDeCierre(p)}` : 'Complete'}
           </DropdownMenuItem>
           {(p.estado === 'In progress' ? ['discontinue'] as const : ['refer', 'discard'] as const).map((accion) => {
             const { label, icono: Icono, peligro } = ACCION[accion]
             return (
               <DropdownMenuItem
                 key={accion}
-                className={cn('gap-2 text-[13px]', peligro && 'text-dash-bad-fg focus:text-dash-bad-fg')}
+                variant={peligro ? 'destructive' : 'default'}
                 onSelect={() => onDialogo({ tipo: 'estado', p, accion })}
               >
-                <Icono className={cn('size-4', peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {label}
+                <Icono /> {label}
               </DropdownMenuItem>
             )
           })}
           <DropdownMenuSeparator />
         </>
       )}
-      <Etiqueta>Actions</Etiqueta>
-      <DropdownMenuItem className="gap-2 text-[13px]" onSelect={() => onDialogo({ tipo: 'editar', p })}>
-        <ACCION.edit.icono className="size-4 text-ink-muted" /> Edit
+      <RowActionsGroup>General</RowActionsGroup>
+      <DropdownMenuItem onSelect={() => onDialogo({ tipo: 'editar', p })}>
+        <ACCION.edit.icono /> Edit
       </DropdownMenuItem>
-      <DropdownMenuItem className="gap-2 text-[13px]" onSelect={() => onDialogo({ tipo: 'historial', p })}>
-        <History className="size-4 text-ink-muted" /> View execution history
+      <DropdownMenuItem onSelect={() => onDialogo({ tipo: 'historial', p })}>
+        <History /> View history
       </DropdownMenuItem>
     </>
   )

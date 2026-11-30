@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Ban, CheckCheck, CircleX, Clock, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DropdownMenuItem, DropdownMenuLabel } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -215,9 +215,9 @@ export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMen
       <DropdownMenuItem
         key={a} aria-disabled={!!motivo || undefined} variant={DESTRUCTIVA.includes(a) ? 'destructive' : 'default'}
         onSelect={(e) => { if (motivo) { e.preventDefault(); return } onAccion(task, a) }}
-        className={cn('text-[13px]', motivo && 'cursor-not-allowed opacity-40')}
+        className={cn(motivo && 'cursor-not-allowed opacity-40')}
       >
-        <Icono className="size-3.5" /> {ETIQUETA[a] ?? a}
+        <Icono /> {ETIQUETA[a] ?? a}
       </DropdownMenuItem>
     )
     if (!motivo) return opcion
@@ -230,21 +230,24 @@ export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMen
   }
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
   const editApagado = editarApagado && !acciones.includes('Edit') && !sin.includes('Edit')
+  const normales = acciones.filter((a) => !DESTRUCTIVA.includes(a))
+  const rojas = acciones.filter((a) => DESTRUCTIVA.includes(a))
   return (
     <TooltipProvider delayDuration={100}>
       {editApagado && item('Edit', `This ${nombreTarea(task).toLowerCase()} can only be edited while Pending.`)}
-      {acciones.map((a) => item(a))}
+      {normales.map((a) => item(a))}
+      {(editApagado || normales.length > 0) && rojas.length > 0 && <DropdownMenuSeparator />}
+      {rojas.map((a) => item(a))}
     </TooltipProvider>
   )
 }
 
-/** El ⋮ de la tarea, como red.dev: *Options* y las acciones de su estado. Un estado final no tiene menú, salvo con
+/** El ⋮ de la tarea: las acciones de su estado (antes *Options*, como red.dev; ahora *Actions*, README 2026-11-30). Un estado final no tiene menú, salvo con
  *  `editarApagado`. */
 export function MenuTarea({ task, onAccion, sin = [], editarApagado }: PropsMenu) {
   if (!accionesDe(task).some((a) => !sin.includes(a)) && !(editarApagado && !sin.includes('Edit'))) return null
   return (
     <RowActionsMenu label={`${nombreTarea(task)} for ${task.person}`}>
-      <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Options</DropdownMenuLabel>
       <ItemsTarea task={task} onAccion={onAccion} sin={sin} editarApagado={editarApagado} />
     </RowActionsMenu>
   )

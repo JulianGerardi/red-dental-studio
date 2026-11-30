@@ -6,9 +6,9 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
-import { ESTUDIOS_RX, type EstudioRx } from '@/data/clinical-mode'
-import { RadiographyViewer, Placa } from '@/components/clinical/RadiographyViewer'
-import { RadiographyUpload } from '@/components/clinical/RadiographyUpload'
+import { ESTUDIOS_RX, type EstudioRx, type PlacaRx } from '@/data/clinical-mode'
+import { RadiographyViewer, Placa, PLACAS_SUBIDAS } from '@/components/clinical/RadiographyViewer'
+import { RadiographyUpload, type ArchivoSubido } from '@/components/clinical/RadiographyUpload'
 import { ExamLayout, HOY, useFindingsPaciente } from '@/components/clinical/ExamLayout'
 import type { ExamReview } from '@/components/clinical/dental/ReviewList'
 import { AvisoEncuentro, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
@@ -65,28 +65,46 @@ export function EstudioCard({ estudio, hallazgos, revisado, onAbrir }: {
 export function RadiographyPanel() {
   const { findings } = useFindingsPaciente()
   const [q, setQ] = useState('')
-  const [subiendo, setSubiendo] = useState(false)
+  /* La subida: 'nuevo' crea un estudio (Add Exam); con el id de un estudio, le suma placas (el + del visor), CON-1658. */
+  const [subiendo, setSubiendo] = useState<'nuevo' | string | null>(null)
+  const [estudios, setEstudios] = useState<EstudioRx[]>(ESTUDIOS_RX)
   const [abierto, setAbierto] = useState<string | null>(null)
   const [reviews, setReviews] = useState(REVIEWS_INICIALES)
   const conEncuentro = useConEncuentro()
 
   const filas = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return t ? ESTUDIOS_RX.filter((e) => `${e.fecha} ${e.profesionales.join(' ')}`.toLowerCase().includes(t)) : ESTUDIOS_RX
-  }, [q])
+    return t ? estudios.filter((e) => `${e.fecha} ${e.profesionales.join(' ')}`.toLowerCase().includes(t)) : estudios
+  }, [q, estudios])
   const conteo = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
 
-  const estudio = ESTUDIOS_RX.find((e) => e.id === abierto)
+  const estudio = estudios.find((e) => e.id === abierto)
+
+  function guardar(archivos: ArchivoSubido[]) {
+    const destino = subiendo === 'nuevo' ? `rx-${Date.now()}` : subiendo!
+    const placas: PlacaRx[] = archivos.map((a, i) => {
+      const id = `${destino}-u${Date.now()}-${i}`
+      PLACAS_SUBIDAS.set(id, { src: a.src, tipo: a.tipo })
+      return { id, src: a.src, tipo: a.tipo, nombre: a.nombre, bytes: a.bytes }
+    })
+    /* Un estudio nuevo entra primero (el más reciente) y con el profesional de la sesión; al sumar, vuelve al visor. */
+    setEstudios((es) => subiendo === 'nuevo'
+      ? [{ id: destino, fecha: HOY, profesionales: ['Elena Martinez'], placas }, ...es]
+      : es.map((e) => (e.id === destino ? { ...e, placas: [...e.placas, ...placas] } : e)))
+    setSubiendo(null)
+    setAbierto(subiendo === 'nuevo' ? null : destino)
+  }
 
   if (subiendo) {
-    return <ExamLayout findings={false}><RadiographyUpload onCancel={() => setSubiendo(false)} onSave={() => setSubiendo(false)} /></ExamLayout>
+    const existentes = estudios.find((e) => e.id === subiendo)?.placas.flatMap((p) => (p.nombre && p.bytes ? [{ nombre: p.nombre, bytes: p.bytes }] : [])) ?? []
+    return <ExamLayout findings={false}><RadiographyUpload existentes={existentes} onCancel={() => setSubiendo(null)} onSave={guardar} /></ExamLayout>
   }
 
   if (estudio) {
     return (
       <RadiographyViewer
-        estudios={ESTUDIOS_RX} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
-        onAgregarImagenes={() => setSubiendo(true)}
+        estudios={estudios} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
+        onAgregarImagenes={() => { setSubiendo(estudio.id); setAbierto(null) }}
         reviews={reviews[estudio.id] ?? []}
         onReview={(nota) => setReviews((r) => ({
           ...r, [estudio.id]: [{ id: `R-${Date.now()}`, date: HOY, provider: 'Elena Martinez', note: nota }, ...(r[estudio.id] ?? [])],
@@ -99,7 +117,7 @@ export function RadiographyPanel() {
   const acciones = (
     <>
       <SearchInput className="w-full sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
-      <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo(true)}><Plus /> Add Exam</Button>
+      <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
     </>
   )
 
