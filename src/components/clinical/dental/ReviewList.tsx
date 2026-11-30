@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { TARJETA_INTERNA } from '@/lib/estilos'
 import { buttonClasses } from '@/components/ui/button'
-import { NotebookText } from 'lucide-react'
+import { ClipboardList, NotebookText } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Drawer } from '@/components/ui/drawer'
 import { Avatar } from '@/components/ui/avatar'
 
@@ -16,10 +17,8 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
 
   if (!reviews.length) {
     return (
-      <div className="bg-dash-count-bg flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-4 py-10 text-center">
-        <p className="text-dash-blue text-xs font-medium">This exam hasn't been reviewed yet.</p>
-        <p className="text-dash-blue text-xs font-medium">Use Review exam to sign it off.</p>
-      </div>
+      /* El vacío de red.dev ("No reviews"), con el EmptyState del sistema (clinical-mode.md, 2026-11-30). */
+      <EmptyState icon={ClipboardList} title="No reviews" detail="No reviews registered for this exam." className="px-4" />
     )
   }
 
