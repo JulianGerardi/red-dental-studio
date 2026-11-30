@@ -21,7 +21,7 @@ export function ShowMore({
       Billing). */
   enCaja?: boolean
   /** Sólo tiene sentido junto con `enCaja`, y sólo en el panel que de verdad tiene `flex-1` en una columna ya
-      estirada a la altura de la tabla (el último, Recent Patients de Patients y Find Patient de Billing): mide
+      estirada a la altura de la tabla (Find Patient de Billing): mide
       cuántas filas enteras entran en ese alto (ResizeObserver + el alto de la primera fila ya dibujada) en vez de
       adivinar un número fijo -eso se corría cada vez que cambiaba el contenido de al lado (Julián, 2026-10-19, ver
       design-reference/figma/modulos/patients.md). Los demás `enCaja` sin esto (Today Appointments, un panel
