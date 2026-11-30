@@ -100,6 +100,8 @@ export function MonthCalendar({
           const despues = (!!tope && d > tope) || (!!piso && d < piso)
           const extremo = !!from && !!to && (sameDay(d, from) || sameDay(d, to))
           const medio = !!from && !!to && !extremo && d > dia(from) && d < dia(to)
+          /* Con rango, la franja sigue por detrás de los extremos hasta su mitad: una sola banda de punta a punta. */
+          const media = !!from && !!to && !sameDay(from, to) && extremo ? (sameDay(d, from) ? 'right' : 'left') : null
           const fuera = d.getMonth() !== month.getMonth()
           return (
             <button
@@ -113,12 +115,17 @@ export function MonthCalendar({
               onFocus={() => onHover?.(d)}
               className={cn(
                 'relative flex size-9 items-center justify-center rounded-md text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-40',
-                extremo ? 'bg-primary text-primary-foreground' : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-surface-muted',
+                extremo ? (media ? 'text-primary-foreground' : 'bg-primary text-primary-foreground')
+                  : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-surface-muted',
+                'duration-(--duracion-rapida)',
+                media === 'right' && 'rounded-none bg-[linear-gradient(to_right,transparent_50%,var(--color-accent)_50%)]',
+                media === 'left' && 'rounded-none bg-[linear-gradient(to_left,transparent_50%,var(--color-accent)_50%)]',
                 !extremo && sameDay(d, new Date()) && 'font-semibold text-dash-blue',
                 !extremo && !medio && fuera && 'text-muted-foreground opacity-50',
               )}
             >
-              {d.getDate()}
+              {media && <span aria-hidden className="absolute inset-0 rounded-md bg-primary" />}
+              <span className="relative">{d.getDate()}</span>
               {!extremo && !despues && marked.some((m) => sameDay(m, d)) && <span aria-hidden className="absolute bottom-1 size-1 rounded-full bg-primary" />}
             </button>
           )

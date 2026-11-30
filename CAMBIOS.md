@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Microanimaciones fase 5 y texto del activo que viaja con su fondo ([#283](https://github.com/JulianGerardi/red-dental-studio/pull/283))
+- **`CapaActiva`** (`lib/movimiento`): el azul del activo viaja con el texto blanco recortado a su forma. Lo usan
+  `ui/tabs` y la botonera de exámenes de Clinical mode, que ya no funde dos botones ni corre la fila. Debajo, todas las
+  opciones quedan inactivas.
+- **Confibot** con tres puntos mientras piensa; **Scheduling** asienta el turno nuevo o movido con un anillo
+  (`marcarRecien`); el punto de sin leer se achica y vuelve, y el globo de la campana salta al subir.
+- **Rango de fechas**: la franja sigue detrás de los extremos. Regla en `design-reference/figma/README.md` (2026-11-30).
+
 ### Microanimaciones fases 3 y 4: feedback de estado y entrada escalonada ([#282](https://github.com/JulianGerardi/red-dental-studio/pull/282))
 - **Casilla** dibuja el tilde al tocarla; **switch** se estira al apretarlo; **toast** con salto del ícono y, si tiene
   acción, barra del tiempo (9 s, pausa con hover).

@@ -1123,3 +1123,23 @@ los 440 ms del stepper no demoran a quien avanza rápido.
 12. **Listas (`revelar-items`):** las filas de Notifications y del panel de la campana entran de a una (40 ms, hasta 8).
     `ui/data-table` hace lo mismo al pasar del skeleton (`loading`) a las filas.
 13. Lo que tiene su propia animación de entrada la conserva: `revelar` va en una capa sin especificidad.
+
+**Fase 5 (2026-11-30, mismo día):** lo que faltaba, y el texto del activo.
+
+14. **El activo de tabs y botoneras (`CapaActiva`, `lib/movimiento`):** el fondo azul viaja de una opción a otra llevando el
+    texto blanco recortado a su forma (una copia de las etiquetas con `clip-path`, que se anima junto con el fondo). Antes
+    el texto cambiaba de color por su cuenta: en el viaje la pestaña que se iba quedaba blanca y pálida sobre gris y la que
+    llegaba gris sobre azul (Julián, en los tabs de Clinical mode). Debajo, todas las opciones quedan como inactivas.
+    - Lo usan `ui/tabs` (`Tabs` y `TabLinks`) y la botonera de exámenes y registros de Clinical mode, que antes fundía dos
+      botones a la vez (el primario y el secundario) y además corría la fila 2 px, porque el primario no tiene borde.
+    - Los fondos toman el radio de la opción (8 px en Clinical mode). El blanco del hover se apaga de una cuando el azul
+      llega a la opción, para que no asome al lado.
+15. **Confibot:** la pregunta entra desde su esquina, tres puntos dicen que "piensa" (650 ms) y la respuesta entra desde la
+    suya. Lo que ya estaba al abrir no se anima. Si la hoja se cierra mientras piensa, la respuesta queda guardada. Con
+    reducir movimiento responde al instante.
+16. **Scheduling:** el turno nuevo, movido o editado se asienta en su lugar con un anillo azul que se abre
+    (`marcarRecien` en `TurnoCalendario`), así se ve dónde quedó aunque la grilla tenga muchos.
+17. **Notificaciones:** el punto azul de sin leer se achica al marcarla leída y vuelve a crecer al marcarla sin leer. El
+    globo rojo de la campana salta cuando sube la cuenta, nunca al cargar.
+18. **Rango de fechas (`MonthCalendar`):** la franja sigue por detrás de los dos extremos hasta su mitad, así el rango se
+    lee como una sola banda, y cambia a la velocidad rápida mientras sigue al mouse.

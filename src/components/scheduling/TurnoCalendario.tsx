@@ -16,6 +16,10 @@ import { TARJETA_CON_BARRA } from '@/lib/estilos'
    - Se agarra con la mano para reprogramarlo; un click abre el detalle. */
 export type FormaTurno = 'bloque' | 'chip' | 'fila'
 
+/* Turnos recién creados, movidos o editados: al aparecer en su lugar se asientan con un pulso (README, movimiento). */
+const RECIEN = new WeakSet<object>()
+export const marcarRecien = <T extends object>(ev: T) => { RECIEN.add(ev); return ev }
+
 const FORMA: Record<FormaTurno, string> = {
   bloque: 'cursor-grab overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
   chip: 'flex cursor-grab items-center gap-1.5 overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
@@ -32,6 +36,8 @@ export function TurnoCalendario({
   return (
     <button
       type="button"
+      data-recien={RECIEN.has(evento) || undefined}
+      onAnimationEnd={(e) => { if (e.target === e.currentTarget) { RECIEN.delete(evento); e.currentTarget.removeAttribute('data-recien') } }}
       {...props}
       className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], className)}
       style={{ backgroundColor: s.bg, borderLeftColor: s.bar, ...style }}
