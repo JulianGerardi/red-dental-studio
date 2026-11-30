@@ -232,8 +232,9 @@ export const ordenFecha = (fecha: string) => {
   return (a ?? 0) * 10000 + (m ?? 0) * 100 + (d ?? 0)
 }
 
+/* Treatment Plan Category de red.dev (2026-11-29): de ella sale el tipo de plan del consentimiento del caso. */
 export const CATEGORIAS = [
-  'Preventive', 'Restorative', 'Periodontics', 'Endodontics', 'Prosthodontics', 'Surgery',
+  'Acute / Emergency', 'Disease Control', 'Definitive / Rehabilitation', 'Maintenance', 'Limited Care (Focused)', 'Comprehensive Care',
 ]
 
 /* ── Consentimiento ─────────────────────────────────────────────────
@@ -256,7 +257,7 @@ export type Firma = {
 export type Consentimiento = {
   id: string
   titulo: string
-  estado: 'Pending' | 'Signed' | 'Expired'
+  estado: 'Requested' | 'Accepted' | 'Expired'
   firmas: Firma[]
   historial: { id: string; version: string; fecha: string; evento: string; autor: string }[]
 }
@@ -264,7 +265,7 @@ export type Consentimiento = {
 export const CONSENTIMIENTO: Consentimiento = {
   id: 'consent-1',
   titulo: 'Informed Consent for Dental Treatment – Prueba 1',
-  estado: 'Pending',
+  estado: 'Requested',
   firmas: [
     { rol: 'Patient', nombre: 'John Smith', estado: 'Signed', fecha: '05/14/2026' },
     { rol: 'Provider', nombre: 'Perez Martinez', estado: 'Pending' },
@@ -284,16 +285,20 @@ export const DIALOGOS = {
     titulo: 'Finish planning',
     texto: ['Are you sure you want to finish planning this case? It will no longer be editable and will be ready to present to the patient.'],
   },
+  /* Present y Accept con la copia de red.dev y su aviso al confirmar (clinical-mode.md, 2026-11-29). */
   present: {
-    titulo: 'Present case',
-    texto: ['Are you sure you want to present this case to the patient?'],
+    titulo: 'Present treatment',
+    texto: ['Are you sure you want to present this treatment to the patient?'],
+    ok: 'The treatment case has been successfully presented.',
   },
   accept: {
     titulo: 'Accept case',
     texto: [
-      'Are you sure you want to accept this case? The other options in this group will be automatically discarded.',
-      'This will complete the treatment decisions for this group and send the corresponding consent forms to the patient.',
+      'Are you sure you want to accept this case? This will send the corresponding consent forms to the patient.',
+      'The other options in this group will be automatically discarded.',
     ],
+    confirmar: 'Accept case',
+    ok: 'The case has been successfully accepted. The consent form has been sent.',
   },
   discard: {
     titulo: 'Discard case',

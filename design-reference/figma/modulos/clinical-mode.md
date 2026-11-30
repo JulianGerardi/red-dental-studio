@@ -4974,3 +4974,49 @@ Antes de subir, Julián preguntó si cada flujo, botón y decisión estaba chequ
   measures; el historial flota como la Problem List en vez del modal de red.dev.
 - **No verificado**: qué hace red.dev después de guardar (no se guardó nada allá). Acá se limpian las cards y el aviso
   ofrece "View".
+
+## CON-2529 · CON-4052 · Auditoría de Treatment plan contra red.dev (2026-11-29)
+
+Julián: "¿Todo coincide con red? Cada decisión, cada botón, cada acción, cada flujo" → "Sí, auditá todo". Se recorrió red.dev
+con un caso de prueba ("Audit RDS A" de Juan Fernando Quintero, encuentro de hoy): Unassigned, Planning, Calculate,
+Present, Preview, Accept, consentimiento del caso, Expire y Cancel. Start / Complete con el caso Accepted no se recorrió: la
+firma del provider pide la contraseña del usuario. El caso de prueba queda en Waiting for consent y el encuentro abierto.
+
+**Alineado hoy:**
+- Present: "Present treatment" / "Are you sure you want to present this treatment to the patient?"; aviso "The treatment
+  case has been successfully presented." Accept: "…This will send the corresponding consent forms to the patient.", botón
+  *Accept case*, aviso "The case has been successfully accepted. The consent form has been sent." Nuevo grupo: "The case
+  has been successfully created."
+- Card de estado de la estimación (`EstadoEstimacion`) antes de aceptar: "Estimates not calculated / Calculate the
+  insurance estimates for this plan." con *Calculate* mientras se planea, o "Estimates status / Estimates are up to date."
+  Desactualizada sigue con *Ins. est. update available* (CON-2529).
+- *Preview* (el ojo) en Pending y Presented: abre el consentimiento del caso sin firmas, como red.dev.
+- *Treatment plan category* con las seis de red.dev: Acute / Emergency, Disease Control, Definitive / Rehabilitation,
+  Maintenance, Limited Care (Focused), Comprehensive Care.
+- Fila del caso en Planning: suma *Remove from case* (diálogo Remove procedure; va a Unassigned).
+- Pie de las visitas fuera de Planning: "You cannot create new visits on a treatment plan that has already been
+  presented, accepted, or discarded." / "New visits cannot be created for an accepted treatment case."
+- Consentimiento del caso: estados *Requested · Accepted · Discarded*; primero el provider; menú *Consent actions* sólo con
+  *Discard* (confirmación "Discard consent", texto inferido del aviso de red.dev); se firma desde el documento; la firma del
+  paciente no pide casillas.
+- Expire / Cancel con lab orders o referrals en Requested: "There are active lab orders or referrals associated with this
+  treatment…", aviso "Resolve all items below before you can confirm the expiry/cancellation.", la lista y "Confirm
+  (Resolve items first)" apagado (`DialogoCierreBloqueado`). Como red.dev, se listan los activos del paciente.
+
+**Distinto, espera la decisión de Julián:**
+1. red.dev no deja crear un caso sin encuentro en curso ("You cannot create a new case without an encounter in progress.");
+   acá nada pide encuentro (Julián, 2026-11-25: "no tengo que poner siempre Start encounter para iniciar algo").
+2. red.dev presenta desde Planning (no hay *Finish planning* ni Pending); acá Planning → Finish planning → Pending → Present
+   (2026-10-05; Pending sale de CON-2529).
+3. Visita: red.dev "Visit 1 - $220" como texto; acá la barra azul (Julián, 2026-10-05).
+4. Estimate details al día: red.dev "Last calculated …", "No changes affecting estimates have been detected since the last
+   calculation." y *Recalculate* con "Updates all treatment alternatives."; acá al día no lleva bajada (Julián, 2026-10-28)
+   y los rótulos son los de su prototipo.
+5. Consentimiento del procedimiento: red.dev no pide marcar los reconocimientos y sólo muestra *Patient Signature* en
+   Requested; acá se marcan en la ventana de firma y firman los dos.
+6. Historial: red.dev popover con versiones; acá drawer con la línea de tiempo de caso y procedimientos (2026-11-02).
+7. red.dev tiene *Delete Treatment* en el menú de Planning y el lápiz para renombrar en todos los estados; acá no hay Delete
+   Treatment y renombrar avisa "not available".
+8. Waiting for consent: red.dev muestra *Remove from case* apagado en la fila; acá no aparece.
+9. Visual: *Move to* botón primario, estados en mayúsculas, "Discarded" como acción del menú de Presented (acá *Discard*).
+   Quedan con el design system.

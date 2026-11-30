@@ -1,10 +1,15 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Pencil, Plus, MoreVertical, CornerUpLeft, ChevronDown, ChevronRight, Captions, Check, Eye, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, CheckCheck, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, Pencil, Plus, MoreVertical, CornerUpLeft, ChevronDown, ChevronRight, Captions, Check, Eye, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, CheckCheck, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentBlock } from '@/components/clinical/ConsentBlock'
+import { registrosDe, type Registro } from '@/components/clinical/registros'
+import { Avatar } from '@/components/ui/avatar'
+import { hojaConsentimientoCaso, tituloConsentimientoCaso } from '@/components/clinical/hojasConsentimiento'
+import { DocumentHtml } from '@/components/ui/document-html'
+import { DocumentViewer } from '@/components/ui/document-viewer'
 import { ResumenConsentimiento, sinPedir, useFlujoConsentimiento } from '@/components/clinical/ConsentRequiredDialog'
 import { ConsentDetail, EstadoConsentimiento, estadoTrasFirma, hoy, tieneDocumento, type Firmante } from '@/components/clinical/ConsentDetail'
 import {
@@ -20,7 +25,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button, buttonClasses } from '@/components/ui/button'
@@ -89,6 +94,71 @@ export function AvisoEstimacion({ onActualizar }: { onActualizar: () => void }) 
         </ConfirmDialog>
       )}
     </>
+  )
+}
+
+/* El estado de la estimación en el caso, como red.dev: antes de aceptar, sin calcular (con Calculate mientras se planea)
+   o al día. Desactualizada sigue con el aviso de CON-2529. Ver clinical-mode.md (2026-11-29). */
+export function EstadoEstimacion({ estado, onCalcular }: { estado: Estimacion['estado']; onCalcular?: () => void }) {
+  const sin = estado === 'sin-calcular'
+  return (
+    <div className={cn(TARJETA_INTERNA, 'flex items-center gap-3 px-3 py-2.5')}>
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted">
+        {sin ? <Calculator className="size-4 text-ink-muted" aria-hidden /> : <CircleCheck className="size-4 text-dash-ok-fg" aria-hidden />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold text-ink">{sin ? 'Estimates not calculated' : 'Estimates status'}</span>
+        <span className="block text-[12px] text-ink-muted">
+          {sin ? 'Calculate the insurance estimates for this plan.' : estado === 'calculando' ? 'Updating estimates…' : 'Estimates are up to date.'}
+        </span>
+      </span>
+      {sin && onCalcular && <Button variant="secondary" size="sm" onClick={onCalcular}><Calculator /> Calculate</Button>}
+    </div>
+  )
+}
+
+/* Expire y Cancel, como red.dev: con lab orders o referrals activos (Requested) no se confirman; el diálogo los lista
+   para resolverlos antes. Ver clinical-mode.md (2026-11-29). */
+export const registrosActivos = () =>
+  (['Lab orders', 'Referrals'] as const).map((kind) => ({ kind, filas: registrosDe(kind).filter((r) => r.state === 'Requested') })).filter((g) => g.filas.length > 0)
+
+export function DialogoCierreBloqueado({ accion, grupos, onClose }: {
+  accion: 'expire' | 'cancel'
+  grupos: { kind: string; filas: Registro[] }[]
+  onClose: () => void
+}) {
+  const expira = accion === 'expire'
+  return (
+    <ConfirmDialog
+      title={expira ? 'Expire treatment plan' : 'Cancel treatment plan'}
+      confirmLabel="Confirm (Resolve items first)"
+      confirmDisabled
+      onCancel={onClose}
+      onConfirm={onClose}
+    >
+      <p>There are active lab orders or referrals associated with this treatment. You must resolve their status before {expira ? 'expiring' : 'cancelling'} the plan.</p>
+      <Alert tone="warning" className="mt-3" title={`Resolve all items below before you can confirm the ${expira ? 'expiry' : 'cancellation'}.`} />
+      {grupos.map((g) => (
+        <section key={g.kind} className="mt-3">
+          <p className="mb-1.5 text-[12px] font-medium text-ink-muted">{g.kind === 'Lab orders' ? 'Lab orders' : 'Referrals'}</p>
+          <ul className="flex flex-col gap-2">
+            {g.filas.map((f) => (
+              <li key={f.id} className={cn(TARJETA_INTERNA, 'flex items-center gap-3 px-3 py-2 text-[13px]')}>
+                <Avatar initials={(f.provider ?? '').replace(/^Dr\.\s*/, '').split(/\s+/).map((x) => x[0]).join('').slice(0, 2)} size={28} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{f.provider}</span>
+                  <span className="block truncate text-[12px] text-ink-muted">{f.lab?.laboratorio ?? f.derivacion?.proveedor ?? '-'}</span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <Pill tone="info" size="sm">{f.state}</Pill>
+                  <span className="text-[11px] text-ink-muted">Created <span className="text-dash-blue">{f.register}</span></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </ConfirmDialog>
   )
 }
 
@@ -277,7 +347,7 @@ export function DialogoNuevoGrupo({ onClose }: { onClose: () => void }) {
       onConfirm={() => {
         setIntentado(true)
         if (!nombre) return
-        aviso.ok(`${nombre} case group created.`)
+        aviso.ok('The case has been successfully created.')
       }}
     >
       <div className="mt-4">
@@ -805,7 +875,9 @@ export function VistaCaso({
   const [soltando, setSoltando] = useState<string | null>(null)
   const [seleccion, setSeleccion] = useState<string[]>([])
   const planificando = caso.estado === 'Planning' && !caso.sinPermiso
-  const antesDePresentar = caso.estado === 'Planning' || caso.estado === 'Pending'
+  /* Preview, como red.dev: el consentimiento del caso que va a firmar el paciente, sin firmas, una vez presentado. */
+  const conPreview = caso.estado === 'Pending' || caso.estado === 'Presented'
+  const [previa, setPrevia] = useState(false)
   /* Las acciones de cada fila según el plan (CON-4052); un caso de otra ubicación no se toca. Complete en la barra, sólo
      con el plan listo para hacerse. */
   const contexto = caso.sinPermiso ? null : contextoDeCaso(caso.estado)
@@ -872,8 +944,8 @@ export function VistaCaso({
                   <Pencil className="size-4" />
                 </AccionCaso>
               )}
-              {antesDePresentar && (
-                <AccionCaso habilitado tooltip="Preview case" tooltipDeshabilitado="" onClick={() => aviso.info('The case preview is not available in this release.')} aria-label="Preview case" claseBoton="text-ink-medium">
+              {conPreview && (
+                <AccionCaso habilitado tooltip="Preview" tooltipDeshabilitado="" onClick={() => setPrevia(true)} aria-label="Preview case" claseBoton="text-ink-medium">
                   <Eye className="size-4" />
                 </AccionCaso>
               )}
@@ -927,7 +999,7 @@ export function VistaCaso({
         <div className="mt-4 flex flex-wrap items-start gap-4">
           {planificando ? (
             <SelectField
-              label="Treatment case category"
+              label="Treatment plan category"
               required
               value={categoria}
               onChange={setCategoria}
@@ -936,7 +1008,7 @@ export function VistaCaso({
             />
           ) : (
             <div className="w-[240px] max-w-full">
-              <span className="block text-xs font-medium text-ink">Treatment case category</span>
+              <span className="block text-xs font-medium text-ink">Treatment plan category</span>
               <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
             </div>
           )}
@@ -967,6 +1039,16 @@ export function VistaCaso({
             <BotonTotal total={caso.total} onClick={onEstimado} />
           </div>
         </div>
+        {previa && (
+          <DocumentViewer title={tituloConsentimientoCaso(caso)} backLabel="Back to case" onBack={() => setPrevia(false)} onPdf={() => aviso.info('View PDF is not available in this release.')}>
+            <DocumentHtml html={hojaConsentimientoCaso(caso, [])} title={tituloConsentimientoCaso(caso)} />
+          </DocumentViewer>
+        )}
+        {SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && estimacion && ['sin-calcular', 'al-dia', 'calculando'].includes(estimacion.estado) && (
+          <div className="mt-4 max-w-[480px]">
+            <EstadoEstimacion estado={estimacion.estado} onCalcular={planificando ? onActualizar : undefined} />
+          </div>
+        )}
         </>)}
       </div>
 
@@ -1009,7 +1091,7 @@ export function VistaCaso({
               arrastrable={planificando}
               seleccion={seleccion}
               onSeleccion={marcarEn(v.procedimientos.map((p) => p.id))}
-              acciones={contexto ? (p) => accionesDe(p.estado, contexto) : undefined}
+              acciones={contexto ? (p) => accionesDe(p.estado, contexto, true) : undefined}
               onAccion={onAccion}
               onConsentimiento={onConsentimiento}
               detalle={detalle}
@@ -1033,6 +1115,14 @@ export function VistaCaso({
         >
           Drag procedure here to create new visit
         </div>
+      )}
+      {/* Fuera de Planning, el pie dice por qué no se suman visitas (como red.dev). */}
+      {!planificando && (
+        <p className="flex h-14 items-center justify-center rounded-xl bg-surface-subtle px-4 text-center text-[13px] text-ink-muted">
+          {['Waiting for consent', 'Accepted', 'In progress'].includes(caso.estado)
+            ? 'New visits cannot be created for an accepted treatment case.'
+            : 'You cannot create new visits on a treatment plan that has already been presented, accepted, or discarded.'}
+        </p>
       )}
     </div>
   )
@@ -1429,6 +1519,9 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
             />
           )
         }
+        if (a === 'remove') {
+          return <Dialogo titulo={DIALOGOS.removeProcedure.titulo} texto={DIALOGOS.removeProcedure.texto} confirmar="Remove" onClose={cerrar} onConfirm={() => borrarDesdeMenu(p, 'caso', false)} />
+        }
         if (a === 'delete') return <DialogoBorrar procedimiento={p} caso={deCaso} onCancel={cerrar} onConfirm={(al) => { cerrar(); borrarDesdeMenu(p, al, suelto) }} />
         if (a === 'refer' || a === 'discard' || a === 'discontinue') {
           return <DialogoCambioEstado accion={a} procedimiento={p} desde={p.estado} caso={deCaso} onCancel={cerrar} onConfirm={() => { cerrar(); cambiarDesdeMenu(p, a) }} />
@@ -1443,10 +1536,13 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
           }
         />
       )}
-      {dialogo && dialogo !== 'delete' && (
+      {(dialogo === 'expire' || dialogo === 'cancel') && registrosActivos().length > 0 ? (
+        <DialogoCierreBloqueado accion={dialogo} grupos={registrosActivos()} onClose={() => setDialogo(null)} />
+      ) : dialogo && dialogo !== 'delete' && (
         <Dialogo
           titulo={DIALOGOS[dialogo].titulo}
           texto={DIALOGOS[dialogo].texto}
+          confirmar={(DIALOGOS[dialogo] as { confirmar?: string }).confirmar}
           onClose={() => setDialogo(null)}
           onConfirm={() => {
             const nuevo = ESTADO_TRAS[dialogo]
@@ -1461,7 +1557,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 })),
               })
             } else if (nuevo) cambiarCaso({ estado: nuevo })
-            aviso.ok(`${DIALOGOS[dialogo].titulo} confirmed.`)
+            aviso.ok((DIALOGOS[dialogo] as { ok?: string }).ok ?? `${DIALOGOS[dialogo].titulo} confirmed.`)
           }}
         />
       )}

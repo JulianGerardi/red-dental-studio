@@ -32,9 +32,24 @@ test('en Planning se edita y desde Presented no', async ({ app, screen }) => {
   await planes.getByRole('button', /Crown Option, Presented/).tap()
   await expect(screen.getByText('Crown Option').first()).toBeVisible()
   await expect(screen.getByRole('button', /Move to/)).toHaveCount(0)
-  await expect(screen.getByRole('button', 'Preview case')).toHaveCount(0)
   await expect(screen.getByRole('button', 'Rename case')).toHaveCount(0)
   await expect(screen.getByText('Drag procedure here to create new visit')).toHaveCount(0)
+  await expect(screen.getByText(/You cannot create new visits on a treatment plan that has already been presented/)).toBeVisible()
+  // Preview, como red.dev: el consentimiento del caso sin firmas.
+  await screen.getByRole('button', 'Preview case').tap()
+  await expect(screen.getByRole('heading', 'Informed Consent for Dental Treatment – Crown Option')).toBeVisible()
+  await screen.getByRole('button', 'Back to case').tap()
+})
+
+/* Expire y Cancel, como red.dev: con lab orders o referrals en Requested no se confirman (clinical-mode.md, 2026-11-29). */
+test('Expire pide resolver los lab orders y referrals activos', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?case=c3')
+  await screen.getByRole('button', 'Case actions').tap()
+  await screen.getByRole('menuitem', 'Expire').tap()
+  const dialogo = screen.getByRole('dialog', 'Expire treatment plan')
+  await expect(dialogo.getByText(/Resolve all items below before you can confirm the expiry/)).toBeVisible()
+  await expect(dialogo.getByRole('button', 'Confirm (Resolve items first)')).toBeDisabled()
+  await dialogo.getByRole('button', 'Cancel').tap()
 })
 
 test('las filas de las visitas se marcan y el menú cambia con el estado', async ({ app, screen }) => {

@@ -20,7 +20,7 @@ export const TONO_PROCEDIMIENTO: Record<EstadoProcedimiento, PillTone> = {
   'In progress': 'info', Pending: 'warning', Planned: 'success', Completed: 'neutral', Discontinued: 'warning', Discarded: 'danger', Referred: 'purple',
 }
 
-export type AccionProcedimiento = 'edit' | 'start' | 'complete' | 'refer' | 'discard' | 'discontinue' | 'delete'
+export type AccionProcedimiento = 'edit' | 'start' | 'complete' | 'refer' | 'discard' | 'discontinue' | 'delete' | 'remove'
 
 /** sin-plan: suelto · planificando: Planning, Pending o Presented · esperando-consentimiento: Waiting for consent ·
     ejecutable: Accepted o In progress · cerrado: caso descartado, o plan cancelado o vencido. */
@@ -49,17 +49,19 @@ export const ACCION: Record<AccionProcedimiento, { label: string; icono: LucideI
   discard: { label: 'Discard', icono: XCircle, a: 'Discarded', peligro: true },
   discontinue: { label: 'Discontinue', icono: CircleSlash, a: 'Discontinued', peligro: true },
   delete: { label: 'Delete', icono: Trash2, peligro: true },
+  remove: { label: 'Remove from case', icono: Trash2, peligro: true },
 }
 
 export type ItemAccion = { accion: AccionProcedimiento; bloqueada?: boolean }
 
 /** Los grupos del menú, separados por una línea. Start no sale de Planned (no existe esa transición) y Delete sólo de
     Planned; Pending lo pone la aceptación del caso, no hay acción para eso. Los estados finales sólo se editan. */
-export function accionesDe(estado: Procedimiento['estado'], contexto: ContextoPlan): ItemAccion[][] {
+/** `enCaso`: la tabla del caso suma Remove from case mientras se planea, como red.dev (clinical-mode.md, 2026-11-29). */
+export function accionesDe(estado: Procedimiento['estado'], contexto: ContextoPlan, enCaso = false): ItemAccion[][] {
   const editar: ItemAccion[] = [{ accion: 'edit' }]
   if (contexto === 'cerrado') return [editar]
   const bloqueada = contexto === 'planificando' || contexto === 'esperando-consentimiento'
-  if (estado === 'Planned') return [editar, [{ accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }], [{ accion: 'delete' }]]
+  if (estado === 'Planned') return [editar, [{ accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }], [{ accion: 'delete' }, ...(enCaso && contexto === 'planificando' ? [{ accion: 'remove' as const }] : [])]]
   if (estado === 'Pending') return [editar, [{ accion: 'start', bloqueada }, { accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }]]
   if (estado === 'In progress') return [editar, [{ accion: 'complete' }, { accion: 'discontinue' }]]
   return [editar]
