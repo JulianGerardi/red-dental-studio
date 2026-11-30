@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Bloques clínicos con ícono en cuadrado celeste
+### Bloques clínicos con ícono en cuadrado celeste ([#256](https://github.com/JulianGerardi/red-dental-studio/pull/256))
 - **`CAJA_ICONO`** (`lib/estilos`): el cuadrado celeste de los íconos (Pending task, notificaciones) en un solo lugar.
 - **Patient Dashboard**: Allergies, Medical conditions, Medication y Past surgery llevan el ícono en ese cuadrado.
 - **Clinical Mode**: los contadores de la barra también; la barra pasa a una fila desde 1420 px (antes 1320).
