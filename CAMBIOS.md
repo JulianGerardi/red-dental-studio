@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
-### PDFs exportados: aceptación y rechazo del caso al día (#PR)
+### PDFs exportados: aceptación y rechazo del caso al día ([#247](https://github.com/JulianGerardi/red-dental-studio/pull/247))
 - `public/pdfs/treatment-acceptance.*`, `treatment-refusal.*` y `pdfs.json` regenerados con `npm run pdfs:exportar`: el
   backend baja las plantillas nuevas del #246. Al cambiar una plantilla, correr el export en el mismo PR.
 
