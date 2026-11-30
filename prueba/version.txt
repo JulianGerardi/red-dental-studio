@@ -1,1 +1,1 @@
-claude/radiographic-visor dd42ec56c9ea13634ae2742d6872b73d36287b07
+claude/saludo-iconos b587f46c8466b762aac87aa7a36cf2de0d804b0a
