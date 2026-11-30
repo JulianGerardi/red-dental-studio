@@ -221,3 +221,12 @@ Con el dev server andando (`npm run dev`, `:5182`) y el conector de Figma.
 vacío, mediciones cargadas, Height, BMI, error de validación, Saved y Vital measures. Se importó sólo ese lote; el encabezado
 duplicado que trae cada captura se borró y su fila pasó al índice del encabezado de la página (09). `ordenar` y `arreglar`
 corridos con el bridge; los motores de la library no. La pantalla Vitals de *Clinical Mode — Exams* sigue siendo la del 29/11.
+
+2026-11-30 (PR #256, íconos en cuadrado celeste): en vez de recapturar, se cambió en el lugar con el Desktop Bridge.
+💊 Patient record — Overview: las 64 cards clínicas (16 pantallas × 4) llevan el ícono en `CajaIcono / Icon - …` (32 px,
+`color/brand/info-bg`, `radius/lg`, ícono en `color/status/dash-busy-fg`), el botón pasa a padding 8 arriba y abajo y las
+filas de la grilla de 43.5 a 48. 🦷 Clinical Mode: los 400 contadores (100 barras × 4) llevan el cuadrado de 20 px con el
+ícono de 14 (Link2 para Referrals, desde su SVG) y padding izquierdo 6; el elegido (Medications abierto), blanco al 20 %
+con el ícono blanco. Ninguna barra se desborda a 1512. Pending documents sigue con los cuadrados de color de antes del
+#254: espera la recaptura de esa tanda. Ojo: no buscar en todo el archivo con `loadAllPagesAsync` (colgó el bridge
+varios minutos); ir página por página.
