@@ -307,3 +307,14 @@ distintos.
   1920 y 2560: el cuadrado y el título en el mismo borde, y el borde derecho del perfil en el del contenido (antes quedaba
   32px más afuera). En celular no cambia.
 
+## Selector de location: un solo borde izquierdo (2026-11-30)
+
+Julián: "cuando seleccionás la location en el header, no creo que esté alineado". El panel abría alineado con el botón,
+pero adentro había tres bordes: el título y el buscador a 16px del panel, los rótulos FAVORITES / ALL LOCATIONS a 20px
+(`px-1`) y el cuadrado de cada fila a 26px (el `p-2.5` de la fila).
+
+- Todo arranca en el mismo borde: la lista va con `-mx-2.5`, así el fondo de la fila (elegida y hover) sale al padding
+  del panel y su contenido queda en la línea del título; los rótulos y el vacío pasan a `px-2.5`.
+- El buscador del panel pasa a `ui/search-input` `sm` (28px), el de adentro de una card; antes era un input armado a mano
+  de 32px. El texto sigue siendo "Search...".
+

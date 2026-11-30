@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapPin, ChevronDown, Search, Check, Star } from 'lucide-react'
+import { MapPin, ChevronDown, Check, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
+import { SearchInput } from '@/components/ui/search-input'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
 
@@ -181,24 +182,17 @@ export function LocationSelector() {
             Select location <Globo n={total} texto={['location', 'locations']} sinTooltip />
           </p>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search..."
-              className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] font-medium shadow-xs placeholder:text-ink-faint focus:outline-none"
-            />
-          </div>
+          <SearchInput size="sm" value={q} onChange={setQ} placeholder="Search..." className="flex-none sm:max-w-none" />
 
-          <div className="flex max-h-[416px] flex-col gap-1 overflow-y-auto">
+          {/* Un solo borde izquierdo: título, buscador, rótulos y el contenido de cada fila; el fondo de la fila sale al padding (header-sidebar.md, 2026-11-30). */}
+          <div className="-mx-2.5 flex max-h-[416px] flex-col gap-1 overflow-y-auto">
             {total === 0 && (
-              <p className="px-1 py-6 text-center text-xs text-ink-faint">No locations match “{q}”.</p>
+              <p className="px-2.5 py-6 text-center text-xs text-ink-faint">No locations match “{q}”.</p>
             )}
 
             {favs.length > 0 && (
               <>
-                <p className="px-1 pt-1 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
+                <p className="px-2.5 pt-1 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
                   Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} sinTooltip />
                 </p>
                 {favs.map((loc) => (
@@ -213,7 +207,7 @@ export function LocationSelector() {
             {resto.length > 0 && (
               <>
                 {favs.length > 0 && (
-                  <p className="px-1 pt-2 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
+                  <p className="px-2.5 pt-2 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
                     All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} sinTooltip />
                   </p>
                 )}

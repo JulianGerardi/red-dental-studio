@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar: el panel de location alineado
+- `LocationSelector`: título, buscador, rótulos y el contenido de cada fila en un solo borde izquierdo (la lista con
+  `-mx-2.5`, el fondo de la fila sale al padding). El buscador del panel pasa a `SearchInput` `sm`.
+
 ### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
 - **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra
   4 cards, igual que la app. Conectada a la library (0 instancias locales). Sin cambios en la app.
