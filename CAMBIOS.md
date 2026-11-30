@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Settings: regla corregida de breadcrumb y título ([#252](https://github.com/JulianGerardi/red-dental-studio/pull/252))
+- **`PanelLista`** ya no muestra título: `titulo` queda sólo como nombre accesible (Consents, Fee schedules, Coverage
+  tables y el rail de Treatment plan). No agregar un `<h2>` encima de la lista: lo dice la página.
+- **Ficha del empleado**: la primera pestaña pasa de *Employee* a **Information**, como Account y Location.
+- Regla completa en `design-reference/figma/README.md` (*Regla corregida*, puntos 7 a 9).
+
 ### Clinical Mode: switches de Anthropometry arriba ([#251](https://github.com/JulianGerardi/red-dental-studio/pull/251))
 - **`VitalsPanel`**: el switch de unidad (lb / kg, ft / in / cm) sube a la fila de Weight / Height / BMI, a la derecha de
   esas pestañas; ya no queda entre el medidor y el campo. BMI no tiene unidad: en esa pestaña no hay segundo switch.

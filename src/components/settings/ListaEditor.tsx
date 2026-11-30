@@ -19,6 +19,7 @@ export const GRILLA_LISTA_EDITOR = 'mt-5 grid grid-cols-1 items-start gap-5 @3xl
 export const TARJETA_EDITOR = cn(TARJETA_PANEL, 'flex min-w-0 flex-col gap-4 p-4 sm:p-5')
 
 /* El panel de la izquierda: título, buscador (con Filter al lado si hay), pestañas si hay y la lista. */
+/* Sin título visible: lo dice la página (README, 2026-11-30); queda como nombre accesible. */
 export function PanelLista({ titulo, q, onQ, placeholder, filtro, pestanas, vacio, children }: {
   titulo: string
   q: string
@@ -34,7 +35,6 @@ export function PanelLista({ titulo, q, onQ, placeholder, filtro, pestanas, vaci
 }) {
   return (
     <section aria-label={titulo} className={cn(TARJETA_PANEL, 'flex flex-col gap-3 p-4 sm:p-5')}>
-      <h2 className="text-sm font-bold text-ink">{titulo}</h2>
       <div className="flex items-center gap-2">
         <SearchInput size="sm" value={q} onChange={onQ} placeholder={placeholder} aria-label={placeholder} clearable className="sm:max-w-none" />
         {filtro}

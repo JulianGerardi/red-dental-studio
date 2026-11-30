@@ -828,6 +828,21 @@ La regla (NN/g, Carbon, Atlassian: el último tramo es la página actual, sin li
 
 `tests/breadcrumb-titulo.e2e.ts` recorre las pantallas con rastro y falla si el H1 no es el último tramo.
 
+**Regla corregida (2026-11-30).** Revisión externa que mandó Julián (tabla *Pantalla / Hoy / Debería quedar*). Casi todo ya
+estaba aplicado desde el 27/11; suma tres puntos:
+
+7. **Pantalla de configuración única** (sin lista, como *Account*): el título nombra la sección y el nombre del ítem
+   (*Red Dental Studio*) queda como campo *Name*.
+8. **El panel de lista no lleva título propio** (Consents, Fee schedules, Coverage tables y el rail de Treatment plan):
+   repetía el de la página (*Templates* bajo *Consents*). `PanelLista` conserva `titulo` como nombre accesible.
+9. **La primera pestaña de una ficha se llama *Information*** (Account, Location, Employee), no como la pantalla.
+
+Lo que no se toma: el rastro de Consents terminando en la plantilla (*Settings / Consent templates / Extraction…*) con el
+título en la sección rompe el punto 1 y no coincide con lo que la misma revisión pide para Fee schedules; las tres
+pantallas de lista y editor siguen iguales (rastro y H1 en la sección, el ítem en el encabezado del editor). *Consents*
+queda corto en menú, rastro y título porque sólo tiene plantillas. El avatar del empleado sigue en la card: el nombre ya no
+se repite y subirlo pide una variante nueva de `SettingsPageHeader` (se propone aparte).
+
 Auditoría de la app entera antes de publicar (58 pantallas, recorridas siguiendo los links y probando cada pestaña): todas
 cumplen. Quedan fuera de la regla, a propósito y sin rastro: **Help** (el H1 es la pregunta del buscador, *What can we
 help you with?*, patrón de centro de ayuda) y el placeholder compartido de Message, Contacts, Documents y Reports (*Page
