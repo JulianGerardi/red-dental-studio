@@ -307,3 +307,50 @@ distintos.
   1920 y 2560: el cuadrado y el título en el mismo borde, y el borde derecho del perfil en el del contenido (antes quedaba
   32px más afuera). En celular no cambia.
 
+## Selector de location: un solo borde izquierdo (2026-11-30)
+
+Julián: "cuando seleccionás la location en el header, no creo que esté alineado". El panel abría alineado con el botón,
+pero adentro había tres bordes: el título y el buscador a 16px del panel, los rótulos FAVORITES / ALL LOCATIONS a 20px
+(`px-1`) y el cuadrado de cada fila a 26px (el `p-2.5` de la fila).
+
+- Todo arranca en el mismo borde: la lista va con `-mx-2.5`, así el fondo de la fila (elegida y hover) sale al padding
+  del panel y su contenido queda en la línea del título; los rótulos y el vacío pasan a `px-2.5`.
+- El buscador del panel pasa a `ui/search-input` `sm` (28px), el de adentro de una card; antes era un input armado a mano
+  de 32px. El texto sigue siendo "Search...".
+
+### El selector como el saludo y el perfil (opción B)
+
+Julián: "no me gusta cómo queda el selector con el ícono, siento que no tiene nada que ver con la app" (el pin y el
+nombre en azul, la ciudad en negro, en una caja con borde; en el panel, cuadrados con iniciales). De tres propuestas
+(A: botón secondary; B: como el saludo; C: como el campo de fecha) eligió la **B**:
+
+- **Botón sin caja:** `CAJA_ICONO` de 32 con el pin y dos renglones, la sede arriba (14 Medium `ink`) y la ciudad abajo
+  (13 `ink-muted`), con el chevron gris. Las mismas medidas que el saludo; hover y abierto con `bg-surface-muted`.
+  `aria-label` "Location: <sede>, <ciudad>".
+- **Panel:** cada sede lleva `CAJA_ICONO` con `Hospital` en vez del cuadrado con iniciales (ícono que nombra, *Foundations
+  / Icons*); en la elegida el cuadrado va blanco sobre el celeste de la fila.
+- A 1024 entra con el nombre más largo (Northgate Clinic) sin desbordar: el buscador se achica.
+- El flujo de Figma (`header-sidebar.mjs` › Select location) abre el selector por su `aria-label`.
+
+### Sin el buscador global (2026-11-30)
+
+Julián: "ese search no sé qué busca, saquémoslo; eso nos da lugar para que quede mejor lo de location". Buscaba en una
+lista fija de 3 pacientes y 4 pantallas (`INDICE`) y el ⌘ no abría nada. Se va `GlobalSearch`, su `INDICE` y la prop
+`showCommandHint` del `Topbar`; también sus dos stories (*Topbar parts › Search*) y la pantalla *Search* del flujo de Figma
+de Header & Sidebar. Buscar pacientes sigue en la pantalla Patients.
+
+### Location a la derecha, antes de la campana (opción B)
+
+Referencias de software dental y médico: Dentally deja la sede activa arriba a la derecha con un desplegable; Cerbo la
+elige al entrar y la cambia desde el menú de la cuenta; Dentrix Ascend, con un ícono junto a Settings; WebPT pasa el
+cambio a un menú lateral sólo para quien maneja varias clínicas; Digitail y Dentrix Ascend muestran el selector sólo a
+quien tiene más de una sede. De cuatro propuestas (A: el contexto a la izquierda; B: donde estaba; C: dentro del perfil;
+D: en el Sidebar) Julián eligió primero la A y después la **B**:
+
+- El saludo a la izquierda; a la derecha la location, la campana y el perfil, como en Dentally. Sin el buscador, la
+  location gana aire: 24px hasta la campana (`gap-6`).
+- Al bajar el ancho cae primero el saludo (`lg`) y después la location (`md`). Medido a 800, 1024, 1440 y 1920: sin
+  desborde y todo centrado a 32px.
+- **Con una sola sede** (`locations` con un elemento) se muestra igual pero sin flecha ni menú: no hay a dónde cambiar.
+  Hoy la app siempre tiene cinco; la regla de quién ve qué sedes no está en Jira (a validar).
+
