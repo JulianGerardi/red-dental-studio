@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar: el saludo en dos renglones y colapsar desde el logo
+- `Saludo`: calendario Lucide en `CAJA_ICONO` de 32; al lado, "Hi! Dentist Sarah" arriba y la fecha abajo
+  ("Monday, November 30, 2026"), fijos. Se van los emoji 👋 y 📅 y la animación de escritura: `Saludo` ya no recibe
+  `animar` ni `fase`, y `SALUDO_TIEMPOS` y los keyframes `saludo-cursor` / `saludo-icono` dejan de existir.
+- `Sidebar` recibe `onToggle`: el logo es el botón de colapsar (al pasar el mouse cambia a `PanelLeftClose` /
+  `PanelLeftOpen`, con tooltip) y el bloque del logo pasa a `px-6` para alinearse con los ítems. En el `Topbar` el botón
+  queda sólo en celular (`md:hidden`), y el Topbar pasa a `md:pl-6` para alinear el saludo con el título.
+
 ### Figma: recaptura de Patient record — Overview ([#262](https://github.com/JulianGerardi/red-dental-studio/pull/262))
 - **Figma Flows:** 💊 *Patient record — Overview* recapturada con `main` (19 pantallas): Pending documents con el cuadrado
   celeste, rótulo gris con `Globo` y la acción primaria, y las cards clínicas con `CAJA_ICONO`. Reconectada a la library.

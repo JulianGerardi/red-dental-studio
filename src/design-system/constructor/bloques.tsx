@@ -891,7 +891,7 @@ function MarcoApp({ children }: { children: ReactNode }) {
     <HelpProvider>
       <TooltipProvider>
         <div className="flex min-h-[720px] overflow-hidden rounded-xl border border-line bg-white">
-          <Sidebar expanded={abierto} onClose={() => setAbierto(false)} />
+          <Sidebar expanded={abierto} onClose={() => setAbierto(false)} onToggle={() => setAbierto((v) => !v)} />
           <div className="flex min-w-0 flex-1 flex-col">
             <Topbar expanded={abierto} onToggleSidebar={() => setAbierto((v) => !v)} />
             <main className="flex-1 bg-page-background"><div className={CONTENEDOR_PAGINA}>{children}</div></main>
