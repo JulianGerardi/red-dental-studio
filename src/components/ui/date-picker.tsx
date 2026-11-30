@@ -40,7 +40,7 @@ export const primeroDelMes = (d: Date) => new Date(d.getFullYear(), d.getMonth()
 export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
   'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-xs transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0',
   variant === 'field'
-    ? 'h-8 hover:border-line-strong focus:outline-none focus-visible:border-dash-blue'
+    ? 'h-8 focus:outline-none focus-visible:border-dash-blue'
     : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
 )
 

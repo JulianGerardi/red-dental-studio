@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 
 /* Un turno en el Overview del paciente (bloque Appointments). Es la misma card que las solicitudes de
-   Scheduling (TarjetaTurno): barra y pill del color del estado. Ver Elements / Appointment cards y
+   Scheduling (TarjetaTurno): barra y pill del color del estado. Ver Components / Text and data display / Appointment cards y
    patient-dashboard.md (2026-10-12).
 
    Por qué así:

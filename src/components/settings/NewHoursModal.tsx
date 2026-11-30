@@ -1,3 +1,4 @@
+import { SELECCIONADO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { DrawerActions } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -103,7 +104,7 @@ export function NewHoursModal({ onClose }: { onClose: () => void }) {
                   className={cn(
                     'flex size-8 items-center justify-center rounded-md border text-[13px] font-semibold transition-colors',
                     on
-                      ? 'border-dash-blue text-dash-blue bg-surface'
+                      ? SELECCIONADO
                       : 'border-transparent text-ink-faint hover:bg-surface-muted',
                   )}
                 >
@@ -128,8 +129,8 @@ export function NewHoursModal({ onClose }: { onClose: () => void }) {
                   type="button"
                   onClick={() => setAlcance(a)}
                   className={cn(
-                    'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-[13px]',
-                    on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
+                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] transition-colors',
+                    on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
                   )}
                 >
                   <RadioMark on={on} />

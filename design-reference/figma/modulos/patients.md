@@ -641,3 +641,21 @@ Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ve
 *Today appointments* y *Recent patients* llevan el globo azul de la campana, con tooltip ("N appointments today", "N
 recent patients") y oculto en cero. Regla y fuentes en dashboard.md (*Contadores: un solo globo, el de la
 campana*).
+
+## Recent Patients igual que Today Appointments: 4 cards fijas (2026-11-30)
+
+Julián: Recent Patients "tiene que quedar igual que Today Appointments, debe mostrar 4 cards iniciales", y después
+"se sale apenas de la tabla y no coincide de alto". Reemplaza lo del 2026-10-19 (`llenarAlto`, que a 1440 px dejaba
+3 cards y un hueco antes de "Show 7 more"):
+- Los dos paneles: `ShowMore enCaja` con `limit` 4, y `gap-2` entre cards (antes `gap-3`: con 4 + 4 la barra
+  pasaba 24 px el borde de la tabla; con 8 px entre cards cae exacta, 911 px contra 911 px a 1440×1000).
+- La barra toma como **mínimo** el alto medido de la tabla (`lg:min-h-[var(--alto-tabla)]`); Recent Patients lleva
+  `flex-1` y su "Show N more" va al pie (`alPie`), así absorbe cualquier diferencia de 1–2 px sin dejar el botón
+  flotando. Con una tabla corta (página 2) la barra mide lo suyo y no recorta ninguna card.
+
+## Recent patients como componente (2026-11-30)
+
+Para documentarlo en Storybook, el panel pasa de `pages/Patients.tsx` a `components/patients/RecentPatientsPanel`, sin
+cambios visibles: el mismo `Panel`, el buscador propio, 4 cards (`LIMITE_RECIENTES`) y "Show N more" al pie. La página
+le pasa los 10 recientes del store y `flex-1`. Página: *Modules / Patients / Recent patients* (design-system.md).
+

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
    para ese tipo de botón, y los tamaños son las tres alturas más usadas
    (36, 32 y 28 px). Los estados que el código casi nunca definía -foco con
    teclado, presionado, deshabilitado y cargando- quedan resueltos acá, una
-   sola vez. Ver Elements / Buttons en Storybook. */
+   sola vez. Ver Components / Actions / Buttons en Storybook. */
 
 export const BUTTON_VARIANTS = {
   /** La acción principal de la pantalla o del diálogo. Una sola por vista. */

@@ -29,7 +29,7 @@ const meta = {
           '',
           '**Pasos:** cada paso dice su nombre (General, Contact, Address…), así el usuario sabe qué está haciendo. Al avanzar, el tilde rebota, la línea se llena en verde y el contenido entra desde la derecha (con Return, desde la izquierda).',
           '',
-          '**Pestañas en vez de pasos** (`tabs`, 2026-10-22): al *editar* algo que ya existe, las secciones van en pestañas debajo del título —todas a un clic, con los datos cargados— y un solo *Save Changes* guarda todo, desde cualquier pestaña; cambiar de pestaña no guarda. Si algo falla en otra sección, esa pestaña se marca y el foco va al campo. Los pasos quedan para *crear* (New Patient), donde el orden ayuda. Ver *Parts → Tabs*. Edit Patient ya no es un drawer: es una pantalla sin pestañas, con el formato de la ficha de un empleado (*Pages / Parts / Patient modals*, 2026-11-18).',
+          '**Pestañas en vez de pasos** (`tabs`, 2026-10-22): al *editar* algo que ya existe, las secciones van en pestañas debajo del título —todas a un clic, con los datos cargados— y un solo *Save Changes* guarda todo, desde cualquier pestaña; cambiar de pestaña no guarda. Si algo falla en otra sección, esa pestaña se marca y el foco va al campo. Los pasos quedan para *crear* (New Patient), donde el orden ayuda. Ver *Parts → Tabs*. Edit Patient ya no es un drawer: es una pantalla sin pestañas, con el formato de la ficha de un empleado (*Screens / Parts / Patient modals*, 2026-11-18).',
           '',
           '**Con poco alto de ventana** (2026-10-19): un paso con muchos campos (New Appointment, paso 1) puede no entrar entero. El contenido scrollea solo, pero el pie no se movía y el último campo quedaba cortado contra él sin ningún aviso (parecía un bug, no que seguía con scroll). Ahora, mientras falte contenido por ver, el pie lleva una sombra arriba, igual que una barra elevada tapando lo que sigue debajo; al llegar al final se va. Ver *Parts → Footer shadow*.',
           '',
@@ -131,7 +131,7 @@ export const Parts: Story = {
           ))}
         </Muestras>
       </Bloque>
-      <Bloque titulo="Tabs" nota="En lugar del indicador de pasos, justo debajo del título: la caja gris de Elements / Tabs a todo el ancho. El pie lleva Cancel y Save Changes (DrawerActions con saveLabel), siempre los dos, en cualquier pestaña.">
+      <Bloque titulo="Tabs" nota="En lugar del indicador de pasos, justo debajo del título: la caja gris de Components / Navigation / Tabs a todo el ancho. El pie lleva Cancel y Save Changes (DrawerActions con saveLabel), siempre los dos, en cualquier pestaña.">
         <Muestras>
           <ConRotulo rotulo="Tabs slot">
             <div className="w-[360px]"><Tabs fullWidth aria-label="Sections" value="General" onChange={() => {}} tabs={['General', 'Guardian', 'Demography']} /></div>
@@ -201,7 +201,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Not fields</td><td>La barra de una tabla o de un catálogo (buscador con lupa + Filter + botón: Manage Exceptions, New Procedure, New Condition) sigue el patrón de tablas.</td></tr>
         </Tabla>
       </Bloque>
-      <Bloque titulo="Steps" nota="Elements / StepIndicator tiene la barra de pasos completa.">
+      <Bloque titulo="Steps" nota="Components / Navigation / StepIndicator tiene la barra de pasos completa.">
         <Tabla encabezado={['Rule', 'How']} minimo={640}>
           <tr><td className="font-semibold">Label</td><td>El nombre de cada paso, en todos los drawers: lo que se está haciendo.</td></tr>
           <tr><td className="font-semibold">Next step</td><td>Avanza sólo con lo obligatorio del paso completo; si falta algo lo marca en rojo, sólo en el paso a la vista (<code>lib/useFormPasos</code>). Save revisa todos y vuelve al primero incompleto.</td></tr>

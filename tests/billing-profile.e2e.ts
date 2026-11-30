@@ -47,7 +47,7 @@ test('Provider: guardar Primary provider prepara el perfil y suma la pestaña', 
 
   /* Salir con un contrato marcado sin guardar lo pregunta. */
   await screen.getByRole('checkbox', 'Cigna Dental contracted').tap()
-  await screen.getByRole('tab', 'Employee').tap()
+  await screen.getByRole('tab', 'Information').tap()
   await expect(screen.getByRole('dialog', 'Discard unsaved changes?')).toBeVisible()
   await screen.getByRole('button', 'Keep editing').tap()
   await screen.getByRole('button', 'Save carrier contracts').tap()

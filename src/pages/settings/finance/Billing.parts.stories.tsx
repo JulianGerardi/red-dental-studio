@@ -9,7 +9,7 @@ import {
 import { FeeScheduleEditor } from './FeeSchedules'
 import { CoverageTableEditor } from './CoverageTables'
 
-/* Las piezas internas de Settings → Billing. Las pantallas completas están en Pages. Ver
+/* Las piezas internas de Settings → Billing. Las pantallas completas están en Screens. Ver
    design-reference/figma/modulos/settings-billing.md. */
 
 const PARTES = [

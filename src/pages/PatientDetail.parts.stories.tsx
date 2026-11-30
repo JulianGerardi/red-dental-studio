@@ -21,7 +21,7 @@ const meta = {
         component: [
           'El Overview del paciente (`@/pages/PatientDetail`): los cuatro bloques clínicos arriba y, abajo, **dos columnas**. A la izquierda **Pending Task** y debajo **Pending documents**; a la derecha **Appointments**, una columna de 280px del alto de las dos. Desde 1024px; antes, todo en una columna en ese orden.',
           '',
-          '**Cuántos se ven:** 3 tareas y 4 documentos siempre. Turnos: 7 en la columna (entran a la par de la izquierda) y 3 cuando va apilado. Más allá, "Show N more" (`ui/show-more`). La pantalla completa, con el menú y el header, está en *Pages*.',
+          '**Cuántos se ven:** 3 tareas y 4 documentos siempre. Turnos: 7 en la columna (entran a la par de la izquierda) y 3 cuando va apilado. Más allá, "Show N more" (`ui/show-more`). La pantalla completa, con el menú y el header, está en *Screens*.',
           '',
           '**Probalo:** en *Playground* cambiá la cantidad de turnos desde *Controls* y mirá cuándo aparece "Show N more"; en *Guidelines → Devices* la misma pantalla en el celular, la tablet y el escritorio.',
         ].join('\n'),
@@ -55,7 +55,7 @@ export const Playground: Story = {
 
 const PARTES: [string, string, string][] = [
   ['Patient menu', 'Avatar, Start Encounter, Clinical Mode, las seis secciones y los datos General y Contact.', 'PatientSidePanel'],
-  ['Clinical cards', 'Allergies, Medical Conditions, Medication y Past Surgery and Hospitalization, de a dos. Cada una abre su listado flotante.', 'Card · ClinicalPopover'],
+  ['Clinical cards', 'Allergies, Medical Conditions, Medication y Past Surgery and Hospitalization, de a dos, con el ícono del bloque en el cuadrado celeste (Foundations / Icons). Cada una abre su listado flotante.', 'Card · CAJA_ICONO · ClinicalPopover'],
   ['Pending task', 'Abajo de Pending documents, con el mismo diseño: lo que hay que hacer por este paciente, agrupado por tipo y en filas. Se ven 3.', 'Card · PendingTaskList'],
   ['Pending documents', 'Debajo de Pending Task: los documentos a resolver por urgencia, con quién actúa y la acción. Se ven 4. En una columna angosta el vencimiento y el botón bajan a otro renglón.', 'Card · PendingDocuments'],
   ['Appointments', 'Columna derecha de 280px, del alto de Pending Task + Pending documents. Se ven 7 en la columna y 3 apilado.', 'Card · ShowMore · PatientAppointmentCard'],
@@ -150,6 +150,8 @@ export const States: Story = {
 
 const SPECS: [string, string, string][] = [
   ['Columns', 'minmax(0, 1fr) · 280px, desde 1024px (lg)', 'lg:grid-cols-[minmax(0,1fr)_280px]'],
+  ['Clinical card', 'Ícono en CAJA_ICONO de 32px (ícono de 16), padding 16 × 8: la card mide 48px', 'CAJA_ICONO size-8 · px-4 py-2'],
+  ['Clinical card icon', 'Uno por bloque, el mismo que en los contadores de Clinical Mode', 'ICONO_CATEGORIA'],
   ['Gap', '20px entre columnas y entre Pending Task y Pending documents', 'gap-5'],
   ['Appointments height', 'Se estira al alto de la columna izquierda; si tiene más turnos, la izquierda queda más corta', 'align-items: stretch'],
   ['Visible tasks', String(TOPE.tareas), 'TOPE.tareas'],

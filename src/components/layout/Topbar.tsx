@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
-  PanelLeftOpen, PanelLeftClose, Search, BellDot, ChevronDown,
+  PanelLeftOpen, PanelLeftClose, BellDot, ChevronDown,
   CircleUserRound, CreditCard, CircleHelp, Info, LogOut, EyeOff, ArrowRight, CheckCheck, Moon, Sun,
 } from 'lucide-react'
 import { LocationSelector } from './LocationSelector'
@@ -13,31 +12,19 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { aviso } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
-import { ANCHO_PAGINA } from '@/lib/estilos'
+import { ANCHO_PAGINA, CAJA_ICONO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
 import { useTema } from '@/lib/tema'
 import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
 
-/* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco.
-   El glifo ⌘ del buscador aparece solo en el frame Provider — en recepcionista
-   no está. Se replica esa diferencia tal cual. */
-/* Índice ficticio para que el buscador global devuelva resultados reales. */
-const INDICE = [
-  { label: 'Mara Otero', hint: 'Patient', to: '/patients/mara-otero' },
-  { label: 'Elias Aguirre', hint: 'Patient', to: '/patients/elias-aguirre' },
-  { label: 'Nadia Duarte', hint: 'Patient', to: '/patients/nadia-duarte' },
-  { label: 'Dashboard', hint: 'Page', to: '/' },
-  { label: 'Patients', hint: 'Page', to: '/patients' },
-  { label: 'Scheduling', hint: 'Page', to: '/scheduling' },
-  { label: 'Settings', hint: 'Page', to: '/settings' },
-]
+/* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco. Sin buscador global desde el
+   2026-11-30 (header-sidebar.md). */
 
 export function Topbar({
   expanded,
   onToggleSidebar,
-  showCommandHint = true,
   notificaciones = [],
   ocultasDelBanner = [],
   onVolverAlBanner,
@@ -46,7 +33,6 @@ export function Topbar({
 }: {
   expanded: boolean
   onToggleSidebar: () => void
-  showCommandHint?: boolean
   notificaciones?: Notificacion[]
   ocultasDelBanner?: string[]
   onVolverAlBanner?: (id: string) => void
@@ -56,24 +42,21 @@ export function Topbar({
   const ToggleIcon = expanded ? PanelLeftClose : PanelLeftOpen
 
   return (
-    <header className="h-16 shrink-0 bg-surface">
-      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4')}>
-      {/* Left Section del Figma: greeting a la izquierda, grupo de controles
-          empujado contra su borde derecho (justify-between).
-          A medida que baja el ancho van cayendo, de menos a más importante:
-          el saludo, la locación, el nombre del perfil y por último el ancho
-          fijo del buscador. */}
+    <header className="h-16 shrink-0 bg-surface sm:pr-6">
+      {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
+      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4 md:px-6')}>
+      {/* El saludo a la izquierda; la location, la campana y el perfil a la derecha (header-sidebar.md, 2026-11-30).
+          Al bajar el ancho cae primero el saludo y después la location. */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 xl:gap-6">
       <div className="flex min-w-0 shrink-0 items-center gap-3.5">
-        {/* Botón con borde, no un icono suelto. La flecha invierte su
-            dirección según el estado, con un pulso corto al presionar. */}
+        {/* Sólo en celular abre el menú; desde md colapsar está al pie del Sidebar (header-sidebar.md, 2026-11-30). */}
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
           aria-expanded={expanded}
           className={cn(
-            'flex size-8 items-center justify-center rounded-md border border-line bg-surface',
+            'flex size-8 items-center justify-center rounded-md border border-line bg-surface md:hidden',
             'text-ink-soft transition-all duration-150 hover:bg-surface-muted',
             'active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100',
           )}
@@ -81,7 +64,6 @@ export function Topbar({
           <ToggleIcon className="size-[18px] transition-transform duration-200" />
         </button>
 
-        {/* Se escribe el saludo y después la fecha del día (Saludo, 2026-10-13). */}
         <Saludo className="hidden lg:flex" />
       </div>
 
@@ -89,11 +71,6 @@ export function Topbar({
         <span className="hidden shrink-0 md:block">
           <LocationSelector />
         </span>
-
-        {/* Search */}
-        <GlobalSearch showCommandHint={showCommandHint} />
-
-
         <Campana items={notificaciones} ocultas={ocultasDelBanner} onVolverAlBanner={onVolverAlBanner} onAbrir={onAbrirNotificacion} onMarcarTodasLeidas={onMarcarTodasLeidas} />
       </div>
 
@@ -228,7 +205,7 @@ export function Campana({
               >
                 {/* La misma fila que Notifications: punto, ícono en cuadrado celeste y negrita si no se leyó (notifications.md, 2026-11-28). */}
                 <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg">
+                <span className={cn(CAJA_ICONO, 'size-8')}>
                   <n.icon className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1 pt-1.5">
@@ -253,71 +230,5 @@ export function Campana({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-export function GlobalSearch({ showCommandHint }: { showCommandHint: boolean }) {
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  const resultados = useMemo(
-    () => (q.trim() ? INDICE.filter((i) => i.label.toLowerCase().includes(q.toLowerCase())) : []),
-    [q],
-  )
-
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
-
-  return (
-    <div ref={ref} className="relative w-full min-w-0 max-w-[304px]">
-      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint" />
-      <input
-        value={q}
-        onChange={(e) => { setQ(e.target.value); setOpen(true) }}
-        onFocus={() => setOpen(true)}
-        placeholder="Search..."
-        className={cn(
-          'h-7 w-full rounded-md border border-line bg-surface pl-8 text-[12px] font-medium',
-          'shadow-xs placeholder:text-ink-faint',
-          'focus:border-dash-blue focus:outline-none',
-          showCommandHint ? 'pr-8' : 'pr-3',
-        )}
-      />
-      {showCommandHint && (
-        <span aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[13px] text-ink-muted">
-          ⌘
-        </span>
-      )}
-      {open && q.trim() && (
-        <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-50 w-full overflow-hidden rounded-md border border-line bg-surface py-1 shadow-lg">
-          {resultados.length === 0 ? (
-            <p className="px-3 py-2 text-[13px] text-ink-faint">No results for “{q}”</p>
-          ) : (
-            resultados.map((r) => (
-              <Link
-                key={r.to}
-                to={r.to}
-                onClick={() => { setOpen(false); setQ('') }}
-                className="flex items-center justify-between px-3 py-2 text-[13px] hover:bg-surface-muted"
-              >
-                <span className="text-ink">{r.label}</span>
-                <span className="text-[11px] text-ink-faint">{r.hint}</span>
-              </Link>
-            ))
-          )}
-        </div>
-      )}
-    </div>
   )
 }

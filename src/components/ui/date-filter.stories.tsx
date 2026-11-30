@@ -221,7 +221,7 @@ export const Specs: Story = {
       </Bloque>
       <Bloque titulo="Colors" nota="Tokens de date-filter.tsx; su valor está en src/index.css.">
         <Tabla encabezado={['Part', 'Token']} minimo={480}>
-          <tr><td className="font-semibold">Field</td><td><Token nombre="line" /> border · <Token nombre="ink" /> text · hover <Token nombre="surface-subtle" /></td></tr>
+          <tr><td className="font-semibold">Field</td><td><Token nombre="line" /> border · <Token nombre="ink" /> text · hover <Token nombre="surface-muted" /> (el único gris de hover)</td></tr>
           <tr><td className="font-semibold">Field with dates</td><td><Token nombre="dash-blue" /> border and text · <Token nombre="info-bg" /> fill</td></tr>
           <tr><td className="font-semibold">Chosen quick range</td><td><Token nombre="info-bg" /> · text <Token nombre="dash-blue" /></td></tr>
           <tr><td className="font-semibold">Range ends</td><td><Token nombre="primary" /> · text <Token nombre="primary-foreground" /></td></tr>

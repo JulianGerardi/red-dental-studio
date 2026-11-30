@@ -17,10 +17,12 @@ import { clavePacienteFoto, fotoGuardada } from '@/lib/usePhoto'
    sombra suave. */
 
 export function PatientCard({
-  row, onEdit,
+  row, onEdit, menuAbierto,
 }: {
   row: PatientRow
   onEdit: (row: PatientRow) => void
+  /** Sólo para las stories: el ⋮ abierto. */
+  menuAbierto?: boolean
 }) {
   return (
     <article className={cn(TARJETA_INTERNA, 'flex items-center gap-2.5 p-2.5')}>
@@ -40,7 +42,7 @@ export function PatientCard({
           <span className="truncate">{row.email}</span>
         </span>
       </span>
-      <RowActionsMenu label={row.name} className="shrink-0">
+      <RowActionsMenu label={row.name} className="shrink-0" abierto={menuAbierto}>
         <DropdownMenuItem onSelect={() => onEdit(row)}>
           <Pencil className="size-4 shrink-0" /> Edit
         </DropdownMenuItem>

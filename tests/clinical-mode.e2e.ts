@@ -262,7 +262,7 @@ test('el menú de un finding del examen abre su registro', async ({ app, screen 
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').tap()
   await screen.getByRole('button', /^Actions for Tooth 3$/).tap()
-  await screen.getByRole('menuitem', 'View full record').tap()
+  await screen.getByRole('menuitem', 'View').tap()
 
   const drawer = screen.getByRole('dialog', /Chronic enamel dental caries/)
   await expect(drawer.getByText('Source exam')).toBeVisible()
@@ -417,19 +417,34 @@ test('New procedure: el buscador independiente elige un procedimiento de la list
   await expect(screen.getByText(/D2740 charted as planned/)).toBeVisible()
 })
 
-/* El encuentro como en CON-1612 y red.dev: en curso se completa, se pausa o se da el alta (clinical-mode.md, 2026-11-13). */
+/* El encuentro como el botón de red.dev (CON-1612; clinical-mode.md, 2026-11-30): en curso se pausa o se da el alta, en
+   pausa se retoma con Resume encounter, y con el alta el botón se va. */
 test('el encuentro empieza, se pausa, se retoma y se da el alta desde su menú', async ({ app, screen }) => {
   await app.open('/patients/john-smith/clinical-mode')
-  await expect(screen.getByRole('button', 'Encounter options')).toHaveCount(0)
   await screen.getByRole('button', /Start encounter/).first().tap()
   await expect(screen.getByRole('button', /Complete encounter/).first()).toBeVisible()
   await screen.getByRole('button', 'Encounter options').tap()
   await screen.getByRole('menuitem', /Pause encounter/).tap()
-  await expect(screen.getByRole('button', /Pending encounter/).first()).toBeVisible()
+  await expect(screen.getByRole('button', /Resume encounter/).first()).toBeVisible()
   await screen.getByRole('button', 'Encounter options').tap()
+  await expect(screen.getByRole('menuitem', /Complete encounter/)).toHaveCount(0)
   await screen.getByRole('menuitem', /Discharge patient/).tap()
-  await expect(screen.getByText('Patient discharged.')).toBeVisible()
-  await expect(screen.getByRole('button', /Start encounter/).first()).toBeVisible()
+  await expect(screen.getByText('The encounter has been updated to Discharged.')).toBeVisible()
+  await expect(screen.getByRole('button', /Start encounter|Complete encounter|Resume encounter/)).toHaveCount(0)
+})
+
+/* Planned: el menú cancela el encuentro con un motivo obligatorio, como red.dev; cancelado, no hay botón. */
+test('Cancel encounter pide un motivo y saca el botón', async ({ app, screen }) => {
+  await app.open('/patients/john-smith/clinical-mode')
+  await screen.getByRole('button', 'Encounter options').tap()
+  await screen.getByRole('menuitem', /Cancel encounter/).tap()
+  const dialogo = screen.getByRole('dialog', 'Cancel encounter')
+  await expect(dialogo.getByRole('button', 'Confirm')).toBeDisabled()
+  await dialogo.getByRole('button', 'Reason').tap()
+  await dialogo.getByRole('button', 'Patient illness').tap()
+  await dialogo.getByRole('button', 'Confirm').tap()
+  await expect(screen.getByText('The encounter has been updated to Cancelled.')).toBeVisible()
+  await expect(screen.getByRole('button', /Start encounter/)).toHaveCount(0)
 })
 
 /* CON-4153: Complete encounter abre End Encounter con los procedimientos del turno. Las fases van en orden en el mismo
@@ -450,19 +465,19 @@ test('End Encounter registra fases en orden, completa antes de tiempo y cierra e
 
   // La endodoncia termina en la fase 2 de 4: Cancel no cambia nada; confirmar la deja Completed.
   await drawer.getByRole('button', 'Actions for Endodontic therapy, molar tooth').tap()
-  await screen.getByRole('menuitem', /^Complete procedure$/).tap()
+  await screen.getByRole('menuitem', /^Complete$/).tap()
   const confirmar = screen.getByRole('dialog', 'Complete procedure?')
   await expect(confirmar.getByText(/It will finish at phase 2 of 4/)).toBeVisible()
   await confirmar.getByRole('button', 'Cancel').tap()
   await expect(drawer.getByRole('button', 'Complete phase 2')).toHaveCount(2)
   await drawer.getByRole('button', 'Actions for Endodontic therapy, molar tooth').tap()
-  await screen.getByRole('menuitem', /^Complete procedure$/).tap()
+  await screen.getByRole('menuitem', /^Complete$/).tap()
   await screen.getByRole('dialog', 'Complete procedure?').getByRole('button', 'Complete procedure').tap()
   await expect(drawer.getByText(/Last completed: phase 2 of 4 · Completed early/)).toBeVisible()
 
   // El historial: sólo lo registrado, con la nota de cada encuentro.
   await drawer.getByRole('button', 'Actions for Endodontic therapy, molar tooth').tap()
-  await screen.getByRole('menuitem', /View execution history/).tap()
+  await screen.getByRole('menuitem', /View history/).tap()
   const historial = screen.getByRole('dialog', 'Execution history')
   await expect(historial.getByRole('row')).toHaveCount(3)
   await expect(historial.getByText('Finished')).toBeVisible()
@@ -486,6 +501,36 @@ test('End Encounter registra fases en orden, completa antes de tiempo y cierra e
   await editar.getByRole('button', 'Cancel').tap()
 
   await drawer.getByRole('button', 'End Encounter').tap()
-  await expect(screen.getByText('Encounter completed.')).toBeVisible()
-  await expect(screen.getByRole('dialog', 'Clinical note')).toBeVisible()
+  await expect(screen.getByText('The encounter has been updated to Completed.')).toBeVisible()
+  await expect(screen.getByRole('dialog', 'Encounter completed')).toBeVisible()
+})
+
+/* Vitals como red.dev (CON-1575, CON-2827 a CON-2830, CON-3188): arranca vacío, cada valor muestra su categoría de Jira, el
+   BMI se calcula y Save lo suma a Vital measures (2026-11-29). */
+test('Vitals: categorías de Jira, BMI calculado y Save al historial', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=Vitals')
+  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+
+  await screen.getByRole('textbox', 'Systolic').fill('135')
+  await screen.getByRole('textbox', 'Diastolic').fill('85')
+  await expect(screen.getByText('Stage 1 HTN')).toBeVisible()
+  await screen.getByRole('textbox', 'Temperature').fill('100.2')
+  await expect(screen.getByText('Out of range')).toBeVisible()
+  await screen.getByRole('textbox', 'Temperature').fill('120')
+  await expect(screen.getByText('Temperature must be between 93.0°F and 108.0°F')).toBeVisible()
+  await screen.getByRole('textbox', 'Temperature').fill('100.2')
+
+  await screen.getByRole('textbox', 'Weight in lb').fill('180')
+  await screen.getByRole('tab', 'Height').tap()
+  await screen.getByLabel('Height feet').fill('5')
+  await screen.getByLabel('Height inches').fill('9')
+  await screen.getByRole('tab', 'BMI').tap()
+  await expect(screen.getByText('26.58')).toBeVisible()
+  await expect(screen.getByText('Overweight')).toBeVisible()
+
+  await screen.getByRole('button', 'Save').tap()
+  await expect(screen.getByText('Vital measures saved.')).toBeVisible()
+  await screen.getByRole('button', 'Vital measures').tap()
+  const flotante = screen.getByRole('dialog', 'Vital measures')
+  await expect(flotante.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
 })

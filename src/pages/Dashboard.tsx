@@ -266,15 +266,15 @@ export default function Dashboard() {
   /* El kebab de una cita Booked (CON-4177): Edit appointment, Mark as no-show sólo si ya pasó la hora y Cancel al final.
      Check In tiene su botón. */
   const accionesReservada = (a: Appointment): AccionMenu[] => [
-    { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(a, { clave: claveFecha(date), panel: 'appointments', index: dia.appointments.indexOf(a) }) },
+    { label: 'Edit', icon: Pencil, onSelect: () => editar(a, { clave: claveFecha(date), panel: 'appointments', index: dia.appointments.indexOf(a) }) },
     ...(puedeNoShow(a, date) ? [{ label: 'Mark as no-show', icon: UserX, onSelect: () => setCerrando({ tipo: 'noshow', turno: a }) }] : []),
-    { label: 'Cancel appointment', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: a }) },
+    { label: 'Cancel', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: a }) },
   ]
   /* En la Waiting Room: Edit appointment siempre (lo que deja editar depende de la etapa) y Cancel sólo en Checked in,
      con el encounter Planned (CON-1670). Check Out tiene su botón. */
   const accionesEspera = (p: EnEspera): AccionMenu[] => [
-    { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
-    ...(p.etapa === 'Checked in' ? [{ label: 'Cancel appointment', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }] : []),
+    { label: 'Edit', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
+    ...(p.etapa === 'Checked in' ? [{ label: 'Cancel', icon: CalendarX, destructiva: true, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }] : []),
   ]
 
   /* Lo que dice la ficha rápida de la visita: el estado del encounter (una cita Booked todavía no tiene) y Start
@@ -323,11 +323,14 @@ export default function Dashboard() {
      el sillón (In progress) o en pausa (On hold)- ya no habilita nada: sólo se le pasa a Clinical Mode (dashboard.md,
      2026-11-27). */
   const todasLasTareas = useTareasVivas(dia.tasks)
+  /* Como red.dev, el encuentro sale del turno: con check-in queda Planned (Start encounter); sin turno no hay encuentro ni
+     botón (clinical-mode.md, 2026-11-30). */
   const encuentroDe = (t: PendingTask) =>
     dia.appointments.some((a) => a.name === t.person && a.enCurso) ? 'enCurso' as const
-      : dia.waiting.some((w) => w.name === t.person && w.etapa === 'On hold') ? 'enPausa' as const : undefined
+      : dia.waiting.some((w) => w.name === t.person && w.etapa === 'On hold') ? 'enPausa' as const
+        : dia.waiting.some((w) => w.name === t.person) ? 'sinEmpezar' as const : 'sinEncuentro' as const
   /* Clinical Mode lee el encuentro compartido: antes de abrir la tarea se deja el de ese paciente. */
-  const accionesTarea = useAccionesTarea({ alAbrir: (t) => setEstadoEncuentro(encuentroDe(t) ?? 'sinEmpezar') })
+  const accionesTarea = useAccionesTarea({ alAbrir: (t) => setEstadoEncuentro(encuentroDe(t)) })
   /* Primero el provider (Filter) y después el tipo (pestañas): las cantidades de las pestañas son las del provider elegido. */
   const tareasDelProvider = todasLasTareas.filter((t) => providersTarea.length === 0 || (!!t.provider && providersTarea.includes(t.provider)))
   const tareas = tipoTarea === 'All' ? tareasDelProvider : tareasDelProvider.filter((t) => t.kind === tipoTarea)

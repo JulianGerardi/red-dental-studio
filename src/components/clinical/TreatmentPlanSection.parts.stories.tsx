@@ -4,7 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { CASOS } from '@/data/treatment-plan'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 import {
-  Dialogo, DialogoBorrarCaso, DialogoCompletar, DialogoMover, DialogoNuevoGrupo, OpcionRadio, Rail, VistaCaso, EstadoConsentimiento, AccionCaso, CitaVisita, AvisoEstimacion, BotonTotal,
+  Dialogo, DialogoBorrarCaso, DialogoCompletar, DialogoMover, DialogoNuevoGrupo, OpcionRadio, Rail, VistaCaso, EstadoConsentimiento, AccionCaso, CitaVisita, AvisoEstimacion, EstadoEstimacion, DialogoCierreBloqueado, BotonTotal,
 } from './TreatmentPlanSection'
 
 const meta = {
@@ -38,7 +38,7 @@ export const CaseRail: Story = {
   render: () => <div className="w-[300px]"><Rail casos={CASOS} vista="caso" casoId={CASOS[0].id} onUnassigned={() => {}} onCaso={() => {}} /></div>,
 }
 
-/* La tabla de procedimientos tiene su página: Components / Clinical / TreatmentPlanSection table. */
+/* La tabla de procedimientos tiene su página: Modules / Clinical / TreatmentPlanSection table. */
 
 export const CaseView: Story = {
   render: () => <VistaCaso caso={CASOS[0]} favorito={false} onFavorito={() => {}} onDialogo={() => {}} onMover={() => {}} onCompletar={() => {}} />,
@@ -105,3 +105,20 @@ export const CaseViewLimitedAccess: Story = {
 export const TotalAmountButton: Story = { render: () => <BotonTotal total="$1,872.00" onClick={() => {}} /> }
 /* CON-2529: cambió algo que afecta las estimaciones. El aviso pregunta antes de recalcular. */
 export const EstimateNotice: Story = { render: () => <AvisoEstimacion onActualizar={() => {}} /> }
+/* Expire / Cancel con lab orders o referrals activos: no se confirma hasta resolverlos (como red.dev). */
+export const ExpireBlocked: Story = {
+  render: () => (
+    <DialogoCierreBloqueado accion="expire" onClose={() => {}} grupos={[{ kind: 'Lab orders', filas: [
+      { id: 'l1', kind: 'Lab orders', state: 'Requested', person: 'Mara Otero', initials: 'MO', provider: 'Dr. Salgado', register: '01/28/2026', expiration: '01/29/2026', updated: '01/28/2026', lab: { laboratorio: 'Test Lab' } as never },
+    ] }]} />
+  ),
+}
+/* La card de estado de la estimación, como red.dev (clinical-mode.md, 2026-11-29). */
+export const EstimateStatus: Story = {
+  render: () => (
+    <div className="flex max-w-[480px] flex-col gap-3">
+      <EstadoEstimacion estado="sin-calcular" onCalcular={() => {}} />
+      <EstadoEstimacion estado="al-dia" />
+    </div>
+  ),
+}

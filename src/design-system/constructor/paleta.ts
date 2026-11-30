@@ -3,7 +3,7 @@ import { buscar, historias, normalizar, type Pagina } from '../buscar'
 import type { Entrada } from '../Mapa'
 import { TIPOS, nuevoId, type Bloque, type Grupo, type TipoBloque } from './bloques'
 
-/* La paleta del Builder: los bloques editables y todas las piezas de Confidentally UI (Elements, Components y Pages),
+/* La paleta del Builder: los bloques editables y todas las piezas de Confidentally UI (Elements, Components y Screens),
    leídas del índice de Storybook, así que una pieza nueva aparece sola. Ver design-reference/design-system.md › Builder. */
 
 export type Item = { clave: string; nombre: string; detalle: string; lugar: string; tipo: TipoBloque; icono?: LucideIcon; crear: () => Bloque }
@@ -41,7 +41,7 @@ const MODULOS = ['UI', 'Layout', 'Dashboard', 'Patients', 'Scheduling', 'Clinica
 
 const archivoDe = (importPath: string) => (/^\.\/src\/(components|pages)\//.test(importPath) ? `@/${importPath.slice(6).replace(/\.stories\.tsx$/, '')}` : '')
 
-/* Páginas que juntan varias piezas distintas ("ClinicalTopBar parts", "Insurance modals", las partes de Pages):
+/* Páginas que juntan varias piezas distintas ("ClinicalTopBar parts", "Insurance modals", las partes de Screens):
    cada ejemplo es un componente propio y se llama como el ejemplo. */
 const junta = (p: Pagina) => p.grupo === 'Parts' || (p.seccion === 'Modules' && !/^[A-Z][A-Za-z0-9]*$/.test(p.titulo))
 /* En esas páginas un ejemplo de nombre genérico ("Default", "Without Title") se llama como la página. */

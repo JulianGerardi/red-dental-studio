@@ -7,12 +7,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { SectionCard, TextField } from '@/components/patients/form'
 import { Bloque, Lienzo, Tabla, Token, useMedidas } from '@/design-system/kit'
 import { InnerCard } from '@/components/dashboard/primitives'
-import { TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
-import * as StatCardStories from '@/components/dashboard/StatCard.stories'
+import { TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { StatCard } from '@/components/ui/stat-card'
 import * as AppointmentCardStories from '@/components/dashboard/AppointmentCard.stories'
 import { OperatoryCard } from '@/components/dashboard/OperatoryCard'
-import * as PendingTaskCardStories from '@/components/dashboard/PendingTaskCard.stories'
-import * as PatientCardStories from '@/components/patients/PatientCard.stories'
+import { TaskRow } from '@/components/dashboard/DashboardRows'
+import { TAREAS_PACIENTE } from '@/components/dashboard/dashboard-data'
+import { PatientCard } from '@/components/patients/PatientCard'
+import { SEMILLA } from '@/data/patientsStore'
 import * as PatientAppointmentCardStories from '@/components/patients/PatientAppointmentCard.stories'
 import { SettingsSectionCard } from '@/components/settings/SettingsSectionCard'
 import { cn } from '@/lib/utils'
@@ -61,7 +63,7 @@ const meta = {
     action: { control: 'inline-radio', options: ['none', 'button', 'menu'], description: 'Acción arriba a la derecha.' },
     content: { control: 'text', description: 'Contenido.' },
     footer: { control: 'boolean', description: 'Pie con Cancel y Save.' },
-    state: { control: 'inline-radio', options: ['default', 'hover', 'selected'], description: 'hover: la card entera es clickeable. selected: está elegida.' },
+    state: { control: 'inline-radio', options: ['default', 'hover', 'selected'], description: 'hover: la card entera es clickeable (gris surface-muted). selected: está elegida (TARJETA_SELECCIONADA, regla de Seleccionado).' },
     width: { control: { type: 'range', min: 240, max: 640, step: 20 }, description: 'Ancho en px.' },
   },
   /* Las cards viven sobre el fondo gris de la pantalla: se muestran así. */
@@ -76,8 +78,8 @@ function Armada({ title, description, action, content, footer, state, width }: A
     <Card
       style={{ width }}
       className={cn(
-        state === 'hover' && 'hover:ring-dash-blue/40 pseudo-hover cursor-pointer transition-shadow hover:ring-1',
-        state === 'selected' && 'ring-dash-blue ring-2',
+        state === 'hover' && 'pseudo-hover cursor-pointer transition-colors hover:bg-surface-muted',
+        state === 'selected' && TARJETA_SELECCIONADA,
       )}
     >
       <CardHeader>
@@ -134,20 +136,18 @@ export const Anatomy: Story = {
 }
 
 /* Las cards que ya usa la app, con sus datos de ejemplo. */
-const { Default: Stat } = composeStories(StatCardStories)
 const { Default: Appointment } = composeStories(AppointmentCardStories)
-const { Default: Pending } = composeStories(PendingTaskCardStories)
-const { Active: Patient } = composeStories(PatientCardStories)
+const tarea = TAREAS_PACIENTE[0]!
 const { Booked: PatientAppointment } = composeStories(PatientAppointmentCardStories)
 
 const EN_LA_APP: { nombre: string; uso: string; ancho: number; nodo: ReactNode }[] = [
   { nombre: 'SettingsSectionCard', uso: 'One section of Settings on its home page. The whole card is the link.', ancho: 320, nodo: <SettingsSectionCard to="/settings/accounts" icon={UserCog} title="Accounts" description="Manage your account and their access." /> },
   { nombre: 'SectionCard', uso: 'A block of a form: groups related fields under a title.', ancho: 340, nodo: <SectionCard title="General"><TextField label="Name" placeholder="Name" /></SectionCard> },
-  { nombre: 'StatCard', uso: 'One number of the day with its change.', ancho: 260, nodo: <Stat /> },
-  { nombre: 'AppointmentCard', uso: 'One appointment in the dashboard list.', ancho: 360, nodo: <Appointment /> },
+  { nombre: 'StatCard', uso: 'A metric with what it counts (Ledger, Billing).', ancho: 260, nodo: <StatCard label="Patient balance" value="$10,998.00" info="What the patient owes." /> },
+  { nombre: 'AppointmentCard', uso: 'One appointment in Today appointments (Patients). The Dashboard uses rows (DashboardRows).', ancho: 360, nodo: <Appointment /> },
   { nombre: 'OperatoryCard', uso: 'One room and who is in it.', ancho: 300, nodo: <OperatoryCard room={{ name: 'Operatory 2', status: 'Available', patientsToday: 4, provider: 'Daniel Anderson' }} /> },
-  { nombre: 'PendingTaskCard', uso: 'A task that is waiting for someone.', ancho: 320, nodo: <Pending /> },
-  { nombre: 'PatientCard', uso: 'A patient in the mobile list.', ancho: 340, nodo: <Patient /> },
+  { nombre: 'TaskRow', uso: 'A pending task in Pending Task (Dashboard and Patient Dashboard), in its inner card.', ancho: 420, nodo: <div className={TARJETA_INTERNA}><TaskRow task={tarea} /></div> },
+  { nombre: 'PatientCard', uso: 'A patient in Recent patients (Patients). Its page: Modules / Patients / Recent patients.', ancho: 340, nodo: <PatientCard row={SEMILLA[0]!} onEdit={() => {}} /> },
   { nombre: 'PatientAppointmentCard', uso: 'One appointment in the Patient Dashboard. Same card as the appointment requests in Scheduling (TarjetaTurno): bar and pill in the status color.', ancho: 280, nodo: <PatientAppointment /> },
 ]
 
@@ -194,7 +194,7 @@ export const Specs: Story = {
           <Medida nombre="CardFooter" selector=":scope > div > div"><Card className="w-40"><CardFooter><Button size="sm">Save</Button></CardFooter></Card></Medida>
         </Tabla>
       </Bloque>
-      <Bloque titulo="Card on the page" nota="La card que va sobre el fondo gris, en toda la app (Card, TARJETA_PANEL en lib/estilos, la Card de Settings y SectionCard): los paneles del Dashboard, el Patient Dashboard y las pantallas del paciente, Clinical Mode, Billing, Help, Notifications y Settings. Blanca, con sombra y sin borde. Con el mouse encima o elegida, un anillo azul en vez de un borde.">
+      <Bloque titulo="Card on the page" nota="La card que va sobre el fondo gris, en toda la app (Card, TARJETA_PANEL en lib/estilos, la Card de Settings y SectionCard): los paneles del Dashboard, el Patient Dashboard y las pantallas del paciente, Clinical Mode, Billing, Help, Notifications y Settings. Blanca, con sombra y sin borde. Clickeable, gris al pasar el mouse; elegida, TARJETA_SELECCIONADA (regla de Seleccionado, 2026-11-28).">
         <div className="flex flex-wrap gap-4 rounded-lg bg-page-background p-6">
           <div className={`${TARJETA_PANEL} flex h-24 w-56 items-center justify-center text-[12px] text-ink-muted`}>Card on the page</div>
           <div className={`${TARJETA_PANEL} flex w-72 flex-col gap-3 p-4`}>
@@ -254,7 +254,7 @@ export const Specs: Story = {
         <div className="flex flex-wrap gap-4 rounded-lg bg-surface-subtle p-5">
           <InnerCard className="flex h-20 w-48 items-center justify-center text-[12px] text-ink-muted">InnerCard</InnerCard>
           <InnerCard className="flex h-20 w-48 items-center justify-center text-[12px] text-ink-muted">InnerCard</InnerCard>
-          <div className={cn(TARJETA_INTERNA, 'flex h-20 w-48 items-center justify-center bg-surface-subtle text-[12px] text-ink-muted')}>Clickable · hover</div>
+          <div className={cn(TARJETA_INTERNA, 'flex h-20 w-48 items-center justify-center bg-surface-muted text-[12px] text-ink-muted')}>Clickable · hover</div>
           <div className={cn(TARJETA_INTERNA, 'flex h-20 w-48 items-center justify-center bg-dash-count-bg text-[12px] text-ink-muted')}>Selected</div>
         </div>
         <Tabla encabezado={['Part', 'Value']} minimo={560}>
@@ -262,9 +262,16 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Stroke</td><td className="tabular-nums">0.5px, negro al 12%, por dentro de la card (sombra inset: un border de 0.5px se redondea a 1px y una línea por fuera la recorta una lista con scroll). En retina, medio pixel; en una pantalla común, 1px en #eeeeee; igual en los cuatro lados</td></tr>
           <tr><td className="font-semibold">Shadow</td><td className="tabular-nums">shadow-inner-card · inset 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 4%)</td></tr>
           <tr><td className="font-semibold">Radius</td><td className="tabular-nums">8px</td></tr>
-          <tr><td className="font-semibold">Hover (clickable)</td><td><Token nombre="surface-subtle" />, como la fila de una tabla</td></tr>
-          <tr><td className="font-semibold">Selected</td><td><Token nombre="dash-count-bg" />: el celeste de la fila elegida y del rango nuevo de Coverage Table. Lo usa Find Patient en Billing (Pages › Parts › Billing)</td></tr>
+          <tr><td className="font-semibold">Hover (clickable)</td><td><Token nombre="surface-muted" />: el único gris de hover (regla de Globos y hovers, 2026-11-28)</td></tr>
+          <tr><td className="font-semibold">Selected</td><td><Token nombre="dash-count-bg" /> con el mismo filo gris: <code>TARJETA_SELECCIONADA</code>. El turno con su ficha abierta, la fila del Dashboard, las opciones de un selector, Find patient en Billing</td></tr>
         </Tabla>
+      </Bloque>
+      <Bloque titulo="Card with a color bar" nota="La única card con barra de color (TARJETA_CON_BARRA, 2026-11-28): la interna con una barra de 3px que sigue el redondeo; el color va aparte. El turno del calendario, Reason for visit, hallazgos, radiografías, consentimientos y Treatment panel. Antes convivían barras de 2, 3 y 4px, esquinas rectas y bordes de 1px.">
+        <div className="flex flex-wrap gap-4 rounded-lg bg-surface-subtle p-5">
+          <div className={cn(TARJETA_CON_BARRA, 'flex h-20 w-48 items-center justify-center border-l-dash-ok-fg text-[12px] text-ink-muted')}>Signed</div>
+          <div className={cn(TARJETA_CON_BARRA, 'flex h-20 w-48 items-center justify-center border-l-warn-fg text-[12px] text-ink-muted')}>Pending</div>
+          <div className={cn(TARJETA_CON_BARRA, 'flex h-20 w-48 items-center justify-center border-l-dash-bad-fg text-[12px] text-ink-muted')}>Expired</div>
+        </div>
       </Bloque>
       <Bloque titulo="Rules">
         <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] text-ink-medium">
@@ -275,7 +282,8 @@ export const Specs: Story = {
           <li>Two heights only: every page card has shadow-panel (the Dashboard numbers too); every pop up that floats over the page has shadow-floating. Never a hand-written shadow.</li>
           <li>A card inside another card has a half-pixel stroke in a faint grey and a soft shadow (InnerCard). That includes the numbers inside a panel (Today and the guarantor numbers in Billing).</li>
           <li>A panel title has no icon: Panel, 15px Bold. The icon only goes inside the card, next to what it explains.</li>
-          <li>A clickable inner card goes grey on hover; the chosen one stays light blue (dash-count-bg) while it is selected.</li>
+          <li>A clickable inner card goes grey on hover (surface-muted); the chosen one uses TARJETA_SELECCIONADA. Never a blue ring or a blue border.</li>
+          <li>A color bar only with TARJETA_CON_BARRA: 3px, following the radius.</li>
           <li>Tables and the calendar grid keep their border: they are not cards.</li>
         </ul>
       </Bloque>

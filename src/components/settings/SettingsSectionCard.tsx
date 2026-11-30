@@ -1,12 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import type { LucideIcon } from 'lucide-react'
+import { ArrowRight, type LucideIcon } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 
 /* Card de la portada de Settings: cada sección de la configuración es una
    card con ícono, título y bajada que lleva a su pantalla. La card entera es
-   el link. Ver Elements / Cards en Storybook. */
+   el link. Ver Components / Text and data display / Cards en Storybook. */
 export function SettingsSectionCard({
   to, icon: Icon, title, description, detail, atajos,
 }: {
@@ -33,7 +33,7 @@ export function SettingsSectionCard({
           <div className="relative z-10 -mr-2 -mt-1">
             <RowActionsMenu label={`${title} sections`}>
               {atajos.map((a) => (
-                <DropdownMenuItem key={a.to} onSelect={() => navigate(a.to)}>{a.label}</DropdownMenuItem>
+                <DropdownMenuItem key={a.to} onSelect={() => navigate(a.to)}><ArrowRight /> {a.label}</DropdownMenuItem>
               ))}
             </RowActionsMenu>
           </div>

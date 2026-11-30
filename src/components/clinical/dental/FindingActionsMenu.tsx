@@ -1,9 +1,8 @@
 import {
-  Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, MoreVertical, Pencil, Play, ShieldX, Trash2, UserRoundX,
+  Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, Pencil, Play, ShieldX, Trash2, UserRoundX,
 } from 'lucide-react'
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsMenu, porPeligro } from '@/components/ui/row-actions-menu'
 import { ACTIONS, type FindingAction } from './actions'
 import type { Finding } from './data'
 
@@ -21,9 +20,11 @@ const FILAS: Fila[] = [
 ]
 
 export function FindingActionsMenu({
-  finding, onEdit, onAction, onVer,
+  finding, onEdit, onAction, onVer, bloqueo,
 }: {
   finding: Finding
+  /** Por qué no se puede cambiar nada (sin encuentro en curso): apaga las acciones y lo dice arriba del menú. */
+  bloqueo?: string
   onEdit: () => void
   onAction: (action: Exclude<FindingAction, 'edit'>) => void
   /** View full record: el drawer de la Problem List con lo vinculado al finding. Ver clinical-mode.md (2026-10-13). */
@@ -32,42 +33,34 @@ export function FindingActionsMenu({
   /* El tratamiento sólo puede arrancar sobre algo todavía abierto. */
   const puedeTratar = finding.status === 'Active' || finding.status === 'Monitoring'
 
+  const fila = ({ action, Icon }: Fila) => (
+    <DropdownMenuItem
+      key={action} disabled={!!bloqueo || (action === 'treat' && !puedeTratar)}
+      variant={ACTIONS[action].destructive ? 'destructive' : 'default'}
+      onSelect={() => onAction(action)}
+    >
+      <Icon /> {ACTIONS[action].label}
+    </DropdownMenuItem>
+  )
+  const [normales, rojas] = porPeligro(FILAS, (f) => !!ACTIONS[f.action].destructive)
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button" aria-label={`Actions for ${finding.area}`} className="flex size-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted">
-          <MoreVertical className="size-3.5" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[248px]">
-        <p className="px-2 py-1.5 text-sm font-bold text-ink">Actions</p>
-        {onVer && (
-          <DropdownMenuItem onSelect={onVer}>
-            <Maximize2 className="size-4" /> View full record
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={onEdit}>
-          <Pencil className="size-4" /> Edit
+    <RowActionsMenu label={finding.area}>
+      {bloqueo && <p className="max-w-[240px] px-1.5 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueo}</p>}
+      {onVer && (
+        <DropdownMenuItem onSelect={onVer}>
+          <Maximize2 /> View
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {FILAS.map(({ action, Icon }) => {
-          const copy = ACTIONS[action]
-          const disabled = action === 'treat' && !puedeTratar
-          return (
-            <DropdownMenuItem
-              key={action} disabled={disabled}
-              className={copy.destructive ? 'text-field-error focus:bg-dash-bad-bg focus:text-field-error' : undefined}
-              onSelect={() => onAction(action)}
-            >
-              <Icon className="size-4" /> {copy.label}
-            </DropdownMenuItem>
-          )
-        })}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-field-error focus:bg-dash-bad-bg focus:text-field-error" onSelect={() => onAction('delete')}>
-          <Trash2 className="size-4" /> Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      )}
+      <DropdownMenuItem disabled={!!bloqueo} onSelect={onEdit}>
+        <Pencil /> Edit
+      </DropdownMenuItem>
+      {normales.map(fila)}
+      <DropdownMenuSeparator />
+      {rojas.map(fila)}
+      <DropdownMenuItem variant="destructive" disabled={!!bloqueo} onSelect={() => onAction('delete')}>
+        <Trash2 /> Delete
+      </DropdownMenuItem>
+    </RowActionsMenu>
   )
 }

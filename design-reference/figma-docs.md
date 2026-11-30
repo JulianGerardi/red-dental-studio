@@ -124,6 +124,32 @@ cambiaron a Roboto Mono antes de importar, y la firma escrita sale en Times New 
 `arreglar` pasó a Playfair Display Italic (13 textos). La pestaña PDF no se captura (el navegador no dibuja PDF). `html_to_figma`
 respondió 504 y terminó igual; no se reintentó. Los motores de la library no se corrieron en esta página.
 
+2026-11-29 (todo el archivo, después de la auditoría y del Storybook como Atlassian): se **recapturaron las 21 páginas**
+(86 flujos, 374 pantallas)
+de módulo con el commit de `main` del día; todas eran del 14 o del 18/11. Cambios en los flujos (`scripts/figma/flujos/`):
+- **`_util.mjs`**: los nombres con regex ya no distinguen mayúsculas (`sinMayus`). El pase a sentence case del 20/11 había
+  roto 108 pantallas (`/New Patient/` contra "New patient").
+- **Clinical Mode**: la botonera es Overview · Exams · Records; `registro()` abre la pestaña Records y el botón del registro.
+  `clinical-mode-4.mjs` se reescribió: Lab order, Prescription, Referral (lista, Filter, ⋮, New y obligatorios) y Patient
+  summary con la nota, como están en la app (antes documentaba los placeholders con el diseño de Platform Design).
+  Periodontal deja de ser placeholder; New condition elige de la lista.
+- **Flujos que ya no existían en la app**: la lista de cuentas (Settings — Accounts queda con Edit Account y suma
+  Preferences), el login que validaba vacío (ahora *Signed in*), el filtro y el buscador del Ledger, Patient View y
+  Deactivate template del Consent preview (Deactivate va por el ⋮), Pending Signature del encuentro (End encounter).
+- **Nuevos**: Roles (lista, ⋮, página del rol y New role) en Settings — Employees, Preferences en Settings — Accounts y la
+  pestaña Assignments del fee schedule.
+- **Proceso**: falta el paquete `playwright` (está `playwright-core`, misma API): `ln -s playwright-core
+  node_modules/playwright` antes de `figma:capturar`. Los motores de la library (`motorLib`, `chipcountLib`…) se guardaron
+  con el plugin de `use_figma` y el Desktop Bridge no los ve: `ordenar` y `arreglar` se guardaron también para el bridge
+  (`figma.root.getPluginData('rds.arreglar')`, se corre con `new AsyncFunction('PAGE_IDS', código)`). `html_to_figma`
+  respondió 504 en la mitad de las subidas y **todas terminaron igual**, tarde: antes de reintentar, mirar la página. Mientras
+  Figma procesa una importación grande, el bridge queda ocupado varios minutos: vaciar las páginas antes de subir.
+
+2026-11-30 (PR #252, regla corregida de breadcrumb): en vez de recapturar, se cambió en el lugar. ✍️ Settings — Consent
+Templates y ⚙️ Settings — Billing & Ledger: se borró el `Heading 2` de las 13 `PanelLista` (Templates, Fee schedules,
+Coverage tables). ⚙️ Settings — Employees: las 8 pestañas *Employee* de la ficha pasan a *Information* (texto y capa
+`Tab - Information`). 🦷 Clinical Mode no se tocó: su rail es anterior al #250 y espera la recaptura de Treatment plan.
+
 **Recapturar una página ya conectada a la library** (Locations, 2026-11-16): después de ordenar y arreglar, correr los
 motores guardados en el archivo, en este orden y con `PAGES` = el nombre de la página: `motorLib`, `chipcountLib`, `binder`,
 `reconectarRun`, `rebindRun` y `estilosRun`. Se corren con `new AsyncFunction('PAGES', 't0', 'LIM', código)(PAGES,
@@ -190,3 +216,59 @@ Con el dev server andando (`npm run dev`, `:5182`) y el conector de Figma.
   design system como library.
 - En celular y tablet la app cambia de layout; el archivo documenta el escritorio (1512). Los otros anchos están en el
   Storybook (*Devices*).
+
+2026-11-30 (Vitals, #248 · #249 · #251): 🦷 Clinical Mode suma la sección *Clinical Mode — Vitals* (7 pantallas, `flujos/clinical-mode-6.mjs`):
+vacío, mediciones cargadas, Height, BMI, error de validación, Saved y Vital measures. Se importó sólo ese lote; el encabezado
+duplicado que trae cada captura se borró y su fila pasó al índice del encabezado de la página (09). `ordenar` y `arreglar`
+corridos con el bridge; los motores de la library no. La pantalla Vitals de *Clinical Mode — Exams* sigue siendo la del 29/11.
+
+2026-11-30 (PR #256, íconos en cuadrado celeste): en vez de recapturar, se cambió en el lugar con el Desktop Bridge.
+💊 Patient record — Overview: las 64 cards clínicas (16 pantallas × 4) llevan el ícono en `CajaIcono / Icon - …` (32 px,
+`color/brand/info-bg`, `radius/lg`, ícono en `color/status/dash-busy-fg`), el botón pasa a padding 8 arriba y abajo y las
+filas de la grilla de 43.5 a 48. 🦷 Clinical Mode: los 400 contadores (100 barras × 4) llevan el cuadrado de 20 px con el
+ícono de 14 (Link2 para Referrals, desde su SVG) y padding izquierdo 6; el elegido (Medications abierto), blanco al 20 %
+con el ícono blanco. Ninguna barra se desborda a 1512. Pending documents quedó con los cuadrados de color de antes del
+#254 hasta la recaptura de abajo. Ojo: no buscar en todo el archivo con `loadAllPagesAsync` (colgó el bridge
+varios minutos); ir página por página.
+
+2026-11-30 (recaptura de 💊 Patient record — Overview, después de #254 y #256): se recapturó la página entera con el
+commit de `main` del día (4 flujos, 19 pantallas, un lote): Pending documents con el cuadrado celeste, el rótulo gris con
+`Globo` y la acción primaria; las cards clínicas con `CAJA_ICONO`. `html_to_figma` respondió 504 y terminó igual (no se
+reintentó). `ordenar` y `arreglar` con el bridge; motores de la library con `use_figma` (`motorLib` en dos tandas,
+`chipcountLib`, `binder`, `reconectarRun`, `rebindRun`, `estilosRun`): 1132 instancias de la library, 0 locales. Ojo: el
+bridge tarda en ver lo que hace `use_figma` (contó 0 instancias justo después); verificar con `use_figma`.
+
+2026-11-30 (recaptura de 🧭 Header & Sidebar, después de #264): se recapturó la página entera desde la rama
+`claude/saludo-docs` (2 flujos, 12 pantallas, un lote): el saludo en dos renglones con el calendario en `CAJA_ICONO`, el
+logo como botón de colapsar y el Topbar alineado con el contenido. *Sidebar & header* suma *Expand from the logo* y
+*Collapse from the logo*. `html_to_figma` respondió 504 y terminó igual (no se reintentó). `ordenar` y `arreglar` con el
+bridge; motores de la library con `use_figma` (`motorLib`, `chipcountLib`, `binder`, `reconectarRun`, `rebindRun` en dos
+tandas, `estilosRun`): 671 instancias de la library, 0 locales. **El `:hover` no se captura** (la serialización copia los
+estilos sin el mouse; el tooltip sí entra porque es un elemento aparte): en esas dos pantallas el botón del logo se
+desacopló y se le puso a mano el cuadrado blanco al 15% y el ícono de Lucide (`panel-left-open` / `panel-left-close`).
+Las demás páginas siguen con el Topbar y el logo de antes hasta su próxima recaptura.
+
+2026-11-30 (recaptura con el header nuevo, después de #264 y #267): se recapturaron las **16 páginas que usan el app shell**
+con el commit de `main` del día (56 flujos, 235 pantallas): Dashboard, Patients, las cinco de Patient record, Scheduling,
+Billing, las cinco de Settings, Notifications y Help. Quedan como estaban las que no tienen Topbar ni Sidebar: 📕 Cover,
+🔐 Login, 🦷 Clinical Mode (su propio layout), 📧 Email y 📄 PDFs; 🧭 Header & Sidebar ya se había recapturado ese día.
+- **Flujo corregido:** `settings-employees.mjs` › *Unsaved changes* cambiaba a la pestaña *Employee*, que desde #252 es
+  *Information*; la captura fallaba en ese paso.
+- **Subida en tres colas en paralelo:** 6 de los 17 lotes respondieron 504 y 5 de ellos quedaron a medias (entraron
+  algunos flujos y otros no; el bridge, además, veía la página atrasada respecto del servidor: verificar con `use_figma`).
+  En vez de reimportar la página entera, se armó un lote reducido (`faltan.html`) con los flujos que faltaban, pasando la
+  clase de los que ya estaban de `fx-frame` a `fx-skip`, y después se reordenaron las secciones como estaban.
+- `settings-locations-2` (Insurance Defaults) entró en la misma página: se descartó su encabezado y se sumó la fila 06 al
+  índice del encabezado de Locations.
+- Ledger (16 textos) y Billing (5) trajeron Liberation Mono: pasaron a Roboto Mono antes de ordenar.
+- `ordenar`, `arreglar` (la copia de `rds.ds`) y los motores de la library con `use_figma`: 9.390 instancias de la
+  library en las 16 páginas, 0 locales.
+- 🧍 Patients se volvió a recapturar ese mismo día, después de #269 (ver abajo).
+
+2026-11-30 (recaptura de 🧍 Patients, después de #269): la página entera con el commit de `main` (7 flujos, 25
+pantallas): *Recent Patients* con 4 cards y "Show 6 more", terminando en el borde de la tabla. `html_to_figma` respondió
+504 y los 8 frames terminaron de entrar ~4 minutos después: antes de reimportar, esperar y mirar la página con
+`use_figma`. La primera captura falló al abrir pantallas porque Vite estaba reoptimizando dependencias y recargaba al
+escribir en `.figma-capturas/`: con el server ya estable entró 25/25. `ordenar`, `arreglar` y los motores de la library
+con `use_figma`: 1.987 instancias de la library, 0 locales.
+

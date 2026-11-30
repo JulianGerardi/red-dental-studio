@@ -4,7 +4,7 @@
 import { clic, pasos, texto, menuFila } from './_util.mjs'
 
 const CM = '/patients/patient-0001/clinical-mode'
-const registro = (nombre) => pasos(clic(/^Exams/), clic(typeof nombre === 'string' ? new RegExp(`^${nombre}$`) : nombre, 'menuitem'))
+const registro = (nombre) => pasos(clic('Records', 'tab'), clic(typeof nombre === 'string' ? new RegExp(`^${nombre}$`, 'i') : nombre, 'button'))
 
 export default {
   pagina: '🦷 Clinical Mode',
@@ -38,17 +38,6 @@ export default {
         { nombre: 'Viewer', ruta: CM, hacer: pasos(clic('Radiographic'), clic(/Open Panoramic/)), alto: 'fijo', nota: 'El visor abre la imagen a pantalla completa con las herramientas de la placa.' },
       ],
     },
-    {
-      nombre: 'Lab Order — List & Actions',
-      rol: 'Odontólogo',
-      jira: ['CON-2214'],
-      resumen: 'Las órdenes de laboratorio del paciente, con filtro por estado y acciones por fila.',
-      pantallas: [
-        { nombre: 'Lab Order list', ruta: CM, hacer: registro('Lab Order'), alto: 'fijo', nota: 'La tabla de órdenes: provider, paciente, estado, fechas y acciones. Las que vencen pronto van en rojo.' },
-        { nombre: 'Filter', hacer: clic('Filter lab orders by status'), alto: 'fijo', nota: 'Filter por estado (Pending, Requested, Delivered, Delayed, Rejected, Canceled).' },
-        { nombre: 'Row actions', ruta: CM, hacer: pasos(registro('Lab Order'), menuFila('James Cartes')), alto: 'fijo', nota: 'El ⋮ de cada orden: View order, Edit order y Cancel order.' },
-        { nombre: 'View History', ruta: CM, hacer: pasos(registro('Lab Order'), clic('View History')), alto: 'fijo', nota: 'View History muestra las órdenes anteriores.' },
-      ],
-    },
+
   ],
 }

@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
    de la Waiting Room ("CHECKED IN · 1"); toma el tamaño de letra del texto que acompaña. Sólo la campana va en globo
    rojo (`aviso`): es lo único que pide atención. Cero no se muestra, tope 99+, y el texto dice qué se cuenta (README,
    "Contadores", 2026-11-28). */
-export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, className }: {
+export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, punto, className }: {
   n: number
   /** Qué se cuenta, en singular y plural ("appointment to check in"): lo dicen el tooltip y el lector de pantalla. */
   texto: [string, string]
@@ -17,6 +17,8 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, className
   sinTooltip?: boolean
   /** El globo rojo de la campana: avisa que hay algo sin leer. */
   aviso?: boolean
+  /** El rojo de `aviso` sin número: algo pendiente en un botón de ícono (el PDF de Pending task). */
+  punto?: boolean
   className?: string
 }) {
   if (n <= 0 && valor === undefined) return null
@@ -27,7 +29,11 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, className
   const contenido = numero === '99+'
     ? <><span aria-hidden>{numero}</span><span className="sr-only">{detalle}</span></>
     : <>{numero}<span className="sr-only"> {nombre}</span></>
-  const globo = aviso ? (
+  const globo = punto ? (
+    <span data-slot="globo" className={cn('size-2 shrink-0 rounded-full bg-dash-bad-fg dark:bg-dash-bad-hover', className)}>
+      <span className="sr-only">{detalle}</span>
+    </span>
+  ) : aviso ? (
     <span
       data-slot="globo"
       className={cn(

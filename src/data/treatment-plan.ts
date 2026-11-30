@@ -59,8 +59,8 @@ export type Visita = { id: string; nombre: string; total: string; procedimientos
    su código, pieza y superficie: así la fila y su detalle dicen lo mismo. El resto queda como el frame. Ver
    clinical-mode.md (2026-10-13). */
 const DEL_PACIENTE: Record<string, Partial<Procedimiento>> = {
-  /* El consentimiento a medio firmar: el paciente ya firmó, falta el provider. */
-  c5v2p2: { codigo: 'D2950', nombre: 'Core buildup, including any pins when required', superficie: '-', pieza: '19', ubicacion: '-', firmas: { Patient: '04/29/2026' } },
+  /* Pedido y sin firmar: lo firma el paciente (red.dev, 2026-11-29). */
+  c5v2p2: { codigo: 'D2950', nombre: 'Core buildup, including any pins when required', superficie: '-', pieza: '19', ubicacion: '-' },
   c5v2p3: { codigo: 'D2954', nombre: 'Prefabricated post and core in addition to crown', superficie: '-', pieza: '19', ubicacion: '-' },
   c5v2p4: { codigo: 'D2750', nombre: 'Crown – porcelain fused to high noble metal', superficie: '-', pieza: '19', ubicacion: '-' },
   c5v2p5: { codigo: 'D0230', nombre: 'Intraoral – periapical each additional radiographic image', superficie: '-', pieza: '19', ubicacion: '-' },
@@ -127,16 +127,24 @@ export type Caso = {
   sinPermiso?: boolean
   /** Se aceptó alguna vez: un plan cancelado después de aceptar sigue mostrando los consentimientos (CON-4052). */
   aceptado?: boolean
+  /** Treatment Plan Category; sin ella no se presenta (red.dev, 2026-11-29). */
+  categoria?: string
 }
 
 /* Los planes del paciente. La pantalla los agrupa por fecha de creación (DD/MM/YYYY, como la app real), la más nueva
    arriba; los de una fecha son las alternativas de un grupo: al aceptar una, las otras se descartan.
    El total sale de los fees: es el mismo número que desglosa Estimate details (clinical-mode.md, 2026-10-28). */
+/** La suma de los fees, con dos decimales (sin el "$"). */
+export const sumaFees = (ps: Procedimiento[]) => ps.filter((p) => p.estado !== 'Removed')
+  .reduce((t, p) => t + (Number(p.fee.replace(/[^0-9.]/g, '')) || 0), 0)
+  .toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/* El total de cada visita también sale de sus fees: el dato a mano decía "$96.000" (clinical-mode.md, 2026-11-29). */
 const totalDeFees = (c: Caso): Caso => ({
   ...c,
-  total: c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed')
-    .reduce((t, p) => t + (Number(p.fee.replace(/[^0-9.]/g, '')) || 0), 0)
-    .toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  total: sumaFees(c.visitas.flatMap((v) => v.procedimientos)),
+  visitas: c.visitas.map((v) => ({ ...v, total: `$${sumaFees(v.procedimientos)}` })),
+  categoria: c.categoria ?? (c.estado === 'Planning' ? undefined : 'Definitive / Rehabilitation'),
 })
 
 export const CASOS: Caso[] = ([
@@ -163,7 +171,7 @@ export const CASOS: Caso[] = ([
     ],
   },
   {
-    id: 'c8', nombre: 'Orthodontic Plan', grupo: 'Orthodontics', estado: 'Pending',
+    id: 'c8', nombre: 'Orthodontic Plan', grupo: 'Orthodontics', estado: 'Presented',
     creado: '08/25/2026', creadoPor: 'Provider 1', total: '2,400.00',
     visitas: [
       { id: 'v1', nombre: 'Visit 1', total: '$2,400.000', procedimientos: visita('c8v1', ['Not generated', 'Not generated']) },
@@ -227,8 +235,9 @@ export const ordenFecha = (fecha: string) => {
   return (a ?? 0) * 10000 + (m ?? 0) * 100 + (d ?? 0)
 }
 
+/* Treatment Plan Category de red.dev (2026-11-29): de ella sale el tipo de plan del consentimiento del caso. */
 export const CATEGORIAS = [
-  'Preventive', 'Restorative', 'Periodontics', 'Endodontics', 'Prosthodontics', 'Surgery',
+  'Acute / Emergency', 'Disease Control', 'Definitive / Rehabilitation', 'Maintenance', 'Limited Care (Focused)', 'Comprehensive Care',
 ]
 
 /* ── Consentimiento ─────────────────────────────────────────────────
@@ -251,7 +260,7 @@ export type Firma = {
 export type Consentimiento = {
   id: string
   titulo: string
-  estado: 'Pending' | 'Signed' | 'Expired'
+  estado: 'Requested' | 'Accepted' | 'Expired'
   firmas: Firma[]
   historial: { id: string; version: string; fecha: string; evento: string; autor: string }[]
 }
@@ -259,7 +268,7 @@ export type Consentimiento = {
 export const CONSENTIMIENTO: Consentimiento = {
   id: 'consent-1',
   titulo: 'Informed Consent for Dental Treatment – Prueba 1',
-  estado: 'Pending',
+  estado: 'Requested',
   firmas: [
     { rol: 'Patient', nombre: 'John Smith', estado: 'Signed', fecha: '05/14/2026' },
     { rol: 'Provider', nombre: 'Perez Martinez', estado: 'Pending' },
@@ -279,20 +288,25 @@ export const DIALOGOS = {
     titulo: 'Finish planning',
     texto: ['Are you sure you want to finish planning this case? It will no longer be editable and will be ready to present to the patient.'],
   },
+  /* Present y Accept con la copia de red.dev y su aviso al confirmar (clinical-mode.md, 2026-11-29). */
   present: {
-    titulo: 'Present case',
-    texto: ['Are you sure you want to present this case to the patient?'],
+    titulo: 'Present treatment',
+    texto: ['Are you sure you want to present this treatment to the patient?'],
+    ok: 'The treatment case has been successfully presented.',
   },
   accept: {
     titulo: 'Accept case',
     texto: [
-      'Are you sure you want to accept this case? The other options in this group will be automatically discarded.',
-      'This will complete the treatment decisions for this group and send the corresponding consent forms to the patient.',
+      'Are you sure you want to accept this case? This will send the corresponding consent forms to the patient.',
+      'The other options in this group will be automatically discarded.',
     ],
+    confirmar: 'Accept case',
+    ok: 'The case has been successfully accepted. The consent form has been sent.',
   },
   discard: {
     titulo: 'Discard case',
-    texto: ['Are you sure you want to discard this case?'],
+    texto: ['Are you sure you want to discard this case? This will send the corresponding consent forms to the patient.'],
+    confirmar: 'Discard case',
   },
   /* Del menú del caso en la app real (Actions Treatment): cierran el plan. */
   expire: {
@@ -340,7 +354,7 @@ export const OPCIONES_BORRAR_CASO = [
   {
     id: 'con-procedimientos',
     titulo: 'Delete case and procedures',
-    detalle: 'The procedure will remain in the current treatment plan and also be added to the selected destination plan.',
+    detalle: "Permanently delete the case and all associated procedures from the patient's clinical record.",
   },
   {
     id: 'solo-caso',
@@ -373,6 +387,20 @@ export const MOVER = {
 
 /* Modal "New case group" (4122:246100): un solo campo. */
 export const NUEVO_GRUPO = { titulo: 'New case group', campo: 'Case name' }
+
+/* Delete Treatment del menú en Planning, como red.dev (clinical-mode.md, 2026-11-29). */
+export const OPCIONES_BORRAR_PLAN = [
+  {
+    id: 'solo-plan',
+    titulo: 'Delete treatment plan',
+    detalle: 'Only remove the plan and its cases; the procedures remain available for reuse and are moved to the Unassigned category if they do not belong to another plan.',
+  },
+  {
+    id: 'con-procedimientos',
+    titulo: 'Delete treatment plan and procedures',
+    detalle: "Permanently delete the plan, its cases and only the procedures exclusive to this plan from the patient's clinical record.",
+  },
+]
 
 /* Modal "Complete procedure" (4122:250957). El texto pide **seleccionar** las
    condiciones ligadas, pero las tarjetas del frame no tienen con qué: se les
@@ -410,7 +438,7 @@ export const AYUDA_CONSENTIMIENTO: Partial<Record<ConsentProcedimiento, string>>
 /* Los textos del menú ⋮ de un procedimiento (prototipo de CON-4052). */
 export const MENU_PROCEDIMIENTO = {
   editar: { titulo: 'Edit procedure', texto: 'Only authorized fields can be edited. Notes do not change clinical state.' },
-  borrarSuelto: 'Are you sure you want to delete this procedure? This action cannot be undone.',
+  borrarSuelto: 'Are you sure you want to delete this procedure?',
   borrarEnCaso: {
     texto: 'Choose the scope of deletion.',
     tx: { titulo: 'Delete from Tx', texto: 'Remove from this case and keep the clinical record. Move to Unassigned if no associations remain.' },

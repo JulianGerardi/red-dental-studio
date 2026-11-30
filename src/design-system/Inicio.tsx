@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { Blocks, ChevronRight, Layers, Lightbulb, MousePointer2, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react'
+import { Blocks, ChevronRight, CircleCheck, Layers, Lightbulb, MousePointer2, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react'
 import { ICONO_SECCION, Buscador } from './Buscador'
 import { QUE_SECCION, type Seccion } from './buscar'
 import { useIndice } from './Mapa'
@@ -18,6 +18,7 @@ const PASOS: { icono: LucideIcon; titulo: string; texto: string }[] = [
   { icono: SlidersHorizontal, titulo: 'Probalo', texto: 'Cada pieza tiene un Playground: cambiás texto, tamaño o estado y la ves en vivo.' },
   { icono: Layers, titulo: 'Mirá todos sus estados', texto: 'Vacío, cargando, error, deshabilitado… y cómo se ve en celular, tablet y computadora.' },
   { icono: Lightbulb, titulo: 'Entendé por qué', texto: 'Cada decisión de diseño explicada, leída del código de la app.' },
+  { icono: CircleCheck, titulo: 'Usalo bien', texto: 'Do and don\'t con piezas reales: cuándo va y cuándo no (pestaña Guidelines).' },
 ]
 
 function Titulo({ children, nota }: { children: ReactNode; nota?: ReactNode }) {
@@ -104,7 +105,7 @@ export function Inicio() {
         </section>
 
         <section className="flex flex-col gap-8">
-          <Titulo nota="El design system está ordenado en cinco secciones, las mismas de la barra de arriba.">Secciones</Titulo>
+          <Titulo nota="Ordenado como atlassian.design: siete secciones, las mismas de la barra de arriba.">Secciones</Titulo>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SECCIONES.map((s) => {
               const Icono = ICONO_SECCION[s]

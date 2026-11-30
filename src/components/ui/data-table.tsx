@@ -21,7 +21,7 @@ import { TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
    funciones del Ledger para reducir, achicar y filtrar: buscador, filtro,
    elegir columnas, anchos que se arrastran y filas que se expanden. Usa las
    mismas piezas que el Ledger (ColumnPicker, ManijaResize, FilterMenu). Ver
-   Elements / Tables en Storybook. */
+   Components / Text and data display / Tables en Storybook. */
 
 export type DataTableColumn<T> = {
   key: string

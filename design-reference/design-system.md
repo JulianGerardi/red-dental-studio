@@ -28,7 +28,7 @@ npm run ds:tokenize      # pasa colores escritos a mano a su token
 Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con esa fecha al final):
 
 - **Welcome**: qué es, cómo está ordenado y cómo probar un elemento.
-- **Foundations**: Colors, Typography, Spacing and sizing, Radius and shadows e Interaction states.
+- **Foundations**: Colors, Typography, Spacing and sizing, Radius and shadows, Interaction states e Icons.
 - **Components**: las piezas de `ui/`, por categoría (Actions, Forms and input, Navigation, Messaging, Overlays, Status
   indicators, Text and data display). Antes estaban partidas entre *Elements* y *Components / UI*.
 - **Patterns**: Tables, Forms and drawers, Empty loading and error, Confirm and delete, Page structure.
@@ -1424,3 +1424,103 @@ pieza (regla de *Todo sale del design system*):
 empresa del horario de un empleado (no hay token; habría que sumar dos), el celeste del rango y los días de otro mes del
 date picker (`accent` / `muted-foreground` de shadcn → `dash-count-bg` / `ink-faint`), las flechas del date picker al
 50 % hasta el hover, y el fondo de las cards de Settings (`accent` → `brand-tint`).
+
+## Storybook al día: Do and don't en todas las guías, piezas sin uso y textos viejos (2026-11-29)
+
+Julián: "hay cosas desactualizadas … fijate que el do y don't en algunos está y en otros no". Sin historia de Jira.
+
+1. **Do and don't, como la pestaña Usage de atlassian.design.** Las 50 páginas de *Components* lo muestran en
+   *Guidelines* (primera sección, y un atajo en Overview): `src/design-system/guias/usos.tsx` (`USOS`, clave = título de
+   la página) con piezas reales. *Foundations* lo suma en Colors, Typography (más la escala: 20/600, 15/700, 14/700, 13,
+   12, 11) y Radius and shadows; *Patterns* y *Content* ya lo tenían. Las piezas de *Modules* y *Screens* siguen las reglas
+   de su componente y de los patrones (Atlassian tampoco lo pone en piezas de producto). Welcome suma *Usalo bien*.
+2. **Piezas sin uso marcadas.** DocsPage muestra *Not used in the app* cuando la pieza (o todo lo que exporta su archivo)
+   está en `coverage.json › sinUso`, la misma lista de `ds:check`. Se borró `settings/RoleDrawer` (los roles se editan
+   en su página desde el #206) y *Assignments* aclara que la columna vieja pasó a la pestaña del editor (#213).
+3. **Textos y ejemplos viejos corregidos:** nombres de secciones (121 menciones de *Elements / …*, *Components / UI / …*,
+   *Pages / Parts …* en descripciones y comentarios), FilterMenu md = 32 px, Cards (hover gris, elegida
+   `TARJETA_SELECCIONADA`, sin anillo azul; suma *Card with a color bar* y la lista *Cards in the app* deja StatCard viejo
+   y PendingTaskCard por StatCard de `ui/` y TaskRow), filas sin leer de Notifications sin celeste, foco `dash-blue` en
+   InfoTip, Billing y Confibot, la selección del Dashboard y de Location hours, ViewFiltersPanel, Add relationship y
+   Treatment plan picker. *Appointment popover* no abría (dos routers).
+4. **Código alineado a la regla de Seleccionado** (lo que la auditoría del 28 no vio): Add relationship (persona elegida y
+   dirección), Roles por locación, New hours (días en azul pleno, alcance con `TARJETA_SELECCIONADA`) y la opción elegida de
+   Treatment plan dejan el borde azul. Foco `outline-dash-ring` → `dash-blue` en InfoTip, Patient in session y Confibot.
+5. **Verificación:** las 264 páginas de docs abiertas en el Storybook compilado con Playwright: ninguna con error (la de
+   EstimateDetails muestra a propósito el texto de su estado de error).
+
+## Regla corregida de breadcrumb y título (2026-11-30)
+
+Lo publicado en #252, en el Storybook:
+
+- **Modules / Settings / List and editor:** la descripción y *Parts* dicen que `PanelLista` no lleva título visible
+  (`titulo` queda como nombre accesible). Suma **Specs** (`SpecsMedidas`: panel, ítem y encabezado del editor), que le
+  faltaba para tener la estructura de Buttons.
+- **Patterns / Page structure:** las reglas del encabezado suman la pantalla de configuración única (Account), lista y
+  editor (rastro y H1 en la sección, el ítem en el editor, panel sin título) y la primera pestaña *Information*.
+- **Screens / Settings employee detail** ya muestra la pestaña *Information* (lee la pantalla real).
+
+## Vitals: página nueva en Modules / Clinical (2026-11-30, CON-2806, CON-3188, CON-1576)
+
+Documenta lo publicado en #248, #249 y #251 (clinical-mode.md, Vitals). Una sola página, *Modules / Clinical / Vitals*
+(`VitalsPanel.stories.tsx`), reemplaza a *VitalsPanel* y *VitalsPanel parts*, que mostraban el Save atado a la nota y el
+stepper viejo.
+
+- **Playground**: el examen vacío como red.dev. **Filled**, **BMI calculated** (180 lb, 5'9" → 26.58 Overweight), **With
+  validation errors** (Heart rate 300, letras en Temperature), **Vital measures open** y **from the button** (la tabla con
+  `Showing 1 to 10 of 14 results`).
+- **Parts**: card (`TarjetaVital`), pill, switches de Anthropometry, medidor (`Medidor`), lectura (`Lectura`), campo
+  (`CampoVitalInput`), pie del rango y Vital measures (`VitalMeasuresFlotante`).
+- **States**: medidor vacío / ok / warn / bad, dos arcos y BMI de sólo lectura; campo vacío, con valor, en el mínimo (−
+  apagado), con error y con rótulo; card con y sin categoría; el valor de la tabla (`Valor`) con triángulo o raya.
+- **Specs** (leídos de lo dibujado): campo 36 px, botones de paso 28 px, card con padding 16 y radio 8, pie con línea
+  `line`, switch `ui/tabs` sm.
+- `Lectura`, `TarjetaVital` y `Valor` pasan a exportarse para documentarlos; la app no cambia.
+
+## Icons: el cuadrado celeste como regla (2026-11-30)
+
+Julián: los íconos sueltos de los bloques clínicos del Patient Dashboard no seguían ninguna regla; se aplicó la de "cuando
+tenemos íconos" (PR #256) y se pidió documentarlo. Sin historia de Jira (regla visual).
+
+- **Página nueva *Foundations / Icons*** (`guias/Icons.stories.tsx`): los dos tipos de ícono —el que nombra, en
+  `CAJA_ICONO` (36 / 32 / 20 px), y el que hace, `ICONO_SUELTO` / `ICONO_TACHO`—, cuatro reglas, dos Do / Don't (ícono
+  suelto en negro; cuadrado del color del estado) y *En la app* con las cards clínicas y los contadores de Clinical Mode
+  (uno elegido) con el mismo marcado que la app.
+- ***Screens / Parts / Patient Overview***: *Parts* nombra el cuadrado en *Clinical cards*; *Specs* suma la medida de la
+  card (48 px, `CAJA_ICONO size-8`, `px-4 py-2`) y `ICONO_CATEGORIA`.
+- Regla transversal en `design-reference/figma/README.md` (ficha del turno, punto 6); detalle en `patient-dashboard.md` y
+  `clinical-mode.md` (2026-11-30).
+
+## Saludo en dos renglones y colapsar desde el logo (2026-11-30, CON-2933)
+
+Lo publicado en el PR #264 (dashboard.md y header-sidebar.md, 2026-11-30), documentado junto con el arreglo de
+alineación del Topbar en pantallas anchas.
+
+- ***Modules / Layout / Greeting*** rehecha: sin la animación ni los emoji. *Playground* elige el día; *Parts* con el
+  cuadrado (`CAJA_ICONO` + `Calendar`), el saludo y la fecha; *States* con el de siempre y la fecha más larga; *Specs*
+  mide el cuadrado (32 × 32, ícono de 16) y los dos textos (14 Medium `ink`, 13 Regular `ink-muted`) del saludo dibujado.
+- ***Components / Navigation / Navigation***: el logo es el botón de colapsar. *Parts* deja la fila *Toggle* (era el
+  botón del Topbar) y la explica en *Logo*; *States* suma *Hover on the logo* expandido y colapsado; *Specs* mide el
+  botón del logo y suma su hover (blanco 15%) a *Colors*. La descripción explica la alineación del logo con los ítems.
+- ***Foundations / Icons***: el saludo del Topbar suma al uso de 32 px. ***Modules / Layout / Sidebar*** pasa `onToggle`, como la app. ***Date picker***: el ícono del modo *toolbar* es el
+  `Calendar` lineal (decía emoji).
+- **Alineación del Topbar:** el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`, como la página.
+  Antes, desde ~1480px (cuando entra el ancho máximo) el saludo quedaba 12px a la derecha del título; ahora el cuadrado
+  y el título caen en el mismo borde, y el perfil en el borde derecho del contenido, en todos los anchos.
+
+## Recent patients: página propia en Modules / Patients (2026-11-30)
+
+Julián pidió documentar la card de Recent Patients (después de #269, 4 cards fijas). Sin historia de Jira propia: el
+módulo sólo tiene CON-2858 (Add Guardian) y los epics generales.
+
+- **El panel pasa a componente**, `patients/RecentPatientsPanel` (antes estaba escrito dentro de `pages/Patients.tsx`):
+  el mismo marcado, su buscador y `LIMITE_RECIENTES` (4). Así la página del Storybook dibuja el de la app, no una copia.
+- ***Modules / Patients / Recent patients*** con la estructura de Buttons: *Playground* (cuántos pacientes, el tope,
+  con o sin inactivos); *Parts* (Panel y Globo, Search, Card, Name, Status, Actions, Show more); *States* del panel
+  (Default, Show more abierto, pocos pacientes, vacío) y de la card (Active, Inactive, hover en el nombre, nombre y mail
+  largos, ⋮ abierto); *Specs* leídos de la pieza dibujada (panel 336 px; card 312 × 59, padding 10, radio 8; nombre
+  13 Semibold `dash-blue`; mail 11 Regular `ink-muted`) y colores.
+- Se borra `PatientCard.stories.tsx` (dos stories sueltas, Active e Inactive): la card vive en esta página.
+  `PatientCard` suma `menuAbierto`, sólo para la story del ⋮ abierto (como `RowActionsMenu.abierto`).
+- *Components / Cards* dibuja `PatientCard` directo y apunta a la página nueva; *Show more* corrige el límite de Recent
+  patients (4 fijas, `alPie`; decía "medido, llenarAlto").

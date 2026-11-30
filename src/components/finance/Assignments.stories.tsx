@@ -14,6 +14,8 @@ const meta = {
       decisionsFrom: 'components/finance/Assignments.tsx',
       description: {
         component: [
+          '**No se usa en la app desde el 2026-11-27 (#213):** las asignaciones de un fee schedule pasaron a la pestaña **Assignments** de su editor (`AssignmentsTab`, en *Modules / Settings / List and editor*), con Locations, Insurance plans, Providers y Patients y *Remove*. Esta página queda como referencia de la columna anterior.',
+          '',
           'La columna **Assignments** de la tabla de Fee Schedules (pedido de Julián; no está en red.dev): a cuántas entidades está linkeado directamente un fee schedule.',
           '',
           '- **AssignmentsCount**: el total. Al pasar el mouse o al tocarlo se abre el desglose (Patients, Carriers, Providers, Locations) con *View assignments*. Con 0 queda en gris y no abre nada.',

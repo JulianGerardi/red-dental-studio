@@ -22,7 +22,7 @@ const meta = {
         component: [
           'Elegir qué columnas se ven, en el Ledger y en la tabla estándar. Las columnas bloqueadas (Date, Balance) no se pueden ocultar.',
           '',
-          '**Mismo botón que el filtro** (`filterTriggerClasses` de Elements / Filter): md 36px junto a buscadores, sm 28px en encabezados de cards; azul con "visibles/total" cuando hay columnas ocultas.',
+          '**Mismo botón que el filtro** (`filterTriggerClasses` de Components / Forms and input / Filter): md 32px junto a buscadores, sm 28px en encabezados de cards; azul con "visibles/total" cuando hay columnas ocultas.',
           '',
           '**Probalo:** en *Playground* cambiá el tamaño desde *Controls* y ocultá columnas desde el menú.',
         ].join('\n'),
@@ -31,7 +31,7 @@ const meta = {
   },
   args: { columnas: [...COLUMNAS], ocultas: [], onToggle: () => {}, onReset: () => {}, size: 'md' },
   argTypes: {
-    size: { control: 'inline-radio', options: ['md', 'sm'], description: 'md 36px junto a buscadores · sm 28px en encabezados de cards.' },
+    size: { control: 'inline-radio', options: ['md', 'sm'], description: 'md 32px junto a buscadores · sm 28px en encabezados de cards.' },
   },
 } satisfies Meta<typeof ColumnPicker>
 

@@ -533,6 +533,18 @@ Julián: "veo medio descolgado el horario" y en Pending Task "quedó muy separad
   el documento y Expired date, y las fechas a continuación. El aire libre queda antes de Complete this Task, no entre los
   datos. Antes los anchos fijos y un espacio flexible en el medio las repartían por toda la fila.
 
+## Saludo en dos renglones, sin emoji (2026-11-30)
+
+Julián pidió normalizar el icono de la fecha y el otro que aparece en el header (el 👋 y el 📅), o propuestas. De tres
+(A: iconos en cuadrado; B: dos renglones; C: sólo la fecha) eligió la **B**.
+
+- **Calendario** Lucide de 16 en `CAJA_ICONO` de 32 (ícono que nombra, como la campana; *Foundations / Icons*): el mismo
+  `Calendar` del campo de fecha. Se van los emoji, que se dibujaban distinto en cada sistema y el 📅 tenía fecha fija.
+- **Dos renglones fijos:** el saludo del Figma ("Hi! Dentist Sarah", 14px medium, `ink`) y abajo la fecha ("Monday,
+  November 30, 2026", 13px, `ink-muted`). Sin la animación de escritura de 2026-10-13: el saludo y la fecha se leen a la
+  vez y ya no hace falta la mano.
+- Reemplaza la sección de abajo (icono 3D, 2026-10-18) y la animación de "Nueva organización" (2026-10-13).
+
 ## Icono 3D en el saludo (2026-10-18)
 
 Julián marcó el calendario del saludo ("Sunday - October 18, 2026"): ahí va el icono 3D, con la estética de la manito.
@@ -1286,3 +1298,16 @@ en el [README](../README.md).
 **Waiting room (2026-11-28):** las etapas (*Checked in*, *On hold*, *Ready to check out*) se separan 16 px entre sí y el rótulo 8 px de sus cards; antes iban pegados.
 
 **Ficha rápida (2026-11-28):** la que se abre desde un turno o una sala es la misma card que el detalle de Scheduling (`ui/ficha-turno`); ver el README.
+
+## CON-2643 · El botón del PDF en Pending task (2026-11-30)
+
+Pedido de Julián: el cuadrado rojo del documento estaba hecho a mano (en `TaskRow` y en `PendingTaskCard`) y se leía
+como una alerta al lado del vencimiento en rojo.
+
+1. Pasa a `Button variant="secondary" size="sm" iconOnly` (28 px, como antes): mismo alto que *Complete this task*, y la
+   fila no se corre. Suma hover, presionado y foco con teclado (la card no tenía).
+2. Lo pendiente lo marca el punto rojo de la campana sin número: `Globo` con `punto` (prop nueva, `dash-bad-fg`, 8 px),
+   arriba a la derecha del botón. El lector de pantalla lee el `aria-label` del botón.
+3. Anomalía: en red.dev el ícono va en rojo; acá el rojo queda en el punto y el vencimiento.
+
+**A validar con usuarios:** si el punto se entiende como "hay un documento para revisar" y no como "algo salió mal".

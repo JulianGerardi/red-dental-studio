@@ -509,7 +509,7 @@ function Medicion() {
           <tr><td className="font-semibold">Dashboard · Check In</td><td><Token nombre="dash-ok-fg" /> · hover <Token nombre="green-deep" /></td></tr>
           <tr><td className="font-semibold">Dashboard · Cancel</td><td><Token nombre="dash-bad-fg" /> · hover <Token nombre="dash-bad-hover" /></td></tr>
           <tr><td className="font-semibold">Dashboard · fields and time</td><td><Token nombre="dash-field" /></td></tr>
-          <tr><td className="font-semibold">Dashboard · selected ring</td><td><Token nombre="dash-ring" /></td></tr>
+          <tr><td className="font-semibold">Dashboard · selected</td><td><code>TARJETA_SELECCIONADA</code>: <Token nombre="dash-count-bg" /> con el filo gris</td></tr>
           <tr><td className="font-semibold">Dashboard · TR / CC chips</td><td><Token nombre="green-soft" /> · <Token nombre="dash-bad-chip" /></td></tr>
           <tr><td className="font-semibold">Patient overview and request · photo</td><td><Token nombre="dash-blue-hover" /></td></tr>
           {ESTADOS_PACIENTE.map((e) => (

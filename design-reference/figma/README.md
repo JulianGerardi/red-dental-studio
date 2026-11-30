@@ -828,6 +828,21 @@ La regla (NN/g, Carbon, Atlassian: el último tramo es la página actual, sin li
 
 `tests/breadcrumb-titulo.e2e.ts` recorre las pantallas con rastro y falla si el H1 no es el último tramo.
 
+**Regla corregida (2026-11-30).** Revisión externa que mandó Julián (tabla *Pantalla / Hoy / Debería quedar*). Casi todo ya
+estaba aplicado desde el 27/11; suma tres puntos:
+
+7. **Pantalla de configuración única** (sin lista, como *Account*): el título nombra la sección y el nombre del ítem
+   (*Red Dental Studio*) queda como campo *Name*.
+8. **El panel de lista no lleva título propio** (Consents, Fee schedules, Coverage tables y el rail de Treatment plan):
+   repetía el de la página (*Templates* bajo *Consents*). `PanelLista` conserva `titulo` como nombre accesible.
+9. **La primera pestaña de una ficha se llama *Information*** (Account, Location, Employee), no como la pantalla.
+
+Lo que no se toma: el rastro de Consents terminando en la plantilla (*Settings / Consent templates / Extraction…*) con el
+título en la sección rompe el punto 1 y no coincide con lo que la misma revisión pide para Fee schedules; las tres
+pantallas de lista y editor siguen iguales (rastro y H1 en la sección, el ítem en el encabezado del editor). *Consents*
+queda corto en menú, rastro y título porque sólo tiene plantillas. El avatar del empleado sigue en la card: el nombre ya no
+se repite y subirlo pide una variante nueva de `SettingsPageHeader` (se propone aparte).
+
 Auditoría de la app entera antes de publicar (58 pantallas, recorridas siguiendo los links y probando cada pestaña): todas
 cumplen. Quedan fuera de la regla, a propósito y sin rastro: **Help** (el H1 es la pregunta del buscador, *What can we
 help you with?*, patrón de centro de ayuda) y el placeholder compartido de Message, Contacts, Documents y Reports (*Page
@@ -954,6 +969,10 @@ calendario tenía la barra recta, sin redondeo de ese lado y sin stroke. Sin his
    Dashboard siguen *Reason for visit* con la tabla de procedimientos, peso, altura, teléfono, última visita y seguro.
 5. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
    `dash-busy-fg`), como Pending task y las métricas del Dashboard: el círculo no se usaba en ningún otro lado.
+6. **Un ícono que nombra algo va en cuadrado celeste: `CAJA_ICONO`** (`lib/estilos`, 2026-11-30). Pending documents, Pending
+   task, notificaciones (campana y pantalla), los bloques clínicos del Patient Dashboard y los contadores de Clinical
+   Mode. El tamaño lo pone cada uso (36, 32 o 20 px dentro de un botón chico). Un ícono que *hace* algo no va acá: es
+   `ICONO_SUELTO`.
 
 ## Regla: un solo valor por estado, tamaño y tabla (auditoría del 2026-11-28)
 
@@ -974,3 +993,84 @@ Playwright en 29 pantallas y conteo en el código; el detalle y lo que quedó co
 Queda para decidir (cambia color): Treatments, *Discarded* de radiografías, colores de empresa del horario de empleados,
 date picker y cards de Settings. **A validar con usuarios:** si el 40 % de deshabilitado se distingue en monitores de
 recepción con poco contraste.
+
+## Regla: menú ⋮ estándar (2026-11-30)
+
+Sin historia de Jira. Julián: *"en una parte está el nombre que dice Actions y las acciones, y en la de abajo no dice
+nombre"*. Había 22 menús ⋮: 9 con título (siete textos —Actions, Options, Consent actions, Actions case, Workflow,
+PHASE, Estimation details— en cuatro estilos) y 13 sin título; tres botones distintos (el suelto, uno con caja y borde en
+las citas del Dashboard y uno más chico y gris en los findings); ítems con y sin ícono, de 13 y 14 px; tres rojos para
+borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. Julián eligió la opción "Siempre
+*Actions*" y normalizar todo lo demás:
+
+- **Todo ⋮ es `ui/row-actions-menu` (`RowActionsMenu`)**: el mismo botón (`ICONO_SUELTO`, 28 px, marcado mientras está
+  abierto), `aria-label` *Actions for {nombre}* y el título **Actions** (12 px, semibold, `text-ink`) que pone la pieza
+  sola; nadie lo escribe a mano. *Options* de las tareas (red.dev) pasa a *Actions*.
+- **Ítems:** siempre con ícono de 16 px en `text-ink-muted` y texto de 13 px (lo fija el menú, no cada ítem). Lo que
+  borra o cancela va con `variant="destructive"`, al final y después de un separador.
+- **Más de un grupo:** cada uno con `RowActionsGroup`, con el mismo estilo que el título (12 px, semibold, negro, sin
+  mayúsculas; tercera vuelta, Julián: *"debe ir en negro y en minúscula como el de Actions"*): *Case* / *Treatment* en el caso,
+  *Phase* / *Procedure* / *General* en el procedimiento de la cita (antes el último se llamaba *Actions*, igual que el
+  título), *Estimation details* en el Ledger.
+- **Sin acciones en ese estado:** `RowActionsEmpty` lo dice (*No case actions available*). El ⋮ de Conditions, que sólo
+  mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
+  del ⋮ en vez de mostrar un botón que no abre nada.
+- **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
+- **Dos bloques: normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
+  otras agruparlas en la parte de Actions"*). Todo lo que no borra ni cierra va primero, en un solo bloque; después de
+  una sola línea, todas las rojas juntas, con *Delete* al final. `porPeligro(lista, esRoja)` de `ui/row-actions-menu`
+  arma los dos bloques en los menús que salen de una lista (procedimientos, Problem list, findings, tareas, caso). En los
+  menús con grupos, el orden vale dentro de cada grupo. El menú de la card del caso en la lista usa el mismo `ItemsCaso`
+  que el encabezado (antes mezclaba *Delete* del caso y del tratamiento sin grupos). *Deactivate* deja de ser rojo en
+  Roles y en los planes de un carrier, como en el resto de Settings: se revierte con *Activate*.
+- **Textos: sólo la acción** (segunda vuelta, Julián: *"debe ser solo el nombre: Edit, Cancel"*). La fila ya dice sobre qué
+  se actúa, así que el ítem no lo repite: *Edit appointment* → **Edit**, *Cancel appointment* → **Cancel**, *Edit / Delete
+  relationship* → **Edit / Delete**, *Remove from case* → **Remove**, *Delete treatment* → **Delete** (bajo el grupo
+  *Treatment*). Abrir o ir al detalle es siempre **View** (antes *Go to appointment*, *Overview*, *View permissions*,
+  *View workflow*, *View clinical note*, *View full record*, *Open in treatment plan*). El objeto queda sólo cuando no es
+  la fila: *View history*, *Apply credit*, *Manage licenses*, *Compare fees*, *Disable clinical practitioner* (al lado
+  de *Disable*), *Generate consent*. Los pasos de estado siguen con su verbo (*Start monitoring*, *Mark as treated*,
+  *Mark as no-show* —antes también *no show*—), y en el procedimiento de la cita *Start*, *Complete* y *Complete at
+  phase N*. *Discarded* del caso pasa a **Discard** y *Inactive / Active* de los planes de un carrier a **Deactivate /
+  Activate**, como el resto. Los botones de las confirmaciones (*Cancel appointment* / *Keep appointment*) no cambian:
+  ahí el objeto evita confundir con el *Cancel* del diálogo. **Anomalía:** CON-4177 lista *Edit appointment, Mark as
+  no-show y Cancel appointment*; en la app quedan *Edit*, *Mark as no-show* y *Cancel*.
+- Se fueron el tooltip *More actions* del ⋮ de procedimientos (ningún otro ⋮ lo tenía) y el *History* del consentimiento
+  pasa a 28 px como el ⋮ de al lado. *Hours* de una Location suma íconos y deja *Cancel appointment* en rojo al final.
+
+## Auditoría de drawers contra las reglas recientes (2026-11-30)
+
+Julián: *"fijate que todos los drawer de toda la app cumplan con las reglas que fuimos haciendo últimamente en hover,
+colores, etc."* Sin historia de Jira (regla visual). Se recorrieron los 408 pasos de `scripts/figma/flujos/` con
+Playwright y, en cada drawer o diálogo abierto (70 distintos), se pasó el mouse por todo lo clickeable y se midió contra
+las reglas de *Globos y hovers*, *Seleccionado*, *Un solo valor por estado* y los tokens (script en el scratchpad de la
+sesión, `auditar-drawers.mjs`). El hover ya era `surface-muted` en 269 de 341 elementos; lo que no cumplía:
+
+1. **Hovers con opacidad** → gris `surface-muted` o el azul más fuerte: Save notes del caso, `AccionCaso`, los íconos
+   de alcance de New procedure (`ProcedureRow`, ahora `dash-blue-hover` sobre el cuadrado azul).
+2. **Cards con borde dentro de un drawer** → `TARJETA_INTERNA`, y elegidas con `TARJETA_SELECCIONADA` en vez de borde azul:
+   filas de procedimiento y condición (`ProcedureRow`, `ConditionRow`, New condition; se va la sombra arbitraria),
+   hallazgos de la radiografía, perfiles de Insurance defaults, la card abierta de Roles & location, el procedimiento
+   elegido de New procedure (su estado pasa a `Pill`), Assignments y las cards de Exam review (su botón, `secondary`).
+3. **Secciones con caja**: las de los tres drawers del Ledger (`SeccionLedger`) quedan como `DrawerSection`, sin caja ni
+   borde (regla de los pop ups).
+4. **Deshabilitado = 40 %**: el Delete apagado del turno (antes texto gris) y la persona elegida de un buscador.
+5. **Texto base y diálogos con tokens de la app**: `ui/drawer` pinta `text-ink` (heredaba el `foreground` de shadcn) y la
+   bajada de `ui/dialog` usa `ink-muted` (era `muted-foreground`). Mismo valor a ojo (#09090b / #0a0a0a, #71717a / #737373).
+6. **Campos sin hover propio**: el date picker oscurecía el borde al pasar; ningún otro campo lo hace. La ✕ de limpiar un
+   buscador suma el hover gris.
+7. **Drawers sin bajada**: se va *"Customize the schedule you want to see"* de View (Scheduling), cuyo título pasa a 18 bold
+   como `ui/drawer`.
+8. **`LinkTreatmentPlanDrawer`** (desconectado, scheduling.md) estaba armado a mano: pasa a `ModalShell` + `DrawerSection` +
+   `DrawerActions`, cards de opción del sistema y chips con `Pill`.
+9. **Títulos y textos del Figma que ya no se copian** (regla del 20/11): *New medication* y *New past surgery or
+   hospitalization* (los dos decían *New allergy*), *Strength* (era *Strenght*) y el placeholder de Notes de Medication
+   (*Add notes*, era el de un referral). Ver patient-dashboard.md, anomalías 44 a 46.
+
+10. **La lista de un contador no queda encima del drawer** (Clinical Mode): *Add* y el lápiz de Medications, Conditions y
+    Allergy cierran la lista al abrir el drawer (antes quedaba sobre el velo, sin oscurecerse).
+
+**Queda para decidir** (cambia color, ya anotado el 28/11): el date picker usa `primary` y `border-input` de shadcn y sus
+flechas van al 50 % en reposo. El alcance elegido en New procedure sigue con anillo azul: los cuadrados ya son azules y
+`SELECCIONADO` no se distinguiría; hace falta otro dibujo para el no elegido. Los campos deshabilitados siguen en gris
+(fondo `surface-muted`), no al 40 %.

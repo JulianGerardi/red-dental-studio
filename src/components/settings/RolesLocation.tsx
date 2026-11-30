@@ -1,5 +1,5 @@
 import { DrawerActions } from '@/components/ui/drawer'
-import { ICONO_TACHO } from '@/lib/estilos'
+import { ICONO_TACHO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { useState } from 'react'
@@ -49,8 +49,7 @@ export function FilaRol({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border transition-colors',
-        abierto ? 'border-dash-blue' : 'border-line',
+        'overflow-hidden rounded-xl bg-surface shadow-inner-card transition-colors',
       )}
     >
       <div className={cn('flex items-center gap-3 px-4 py-3.5', abierto ? 'bg-dash-count-bg' : 'bg-surface')}>
@@ -100,8 +99,8 @@ export function FilaRol({
               <div
                 key={s}
                 className={cn(
-                  'flex items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors',
-                  on ? 'border-dash-blue' : 'border-line',
+                  'flex items-center gap-2 rounded-lg px-3 py-2.5 transition-colors',
+                  on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card',
                 )}
               >
                 <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{s}</span>

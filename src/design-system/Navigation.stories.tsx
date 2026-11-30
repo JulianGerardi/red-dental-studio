@@ -35,18 +35,19 @@ const meta = {
       decisionsFrom: 'components/layout/Sidebar.tsx',
       description: {
         component: [
-          '**Menú lateral (rail)** (`Sidebar`, dentro de `AppShell`). Colapsado mide 58px y muestra sólo íconos; expandido mide 176px con los nombres. Se abre y se cierra con el botón de la barra de arriba, a la izquierda del saludo.',
+          '**Menú lateral (rail)** (`Sidebar`, dentro de `AppShell`). Colapsado mide 58px y muestra sólo íconos; expandido mide 176px con los nombres. Se abre y se cierra desde **el logo** (header-sidebar.md, 2026-11-30): al pasar el mouse el logo cambia al ícono de colapsar o expandir, con su tooltip.',
           '',
           '- **Colapsado:** al pasar el mouse por un ícono aparece su nombre en un tooltip a la derecha.',
           '- **Expandido:** no hay tooltips, el nombre ya se ve.',
           '- **Ítem activo:** azul con texto blanco, según la pantalla en la que estás.',
           '- **Settings:** queda abajo, en el mismo lugar colapsado y expandido. Al pasar el mouse abre un menú flotante con sus secciones.',
           '- **Billing:** un link directo a la pantalla de Billing, sin menú. Fee Schedules, Carriers y Coverage Table están sólo en Settings → Billing, y ahí el que queda en azul es Settings.',
-          '- **En el celular:** el menú es un panel de 234px que tapa el contenido y se cierra solo al elegir una pantalla (ver *On each device*).',
+          '- **Alineación:** expandido, el logo y "Confidentally" caen en la misma columna que el ícono y el nombre de los ítems (24 y 52px); colapsado, el logo va centrado como los íconos.',
+          '- **En el celular:** el menú es un panel de 234px que tapa el contenido y se cierra solo al elegir una pantalla (ver *On each device*). Ahí se abre con el botón de la barra de arriba, y el logo lo cierra.',
           '',
-          'El menú del paciente está en *Elements / Patient menu*.',
+          'El menú del paciente está en *Components / Navigation / Patient menu*.',
           '',
-          '**Probalo:** en *Playground* elegí la pantalla y usá el botón de la barra de arriba; pasá el mouse por los íconos y por Settings. Con *open* dejás abierto un tooltip o un menú.',
+          '**Probalo:** en *Playground* elegí la pantalla y pasá el mouse por el logo y hacé clic para colapsar o expandir; pasá el mouse por los íconos y por Settings. Con *open* dejás abierto un tooltip o un menú.',
         ].join('\n'),
       },
     },
@@ -54,7 +55,7 @@ const meta = {
   args: { screen: 'Dashboard', expanded: false, open: 'nothing' },
   argTypes: {
     screen: { control: 'select', options: Object.keys(RUTAS), description: 'Pantalla abierta: define el ítem activo.' },
-    expanded: { control: 'boolean', description: 'Cómo arranca el menú: 176px con nombres o 58px con íconos. En la app se cambia con el botón de la barra de arriba.' },
+    expanded: { control: 'boolean', description: 'Cómo arranca el menú: 176px con nombres o 58px con íconos. En la app se cambia desde el logo.' },
     open: {
       control: 'select',
       options: ['nothing', 'item tooltip', 'settings menu'],
@@ -75,7 +76,7 @@ function previewDe(open: Abierto): NavigationPreviewState {
   }
 }
 
-/* Elegí la pantalla, colapsá o expandí con el botón de arriba y dejá abierto un tooltip o un menú. */
+/* Elegí la pantalla, colapsá o expandí desde el logo y dejá abierto un tooltip o un menú. */
 export const Playground: Story = {
   parameters: { docs: { story: { inline: false, iframeHeight: 720 } } },
   render: ({ screen, expanded, open }) => {
@@ -95,7 +96,7 @@ function Rail({ ruta = '/', expanded = true, preview = {}, alto = 640 }: { ruta?
       <HelpProvider>
         <NavigationPreview.Provider value={preview}>
           <div className="flex [&_aside]:z-0 [&_aside]:h-(--alto)" style={{ '--alto': `${alto}px` } as React.CSSProperties}>
-            <Sidebar expanded={expanded} />
+            <Sidebar expanded={expanded} onToggle={() => {}} />
           </div>
         </NavigationPreview.Provider>
       </HelpProvider>
@@ -109,11 +110,10 @@ const Fondo = ({ children }: { children: ReactNode }) => (
 
 /* Qué es cada parte y qué pasa al tocarla. */
 const PARTES: [string, string, string][] = [
-  ['Logo', 'Bloque azul oscuro con el nombre. Mide lo mismo que la barra de arriba (64px) para que las dos queden alineadas.', 'Sólo el ícono.'],
+  ['Logo', 'Bloque azul oscuro con el nombre, del alto de la barra de arriba (64px). El logo es el botón de colapsar: al pasar el mouse muestra el ícono de colapsar y el tooltip "Collapse sidebar" abajo.', 'Sólo el logo; al pasar el mouse, el ícono de expandir y "Expand sidebar" a la derecha.'],
   ['Items', 'Dashboard, Patients, Scheduling, Billing, Message, Contacts, Documents, Reports y Help: cada uno abre su pantalla. El de la pantalla actual va en azul.', 'Sólo íconos de 32×32, con el nombre en un tooltip.'],
   ['Confibot', 'No es una pantalla: abre y cierra la misma hoja de chat que el botón flotante de abajo a la derecha, y es el camino que queda con ese botón recogido. Queda en azul mientras está abierta.', 'Ícono con tooltip.'],
   ['Settings', 'Al pie, en el mismo lugar abierto o cerrado. Al pasar el mouse muestra sus secciones; Billing despliega con su flecha Fee Schedules, Carriers y Coverage Table, que viven sólo acá.', 'El ícono, sin tooltip: el menú ya sale ahí mismo.'],
-  ['Toggle', 'Está en la barra de arriba, a la izquierda del saludo: expande a 176px o colapsa a 58px.', 'Cambia el ícono.'],
 ]
 
 export const Parts: Story = {
@@ -161,6 +161,9 @@ export const States: Story = {
             <Estado titulo="Default" nota="La pantalla actual en azul." ancho={176}>
               <Rail />
             </Estado>
+            <Estado titulo="Hover on the logo" nota="Cuadrado blanco al 15% y el ícono de colapsar." ancho={176}>
+              <Forzar selector="aside > div button" estado="hover"><Rail /></Forzar>
+            </Estado>
             <Estado titulo="Hover on an item" nota="Fondo gris: se puede elegir." ancho={176}>
               <Forzar selector='a[href="/patients"]' estado="hover"><Rail /></Forzar>
             </Estado>
@@ -180,6 +183,9 @@ export const States: Story = {
             <Estado titulo="Collapsed" nota="Sólo íconos; la pantalla actual en azul." ancho={120}>
               <Rail expanded={false} />
             </Estado>
+            <Estado titulo="Hover on the logo" nota="El logo pasa al ícono de expandir." ancho={120}>
+              <Forzar selector="aside > div button" estado="hover"><Rail expanded={false} /></Forzar>
+            </Estado>
             <Estado titulo="Tooltip on an item" nota="El nombre aparece a la derecha al pasar el mouse." ancho={200}>
               <Rail expanded={false} preview={{ tooltip: 'Scheduling' }} />
             </Estado>
@@ -198,6 +204,7 @@ const MEDIDAS: [string, 'exp' | 'col', string, 'caja'?][] = [
   ['Rail · expanded', 'exp', 'aside', 'caja'],
   ['Rail · collapsed', 'col', 'aside', 'caja'],
   ['Logo', 'exp', 'aside > div', 'caja'],
+  ['Logo button', 'exp', 'aside > div button', 'caja'],
   ['Item · expanded', 'exp', 'nav > a'],
   ['Item · collapsed', 'col', 'nav > a'],
   ['Settings · expanded', 'exp', '[data-tour=settings-menu]'],
@@ -239,8 +246,9 @@ function Medidas() {
             })}
           </Tabla>
           <p className="m-0 max-w-[72ch] text-[12.5px] text-ink-muted">
-            Expandido, los ítems van a 12px de cada borde y a 4px uno de otro. Colapsado, cada ítem cae cada 50px (32 del
-            ítem y 18 de espacio).
+            Expandido, los ítems van a 12px de cada borde y a 4px uno de otro; el logo, con 24px a la izquierda, cae en la
+            columna de sus íconos y el nombre en la de sus textos. Colapsado, cada ítem cae cada 50px (32 del ítem y 18 de
+            espacio).
           </p>
         </Bloque>
         <Colores />
@@ -254,6 +262,7 @@ const Colores = () => (
     <Tabla encabezado={['Part', 'Token']} minimo={480}>
       <tr><td className="font-semibold">Rail</td><td><Token nombre="white" /></td></tr>
       <tr><td className="font-semibold">Logo</td><td><Token nombre="dash-blue-hover" /> · text <Token nombre="white" /></td></tr>
+      <tr><td className="font-semibold">Logo · hover</td><td>white 15% · focus ring white 70%</td></tr>
       <tr><td className="font-semibold">Item</td><td>text <Token nombre="dash-muted" /> · hover black 5%</td></tr>
       <tr><td className="font-semibold">Active item</td><td><Token nombre="dash-blue" /> · text <Token nombre="white" /></td></tr>
       <tr><td className="font-semibold">Tooltip</td><td><Token nombre="ink" /> · text <Token nombre="white" /></td></tr>

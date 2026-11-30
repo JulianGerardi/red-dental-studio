@@ -5,7 +5,7 @@ import { Globo } from '@/components/ui/globo'
 
 /* Lista de detalle: lo que se despliega debajo de una fila de tabla (Clinical Mode). Una fila por tema, una
    debajo de la otra y sin cards, con el título a la izquierda y los datos a la derecha. Sólo lectura: cada dato lleva a
-   la pantalla donde se trabaja. Ver Components / UI / DetailList. */
+   la pantalla donde se trabaja. Ver Components / Text and data display / DetailList. */
 
 /** El detalle entero: título y dato del costado arriba, las filas, y un pie opcional (una acción, como Apply credit, y Read-only summary). */
 export function ListaDetalle({ titulo, lado, pie, children }: { titulo: string; lado?: ReactNode; pie?: ReactNode; children: ReactNode }) {

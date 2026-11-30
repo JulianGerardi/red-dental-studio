@@ -170,7 +170,7 @@ export function ConfibotLanzador({
         aria-expanded={abierta}
         className={cn(
           DEGRADE,
-          'pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl py-0 pr-3 pl-2.5 text-white shadow-lg hover:motion-safe:[animation:confibot-sheen_2.4s_linear_infinite] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring',
+          'pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl py-0 pr-3 pl-2.5 text-white shadow-lg hover:motion-safe:[animation:confibot-sheen_2.4s_linear_infinite] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
         )}
       >
         <ChevronLeft className={cn('size-4 shrink-0 transition-transform duration-200', abierta && 'rotate-180')} />
@@ -196,7 +196,7 @@ export function ConfibotLanzador({
           <TooltipTrigger asChild>
             <button
               type="button" onClick={onRecoger} aria-label="Tuck Confibot away"
-              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
             >
               <PanelRightClose className="size-3.5" />
             </button>
@@ -208,7 +208,7 @@ export function ConfibotLanzador({
           referencia). Ancho fijo -ya no hay nada que crezca-, así que no hace falta elegir de qué lado anclar. */}
       <button
         type="button" {...handlers} aria-label="Open Confibot. Drag to move."
-        className="flex size-11 shrink-0 cursor-grab items-center justify-center rounded-full border border-line bg-surface text-ink shadow-floating outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+        className="flex size-11 shrink-0 cursor-grab items-center justify-center rounded-full border border-line bg-surface text-ink shadow-floating outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
       >
         <span className="bg-dash-count-bg text-dash-blue flex size-7 shrink-0 items-center justify-center rounded-full">
           <Bot className="size-3.5" />

@@ -56,7 +56,7 @@ export const Estados: Story = {
   render: () => (
     <Page
       titulo="States"
-      bajada="Los estados de un control y las clases con las que la app los dibuja hoy. Para ver un estado aplicado a un componente concreto, usá Elements / Buttons y Elements / Fields y los stories Disabled, WithValidationErrors, Empty y Selected de cada componente."
+      bajada="Los estados de un control y las clases con las que la app los dibuja hoy. Para ver un estado aplicado a un componente concreto, usá Components / Actions / Buttons y Components / Forms and input / Fields y los stories Disabled, WithValidationErrors, Empty y Selected de cada componente."
     >
       {ESTADOS.map((e) => (
         <Seccion key={e.prefijo} titulo={e.titulo} nota={e.nota}>

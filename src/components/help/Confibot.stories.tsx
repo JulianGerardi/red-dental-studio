@@ -166,7 +166,8 @@ export const Specs: Story = {
           <Tabla encabezado={['Use', 'Token']} minimo={480}>
             <tr><td>Gradient start and end</td><td><Token nombre="dash-blue" /></td></tr>
             <tr><td>Gradient light middle</td><td><Token nombre="dash-blue-glow" /></td></tr>
-            <tr><td>Gradient deep middle · keyboard focus ring</td><td><Token nombre="dash-ring" /></td></tr>
+            <tr><td>Gradient deep middle</td><td><Token nombre="dash-ring" /></td></tr>
+            <tr><td>Keyboard focus ring</td><td><Token nombre="dash-blue" /> · outline 2px</td></tr>
             <tr><td>Tuck away border · icon</td><td><Token nombre="line" /> · <Token nombre="ink-muted" /></td></tr>
           </Tabla>
         </Bloque>

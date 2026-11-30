@@ -3,6 +3,7 @@ import { InnerCard } from './primitives'
 import { aviso } from '@/components/ui/toaster'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Globo } from '@/components/ui/globo'
 
 export type PendingTask = {
   /** Identifica la tarea: el menú y Complete this Task la cambian por id (dashboard.md, 2026-11-20). */
@@ -39,13 +40,10 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
         <p className="text-dash-name min-w-0 flex-1 truncate text-[13px] font-semibold">
           {task.person}
         </p>
-        <button
-          type="button"
-          aria-label="Open document"
-          className="bg-dash-bad-chip border-dash-bad-fg flex size-7 shrink-0 items-center justify-center rounded-md border"
-        >
-          <FileText className="text-dash-bad-fg size-3.5" />
-        </button>
+        <Button variant="secondary" size="sm" iconOnly aria-label="Open document" title="Open PDF" className="relative">
+          <FileText />
+          <Globo n={1} punto sinTooltip texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
+        </Button>
         <span className="flex shrink-0 items-center gap-1 rounded-md border border-amber-400 bg-amber-50 px-2 py-1.5 text-[11px] font-medium text-amber-700">
           <TriangleAlert className="size-3" /> Expired date
         </span>

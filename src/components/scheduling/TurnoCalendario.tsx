@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { BLOCK_STYLE, fmtExacta, type EventoConFecha } from './calendar-data'
 import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
-/* Un turno en el calendario. Ver Elements / Appointment cards.
+/* Un turno en el calendario. Ver Components / Text and data display / Appointment cards.
 
    Por qué así:
    - Fondo suave y barra de 3px a la izquierda, los dos del color del estado:

@@ -74,7 +74,7 @@ export function useAccionesArancel() {
       )}
       {a.estado === 'Archived'
         ? <DropdownMenuItem onSelect={() => setPedido({ tipo: 'restaurar', a })}><ArchiveRestore className="size-4 shrink-0" /> Restore</DropdownMenuItem>
-        : <DropdownMenuItem variant="destructive" onSelect={() => { if (!frenado(a)) setPedido({ tipo: 'archivar', a }) }}><Archive className="size-4 shrink-0" /> Archive</DropdownMenuItem>}
+        : <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => { if (!frenado(a)) setPedido({ tipo: 'archivar', a }) }}><Archive className="size-4 shrink-0" /> Archive</DropdownMenuItem></>}
     </>
   )
 
@@ -536,10 +536,7 @@ export function SettingsFeeSchedules() {
                 <>
                   {/* Compare fees no está en el prototipo: lo pidió Julián antes (2026-10-09) y se mantiene. */}
                   {a.versiones.length > 0 && (
-                    <>
-                      <DropdownMenuItem onSelect={() => setComparar(a)}><GitCompareArrows className="size-4 shrink-0" /> Compare fees</DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
+                    <DropdownMenuItem onSelect={() => setComparar(a)}><GitCompareArrows className="size-4 shrink-0" /> Compare fees</DropdownMenuItem>
                   )}
                   {acciones.items(a)}
                 </>

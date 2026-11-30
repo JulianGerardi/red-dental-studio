@@ -3,7 +3,225 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-11-30
+
+### Encuentro como red.dev y borrado de placas en Radiographic ([#277](https://github.com/JulianGerardi/red-dental-studio/pull/277))
+- **`BotonEncuentro`** (en `ClinicalTopBar.tsx`): un solo botón para la barra y la ficha, con los estados de red.dev. Sin
+  encuentro no hay botón; Planned suma *Cancel encounter* (motivo obligatorio); On hold dice *Resume encounter* y sólo da
+  el alta; Completed queda apagado. `EstadoEncuentro` suma `sinEncuentro` y `completado`.
+- Textos de red.dev en avisos y en el cierre ("Encounter completed"); firmada la nota no queda botón.
+- **Radiographic**: sin el aviso de encuentro; el motivo va en el tooltip de cada control (`MotivoSinEncuentro`).
+- **Borrar una placa** (CON-1541): bloqueado con findings; confirmación sin Undo; la última se lleva el estudio.
+
+### Topbar: sin buscador y el selector de location como el saludo ([#276](https://github.com/JulianGerardi/red-dental-studio/pull/276))
+- **Sin buscador global:** se van `GlobalSearch` (buscaba en una lista fija) y la prop `showCommandHint` del `Topbar`.
+- `LocationSelector` recibe `locations` (por defecto `LOCATIONS`); con una sola sede se muestra sin flecha ni menú. Sigue
+  a la derecha, antes de la campana.
+- `LocationSelector`: el botón pasa a `CAJA_ICONO` con el pin y dos renglones (sede y ciudad), sin caja, como el saludo y
+  el perfil; `aria-label` "Location: <sede>, <ciudad>". En el panel, cada sede con `CAJA_ICONO` + `Hospital` (antes,
+  iniciales).
+- Título, buscador, rótulos y el contenido de cada fila en un solo borde izquierdo (la lista con `-mx-2.5`). El buscador
+  del panel pasa a `SearchInput` `sm`.
+
+### Docs: Recent patients en Storybook ([#275](https://github.com/JulianGerardi/red-dental-studio/pull/275))
+- **`patients/RecentPatientsPanel`** (nuevo): el panel Recent patients sale de `pages/Patients.tsx` a un componente, sin
+  cambios visibles. `PatientCard` suma `menuAbierto` (sólo stories). `SEMILLA` de `patientsStore` pasa a exportarse.
+- **Storybook:** página *Modules / Patients / Recent patients* (Playground, Parts, States, Specs) con el panel y su card;
+  se borra `PatientCard.stories.tsx`.
+
+### Menú ⋮ estándar en toda la app ([#273](https://github.com/JulianGerardi/red-dental-studio/pull/273))
+- **`RowActionsMenu`** pone solo el título *Actions* y el estilo de los ítems (ícono gris de 16 px, texto de 13 px, ancho
+  mínimo 200 px). Nuevos en `ui/row-actions-menu`: `RowActionsGroup`, `RowActionsEmpty` y `porPeligro()`.
+- Los 7 menús armados a mano pasan a `RowActionsMenu` (consentimiento, caso, procedimiento, workflow, findings, citas del
+  Dashboard, Conditions). No usar `DropdownMenu` + `MoreVertical` a mano para un ⋮.
+- **Textos con sólo la acción** (*Edit*, *Cancel*, *Delete*, *Remove*; *View* para abrir el detalle) y **rojas juntas al
+  final**, después de una línea. *Deactivate* deja de ser rojo en Roles y planes de un carrier.
+- Regla en `design-reference/figma/README.md` ("menú ⋮ estándar").
+
+### Radiographic: la subida con la lógica de red.dev ([#274](https://github.com/JulianGerardi/red-dental-studio/pull/274))
+- **`RadiographyUpload`**: mismo diseño, lógica de red.dev (CON-1657/1658): lista vacía, PDF/JPG/PNG hasta 10 MB, avance
+  real, "Invalid file type or size." / "This image already exists.", URL que baja el archivo. `onSave` recibe los archivos.
+- Al guardar crea el estudio (Add Exam) o suma placas al abierto (+ del visor). `PlacaRx` suma `src`, `tipo`, `nombre` y
+  `bytes`; `PLACAS_SUBIDAS` muestra la imagen subida.
+
+### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
+- **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra
+  4 cards, igual que la app. Conectada a la library (0 instancias locales). Sin cambios en la app.
+
+### Radiographic: aviso de encuentro y marcar tocando la placa ([#271](https://github.com/JulianGerardi/red-dental-studio/pull/271))
+- **`AvisoEncuentro`** (nuevo, `clinical/`): sin encuentro en curso, un solo aviso con *Start* / *Resume encounter*;
+  `useConEncuentro` y `SIN_ENCUENTRO_ACCIONES` para apagar lo que red.dev apaga (Add Exam, marcar, menú de estados).
+- **`FindingActionsMenu`** suma `bloqueo`: todo apagado menos View full record, con el motivo arriba del menú.
+- **Visor**: tocar la placa pone el marcador y abre New Condition (`EscenaPlaca marcarConClic`).
+
+### Figma: recaptura de las páginas con el header nuevo ([#270](https://github.com/JulianGerardi/red-dental-studio/pull/270))
+- **Figma Flows:** las 16 páginas que usan el app shell recapturadas con `main` (56 flujos, 235 pantallas): el saludo en
+  dos renglones, el logo como botón de colapsar y el Topbar alineado. Conectadas a la library (0 instancias locales).
+  Sin cambios en la app.
+- `scripts/figma/flujos/settings-employees.mjs`: *Unsaved changes* usa la pestaña *Information* (antes *Employee*).
+  Detalle en `design-reference/figma-docs.md`.
+
+### Patients: Recent Patients con 4 cards, igual que Today Appointments ([#269](https://github.com/JulianGerardi/red-dental-studio/pull/269))
+- **`pages/Patients`**: los dos paneles de la barra muestran 4 cards fijas (`ShowMore enCaja`, `limit` 4) con `gap-2`
+  entre cards; Recent Patients deja `llenarAlto` (a 1440 px mostraba 3 y un hueco antes de "Show N more").
+- La barra toma como mínimo el alto de la tabla (`lg:min-h-[var(--alto-tabla)]`) y Recent Patients lleva `flex-1` con
+  el "Show N more" al pie (`alPie`): termina en el mismo borde que la tabla. Con una tabla corta no recorta cards.
+
+### Radiographic: elegir el área del finding ([#268](https://github.com/JulianGerardi/red-dental-studio/pull/268))
+- **`NewConditionDrawer`** suma `elegirArea` (sólo Radiographic): paso **Area** antes de Condition, con Teeth
+  (`ArcadaAnatomica`, CON-2999) u Other areas (Arch, Mouth, Quadrant, Anatomical landmarks). Sin nada, va a Mouth.
+- Pieza nueva **`dental/AreaRadiografia`** con los 38 landmarks de red.dev y la validación condición/área (`motivoArea`).
+- `AreaCondicion` suma `Landmark`; catálogo mock `CONDICIONES_RX`. El finding guarda su `treatmentArea` real.
+
+### Topbar alineado en pantallas anchas y docs del saludo y el logo ([#267](https://github.com/JulianGerardi/red-dental-studio/pull/267))
+- `Topbar`: el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`. Desde ~1480px el saludo quedaba
+  12px a la derecha del título; ahora coinciden en todos los anchos, y el perfil termina en el borde derecho del
+  contenido.
+- **Storybook:** *Modules / Layout / Greeting* rehecha (sin animación ni emoji); *Components / Navigation / Navigation*
+  con el logo como botón (Parts, States con el hover, Specs). Textos al día en *Date picker* y *Foundations / Icons*.
+- **Figma Flows:** 🧭 Header & Sidebar recapturada (12 pantallas), con *Expand / Collapse from the logo*.
+
+### Radiographic: punto elegido, placa a todo el ancho y Review exam como red.dev ([#266](https://github.com/JulianGerardi/red-dental-studio/pull/266))
+- **Visor**: tocar un punto o el número de una card lo deja elegido, con el detalle abierto sin el mouse encima
+  (`EscenaPlaca` suma `elegido`/`onSoltar`; el tooltip del punto pasa a controlado). La placa ocupa todo el lienzo y el
+  panel de findings mide lo mismo que el bloque de la placa.
+- **`ReviewList`**: el vacío es el de red.dev ("No reviews") con `ui/empty-state`, en todos los exámenes; deja de usarse el
+  texto de Confidentally 2.0.
+
+### Radiographic: estudios con placas y visor con puntos ([#265](https://github.com/JulianGerardi/red-dental-studio/pull/265))
+- **Modelo**: la grilla lista estudios (`ESTUDIOS_RX`, una o más placas). Un finding marcado sobre una placa guarda
+  `Finding.radiografia: { estudio, placa, x, y }` (en %). Se van `RADIOGRAFIAS`, `HALLAZGOS`, `ZONAS` y
+  `PROCEDIMIENTOS_CONDICION`.
+- **Visor** (`RadiographyViewer`): vista propia, no drawer, con la geometría de `ExamLayout` (findings a la izquierda,
+  lienzo `LIENZO_CHART` con la placa a la derecha). Puntos numerados con el color del estado, lista sincronizada, zoom
+  con arrastre, cambio de estudio en un popover y Add finding marcando sobre la placa.
+- **Compartido**: hook `useGestionFindings` (menú, Edit, confirmaciones y View full record de cada finding) sacado de
+  `ExamLayout`; `FindingCard` suma la ranura `marca`. Dejan de usarse las cards y el New Condition propios de Radiography.
+
+### Topbar: el saludo en dos renglones y colapsar desde el logo ([#264](https://github.com/JulianGerardi/red-dental-studio/pull/264))
+- `Saludo`: calendario Lucide en `CAJA_ICONO` de 32; al lado, "Hi! Dentist Sarah" arriba y la fecha abajo
+  ("Monday, November 30, 2026"), fijos. Se van los emoji 👋 y 📅 y la animación de escritura: `Saludo` ya no recibe
+  `animar` ni `fase`, y `SALUDO_TIEMPOS` y los keyframes `saludo-cursor` / `saludo-icono` dejan de existir.
+- `Sidebar` recibe `onToggle`: el logo es el botón de colapsar (al pasar el mouse cambia a `PanelLeftClose` /
+  `PanelLeftOpen`, con tooltip) y el bloque del logo pasa a `px-6` para alinearse con los ítems. En el `Topbar` el botón
+  queda sólo en celular (`md:hidden`), y el Topbar pasa a `md:pl-6` para alinear el saludo con el título.
+
+### Documents del paciente: tabla normalizada, sin ícono y con Format ([#263](https://github.com/JulianGerardi/red-dental-studio/pull/263))
+- `pages/patients/Documents.tsx`: sin el ícono de archivo en Name (las tablas no llevan íconos) y columna nueva **Format**
+  (*PDF*) después de Name. El nombre va con `TextCell`; Signature pasa a 160 px.
+- **Download** como Clinical notes y red.dev: `secondary` con texto, apagado hasta elegir y con la cantidad
+  (*Download (2)*); avisa *Download started*. Se va el toast *Select at least one document to download.*
+- e2e nuevo en `tests/documents.e2e.ts`. Decisiones y comparación con red.dev en `treatments.md` (CON-4143, 2026-11-30).
+
+### Figma: recaptura de Patient record — Overview ([#262](https://github.com/JulianGerardi/red-dental-studio/pull/262))
+- **Figma Flows:** 💊 *Patient record — Overview* recapturada con `main` (19 pantallas): Pending documents con el cuadrado
+  celeste, rótulo gris con `Globo` y la acción primaria, y las cards clínicas con `CAJA_ICONO`. Reconectada a la library.
+  Sin cambios en la app; el detalle, en `design-reference/figma-docs.md`.
+
+### Clinical Mode: la lista del contador se cierra al abrir el drawer ([#261](https://github.com/JulianGerardi/red-dental-studio/pull/261))
+- `ClinicalTopBar`: *Add* y editar desde Medications, Conditions o Allergy cierran la lista antes de abrir el drawer; ya
+  no queda encima del velo.
+
+### Docs: Foundations / Icons en Storybook y Figma ([#260](https://github.com/JulianGerardi/red-dental-studio/pull/260))
+- **Storybook:** página nueva *Foundations / Icons* (`guias/Icons.stories.tsx`): `CAJA_ICONO` (36 / 32 / 20) para el ícono
+  que nombra, `ICONO_SUELTO` / `ICONO_TACHO` para el que hace, reglas y Do / Don't. *Patient Overview* suma el cuadrado en
+  *Parts* y *Specs*. Sin cambios en la app.
+- **Figma Flows** (cambiado en el lugar): cards clínicas de *Patient record — Overview* y contadores de *Clinical Mode*
+  con el cuadrado celeste.
+
+### Drawers alineados a las reglas de hover, selección y tokens ([#259](https://github.com/JulianGerardi/red-dental-studio/pull/259))
+- Auditados los 70 drawers con Playwright (README, *Auditoría de drawers*, 2026-11-30). Cards dentro de un drawer con
+  `TARJETA_INTERNA` y elegidas con `TARJETA_SELECCIONADA` (ProcedureRow, ConditionRow, New condition, radiografía,
+  Insurance defaults, Roles & location, Assignments, Exam review); sin hovers con opacidad.
+- `ui/drawer` pinta `text-ink`; `ui/dialog` (bajada) usa `ink-muted`; el date picker ya no cambia el borde al pasar.
+- `SeccionLedger` sin caja (como `DrawerSection`); el Delete apagado del turno al 40 %; View de Scheduling sin bajada.
+- `LinkTreatmentPlanDrawer` pasa a `ModalShell` + `DrawerSection` + `DrawerActions` (sigue desconectado).
+- Clinical items: *New medication*, *New past surgery or hospitalization*, *Strength*, Notes con *Add notes*.
+
+### Pending documents: fechas en columna ([#258](https://github.com/JulianGerardi/red-dental-studio/pull/258))
+- `PendingDocuments`: el hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda de grid),
+  así la fecha queda en columna aunque cada fila tenga otra acción. Sin ancho fijo en px.
+
+### Pending task: botón del PDF con el punto rojo de la campana ([#257](https://github.com/JulianGerardi/red-dental-studio/pull/257))
+- **`Globo`** (`ui/globo`) suma `punto`: el rojo de la campana sin número, para algo pendiente en un botón de ícono.
+- **Pending task** (`TaskRow`, `PendingTaskCard`): el PDF pasa a `Button` secondary sm iconOnly con ese punto; deja de
+  usarse el cuadrado `bg-dash-bad-chip` hecho a mano.
+
+### Bloques clínicos con ícono en cuadrado celeste ([#256](https://github.com/JulianGerardi/red-dental-studio/pull/256))
+- **`CAJA_ICONO`** (`lib/estilos`): el cuadrado celeste de los íconos (Pending task, notificaciones) en un solo lugar.
+- **Patient Dashboard**: Allergies, Medical conditions, Medication y Past surgery llevan el ícono en ese cuadrado.
+- **Clinical Mode**: los contadores de la barra también; la barra pasa a una fila desde 1420 px (antes 1320).
+- Íconos de cada bloque en `ICONO_CATEGORIA` (`data/clinicalItems.ts`).
+
+### Pending documents: ícono, rótulo y botón como Pending task ([#254](https://github.com/JulianGerardi/red-dental-studio/pull/254))
+- `PendingDocuments`: ícono en el cuadrado celeste de Pending task, rótulo de grupo gris con `Globo` y la acción siempre
+  primaria sm. La fecha sigue en rojo sólo si está vencida.
+
+### Storybook y Figma: Vitals documentado ([#255](https://github.com/JulianGerardi/red-dental-studio/pull/255))
+- **Storybook**: página nueva *Modules / Clinical / Vitals* (`VitalsPanel.stories.tsx`) con Playground, Parts, States y Specs;
+  reemplaza a *VitalsPanel* y *VitalsPanel parts* (se borra `VitalsPanel.parts.stories.tsx`). `Lectura`, `TarjetaVital` y
+  `Valor` pasan a exportarse sólo para documentarlos.
+- **Figma** (Screens & Flows › 🦷 Clinical Mode): sección *Clinical Mode — Vitals*, 7 pantallas (`flujos/clinical-mode-6.mjs`).
+
+### Docs: regla corregida de breadcrumb en Storybook y Figma ([#253](https://github.com/JulianGerardi/red-dental-studio/pull/253))
+- **Storybook:** *Modules / Settings / List and editor* dice que `PanelLista` no lleva título visible y suma *Specs*;
+  *Patterns / Page structure* suma las reglas de pantalla única, lista y editor y la pestaña *Information*.
+- **Figma Flows:** paneles sin título en Consent Templates y Billing & Ledger, y la pestaña *Information* en Employees
+  (cambiado en el lugar, sin recapturar). Sin cambios en la app.
+
+### Settings: regla corregida de breadcrumb y título ([#252](https://github.com/JulianGerardi/red-dental-studio/pull/252))
+- **`PanelLista`** ya no muestra título: `titulo` queda sólo como nombre accesible (Consents, Fee schedules, Coverage
+  tables y el rail de Treatment plan). No agregar un `<h2>` encima de la lista: lo dice la página.
+- **Ficha del empleado**: la primera pestaña pasa de *Employee* a **Information**, como Account y Location.
+- Regla completa en `design-reference/figma/README.md` (*Regla corregida*, puntos 7 a 9).
+
+### Clinical Mode: switches de Anthropometry arriba ([#251](https://github.com/JulianGerardi/red-dental-studio/pull/251))
+- **`VitalsPanel`**: el switch de unidad (lb / kg, ft / in / cm) sube a la fila de Weight / Height / BMI, a la derecha de
+  esas pestañas; ya no queda entre el medidor y el campo. BMI no tiene unidad: en esa pestaña no hay segundo switch.
+
+### Treatment plan alineado a red.dev y con el diseño de Consents / Fee schedules ([#250](https://github.com/JulianGerardi/red-dental-studio/pull/250))
+- **Flujo como red.dev:** crear casos, New alternative case y Move to piden un encuentro en curso; Present sale directo de
+  Planning (sin Finish planning) y pide categoría; menús y diálogos con la copia de red.dev; *Remove from case* en la fila;
+  *Delete treatment*; Expire/Cancel bloqueados con lab orders o referrals en Requested (`DialogoCierreBloqueado`).
+- **Estimate details:** rótulos y columnas de red.dev, ⓘ de deducible, "Last calculated", sin total; `EstadoEstimacion` en el caso.
+- **Consentimientos:** el del procedimiento lo firma sólo el paciente (`estadoTrasFirma`); el del caso con Requested /
+  Accepted / Discarded, menú sólo Discard y Consent history en drawer con tabla.
+- **Diseño:** rail con `PanelLista` + `ItemLista` (nuevas props `etiqueta`, `sinMenu`, `icono`) y fechas plegables;
+  consentimiento como fila de `TaskRow`; card del caso con `EncabezadoFicha datosAbajo`; la visita encabeza su tabla.
+- `DialogoBorrar` es una sola pregunta (Delete from Tx → Remove from case). PDFs de procedure consent regenerados.
+
 ## 2026-11-29
+
+### Clinical Mode: Vitals sin Trend, tabla estándar, stepper y textos de red.dev ([#249](https://github.com/JulianGerardi/red-dental-studio/pull/249))
+- **`VitalMeasuresFlotante`**: sólo la tabla, como red.dev; se van `TendenciaVital`, las pestañas Trend/Table y la story
+  Trend. Card y pie como la Problem List; columna "Taken at". `HISTORIAL_VITALES` pasa a 14 registros (se ve el paginado).
+- **`CampoVitalInput`**: un solo campo de 36 px con − y + adentro (fantasma, se apagan en el mínimo / máximo).
+- **Cards**: sólo título, subtítulo y rango (los textos de red.dev); el rango es el pie (`pie?: string`, BMI sin pie) y
+  campos + pie van abajo para alinear las filas. Se van `bordesNormales`, `textoNormal` y los números de la pista.
+
+### PDFs exportados: aceptación y rechazo del caso al día ([#247](https://github.com/JulianGerardi/red-dental-studio/pull/247))
+- `public/pdfs/treatment-acceptance.*`, `treatment-refusal.*` y `pdfs.json` regenerados con `npm run pdfs:exportar`: el
+  backend baja las plantillas nuevas del #246. Al cambiar una plantilla, correr el export en el mismo PR.
+
+### Clinical Mode: Vitals como red.dev y gráficos rediseñados ([#248](https://github.com/JulianGerardi/red-dental-studio/pull/248))
+- **Datos nuevos** en `src/data/vitales.ts`: rangos, zonas y categorías de Jira (CON-2806, CON-2827 a CON-2830, CON-3188),
+  conversiones lb/kg y ft/in/cm, BMI e historial de ejemplo. Se van de `data/clinical-mode` `VITALES`, `VITAL_COLOR` y
+  `AVISO_PRESION`.
+- **`VitalsPanel`** rehecho: cards vacías al arrancar, `Medidor` con zonas (uno o dos arcos; presión con dos),
+  `CampoVitalInput` con las validaciones de Jira, Anthropometry con Weight / Height / BMI, Note y Save.
+- **`VitalMeasuresFlotante`** (nuevo): el historial flota como View Problem List, con Trend (`TendenciaVital`) y Table.
+- `ExamLayout` suma `acciones` (Vitals muestra sólo Vital measures). Nuevo e2e de Vitals en `clinical-mode.e2e.ts`.
+
+### Storybook al día, Estimate con StatCard y consentimientos con las plantillas de PDF ([#246](https://github.com/JulianGerardi/red-dental-studio/pull/246))
+- **Storybook:** *Do and don't* en todas las páginas de Components y en Colors, Typography y Radius and shadows; aviso
+  *Not used in the app* en las piezas sin uso. Se borró `RoleDrawer`. Lo elegido va con `SELECCIONADO` (nada de borde azul).
+- **Estimate details:** las métricas son `ui/stat-card` (`interna enFila`) y la tabla usa `TABLA_MARCO` / `TABLA_TEXTO`,
+  filas de 44 y `RowChevron`; ninguna columna teñida.
+- **Consentimientos:** Clinical Mode muestra las plantillas de `src/pdfs` (`clinical/hojasConsentimiento.ts`); el del caso
+  se abre desde el título de su card (aceptación, o *Informed refusal* si el caso se descartó) y se firma abajo. Las
+  afirmaciones se marcan en `FirmaPaciente` (`reconocimientos`). Dejar de usar `ConsentDocument` fuera de Settings.
+- **PDFs:** *Treatment acceptance consent* e *Informed refusal* con la estructura de red.dev; variables nuevas en `pdfs.md`.
+- **Total de visita** calculado de los fees con dos decimales (`sumaFees`).
 
 ### Auditoría de consistencia, Storybook como Atlassian y PDFs con su historial ([#245](https://github.com/JulianGerardi/red-dental-studio/pull/245))
 - **Un valor por estado:** deshabilitado `opacity-40`, foco `outline-2 outline-offset-2 outline-dash-blue`, `shadow-xs` en

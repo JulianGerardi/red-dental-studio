@@ -218,7 +218,7 @@ export function AppointmentDetailsDrawer({
                     variant="secondary"
                     aria-disabled
                     aria-describedby={idBloqueo}
-                    className="cursor-not-allowed text-ink-faint hover:bg-surface active:bg-surface"
+                    className="cursor-not-allowed opacity-40 hover:bg-surface active:bg-surface"
                     onClick={() => aviso.info(BLOQUEO_BORRAR)}
                   >
                     <Trash2 /> Delete

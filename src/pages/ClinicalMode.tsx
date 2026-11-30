@@ -120,7 +120,7 @@ export default function ClinicalMode() {
   const contenido = enOverview
     ? overview
     : pestana === 'Vitals'
-      ? <ExamLayout findings={false}><VitalsPanel /></ExamLayout>
+      ? <VitalsPanel />
       : registroDePestana
         ? <RegistrosPanel key={registroDePestana} kind={registroDePestana} paciente={nombrePaciente} pacienteId={id} tarea={tareaPedida?.kind === registroDePestana ? tareaPedida : undefined} />
         : pestana === 'Radiographic'

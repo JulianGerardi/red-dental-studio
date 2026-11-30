@@ -1,19 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { RADIOGRAFIAS } from '@/data/clinical-mode'
+import { ESTUDIOS_RX } from '@/data/clinical-mode'
 import { RadiographyViewer } from './RadiographyViewer'
 
 const meta = {
   title: 'Modules/Clinical/RadiographyViewer',
   component: RadiographyViewer,
-  parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
-  args: { estudios: RADIOGRAFIAS, actual: RADIOGRAFIAS[0], onCambiar: () => {}, onVolver: () => {}, onSubir: () => {} },
+  parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 820 } } },
+  args: { estudios: ESTUDIOS_RX, estudio: ESTUDIOS_RX[0], onCambiarEstudio: () => {}, onVolver: () => {}, onAgregarImagenes: () => {}, onBorrarPlaca: () => {}, reviews: [], onReview: () => {} },
 } satisfies Meta<typeof RadiographyViewer>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
+/* Estudio con tres placas: puntos numerados con el color de su estado y la columna de findings de la placa. */
 export const Default: Story = {}
 
-/* En la lista de procedimientos de una condición, los que no aplican aparecen
-   deshabilitados (fondo gris, cursor bloqueado), y el elegido lleva borde azul. */
-export const DisabledProcedureAndSelection: Story = {}
+/* Una placa sin findings marcados: el vacío de la columna. */
+export const EmptyImage: Story = { args: { estudio: ESTUDIOS_RX[1] } }

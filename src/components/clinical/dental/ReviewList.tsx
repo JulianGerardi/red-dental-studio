@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { NotebookText } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { TARJETA_INTERNA } from '@/lib/estilos'
+import { buttonClasses } from '@/components/ui/button'
+import { ClipboardList, NotebookText } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Drawer } from '@/components/ui/drawer'
 import { Avatar } from '@/components/ui/avatar'
 
@@ -13,10 +17,8 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
 
   if (!reviews.length) {
     return (
-      <div className="bg-dash-count-bg flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-4 py-10 text-center">
-        <p className="text-dash-blue text-xs font-medium">This exam hasn't been reviewed yet.</p>
-        <p className="text-dash-blue text-xs font-medium">Use Review exam to sign it off.</p>
-      </div>
+      /* El vacío de red.dev ("No reviews"), con el EmptyState del sistema (clinical-mode.md, 2026-11-30). */
+      <EmptyState icon={ClipboardList} title="No reviews" detail="No reviews registered for this exam." className="px-4" />
     )
   }
 
@@ -24,7 +26,7 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
     <>
       <div className="flex w-full flex-col gap-3">
         {reviews.map((r) => (
-          <div key={r.id} className="flex w-full flex-col gap-2.5 rounded-xl border border-line bg-surface p-3">
+          <div key={r.id} className={cn(TARJETA_INTERNA, 'flex w-full flex-col gap-2.5 p-3')}>
             <div className="flex w-full items-start justify-between gap-2">
               <span className="flex flex-col rounded-lg bg-surface-subtle px-2.5 py-1.5">
                 <span className="text-[11px] text-ink-muted">Last reviewed</span>
@@ -32,7 +34,7 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
               </span>
               <button
                 type="button" aria-label={`Read the review from ${r.date}`} onClick={() => setLeyendo(r)}
-                className="flex size-8 items-center justify-center rounded-md border border-line text-ink-muted hover:bg-surface-muted"
+                className={buttonClasses({ variant: 'secondary', size: 'md', iconOnly: true })}
               >
                 <NotebookText className="size-3.5" />
               </button>

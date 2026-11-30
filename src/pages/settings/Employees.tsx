@@ -17,7 +17,7 @@ import {
 import { RolesLocation } from '@/components/settings/RolesLocation'
 import { NewHoursModal } from '@/components/settings/NewHoursModal'
 import { Pill } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { NewEmployeeDrawer } from '@/components/settings/NewEmployeeDrawer'
 import { DataTable, PersonCell, TextCell } from '@/components/ui/data-table'
@@ -124,9 +124,7 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
               {/* "Delete Employee" borra la fila de verdad. Las otras tres son
                   del mismo peso en el frame —mismo ícono de "prohibido"— pero
                   necesitarían estados de cuenta que el sistema todavía no tiene. */}
-              <DropdownMenuItem variant="destructive" onSelect={() => borrar(e)}>
-                <Trash2 className="size-4 shrink-0" /> Delete
-              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               {(['Suspend', 'Terminate', 'Disable'] as const).map((accion) => (
                 <DropdownMenuItem
                   key={accion}
@@ -138,6 +136,9 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
               ))}
               <DropdownMenuItem variant="destructive" onSelect={() => quitarRolProvider(e)}>
                 <UserMinus className="size-4 shrink-0" /> Disable clinical practitioner
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => borrar(e)}>
+                <Trash2 className="size-4 shrink-0" /> Delete
               </DropdownMenuItem>
             </>
           )}
@@ -163,7 +164,7 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
    Provider Info y Working Hours son de un provider tratante -especialidad,
    licencias, agenda-, no de alguien de mostrador. Antes las cuatro tabs
    estaban siempre, tuviera o no sentido. */
-const TABS_BASE = ['Employee', 'Roles & location'] as const
+const TABS_BASE = ['Information', 'Roles & location'] as const
 const TABS_PROVIDER = ['Provider info', 'Working hours'] as const
 /* Aparece cuando el provider tiene Billing Profile (lo prepara guardar Primary Provider en Yes, CON-4004) y queda aunque
    se deshabilite, en modo lectura (CON-4007). Ver figma/modulos/billing-profile.md. */
@@ -191,7 +192,7 @@ const TONO = {
 export function SettingsEmployeeDetail() {
   const { employeeId } = useParams()
   const empleado = EMPLEADOS.find((e) => e.id === employeeId) ?? EMPLEADOS[0]
-  const [tab, setTab] = useState<Tab>('Employee')
+  const [tab, setTab] = useState<Tab>('Information')
   const [esProvider, setEsProvider] = useState(empleado.esProvider)
   const { perfiles, primarios, guardarPrimario, referencias } = useBillingProfiles()
   const [bloqueo, setBloqueo] = useState<Referencia[]>([])
@@ -235,7 +236,7 @@ export function SettingsEmployeeDetail() {
   const alternarProvider = (v: boolean) => {
     setEsProvider(v)
     if (v) aviso.ok('Provider info and Working hours are now available for this employee.')
-    else if (esTabProvider(tab)) setTab('Employee')
+    else if (esTabProvider(tab)) setTab('Information')
   }
 
   return (
@@ -256,7 +257,7 @@ export function SettingsEmployeeDetail() {
       />
 
       <div className="mt-4 flex flex-col gap-4">
-        {tab === 'Employee' && (
+        {tab === 'Information' && (
           <>
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-3">

@@ -63,7 +63,7 @@ export const Danger: Story = { name: 'Danger (discard, deactivate)', args: { tit
 export const DangerWarning: Story = { name: 'Danger + warning', args: { title: 'This room has scheduled appointments', text: 'There are scheduled appointments assigned to Operatory 1. You can review and manage each appointment individually or confirm to move all of them to the waiting list.', confirmLabel: 'Confirm', tone: 'danger', icon: 'warning' }, render: (args) => <Demo {...args} /> }
 export const Delete: Story = { name: 'Delete (trash)', args: { title: 'Delete relationship', text: 'Are you sure you want to remove this relationship? This action cannot be undone.', confirmLabel: 'Delete', tone: 'danger', icon: 'delete' }, render: (args) => <Demo {...args} /> }
 
-/* Tres salidas con el ícono de alerta: Consent required. El diálogo completo está en Components / Clinical / ConsentRequiredDialog. */
+/* Tres salidas con el ícono de alerta: Consent required. El diálogo completo está en Modules / Clinical / ConsentRequiredDialog. */
 export const ThreeActions: Story = { args: { title: 'Consent required', text: 'This procedure requires a consent document. Send it to the patient to sign later, or have it signed now.', confirmLabel: 'Send consent and sign later', tone: 'primary', icon: 'warning', otherAction: true }, render: (args) => <Demo {...args} /> }
 
 /* loading: la acción principal con spinner y Cancel y Sign now disabled mientras dura. */

@@ -6,7 +6,7 @@ import { PatientMenuPreview, type PatientMenuPreviewState } from '@/components/p
 import { Toaster } from '@/components/ui/toaster'
 import { Bloque, Forzar, Tabla, Token, medidasDe, type Medidas as MedidasDe } from './kit'
 
-/* El menú del paciente solo, sin la pantalla: las pantallas están en Pages.
+/* El menú del paciente solo, sin la pantalla: las pantallas están en Screens.
    Tiene su propio router, así que elegir una sección cambia el ítem activo
    como en la app; a la derecha, un recuadro marca dónde va la pantalla y mide
    el ancho que le queda. */
@@ -46,7 +46,7 @@ const meta = {
       decisionsFrom: 'components/patients/PatientSidePanel.tsx',
       description: {
         component: [
-          'El panel de la izquierda en todas las pantallas de un paciente (`@/components/patients/PatientSidePanel`). Acá está solo: las pantallas de cada sección están en *Pages*.',
+          'El panel de la izquierda en todas las pantallas de un paciente (`@/components/patients/PatientSidePanel`). Acá está solo: las pantallas de cada sección están en *Screens*.',
           '',
           'Hace tres cosas: **dice quién es el paciente** (foto, nombre, estado, edad), **lleva a cada sección** de su ficha y **arranca la atención** (encuentro y Clinical Mode). Abajo tiene sus datos generales y de contacto.',
           '',
@@ -63,7 +63,7 @@ const meta = {
   argTypes: {
     section: { control: 'select', options: Object.keys(SECCIONES), description: 'Sección abierta: queda en azul. En la app es la ruta; acá también cambia al tocar el menú.' },
     collapsed: { control: 'boolean', description: 'Expandido (218px) o colapsado (60px). En la app, con el botón de arriba del panel.' },
-    encounter: { control: 'inline-radio', options: ['sinEmpezar', 'enCurso', 'enPausa'], description: 'Start Encounter y Complete Encounter (verde) o Pending Encounter (ámbar).' },
+    encounter: { control: 'inline-radio', options: ['sinEmpezar', 'enCurso', 'enPausa'], description: 'Start encounter y Complete encounter (verde) o Resume encounter (ámbar), como red.dev.' },
     name: { control: 'text', description: 'Nombre del paciente: las iniciales de la foto salen de acá. Probá uno largo.' },
     open: {
       control: 'select',

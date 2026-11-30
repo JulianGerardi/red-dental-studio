@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'El rastro de todas las pantallas de un paciente (`@/components/patients/PatientBreadcrumb`, Julián, 2026-10-13): **Patients / paciente / sección**. Reemplaza al "‹ Patients" que tenían arriba: ahora se vuelve a la lista o al Overview del paciente con un toque. Es el `Breadcrumb` de *Elements / Breadcrumb* con las migas armadas por `migasPaciente`.',
+          'El rastro de todas las pantallas de un paciente (`@/components/patients/PatientBreadcrumb`, Julián, 2026-10-13): **Patients / paciente / sección**. Reemplaza al "‹ Patients" que tenían arriba: ahora se vuelve a la lista o al Overview del paciente con un toque. Es el `Breadcrumb` de *Components / Navigation / Breadcrumb* con las migas armadas por `migasPaciente`.',
           '',
           'En el **Overview** termina en el paciente; en una sección, el paciente lleva al Overview y la sección es el último tramo, con el mismo nombre que en el menú del paciente. **Edit Patient** cuelga del paciente. Add Relationship abre un drawer sobre la lista, así que termina en *Relationships & Billing*. La lista de Patients no lleva rastro: es de primer nivel.',
           '',
@@ -93,7 +93,7 @@ export const Specs: Story = {
       <Bloque titulo="Spacing">
         <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] text-ink-medium">
           <li>Arriba de la página, donde estaba "‹ Patients"; 16px (mb-4) sobre el panel del paciente y el contenido.</li>
-          <li>Texto, colores y foco: los del Breadcrumb (Elements / Breadcrumb).</li>
+          <li>Texto, colores y foco: los del Breadcrumb (Components / Navigation / Breadcrumb).</li>
         </ul>
       </Bloque>
     </Lienzo>

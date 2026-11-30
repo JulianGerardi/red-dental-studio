@@ -116,6 +116,8 @@ export type Finding = {
   treatmentArea?: AreaTratamiento | null
   /** El estimado del seguro que se editó en Edit Procedure › Estimate (CON-4211). Sin esto, se calcula solo. */
   estimado?: EstimadoProcedimiento
+  /** Radiographic: el punto marcado sobre una placa, en % del ancho y del alto de la imagen. */
+  radiografia?: { estudio: string; placa: string; x: number; y: number }
 }
 
 /* El área de tratamiento de un finding o procedimiento (CON-3700): el tipo -Tooth, Range, Quadrant, Arch, Mouth, o la

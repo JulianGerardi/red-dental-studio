@@ -1,5 +1,6 @@
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
 import type { ProcedureOption, ProcedureScope } from './data'
@@ -10,12 +11,13 @@ import type { ProcedureOption, ProcedureScope } from './data'
 export type EstadoFila = 'default' | 'selected' | 'inactive' | 'error' | 'disabled'
 export const ESTADOS_FILA: EstadoFila[] = ['default', 'selected', 'inactive', 'error', 'disabled']
 
+/* Default y Selected con el filo de las cards internas y TARJETA_SELECCIONADA (README, *Seleccionado*, 2026-11-30). */
 const CAJA: Record<EstadoFila, string> = {
-  default: 'border-line bg-surface hover:bg-surface-muted',
-  selected: 'border-line bg-dash-count-bg',
+  default: 'border-transparent bg-surface shadow-inner-card hover:bg-surface-muted',
+  selected: `border-transparent ${TARJETA_SELECCIONADA}`,
   inactive: 'border-input-inactive bg-input-inactive-bg',
   error: 'border-field-error bg-dash-bad-bg',
-  disabled: 'border-line bg-surface-muted',
+  disabled: 'border-transparent bg-surface-muted shadow-inner-card',
 }
 const CODIGO: Record<EstadoFila, string> = {
   default: 'text-dash-blue', selected: 'text-dash-blue', inactive: 'text-ink-muted', error: 'text-required', disabled: 'text-ink-faint',
@@ -76,9 +78,9 @@ export function ProcedureRow({
               <button
                 type="button" disabled={apagada} aria-label={`${procedure.code} on ${s.toLowerCase()}`}
                 aria-pressed={scope === s} onClick={() => onScope?.(s)}
-                className={cn('rounded-[5px] transition-all enabled:hover:opacity-85 disabled:cursor-not-allowed', scope === s && 'ring-dash-blue ring-2 ring-offset-1')}
+                className={cn('group rounded-[5px] disabled:cursor-not-allowed', scope === s && 'ring-dash-blue ring-2 ring-offset-1')}
               >
-                <CajaIcono estado={estado}><ScopeIcon scope={s} /></CajaIcono>
+                <CajaIcono estado={estado} className={cn('transition-colors', (estado === 'default' || estado === 'selected') && 'group-enabled:group-hover:bg-dash-blue-hover')}><ScopeIcon scope={s} /></CajaIcono>
               </button>
             </ConAyuda>
           ))}
@@ -99,7 +101,7 @@ export function ConditionRow({
   return (
     <button
       type="button" onClick={onClick} disabled={estado === 'disabled'} aria-pressed={estado === 'selected'}
-      className={cn('flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left shadow-[0_1px_31px_rgb(0_0_0/0.05)] transition-colors disabled:cursor-not-allowed', CAJA[estado])}
+      className={cn('flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed', CAJA[estado])}
     >
       <span className={cn('min-w-0 text-[11px] leading-[25px] font-semibold', estado === 'inactive' ? 'text-ink-muted' : estado === 'disabled' ? 'text-ink-faint' : 'text-ink')}>{label}</span>
       <TooltipProvider delayDuration={200}>

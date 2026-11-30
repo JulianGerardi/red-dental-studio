@@ -41,9 +41,9 @@ const meta = {
           '',
           '**Cuál usar:** *Text* para texto corto · *Select* para elegir de una lista · *Search* para buscar con sugerencias · *Date* para una fecha tipeada · *Textarea* para texto largo · *Checkbox* para aceptar o activar una opción.',
           '',
-          '**Search puede llevar una segunda línea por sugerencia** (`subtext`, 2026-10-19): para desambiguar cuando el nombre no alcanza, como Patient y Provider en *Components / Scheduling / NewAppointmentModal* (fecha de nacimiento y email del paciente; email del provider). Sin `subtext`, la sugerencia es sólo el nombre, como siempre.',
+          '**Search puede llevar una segunda línea por sugerencia** (`subtext`, 2026-10-19): para desambiguar cuando el nombre no alcanza, como Patient y Provider en *Modules / Scheduling / NewAppointmentModal* (fecha de nacimiento y email del paciente; email del provider). Sin `subtext`, la sugerencia es sólo el nombre, como siempre.',
           '',
-          '**Buscar una persona es `PersonSearchField`, no `Search`** (2026-10-20): mismo campo, pero cada sugerencia y la elegida son cards con avatar y hasta dos líneas (DOB, email…) -el diseño de *Components / Patients / AddRelationshipDrawer → Select person*, compartido por cualquier buscador de persona de la app (Patient y Provider de New Appointment, Select person de Add Relationship y de los modales de Insurance)-. Nada se ve mientras no se escribe nada. **Las sugerencias flotan en un desplegable pegado al input** (2026-10-21), sin empujar los campos de abajo, y la elegida queda debajo con una **✕ para quitarla** y volver a buscar. Ver *States → Person search* acá abajo.',
+          '**Buscar una persona es `PersonSearchField`, no `Search`** (2026-10-20): mismo campo, pero cada sugerencia y la elegida son cards con avatar y hasta dos líneas (DOB, email…) -el diseño de *Modules / Patients / AddRelationshipDrawer → Select person*, compartido por cualquier buscador de persona de la app (Patient y Provider de New Appointment, Select person de Add Relationship y de los modales de Insurance)-. Nada se ve mientras no se escribe nada. **Las sugerencias flotan en un desplegable pegado al input** (2026-10-21), sin empujar los campos de abajo, y la elegida queda debajo con una **✕ para quitarla** y volver a buscar. Ver *States → Person search* acá abajo.',
           '',
           '**Date puede abrir con una fecha cargada** (`valorInicial`, 2026-10-22): Edit Patient abre con el nacimiento puesto, como lo devuelve `onChange` ("April 2, 2025"). Sin ella sigue pidiendo la fecha.',
           '',
@@ -141,7 +141,7 @@ export const States: Story = {
   ),
 }
 
-/* Mismas tres personas que Add Relationship → Select person (Components / Patients / AddRelationshipDrawer), para que
+/* Mismas tres personas que Add Relationship → Select person (Modules / Patients / AddRelationshipDrawer), para que
    se vea el mismo resultado: escribir "mi" muestra a las tres Miller con avatar, DOB y email; elegir una la deja con
    borde azul y el visto. */
 const PERSONAS_DEMO = [

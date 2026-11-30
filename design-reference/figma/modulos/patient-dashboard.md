@@ -629,3 +629,38 @@ Information, Dental Work Request y Teeth & Surface Specifications con el diagram
 
 Mismo cambio que el Dashboard (ver `dashboard.md`, misma fecha): el ⋮ de cada tarea funciona sin tocar *Start
 encounter* en la ficha. `PendingTaskList` ya no recibe `encuentroAbierto`.
+
+## Pending documents como Pending task (2026-11-30)
+
+Julián: la lista no quedó alineada con Pending task (íconos, colores). Se toma la fila de Pending task (`TaskRow`) como
+referencia. Sin historia de Jira: regla visual.
+
+1. El ícono del documento va en el cuadrado celeste (`info-bg`, ícono `dash-busy-fg`), no del color de lo que falta: el
+   estado ya lo dicen la pill (*Pending signature*, *Expired*…) y la fecha.
+2. El rótulo del grupo (*OVERDUE · 2*) va en gris con el contador azul (`ui/globo`), como *CLINICAL NOTE · 2*; antes,
+   rojo o ámbar con el número sin color.
+3. La acción (*Send reminder*, *Request update*, *Upload*…) es siempre el botón primario sm, como *Complete this task*;
+   antes era secundario en los que no estaban vencidos.
+4. Sin cambio: la fecha va en rojo sólo si está vencida (*Overdue 5 days*); quién tiene que actuar, debajo.
+
+## Bloques clínicos: ícono en cuadrado celeste (2026-11-30)
+
+Julián: los íconos sueltos de Allergies / Medical conditions / Medication / Past surgery no seguían ninguna regla de la
+app; probar la regla de "cuando tenemos íconos". Sin historia de Jira (regla visual).
+
+- Cada card lleva el ícono en el **cuadrado celeste** (`CAJA_ICONO`, 32 px, ícono de 16), como Pending task y las
+  notificaciones. La card baja su padding vertical (12 → 8) para no crecer más de lo que pide el cuadrado.
+- El ícono de cada bloque sale de `ICONO_CATEGORIA` (`data/clinicalItems.ts`), el mismo que usan los contadores de
+  Clinical Mode.
+
+**Columna de fechas (2026-11-30):** el botón de cada fila dice otra cosa (*Send reminder*, *Request update*, *Upload*…) y
+corría la fecha. Ahora el hueco del botón mide lo de la acción más ancha de la lista: un fantasma invisible por acción en
+la misma celda del grid, sin un ancho fijo en px; el botón va pegado a la derecha. Medido: todas las fechas terminan en
+el mismo borde en las tres pestañas.
+
+## Títulos de los drawers clínicos (2026-11-30)
+
+Sin historia de Jira. Con la regla del 20/11 (los errores del Figma ya no se copian) se corrigen las anomalías 44 a 46:
+Medication se titula *New medication*, Past surgery *New past surgery or hospitalization*, *Strength* en vez de
+*Strenght* y Notes de Medication con *Add notes*. Notes sigue obligatorio sólo en Medication (es regla, no texto).
+

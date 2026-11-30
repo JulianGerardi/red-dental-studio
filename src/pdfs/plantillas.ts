@@ -3,7 +3,7 @@
    consentimientos de aceptación y de rechazo del caso). `origen`: 'app' es la hoja que ya muestra la app (mismo
    contenido), 'propuesta' la armamos con los campos de Jira y espera el ok. Detalle en
    design-reference/figma/modulos/pdfs.md. */
-import { armarHoja, type Bloque, type Columna, type Datos, type Firma, type Hoja } from './marco.ts'
+import { armarHoja, type Bloque, type Columna, type Datos, type Firma, type Hoja, type Seccion } from './marco.ts'
 
 export type Categoria = 'Clinical records' | 'Orders' | 'Treatment & consent'
 export type Origen = 'app' | 'propuesta'
@@ -52,11 +52,11 @@ const FIRMADO_PROVIDER = { provider_signed_date: 'November 25, 2026', provider_s
 const FIRMADO_PACIENTE = { patient_signed_date: 'November 25, 2026', patient_signature_image: '' }
 
 /* Patient acknowledgment del consentimiento: el mismo texto que la hoja de la app (settings/ConsentDocument). */
+/* Patient acknowledgment del consentimiento del procedimiento: los cuatro de red.dev (2026-11-29). */
 const RECONOCIMIENTOS = [
-  'I have read and understand the information provided regarding the proposed treatment.',
-  'I have had the opportunity to ask questions and have received satisfactory answers.',
-  'I understand the potential risks, benefits, and alternatives to the proposed treatment.',
-  'I understand that I may choose to decline the proposed treatment.',
+  'I have read and understood the information provided.',
+  'I had the opportunity to ask questions.',
+  'My questions were answered to my satisfaction.',
   'I voluntarily consent to the proposed treatment.',
 ]
 /* La descripción del procedimiento con sus findings y diagnósticos debajo, como los trae el evento del caso (CON-2204):
@@ -88,13 +88,149 @@ const DOCUMENTOS: Bloque = { tipo: 'tabla', lista: 'attachments', vacio: 'No doc
 
 /* El caso del ejemplo (Restorative plan), con los importes que calcula Estimate details (data/estimaciones): cobertura
    del 100 % en D1, 80 % en D2-D4, 85 % permitido y $50 de deducible. Fee = seguro + ajuste + paciente. */
-const PROC_ENDODONCIA = { code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', fee: '$1,100.00', insurance_portion: '$708.00', insurance_adjustment: '$165.00', patient_portion: '$227.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }
-const PROC_PROFILAXIS = { code: 'D1110', description: 'Prophylaxis, adult', anatomic_area: 'Full mouth', fee: '$80.00', insurance_portion: '$72.00', insurance_adjustment: '$8.00', patient_portion: '$0.00', findings: [], diagnoses: [] }
-const PROC_CORONA = { code: 'D2740', description: 'Crown, porcelain/ceramic', anatomic_area: '19', fee: '$1,250.00', insurance_portion: '$850.00', insurance_adjustment: '$187.50', patient_portion: '$212.50', findings: [{ description: 'Deep caries' }], diagnoses: [{ code: 'K02.52', description: 'Dental caries penetrating into dentin' }] }
+const PROC_ENDODONCIA = { phase: '1', code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', fee: '$1,100.00', insurance_portion: '$708.00', insurance_adjustment: '$165.00', patient_portion: '$227.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }
+const PROC_PROFILAXIS = { phase: '1', code: 'D1110', description: 'Prophylaxis, adult', anatomic_area: 'Full mouth', fee: '$80.00', insurance_portion: '$72.00', insurance_adjustment: '$8.00', patient_portion: '$0.00', findings: [], diagnoses: [] }
+const PROC_CORONA = { phase: '1', code: 'D2740', description: 'Crown, porcelain/ceramic', anatomic_area: '19', fee: '$1,250.00', insurance_portion: '$850.00', insurance_adjustment: '$187.50', patient_portion: '$212.50', findings: [{ description: 'Deep caries' }], diagnoses: [{ code: 'K02.52', description: 'Dental caries penetrating into dentin' }] }
 const TOTALES_CASO = { case_total: '$2,430.00', total_insurance_portion: '$1,630.00', total_insurance_adjustments: '$360.50', total_patient_portion: '$439.50', deductible_applied: '$50.00' }
 
-/* El texto del consentimiento sale del template de Settings › Consents (HTML del editor). */
-const TEXTO_TEMPLATE = '<p>Your provider explained the treatment described above, why it is recommended, what it involves and what you can expect afterwards.</p><ul><li>Results can vary from patient to patient.</li><li>Follow the care instructions your provider gives you.</li></ul>'
+
+/* El consentimiento del caso, como el documento "Dental Treatment Plan & Informed Consent" de red.dev: el mismo para la
+   aceptación (el caso aceptado) y el rechazo (cada caso descartado); cambia el importe y la sección final. Los textos
+   fijos son los de red.dev; Plan discussion llega según el tipo de plan. Ver pdfs.md y clinical-mode.md (2026-11-29). */
+const ul = (items: string[]) => `<ul class="lista">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
+const p_ = (s: string) => `<p class="texto">${s}</p>`
+/** Las afirmaciones del consentimiento del caso: la app las pide antes de la firma del paciente. */
+export const AFIRMACIONES = [
+  'I understand the benefits, risks/limitations, alternatives, and the consequences of no treatment.',
+  'My goals, timeline, and financial considerations have been discussed.',
+  'I have read this document, had my questions answered, and understand my responsibilities.',
+]
+const CONDICIONES: Seccion[] = [
+  { titulo: 'Purpose, scope, and shared understanding', bloques: [{ tipo: 'texto', texto: 'This plan was developed to achieve the goal stated above. The recommended procedures, sequence, and timing are designed to meet that goal safely and predictably. This plan is designed as a complete system; partial completion may compromise outcomes. No guarantee or warranty has been made regarding the outcome of treatment. Plan risks include those that a reasonable person would consider significant in deciding whether to proceed.' }] },
+  { titulo: 'Plan modification', bloques: [{ tipo: 'texto', texto: 'The plan may need to change based on clinical findings, healing response, unforeseen conditions, patient preferences, and/or financial considerations. If material changes are recommended, they will be discussed with you and documented.' }] },
+  { titulo: 'Changes in goals or preferences', bloques: [{ tipo: 'libre', html: p_('If you change the purpose of care (for example, selective/cosmetic care, delaying phases, or declining key steps):') + ul([
+    'Outcomes may be worse or unpredictable.', 'The provider may revise the plan.', 'A new consent and/or financial agreement may be required.', 'The provider may determine it is not appropriate or safe to continue.',
+  ]) }] },
+  { titulo: 'Partial treatment / withdrawal', bloques: [{ tipo: 'libre', html: ul([
+    'Starting but not completing the plan may worsen your condition or lead to unpredictable outcomes.',
+    'If you stop treatment after it has begun, you remain responsible for services already provided and any services currently in process.',
+    'No refunds are provided for completed services.',
+    'Laboratory, imaging, tests, reports, implant, and other custom material costs already incurred may still be owed.',
+    'The provider is not responsible for outcomes related to incomplete treatment.',
+  ]) }] },
+  { titulo: 'Patient responsibilities', bloques: [{ tipo: 'libre', html: ul([
+    'Attend scheduled appointments and follow the recommended sequence.', 'Follow home care and post-treatment instructions.',
+    'Tell us about changes in your health, medications, or allergies.', 'Communicate concerns or changes in preferences promptly.',
+    'Missed appointments or delays may require re-evaluation and/or retreatment and may result in additional charges.',
+  ]) }] },
+  { titulo: 'Provider discretion and safety', bloques: [{ tipo: 'libre', html: p_('Treatment may be modified, delayed, or discontinued by the provider based on changes in clinical findings, inability to achieve conditions consistent with the standard of care, patient noncompliance, or other factors that compromise safe and effective treatment. This includes but is not limited to the following:') + ul([
+    'Clinical conditions change or treatment cannot be completed to an acceptable standard of care.', 'A referral to a specialist or a different setting is recommended.',
+    'Repeated noncompliance prevents safe, effective, or predictable care.', 'Behavior that interferes with the safe, respectful, and effective delivery of care.',
+    'Communication breaks down or mutual trust is lost such that effective care is not possible.',
+  ]) + p_('If treatment is discontinued, when possible the office will provide reasonable notice and, upon request, assist with referral and/or transfer of records. You remain responsible for services already provided.') + p_('All records are handled in accordance with applicable privacy laws, including the Health Insurance Portability and Accountability Act (HIPAA), and our Notice of Privacy Practices.') }] },
+  { titulo: 'Affirmations', bloques: [{ tipo: 'casillas', marcada: 'patient_signed_date', items: AFIRMACIONES }] },
+]
+const AUTORIZACION = 'I accept this treatment plan and its conditions and authorize the provider to proceed with the recommended and agreed-upon components. I understand this is plan-level consent and that additional procedure-specific consents may be obtained at the time of treatment. I confirm that I have the legal authority to provide consent for this treatment. I understand that I may withdraw consent at any time prior to or during treatment, which may require modification or discontinuation of care. All sections of this document were reviewed and completed prior to signing.'
+const RECHAZO = p_('I acknowledge that my provider has explained my condition, the recommended treatment plan and the reasonable alternative treatment options available to me, including the option of no treatment.')
+  + p_('I understand that for each option presented, the provider discussed in terms I understand:') + ul([
+    'the purpose of the treatment;', 'the expected benefits;', 'the risks and possible complications;', 'the likely limitations of the treatment;',
+    'the expected consequences of delaying or declining treatment; and',
+    'the possible development complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.',
+  ])
+  + p_('I further acknowledge that I had the opportunity to ask questions and that my questions were answered to my satisfaction. At this time, I voluntarily choose to decline this treatment plan.')
+  + p_('I understand that by declining one or more of the treatment options offered, I may increase the risk of pain, infection, progression of disease, worsening of my condition, loss of function, need for more extensive future treatment, treatment failure, and other complications, which may be serious or irreversible depending on my condition. Future needs may be more extensive, complex, or costly treatment.')
+  + p_('If I have elected a limited, interim, or less comprehensive option, I understand that such treatment may not be the provider&#39;s preferred or optimal recommendation, may have reduced durability or predictability, and may not fully address the underlying condition.')
+  + p_('I understand that no guarantees or assurances have been made regarding the outcome of any accepted, declined, delayed, or limited treatment option.')
+  + p_('I voluntarily accept responsibility for the consequences that may result from declining any recommended or alternative treatment option(s), including the decision to postpone treatment or proceed with a more limited option.')
+  + p_('I understand that I may request re-evaluation in the future; however, future treatment recommendations, timing, provider availability, fees, and prognosis may change based on changes in my condition or other circumstances.')
+const ATESTACION: Seccion = { titulo: 'Provider attestation', bloques: [{ tipo: 'libre', html: p_('I, {{provider_name}}, hereby attest that:') + ul([
+  'Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.',
+  'The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.',
+  'Patient education materials were reviewed and provided.', 'Discussion occurred in understandable language/terms.',
+  'Patient demonstrated understanding and appears capacity to consent.', 'Financial policies were explained.',
+  'No guarantees of outcomes were made.', 'This plan reflects the current standard of care.',
+]) }] }
+const NOTA_ESTIMADO = 'Insurance estimates are NOT guarantees of payment. Patient responsible for all balances.'
+/* La lista de cada tema de Plan discussion: sale según el tipo de plan (Treatment Plan Category de red.dev). */
+const DISCUSION: Bloque[] = [
+  ['Benefits and goals', 'benefits'], ['Risks', 'risks'], ['Alternatives', 'alternatives'], ['Indications', 'indications'], ['Consequences of no treatment', 'consequences'],
+].map(([rotulo, lista]): Bloque => ({ tipo: 'lista', rotulo, lista: lista!, valor: '{{text}}', vacio: 'None.' }))
+/* Ejemplo: el tipo Definitive / Rehabilitation de red.dev. */
+const textos = (xs: string[]) => xs.map((text) => ({ text }))
+export const EJEMPLO_DISCUSION = {
+  plan_type: 'Definitive / Rehabilitation',
+  plan_type_description: 'Definitive restorative/rehabilitative care after disease is controlled; may include elective care.',
+  benefits: textos(['Assessment of condition and risks.', 'Aim to improve treatment predictability and long-term stability.', 'Align care with patient goals, timeline, and budget.', 'Management of disease burden.', 'Dental risk reduction.']),
+  risks: textos(['Diagnostic uncertainty; findings may change sequencing or recommendations.', 'Treatment plan may need modification based on response to therapy or new information.', 'Staged treatment requires multiple visits and time commitment.', 'No guarantee of outcomes; may require retreatment or different approach.', 'Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended.']),
+  alternatives: textos(['Palliative care / temporization only.', 'Different sequencing or phased approach.', 'Referral to specialist.', 'No treatment.', 'Different restorative options/materials (direct vs indirect; fixed vs removable).']),
+  indications: textos(['After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics.', 'Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment.']),
+  consequences: textos(['Irreversible progression of disease.', 'Loss of currently available treatment options.', 'Worsening treatment conditions.']),
+}
+const celdaLista = (lista: string, valor: string) => `{{#${lista}}}<span class="sub">${valor}</span>{{/${lista}}}{{^${lista}}}None{{/${lista}}}`
+const COLS_RESUMEN: Columna[] = [
+  { titulo: 'CDT procedure', valor: '{{code}} - {{description}}' }, { titulo: 'Tooth/area', valor: '{{anatomic_area}}', ancho: '11%' },
+  { titulo: 'Finding', valor: celdaLista('findings', '{{description}}'), ancho: '18%' }, { titulo: 'Diagnosis', valor: celdaLista('diagnoses', '{{code}} · {{description}}'), ancho: '20%' },
+  { titulo: 'Phase', valor: '{{phase}}', ancho: '7%' }, { titulo: 'Fee', valor: '{{fee}}', derecha: true, ancho: '11%' },
+]
+
+function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
+  const acepta = tipo === 'acceptance'
+  return {
+    id: acepta ? 'treatment-acceptance' : 'treatment-refusal',
+    categoria: 'Treatment & consent',
+    nombre: acepta ? 'Treatment acceptance consent' : 'Informed refusal',
+    cuando: acepta
+      ? 'Generated and sent when every case of the treatment plan has a decision; one for the accepted case. Opens from the consent card of the case.'
+      : 'Generated and sent with the acceptance consent; one for each discarded case. Opens from the consent card of the case.',
+    firma: 'The patient (or legal guardian) and the provider.',
+    origen: 'app',
+    completado: ['Section order and titles in the style of our PDFs'],
+    cambios: [
+      ['2026-11-29', 'Rebuilt like the red.dev "Dental Treatment Plan & Informed Consent": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, ' + (acepta ? 'authorization and consent' : 'declination / informed refusal') + ' and provider attestation. The app opens it from the consent card'],
+      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
+      ['2026-11-27', 'Findings and diagnoses under each procedure' + (acepta ? '; amounts like the treatment plan' : '')],
+      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
+      ['2026-11-25', 'First version'],
+    ],
+    jira: acepta ? ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'] : ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
+    hoja: {
+      tipo: 'Treatment plan & consent',
+      titulo: 'Dental Treatment Plan & Informed Consent',
+      aviso: '<p class="aviso">This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent.</p>',
+      encabezado: { nombre: '{{provider_name}}', datos: [['Patient', '{{patient_name}}'], ['Date of birth', '{{patient_birth_date}}'], ['Treatment plan', '{{case_name}}'], ['Plan date', '{{plan_date}}'], ['Plan type', '{{plan_type}}'], ['Consent sent', '{{sent_date}}']] },
+      secciones: [
+        { titulo: 'Treatment plan summary', bloques: [
+          { tipo: 'texto', texto: '{{plan_type_description}}' },
+          { tipo: 'grupos', lista: 'visits', titulo: '{{visit_name}} · {{visit_fee}}', tabla: { lista: 'procedures', vacio: 'No procedures.', columnas: COLS_RESUMEN } },
+          { tipo: 'importes', filas: acepta
+            ? [['Total case estimate', '{{case_total}}'], ['Estimated insurance portion', '{{total_insurance_portion}}'], ['Estimated deductible applied', '{{deductible_applied}}'], ['Estimated insurance adjustments', '{{total_insurance_adjustments}}'], ['Estimated patient portion', '{{total_patient_portion}}']]
+            : [['Total case estimate', '{{case_total}}']],
+            nota: NOTA_ESTIMADO },
+        ] },
+        { titulo: 'Plan discussion', bloques: DISCUSION },
+        ...CONDICIONES,
+        acepta
+          ? { titulo: 'Authorization and consent', bloques: [{ tipo: 'texto', texto: AUTORIZACION }] }
+          : { titulo: 'Declination of treatment / informed refusal', bloques: [{ tipo: 'libre', html: RECHAZO }] },
+        ATESTACION,
+      ],
+      firmas: [PACIENTE, PROVIDER],
+      pie: acepta ? 'Informed consent for dental treatment' : 'Informed refusal of dental treatment',
+    },
+    ejemplo: {
+      case_name: acepta ? 'Restorative plan' : 'Extraction and implant', plan_date: '11/20/2026', sent_date: '11/25/2026 — 10:30 AM',
+      ...EJEMPLO_DISCUSION,
+      visits: acepta
+        ? [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS] }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: [PROC_CORONA] }]
+        : [{ visit_name: 'Visit 1', visit_fee: '$2,350.00', procedures: [
+          { phase: '1', code: 'D7140', description: 'Extraction, erupted tooth', anatomic_area: '19', fee: '$250.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] },
+          { phase: '2', code: 'D6010', description: 'Implant body, endosteal', anatomic_area: '19', fee: '$2,100.00', findings: [], diagnoses: [] },
+        ] }],
+      ...(acepta ? TOTALES_CASO : { case_total: '$2,350.00' }),
+      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
+    },
+  }
+}
 
 export const PDFS: Pdf[] = [
   {
@@ -520,9 +656,10 @@ export const PDFS: Pdf[] = [
     categoria: 'Treatment & consent',
     nombre: 'Procedure consent',
     cuando: 'When the consent is requested; View consent and Download PDF in the treatment plan.',
-    firma: 'The patient (or legal guardian) and the provider.',
+    firma: 'The patient (or legal guardian).',
     origen: 'app',
     cambios: [
+      ['2026-11-29', 'Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
@@ -537,9 +674,9 @@ export const PDFS: Pdf[] = [
         { titulo: 'Clinical findings', bloques: [{ tipo: 'texto', texto: '{{clinical_findings}}' }] },
         { titulo: 'Nature of procedure', bloques: [{ tipo: 'texto', texto: '{{nature_of_procedure}}' }] },
         { titulo: 'Risk and complications', bloques: [{ tipo: 'lista', lista: 'risks', valor: '{{text}}', vacio: 'No content yet.' }] },
-        { titulo: 'Patient acknowledgment', bloques: [{ tipo: 'casillas', items: RECONOCIMIENTOS, marcada: 'patient_signed_date', aviso: 'All acknowledgment checkboxes must be completed before the patient can sign the consent.' }] },
+        { titulo: 'Patient acknowledgment', bloques: [{ tipo: 'libre', html: `<ul class="lista">${RECONOCIMIENTOS.map((r) => `<li>${r}</li>`).join('')}</ul>` }] },
       ],
-      firmas: [PACIENTE, PROVIDER],
+      firmas: [PACIENTE],
       pie: 'Informed consent',
     },
     ejemplo: {
@@ -551,89 +688,8 @@ export const PDFS: Pdf[] = [
       ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
     },
   },
-  {
-    id: 'treatment-acceptance',
-    categoria: 'Treatment & consent',
-    nombre: 'Treatment acceptance consent',
-    cuando: 'Generated and sent when every case of the treatment plan has a decision; one for the accepted case.',
-    firma: 'The patient (or legal guardian) and the provider.',
-    origen: 'propuesta',
-    completado: ['The whole layout', 'The acknowledgment statements', 'Findings and diagnoses of each procedure (CON-2204)'],
-    cambios: [
-      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
-      ['2026-11-27', 'Findings and diagnoses under each procedure; amounts like the treatment plan'],
-      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
-      ['2026-11-25', 'First version'],
-    ],
-    jira: ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'],
-    hoja: {
-      tipo: 'Treatment acceptance consent',
-      titulo: '{{case_name}}',
-      encabezado: { nombre: '{{provider_name}}', datos: [['Patient', '{{patient_name}}'], ['Date of birth', '{{patient_birth_date}}'], ['Patient ID', '{{patient_id}}'], ['Treatment plan', '{{treatment_plan_name}}'], ['Patient portion', '{{total_patient_portion}}'], ['Consent sent', '{{sent_date}}']] },
-      secciones: [
-        { titulo: 'Accepted treatment', bloques: [{ tipo: 'tabla', lista: 'procedures', vacio: 'No procedures.', columnas: [...COLS_PROCEDIMIENTO, ...COLS_IMPORTES] }] },
-        { titulo: 'Estimate', bloques: [IMPORTES] },
-        { titulo: 'Consent', bloques: [{ tipo: 'html', variable: 'consent_text_html' }] },
-        { titulo: 'Patient acknowledgment', bloques: [{ tipo: 'casillas', marcada: 'patient_signed_date', items: [
-          'I have reviewed the treatment and the procedures listed above.',
-          'I understand the estimated cost and that it may change if the treatment changes.',
-          'I understand the risks, benefits, and alternatives explained by my provider.',
-          'I accept the treatment described in this document.',
-        ] }] },
-      ],
-      firmas: [PACIENTE, PROVIDER],
-      pie: 'Treatment acceptance consent',
-    },
-    ejemplo: {
-      case_name: 'Restorative plan', treatment_plan_name: 'Treatment plan 2026', sent_date: '11/25/2026 — 10:30 AM',
-      procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS, PROC_CORONA],
-      ...TOTALES_CASO,
-      consent_text_html: TEXTO_TEMPLATE,
-      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
-    },
-  },
-  {
-    id: 'treatment-refusal',
-    categoria: 'Treatment & consent',
-    nombre: 'Informed refusal',
-    cuando: 'Generated and sent with the acceptance consent; one for each discarded case.',
-    firma: 'The patient (or legal guardian) and the provider.',
-    origen: 'propuesta',
-    completado: ['The whole layout', 'The acknowledgment statements', 'Findings and diagnoses of each procedure (CON-2204)'],
-    cambios: [
-      ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
-      ['2026-11-27', 'Findings and diagnoses under each procedure'],
-      ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
-      ['2026-11-25', 'First version'],
-    ],
-    jira: ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
-    hoja: {
-      tipo: 'Informed refusal',
-      titulo: '{{case_name}}',
-      encabezado: { nombre: '{{provider_name}}', datos: [['Patient', '{{patient_name}}'], ['Date of birth', '{{patient_birth_date}}'], ['Patient ID', '{{patient_id}}'], ['Treatment plan', '{{treatment_plan_name}}'], ['Decision recorded', '{{decision_date}}'], ['Consent sent', '{{sent_date}}']] },
-      secciones: [
-        { titulo: 'Declined treatment', bloques: [{ tipo: 'tabla', lista: 'procedures', vacio: 'No procedures.', columnas: COLS_PROCEDIMIENTO }] },
-        { titulo: 'Consent', bloques: [{ tipo: 'html', variable: 'consent_text_html' }] },
-        { titulo: 'Patient acknowledgment', bloques: [{ tipo: 'casillas', marcada: 'patient_signed_date', items: [
-          'I was informed of the recommended treatment and why it is recommended.',
-          'I was informed of the possible consequences of not having it.',
-          'I had the opportunity to ask questions and received satisfactory answers.',
-          'I decline the treatment described in this document.',
-        ] }] },
-      ],
-      firmas: [PACIENTE, PROVIDER],
-      pie: 'Informed refusal',
-    },
-    ejemplo: {
-      case_name: 'Extraction and implant', treatment_plan_name: 'Treatment plan 2026', sent_date: '11/25/2026 — 10:30 AM', decision_date: 'November 25, 2026',
-      procedures: [
-        { code: 'D7140', description: 'Extraction, erupted tooth', anatomic_area: '19', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] },
-        { code: 'D6010', description: 'Implant body, endosteal', anatomic_area: '19', findings: [], diagnoses: [] },
-      ],
-      consent_text_html: '<p>Your provider explained the treatment described above and what can happen if it is not done, including worsening infection, pain, and the loss of the tooth.</p><p>You can ask for this treatment again at any time.</p>',
-      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
-    },
-  },
+  consentimientoCaso('acceptance'),
+  consentimientoCaso('refusal'),
 ]
 
 export const CATEGORIAS = [...new Set(PDFS.map((p) => p.categoria))]

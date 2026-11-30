@@ -1273,6 +1273,7 @@
           "visit_patient_portion": "$227.00",
           "procedures": [
             {
+              "phase": "1",
               "code": "D3330",
               "description": "Endodontic therapy, molar tooth",
               "anatomic_area": "19",
@@ -1293,6 +1294,7 @@
               ]
             },
             {
+              "phase": "1",
               "code": "D1110",
               "description": "Prophylaxis, adult",
               "anatomic_area": "Full mouth",
@@ -1313,6 +1315,7 @@
           "visit_patient_portion": "$212.50",
           "procedures": [
             {
+              "phase": "1",
               "code": "D2740",
               "description": "Crown, porcelain/ceramic",
               "anatomic_area": "19",
@@ -1374,7 +1377,7 @@
     "category": "Treatment & consent",
     "name": "Procedure consent",
     "generated": "When the consent is requested; View consent and Download PDF in the treatment plan.",
-    "signed_by": "The patient (or legal guardian) and the provider.",
+    "signed_by": "The patient (or legal guardian).",
     "layout": "same as the app",
     "template": "procedure-consent.html",
     "sample_pdf": "procedure-consent.pdf",
@@ -1397,9 +1400,7 @@
       "clinical_findings",
       "nature_of_procedure",
       "patient_signed_date",
-      "patient_signature_image",
-      "provider_signed_date",
-      "provider_signature_image"
+      "patient_signature_image"
     ],
     "lists": {
       "risks": [
@@ -1440,11 +1441,13 @@
         }
       ],
       "patient_signed_date": "November 25, 2026",
-      "patient_signature_image": "",
-      "provider_signed_date": "November 25, 2026",
-      "provider_signature_image": ""
+      "patient_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-11-29",
+        "what": "Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes"
+      },
       {
         "date": "2026-11-28",
         "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
@@ -1468,13 +1471,12 @@
     "id": "treatment-acceptance",
     "category": "Treatment & consent",
     "name": "Treatment acceptance consent",
-    "generated": "Generated and sent when every case of the treatment plan has a decision; one for the accepted case.",
+    "generated": "Generated and sent when every case of the treatment plan has a decision; one for the accepted case. Opens from the consent card of the case.",
     "signed_by": "The patient (or legal guardian) and the provider.",
-    "layout": "proposal, pending approval",
+    "layout": "same as the app",
     "template": "treatment-acceptance.html",
     "sample_pdf": "treatment-acceptance.pdf",
     "variables": [
-      "case_name",
       "patient_name",
       "practice_name",
       "practice_initials",
@@ -1484,41 +1486,57 @@
       "practice_email",
       "provider_name",
       "patient_birth_date",
-      "patient_id",
-      "treatment_plan_name",
-      "total_patient_portion",
+      "case_name",
+      "plan_date",
+      "plan_type",
       "sent_date",
+      "plan_type_description",
       "case_total",
       "total_insurance_portion",
-      "total_insurance_adjustments",
       "deductible_applied",
-      "consent_text_html",
+      "total_insurance_adjustments",
+      "total_patient_portion",
       "patient_signed_date",
       "patient_signature_image",
       "provider_signed_date",
       "provider_signature_image"
     ],
     "lists": {
-      "procedures": [
+      "visits": [
+        "visit_name",
+        "visit_fee"
+      ],
+      "visits.procedures": [
         "code",
         "description",
         "anatomic_area",
-        "fee",
-        "insurance_portion",
-        "insurance_adjustment",
-        "patient_portion"
+        "phase",
+        "fee"
       ],
-      "procedures.findings": [
+      "visits.procedures.findings": [
         "description"
       ],
-      "procedures.diagnoses": [
+      "visits.procedures.diagnoses": [
         "code",
         "description"
+      ],
+      "benefits": [
+        "text"
+      ],
+      "risks": [
+        "text"
+      ],
+      "alternatives": [
+        "text"
+      ],
+      "indications": [
+        "text"
+      ],
+      "consequences": [
+        "text"
       ]
     },
-    "raw_html": [
-      "consent_text_html"
-    ],
+    "raw_html": [],
     "sample_data": {
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
@@ -1528,60 +1546,146 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_id": "12345432",
       "provider_name": "Elena Martinez",
       "case_name": "Restorative plan",
-      "treatment_plan_name": "Treatment plan 2026",
+      "plan_date": "11/20/2026",
       "sent_date": "11/25/2026 — 10:30 AM",
-      "procedures": [
+      "plan_type": "Definitive / Rehabilitation",
+      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
+      "benefits": [
         {
-          "code": "D3330",
-          "description": "Endodontic therapy, molar tooth",
-          "anatomic_area": "19",
-          "fee": "$1,100.00",
-          "insurance_portion": "$708.00",
-          "insurance_adjustment": "$165.00",
-          "patient_portion": "$227.00",
-          "findings": [
+          "text": "Assessment of condition and risks."
+        },
+        {
+          "text": "Aim to improve treatment predictability and long-term stability."
+        },
+        {
+          "text": "Align care with patient goals, timeline, and budget."
+        },
+        {
+          "text": "Management of disease burden."
+        },
+        {
+          "text": "Dental risk reduction."
+        }
+      ],
+      "risks": [
+        {
+          "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+        },
+        {
+          "text": "Treatment plan may need modification based on response to therapy or new information."
+        },
+        {
+          "text": "Staged treatment requires multiple visits and time commitment."
+        },
+        {
+          "text": "No guarantee of outcomes; may require retreatment or different approach."
+        },
+        {
+          "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+        }
+      ],
+      "alternatives": [
+        {
+          "text": "Palliative care / temporization only."
+        },
+        {
+          "text": "Different sequencing or phased approach."
+        },
+        {
+          "text": "Referral to specialist."
+        },
+        {
+          "text": "No treatment."
+        },
+        {
+          "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+        }
+      ],
+      "indications": [
+        {
+          "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+        },
+        {
+          "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+        }
+      ],
+      "consequences": [
+        {
+          "text": "Irreversible progression of disease."
+        },
+        {
+          "text": "Loss of currently available treatment options."
+        },
+        {
+          "text": "Worsening treatment conditions."
+        }
+      ],
+      "visits": [
+        {
+          "visit_name": "Visit 1",
+          "visit_fee": "$1,180.00",
+          "procedures": [
             {
-              "description": "Periapical radiolucency"
-            }
-          ],
-          "diagnoses": [
+              "phase": "1",
+              "code": "D3330",
+              "description": "Endodontic therapy, molar tooth",
+              "anatomic_area": "19",
+              "fee": "$1,100.00",
+              "insurance_portion": "$708.00",
+              "insurance_adjustment": "$165.00",
+              "patient_portion": "$227.00",
+              "findings": [
+                {
+                  "description": "Periapical radiolucency"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K04.5",
+                  "description": "Chronic apical periodontitis"
+                }
+              ]
+            },
             {
-              "code": "K04.5",
-              "description": "Chronic apical periodontitis"
+              "phase": "1",
+              "code": "D1110",
+              "description": "Prophylaxis, adult",
+              "anatomic_area": "Full mouth",
+              "fee": "$80.00",
+              "insurance_portion": "$72.00",
+              "insurance_adjustment": "$8.00",
+              "patient_portion": "$0.00",
+              "findings": [],
+              "diagnoses": []
             }
           ]
         },
         {
-          "code": "D1110",
-          "description": "Prophylaxis, adult",
-          "anatomic_area": "Full mouth",
-          "fee": "$80.00",
-          "insurance_portion": "$72.00",
-          "insurance_adjustment": "$8.00",
-          "patient_portion": "$0.00",
-          "findings": [],
-          "diagnoses": []
-        },
-        {
-          "code": "D2740",
-          "description": "Crown, porcelain/ceramic",
-          "anatomic_area": "19",
-          "fee": "$1,250.00",
-          "insurance_portion": "$850.00",
-          "insurance_adjustment": "$187.50",
-          "patient_portion": "$212.50",
-          "findings": [
+          "visit_name": "Visit 2",
+          "visit_fee": "$1,250.00",
+          "procedures": [
             {
-              "description": "Deep caries"
-            }
-          ],
-          "diagnoses": [
-            {
-              "code": "K02.52",
-              "description": "Dental caries penetrating into dentin"
+              "phase": "1",
+              "code": "D2740",
+              "description": "Crown, porcelain/ceramic",
+              "anatomic_area": "19",
+              "fee": "$1,250.00",
+              "insurance_portion": "$850.00",
+              "insurance_adjustment": "$187.50",
+              "patient_portion": "$212.50",
+              "findings": [
+                {
+                  "description": "Deep caries"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K02.52",
+                  "description": "Dental caries penetrating into dentin"
+                }
+              ]
             }
           ]
         }
@@ -1591,13 +1695,16 @@
       "total_insurance_adjustments": "$360.50",
       "total_patient_portion": "$439.50",
       "deductible_applied": "$50.00",
-      "consent_text_html": "<p>Your provider explained the treatment described above, why it is recommended, what it involves and what you can expect afterwards.</p><ul><li>Results can vary from patient to patient.</li><li>Follow the care instructions your provider gives you.</li></ul>",
       "patient_signed_date": "November 25, 2026",
       "patient_signature_image": "",
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-11-29",
+        "what": "Rebuilt like the red.dev \"Dental Treatment Plan & Informed Consent\": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, authorization and consent and provider attestation. The app opens it from the consent card"
+      },
       {
         "date": "2026-11-28",
         "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
@@ -1627,13 +1734,12 @@
     "id": "treatment-refusal",
     "category": "Treatment & consent",
     "name": "Informed refusal",
-    "generated": "Generated and sent with the acceptance consent; one for each discarded case.",
+    "generated": "Generated and sent with the acceptance consent; one for each discarded case. Opens from the consent card of the case.",
     "signed_by": "The patient (or legal guardian) and the provider.",
-    "layout": "proposal, pending approval",
+    "layout": "same as the app",
     "template": "treatment-refusal.html",
     "sample_pdf": "treatment-refusal.pdf",
     "variables": [
-      "case_name",
       "patient_name",
       "practice_name",
       "practice_initials",
@@ -1643,33 +1749,53 @@
       "practice_email",
       "provider_name",
       "patient_birth_date",
-      "patient_id",
-      "treatment_plan_name",
-      "decision_date",
+      "case_name",
+      "plan_date",
+      "plan_type",
       "sent_date",
-      "consent_text_html",
+      "plan_type_description",
+      "case_total",
       "patient_signed_date",
       "patient_signature_image",
       "provider_signed_date",
       "provider_signature_image"
     ],
     "lists": {
-      "procedures": [
+      "visits": [
+        "visit_name",
+        "visit_fee"
+      ],
+      "visits.procedures": [
         "code",
         "description",
-        "anatomic_area"
+        "anatomic_area",
+        "phase",
+        "fee"
       ],
-      "procedures.findings": [
+      "visits.procedures.findings": [
         "description"
       ],
-      "procedures.diagnoses": [
+      "visits.procedures.diagnoses": [
         "code",
         "description"
+      ],
+      "benefits": [
+        "text"
+      ],
+      "risks": [
+        "text"
+      ],
+      "alternatives": [
+        "text"
+      ],
+      "indications": [
+        "text"
+      ],
+      "consequences": [
+        "text"
       ]
     },
-    "raw_html": [
-      "consent_text_html"
-    ],
+    "raw_html": [],
     "sample_data": {
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
@@ -1679,44 +1805,128 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_id": "12345432",
       "provider_name": "Elena Martinez",
       "case_name": "Extraction and implant",
-      "treatment_plan_name": "Treatment plan 2026",
+      "plan_date": "11/20/2026",
       "sent_date": "11/25/2026 — 10:30 AM",
-      "decision_date": "November 25, 2026",
-      "procedures": [
+      "plan_type": "Definitive / Rehabilitation",
+      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
+      "benefits": [
         {
-          "code": "D7140",
-          "description": "Extraction, erupted tooth",
-          "anatomic_area": "19",
-          "findings": [
-            {
-              "description": "Periapical radiolucency"
-            }
-          ],
-          "diagnoses": [
-            {
-              "code": "K04.5",
-              "description": "Chronic apical periodontitis"
-            }
-          ]
+          "text": "Assessment of condition and risks."
         },
         {
-          "code": "D6010",
-          "description": "Implant body, endosteal",
-          "anatomic_area": "19",
-          "findings": [],
-          "diagnoses": []
+          "text": "Aim to improve treatment predictability and long-term stability."
+        },
+        {
+          "text": "Align care with patient goals, timeline, and budget."
+        },
+        {
+          "text": "Management of disease burden."
+        },
+        {
+          "text": "Dental risk reduction."
         }
       ],
-      "consent_text_html": "<p>Your provider explained the treatment described above and what can happen if it is not done, including worsening infection, pain, and the loss of the tooth.</p><p>You can ask for this treatment again at any time.</p>",
+      "risks": [
+        {
+          "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+        },
+        {
+          "text": "Treatment plan may need modification based on response to therapy or new information."
+        },
+        {
+          "text": "Staged treatment requires multiple visits and time commitment."
+        },
+        {
+          "text": "No guarantee of outcomes; may require retreatment or different approach."
+        },
+        {
+          "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+        }
+      ],
+      "alternatives": [
+        {
+          "text": "Palliative care / temporization only."
+        },
+        {
+          "text": "Different sequencing or phased approach."
+        },
+        {
+          "text": "Referral to specialist."
+        },
+        {
+          "text": "No treatment."
+        },
+        {
+          "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+        }
+      ],
+      "indications": [
+        {
+          "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+        },
+        {
+          "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+        }
+      ],
+      "consequences": [
+        {
+          "text": "Irreversible progression of disease."
+        },
+        {
+          "text": "Loss of currently available treatment options."
+        },
+        {
+          "text": "Worsening treatment conditions."
+        }
+      ],
+      "visits": [
+        {
+          "visit_name": "Visit 1",
+          "visit_fee": "$2,350.00",
+          "procedures": [
+            {
+              "phase": "1",
+              "code": "D7140",
+              "description": "Extraction, erupted tooth",
+              "anatomic_area": "19",
+              "fee": "$250.00",
+              "findings": [
+                {
+                  "description": "Periapical radiolucency"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K04.5",
+                  "description": "Chronic apical periodontitis"
+                }
+              ]
+            },
+            {
+              "phase": "2",
+              "code": "D6010",
+              "description": "Implant body, endosteal",
+              "anatomic_area": "19",
+              "fee": "$2,100.00",
+              "findings": [],
+              "diagnoses": []
+            }
+          ]
+        }
+      ],
+      "case_total": "$2,350.00",
       "patient_signed_date": "November 25, 2026",
       "patient_signature_image": "",
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-11-29",
+        "what": "Rebuilt like the red.dev \"Dental Treatment Plan & Informed Consent\": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, declination / informed refusal and provider attestation. The app opens it from the consent card"
+      },
       {
         "date": "2026-11-28",
         "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"

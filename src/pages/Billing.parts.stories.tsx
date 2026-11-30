@@ -33,9 +33,9 @@ const meta = {
           'Los cobros de la clínica (`@/pages/Billing`). Tiene **dos modos** en la misma pantalla:',
           '',
           '- **Resumen** (sin paciente): los cinco números, **Recent Billing Activity** de toda la clínica con las Tabs de red.dev (All, Payments, Adjustments, Today), **Columns** y **Export CSV** (CON-4147), **Find Patient** y **Today**. No hay botones de pago.',
-          '- **Paciente** (elegido desde una fila o desde Find Patient): su card baja arriba de Find Patient con una animación corta, el título dice su nombre, las Tabs pasan a **Patient View / Guarantor View**, la tabla muestra **sólo sus movimientos** (o los de todo su garante) y aparecen los botones de pago. **Cada fila se despliega** con el detalle del Ledger según el tipo: contexto, *Location*, *Financial details* y las transacciones relacionadas (2026-10-14; *Components / Ledger / LedgerRowDetail*). La X de la card vuelve al resumen.',
+          '- **Paciente** (elegido desde una fila o desde Find Patient): su card baja arriba de Find Patient con una animación corta, el título dice su nombre, las Tabs pasan a **Patient View / Guarantor View**, la tabla muestra **sólo sus movimientos** (o los de todo su garante) y aparecen los botones de pago. **Cada fila se despliega** con el detalle del Ledger según el tipo: contexto, *Location*, *Financial details* y las transacciones relacionadas (2026-10-14; *Modules / Ledger / LedgerRowDetail*). La X de la card vuelve al resumen.',
           '',
-          '**Cards:** los paneles son `Panel` (título de 15px sin ícono, como Patients y el Dashboard); lo que va adentro (resultados y números de Today) es `InnerCard`. La pantalla completa está en *Pages*.',
+          '**Cards:** los paneles son `Panel` (título de 15px sin ícono, como Patients y el Dashboard); lo que va adentro (resultados y números de Today) es `InnerCard`. La pantalla completa está en *Screens*.',
           '',
           '**Probalo:** en *Playground* elegí paciente, vista, filtro, búsqueda y actividad vacía desde *Controls*, o tocá filas, resultados y la X. *Parts* dice qué hace cada parte, *States* muestra cada una en cada estado y *Specs* trae medidas y colores.',
         ].join('\n'),
@@ -280,7 +280,7 @@ function Medir() {
             <tr><td className="font-semibold">Patient card</td><td><Token nombre="dash-count-bg" /> · name <Token nombre="dash-blue" /> · line <Token nombre="line-row" /></td></tr>
             <tr><td className="font-semibold">Hover (result, row)</td><td><Token nombre="surface-subtle" /></td></tr>
             <tr><td className="font-semibold">Selected result</td><td><Token nombre="dash-count-bg" /></td></tr>
-            <tr><td className="font-semibold">Focus ring</td><td><Token nombre="dash-ring" /></td></tr>
+            <tr><td className="font-semibold">Focus ring</td><td><Token nombre="dash-blue" /> · outline 2px</td></tr>
             <tr><td className="font-semibold">Initials</td><td><Token nombre="dash-blue" /> · text <Token nombre="white" /></td></tr>
           </Tabla>
         </Bloque>

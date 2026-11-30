@@ -4,12 +4,14 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { CAJA_ICONO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ShowMore } from '@/components/ui/show-more'
+import { Globo } from '@/components/ui/globo'
 import { DOCS_PENDIENTES, type DocPendiente, type MotivoDoc, type Responsable, type TipoDoc } from '@/data/pendingDocuments'
 
 /* Documentos pendientes del paciente, en el Patient Dashboard en lugar de la tabla de Insurance (Julián, 2026-10-05):
@@ -35,26 +37,27 @@ function useDocsPendientes(iniciales: DocPendiente[]) {
   return { docs, resolver }
 }
 
-/* El ícono del documento en su cuadrado, del color de lo que le falta. */
+/* El ícono del documento en el cuadrado celeste de Pending task: el estado lo dicen la pill y la fecha (README, "Pending
+   task y Pending documents", 2026-11-30). */
 function IconoDoc({ d }: { d: DocPendiente }) {
   const Icono = ICONO[d.tipo]
-  const tono = d.resuelto ? 'bg-dash-ok-bg text-dash-ok-fg' : d.motivo === 'Needs review' ? 'bg-info-bg text-dash-busy-fg' : d.motivo === 'Pending signature' ? 'bg-warn-bg text-warn-fg' : 'bg-dash-bad-bg text-dash-bad-fg'
-  return <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', tono)}><Icono className="size-4" /></span>
+  return <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
 }
 
 /* Cuántos documentos se ven antes de "Show N more" (patient-dashboard.md, 2026-10-12). */
 const TOPE = 4
 
-const GRUPOS: { titulo: string; filtro: (d: DocPendiente) => boolean; color: string }[] = [
-  { titulo: 'Overdue', filtro: (d) => d.dias < 0, color: 'text-dash-bad-fg' },
-  { titulo: 'Due this week', filtro: (d) => d.dias >= 0 && d.dias <= 7, color: 'text-warn-fg' },
-  { titulo: 'Later', filtro: (d) => d.dias > 7, color: 'text-ink-muted' },
+const GRUPOS: { titulo: string; filtro: (d: DocPendiente) => boolean }[] = [
+  { titulo: 'Overdue', filtro: (d) => d.dias < 0 },
+  { titulo: 'Due this week', filtro: (d) => d.dias >= 0 && d.dias <= 7 },
+  { titulo: 'Later', filtro: (d) => d.dias > 7 },
 ]
 
 export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES }: {
   docs?: DocPendiente[]
 }) {
   const { docs, resolver } = useDocsPendientes(iniciales)
+  const acciones = [...new Set(docs.map((d) => d.accion))]
   /* Tabs por urgencia en vez de por quién actúa -mismas categorías que Pending Task, como tabs en las dos
      (Julián, 2026-10-29)-. Quién tiene que actuar sigue viéndose en cada fila. */
   const [urgencia, setUrgencia] = useState(GRUPOS[0]!.titulo)
@@ -93,7 +96,7 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES }: {
               if (!del.length) return null
               return (
                 <section key={g.titulo} aria-label={g.titulo} className="flex flex-col gap-1.5">
-                  <p className={cn('text-[11px] font-semibold tracking-wide uppercase', g.color)}>{g.titulo} · {visibles.filter(g.filtro).length}</p>
+                  <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{g.titulo}&nbsp;<Globo n={visibles.filter(g.filtro).length} texto={['document', 'documents']} sinTooltip /></p>
                   <ul className="shadow-hairline flex flex-col divide-y divide-line-soft rounded-lg">
                     {del.map((d) => (
                       <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
@@ -112,7 +115,12 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES }: {
                             <span className={cn('text-[12px] font-semibold tabular-nums', d.dias < 0 ? 'text-dash-bad-fg' : 'text-ink')}>{venceTexto(d)}</span>
                             <span className="text-[11px] text-ink-muted">{QUIEN[d.responsable]}</span>
                           </span>
-                          <Button size="sm" variant={d.dias < 0 ? 'primary' : 'secondary'} onClick={() => resolver(d)}>{d.accion}</Button>
+                          {/* El hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda): las
+                              fechas quedan en columna aunque cada fila diga otra cosa (patient-dashboard.md, 2026-11-30). */}
+                          <span className="grid shrink-0 justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
+                            {acciones.map((a) => <span key={a} aria-hidden className={cn(buttonClasses({ size: 'sm' }), 'invisible')}>{a}</span>)}
+                            <Button size="sm" onClick={() => resolver(d)}>{d.accion}</Button>
+                          </span>
                         </span>
                       </li>
                     ))}

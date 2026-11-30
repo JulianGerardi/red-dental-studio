@@ -1,113 +1,148 @@
 import { useMemo, useState } from 'react'
-import { Plus, Search, Maximize2 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { CircleCheck, Images, Plus, Search, Stethoscope } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
-import { RADIOGRAFIAS, type Radiografia } from '@/data/clinical-mode'
-import { RadiographyViewer, Placa } from '@/components/clinical/RadiographyViewer'
-import { RadiographyUpload } from '@/components/clinical/RadiographyUpload'
+import { SearchInput } from '@/components/ui/search-input'
+import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { ExamLayout } from '@/components/clinical/ExamLayout'
+import { TARJETA_PANEL } from '@/lib/estilos'
+import { cn } from '@/lib/utils'
+import { ESTUDIOS_RX, type EstudioRx, type PlacaRx } from '@/data/clinical-mode'
+import { RadiographyViewer, Placa, PLACAS_SUBIDAS } from '@/components/clinical/RadiographyViewer'
+import { RadiographyUpload, type ArchivoSubido } from '@/components/clinical/RadiographyUpload'
+import { ExamLayout, HOY, useFindingsPaciente } from '@/components/clinical/ExamLayout'
+import type { ExamReview } from '@/components/clinical/dental/ReviewList'
+import { MotivoSinEncuentro, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
 
-/* Figma 4106:197453 "Radiography - Initial": grilla de cinco columnas de
-   placas, cada una con su fecha sobre la imagen y el profesional abajo.
+/* Radiographic (CON-1659): la grilla de estudios del paciente, del más nuevo al más viejo. Cada card es un estudio con
+   sus placas; al abrirla, el visor va en un drawer encima de la grilla. Ver clinical-mode.md (2026-11-30). */
 
-   Las placas son **dibujadas**, no fotos: un degradado que imita una panorámica
-   en negativo. No corresponde meter radiografías reales de nadie en una
-   réplica, y una foto de stock haría creer que es un estudio del paciente. */
+const iniciales = (nombre: string) => nombre.split(' ').map((p) => p[0]).join('').slice(0, 2)
 
-export function Card({ r, onAbrir }: { r: Radiografia; onAbrir: () => void }) {
+/* Un estudio ya revisado, para que la grilla muestre los dos estados. */
+const REVIEWS_INICIALES: Record<string, ExamReview[]> = {
+  rx3: [{ id: 'R-rx3', date: '12/06/2025', provider: 'Emily Chen', note: 'Bone levels checked on the four images. Tooth 12 treated, nothing else to follow up.' }],
+}
+
+export function EstudioCard({ estudio, hallazgos, revisado, onAbrir }: {
+  estudio: EstudioRx
+  hallazgos: number
+  revisado: boolean
+  onAbrir: () => void
+}) {
+  const [primero, ...resto] = estudio.profesionales
+  const imagenes = estudio.placas.length
   return (
-    <div className="group rounded-lg bg-surface shadow-panel p-2">
-      <button
-        onClick={onAbrir}
-        aria-label={`Open ${r.tipo} from ${r.fecha}`}
-        className="focus-visible:outline-dash-blue relative block aspect-[16/10] w-full overflow-hidden rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        <Placa id={r.id} chica />
-        <span className="absolute right-2 bottom-2 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-          {r.fecha}
+    <button
+      type="button" onClick={onAbrir}
+      aria-label={`Open radiographic exam from ${estudio.fecha}, ${imagenes} image${imagenes === 1 ? '' : 's'}`}
+      className={cn(TARJETA_PANEL, 'group focus-visible:outline-dash-blue flex flex-col gap-2 p-2 text-left transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2')}
+    >
+      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-md bg-black">
+        <Placa id={estudio.placas[0]?.id ?? estudio.id} chica />
+        <span className="absolute right-2 bottom-2 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">{estudio.fecha}</span>
+        {imagenes > 1 && (
+          <span className="absolute top-2 right-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">
+            <Images className="size-3" /> {imagenes}
+          </span>
+        )}
+      </span>
+      <span className="flex items-center gap-2 px-1">
+        <span className="flex shrink-0 -space-x-1">
+          {estudio.profesionales.slice(0, 2).map((p) => <Avatar key={p} initials={iniciales(p)} size={24} className="ring-2 ring-surface" />)}
         </span>
-        <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all group-hover:bg-black/25 group-hover:opacity-100">
-          <Maximize2 className="size-5 text-white" />
+        <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">
+          {primero}{resto.length > 0 && <span className="text-ink-muted"> +{resto.length}</span>}
         </span>
-      </button>
-      <div className="mt-2 flex items-center gap-2 px-1 pb-1">
-        <span className="bg-dash-count-bg text-dash-blue-hover flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold">
-          DT
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[12px] text-ink-medium">{r.profesional}</span>
-        <span className="shrink-0 text-[11px] text-ink-faint">{r.tipo}</span>
-      </div>
-    </div>
+      </span>
+      <span className="flex items-center gap-3 px-1 pb-1 text-[11px] text-ink-muted">
+        <span className="flex items-center gap-1"><Stethoscope className="size-3.5" /> {hallazgos} finding{hallazgos === 1 ? '' : 's'}</span>
+        {revisado && <span className="text-dash-ok-fg flex items-center gap-1 font-medium"><CircleCheck className="size-3.5" /> Reviewed</span>}
+      </span>
+    </button>
   )
 }
 
 export function RadiographyPanel() {
+  const { findings } = useFindingsPaciente()
   const [q, setQ] = useState('')
-  /* Tres pantallas, no tres modales: la grilla, el visor de una placa y la
-     carga de archivos. El frame las dibuja como pantallas completas. */
-  const [vista, setVista] = useState<'grilla' | 'visor' | 'subir'>('grilla')
-  const [abierta, setAbierta] = useState<Radiografia | null>(null)
+  /* La subida: 'nuevo' crea un estudio (Add Exam); con el id de un estudio, le suma placas (el + del visor), CON-1658. */
+  const [subiendo, setSubiendo] = useState<'nuevo' | string | null>(null)
+  const [estudios, setEstudios] = useState<EstudioRx[]>(ESTUDIOS_RX)
+  const [abierto, setAbierto] = useState<string | null>(null)
+  const [reviews, setReviews] = useState(REVIEWS_INICIALES)
+  const conEncuentro = useConEncuentro()
 
   const filas = useMemo(() => {
     const t = q.trim().toLowerCase()
-    if (!t) return RADIOGRAFIAS
-    return RADIOGRAFIAS.filter((r) => `${r.tipo} ${r.fecha} ${r.profesional}`.toLowerCase().includes(t))
-  }, [q])
+    return t ? estudios.filter((e) => `${e.fecha} ${e.profesionales.join(' ')}`.toLowerCase().includes(t)) : estudios
+  }, [q, estudios])
+  const conteo = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
 
-  if (vista === 'visor' && abierta) {
+  const estudio = estudios.find((e) => e.id === abierto)
+
+  function guardar(archivos: ArchivoSubido[]) {
+    const destino = subiendo === 'nuevo' ? `rx-${Date.now()}` : subiendo!
+    const placas: PlacaRx[] = archivos.map((a, i) => {
+      const id = `${destino}-u${Date.now()}-${i}`
+      PLACAS_SUBIDAS.set(id, { src: a.src, tipo: a.tipo })
+      return { id, src: a.src, tipo: a.tipo, nombre: a.nombre, bytes: a.bytes }
+    })
+    /* Un estudio nuevo entra primero (el más reciente) y con el profesional de la sesión; al sumar, vuelve al visor. */
+    setEstudios((es) => subiendo === 'nuevo'
+      ? [{ id: destino, fecha: HOY, profesionales: ['Elena Martinez'], placas }, ...es]
+      : es.map((e) => (e.id === destino ? { ...e, placas: [...e.placas, ...placas] } : e)))
+    setSubiendo(null)
+    setAbierto(subiendo === 'nuevo' ? null : destino)
+  }
+
+  if (subiendo) {
+    const existentes = estudios.find((e) => e.id === subiendo)?.placas.flatMap((p) => (p.nombre && p.bytes ? [{ nombre: p.nombre, bytes: p.bytes }] : [])) ?? []
+    return <ExamLayout findings={false}><RadiographyUpload existentes={existentes} onCancel={() => setSubiendo(null)} onSave={guardar} /></ExamLayout>
+  }
+
+  if (estudio) {
     return (
-      <ExamLayout findings={false}>
-        <RadiographyViewer
-          estudios={RADIOGRAFIAS}
-          actual={abierta}
-          onCambiar={setAbierta}
-          onVolver={() => setVista('grilla')}
-          onSubir={() => setVista('subir')}
-        />
-      </ExamLayout>
+      <RadiographyViewer
+        estudios={estudios} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
+        onAgregarImagenes={() => { setSubiendo(estudio.id); setAbierto(null) }}
+        onBorrarPlaca={(placa) => {
+          const quedan = estudio.placas.filter((p) => p.id !== placa)
+          /* Sin placas no queda estudio: se va de la grilla y se vuelve a ella, como red.dev. */
+          setEstudios((es) => (quedan.length ? es.map((e) => (e.id === estudio.id ? { ...e, placas: quedan } : e)) : es.filter((e) => e.id !== estudio.id)))
+          if (!quedan.length) setAbierto(null)
+        }}
+        reviews={reviews[estudio.id] ?? []}
+        onReview={(nota) => setReviews((r) => ({
+          ...r, [estudio.id]: [{ id: `R-${Date.now()}`, date: HOY, provider: 'Elena Martinez', note: nota }, ...(r[estudio.id] ?? [])],
+        }))}
+      />
     )
   }
 
-  if (vista === 'subir') {
-    return <ExamLayout findings={false}><RadiographyUpload onCancel={() => setVista('grilla')} onSave={() => setVista('grilla')} /></ExamLayout>
-  }
-
-  /* El buscador y Add image van en la fila de las acciones del examen (ExamLayout); sin los flotantes de abajo. */
-  const buscador = (
+  /* El buscador y Add Exam van en la fila de las acciones del examen (ExamLayout). */
+  const acciones = (
     <>
-      <div className="relative w-full sm:w-[260px]">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search radiographs"
-          aria-label="Search images"
-          className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
-        />
-      </div>
-      <Button variant="secondary" size="lg" onClick={() => setVista('subir')}><Plus /> Add image</Button>
+      <SearchInput className="w-full sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
+      <MotivoSinEncuentro activo={!conEncuentro}>
+        <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
+      </MotivoSinEncuentro>
     </>
   )
 
   return (
-    <ExamLayout findings={false} extra={buscador}>
+    <ExamLayout findings={false} extra={acciones}>
       {filas.length === 0 ? (
-        <div className="rounded-lg bg-surface shadow-panel">
-          <EmptyState
-            icon={Search}
-            title="No images found"
-            detail={`Nothing matches "${q}". Try another study type or date.`}
-            className="py-14"
-          />
+        <div className={TARJETA_PANEL}>
+          <EmptyState icon={Search} title="No exams found" detail={`Nothing matches "${q}". Try another date or provider.`} className="py-14" />
         </div>
       ) : (
-        <div className={cn('grid gap-4', 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5')}>
-          {filas.map((r) => (
-            <Card key={r.id} r={r} onAbrir={() => { setAbierta(r); setVista('visor') }} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          {filas.map((e) => (
+            <EstudioCard key={e.id} estudio={e} hallazgos={conteo(e.id)} revisado={!!reviews[e.id]?.length} onAbrir={() => setAbierto(e.id)} />
           ))}
         </div>
       )}
+
     </ExamLayout>
   )
 }

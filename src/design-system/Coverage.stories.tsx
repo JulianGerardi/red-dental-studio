@@ -68,7 +68,7 @@ export const Cobertura: Story = {
           </div>
         </Seccion>
 
-        <Seccion titulo="States matrix" nota="Cada componente con story y los estados que su código soporta. Hover y foco se ven en Elements / Buttons y Elements / Fields; acá van los que cambian el contenido o la interacción.">
+        <Seccion titulo="States matrix" nota="Cada componente con story y los estados que su código soporta. Hover y foco se ven en Components / Actions / Buttons y Components / Forms and input / Fields; acá van los que cambian el contenido o la interacción.">
           <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full text-left text-[12px]">
               <thead className="bg-surface-subtle text-[11px] tracking-wide text-ink-muted uppercase">

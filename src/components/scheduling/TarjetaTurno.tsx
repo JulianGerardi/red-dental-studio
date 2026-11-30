@@ -7,7 +7,7 @@ import { Avatar } from '@/components/ui/avatar'
 
 /* La card de un turno en una lista angosta, con estado y acciones: los turnos del Patient Dashboard
    (PatientAppointmentCard) y las solicitudes de Scheduling (SolicitudCard). Una sola para que no se
-   vuelvan a separar. Ver Elements / Appointment cards y patient-dashboard.md (2026-10-12).
+   vuelvan a separar. Ver Components / Text and data display / Appointment cards y patient-dashboard.md (2026-10-12).
 
    Por qué así:
    - Barra de 3px a la izquierda del color de la pill: el estado se lee de reojo en la lista, como en

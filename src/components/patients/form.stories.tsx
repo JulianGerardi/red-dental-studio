@@ -14,7 +14,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /* Los campos (Text, Select, Search, Date, Textarea, Checkbox) están en
-   Elements / Fields, con controles. Acá, las piezas que arman un formulario. */
+   Components / Forms and input / Fields, con controles. Acá, las piezas que arman un formulario. */
 export const CalendarDateAndLinkPerson: Story = {
   render: () => (
     <div className="flex flex-col gap-4">

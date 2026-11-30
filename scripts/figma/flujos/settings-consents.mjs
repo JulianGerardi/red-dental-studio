@@ -1,5 +1,5 @@
 /* Settings → Consent Templates. Ver design-reference/figma/modulos/consents.md. */
-import { clic } from './_util.mjs'
+import { clic , pasos } from './_util.mjs'
 
 export default {
   pagina: '✍️ Settings — Consent Templates',
@@ -13,13 +13,12 @@ export default {
       jira: ['CON-2865', 'CON-3118'],
       resumen: 'Elegir una plantilla, editarla y revisar cómo la ve el paciente.',
       pantallas: [
-        { nombre: 'Consent Templates', ruta: '/settings/consents', nota: 'Lista por estado (Active, Inactive, System, All) y el editor de la plantilla elegida, con sus procedimientos.' },
+        { nombre: 'Consent Templates', ruta: '/settings/consents', nota: 'Lista por estado (Active, System, All) y el editor de la plantilla elegida, con sus procedimientos.' },
         { nombre: 'Tab · System', hacer: clic('System', 'tab'), nota: 'System: las plantillas que trae la plataforma.' },
-        { nombre: 'Preview', ruta: '/settings/consents', hacer: clic('Preview'), nota: 'Preview abre la hoja en un drawer.' },
-        { nombre: 'Preview · Patient View', hacer: clic('Patient View'), nota: 'Patient View saca lo que es sólo de la clínica.' },
+        { nombre: 'Preview', ruta: '/settings/consents', hacer: clic(/^Preview$/), nota: 'Preview abre la hoja en el visor de documentos, como la ve el paciente; Back to editing vuelve al editor.' },
         { nombre: 'New template', ruta: '/settings/consents', hacer: clic('New template'), nota: 'New template arranca en blanco.' },
-        { nombre: 'New template · missing fields', hacer: async (p) => { await p.getByRole('button', { name: 'Preview' }).click(); await p.getByRole('dialog', { name: 'Preview' }).getByRole('button', { name: 'Save' }).click() }, nota: 'Save desde el preview lo cierra y deja los faltantes a la vista en el editor.' },
-        { nombre: 'Deactivate template', ruta: '/settings/consents', hacer: clic('Deactivate template'), nota: 'Desactivar una plantilla pide confirmar.' },
+        { nombre: 'New template · missing fields', hacer: clic(/^Save$/), nota: 'Save sin nombre ni procedimientos: cada campo dice This field is required.' },
+        { nombre: 'Deactivate template', ruta: '/settings/consents', hacer: pasos(clic(/^Actions for Root Canal Consent$/), clic(/^Deactivate/, 'menuitem')), nota: 'Desactivar una plantilla pide confirmar y lista los procedimientos que la usan (CON-3719).' },
       ],
     },
   ],

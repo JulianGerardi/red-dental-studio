@@ -67,7 +67,7 @@ export const States: Story = {
     <EstadosDelDrawer estados={[
       { estado: 'Default', cuando: 'Abre en el buscador.', story: 'Playground' },
       { estado: 'Validation errors', cuando: 'Next Step sin persona elegida ni Add New Person: aviso debajo del buscador. En los otros pasos, los obligatorios en rojo.', story: 'With Validation Errors' },
-      { estado: 'Selected', cuando: 'Persona elegida: su card con borde azul y una ✕ para quitarla.', story: 'Person Selected' },
+      { estado: 'Selected', cuando: 'Persona elegida: su card con TARJETA_SELECCIONADA y una ✕ para quitarla.', story: 'Person Selected' },
       { estado: 'Contact on file', cuando: 'Persona existente con teléfono y dirección: el drawer queda en dos pasos (Person y Relationship).', story: 'Contact On File' },
       { estado: 'Disabled search', cuando: 'Con Add New Person tildado el buscador queda deshabilitado y aparecen los campos de la persona nueva.' },
       { estado: 'Saved', cuando: 'La relación entra primera en la lista, con Legal contact (Guardian) y/o Financial contact (Guarantor).' },

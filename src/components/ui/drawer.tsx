@@ -8,7 +8,7 @@ import { StepIndicator } from '@/components/ui/step-indicator'
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
    lógica, los steps y cómo está organizado copia del 2.0"); los colores, la tipografía y los componentes, los de esta
-   plataforma. Las confirmaciones de una sola pregunta siguen siendo ConfirmDialog. Ver Components / UI / Drawer.
+   plataforma. Las confirmaciones de una sola pregunta siguen siendo ConfirmDialog. Ver Components / Overlays / Drawer.
 
    Como en 2.0:
    - Título solo arriba, sin bajada (Julián, 2026-11-17): `description` queda para el lector de pantalla. Si hay varias
@@ -94,11 +94,11 @@ export function Drawer({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:animate-[panel-in_180ms_ease-out]">
           {aside && (
-            <div className="motion-safe:animate-[loc-in_200ms_ease-out] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
+            <div className="motion-safe:animate-[loc-in_200ms_ease-out] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}
             </div>
           )}
-          <div className={cn('flex h-full w-screen flex-col bg-surface shadow-[-12px_0_32px_rgb(0_0_0/0.14)]', ANCHO[size], className)}>
+          <div className={cn('flex h-full w-screen flex-col bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.14)]', ANCHO[size], className)}>
             <div className="flex items-start justify-between gap-3 px-6 pt-6">
               <div className="min-w-0">
                 <DialogPrimitive.Title className="text-[18px] leading-tight font-bold text-ink">{title}</DialogPrimitive.Title>

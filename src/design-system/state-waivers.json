@@ -42,11 +42,11 @@
   "components/patients/form.tsx": {
     "disabled": {
       "story": "design-system/Fields.stories.tsx#States",
-      "reason": "Los campos se documentan en Elements / Fields: la columna Disabled muestra cada tipo deshabilitado."
+      "reason": "Los campos se documentan en Components / Forms and input / Fields: la columna Disabled muestra cada tipo deshabilitado."
     },
     "selected": {
       "story": "design-system/Fields.stories.tsx#Types",
-      "reason": "La casilla OptionCheckbox marcada y desmarcada está en Elements / Fields (Types y Playground)."
+      "reason": "La casilla OptionCheckbox marcada y desmarcada está en Components / Forms and input / Fields (Types y Playground)."
     }
   },
   "components/patients/ledger/useAnchoColumnas.tsx": {
