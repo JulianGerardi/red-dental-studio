@@ -1,0 +1,7 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-DeHZSEgm.js";import{n,t as r}from"./calendar-days-aAv0FTpR.js";import{n as i,t as a}from"./mail-CHKec-0i.js";import{mp as o,pp as s}from"./iframe-D-iQyDa-.js";import{a as c,i as l}from"./ficha-turno-CTHBXewf.js";var u,d,f,p;function m(){return(m=e((()=>{n(),i(),o(),c(),u=t(),d={title:`Modules/Dashboard/PatientDetailsPopover parts`},f={render:()=>(0,u.jsxs)(`div`,{className:`flex w-[260px] flex-col gap-2`,children:[(0,u.jsx)(l,{icono:r,valor:`May 14, 1982`,children:`Date of birth`}),(0,u.jsx)(l,{icono:s,valor:`(555) 123-4567`,children:`Phone`}),(0,u.jsx)(l,{icono:a,children:`a-very-long-email-address@example-clinic.com`})]})},p=[`DataRow`],f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`{
+  render: () => <div className="flex w-[260px] flex-col gap-2">
+      <FichaFila icono={CalendarDays} valor="May 14, 1982">Date of birth</FichaFila>
+      <FichaFila icono={Phone} valor="(555) 123-4567">Phone</FichaFila>
+      <FichaFila icono={Mail}>a-very-long-email-address@example-clinic.com</FichaFila>
+    </div>
+}`,...f.parameters?.docs?.source}}}})))()}m();export{f as DataRow,p as __namedExportsOrder,d as default};
