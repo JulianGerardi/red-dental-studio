@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
+### PDFs exportados: aceptación y rechazo del caso al día (#PR)
+- `public/pdfs/treatment-acceptance.*`, `treatment-refusal.*` y `pdfs.json` regenerados con `npm run pdfs:exportar`: el
+  backend baja las plantillas nuevas del #246. Al cambiar una plantilla, correr el export en el mismo PR.
+
 ### Storybook al día, Estimate con StatCard y consentimientos con las plantillas de PDF ([#246](https://github.com/JulianGerardi/red-dental-studio/pull/246))
 - **Storybook:** *Do and don't* en todas las páginas de Components y en Colors, Typography y Radius and shadows; aviso
   *Not used in the app* en las piezas sin uso. Se borró `RoleDrawer`. Lo elegido va con `SELECCIONADO` (nada de borde azul).
