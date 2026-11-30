@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Plus, RefreshCw, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -328,8 +328,8 @@ export function OpcionDrawer({ on, onMarcar, onElegir, children }: { on: boolean
       onClick={onMarcar}
       onDoubleClick={onElegir}
       className={cn(
-        'flex items-start justify-between gap-3 rounded-lg border bg-surface p-3 text-left transition-colors',
-        on ? TARJETA_SELECCIONADA : 'border-line hover:bg-surface-muted',
+        TARJETA_INTERNA, 'flex items-start justify-between gap-3 p-3 text-left transition-colors',
+        on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
       )}
     >
       {children}

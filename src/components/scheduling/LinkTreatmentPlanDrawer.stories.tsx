@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/* Otro plan elegido: la tarjeta toma borde azul y el radio se marca. */
+/* Otra visita elegida: la card toma TARJETA_SELECCIONADA y el radio se marca. */
 export const SecondPlanSelected: Story = {
   play: async (c) => {
     const cuerpo = within(c.canvasElement.ownerDocument.body)

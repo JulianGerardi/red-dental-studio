@@ -657,3 +657,10 @@ app; probar la regla de "cuando tenemos íconos". Sin historia de Jira (regla vi
 corría la fecha. Ahora el hueco del botón mide lo de la acción más ancha de la lista: un fantasma invisible por acción en
 la misma celda del grid, sin un ancho fijo en px; el botón va pegado a la derecha. Medido: todas las fechas terminan en
 el mismo borde en las tres pestañas.
+
+## Títulos de los drawers clínicos (2026-11-30)
+
+Sin historia de Jira. Con la regla del 20/11 (los errores del Figma ya no se copian) se corrigen las anomalías 44 a 46:
+Medication se titula *New medication*, Past surgery *New past surgery or hospitalization*, *Strength* en vez de
+*Strenght* y Notes de Medication con *Add notes*. Notes sigue obligatorio sólo en Medication (es regla, no texto).
+

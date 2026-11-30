@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Drawers alineados a las reglas de hover, selección y tokens ([#259](https://github.com/JulianGerardi/red-dental-studio/pull/259))
+- Auditados los 70 drawers con Playwright (README, *Auditoría de drawers*, 2026-11-30). Cards dentro de un drawer con
+  `TARJETA_INTERNA` y elegidas con `TARJETA_SELECCIONADA` (ProcedureRow, ConditionRow, New condition, radiografía,
+  Insurance defaults, Roles & location, Assignments, Exam review); sin hovers con opacidad.
+- `ui/drawer` pinta `text-ink`; `ui/dialog` (bajada) usa `ink-muted`; el date picker ya no cambia el borde al pasar.
+- `SeccionLedger` sin caja (como `DrawerSection`); el Delete apagado del turno al 40 %; View de Scheduling sin bajada.
+- `LinkTreatmentPlanDrawer` pasa a `ModalShell` + `DrawerSection` + `DrawerActions` (sigue desconectado).
+- Clinical items: *New medication*, *New past surgery or hospitalization*, *Strength*, Notes con *Add notes*.
+
 ### Pending documents: fechas en columna ([#258](https://github.com/JulianGerardi/red-dental-studio/pull/258))
 - `PendingDocuments`: el hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda de grid),
   así la fecha queda en columna aunque cada fila tenga otra acción. Sin ancho fijo en px.

@@ -1,14 +1,14 @@
-import { buttonClasses } from '@/components/ui/button'
 import { useState } from 'react'
-import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
-import { OptionCheckbox } from '@/components/patients/form'
+import { DrawerActions, DrawerSection } from '@/components/ui/drawer'
+import { ModalShell, OptionCheckbox } from '@/components/patients/form'
 import { RadioMark } from '@/components/ui/radio-mark'
 import { Pill } from '@/components/ui/pill'
+import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
-/* Figma 3862:230569 "Link Treatment Plan Modal": es un drawer anclado a la
-   derecha, a toda la altura, no un modal centrado. */
+/* Figma 3862:230569 "Link Treatment Plan Modal", desconectado (scheduling.md). Con ui/drawer y las cards de opción del
+   sistema desde el 2026-11-30 (README, *Globos y hovers* y *Seleccionado*). */
 
 const PLANS = [
   { id: 'p1', date: '21 August 2025', doctor: 'Dr. Emily Chen', therapy: 'Comprehensive Implant Therapy' },
@@ -20,42 +20,28 @@ const VISITS = [
 ]
 const PROCEDURES = Array(4).fill('D0120 - Periodic oral evaluation')
 
+const opcion = (on: boolean) => cn(TARJETA_INTERNA, 'w-full p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted')
+
 export function LinkTreatmentPlanDrawer({ onClose }: { onClose: () => void }) {
   const [plan, setPlan] = useState('p1')
   const [visit, setVisit] = useState('v1')
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-label="Link to treatment plan visit"
-        onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-[480px] max-w-full flex-col overflow-y-auto bg-surface p-6 shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-xl font-bold text-ink">Link to treatment plan visit</h2>
-          <button onClick={onClose} aria-label="Close" className="text-ink hover:opacity-60">
-            <X className="size-5" />
-          </button>
-        </div>
-
-        <p className="mt-5 text-[13px] font-semibold text-ink">Treatment plan</p>
-        <div className="mt-2 flex flex-col gap-3">
+    <ModalShell
+      title="Link to treatment plan visit"
+      onClose={onClose}
+      width="max-w-[480px]"
+      actions={<DrawerActions onCancel={onClose} onSave={() => { aviso.ok('Treatment plan visit linked.'); onClose() }} />}
+    >
+      <div className="flex flex-col gap-6">
+      <DrawerSection title="Treatment plan">
+        <div role="radiogroup" aria-label="Treatment plan" className="flex flex-col gap-3">
           {PLANS.map((p) => {
             const on = plan === p.id
             return (
-              <button
-                key={p.id}
-                onClick={() => setPlan(p.id)}
-                className={cn(
-                  'rounded-lg border p-3 text-left transition-colors',
-                  on ? 'border-dash-blue' : 'border-transparent hover:bg-surface-muted',
-                )}
-              >
+              <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => setPlan(p.id)} className={opcion(on)}>
                 <div className="flex items-center justify-between gap-2">
-                  <Pill tone="success" className="bg-surface">
-                    Check in
-                  </Pill>
+                  <Pill tone="success" size="sm">Check in</Pill>
                   <span className="text-[13px] font-bold text-ink">{p.date}</span>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
@@ -64,71 +50,40 @@ export function LinkTreatmentPlanDrawer({ onClose }: { onClose: () => void }) {
                   <span className="text-line">|</span>
                   <span className="text-[12px] text-ink-muted">{p.therapy}</span>
                 </div>
-                <p className="text-dash-blue mt-1.5 text-[12px] font-medium">2 Visits • 3 Procedures</p>
+                <p className="mt-1.5 text-[12px] font-medium text-dash-blue">2 Visits • 3 Procedures</p>
               </button>
             )
           })}
         </div>
+      </DrawerSection>
 
-        <p className="mt-6 text-[13px] font-semibold text-ink">Visit</p>
-        <div className="mt-2 flex flex-col gap-3">
+      <DrawerSection title="Visit">
+        <div role="radiogroup" aria-label="Visit" className="flex flex-col gap-3">
           {VISITS.map((v) => {
             const on = visit === v.id
             return (
-              <button
-                key={v.id}
-                onClick={() => setVisit(v.id)}
-                className={cn(
-                  'rounded-lg border p-3 text-left transition-colors',
-                  on ? 'border-dash-blue' : 'border-transparent hover:bg-surface-muted',
-                )}
-              >
+              <button key={v.id} type="button" role="radio" aria-checked={on} onClick={() => setVisit(v.id)} className={opcion(on)}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-bold text-ink">{v.name}</span>
-                  <span className="text-[12px] font-semibold text-ink-muted">
-                    Total : <span className={on ? 'text-dash-blue' : 'text-ink-faint'}>{v.total}</span>
-                  </span>
+                  <span className="text-[12px] font-semibold text-ink-muted">Total: <span className="text-ink">{v.total}</span></span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {PROCEDURES.map((p, i) => (
-                    <span
-                      key={i}
-                      className={cn(
-                        'rounded-full border px-2 py-[3px] text-[11px]',
-                        on ? 'border-dash-blue text-dash-blue' : 'border-line text-ink-faint',
-                      )}
-                    >
-                      {p}
-                    </span>
-                  ))}
+                  {PROCEDURES.map((p, i) => <Pill key={i} tone="neutral" size="sm">{p}</Pill>)}
                 </div>
               </button>
             )
           })}
         </div>
+      </DrawerSection>
 
-        <p className="mt-6 text-[13px] font-semibold text-ink-muted">Additional</p>
-        <div className="mt-2 flex flex-col gap-3">
+      <DrawerSection title="Additional">
+        <div className="flex flex-col gap-3">
           <OptionCheckbox label="ASAP" />
           <OptionCheckbox label="Follow-up" />
           <OptionCheckbox label="Premedicate" />
         </div>
-
-        <div className="mt-6 flex justify-end gap-3 pb-2">
-          <button
-            onClick={onClose}
-            className="h-9 rounded-md border border-line bg-surface px-6 text-[13px] font-medium hover:bg-surface-muted"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={() => { aviso.ok('Treatment plan visit linked.'); onClose() }}
-            className={buttonClasses({ className: 'px-6' })}
-          >
-            Save
-          </button>
-        </div>
+      </DrawerSection>
       </div>
-    </div>
+    </ModalShell>
   )
 }
