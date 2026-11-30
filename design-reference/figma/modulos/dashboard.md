@@ -533,6 +533,18 @@ Julián: "veo medio descolgado el horario" y en Pending Task "quedó muy separad
   el documento y Expired date, y las fechas a continuación. El aire libre queda antes de Complete this Task, no entre los
   datos. Antes los anchos fijos y un espacio flexible en el medio las repartían por toda la fila.
 
+## Saludo en dos renglones, sin emoji (2026-11-30)
+
+Julián pidió normalizar el icono de la fecha y el otro que aparece en el header (el 👋 y el 📅), o propuestas. De tres
+(A: iconos en cuadrado; B: dos renglones; C: sólo la fecha) eligió la **B**.
+
+- **Calendario** Lucide de 16 en `CAJA_ICONO` de 32 (ícono que nombra, como la campana; *Foundations / Icons*): el mismo
+  `Calendar` del campo de fecha. Se van los emoji, que se dibujaban distinto en cada sistema y el 📅 tenía fecha fija.
+- **Dos renglones fijos:** el saludo del Figma ("Hi! Dentist Sarah", 14px medium, `ink`) y abajo la fecha ("Monday,
+  November 30, 2026", 13px, `ink-muted`). Sin la animación de escritura de 2026-10-13: el saludo y la fecha se leen a la
+  vez y ya no hace falta la mano.
+- Reemplaza la sección de abajo (icono 3D, 2026-10-18) y la animación de "Nueva organización" (2026-10-13).
+
 ## Icono 3D en el saludo (2026-10-18)
 
 Julián marcó el calendario del saludo ("Sunday - October 18, 2026"): ahí va el icono 3D, con la estética de la manito.

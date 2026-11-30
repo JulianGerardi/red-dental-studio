@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar: el saludo en dos renglones y colapsar desde el logo ([#264](https://github.com/JulianGerardi/red-dental-studio/pull/264))
+- `Saludo`: calendario Lucide en `CAJA_ICONO` de 32; al lado, "Hi! Dentist Sarah" arriba y la fecha abajo
+  ("Monday, November 30, 2026"), fijos. Se van los emoji 👋 y 📅 y la animación de escritura: `Saludo` ya no recibe
+  `animar` ni `fase`, y `SALUDO_TIEMPOS` y los keyframes `saludo-cursor` / `saludo-icono` dejan de existir.
+- `Sidebar` recibe `onToggle`: el logo es el botón de colapsar (al pasar el mouse cambia a `PanelLeftClose` /
+  `PanelLeftOpen`, con tooltip) y el bloque del logo pasa a `px-6` para alinearse con los ítems. En el `Topbar` el botón
+  queda sólo en celular (`md:hidden`), y el Topbar pasa a `md:pl-6` para alinear el saludo con el título.
+
 ### Documents del paciente: tabla normalizada, sin ícono y con Format ([#263](https://github.com/JulianGerardi/red-dental-studio/pull/263))
 - `pages/patients/Documents.tsx`: sin el ícono de archivo en Name (las tablas no llevan íconos) y columna nueva **Format**
   (*PDF*) después de Name. El nombre va con `TextCell`; Signature pasa a 160 px.

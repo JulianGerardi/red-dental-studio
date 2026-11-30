@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   GalleryVerticalEnd, House, Users, CalendarRange, CreditCard,
-  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, Bot, PanelRightClose,
+  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, Bot, PanelRightClose, PanelLeftClose, PanelLeftOpen,
   ChevronRight, ChevronDown, type LucideIcon,
 } from 'lucide-react'
 import { SETTINGS_NAV } from '@/data/settings-nav'
@@ -10,6 +10,9 @@ import { useHelp } from '@/components/help/HelpProvider'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { NavigationPreview } from './navigation-preview'
+
+/* Botón de ícono sobre el azul del logo. */
+const BOTON_LOGO = 'flex size-8 shrink-0 items-center justify-center rounded-md text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70'
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 
@@ -55,9 +58,12 @@ const NAV: NavItem[] = [
 export function Sidebar({
   expanded,
   onClose,
+  onToggle,
 }: {
   expanded: boolean
   onClose?: () => void
+  /** Colapsar / expandir desde el bloque del logo. */
+  onToggle?: () => void
 }) {
   const { confibotAbierto, toggleConfibot } = useHelp()
   const { pathname } = useLocation()
@@ -113,14 +119,37 @@ export function Sidebar({
           expanded ? 'md:w-[176px]' : 'md:w-[58px]',
         )}
       >
-      {/* Bloque del logo: ocupa exactamente el alto del header */}
+      {/* Bloque del logo, alto del header. px-6: logo y nombre en la columna del ícono y el texto de los ítems.
+          El logo es el botón de colapsar (header-sidebar.md, 2026-11-30). */}
       <div
         className={cn(
-          'bg-dash-blue-hover flex h-16 shrink-0 items-center gap-3 px-5 text-white',
+          'bg-dash-blue-hover flex h-16 shrink-0 items-center gap-3 px-6 text-white',
           expanded ? '' : 'md:justify-center md:px-0',
         )}
       >
-        <GalleryVerticalEnd className="size-4 shrink-0" />
+        {onToggle ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+                aria-expanded={expanded}
+                className={cn(BOTON_LOGO, 'group relative', expanded && '-mx-2')}
+              >
+                <GalleryVerticalEnd className="size-4 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                {expanded
+                  ? <PanelLeftClose className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                  : <PanelLeftOpen className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side={expanded ? 'bottom' : 'right'} sideOffset={10} className="bg-tooltip text-white">
+              {expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <GalleryVerticalEnd className="size-4 shrink-0" />
+        )}
         <span className={cn('text-sm font-semibold', expanded ? '' : 'md:hidden')}>
           Confidentally
         </span>

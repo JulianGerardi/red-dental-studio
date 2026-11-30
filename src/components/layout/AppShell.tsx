@@ -53,7 +53,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-svh">
-      <Sidebar expanded={expanded} onClose={() => setExpanded(false)} />
+      <Sidebar expanded={expanded} onClose={() => setExpanded(false)} onToggle={() => setExpanded((v) => !v)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           expanded={expanded}
