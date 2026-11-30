@@ -1,1 +1,1 @@
-claude/location-alineado 2818d2d37d6ac3bc7348679deb3d9df64e47939c
+claude/menus-kebab-estandar 753dee46167f470ae79a006d063c9f2b0a1fbbc9
