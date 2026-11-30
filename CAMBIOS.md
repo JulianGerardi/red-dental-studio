@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Settings: regla corregida de breadcrumb y título (#PR)
+### Settings: regla corregida de breadcrumb y título ([#252](https://github.com/JulianGerardi/red-dental-studio/pull/252))
 - **`PanelLista`** ya no muestra título: `titulo` queda sólo como nombre accesible (Consents, Fee schedules, Coverage
   tables y el rail de Treatment plan). No agregar un `<h2>` encima de la lista: lo dice la página.
 - **Ficha del empleado**: la primera pestaña pasa de *Employee* a **Information**, como Account y Location.
