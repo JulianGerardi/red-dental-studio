@@ -1,0 +1,59 @@
+import{n as e,r as t}from"./rolldown-runtime-DkW27tQK.js";var n=t({default:()=>r}),r;function i(){return(i=e((()=>{r=`import { useState } from 'react'
+import { cn } from '@/lib/utils'
+import { TARJETA_INTERNA } from '@/lib/estilos'
+import { buttonClasses } from '@/components/ui/button'
+import { ClipboardList, NotebookText } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
+import { Drawer } from '@/components/ui/drawer'
+import { Avatar } from '@/components/ui/avatar'
+
+export type ExamReview = { id: string; date: string; provider: string; note: string }
+
+const iniciales = (nombre: string) => nombre.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+
+/* Quién revisó el exam y cuándo, más reciente primero. */
+export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
+  const [leyendo, setLeyendo] = useState<ExamReview | null>(null)
+
+  if (!reviews.length) {
+    return (
+      /* El vacío de red.dev ("No reviews"), con el EmptyState del sistema (clinical-mode.md, 2026-11-30). */
+      <EmptyState icon={ClipboardList} title="No reviews" detail="No reviews registered for this exam." className="px-4" />
+    )
+  }
+
+  return (
+    <>
+      <div className="flex w-full flex-col gap-3">
+        {reviews.map((r) => (
+          <div key={r.id} className={cn(TARJETA_INTERNA, 'flex w-full flex-col gap-2.5 p-3')}>
+            <div className="flex w-full items-start justify-between gap-2">
+              <span className="flex flex-col rounded-lg bg-surface-subtle px-2.5 py-1.5">
+                <span className="text-[11px] text-ink-muted">Last reviewed</span>
+                <span className="text-sm font-bold text-ink">{r.date}</span>
+              </span>
+              <button
+                type="button" aria-label={\`Read the review from \${r.date}\`} onClick={() => setLeyendo(r)}
+                className={buttonClasses({ variant: 'secondary', size: 'md', iconOnly: true })}
+              >
+                <NotebookText className="size-3.5" />
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <Avatar initials={iniciales(r.provider)} />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold text-ink">{r.provider}</span>
+                <span className="block text-xs text-ink-faint">Provider</span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Drawer open={leyendo !== null} onClose={() => setLeyendo(null)} title="Exam review" description={leyendo ? \`\${leyendo.provider} · \${leyendo.date}\` : undefined}>
+        <p className="pt-2 text-sm leading-relaxed whitespace-pre-wrap text-ink">{leyendo?.note}</p>
+      </Drawer>
+    </>
+  )
+}
+`})))()}export{n,i as r,r as t};
