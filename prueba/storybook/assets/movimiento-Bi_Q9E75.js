@@ -1,0 +1,129 @@
+import{n as e,r as t}from"./rolldown-runtime-DkW27tQK.js";var n=t({default:()=>r}),r;function i(){return(i=e((()=>{r=`import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { cn } from '@/lib/utils'
+
+/* Fondo que se desliza entre los ítems de una lista en vez de prenderse y apagarse en cada uno (propuesta de
+   microanimaciones, referencia fluidfunctionalism.com). */
+
+type Caja = { x: number; y: number; w: number; h: number }
+export type Deslizable = { caja: Caja | null; visible: boolean; viaja: boolean }
+
+const OCULTO: Deslizable = { caja: null, visible: false, viaja: false }
+
+function medir(cont: HTMLElement, el: HTMLElement): Caja {
+  const c = cont.getBoundingClientRect()
+  const r = el.getBoundingClientRect()
+  return { x: r.left - c.left + cont.scrollLeft - cont.clientLeft, y: r.top - c.top + cont.scrollTop - cont.clientTop, w: r.width, h: r.height }
+}
+
+const igual = (a: Caja | null, b: Caja | null) => !!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h
+
+/* Si estaba oculto aparece en su lugar (sin viajar desde el ítem anterior); si ya se veía, viaja. */
+function siguiente(prev: Deslizable, caja: Caja | null): Deslizable {
+  if (!caja) return prev.visible ? { ...prev, visible: false, viaja: false } : prev
+  if (prev.visible && igual(prev.caja, caja)) return prev
+  return { caja, visible: true, viaja: prev.visible }
+}
+
+/** Sigue al ítem activo (\`selector\`, ej. \`[aria-selected="true"]\`); \`clave\` es lo que cambia la selección. */
+export function useIndicador(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown) {
+  const [estado, setEstado] = useState<Deslizable>(OCULTO)
+  useLayoutEffect(() => {
+    const cont = ref.current
+    if (!cont) return
+    const actualizar = () => {
+      const el = cont.querySelector<HTMLElement>(selector)
+      setEstado((p) => siguiente(p, el ? medir(cont, el) : null))
+    }
+    actualizar()
+    const ro = new ResizeObserver(actualizar)
+    ro.observe(cont)
+    for (const hijo of cont.children) ro.observe(hijo)
+    return () => ro.disconnect()
+  }, [ref, selector, clave])
+  return estado
+}
+
+/** Resalta el ítem más cercano al puntero sobre \`eje\`, así los huecos entre ítems no lo apagan; un clic en el hueco va al
+    resaltado. \`cercano: false\` (filas pegadas, tablas con contenido desplegable): sólo el ítem bajo el puntero, sin clic en hueco. */
+export function useHoverFluido(ref: RefObject<HTMLElement | null>, selector: string, eje: 'x' | 'y' = 'y', cercano = true) {
+  const [estado, setEstado] = useState<Deslizable>(OCULTO)
+  const resaltado = useRef<HTMLElement | null>(null)
+
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    const cont = ref.current
+    if (!cont || e.pointerType !== 'mouse') return
+    let mejor: HTMLElement | null = cercano ? null : (e.target as Element).closest<HTMLElement>(selector)
+    if (mejor && !cont.contains(mejor)) mejor = null
+    let distancia = Infinity
+    if (cercano) for (const el of cont.querySelectorAll<HTMLElement>(selector)) {
+      const r = el.getBoundingClientRect()
+      const [desde, hasta, p] = eje === 'y' ? [r.top, r.bottom, e.clientY] : [r.left, r.right, e.clientX]
+      const d = p < desde ? desde - p : p > hasta ? p - hasta : 0
+      if (d < distancia) { distancia = d; mejor = el }
+    }
+    resaltado.current = mejor
+    setEstado((p) => siguiente(p, mejor ? medir(cont, mejor) : null))
+  }, [ref, selector, eje, cercano])
+
+  const onPointerLeave = useCallback(() => {
+    resaltado.current = null
+    setEstado((p) => siguiente(p, null))
+  }, [])
+
+  const onClick = useCallback((e: React.MouseEvent) => {
+    if (cercano && !(e.target as Element).closest(selector)) resaltado.current?.click()
+  }, [selector, cercano])
+
+  return { estado, handlers: { onPointerMove, onPointerLeave, onClick }, resaltado }
+}
+
+/** El fondo que se mueve. Va primero adentro de un contenedor \`relative\`; los ítems, con \`relative\` para quedar arriba. */
+export function Deslizador({ estado, velocidad = 'rapida', className }: {
+  estado: Deslizable
+  /** rapida: hover · media: el activo de tabs y navegación. */
+  velocidad?: 'rapida' | 'media'
+  className?: string
+}) {
+  if (!estado.caja) return null
+  const { x, y, w, h } = estado.caja
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute top-0 left-0 ease-fluido',
+        estado.viaja ? 'transition-[transform,width,height,opacity]' : 'transition-opacity',
+        'motion-reduce:transition-opacity',
+        velocidad === 'media' ? 'duration-(--duracion-media)' : 'duration-(--duracion-rapida)',
+        className,
+      )}
+      style={{ transform: \`translate(\${x}px, \${y}px)\`, width: w, height: h, opacity: estado.visible ? 1 : 0 }}
+    />
+  )
+}
+
+/** Para menús de Radix, que marcan el ítem resaltado (mouse o teclado) con \`data-highlighted\`: el fondo lo sigue. Va como
+    primer hijo del contenido del menú, que tiene que ser \`relative\`. */
+export function ResalteDeMenu() {
+  const marca = useRef<HTMLSpanElement>(null)
+  const [estado, setEstado] = useState<Deslizable>(OCULTO)
+  const [peligro, setPeligro] = useState(false)
+  useLayoutEffect(() => {
+    const cont = marca.current?.parentElement
+    if (!cont) return
+    const actualizar = () => {
+      const el = cont.querySelector<HTMLElement>('[data-highlighted]')
+      if (el) setPeligro(el.dataset.variant === 'destructive')
+      setEstado((p) => siguiente(p, el ? medir(cont, el) : null))
+    }
+    const mo = new MutationObserver(actualizar)
+    mo.observe(cont, { attributes: true, subtree: true, attributeFilter: ['data-highlighted'] })
+    return () => mo.disconnect()
+  }, [])
+  return (
+    <>
+      <span ref={marca} hidden />
+      <Deslizador estado={estado} className={cn('rounded-md', peligro ? 'bg-destructive/10 dark:bg-destructive/20' : 'bg-surface-muted')} />
+    </>
+  )
+}
+`})))()}export{r as n,n as r,i as t};
