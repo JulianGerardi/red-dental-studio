@@ -63,7 +63,7 @@ const meta = {
   argTypes: {
     section: { control: 'select', options: Object.keys(SECCIONES), description: 'Sección abierta: queda en azul. En la app es la ruta; acá también cambia al tocar el menú.' },
     collapsed: { control: 'boolean', description: 'Expandido (218px) o colapsado (60px). En la app, con el botón de arriba del panel.' },
-    encounter: { control: 'inline-radio', options: ['sinEmpezar', 'enCurso', 'enPausa'], description: 'Start Encounter y Complete Encounter (verde) o Pending Encounter (ámbar).' },
+    encounter: { control: 'inline-radio', options: ['sinEmpezar', 'enCurso', 'enPausa'], description: 'Start encounter y Complete encounter (verde) o Resume encounter (ámbar), como red.dev.' },
     name: { control: 'text', description: 'Nombre del paciente: las iniciales de la foto salen de acá. Probá uno largo.' },
     open: {
       control: 'select',

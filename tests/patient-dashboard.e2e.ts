@@ -69,7 +69,8 @@ test('Pending signature aparece al dejar la Clinical note sin firmar y se va al 
   await screen.getByRole('button', /Pending signature/).tap()
   await screen.getByRole('button', 'Review and sign').tap()
   await expect(screen.getByRole('button', /Pending signature/)).toHaveCount(0)
-  await expect(screen.getByRole('button', /Start encounter/)).toBeVisible()
+  // Firmada, el encuentro pasa a Fulfilled y, como en red.dev, no hay botón.
+  await expect(screen.getByRole('button', /Start encounter|Completed/)).toHaveCount(0)
 })
 
 /* Algunos pacientes arrancan con la Clinical note sin firmar, para ver Pending signature sin hacer el flujo

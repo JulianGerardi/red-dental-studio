@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as EventoPuntero, type ReactNode } from 'react'
-import { ChevronDown, ChevronLeft, Crosshair, FileText, Maximize, Plus, Stethoscope, ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Crosshair, FileText, Maximize, Plus, Stethoscope, Trash2, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
-import { AvisoEncuentro, SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
+import { MotivoSinEncuentro, SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_TACHO, LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
 import { HOY, useFindingsPaciente, useGestionFindings } from '@/components/clinical/ExamLayout'
@@ -251,7 +252,7 @@ export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, o
 }
 
 /** Las placas del estudio; cada una dice cuántos findings tiene marcados. El + suma placas al mismo estudio. */
-export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, vertical }: {
+export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, onBorrar, vertical }: {
   estudio: EstudioRx
   /** En columna al costado de la placa, desde lg. */
   vertical?: boolean
@@ -259,14 +260,17 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, verti
   conteo: (placa: string) => number
   onElegir: (placa: string) => void
   onAgregar: () => void
+  /** El tacho de cada placa, que aparece al pasar el mouse (CON-1541). */
+  onBorrar?: (placa: string) => void
 }) {
   return (
     <div className={cn('flex gap-2 overflow-x-auto pb-1', vertical && 'lg:max-h-full lg:shrink-0 lg:flex-col lg:self-start lg:overflow-x-visible lg:overflow-y-auto lg:pb-0')} role="listbox" aria-label="Images in this exam">
       {estudio.placas.map((p, i) => {
         const n = conteo(p.id)
         return (
+          <div key={p.id} className="group relative shrink-0">
           <button
-            key={p.id} type="button" role="option" aria-selected={p.id === actual}
+            type="button" role="option" aria-selected={p.id === actual}
             aria-label={`Image ${i + 1}${n ? `, ${n} finding${n === 1 ? '' : 's'}` : ''}`}
             onClick={() => onElegir(p.id)}
             className={cn(
@@ -279,6 +283,16 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, verti
               <span className="bg-dash-blue absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">{n}</span>
             )}
           </button>
+          {/* Como red.dev: abajo a la derecha de la miniatura, sólo al pasar el mouse (o con foco). */}
+          {onBorrar && (
+            <button
+              type="button" onClick={() => onBorrar(p.id)} aria-label={`Delete image ${i + 1}`}
+              className={cn(ICONO_TACHO, 'absolute right-1 bottom-1 size-6 bg-surface opacity-0 shadow-xs group-hover:opacity-100 focus-visible:opacity-100')}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          )}
+          </div>
         )
       })}
       <button
@@ -359,12 +373,14 @@ export function FilaHallazgo({ punto, activo, elegido, accion, onActivo, onEnfoc
   )
 }
 
-export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolver, onAgregarImagenes, reviews, onReview }: {
+export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolver, onAgregarImagenes, onBorrarPlaca, reviews, onReview }: {
   estudios: EstudioRx[]
   estudio: EstudioRx
   onCambiarEstudio: (id: string) => void
   onVolver: () => void
   onAgregarImagenes: () => void
+  /** Borra la placa del estudio; si era la última, el estudio entero (CON-1541). */
+  onBorrarPlaca: (placa: string) => void
   reviews: ExamReview[]
   onReview: (nota: string) => void
 }) {
@@ -376,6 +392,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   const [tab, setTab] = useState<ExamPanelTab>('Findings')
   const [activo, setActivo] = useState<string | null>(null)
   const [elegido, setElegido] = useState<string | null>(null)
+  const [borrando, setBorrando] = useState<string | null>(null)
   /* Sin encuentro en curso no se marca ni se cambia nada, como red.dev; Review exam y sumar placas siguen (clinical-mode.md). */
   const conEncuentro = useConEncuentro()
   useEffect(() => { if (!conEncuentro) setMarcando(false) }, [conEncuentro])
@@ -434,8 +451,6 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   /* La geometría de los otros exámenes (ExamLayout): findings a la izquierda en 300 px y, a la derecha, la fila de
      acciones y el lienzo con todo el resto (clinical-mode.md, 2026-11-30). */
   return (
-    <div className="flex w-full flex-col gap-4">
-    <AvisoEncuentro que="mark findings or change their status" />
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]')}>
         <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
@@ -483,11 +498,13 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
             </div>
           )}
           acciones={(
-            <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
-              <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
-            </Button>
+            <MotivoSinEncuentro activo={!conEncuentro}>
+              <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
+                <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
+              </Button>
+            </MotivoSinEncuentro>
           )}
-          lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} />}
+          lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} onBorrar={setBorrando} />}
           onElegir={(id) => { setTab('Findings'); setElegido((e) => (e === id ? null : id)); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
           marcando={marcando} marcarConClic
           onMarcar={(x, y) => {
@@ -496,13 +513,29 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
           }}
         />
       </div>
-    </div>
 
       <NewConditionDrawer
         open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES_RX} elegirArea
         onSave={guardarCondicion}
         onClose={() => { if (!guardado.current) aviso.info('The mark was removed.'); setPendiente(null) }}
       />
+      {/* CON-1541, textos de red.dev: con findings no se borra; sin findings, se confirma y no se puede deshacer. */}
+      {borrando && (conteo(borrando) > 0 ? (
+        <ConfirmDialog
+          title="This image cannot be deleted" icon="warning" hideCancel confirmLabel="Cancel"
+          onConfirm={() => setBorrando(null)} onCancel={() => setBorrando(null)}
+        >
+          It has associated clinical findings. Please remove all associated conditions before deleting the image.
+        </ConfirmDialog>
+      ) : (
+        <ConfirmDialog
+          title="Do you want to delete this image?" tone="danger" icon="delete" confirmLabel="Confirm"
+          onCancel={() => setBorrando(null)}
+          onConfirm={() => { onBorrarPlaca(borrando); setBorrando(null); aviso.ok('The image has been successfully deleted.') }}
+        >
+          This action can’t be undone. The image will be permanently removed from the patient’s medical record.
+        </ConfirmDialog>
+      ))}
       <ReviewExamDialog open={revisando} onCancel={() => setRevisando(false)} onConfirm={(nota) => { onReview(nota); setRevisando(false); setTab('Review exam') }} />
       {dialogos}
     </div>

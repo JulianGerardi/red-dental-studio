@@ -417,19 +417,34 @@ test('New procedure: el buscador independiente elige un procedimiento de la list
   await expect(screen.getByText(/D2740 charted as planned/)).toBeVisible()
 })
 
-/* El encuentro como en CON-1612 y red.dev: en curso se completa, se pausa o se da el alta (clinical-mode.md, 2026-11-13). */
+/* El encuentro como el botón de red.dev (CON-1612; clinical-mode.md, 2026-11-30): en curso se pausa o se da el alta, en
+   pausa se retoma con Resume encounter, y con el alta el botón se va. */
 test('el encuentro empieza, se pausa, se retoma y se da el alta desde su menú', async ({ app, screen }) => {
   await app.open('/patients/john-smith/clinical-mode')
-  await expect(screen.getByRole('button', 'Encounter options')).toHaveCount(0)
   await screen.getByRole('button', /Start encounter/).first().tap()
   await expect(screen.getByRole('button', /Complete encounter/).first()).toBeVisible()
   await screen.getByRole('button', 'Encounter options').tap()
   await screen.getByRole('menuitem', /Pause encounter/).tap()
-  await expect(screen.getByRole('button', /Pending encounter/).first()).toBeVisible()
+  await expect(screen.getByRole('button', /Resume encounter/).first()).toBeVisible()
   await screen.getByRole('button', 'Encounter options').tap()
+  await expect(screen.getByRole('menuitem', /Complete encounter/)).toHaveCount(0)
   await screen.getByRole('menuitem', /Discharge patient/).tap()
-  await expect(screen.getByText('Patient discharged.')).toBeVisible()
-  await expect(screen.getByRole('button', /Start encounter/).first()).toBeVisible()
+  await expect(screen.getByText('The encounter has been updated to Discharged.')).toBeVisible()
+  await expect(screen.getByRole('button', /Start encounter|Complete encounter|Resume encounter/)).toHaveCount(0)
+})
+
+/* Planned: el menú cancela el encuentro con un motivo obligatorio, como red.dev; cancelado, no hay botón. */
+test('Cancel encounter pide un motivo y saca el botón', async ({ app, screen }) => {
+  await app.open('/patients/john-smith/clinical-mode')
+  await screen.getByRole('button', 'Encounter options').tap()
+  await screen.getByRole('menuitem', /Cancel encounter/).tap()
+  const dialogo = screen.getByRole('dialog', 'Cancel encounter')
+  await expect(dialogo.getByRole('button', 'Confirm')).toBeDisabled()
+  await dialogo.getByRole('button', 'Reason').tap()
+  await dialogo.getByRole('button', 'Patient illness').tap()
+  await dialogo.getByRole('button', 'Confirm').tap()
+  await expect(screen.getByText('The encounter has been updated to Cancelled.')).toBeVisible()
+  await expect(screen.getByRole('button', /Start encounter/)).toHaveCount(0)
 })
 
 /* CON-4153: Complete encounter abre End Encounter con los procedimientos del turno. Las fases van en orden en el mismo
@@ -486,8 +501,8 @@ test('End Encounter registra fases en orden, completa antes de tiempo y cierra e
   await editar.getByRole('button', 'Cancel').tap()
 
   await drawer.getByRole('button', 'End Encounter').tap()
-  await expect(screen.getByText('Encounter completed.')).toBeVisible()
-  await expect(screen.getByRole('dialog', 'Clinical note')).toBeVisible()
+  await expect(screen.getByText('The encounter has been updated to Completed.')).toBeVisible()
+  await expect(screen.getByRole('dialog', 'Encounter completed')).toBeVisible()
 })
 
 /* Vitals como red.dev (CON-1575, CON-2827 a CON-2830, CON-3188): arranca vacío, cada valor muestra su categoría de Jira, el

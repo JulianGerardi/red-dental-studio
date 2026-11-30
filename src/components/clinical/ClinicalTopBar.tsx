@@ -3,11 +3,12 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
   ChevronLeft, ChevronDown,
-  Pause, FileText, CircleCheck, LogOut,
+  Pause, FileText, LogOut, XCircle,
 } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import { BOTON_ENCUENTRO, type EstadoEncuentro } from '@/lib/encuentro'
+import { BOTON_ENCUENTRO, MOTIVOS_CANCELACION, NOMBRE_ESTADO, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { SelectField } from '@/components/patients/form'
 import { BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
@@ -138,16 +139,21 @@ export function ResumenWorkflow({ k, progreso, onAbrir }: { k: TipoBadge; progre
    cuenta como Remind me later, igual que en cualquier otro ConfirmDialog. Sin firmar, el panel del paciente muestra
    Pending Signature (lib/notaClinica). */
 export function ClinicalNoteDialog({ open, onClose, paciente, onFirmar }: { open: boolean; onClose: () => void; paciente: string; onFirmar?: () => void }) {
+  const [encuentro, setEncuentro] = useEstadoEncuentro()
   if (!open) return null
   return (
     <ConfirmDialog
-      title="Clinical note"
+      title="Encounter completed"
       confirmLabel="Review and sign"
       cancelLabel="Remind me later"
       onCancel={() => { onClose(); setNotaPendiente(paciente, true); aviso.info('We will remind you to sign the clinical note.') }}
-      onConfirm={() => { onClose(); setNotaPendiente(paciente, false); onFirmar?.(); aviso.ok('Clinical note signed.') }}
+      onConfirm={() => {
+        onClose(); setNotaPendiente(paciente, false); onFirmar?.(); aviso.ok('Clinical note signed.')
+        /* Con la nota firmada el encuentro pasa a Fulfilled y, como en red.dev, ya no hay botón (CON-2727). */
+        if (encuentro === 'completado') setEncuentro('sinEncuentro')
+      }}
     >
-      <p>The clinical encounter has been completed.<br />You can sign the clinical note now or defer the signature and complete it later.</p>
+      <p>The encounter has been completed successfully. Would you like to review and sign the Clinical Note now?</p>
     </ConfirmDialog>
   )
 }
@@ -166,27 +172,97 @@ const CATEGORIA_DE: Record<string, Categoria> = {
   allergies: 'Allergies',
 }
 
-/* Las opciones del encuentro (CON-1612, como red.dev), las mismas en la barra de Clinical Mode y en la ficha: en curso se
-   pausa, en pausa se completa, y en los dos se da el alta. Ver clinical-mode.md (2026-11-13). */
-export function OpcionesEncuentro({ estado, onCambiar, onCompletar }: {
+/** El aviso de red.dev al cambiar de estado: "The encounter has been updated to In progress." */
+export const avisoEstado = (nombre: string) => `The encounter has been updated to ${nombre}.`
+
+/* Las opciones del encuentro, como el menú del botón de red.dev (CON-1612): sin empezar, Cancel encounter; en curso, Pause
+   encounter y Discharge patient; en pausa, sólo Discharge patient (Resume es el botón). Ver clinical-mode.md (2026-11-30). */
+export function OpcionesEncuentro({ estado, onCambiar, onCancelar }: {
+  estado: EstadoEncuentro
+  onCambiar: (estado: EstadoEncuentro, mensaje: string) => void
+  /** Cancel encounter abre la pregunta con el motivo. */
+  onCancelar?: () => void
+  /** Ya no se usa: completar es el botón, no el menú. Queda para las stories viejas. */
+  onCompletar?: () => void
+}) {
+  const alta = () => { cerrarEncuentroHoy('Discharged'); onCambiar('sinEncuentro', avisoEstado('Discharged')) }
+  if (estado === 'sinEmpezar') {
+    return (
+      <DropdownMenuItem className="text-field-error focus:bg-dash-bad-bg focus:text-field-error" onSelect={() => onCancelar?.()}>
+        <XCircle /> Cancel encounter
+      </DropdownMenuItem>
+    )
+  }
+  return (
+    <>
+      {estado === 'enCurso' && (
+        <DropdownMenuItem onSelect={() => onCambiar('enPausa', avisoEstado(NOMBRE_ESTADO.enPausa))}>
+          <Pause /> Pause encounter
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={alta}>
+        <LogOut /> Discharge patient
+      </DropdownMenuItem>
+    </>
+  )
+}
+
+/** El botón del encuentro de red.dev, el mismo en la barra de Clinical Mode y en la ficha: no está sin encuentro creado,
+    Completed queda apagado, y cada estado lleva su menú. */
+export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, ancho, abierto }: {
   estado: EstadoEncuentro
   onCambiar: (estado: EstadoEncuentro, mensaje: string) => void
   onCompletar: () => void
+  /** Al empezar (la ficha lleva a Clinical Mode). */
+  onIniciar?: () => void
+  /** A todo el ancho (la ficha). */
+  ancho?: boolean
+  /** El menú abierto (Storybook). */
+  abierto?: boolean
 }) {
+  const [cancelando, setCancelando] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  if (estado === 'sinEncuentro') return null
+  const boton = BOTON_ENCUENTRO[estado]
+  const conMenu = estado !== 'completado'
   return (
     <>
-      {estado === 'enCurso' ? (
-        <DropdownMenuItem onSelect={() => onCambiar('enPausa', 'Encounter paused.')}>
-          <Pause /> Pause encounter
-        </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem onSelect={onCompletar}>
-          <CircleCheck /> Complete encounter
-        </DropdownMenuItem>
+      <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold', ancho ? 'w-full' : 'max-md:w-full', boton.clase)}>
+        <button
+          type="button" disabled={estado === 'completado'}
+          onClick={() => {
+            if (estado === 'sinEmpezar') { onCambiar('enCurso', avisoEstado(NOMBRE_ESTADO.enCurso)); onIniciar?.() }
+            else if (estado === 'enPausa') onCambiar('enCurso', avisoEstado(NOMBRE_ESTADO.enCurso))
+            else if (estado === 'enCurso') onCompletar()
+          }}
+          className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 py-2 pl-3.5 whitespace-nowrap disabled:cursor-default', conMenu ? 'rounded-l-lg pr-1' : 'rounded-lg pr-3.5', FOCO)}
+        >
+          <boton.Icono className="size-3.5 shrink-0" /> <span className="truncate">{boton.label}</span>
+        </button>
+        {conMenu && (
+          <DropdownMenu {...(abierto ? { open: true, modal: false } : {})}>
+            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group rounded-r-lg px-2 py-2 opacity-80 hover:opacity-100', FOCO)}>
+              <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[200px]">
+              <OpcionesEncuentro estado={estado} onCambiar={onCambiar} onCancelar={() => { setMotivo(''); setCancelando(true) }} />
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </span>
+      {/* Cancel Encounter de red.dev: el motivo es obligatorio. */}
+      {cancelando && (
+        <ConfirmDialog
+          title="Cancel encounter" tone="danger" icon="warning" confirmLabel="Confirm" confirmDisabled={!motivo}
+          onCancel={() => setCancelando(false)}
+          onConfirm={() => { setCancelando(false); onCambiar('sinEncuentro', avisoEstado('Cancelled')) }}
+        >
+          <div className="flex flex-col gap-3">
+            <p>Please select the reason for cancelling this encounter.</p>
+            <SelectField label="Reason" hideLabel placeholder="Select a reason" options={MOTIVOS_CANCELACION} value={motivo || undefined} onChange={setMotivo} />
+          </div>
+        </ConfirmDialog>
       )}
-      <DropdownMenuItem onSelect={() => { cerrarEncuentroHoy('Discharged'); onCambiar('sinEmpezar', 'Patient discharged.') }}>
-        <LogOut /> Discharge patient
-      </DropdownMenuItem>
     </>
   )
 }
@@ -208,7 +284,7 @@ export function ClinicalTopBar({
   const [revisar, setRevisar] = useState(false)
   const procedimientosCita = useProcedimientosCita()
   /* El encuentro queda en Patient Summary como Completed, con la nota sin firmar hasta que se firme (CON-2726). */
-  const cerrar = () => { cerrarEncuentroHoy('Completed'); onEncuentro('sinEmpezar', 'Encounter completed.'); setNota(true) }
+  const cerrar = () => { cerrarEncuentroHoy('Completed'); onEncuentro('completado', avisoEstado(NOMBRE_ESTADO.completado)); setNota(true) }
   const completar = () => (procedimientosCita.length ? setRevisar(true) : cerrar())
 
   const cuenta = (c: Contador) =>
@@ -286,8 +362,6 @@ export function ClinicalTopBar({
     )
   })
 
-  const boton = BOTON_ENCUENTRO[encuentro]
-
   return (
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
@@ -320,30 +394,8 @@ export function ClinicalTopBar({
 
       <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
         <span className="flex shrink-0 items-center gap-2">{pastillas}</span>
-        {/* El mismo botón que la ficha del paciente (lib/encuentro); sin empezar no hay menú. */}
-        <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold max-md:w-full', boton.clase)}>
-          <button
-            type="button"
-            onClick={() => {
-              if (encuentro === 'sinEmpezar') onEncuentro('enCurso', 'Encounter started.')
-              else if (encuentro === 'enPausa') onEncuentro('enCurso', 'Encounter resumed.')
-              else completar()
-            }}
-            className={cn('flex flex-1 items-center justify-center gap-2 py-2 pl-3.5 whitespace-nowrap', encuentro === 'sinEmpezar' ? 'rounded-lg pr-3.5' : 'rounded-l-lg pr-1', FOCO)}
-          >
-            <boton.Icono className="size-3.5 shrink-0" /> {boton.label}
-          </button>
-          {encuentro !== 'sinEmpezar' && (
-            <DropdownMenu>
-              <DropdownMenuTrigger aria-label="Encounter options" className={cn('group rounded-r-lg px-2 py-2 opacity-80 hover:opacity-100', FOCO)}>
-                <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[200px]">
-                <OpcionesEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </span>
+        {/* El mismo botón que la ficha del paciente (BotonEncuentro), como red.dev. */}
+        <BotonEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />
       </span>
 
       {/* Categoría clínica: el popover del dashboard del paciente, con alta,
