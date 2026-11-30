@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Fecha junto a la pill, iconografía dental y filas de Existing / Planned ([#284](https://github.com/JulianGerardi/red-dental-studio/pull/284))
+- **`ui/fecha`** (nuevo): `<Fecha fecha="05/14/2026" />`, gris con calendario, al lado de la pill de findings y de las
+  condiciones de Treatment plan. La fecha ya no va en azul.
+- **Íconos de área** (`IconoDental` en `ScopeIcons`): diente, superficie, cuadrante, arcada y boca con trazo de lucide;
+  `tooth.svg`, `arch.svg` y `mouth.svg` dejan de usarse. Mouth lleva la boca y la cara de landmark va en blanco.
+- **Filas para elegir** (Existing / Planned de New Procedure, New Condition, `ConditionRow`): `TARJETA_INTERNA` +
+  `CAJA_FILA[estado]`, sin borde ni stroke rojo; código y área en `Pill` arriba, descripción debajo.
+
 ### Microanimaciones fase 5 y texto del activo que viaja con su fondo ([#283](https://github.com/JulianGerardi/red-dental-studio/pull/283))
 - **`CapaActiva`** (`lib/movimiento`): el azul del activo viaja con el texto blanco recortado a su forma. Lo usan
   `ui/tabs` y la botonera de exámenes de Clinical mode, que ya no funde dos botones ni corre la fila. Debajo, todas las

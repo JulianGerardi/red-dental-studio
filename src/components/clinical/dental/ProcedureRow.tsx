@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
 import type { ProcedureOption, ProcedureScope } from './data'
@@ -11,14 +12,16 @@ import type { ProcedureOption, ProcedureScope } from './data'
 export type EstadoFila = 'default' | 'selected' | 'inactive' | 'error' | 'disabled'
 export const ESTADOS_FILA: EstadoFila[] = ['default', 'selected', 'inactive', 'error', 'disabled']
 
-/* Default y Selected con el filo de las cards internas y TARJETA_SELECCIONADA (README, *Seleccionado*, 2026-11-30). */
-const CAJA: Record<EstadoFila, string> = {
-  default: 'border-transparent bg-surface shadow-inner-card hover:bg-surface-muted',
-  selected: `border-transparent ${TARJETA_SELECCIONADA}`,
-  inactive: 'border-input-inactive bg-input-inactive-bg',
-  error: 'border-field-error bg-dash-bad-bg',
-  disabled: 'border-transparent bg-surface-muted shadow-inner-card',
+/* La caja de una fila para elegir (procedimiento o condición): la card interna de la app, sin borde; elegida con
+   TARJETA_SELECCIONADA y el error en rojo suave, sin stroke (clinical-mode.md, 2026-11-30, "Filas de Existing / Planned"). */
+export const CAJA_FILA: Record<EstadoFila, string> = {
+  default: 'bg-surface hover:bg-surface-muted',
+  selected: TARJETA_SELECCIONADA,
+  inactive: 'bg-input-inactive-bg',
+  error: 'bg-dash-bad-bg',
+  disabled: 'bg-surface-muted',
 }
+const CAJA = CAJA_FILA
 const CODIGO: Record<EstadoFila, string> = {
   default: 'text-dash-blue', selected: 'text-dash-blue', inactive: 'text-ink-muted', error: 'text-required', disabled: 'text-ink-faint',
 }
@@ -60,16 +63,17 @@ export function ProcedureRow({
 }) {
   const apagada = estado === 'disabled'
   return (
-    <div className={cn('flex w-full items-center gap-2 rounded-md border px-3 py-[11px] transition-colors', CAJA[estado])}>
-      <button type="button" disabled={apagada} onClick={onSelect} aria-pressed={estado === 'selected'} className="min-w-0 flex-1 text-left text-xs outline-none disabled:cursor-not-allowed">
-        <span className={cn('font-bold', CODIGO[estado])}>{procedure.code} - </span>
-        <span className={cn('font-medium', TEXTO[estado])}>{procedure.label}</span>
-        <span className="mt-1 block">
-          <span className={cn('rounded px-1.5 py-0.5 text-[11px] font-semibold', apagada || estado === 'inactive' ? 'bg-surface-muted text-ink-muted' : 'bg-dash-count-bg text-dash-blue')}>{procedure.area}</span>
+    <div className={cn(TARJETA_INTERNA, 'flex w-full items-start gap-2 p-3 transition-colors', CAJA[estado])}>
+      <button type="button" disabled={apagada} onClick={onSelect} aria-pressed={estado === 'selected'} aria-label={`${procedure.code} - ${procedure.label}, ${procedure.area}${validacion && !validacion.aplica ? `. Does not apply: ${validacion.motivo}` : ''}`} className="flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-sm text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed">
+        {/* Como la card de finding: arriba el código y su área, debajo la descripción. */}
+        <span className="flex flex-wrap items-center gap-2">
+          <span className={cn('font-bold', CODIGO[estado])}>{procedure.code}</span>
+          <Pill tone={apagada || estado === 'inactive' ? 'neutral' : 'info'} size="sm">{procedure.area}</Pill>
         </span>
+        <span className={cn('font-medium', TEXTO[estado])}>{procedure.label}</span>
         {validacion && (validacion.aplica
-          ? <span className="mt-1.5 flex items-center gap-1.5 text-[11px] text-dash-ok-fg"><CircleCheck className="size-3.5 shrink-0" />Applies</span>
-          : <span className="mt-1.5 flex items-start gap-1.5 text-[11px] text-field-error"><CircleAlert className="mt-px size-3.5 shrink-0" />Does not apply: {validacion.motivo}</span>)}
+          ? <span className="flex items-center gap-1.5 text-[11px] text-dash-ok-fg"><CircleCheck className="size-3.5 shrink-0" />Applies</span>
+          : <span className="flex items-start gap-1.5 text-[11px] text-field-error"><CircleAlert className="mt-px size-3.5 shrink-0" />Does not apply: {validacion.motivo}</span>)}
       </button>
       <TooltipProvider delayDuration={200}>
         <span className="flex shrink-0 items-center gap-2">
@@ -101,7 +105,7 @@ export function ConditionRow({
   return (
     <button
       type="button" onClick={onClick} disabled={estado === 'disabled'} aria-pressed={estado === 'selected'}
-      className={cn('flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed', CAJA[estado])}
+      className={cn(TARJETA_INTERNA, 'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed', CAJA[estado])}
     >
       <span className={cn('min-w-0 text-[11px] leading-[25px] font-semibold', estado === 'inactive' ? 'text-ink-muted' : estado === 'disabled' ? 'text-ink-faint' : 'text-ink')}>{label}</span>
       <TooltipProvider delayDuration={200}>

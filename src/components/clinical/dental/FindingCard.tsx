@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
-import { Calendar } from 'lucide-react'
 import { STATUS_STYLE, type Finding } from './data'
 import { TONO_ESTADO } from './DatosHallazgo'
 import { Pill } from '@/components/ui/pill'
 import { TARJETA_CON_BARRA } from '@/lib/estilos'
+import { Fecha } from '@/components/ui/fecha'
 
 /* Card de finding, compartida por el panel del exam y las confirmaciones.
    `action` llena la esquina superior derecha -el menú en el panel, un tilde
@@ -25,9 +25,7 @@ export function FindingCard({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {marca}
           <Pill tone={TONO_ESTADO[finding.status]} size="sm">{finding.status}</Pill>
-          <span className="text-dash-blue flex items-center gap-1 text-[11px] font-semibold">
-            <Calendar className="size-2.5" /> {finding.date}
-          </span>
+          <Fecha fecha={finding.date} />
         </div>
         {action}
       </div>
