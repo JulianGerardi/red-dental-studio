@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dental Treatment Plan & Informed Consent — {{patient_name}}</title>
+<title>{{case_name}} — {{patient_name}}</title>
 <style>
 @page { size: A4; margin: 18mm 18mm 20mm;
-  @bottom-left { content: "{{{practice_name}}} · Informed consent for dental treatment · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
+  @bottom-left { content: "{{{practice_name}}} · Treatment acceptance consent · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
 * { box-sizing: border-box; }
@@ -120,65 +120,30 @@ h2 + h3 { margin-top: 2pt; }
 <main class="hoja">
 <header class="membrete">
 <div class="clinica"><span class="iniciales">{{practice_initials}}</span><div class="datos"><b>{{practice_name}}</b><span>{{location_name}} · {{location_address}}</span><span>{{practice_phone}} · {{practice_email}}</span></div></div>
-<dl class="ficha"><div class="quien">{{provider_name}}</div>{{#patient_name}}<div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{/patient_name}}{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#case_name}}<div><dt>Treatment plan:</dt> <dd>{{case_name}}</dd></div>{{/case_name}}{{#plan_date}}<div><dt>Plan date:</dt> <dd>{{plan_date}}</dd></div>{{/plan_date}}{{#plan_type}}<div><dt>Plan type:</dt> <dd>{{plan_type}}</dd></div>{{/plan_type}}{{#sent_date}}<div><dt>Consent sent:</dt> <dd>{{sent_date}}</dd></div>{{/sent_date}}</dl>
+<dl class="ficha"><div class="quien">{{provider_name}}</div>{{#patient_name}}<div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{/patient_name}}{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#patient_id}}<div><dt>Patient ID:</dt> <dd>{{patient_id}}</dd></div>{{/patient_id}}{{#treatment_plan_name}}<div><dt>Treatment plan:</dt> <dd>{{treatment_plan_name}}</dd></div>{{/treatment_plan_name}}{{#total_patient_portion}}<div><dt>Patient portion:</dt> <dd>{{total_patient_portion}}</dd></div>{{/total_patient_portion}}{{#sent_date}}<div><dt>Consent sent:</dt> <dd>{{sent_date}}</dd></div>{{/sent_date}}</dl>
 </header>
-<p class="tipo">Treatment plan &amp; consent</p>
-<h1>Dental Treatment Plan & Informed Consent</h1>
-<p class="aviso">This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent.</p>
+<p class="tipo">Treatment acceptance consent</p>
+<h1>{{case_name}}</h1>
 <section>
-<h2>Treatment plan summary</h2>
-<p class="texto">{{plan_type_description}}</p>
-{{#visits}}<div class="grupo"><p class="grupo-titulo"><span>{{visit_name}} · {{visit_fee}}</span></p><table class="tabla">
-<thead><tr><th>CDT procedure</th><th style="width:11%">Tooth/area</th><th style="width:18%">Finding</th><th style="width:20%">Diagnosis</th><th style="width:7%">Phase</th><th class="der" style="width:11%">Fee</th></tr></thead>
-<tbody>{{#procedures}}<tr><td>{{code}} - {{description}}</td><td>{{anatomic_area}}</td><td>{{#findings}}<span class="sub">{{description}}</span>{{/findings}}{{^findings}}None{{/findings}}</td><td>{{#diagnoses}}<span class="sub">{{code}} · {{description}}</span>{{/diagnoses}}{{^diagnoses}}None{{/diagnoses}}</td><td>{{phase}}</td><td class="der">{{fee}}</td></tr>{{/procedures}}
-{{^procedures}}<tr><td class="vacio" colspan="6">No procedures.</td></tr>{{/procedures}}</tbody>
-</table></div>{{/visits}}
-<div class="importes"><dl><div><dt>Total case estimate</dt><dd>{{case_total}}</dd></div><div><dt>Estimated insurance portion</dt><dd>{{total_insurance_portion}}</dd></div><div><dt>Estimated deductible applied</dt><dd>{{deductible_applied}}</dd></div><div><dt>Estimated insurance adjustments</dt><dd>{{total_insurance_adjustments}}</dd></div><div><dt>Estimated patient portion</dt><dd>{{total_patient_portion}}</dd></div></dl><p class="nota">Insurance estimates are NOT guarantees of payment. Patient responsible for all balances.</p></div>
+<h2>Accepted treatment</h2>
+<table class="tabla">
+<thead><tr><th style="width:9%">Code</th><th>Description</th><th style="width:12%">Area</th><th class="der" style="width:10.5%">Fee</th><th class="der" style="width:10.5%">Insurance</th><th class="der" style="width:11.5%">Adjustment</th><th class="der" style="width:10.5%">Patient</th></tr></thead>
+<tbody>{{#procedures}}<tr><td>{{code}}</td><td>{{description}}{{#findings}}<span class="sub"><b>Finding:</b> {{description}}</span>{{/findings}}{{#diagnoses}}<span class="sub"><b>Diagnosis:</b> {{code}} · {{description}}</span>{{/diagnoses}}</td><td>{{anatomic_area}}</td><td class="der">{{fee}}</td><td class="der">{{insurance_portion}}</td><td class="der">{{insurance_adjustment}}</td><td class="der">{{patient_portion}}</td></tr>{{/procedures}}
+{{^procedures}}<tr><td class="vacio" colspan="7">No procedures.</td></tr>{{/procedures}}</tbody>
+</table>
 </section>
 <section>
-<h2>Plan discussion</h2>
-<p class="rotulo">Benefits and goals</p><ul class="lista">{{#benefits}}<li>{{text}}</li>{{/benefits}}{{^benefits}}<li>None.</li>{{/benefits}}</ul>
-<p class="rotulo">Risks</p><ul class="lista">{{#risks}}<li>{{text}}</li>{{/risks}}{{^risks}}<li>None.</li>{{/risks}}</ul>
-<p class="rotulo">Alternatives</p><ul class="lista">{{#alternatives}}<li>{{text}}</li>{{/alternatives}}{{^alternatives}}<li>None.</li>{{/alternatives}}</ul>
-<p class="rotulo">Indications</p><ul class="lista">{{#indications}}<li>{{text}}</li>{{/indications}}{{^indications}}<li>None.</li>{{/indications}}</ul>
-<p class="rotulo">Consequences of no treatment</p><ul class="lista">{{#consequences}}<li>{{text}}</li>{{/consequences}}{{^consequences}}<li>None.</li>{{/consequences}}</ul>
+<h2>Estimate</h2>
+<div class="importes"><dl><div><dt>Plan case total</dt><dd>{{case_total}}</dd></div><div><dt>Insurance portion</dt><dd>{{total_insurance_portion}}</dd></div><div><dt>Insurance adjustments</dt><dd>{{total_insurance_adjustments}}</dd></div><div><dt>Patient portion</dt><dd>{{total_patient_portion}}</dd></div></dl><p class="nota">The patient portion includes {{deductible_applied}} of deductible. Estimates are not a guarantee of coverage or payment. Final insurance benefits and patient responsibility may vary.</p></div>
 </section>
 <section>
-<h2>Purpose, scope, and shared understanding</h2>
-<p class="texto">This plan was developed to achieve the goal stated above. The recommended procedures, sequence, and timing are designed to meet that goal safely and predictably. This plan is designed as a complete system; partial completion may compromise outcomes. No guarantee or warranty has been made regarding the outcome of treatment. Plan risks include those that a reasonable person would consider significant in deciding whether to proceed.</p>
-</section>
-<section>
-<h2>Plan modification</h2>
-<p class="texto">The plan may need to change based on clinical findings, healing response, unforeseen conditions, patient preferences, and/or financial considerations. If material changes are recommended, they will be discussed with you and documented.</p>
-</section>
-<section>
-<h2>Changes in goals or preferences</h2>
-<p class="texto">If you change the purpose of care (for example, selective/cosmetic care, delaying phases, or declining key steps):</p><ul class="lista"><li>Outcomes may be worse or unpredictable.</li><li>The provider may revise the plan.</li><li>A new consent and/or financial agreement may be required.</li><li>The provider may determine it is not appropriate or safe to continue.</li></ul>
-</section>
-<section>
-<h2>Partial treatment / withdrawal</h2>
-<ul class="lista"><li>Starting but not completing the plan may worsen your condition or lead to unpredictable outcomes.</li><li>If you stop treatment after it has begun, you remain responsible for services already provided and any services currently in process.</li><li>No refunds are provided for completed services.</li><li>Laboratory, imaging, tests, reports, implant, and other custom material costs already incurred may still be owed.</li><li>The provider is not responsible for outcomes related to incomplete treatment.</li></ul>
-</section>
-<section>
-<h2>Patient responsibilities</h2>
-<ul class="lista"><li>Attend scheduled appointments and follow the recommended sequence.</li><li>Follow home care and post-treatment instructions.</li><li>Tell us about changes in your health, medications, or allergies.</li><li>Communicate concerns or changes in preferences promptly.</li><li>Missed appointments or delays may require re-evaluation and/or retreatment and may result in additional charges.</li></ul>
-</section>
-<section>
-<h2>Provider discretion and safety</h2>
-<p class="texto">Treatment may be modified, delayed, or discontinued by the provider based on changes in clinical findings, inability to achieve conditions consistent with the standard of care, patient noncompliance, or other factors that compromise safe and effective treatment. This includes but is not limited to the following:</p><ul class="lista"><li>Clinical conditions change or treatment cannot be completed to an acceptable standard of care.</li><li>A referral to a specialist or a different setting is recommended.</li><li>Repeated noncompliance prevents safe, effective, or predictable care.</li><li>Behavior that interferes with the safe, respectful, and effective delivery of care.</li><li>Communication breaks down or mutual trust is lost such that effective care is not possible.</li></ul><p class="texto">If treatment is discontinued, when possible the office will provide reasonable notice and, upon request, assist with referral and/or transfer of records. You remain responsible for services already provided.</p><p class="texto">All records are handled in accordance with applicable privacy laws, including the Health Insurance Portability and Accountability Act (HIPAA), and our Notice of Privacy Practices.</p>
-</section>
-<section>
-<h2>Affirmations</h2>
-<ul class="casillas"><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>I understand the benefits, risks/limitations, alternatives, and the consequences of no treatment.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>My goals, timeline, and financial considerations have been discussed.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>I have read this document, had my questions answered, and understand my responsibilities.</li></ul>
-</section>
-<section>
-<h2>Authorization and consent</h2>
-<p class="texto">I accept this treatment plan and its conditions and authorize the provider to proceed with the recommended and agreed-upon components. I understand this is plan-level consent and that additional procedure-specific consents may be obtained at the time of treatment. I confirm that I have the legal authority to provide consent for this treatment. I understand that I may withdraw consent at any time prior to or during treatment, which may require modification or discontinuation of care. All sections of this document were reviewed and completed prior to signing.</p>
+<h2>Consent</h2>
+<div class="prosa">{{{consent_text_html}}}</div>
 </section>
 <div class="cierre">
 <section>
-<h2>Provider attestation</h2>
-<p class="texto">I, {{provider_name}}, hereby attest that:</p><ul class="lista"><li>Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Patient education materials were reviewed and provided.</li><li>Discussion occurred in understandable language/terms.</li><li>Patient demonstrated understanding and appears capacity to consent.</li><li>Financial policies were explained.</li><li>No guarantees of outcomes were made.</li><li>This plan reflects the current standard of care.</li></ul>
+<h2>Patient acknowledgment</h2>
+<ul class="casillas"><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>I have reviewed the treatment and the procedures listed above.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>I understand the estimated cost and that it may change if the treatment changes.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>I understand the risks, benefits, and alternatives explained by my provider.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}">{{#patient_signed_date}}<svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{/patient_signed_date}}</span>I accept the treatment described in this document.</li></ul>
 </section>
 <div class="firmas"><div class="firma">
 <div class="trazo">{{#patient_signed_date}}{{#patient_signature_image}}<img src="{{patient_signature_image}}" alt="Signature of {{patient_name}}">{{/patient_signature_image}}{{^patient_signature_image}}<span class="escrita">{{patient_name}}</span>{{/patient_signature_image}}{{/patient_signed_date}}{{^patient_signed_date}}<span class="pendiente">Pending signature</span>{{/patient_signed_date}}</div>
@@ -191,7 +156,7 @@ h2 + h3 { margin-top: 2pt; }
 </div></div>
 </div>
 
-<footer class="pie-pantalla"><span>{{practice_name}} · Informed consent for dental treatment · {{patient_name}}</span></footer>
+<footer class="pie-pantalla"><span>{{practice_name}} · Treatment acceptance consent · {{patient_name}}</span></footer>
 </main>
 </body>
 </html>
