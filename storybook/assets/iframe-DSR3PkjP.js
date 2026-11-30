@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BuWDJ-q8.js";e();
