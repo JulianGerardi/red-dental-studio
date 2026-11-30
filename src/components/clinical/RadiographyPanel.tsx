@@ -80,6 +80,9 @@ export function RadiographyPanel() {
 
   const estudio = estudios.find((e) => e.id === abierto)
 
+  /* CON-1659: el estudio lista a los providers que colaboraron; quien suma algo pasa a figurar. */
+  const colaborar = (id: string) => setEstudios((es) => es.map((e) => (e.id === id && !e.profesionales.includes('Elena Martinez') ? { ...e, profesionales: [...e.profesionales, 'Elena Martinez'] } : e)))
+
   function guardar(archivos: ArchivoSubido[]) {
     const destino = subiendo === 'nuevo' ? `rx-${Date.now()}` : subiendo!
     const placas: PlacaRx[] = archivos.map((a, i) => {
@@ -90,7 +93,7 @@ export function RadiographyPanel() {
     /* Un estudio nuevo entra primero (el más reciente) y con el profesional de la sesión; al sumar, vuelve al visor. */
     setEstudios((es) => subiendo === 'nuevo'
       ? [{ id: destino, fecha: HOY, profesionales: ['Elena Martinez'], placas }, ...es]
-      : es.map((e) => (e.id === destino ? { ...e, placas: [...e.placas, ...placas] } : e)))
+      : es.map((e) => (e.id === destino ? { ...e, placas: [...e.placas, ...placas], profesionales: e.profesionales.includes('Elena Martinez') ? e.profesionales : [...e.profesionales, 'Elena Martinez'] } : e)))
     setSubiendo(null)
     setAbierto(subiendo === 'nuevo' ? null : destino)
   }
@@ -105,6 +108,7 @@ export function RadiographyPanel() {
       <RadiographyViewer
         estudios={estudios} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
         onAgregarImagenes={() => { setSubiendo(estudio.id); setAbierto(null) }}
+        onColaborar={() => colaborar(estudio.id)}
         onBorrarPlaca={(placa) => {
           const quedan = estudio.placas.filter((p) => p.id !== placa)
           /* Sin placas no queda estudio: se va de la grilla y se vuelve a ella, como red.dev. */
@@ -131,7 +135,12 @@ export function RadiographyPanel() {
 
   return (
     <ExamLayout findings={false} extra={acciones}>
-      {filas.length === 0 ? (
+      {!estudios.length ? (
+        /* Sin estudios, el vacío de red.dev. */
+        <div className={TARJETA_PANEL}>
+          <EmptyState icon={Images} title="There are no results for this exam" className="py-14" />
+        </div>
+      ) : filas.length === 0 ? (
         <div className={TARJETA_PANEL}>
           <EmptyState icon={Search} title="No exams found" detail={`Nothing matches "${q}". Try another date or provider.`} className="py-14" />
         </div>

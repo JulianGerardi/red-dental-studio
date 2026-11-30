@@ -5,7 +5,7 @@ import { aviso } from '@/components/ui/toaster'
 import { buttonClasses } from '@/components/ui/button'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { registroDeHallazgo, useVerRegistro } from '@/components/clinical/RecordDetail'
-import { ExamPanelHeader } from './dental/ExamPanelHeader'
+import { ExamPanelHeader, MOTIVO_NO_FINDING_CON_CONDICIONES, MOTIVO_NO_FINDING_YA_MARCADO, MOTIVO_REVIEW_SIN_CONDICIONES, MOTIVO_REVIEW_YA_HECHO } from './dental/ExamPanelHeader'
 import { ReviewList, type ExamReview } from './dental/ReviewList'
 import { ReviewExamDialog } from './dental/ReviewExamDialog'
 import { FindingCard } from './dental/FindingCard'
@@ -164,6 +164,32 @@ export const useFindingsEstado = () => useContext(FindingsCtx)
 /** Extraoral e Intraoral: las regiones elegidas en el gráfico, sobre las que se carga lo nuevo. */
 export type RegionesElegidas = { elegidas: string[]; quitar: (region: string) => void; limpiar: () => void; tipo: 'Extraoral' | 'Intraoral' }
 
+/* Las reglas de red.dev para Review Exam y No Finding, sobre los findings del examen (clinical-mode.md, 2026-11-30). */
+const PROFESIONAL_SESION = 'Elena Martinez'
+const esNoFindings = (f: Finding) => f.condition === 'No Findings'
+
+export function reglasReview(delExamen: Finding[], reviews: ExamReview[]) {
+  const revisado = reviews.some((r) => r.provider === PROFESIONAL_SESION && r.date === HOY)
+  return { revisado, motivo: !delExamen.length ? MOTIVO_REVIEW_SIN_CONDICIONES : revisado ? MOTIVO_REVIEW_YA_HECHO : undefined }
+}
+
+export function reglasNoFinding(delExamen: Finding[], marcar: () => void) {
+  const marcadoHoy = delExamen.some((f) => esNoFindings(f) && f.date === HOY && f.provider === PROFESIONAL_SESION)
+  return {
+    motivo: delExamen.some((f) => !esNoFindings(f)) ? MOTIVO_NO_FINDING_CON_CONDICIONES : marcadoHoy ? MOTIVO_NO_FINDING_YA_MARCADO : undefined,
+    onMarcar: () => { marcar(); aviso.ok('The condition has been successfully saved to the exam.') },
+  }
+}
+
+/** El finding que deja Mark as No Findings (red.dev: la condición "No findings", código 900001). */
+export function noFindingDe(examen?: string, extra?: Partial<Finding>): Finding {
+  return {
+    id: `F-${Date.now()}`, area: 'Mouth', condition: 'No Findings', descriptor: '', date: HOY, status: 'Active', tooth: null,
+    provider: PROFESIONAL_SESION, surfaces: [], notes: '', linked: [], diagnoses: [], examen, kind: 'condition',
+    treatmentArea: { tipo: 'Mouth', valor: 'Mouth' }, ...extra,
+  }
+}
+
 export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, findingsAlAlto: alAlto, acciones, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
@@ -193,6 +219,8 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   /* Fuera de ClinicalMode (un story) no hay provider: el examen usa su propio estado. */
   const local = useEstadoFindings()
   const { findings, setFindings, reviews: reviewState, setUltima } = useContext(FindingsCtx) ?? local
+  /* Los del examen: red.dev mira los findings de ese examen para Review Exam y No Finding. */
+  const delExamen = examen ? findings.filter((f) => f.examen === examen) : findings
 
   const [procedureOpen, setProcedureOpen] = useState<'procedure' | 'condition' | null>(null)
   const [condicionOpen, setCondicionOpen] = useState(false)
@@ -266,7 +294,11 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       {conFindings && (
         <div className={cn('order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px]', !alAlto && 'lg:self-start')}>
-          <ExamPanelHeader tab={reviewState.tab} onTabChange={reviewState.setTab} onNewReview={reviewState.openDialog} />
+          <ExamPanelHeader
+            tab={reviewState.tab} onTabChange={reviewState.setTab} onNewReview={reviewState.openDialog}
+            review={reglasReview(delExamen, reviewState.reviews)}
+            noFinding={reglasNoFinding(delExamen, () => setFindings((f) => [noFindingDe(examen), ...f]))}
+          />
           {/* Dental assessment y Periodontal: la lista llega hasta el final del examen y scrollea adentro. El resto, 70vh y
               el panel termina con la lista (clinical-mode.md, 2026-11-28). */}
           <div className={cn('relative w-full', alAlto && 'lg:min-h-[420px] lg:flex-1')}>

@@ -25,7 +25,8 @@ export function ReviewExamDialog({
           <CircleAlert className="mt-px size-4 shrink-0 text-ink" aria-hidden />
           The review is signed with your name and stays in the exam history.
         </p>
-        <TextArea label="Review" required placeholder="Add review" value={nota} onChange={setNota} />
+        {/* red.dev: hasta 250 caracteres. */}
+        <TextArea label="Review" required placeholder="Add review" value={nota} onChange={(v) => setNota(v.slice(0, 250))} hint={`${nota.length}/250`} />
       </div>
     </Drawer>
   )
