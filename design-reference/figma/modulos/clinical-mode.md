@@ -5147,3 +5147,58 @@ Los íconos salen de `ICONO_CATEGORIA`; Referrals, que no es una categoría clí
 
 - **Ancho**: los cuatro cuadrados suman ~85 px, así que la barra entra en una fila desde **1420 px** (antes 1320). Más
   angosto, los contadores bajan a su propia línea como antes. Medido sin desborde a 1420 y 1320.
+
+## CON-1659 · CON-1657 · Radiographic: estudios con placas y visor con puntos (2026-11-30)
+
+Rediseño pedido por Julián, bloque 1 de la propuesta ("modelo y visor"). El flujo de red.dev se recorrió con un paciente
+real y lo que red.dev bloquea sin encounter activo (marcar sobre la placa, borrar imágenes, cambiar estados) se leyó de su
+código. Reemplaza lo de *El flujo de Radiography (2026-08-31)*.
+
+**Modelo, como red.dev.** La grilla lista **estudios**, no imágenes (`ESTUDIOS_RX` en `data/clinical-mode.ts`): cada uno
+con fecha, profesionales y una o más placas, del más nuevo al más viejo. Un hallazgo marcado sobre una placa es un
+`Finding` común con `radiografia: { estudio, placa, x, y }` (x e y en % de la imagen), así que es el mismo que ven los
+otros exámenes y la Problem List. El campo "tipo" de placa (Panoramic, Bitewing…) se fue: red.dev no lo tiene; pedirlo
+al subir queda para el bloque de subida.
+
+**Grilla** (`EstudioCard`): primera placa con la fecha, cantidad de imágenes si hay más de una, avatares y nombre de los
+profesionales (+N), cantidad de findings y **Reviewed** si el estudio tiene una revisión. Búsqueda por fecha o
+profesional; vacío "No exams found". El botón pasa a **Add Exam**, el nombre de red.dev (abre la misma subida de antes).
+
+**Visor** (`RadiographyViewer`, drawer `2xl`, como red.dev, que también lo abre en un panel lateral):
+
+- **Puntos numerados con el color del estado** (`STATUS_STYLE`, el de las cards). En red.dev son círculos azules iguales y
+  hay que pasar el mouse por cada uno para saber qué es. Tooltip: condición, área, estado y fecha.
+- **Columna de findings de la placa**, sincronizada: pasar el mouse por una card resalta su punto y al revés; tocar el
+  número de la card centra y amplía el punto; tocar el punto lleva a su card. Las cards y el kebab son los de los otros
+  exámenes (`FindingCard`, `FindingActionsMenu`, Edit, confirmaciones), con el hook nuevo `useGestionFindings`
+  (sacado de `ExamLayout`). Antes tenían tacho y lápiz propios.
+- **Zoom con arrastre**: botones (×1.5), rueda donde está el puntero, de 100 a 400 %, y arrastrar para moverse por la
+  imagen ampliada. **Fit** vuelve al 100. red.dev amplía al centro y no deja moverse: lo que queda afuera no se ve.
+- **El zoom va en la barra de arriba**, no sobre la placa como en el frame (abajo a la derecha): en celular los botones
+  tapaban un punto. Ningún control queda encima de la radiografía.
+- **Miniaturas = placas del estudio**, con la cantidad de findings de cada una; el + suma placas (por ahora abre la
+  subida). Antes la tira mostraba otros estudios. Con el teclado, ←/→ cambia de placa.
+- **Add finding**: modo de marcado explícito (cursor en cruz, aviso arriba de la placa, Escape sale sin cerrar el
+  drawer). El clic deja un punto pendiente en ámbar y abre New Condition (el de Dental assessment, con el catálogo real);
+  al guardar queda numerado, y al cancelar se borra. En red.dev cualquier clic en la placa crea un punto, también sin
+  querer.
+- **Review exam** por estudio, con `ReviewExamDialog` y `ReviewList`. Antes era un toast de "no disponible".
+- **No finding** es el del header compartido. Antes abría New Condition.
+
+**Active queda verde**, como en todos los exámenes de la app. En red.dev es rojo con barra roja; se usa el de la app por
+consistencia.
+
+**Pendiente** (bloques siguientes de la propuesta): elegir el área en New Condition (hoy dice "Nothing selected on the
+chart" y guarda Mouth), banner de encounter, subida con pasos, borrado de placas con Undo, textos.
+
+### Anomalías de red.dev
+
+| # | Qué | Dónde |
+|---|---|---|
+| 102 | El tooltip del punto mezcla idiomas: **"Estado: ACTIVE"**, "Pendiente", "Sin condición", "Eliminar punto" | Visor |
+| 103 | **"Last Update:2026-05-14 19:08hs"**: sin espacio y con formato propio | Visor |
+| 104 | El drawer de subida se titula **"Uploads Files"** | Subida |
+| 105 | **"No Treat. Needed"** abreviado en el menú de estados | Findings |
+| 106 | Error de guardado en español: **"Error inesperado"** | Subida |
+
+No se replican: son textos del código de red.dev, no del Figma, y la app ya los escribe bien.

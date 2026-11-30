@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { RADIOGRAFIAS } from '@/data/clinical-mode'
-import { Card, RadiographyPanel } from './RadiographyPanel'
+import { ESTUDIOS_RX } from '@/data/clinical-mode'
+import { EstudioCard, RadiographyPanel } from './RadiographyPanel'
 import { escribir, esperar, secuencia } from '@/design-system/play'
 
 const meta = {
@@ -14,10 +14,10 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/* Búsqueda sin resultados: estado vacío "No images found". */
-export const NoResults: Story = { play: secuencia(escribir(/search/i, 'zzzz'), esperar(/no .* found|nothing matches/i)) }
+/* Búsqueda sin resultados: estado vacío "No exams found". */
+export const NoResults: Story = { play: secuencia(escribir(/search/i, 'zzzz'), esperar(/no exams found/i)) }
 
-/* La tarjeta de una placa: miniatura con la fecha, y debajo profesional y tipo. */
-export const ImageCard: Story = {
-  render: () => <div className="w-[260px]"><Card r={RADIOGRAFIAS[0]} onAbrir={() => {}} /></div>,
+/* La card de un estudio (CON-1659): primera placa, fecha, cantidad de imágenes, profesionales, findings y Reviewed. */
+export const ExamCard: Story = {
+  render: () => <div className="w-[260px]"><EstudioCard estudio={ESTUDIOS_RX[0]} hallazgos={4} revisado onAbrir={() => {}} /></div>,
 }

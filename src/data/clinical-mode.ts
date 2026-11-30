@@ -258,58 +258,25 @@ export const ORDENES: OrdenLab[] = [
 export const PROCEDIMIENTOS_ORDEN = ['pr15']
 
 
-/* ── Radiography (Figma 4106:197453 "Radiography - Initial") ───────── */
+/* ── Radiographic (CON-1659, CON-1657) ───────────────────────────── */
 
-export type Radiografia = { id: string; fecha: string; profesional: string; tipo: string }
+/* Un estudio radiográfico es un examen con una o más placas, como en red.dev: la grilla lista estudios, no imágenes, y el
+   visor muestra las placas de ese estudio. Los hallazgos van marcados con un punto sobre una placa (Finding.radiografia).
+   Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
+export type PlacaRx = { id: string }
+export type EstudioRx = { id: string; fecha: string; profesionales: string[]; placas: PlacaRx[] }
 
-/* Un hallazgo sobre una placa. El frame de Radiography escribe "Discarted";
-   el componente del design system (432:15211) lo escribe bien. Se usa el del
-   design system: es el que define el componente. */
-export type EstadoHallazgo = 'Active' | 'Discarded'
-export type Hallazgo = {
-  id: string
-  estado: EstadoHallazgo
-  fecha: string
-  zona: string
-  condicion: string
-  descriptores: string
-}
+const placas = (estudio: string, n: number): PlacaRx[] => Array.from({ length: n }, (_, i) => ({ id: `${estudio}-p${i + 1}` }))
 
-/* Seis, que es lo que dice el pie del componente: "All result (6)". */
-export const HALLAZGOS: Hallazgo[] = [
-  { id: 'f1', estado: 'Discarded', fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f2', estado: 'Active',    fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f3', estado: 'Discarded', fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f4', estado: 'Active',    fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f5', estado: 'Discarded', fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f6', estado: 'Active',    fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
+/* Del más nuevo al más viejo, como los ordena red.dev (createdAt desc). */
+export const ESTUDIOS_RX: EstudioRx[] = [
+  { id: 'rx1', fecha: '05/14/2026', profesionales: ['Elena Martinez', 'Daniel Anderson'], placas: placas('rx1', 3) },
+  { id: 'rx2', fecha: '03/30/2026', profesionales: ['Elena Martinez'], placas: placas('rx2', 1) },
+  { id: 'rx3', fecha: '12/05/2025', profesionales: ['Emily Chen'], placas: placas('rx3', 4) },
+  { id: 'rx4', fecha: '11/27/2025', profesionales: ['Michael Johnson'], placas: placas('rx4', 2) },
+  { id: 'rx5', fecha: '08/27/2025', profesionales: ['Elena Martinez', 'Emily Chen'], placas: placas('rx5', 1) },
+  { id: 'rx6', fecha: '06/02/2025', profesionales: ['Daniel Anderson'], placas: placas('rx6', 2) },
 ]
-
-export const ZONAS = ['Uper left', 'Upper right', 'Lower left', 'Lower right']
-
-/* Catálogo del paso 1 de New Condition. Los códigos y las descripciones son
-   los del frame, repeticiones incluidas. */
-export type Procedimiento = { codigo: string; nombre: string; deshabilitado?: boolean }
-export const PROCEDIMIENTOS_CONDICION: Procedimiento[] = [
-  { codigo: 'D0120', nombre: 'Periodic Oral Evaluation' },
-  { codigo: 'D0270', nombre: 'Bitewing - Single Radiographic Image' },
-  { codigo: 'D0150', nombre: 'Comprehensive Oral Evaluation - New or Established Patient', deshabilitado: true },
-  { codigo: 'D0270', nombre: 'Bitewing - Single Radiographic Image' },
-  { codigo: 'D0270', nombre: 'Bitewing - Single Radiographic Image' },
-]
-
-/* El frame repite veinte veces la misma placa, la misma fecha y el mismo
-   profesional. Acá varían el tipo y la fecha: una grilla de veinte estudios
-   idénticos no se puede leer ni ordenar. Ver anomalías. */
-const TIPOS = ['Panoramic', 'Bitewing', 'Periapical', 'Cephalometric', 'Occlusal']
-const FECHAS = ['27, August 2025', '14, July 2025', '02, June 2025', '19, May 2025']
-
-export const RADIOGRAFIAS: Radiografia[] = Array.from({ length: 20 }, (_, i) => ({
-  id: `rx${i + 1}`,
-  fecha: FECHAS[Math.floor(i / 5)] ?? FECHAS[0],
-  profesional: "Dr. Thompson's",
-  tipo: TIPOS[i % TIPOS.length],
-}))
 
 /* Referral (CON-2321): los contactos que se pueden elegir como Referral Provider, con su especialidad (CON-3128), y lo
    que trae cargado la derivación que abre Complete this task desde Pending Task (clinical-mode.md, 2026-11-25). */

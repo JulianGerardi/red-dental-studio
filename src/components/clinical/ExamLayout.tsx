@@ -29,7 +29,7 @@ import { formatMDY } from '@/lib/fecha'
    que se abre al pasar el mouse. Los findings son del paciente, no del examen: con `ExamFindingsProvider` (en
    ClinicalMode) son los mismos al pasar de un examen a otro. Ver design-reference/figma/modulos/clinical-mode.md. */
 
-const HOY = '05/14/2026'
+export const HOY = '05/14/2026'
 
 const INITIAL_FINDINGS: Finding[] = [
   { id: 'F-1', area: 'Tooth 3', condition: 'chronic enamel dental caries', descriptor: 'Deep', date: HOY, status: 'Discarded', tooth: 3, provider: 'Elena Martinez', surfaces: ['O', 'DB'], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', problema: 'p5', kind: 'condition' },
@@ -46,6 +46,12 @@ const INITIAL_FINDINGS: Finding[] = [
   { id: 'F-11', area: 'Tooth 5', condition: 'acute apical abscess', descriptor: '', date: '12/05/2025', status: 'Active', tooth: 5, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
   { id: 'F-12', area: 'Tooth 24', condition: 'root caries', descriptor: 'D, O', date: '12/01/2025', status: 'In treatment', tooth: 24, provider: 'Emily Chen', surfaces: ['D', 'O'], notes: '', linked: [], diagnoses: [], examen: 'Dental assessment', kind: 'condition' },
   { id: 'F-13', area: 'Tooth 2', condition: 'bleeding gums', descriptor: '', date: '11/27/2025', status: 'Active', tooth: 2, provider: 'Michael Johnson', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Periodontal', kind: 'condition' },
+  /* Marcados sobre las placas de Radiographic (Finding.radiografia, clinical-mode.md 2026-11-30). */
+  { id: 'F-14', area: 'Tooth 5', condition: 'impacted tooth', descriptor: '', date: HOY, status: 'Active', tooth: 5, provider: 'Elena Martinez', surfaces: ['D', 'O', 'M'], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p1', x: 31, y: 60 } },
+  { id: 'F-15', area: 'Maxillary sinus', condition: 'ameloblastoma of jaw', descriptor: '', date: HOY, status: 'Active', tooth: null, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', treatmentArea: { tipo: 'Intraoral', valor: 'Maxillary sinus' }, radiografia: { estudio: 'rx1', placa: 'rx1-p1', x: 74, y: 17 } },
+  { id: 'F-16', area: 'Tooth 30', condition: 'periapical radiolucency', descriptor: '', date: HOY, status: 'Monitoring', tooth: 30, provider: 'Daniel Anderson', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p1', x: 20, y: 76 } },
+  { id: 'F-17', area: 'Tooth 19', condition: 'interproximal caries', descriptor: '', date: HOY, status: 'In treatment', tooth: 19, provider: 'Elena Martinez', surfaces: ['M'], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p2', x: 86, y: 75 } },
+  { id: 'F-18', area: 'Tooth 12', condition: 'horizontal bone loss', descriptor: '', date: '12/05/2025', status: 'Treated', tooth: 12, provider: 'Emily Chen', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx3', placa: 'rx3-p1', x: 80, y: 58 } },
 ]
 
 const INITIAL_REVIEWS: ExamReview[] = [
@@ -73,6 +79,75 @@ const FindingsCtx = createContext<EstadoFindings | null>(null)
 export function ExamFindingsProvider({ children }: { children: ReactNode }) {
   const estado = useEstadoFindings()
   return <FindingsCtx.Provider value={estado}>{children}</FindingsCtx.Provider>
+}
+
+/** Los findings del paciente: los del provider o, fuera de ClinicalMode (un story), unos propios. */
+export function useFindingsPaciente() {
+  const local = useEstadoFindings()
+  return useContext(FindingsCtx) ?? local
+}
+
+/** El menú de cada finding y lo que abre (Edit, las confirmaciones, View full record): lo comparten el panel de los
+    exámenes y el visor de Radiographic. */
+export function useGestionFindings({ findings, setFindings }: Pick<EstadoFindings, 'findings' | 'setFindings'>) {
+  const [editing, setEditing] = useState<Finding | null>(null)
+  const [confirming, setConfirming] = useState<{ action: Exclude<FindingAction, 'edit'>; finding: Finding } | null>(null)
+  /* View full record de cada finding: el drawer de la Problem List, sin salir del examen. */
+  const { ver, drawer } = useVerRegistro()
+
+  function applyConfirm(treatedIds: string[]) {
+    if (!confirming) return
+    const { action, finding } = confirming
+    const status = ACTIONS[action].status
+
+    if (!status) {
+      const indice = findings.findIndex((f) => f.id === finding.id)
+      setFindings((all) => all.filter((f) => f.id !== finding.id))
+      aviso.warn(`${finding.condition} deleted from the exam.`, {
+        label: 'Undo',
+        onClick: () => setFindings((all) => [...all.slice(0, indice), finding, ...all.slice(indice)]),
+      })
+      setConfirming(null)
+      return
+    }
+
+    setFindings((all) => all.map((f) => {
+      if (f.id === finding.id) return { ...f, status }
+      if (treatedIds.includes(f.id)) return { ...f, status: 'Treated' as const }
+      return f
+    }))
+    aviso.ok(`${finding.condition} marked as ${status.toLowerCase()}.`)
+    setConfirming(null)
+  }
+
+  const linkedConditions = confirming
+    ? findings.filter((f) => f.id !== confirming.finding.id && f.area === confirming.finding.area)
+    : []
+
+  const menu = (f: Finding) => (
+    <FindingActionsMenu finding={f} onVer={() => ver(registroDeHallazgo(f))} onEdit={() => setEditing(f)} onAction={(action) => setConfirming({ action, finding: f })} />
+  )
+
+  const dialogos = (
+    <>
+      <EditFindingDrawer
+        finding={editing}
+        findings={findings}
+        onClose={() => setEditing(null)}
+        onSave={(patch) => setFindings((all) => all.map((f) => (f.id === editing?.id ? { ...f, ...patch } : f)))}
+      />
+      <ConfirmProcedureDialog
+        action={confirming?.action ?? null}
+        finding={confirming?.finding ?? null}
+        linkedConditions={linkedConditions}
+        onCancel={() => setConfirming(null)}
+        onConfirm={applyConfirm}
+      />
+      {drawer}
+    </>
+  )
+
+  return { menu, dialogos }
 }
 
 /** La última condición cargada; sin provider (un story), la del frame. */
@@ -120,10 +195,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   /* Lo elegido en el chart y las piezas ausentes, leídos al abrir el drawer. */
   const [area, setArea] = useState<AreaElegida>(SIN_AREA)
   const [ausentes, setAusentes] = useState<number[]>([])
-  const [editing, setEditing] = useState<Finding | null>(null)
-  const [confirming, setConfirming] = useState<{ action: Exclude<FindingAction, 'edit'>; finding: Finding } | null>(null)
-  /* View full record de cada finding: el drawer de la Problem List, sin salir del examen. */
-  const { ver, drawer } = useVerRegistro()
+  const { menu, dialogos } = useGestionFindings({ findings, setFindings })
 
   function saveProcedure(draft: ProcedureDraft) {
     const id = `F-${Date.now()}`
@@ -186,35 +258,6 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
     setFindings((all) => all.map((f) => (f.id === id ? { ...f, ...patch } : f)))
   }
 
-  function applyConfirm(treatedIds: string[]) {
-    if (!confirming) return
-    const { action, finding } = confirming
-    const status = ACTIONS[action].status
-
-    if (!status) {
-      const indice = findings.findIndex((f) => f.id === finding.id)
-      setFindings((all) => all.filter((f) => f.id !== finding.id))
-      aviso.warn(`${finding.condition} deleted from the exam.`, {
-        label: 'Undo',
-        onClick: () => setFindings((all) => [...all.slice(0, indice), finding, ...all.slice(indice)]),
-      })
-      setConfirming(null)
-      return
-    }
-
-    setFindings((all) => all.map((f) => {
-      if (f.id === finding.id) return { ...f, status }
-      if (treatedIds.includes(f.id)) return { ...f, status: 'Treated' as const }
-      return f
-    }))
-    aviso.ok(`${finding.condition} marked as ${status.toLowerCase()}.`)
-    setConfirming(null)
-  }
-
-  const linkedConditions = confirming
-    ? findings.filter((f) => f.id !== confirming.finding.id && f.area === confirming.finding.area)
-    : []
-
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       {conFindings && (
@@ -228,7 +271,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
               findings.map((f) => (
                 <FindingCard
                   key={f.id} finding={f}
-                  action={<FindingActionsMenu finding={f} onVer={() => ver(registroDeHallazgo(f))} onEdit={() => setEditing(f)} onAction={(action) => setConfirming({ action, finding: f })} />}
+                  action={menu(f)}
                 />
               ))
             ) : (
@@ -276,23 +319,8 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
         <NewConditionDrawer open={condicionOpen} area={area} ausentes={ausentes} condiciones={condiciones} onClose={() => setCondicionOpen(false)} onSave={saveCondicion} />
       )}
 
-      <EditFindingDrawer
-        finding={editing}
-        findings={findings}
-        onClose={() => setEditing(null)}
-        onSave={(patch) => setFindings((all) => all.map((f) => (f.id === editing?.id ? { ...f, ...patch } : f)))}
-      />
-
-      <ConfirmProcedureDialog
-        action={confirming?.action ?? null}
-        finding={confirming?.finding ?? null}
-        linkedConditions={linkedConditions}
-        onCancel={() => setConfirming(null)}
-        onConfirm={applyConfirm}
-      />
-
       <ReviewExamDialog open={reviewState.dialogOpen} onCancel={reviewState.closeDialog} onConfirm={reviewState.confirm} />
-      {drawer}
+      {dialogos}
     </div>
   )
 }
