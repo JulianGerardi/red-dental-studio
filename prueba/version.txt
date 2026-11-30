@@ -1,1 +1,1 @@
-claude/location-alineado 3e0dabfa68252fa725365c4efcc952443b752090
+claude/location-alineado edc15b9ca79c6cb44fb944267372f6dbfa4be2ec
