@@ -56,8 +56,9 @@ export function Topbar({
   const ToggleIcon = expanded ? PanelLeftClose : PanelLeftOpen
 
   return (
-    <header className="h-16 shrink-0 bg-surface">
-      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 md:pl-6 sm:pr-4')}>
+    <header className="h-16 shrink-0 bg-surface sm:pr-6">
+      {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
+      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4 md:px-6')}>
       {/* Left Section del Figma: greeting a la izquierda, grupo de controles
           empujado contra su borde derecho (justify-between).
           A medida que baja el ancho van cayendo, de menos a más importante:

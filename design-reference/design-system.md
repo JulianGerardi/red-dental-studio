@@ -1490,3 +1490,20 @@ tenemos íconos" (PR #256) y se pidió documentarlo. Sin historia de Jira (regla
   card (48 px, `CAJA_ICONO size-8`, `px-4 py-2`) y `ICONO_CATEGORIA`.
 - Regla transversal en `design-reference/figma/README.md` (ficha del turno, punto 6); detalle en `patient-dashboard.md` y
   `clinical-mode.md` (2026-11-30).
+
+## Saludo en dos renglones y colapsar desde el logo (2026-11-30, CON-2933)
+
+Lo publicado en el PR #264 (dashboard.md y header-sidebar.md, 2026-11-30), documentado junto con el arreglo de
+alineación del Topbar en pantallas anchas.
+
+- ***Modules / Layout / Greeting*** rehecha: sin la animación ni los emoji. *Playground* elige el día; *Parts* con el
+  cuadrado (`CAJA_ICONO` + `Calendar`), el saludo y la fecha; *States* con el de siempre y la fecha más larga; *Specs*
+  mide el cuadrado (32 × 32, ícono de 16) y los dos textos (14 Medium `ink`, 13 Regular `ink-muted`) del saludo dibujado.
+- ***Components / Navigation / Navigation***: el logo es el botón de colapsar. *Parts* deja la fila *Toggle* (era el
+  botón del Topbar) y la explica en *Logo*; *States* suma *Hover on the logo* expandido y colapsado; *Specs* mide el
+  botón del logo y suma su hover (blanco 15%) a *Colors*. La descripción explica la alineación del logo con los ítems.
+- ***Foundations / Icons***: el saludo del Topbar suma al uso de 32 px. ***Modules / Layout / Sidebar*** pasa `onToggle`, como la app. ***Date picker***: el ícono del modo *toolbar* es el
+  `Calendar` lineal (decía emoji).
+- **Alineación del Topbar:** el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`, como la página.
+  Antes, desde ~1480px (cuando entra el ancho máximo) el saludo quedaba 12px a la derecha del título; ahora el cuadrado
+  y el título caen en el mismo borde, y el perfil en el borde derecho del contenido, en todos los anchos.

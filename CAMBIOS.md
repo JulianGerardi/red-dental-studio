@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar alineado en pantallas anchas y docs del saludo y el logo ([#267](https://github.com/JulianGerardi/red-dental-studio/pull/267))
+- `Topbar`: el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`. Desde ~1480px el saludo quedaba
+  12px a la derecha del título; ahora coinciden en todos los anchos, y el perfil termina en el borde derecho del
+  contenido.
+- **Storybook:** *Modules / Layout / Greeting* rehecha (sin animación ni emoji); *Components / Navigation / Navigation*
+  con el logo como botón (Parts, States con el hover, Specs). Textos al día en *Date picker* y *Foundations / Icons*.
+- **Figma Flows:** 🧭 Header & Sidebar recapturada (12 pantallas), con *Expand / Collapse from the logo*.
+
 ### Radiographic: punto elegido, placa a todo el ancho y Review exam como red.dev ([#266](https://github.com/JulianGerardi/red-dental-studio/pull/266))
 - **Visor**: tocar un punto o el número de una card lo deja elegido, con el detalle abierto sin el mouse encima
   (`EscenaPlaca` suma `elegido`/`onSoltar`; el tooltip del punto pasa a controlado). La placa ocupa todo el lienzo y el
