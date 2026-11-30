@@ -5,8 +5,8 @@ import { RadiographyViewer } from './RadiographyViewer'
 const meta = {
   title: 'Modules/Clinical/RadiographyViewer',
   component: RadiographyViewer,
-  parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 760 } } },
-  args: { estudio: ESTUDIOS_RX[0], onClose: () => {}, onAgregarImagenes: () => {}, reviews: [], onReview: () => {} },
+  parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 820 } } },
+  args: { estudios: ESTUDIOS_RX, estudio: ESTUDIOS_RX[0], onCambiarEstudio: () => {}, onVolver: () => {}, onAgregarImagenes: () => {}, reviews: [], onReview: () => {} },
 } satisfies Meta<typeof RadiographyViewer>
 
 export default meta

@@ -74,8 +74,23 @@ export function RadiographyPanel() {
   }, [q])
   const conteo = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
 
+  const estudio = ESTUDIOS_RX.find((e) => e.id === abierto)
+
   if (subiendo) {
     return <ExamLayout findings={false}><RadiographyUpload onCancel={() => setSubiendo(false)} onSave={() => setSubiendo(false)} /></ExamLayout>
+  }
+
+  if (estudio) {
+    return (
+      <RadiographyViewer
+        estudios={ESTUDIOS_RX} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
+        onAgregarImagenes={() => setSubiendo(true)}
+        reviews={reviews[estudio.id] ?? []}
+        onReview={(nota) => setReviews((r) => ({
+          ...r, [estudio.id]: [{ id: `R-${Date.now()}`, date: HOY, provider: 'Elena Martinez', note: nota }, ...(r[estudio.id] ?? [])],
+        }))}
+      />
+    )
   }
 
   /* El buscador y Add Exam van en la fila de las acciones del examen (ExamLayout). */
@@ -100,15 +115,6 @@ export function RadiographyPanel() {
         </div>
       )}
 
-      <RadiographyViewer
-        estudio={ESTUDIOS_RX.find((e) => e.id === abierto) ?? null}
-        onClose={() => setAbierto(null)}
-        onAgregarImagenes={() => { setAbierto(null); setSubiendo(true) }}
-        reviews={abierto ? reviews[abierto] ?? [] : []}
-        onReview={(nota) => abierto && setReviews((r) => ({
-          ...r, [abierto]: [{ id: `R-${Date.now()}`, date: HOY, provider: 'Elena Martinez', note: nota }, ...(r[abierto] ?? [])],
-        }))}
-      />
     </ExamLayout>
   )
 }

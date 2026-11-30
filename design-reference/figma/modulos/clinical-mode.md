@@ -5164,7 +5164,26 @@ al subir queda para el bloque de subida.
 profesionales (+N), cantidad de findings y **Reviewed** si el estudio tiene una revisión. Búsqueda por fecha o
 profesional; vacío "No exams found". El botón pasa a **Add Exam**, el nombre de red.dev (abre la misma subida de antes).
 
-**Visor** (`RadiographyViewer`, drawer `2xl`, como red.dev, que también lo abre en un panel lateral):
+**Visor** (`RadiographyViewer`), **vista propia, no drawer** (Julián, misma fecha: "el drawer superpuesto ahí no va… tenés
+que manipular más información"). Al abrir un estudio la grilla se reemplaza por una vista de trabajo (opción **B**,
+elegida entre dos que se le mostraron con capturas):
+
+- Arriba, **All exams** para volver, el título y los profesionales.
+- Una **franja con los estudios** del paciente (`ListaEstudios horizontal`): fecha, imágenes y findings; se cambia de
+  estudio sin volver, también en celular. La opción A los ponía en una columna a la izquierda, que achicaba la placa y no
+  existía en celular.
+- La card del visor con las **placas en columna** al costado de la imagen (`TiraPlacas vertical`, en fila debajo de `lg`)
+  y la placa sobre el **lienzo punteado** de los charts (`LIENZO_CHART`), como el odontograma.
+- Los findings a la derecha.
+
+**Fondo negro descartado** (Julián: "el background negro no va"): se probó la placa sobre un panel negro, tipo visor de
+radiología, y no entraba con el resto de Clinical Mode.
+
+La placa se achica según el alto de la ventana para que la vista entre sin scroll a 1440×900. New Condition abre su
+drawer solo, no uno encima de otro. En red.dev el visor es un drawer.
+
+**Número de la lista**: en la columna de findings el número no se agranda al resaltar (sólo el anillo azul), y el fondo
+del hover envuelve la fila completa. Agrandado, el scroll de la lista lo recortaba (Julián, misma fecha).
 
 - **Puntos numerados con el color del estado** (`STATUS_STYLE`, el de las cards). En red.dev son círculos azules iguales y
   hay que pasar el mouse por cada uno para saber qué es. Tooltip: condición, área, estado y fecha.

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as EventoPuntero, type ReactNode } from 'react'
-import { Crosshair, Maximize, Plus, ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronLeft, Crosshair, Maximize, Plus, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
-import { Drawer } from '@/components/ui/drawer'
+import { Avatar } from '@/components/ui/avatar'
+import { LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
 import { HOY, useFindingsPaciente, useGestionFindings } from '@/components/clinical/ExamLayout'
@@ -43,13 +44,13 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
 export type PuntoRx = { id: string; n: number; x: number; y: number; finding?: Finding }
 
 /** El punto sobre la placa: número del finding y color de su estado; el pendiente (recién marcado) va en ámbar. */
-export function PinRx({ punto, activo, className }: { punto: PuntoRx; activo?: boolean; className?: string }) {
+export function PinRx({ punto, activo, enLista, className }: { punto: PuntoRx; activo?: boolean; enLista?: boolean; className?: string }) {
   const color = punto.finding ? STATUS_STYLE[punto.finding.status].dot : 'bg-warn-fg'
   return (
     <span
       className={cn(
         'flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-[0_2px_6px_rgb(0_0_0/0.35)] ring-2 ring-white transition-transform',
-        color, activo && 'scale-125 ring-dash-blue', className,
+        color, activo && (enLista ? 'ring-dash-blue' : 'scale-125 ring-dash-blue'), className,
       )}
     >
       {punto.finding ? punto.n : <Plus className="size-3.5" strokeWidth={3} />}
@@ -60,8 +61,10 @@ export function PinRx({ punto, activo, className }: { punto: PuntoRx; activo?: b
 type Vista = { z: number; x: number; y: number }
 
 /** La placa con zoom (botones, rueda) y arrastre para moverse cuando está ampliada. Los puntos no se agrandan con el zoom. */
-export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcando, onMarcar, enfoque, encabezado, acciones }: {
+export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcando, onMarcar, enfoque, encabezado, acciones, oscuro }: {
   placa: string
+  /** Sobre el fondo oscuro del visor: el porcentaje en claro. */
+  oscuro?: boolean
   /** A la izquierda de la barra de arriba (fecha, número de placa). */
   encabezado?: ReactNode
   /** A la derecha del zoom (Add finding). */
@@ -154,18 +157,20 @@ export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcand
       <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">{encabezado}</div>
       <div className="flex items-center gap-1" role="group" aria-label="Zoom">
         <Button variant="secondary" size="md" iconOnly aria-label="Zoom out" disabled={vista.z <= 1} onClick={() => zoomEn(1 / 1.5)}><ZoomOut /></Button>
-        <span className="w-11 text-center text-[12px] font-medium text-ink-muted tabular-nums" aria-live="polite">{Math.round(vista.z * 100)}%</span>
+        <span className={cn('w-11 text-center text-[12px] font-medium tabular-nums', oscuro ? 'text-white/70' : 'text-ink-muted')} aria-live="polite">{Math.round(vista.z * 100)}%</span>
         <Button variant="secondary" size="md" iconOnly aria-label="Zoom in" disabled={vista.z >= ZOOM_MAX} onClick={() => zoomEn(1.5)}><ZoomIn /></Button>
         <Button variant="secondary" size="md" iconOnly aria-label="Fit image" disabled={vista.z === 1} onClick={() => setVista({ z: 1, x: 0, y: 0 })}><Maximize /></Button>
       </div>
       <div className="ml-auto">{acciones}</div>
     </div>
+    {/* La placa sobre el lienzo punteado de los charts (LIENZO_CHART), como el odontograma. */}
+    <div className={cn(LIENZO_CHART, 'rounded-lg p-3 shadow-inner-card sm:p-5')}>
     <div
       ref={setCaja}
       onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => { arrastre.current = null }}
-      style={{ aspectRatio: ASPECTO }}
+      style={{ aspectRatio: ASPECTO, maxWidth: `calc((100svh - 470px) * ${ASPECTO})` }}
       className={cn(
-        'relative w-full touch-none overflow-hidden rounded-lg bg-black select-none',
+        'relative mx-auto w-full touch-none overflow-hidden rounded-md bg-black shadow-panel select-none',
         marcando ? 'cursor-crosshair' : vista.z > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
       )}
     >
@@ -217,19 +222,22 @@ export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcand
 
     </div>
     </div>
+    </div>
   )
 }
 
 /** Las placas del estudio; cada una dice cuántos findings tiene marcados. El + suma placas al mismo estudio. */
-export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar }: {
+export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, vertical }: {
   estudio: EstudioRx
+  /** En columna al costado de la placa, desde lg. */
+  vertical?: boolean
   actual: string
   conteo: (placa: string) => number
   onElegir: (placa: string) => void
   onAgregar: () => void
 }) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1" role="listbox" aria-label="Images in this exam">
+    <div className={cn('flex gap-2 overflow-x-auto pb-1', vertical && 'lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:pb-0')} role="listbox" aria-label="Images in this exam">
       {estudio.placas.map((p, i) => {
         const n = conteo(p.id)
         return (
@@ -259,10 +267,50 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar }: {
   )
 }
 
-export function RadiographyViewer({ estudio, onClose, onAgregarImagenes, reviews, onReview }: {
-  /** El estudio abierto; null cierra el drawer. */
-  estudio: EstudioRx | null
-  onClose: () => void
+/** Los estudios del paciente, para pasar de uno a otro sin volver a la grilla. */
+export function ListaEstudios({ estudios, actual, conteo, onElegir, horizontal }: {
+  estudios: EstudioRx[]
+  /** En fila, con scroll horizontal (la franja de arriba del visor). */
+  horizontal?: boolean
+  actual: string
+  conteo: (estudio: string) => number
+  onElegir: (id: string) => void
+}) {
+  return (
+    <div className={cn('flex gap-1.5', horizontal ? 'overflow-x-auto' : 'flex-col')} role="listbox" aria-label="Radiographic exams">
+      {estudios.map((e) => {
+        const n = conteo(e.id)
+        const on = e.id === actual
+        return (
+          <button
+            key={e.id} type="button" role="option" aria-selected={on} onClick={() => onElegir(e.id)}
+            className={cn(
+              'focus-visible:outline-dash-blue flex items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+              horizontal && 'shrink-0 pr-3',
+              on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
+            )}
+          >
+            <span className="h-10 w-14 shrink-0 overflow-hidden rounded-md bg-black"><Placa id={e.placas[0]?.id ?? e.id} chica /></span>
+            <span className="flex min-w-0 flex-col">
+              <span className={cn('text-[12px] font-semibold', on ? 'text-dash-blue' : 'text-ink')}>{e.fecha}</span>
+              <span className="truncate text-[11px] text-ink-muted">
+                {e.placas.length} image{e.placas.length === 1 ? '' : 's'} · {n} finding{n === 1 ? '' : 's'}
+              </span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* Vista de trabajo de un estudio (CON-1659), en lugar de la grilla: estudios a la izquierda, la placa en el centro sobre
+   fondo oscuro y los findings a la derecha. No va en drawer (Julián, 2026-11-30): ver clinical-mode.md. */
+export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolver, onAgregarImagenes, reviews, onReview }: {
+  estudios: EstudioRx[]
+  estudio: EstudioRx
+  onCambiarEstudio: (id: string) => void
+  onVolver: () => void
   onAgregarImagenes: () => void
   reviews: ExamReview[]
   onReview: (nota: string) => void
@@ -271,7 +319,7 @@ export function RadiographyViewer({ estudio, onClose, onAgregarImagenes, reviews
   const { findings, setFindings } = estado
   const { menu, dialogos } = useGestionFindings(estado)
 
-  const [placa, setPlaca] = useState('')
+  const [placa, setPlaca] = useState(estudio.placas[0]?.id ?? '')
   const [tab, setTab] = useState<ExamPanelTab>('Findings')
   const [activo, setActivo] = useState<string | null>(null)
   const [enfoque, setEnfoque] = useState<{ id: string; vez: number } | null>(null)
@@ -281,35 +329,36 @@ export function RadiographyViewer({ estudio, onClose, onAgregarImagenes, reviews
   const guardado = useRef(false)
 
   useEffect(() => {
-    if (!estudio) return
     setPlaca(estudio.placas[0]?.id ?? ''); setTab('Findings'); setMarcando(false); setPendiente(null); setActivo(null)
   }, [estudio])
 
-  const indice = estudio ? estudio.placas.findIndex((p) => p.id === placa) : -1
+  const indice = estudio.placas.findIndex((p) => p.id === placa)
   const deLaPlaca = findings.filter((f) => f.radiografia?.placa === placa)
   const puntos: PuntoRx[] = deLaPlaca.map((f, i) => ({ id: f.id, n: i + 1, x: f.radiografia!.x, y: f.radiografia!.y, finding: f }))
   if (pendiente) puntos.push({ id: 'pendiente', n: 0, ...pendiente })
   const conteo = (id: string) => findings.filter((f) => f.radiografia?.placa === id).length
+  const conteoEstudio = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
+  const [primero, ...resto] = estudio.profesionales
 
   const elegirPlaca = (id: string) => { setPlaca(id); setMarcando(false) }
   const enfocar = (id: string) => setEnfoque((e) => ({ id, vez: (e?.vez ?? 0) + 1 }))
 
-  /* Teclado: ←/→ cambian de placa, Escape sale del modo de marcado. Con otro drawer encima (New Condition) no responde. */
+  /* Teclado: ←/→ cambian de placa, Escape sale del modo de marcado. Con un drawer abierto (New Condition) no responde. */
   useEffect(() => {
-    if (!estudio || pendiente || revisando) return
+    if (pendiente || revisando) return
     const tecla = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea, [role="menu"]')) return
-      if (e.key === 'Escape' && marcando) { e.preventDefault(); e.stopPropagation(); setMarcando(false); return }
+      if ((e.target as HTMLElement).closest('input, textarea, [role="menu"], [role="dialog"]')) return
+      if (e.key === 'Escape' && marcando) { e.preventDefault(); setMarcando(false); return }
       const sig = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
       const otra = sig && estudio.placas[indice + sig]
       if (otra) { e.preventDefault(); elegirPlaca(otra.id) }
     }
-    window.addEventListener('keydown', tecla, true)
-    return () => window.removeEventListener('keydown', tecla, true)
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
   }, [estudio, indice, marcando, pendiente, revisando])
 
   function guardarCondicion(d: CondicionDraft) {
-    if (!estudio || !pendiente) return
+    if (!pendiente) return
     guardado.current = true
     const lugar = d.chips.join(', ') || 'Mouth'
     const nuevo: Finding = {
@@ -323,59 +372,70 @@ export function RadiographyViewer({ estudio, onClose, onAgregarImagenes, reviews
   }
 
   return (
-    <>
-      <Drawer open={!!estudio} onClose={onClose} title="Radiographic" description={estudio ? `Exam from ${estudio.fecha}` : undefined} size="2xl">
-        {estudio && (
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <EscenaPlaca
-                placa={placa} puntos={puntos} activo={activo} onActivo={setActivo} enfoque={enfoque}
-                encabezado={<p className="truncate text-[13px] text-ink-muted"><span className="font-semibold text-ink">{estudio.fecha}</span> · Image {indice + 1} of {estudio.placas.length}</p>}
-                acciones={(
-                  <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} onClick={() => setMarcando((m) => !m)}>
-                    <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
-                  </Button>
-                )}
-                onElegir={(id) => { setTab('Findings'); setActivo(id); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
-                marcando={marcando}
-                onMarcar={(x, y) => { setMarcando(false); guardado.current = false; setPendiente({ x, y }) }}
-              />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button variant="ghost" size="md" onClick={onVolver}><ChevronLeft /> All exams</Button>
+        <h2 className="text-[17px] font-bold text-ink">Radiographic exam · {estudio.fecha}</h2>
+        <span className="flex items-center gap-1.5 text-[12px] text-ink-muted">
+          <span className="flex -space-x-1">{estudio.profesionales.slice(0, 2).map((p) => <Avatar key={p} initials={p.split(' ').map((x) => x[0]).join('')} size={24} className="ring-2 ring-page-background" />)}</span>
+          {primero}{resto.length > 0 && ` +${resto.length}`}
+        </span>
+      </div>
 
-              <TiraPlacas estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} />
-            </div>
+      {/* Los estudios del paciente en una franja: se cambia de estudio sin volver, también en celular. */}
+      <nav aria-label="Exams" className={cn(TARJETA_PANEL, 'p-2')}>
+        <ListaEstudios horizontal estudios={estudios} actual={estudio.id} conteo={conteoEstudio} onElegir={onCambiarEstudio} />
+      </nav>
 
-            <div className="flex w-full shrink-0 flex-col gap-3 lg:w-[300px]">
-              <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
-              <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto p-0.5">
-                {tab === 'Review exam' ? (
-                  <ReviewList reviews={reviews} />
-                ) : puntos.some((p) => p.finding) ? (
-                  puntos.filter((p) => p.finding).map((p) => (
-                    <div
-                      key={p.id} id={`rx-${p.id}`}
-                      onMouseEnter={() => setActivo(p.id)} onMouseLeave={() => setActivo(null)}
-                      className={cn('flex items-start gap-2 rounded-lg transition-colors', activo === p.id && 'bg-dash-count-bg')}
-                    >
-                      <button
-                        type="button" onClick={() => enfocar(p.id)} aria-label={`Show finding ${p.n} on the image`}
-                        className="focus-visible:outline-dash-blue mt-2.5 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
-                      >
-                        <PinRx punto={p} activo={activo === p.id} />
-                      </button>
-                      <FindingCard finding={p.finding!} action={menu(p.finding!)} className="min-w-0 flex-1" />
-                    </div>
-                  ))
-                ) : (
-                  <div className="bg-dash-count-bg flex flex-col items-center gap-1 rounded-xl px-4 py-10 text-center">
-                    <p className="text-dash-blue text-xs font-medium">No findings on this image.</p>
-                    <p className="text-dash-blue text-xs font-medium">Use Add finding to mark one.</p>
-                  </div>
-                )}
-              </div>
-            </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <section aria-label="Image viewer" className={cn(TARJETA_PANEL, 'flex min-w-0 flex-col gap-3 p-3 lg:flex-row')}>
+          <TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} />
+          <div className="min-w-0 flex-1">
+            <EscenaPlaca
+              placa={placa} puntos={puntos} activo={activo} onActivo={setActivo} enfoque={enfoque}
+              encabezado={<p className="truncate text-[13px] text-ink-muted"><span className="font-semibold text-ink">Image {indice + 1}</span> of {estudio.placas.length}</p>}
+              acciones={(
+                <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} onClick={() => setMarcando((m) => !m)}>
+                  <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
+                </Button>
+              )}
+              onElegir={(id) => { setTab('Findings'); setActivo(id); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
+              marcando={marcando}
+              onMarcar={(x, y) => { setMarcando(false); guardado.current = false; setPendiente({ x, y }) }}
+            />
           </div>
-        )}
-      </Drawer>
+        </section>
+
+        <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'flex flex-col gap-3 p-3 lg:max-h-[calc(100svh-340px)]')}>
+          <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+            {tab === 'Review exam' ? (
+              <ReviewList reviews={reviews} />
+            ) : puntos.some((p) => p.finding) ? (
+              puntos.filter((p) => p.finding).map((p) => (
+                <div
+                  key={p.id} id={`rx-${p.id}`}
+                  onMouseEnter={() => setActivo(p.id)} onMouseLeave={() => setActivo(null)}
+                  className={cn('flex items-start gap-2 rounded-lg p-1 transition-colors', activo === p.id && 'bg-dash-count-bg')}
+                >
+                  <button
+                    type="button" onClick={() => enfocar(p.id)} aria-label={`Show finding ${p.n} on the image`}
+                    className="focus-visible:outline-dash-blue mt-2.5 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    <PinRx punto={p} activo={activo === p.id} enLista />
+                  </button>
+                  <FindingCard finding={p.finding!} action={menu(p.finding!)} className="min-w-0 flex-1" />
+                </div>
+              ))
+            ) : (
+              <div className="bg-dash-count-bg flex flex-col items-center gap-1 rounded-xl px-4 py-10 text-center">
+                <p className="text-dash-blue text-xs font-medium">No findings on this image.</p>
+                <p className="text-dash-blue text-xs font-medium">Use Add finding to mark one.</p>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
 
       <NewConditionDrawer
         open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES['Dental assessment']}
@@ -384,6 +444,6 @@ export function RadiographyViewer({ estudio, onClose, onAgregarImagenes, reviews
       />
       <ReviewExamDialog open={revisando} onCancel={() => setRevisando(false)} onConfirm={(nota) => { onReview(nota); setRevisando(false); setTab('Review exam') }} />
       {dialogos}
-    </>
+    </div>
   )
 }
