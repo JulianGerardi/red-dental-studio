@@ -1,1 +1,1 @@
-claude/storybook-al-dia 2929ad10f9e84530c61b58128a5273ea30977209
+claude/vitals-charts c5342de21be09eb4b9d680f23321b98d52484619
