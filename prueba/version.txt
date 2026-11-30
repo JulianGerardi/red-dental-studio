@@ -1,1 +1,1 @@
-claude/menus-kebab-estandar 31b16efee4fad5c87e6f3fbba0461a7b77b54204
+claude/menus-kebab-estandar 974cbe920c37045d2c46857c40d758493ef64467
