@@ -1286,3 +1286,16 @@ en el [README](../README.md).
 **Waiting room (2026-11-28):** las etapas (*Checked in*, *On hold*, *Ready to check out*) se separan 16 px entre sí y el rótulo 8 px de sus cards; antes iban pegados.
 
 **Ficha rápida (2026-11-28):** la que se abre desde un turno o una sala es la misma card que el detalle de Scheduling (`ui/ficha-turno`); ver el README.
+
+## CON-2643 · El botón del PDF en Pending task (2026-11-30)
+
+Pedido de Julián: el cuadrado rojo del documento estaba hecho a mano (en `TaskRow` y en `PendingTaskCard`) y se leía
+como una alerta al lado del vencimiento en rojo.
+
+1. Pasa a `Button variant="secondary" size="sm" iconOnly` (28 px, como antes): mismo alto que *Complete this task*, y la
+   fila no se corre. Suma hover, presionado y foco con teclado (la card no tenía).
+2. Lo pendiente lo marca el punto rojo de la campana sin número: `Globo` con `punto` (prop nueva, `dash-bad-fg`, 8 px),
+   arriba a la derecha del botón. El lector de pantalla lee el `aria-label` del botón.
+3. Anomalía: en red.dev el ícono va en rojo; acá el rojo queda en el punto y el vencimiento.
+
+**A validar con usuarios:** si el punto se entiende como "hay un documento para revisar" y no como "algo salió mal".
