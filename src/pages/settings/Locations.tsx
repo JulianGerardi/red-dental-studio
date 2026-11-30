@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Pencil, Trash2, Plus, MapPin } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { NewLocationDrawer } from '@/components/settings/NewLocationDrawer'
 import { DataTable, TextCell } from '@/components/ui/data-table'
@@ -79,6 +79,7 @@ export function SettingsLocations({ nuevo = false }: { nuevo?: boolean }) {
               <DropdownMenuItem onSelect={() => navigate(`/settings/locations/${l.id}`)}>
                 <Pencil className="size-4 shrink-0" /> Edit
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => borrar(l)}>
                 <Trash2 className="size-4 shrink-0" /> Delete
               </DropdownMenuItem>

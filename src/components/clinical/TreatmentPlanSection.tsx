@@ -37,7 +37,7 @@ import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsEmpty, RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { RowActionsEmpty, RowActionsGroup, RowActionsMenu, porPeligro } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
@@ -207,6 +207,24 @@ const ACCIONES_CASO: Partial<Record<EstadoCaso, AccionMenu[]>> = {
 }
 const ACCIONES_PIE: Partial<Record<EstadoCaso, AccionMenu[]>> = {
   Planning: [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2, peligro: true }],
+}
+/** El ⋮ del caso, igual en su card de la lista y en su encabezado: grupos Case y Treatment, las rojas al final. */
+function ItemsCaso({ estado, onElegir }: { estado: EstadoCaso; onElegir: (a: AccionMenu) => void }) {
+  const item = (a: AccionMenu) => (
+    <DropdownMenuItem key={a.clave} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => onElegir(a)}>
+      <a.icono /> {a.label}
+    </DropdownMenuItem>
+  )
+  const caso = porPeligro(ACCIONES_CASO[estado] ?? [], (a) => !!a.peligro).flat()
+  const tratamiento = porPeligro([...ACCIONES_TRATAMIENTO[estado], ...(ACCIONES_PIE[estado] ?? [])], (a) => !!a.peligro).flat()
+  if (!caso.length && !tratamiento.length) return <RowActionsEmpty>No actions available</RowActionsEmpty>
+  return (
+    <>
+      <RowActionsGroup>Case</RowActionsGroup>
+      {caso.length ? caso.map(item) : <RowActionsEmpty>No case actions available</RowActionsEmpty>}
+      {tratamiento.length > 0 && <><DropdownMenuSeparator /><RowActionsGroup>Treatment</RowActionsGroup>{tratamiento.map(item)}</>}
+    </>
+  )
 }
 const ACCIONES_TRATAMIENTO: Record<EstadoCaso, AccionMenu[]> = {
   Planning: [PRESENTAR, EXPIRAR, CANCELAR],
@@ -547,7 +565,6 @@ export function Rail({
                 </button>
               </li>
               {abierta && delDia.map((c) => {
-                const acciones = [...(ACCIONES_CASO[c.estado] ?? []), ...ACCIONES_TRATAMIENTO[c.estado], ...(ACCIONES_PIE[c.estado] ?? [])]
                 return (
                   <ItemLista
                     key={c.id}
@@ -559,11 +576,7 @@ export function Rail({
                     onElegir={() => onCaso(c.id)}
                     etiqueta={`${c.nombre}, ${c.estado}`}
                     icono={<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>}
-                    acciones={acciones.length ? acciones.map((a) => (
-                      <DropdownMenuItem key={a.clave} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => onAccion?.(c.id, a)}>
-                        <a.icono className="size-4 shrink-0" /> {a.label}
-                      </DropdownMenuItem>
-                    )) : <p className="px-2 py-1.5 text-[12px] text-ink-muted italic">No actions available</p>}
+                    acciones={<ItemsCaso estado={c.estado} onElegir={(a) => onAccion?.(c.id, a)} />}
                   />
                 )
               })}
@@ -898,12 +911,6 @@ export function VistaCaso({
     if (a.clave === 'consent') aviso.ok('Consent generated and sent to the patient for signature.')
     else onDialogo(a.clave)
   }
-  const itemMenu = (a: AccionMenu) => (
-    <DropdownMenuItem key={a.clave} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => elegir(a)}>
-      <a.icono /> {a.label}
-    </DropdownMenuItem>
-  )
-  const accionesCaso = ACCIONES_CASO[caso.estado] ?? []
 
   const soltar = (destino: string | null) => (e: React.DragEvent) => {
     e.preventDefault()
@@ -961,12 +968,7 @@ export function VistaCaso({
                 </span>
               </AyudaSi>
               <RowActionsMenu label="this case">
-                <RowActionsGroup>Case</RowActionsGroup>
-                {accionesCaso.length ? accionesCaso.map(itemMenu) : <RowActionsEmpty>No case actions available</RowActionsEmpty>}
-                <DropdownMenuSeparator />
-                <RowActionsGroup>Treatment</RowActionsGroup>
-                {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
-                {ACCIONES_PIE[caso.estado] && <><DropdownMenuSeparator />{ACCIONES_PIE[caso.estado]!.map(itemMenu)}</>}
+                <ItemsCaso estado={caso.estado} onElegir={elegir} />
               </RowActionsMenu>
               <button
                 onClick={() => setColapsado((v) => !v)}

@@ -1008,13 +1008,21 @@ borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. J
   sola; nadie lo escribe a mano. *Options* de las tareas (red.dev) pasa a *Actions*.
 - **Ítems:** siempre con ícono de 16 px en `text-ink-muted` y texto de 13 px (lo fija el menú, no cada ítem). Lo que
   borra o cancela va con `variant="destructive"`, al final y después de un separador.
-- **Más de un grupo:** cada uno con `RowActionsGroup` (11 px, mayúsculas, gris): *Case* / *Treatment* en el caso,
+- **Más de un grupo:** cada uno con `RowActionsGroup`, con el mismo estilo que el título (12 px, semibold, negro, sin
+  mayúsculas; tercera vuelta, Julián: *"debe ir en negro y en minúscula como el de Actions"*): *Case* / *Treatment* en el caso,
   *Phase* / *Procedure* / *General* en el procedimiento de la cita (antes el último se llamaba *Actions*, igual que el
   título), *Estimation details* en el Ledger.
 - **Sin acciones en ese estado:** `RowActionsEmpty` lo dice (*No case actions available*). El ⋮ de Conditions, que sólo
   mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
   del ⋮ en vez de mostrar un botón que no abre nada.
 - **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
+- **Dos bloques: normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
+  otras agruparlas en la parte de Actions"*). Todo lo que no borra ni cierra va primero, en un solo bloque; después de
+  una sola línea, todas las rojas juntas, con *Delete* al final. `porPeligro(lista, esRoja)` de `ui/row-actions-menu`
+  arma los dos bloques en los menús que salen de una lista (procedimientos, Problem list, findings, tareas, caso). En los
+  menús con grupos, el orden vale dentro de cada grupo. El menú de la card del caso en la lista usa el mismo `ItemsCaso`
+  que el encabezado (antes mezclaba *Delete* del caso y del tratamiento sin grupos). *Deactivate* deja de ser rojo en
+  Roles y en los planes de un carrier, como en el resto de Settings: se revierte con *Activate*.
 - **Textos: sólo la acción** (segunda vuelta, Julián: *"debe ser solo el nombre: Edit, Cancel"*). La fila ya dice sobre qué
   se actúa, así que el ítem no lo repite: *Edit appointment* → **Edit**, *Cancel appointment* → **Cancel**, *Edit / Delete
   relationship* → **Edit / Delete**, *Remove from case* → **Remove**, *Delete treatment* → **Delete** (bajo el grupo

@@ -108,10 +108,10 @@ export function SettingsRoles() {
                   <>
                     <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Pencil className="size-4 shrink-0" /> Edit</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
-                    <DropdownMenuSeparator />
                     {r.activo
-                      ? <DropdownMenuItem variant="destructive" onSelect={() => setPregunta({ tipo: 'desactivar', rol: r })}><Power className="size-4 shrink-0" /> Deactivate</DropdownMenuItem>
+                      ? <DropdownMenuItem onSelect={() => setPregunta({ tipo: 'desactivar', rol: r })}><Power className="size-4 shrink-0" /> Deactivate</DropdownMenuItem>
                       : <DropdownMenuItem onSelect={() => setPregunta({ tipo: 'activar', rol: r })}><Power className="size-4 shrink-0" /> Activate</DropdownMenuItem>}
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onSelect={() => setPregunta({ tipo: 'borrar', rol: r })}><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
                   </>
                 )}

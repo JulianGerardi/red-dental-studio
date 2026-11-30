@@ -203,7 +203,6 @@ export function CarrierPlans({ carrier }: { carrier: Aseguradora }) {
           <>
             <DropdownMenuItem onSelect={() => navigate(rutaPlan(carrier.id, p.id))}><Pencil className="size-4 shrink-0" /> Edit</DropdownMenuItem>
             <DropdownMenuItem
-              variant={p.estado === 'Active' ? 'destructive' : 'default'}
               onSelect={() => {
                 const estado = p.estado === 'Active' ? 'Inactive' : 'Active'
                 guardar('planes', { ...p, estado })

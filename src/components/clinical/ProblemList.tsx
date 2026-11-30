@@ -9,6 +9,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { porPeligro } from '@/components/ui/row-actions-menu'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawer'
 import type { Finding } from '@/components/clinical/dental/data'
@@ -171,7 +172,7 @@ export function ProblemList({ procedimientoInicial }: {
   function menu<E extends string>(grupos: Accion<E>[][], elegir: (a: Accion<E>) => void) {
     return (
       <>
-        {grupos.map((g, i) => (
+        {porPeligro(grupos.flat(), (a) => !!a.peligro).map((g, i) => (
           <div key={i}>
             {i > 0 && <DropdownMenuSeparator />}
             {g.map((a) => (

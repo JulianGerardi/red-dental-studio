@@ -38,10 +38,15 @@ export function RowActionsMenu({
 
 /** Subtítulo de un grupo cuando el menú tiene más de uno (Case / Treatment, Phase, Estimation details). */
 export function RowActionsGroup({ children }: { children: ReactNode }) {
-  return <DropdownMenuLabel className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{children}</DropdownMenuLabel>
+  return <DropdownMenuLabel className="text-[12px] font-semibold text-ink">{children}</DropdownMenuLabel>
 }
 
 /** Cuando el ⋮ no tiene nada para ofrecer en ese estado: lo dice en vez de abrir un menú vacío. */
 export function RowActionsEmpty({ children }: { children: ReactNode }) {
   return <p className="px-1.5 pb-1.5 text-[12px] text-ink-muted italic">{children}</p>
+}
+
+/** Las acciones en dos bloques: primero las normales y al final, después de una línea, las rojas (README, menú ⋮). */
+export function porPeligro<T>(lista: T[], rojo: (x: T) => boolean): T[][] {
+  return [lista.filter((x) => !rojo(x)), lista.filter(rojo)].filter((g) => g.length > 0)
 }

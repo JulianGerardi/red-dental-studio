@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Ban, CheckCheck, CircleX, Clock, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -230,10 +230,14 @@ export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMen
   }
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
   const editApagado = editarApagado && !acciones.includes('Edit') && !sin.includes('Edit')
+  const normales = acciones.filter((a) => !DESTRUCTIVA.includes(a))
+  const rojas = acciones.filter((a) => DESTRUCTIVA.includes(a))
   return (
     <TooltipProvider delayDuration={100}>
       {editApagado && item('Edit', `This ${nombreTarea(task).toLowerCase()} can only be edited while Pending.`)}
-      {acciones.map((a) => item(a))}
+      {normales.map((a) => item(a))}
+      {(editApagado || normales.length > 0) && rojas.length > 0 && <DropdownMenuSeparator />}
+      {rojas.map((a) => item(a))}
     </TooltipProvider>
   )
 }

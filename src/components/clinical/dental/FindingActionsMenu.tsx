@@ -2,7 +2,7 @@ import {
   Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, Pencil, Play, ShieldX, Trash2, UserRoundX,
 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { RowActionsMenu, porPeligro } from '@/components/ui/row-actions-menu'
 import { ACTIONS, type FindingAction } from './actions'
 import type { Finding } from './data'
 
@@ -31,6 +31,17 @@ export function FindingActionsMenu({
   /* El tratamiento sólo puede arrancar sobre algo todavía abierto. */
   const puedeTratar = finding.status === 'Active' || finding.status === 'Monitoring'
 
+  const fila = ({ action, Icon }: Fila) => (
+    <DropdownMenuItem
+      key={action} disabled={action === 'treat' && !puedeTratar}
+      variant={ACTIONS[action].destructive ? 'destructive' : 'default'}
+      onSelect={() => onAction(action)}
+    >
+      <Icon /> {ACTIONS[action].label}
+    </DropdownMenuItem>
+  )
+  const [normales, rojas] = porPeligro(FILAS, (f) => !!ACTIONS[f.action].destructive)
+
   return (
     <RowActionsMenu label={finding.area}>
       {onVer && (
@@ -41,24 +52,12 @@ export function FindingActionsMenu({
       <DropdownMenuItem onSelect={onEdit}>
         <Pencil /> Edit
       </DropdownMenuItem>
+      {normales.map(fila)}
       <DropdownMenuSeparator />
-      {FILAS.map(({ action, Icon }) => {
-        const copy = ACTIONS[action]
-        const disabled = action === 'treat' && !puedeTratar
-        return (
-          <DropdownMenuItem
-            key={action} disabled={disabled}
-            variant={copy.destructive ? 'destructive' : 'default'}
-            onSelect={() => onAction(action)}
-          >
-            <Icon /> {copy.label}
-          </DropdownMenuItem>
-        )
-      })}
-      <DropdownMenuSeparator />
+      {rojas.map(fila)}
       <DropdownMenuItem variant="destructive" onSelect={() => onAction('delete')}>
         <Trash2 /> Delete
       </DropdownMenuItem>
-  </RowActionsMenu>
+    </RowActionsMenu>
   )
 }

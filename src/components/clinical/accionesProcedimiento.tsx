@@ -2,6 +2,7 @@ import { Fragment, useId, useState } from 'react'
 import { CircleCheck, CircleSlash, Pencil, Play, Send, Trash2, XCircle, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { porPeligro } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PillTone } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -80,7 +81,7 @@ export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; on
   const id = useId()
   return (
     <>
-      {grupos.map((g, i) => (
+      {porPeligro(grupos.flat(), (x) => !!ACCION[x.accion].peligro).map((g, i) => (
         <Fragment key={i}>
           {i > 0 && <DropdownMenuSeparator />}
           {g.map(({ accion, bloqueada, motivo }) => {

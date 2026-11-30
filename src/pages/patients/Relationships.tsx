@@ -10,7 +10,7 @@ import { AddRelationshipDrawer, type NuevaRelacion, type PersonaDirectorio } fro
 import { DeleteRelationshipDialog } from '@/components/patients/RelationshipDialogs'
 import { aviso } from '@/components/ui/toaster'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
@@ -44,6 +44,7 @@ export function MenuAcciones({
       <DropdownMenuItem onSelect={onEdit}>
         <Pencil className="size-4 shrink-0" /> Edit
       </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" onSelect={onDelete}>
         <Trash2 className="size-4 shrink-0" /> Delete
       </DropdownMenuItem>
