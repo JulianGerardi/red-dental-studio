@@ -11,6 +11,7 @@ import { RadiographyViewer, Placa } from '@/components/clinical/RadiographyViewe
 import { RadiographyUpload } from '@/components/clinical/RadiographyUpload'
 import { ExamLayout, HOY, useFindingsPaciente } from '@/components/clinical/ExamLayout'
 import type { ExamReview } from '@/components/clinical/dental/ReviewList'
+import { AvisoEncuentro, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
 
 /* Radiographic (CON-1659): la grilla de estudios del paciente, del más nuevo al más viejo. Cada card es un estudio con
    sus placas; al abrirla, el visor va en un drawer encima de la grilla. Ver clinical-mode.md (2026-11-30). */
@@ -67,6 +68,7 @@ export function RadiographyPanel() {
   const [subiendo, setSubiendo] = useState(false)
   const [abierto, setAbierto] = useState<string | null>(null)
   const [reviews, setReviews] = useState(REVIEWS_INICIALES)
+  const conEncuentro = useConEncuentro()
 
   const filas = useMemo(() => {
     const t = q.trim().toLowerCase()
@@ -97,12 +99,13 @@ export function RadiographyPanel() {
   const acciones = (
     <>
       <SearchInput className="w-full sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
-      <Button variant="secondary" size="lg" onClick={() => setSubiendo(true)}><Plus /> Add Exam</Button>
+      <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo(true)}><Plus /> Add Exam</Button>
     </>
   )
 
   return (
     <ExamLayout findings={false} extra={acciones}>
+      <AvisoEncuentro que="add exams or mark findings" className="mb-4" />
       {filas.length === 0 ? (
         <div className={TARJETA_PANEL}>
           <EmptyState icon={Search} title="No exams found" detail={`Nothing matches "${q}". Try another date or provider.`} className="py-14" />

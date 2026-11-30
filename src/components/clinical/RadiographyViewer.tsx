@@ -5,6 +5,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { EmptyState } from '@/components/ui/empty-state'
+import { AvisoEncuentro, SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -63,7 +64,7 @@ export function PinRx({ punto, activo, enLista, className }: { punto: PuntoRx; a
 type Vista = { z: number; x: number; y: number }
 
 /** La placa con zoom (botones, rueda) y arrastre para moverse cuando está ampliada. Los puntos no se agrandan con el zoom. */
-export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, onElegir, onSoltar, marcando, onMarcar, enfoque, encabezado, acciones, lateral }: {
+export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, onElegir, onSoltar, marcando, marcarConClic, onMarcar, enfoque, encabezado, acciones, lateral }: {
   placa: string
   /** Dentro del lienzo, a la izquierda de la placa (las placas del estudio). */
   lateral?: ReactNode
@@ -80,6 +81,8 @@ export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, o
   /** Clic en la placa, fuera de un punto y sin estar marcando: suelta el elegido. */
   onSoltar?: () => void
   marcando: boolean
+  /** Tocar la placa (sin arrastrar) también marca, como red.dev: no hace falta pasar por Add finding. */
+  marcarConClic?: boolean
   onMarcar: (x: number, y: number) => void
   /** Centrar y ampliar este punto; `vez` cambia en cada pedido para repetir el mismo. */
   enfoque: { id: string; vez: number } | null
@@ -150,7 +153,7 @@ export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, o
     const a = arrastre.current
     arrastre.current = null
     if (!a || a.movio) return
-    if (!marcando) { onSoltar?.(); return }
+    if (!marcando && !marcarConClic) { onSoltar?.(); return }
     const r = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - r.left - vista.x) / (tam.w * vista.z)) * 100
     const y = ((e.clientY - r.top - vista.y) / (tam.h * vista.z)) * 100
@@ -179,7 +182,7 @@ export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, o
       style={{ aspectRatio: ASPECTO }}
       className={cn(
         'relative w-full min-w-0 flex-1 touch-none overflow-hidden rounded-md bg-black shadow-panel select-none',
-        marcando ? 'cursor-crosshair' : vista.z > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
+        marcando ? 'cursor-crosshair' : vista.z > 1 ? 'cursor-grab active:cursor-grabbing' : marcarConClic ? 'cursor-crosshair' : 'cursor-default',
       )}
     >
       <div
@@ -360,6 +363,9 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   const [tab, setTab] = useState<ExamPanelTab>('Findings')
   const [activo, setActivo] = useState<string | null>(null)
   const [elegido, setElegido] = useState<string | null>(null)
+  /* Sin encuentro en curso no se marca ni se cambia nada, como red.dev; Review exam y sumar placas siguen (clinical-mode.md). */
+  const conEncuentro = useConEncuentro()
+  useEffect(() => { if (!conEncuentro) setMarcando(false) }, [conEncuentro])
   const [enfoque, setEnfoque] = useState<{ id: string; vez: number } | null>(null)
   const [marcando, setMarcando] = useState(false)
   const [pendiente, setPendiente] = useState<{ x: number; y: number } | null>(null)
@@ -415,6 +421,8 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   /* La geometría de los otros exámenes (ExamLayout): findings a la izquierda en 300 px y, a la derecha, la fila de
      acciones y el lienzo con todo el resto (clinical-mode.md, 2026-11-30). */
   return (
+    <div className="flex w-full flex-col gap-4">
+    <AvisoEncuentro que="mark findings or change their status" />
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]')}>
         <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
@@ -426,7 +434,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
           ) : puntos.some((p) => p.finding) ? (
             puntos.filter((p) => p.finding).map((p) => (
               <FilaHallazgo
-                key={p.id} punto={p} activo={activo === p.id} elegido={elegido === p.id} accion={menu(p.finding!)}
+                key={p.id} punto={p} activo={activo === p.id} elegido={elegido === p.id} accion={menu(p.finding!, conEncuentro ? undefined : SIN_ENCUENTRO_ACCIONES)}
                 onActivo={(on) => setActivo(on ? p.id : null)} onElegir={() => setElegido(p.id)}
                 onEnfocar={() => { setElegido(p.id); enfocar(p.id) }}
               />
@@ -462,16 +470,20 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
             </div>
           )}
           acciones={(
-            <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} onClick={() => setMarcando((m) => !m)}>
+            <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
               <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
             </Button>
           )}
           lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} />}
-          onElegir={(id) => { setTab('Findings'); setElegido(id); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
-          marcando={marcando}
-          onMarcar={(x, y) => { setMarcando(false); guardado.current = false; setPendiente({ x, y }) }}
+          onElegir={(id) => { setTab('Findings'); setElegido((e) => (e === id ? null : id)); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
+          marcando={marcando} marcarConClic
+          onMarcar={(x, y) => {
+            if (!conEncuentro) { aviso.warn(SIN_ENCUENTRO_ACCIONES); return }
+            setMarcando(false); setElegido(null); guardado.current = false; setPendiente({ x, y })
+          }}
         />
       </div>
+    </div>
 
       <NewConditionDrawer
         open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES_RX} elegirArea

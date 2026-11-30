@@ -128,8 +128,8 @@ export function useGestionFindings({ findings, setFindings }: Pick<EstadoFinding
     ? findings.filter((f) => f.id !== confirming.finding.id && f.area === confirming.finding.area)
     : []
 
-  const menu = (f: Finding) => (
-    <FindingActionsMenu finding={f} onVer={() => ver(registroDeHallazgo(f))} onEdit={() => setEditing(f)} onAction={(action) => setConfirming({ action, finding: f })} />
+  const menu = (f: Finding, bloqueo?: string) => (
+    <FindingActionsMenu finding={f} bloqueo={bloqueo} onVer={() => ver(registroDeHallazgo(f))} onEdit={() => setEditing(f)} onAction={(action) => setConfirming({ action, finding: f })} />
   )
 
   const dialogos = (

@@ -20,9 +20,11 @@ const FILAS: Fila[] = [
 ]
 
 export function FindingActionsMenu({
-  finding, onEdit, onAction, onVer,
+  finding, onEdit, onAction, onVer, bloqueo,
 }: {
   finding: Finding
+  /** Por qué no se puede cambiar nada (sin encuentro en curso): apaga las acciones y lo dice arriba del menú. */
+  bloqueo?: string
   onEdit: () => void
   onAction: (action: Exclude<FindingAction, 'edit'>) => void
   /** View full record: el drawer de la Problem List con lo vinculado al finding. Ver clinical-mode.md (2026-10-13). */
@@ -33,7 +35,7 @@ export function FindingActionsMenu({
 
   const fila = ({ action, Icon }: Fila) => (
     <DropdownMenuItem
-      key={action} disabled={action === 'treat' && !puedeTratar}
+      key={action} disabled={!!bloqueo || (action === 'treat' && !puedeTratar)}
       variant={ACTIONS[action].destructive ? 'destructive' : 'default'}
       onSelect={() => onAction(action)}
     >
@@ -44,18 +46,19 @@ export function FindingActionsMenu({
 
   return (
     <RowActionsMenu label={finding.area}>
+      {bloqueo && <p className="max-w-[240px] px-1.5 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueo}</p>}
       {onVer && (
         <DropdownMenuItem onSelect={onVer}>
           <Maximize2 /> View
         </DropdownMenuItem>
       )}
-      <DropdownMenuItem onSelect={onEdit}>
+      <DropdownMenuItem disabled={!!bloqueo} onSelect={onEdit}>
         <Pencil /> Edit
       </DropdownMenuItem>
       {normales.map(fila)}
       <DropdownMenuSeparator />
       {rojas.map(fila)}
-      <DropdownMenuItem variant="destructive" onSelect={() => onAction('delete')}>
+      <DropdownMenuItem variant="destructive" disabled={!!bloqueo} onSelect={() => onAction('delete')}>
         <Trash2 /> Delete
       </DropdownMenuItem>
     </RowActionsMenu>

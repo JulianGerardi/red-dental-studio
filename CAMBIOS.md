@@ -5,6 +5,29 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
+- **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra
+  4 cards, igual que la app. Conectada a la library (0 instancias locales). Sin cambios en la app.
+
+### Radiographic: aviso de encuentro y marcar tocando la placa ([#271](https://github.com/JulianGerardi/red-dental-studio/pull/271))
+- **`AvisoEncuentro`** (nuevo, `clinical/`): sin encuentro en curso, un solo aviso con *Start* / *Resume encounter*;
+  `useConEncuentro` y `SIN_ENCUENTRO_ACCIONES` para apagar lo que red.dev apaga (Add Exam, marcar, menú de estados).
+- **`FindingActionsMenu`** suma `bloqueo`: todo apagado menos View full record, con el motivo arriba del menú.
+- **Visor**: tocar la placa pone el marcador y abre New Condition (`EscenaPlaca marcarConClic`).
+
+### Figma: recaptura de las páginas con el header nuevo ([#270](https://github.com/JulianGerardi/red-dental-studio/pull/270))
+- **Figma Flows:** las 16 páginas que usan el app shell recapturadas con `main` (56 flujos, 235 pantallas): el saludo en
+  dos renglones, el logo como botón de colapsar y el Topbar alineado. Conectadas a la library (0 instancias locales).
+  Sin cambios en la app.
+- `scripts/figma/flujos/settings-employees.mjs`: *Unsaved changes* usa la pestaña *Information* (antes *Employee*).
+  Detalle en `design-reference/figma-docs.md`.
+
+### Patients: Recent Patients con 4 cards, igual que Today Appointments ([#269](https://github.com/JulianGerardi/red-dental-studio/pull/269))
+- **`pages/Patients`**: los dos paneles de la barra muestran 4 cards fijas (`ShowMore enCaja`, `limit` 4) con `gap-2`
+  entre cards; Recent Patients deja `llenarAlto` (a 1440 px mostraba 3 y un hueco antes de "Show N more").
+- La barra toma como mínimo el alto de la tabla (`lg:min-h-[var(--alto-tabla)]`) y Recent Patients lleva `flex-1` con
+  el "Show N more" al pie (`alPie`): termina en el mismo borde que la tabla. Con una tabla corta no recorta cards.
+
 ### Radiographic: elegir el área del finding ([#268](https://github.com/JulianGerardi/red-dental-studio/pull/268))
 - **`NewConditionDrawer`** suma `elegirArea` (sólo Radiographic): paso **Area** antes de Condition, con Teeth
   (`ArcadaAnatomica`, CON-2999) u Other areas (Arch, Mouth, Quadrant, Anatomical landmarks). Sin nada, va a Mouth.

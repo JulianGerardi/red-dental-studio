@@ -247,3 +247,28 @@ tandas, `estilosRun`): 671 instancias de la library, 0 locales. **El `:hover` no
 estilos sin el mouse; el tooltip sí entra porque es un elemento aparte): en esas dos pantallas el botón del logo se
 desacopló y se le puso a mano el cuadrado blanco al 15% y el ícono de Lucide (`panel-left-open` / `panel-left-close`).
 Las demás páginas siguen con el Topbar y el logo de antes hasta su próxima recaptura.
+
+2026-11-30 (recaptura con el header nuevo, después de #264 y #267): se recapturaron las **16 páginas que usan el app shell**
+con el commit de `main` del día (56 flujos, 235 pantallas): Dashboard, Patients, las cinco de Patient record, Scheduling,
+Billing, las cinco de Settings, Notifications y Help. Quedan como estaban las que no tienen Topbar ni Sidebar: 📕 Cover,
+🔐 Login, 🦷 Clinical Mode (su propio layout), 📧 Email y 📄 PDFs; 🧭 Header & Sidebar ya se había recapturado ese día.
+- **Flujo corregido:** `settings-employees.mjs` › *Unsaved changes* cambiaba a la pestaña *Employee*, que desde #252 es
+  *Information*; la captura fallaba en ese paso.
+- **Subida en tres colas en paralelo:** 6 de los 17 lotes respondieron 504 y 5 de ellos quedaron a medias (entraron
+  algunos flujos y otros no; el bridge, además, veía la página atrasada respecto del servidor: verificar con `use_figma`).
+  En vez de reimportar la página entera, se armó un lote reducido (`faltan.html`) con los flujos que faltaban, pasando la
+  clase de los que ya estaban de `fx-frame` a `fx-skip`, y después se reordenaron las secciones como estaban.
+- `settings-locations-2` (Insurance Defaults) entró en la misma página: se descartó su encabezado y se sumó la fila 06 al
+  índice del encabezado de Locations.
+- Ledger (16 textos) y Billing (5) trajeron Liberation Mono: pasaron a Roboto Mono antes de ordenar.
+- `ordenar`, `arreglar` (la copia de `rds.ds`) y los motores de la library con `use_figma`: 9.390 instancias de la
+  library en las 16 páginas, 0 locales.
+- 🧍 Patients se volvió a recapturar ese mismo día, después de #269 (ver abajo).
+
+2026-11-30 (recaptura de 🧍 Patients, después de #269): la página entera con el commit de `main` (7 flujos, 25
+pantallas): *Recent Patients* con 4 cards y "Show 6 more", terminando en el borde de la tabla. `html_to_figma` respondió
+504 y los 8 frames terminaron de entrar ~4 minutos después: antes de reimportar, esperar y mirar la página con
+`use_figma`. La primera captura falló al abrir pantallas porque Vite estaba reoptimizando dependencias y recargaba al
+escribir en `.figma-capturas/`: con el server ya estable entró 25/25. `ordenar`, `arreglar` y los motores de la library
+con `use_figma`: 1.987 instancias de la library, 0 locales.
+
