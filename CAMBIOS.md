@@ -6,6 +6,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 ## 2026-11-30
 
 ### Topbar: el selector de location como el saludo, y su panel alineado
+- **Sin buscador global:** se van `GlobalSearch` (buscaba en una lista fija) y la prop `showCommandHint` del `Topbar`.
 - `LocationSelector`: el botón pasa a `CAJA_ICONO` con el pin y dos renglones (sede y ciudad), sin caja, como el saludo y
   el perfil; `aria-label` "Location: <sede>, <ciudad>". En el panel, cada sede con `CAJA_ICONO` + `Hospital` (antes,
   iniciales).

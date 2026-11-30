@@ -332,3 +332,11 @@ nombre en azul, la ciudad en negro, en una caja con borde; en el panel, cuadrado
 - A 1024 entra con el nombre más largo (Northgate Clinic) sin desbordar: el buscador se achica.
 - El flujo de Figma (`header-sidebar.mjs` › Select location) abre el selector por su `aria-label`.
 
+### Sin el buscador global (2026-11-30)
+
+Julián: "ese search no sé qué busca, saquémoslo; eso nos da lugar para que quede mejor lo de location". Buscaba en una
+lista fija de 3 pacientes y 4 pantallas (`INDICE`) y el ⌘ no abría nada. Se va `GlobalSearch`, su `INDICE` y la prop
+`showCommandHint` del `Topbar`; también sus dos stories (*Topbar parts › Search*) y la pantalla *Search* del flujo de Figma
+de Header & Sidebar. Buscar pacientes sigue en la pantalla Patients. Dónde va el selector de location con el lugar que
+queda: propuestas en curso.
+
