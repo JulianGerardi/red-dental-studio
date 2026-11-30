@@ -1155,3 +1155,18 @@ y frenada 4x), lo que se veía trabado era:
 21. Lo que no es de las animaciones: abrir Exams en Clinical mode monta el odontograma (unos 11.900 elementos, que suman sus
     propios estilos al montarse) y frena un instante la pantalla. Ya pasaba antes; si molesta, va aparte.
 
+
+## Lo elegido en un buscador, con la regla *Seleccionado* (2026-11-30)
+
+Julián: en Edit procedure (pestañas Findings y Diagnostic) el hover de las cards elegidas iba de otra manera. Sin
+historia de Jira (regla visual).
+
+1. **`ui/search-picker`**: lo vinculado o elegido iba en card blanca con anillo azul (el dibujo que la regla
+   *Seleccionado* reemplazó) y sin cambio con el mouse. Ahora es `TARJETA_SELECCIONADA`, como en el resto de las cards.
+   Vale para todos sus usos: Edit procedure, New procedure, New condition (Radiographic), Lab order, Referral e Insurance
+   defaults.
+2. **La persona elegida** (`PersonSearchField` de `form.tsx`: guardián, relaciones, seguros) y la de *Link existing
+   person* (New employee) tenían borde azul (y la segunda, celeste con borde): pasan a `TARJETA_SELECCIONADA`. Con error,
+   la primera conserva el borde rojo sobre blanco.
+3. **El botón de sacar o desvincular** que está sobre lo elegido tiene hover blanco (`surface`): está sobre un fondo de
+   color (*Globos y hovers*, punto 2). Sobre la card con error, sigue el gris.

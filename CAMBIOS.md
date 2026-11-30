@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Lo elegido en buscadores con `TARJETA_SELECCIONADA` ([#287](https://github.com/JulianGerardi/red-dental-studio/pull/287))
+- **`ui/search-picker`** (Edit procedure Findings y Diagnostic, New procedure, Radiographic, Lab order, Referral,
+  Insurance defaults): lo vinculado deja el anillo azul y va con `TARJETA_SELECCIONADA`.
+- **Persona elegida** (`PersonSearchField`) y **Link existing person** (New employee): de borde azul a
+  `TARJETA_SELECCIONADA`. El botón de sacar o desvincular sobre lo elegido, hover blanco (`surface`).
+
 ### Edit finding: Selected surface en fila con separador ([#286](https://github.com/JulianGerardi/red-dental-studio/pull/286))
 - **Bug:** con varias superficies, el rótulo se partía y la lista se salía de la card. `FilaDato` ahora no corta el
   rótulo y el valor largo baja de línea adentro (vale para todas las filas de dato).
