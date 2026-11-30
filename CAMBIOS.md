@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
+### Storybook al día, Estimate con StatCard y consentimientos con las plantillas de PDF ([#246](https://github.com/JulianGerardi/red-dental-studio/pull/246))
+- **Storybook:** *Do and don't* en todas las páginas de Components y en Colors, Typography y Radius and shadows; aviso
+  *Not used in the app* en las piezas sin uso. Se borró `RoleDrawer`. Lo elegido va con `SELECCIONADO` (nada de borde azul).
+- **Estimate details:** las métricas son `ui/stat-card` (`interna enFila`) y la tabla usa `TABLA_MARCO` / `TABLA_TEXTO`,
+  filas de 44 y `RowChevron`; ninguna columna teñida.
+- **Consentimientos:** Clinical Mode muestra las plantillas de `src/pdfs` (`clinical/hojasConsentimiento.ts`); el del caso
+  se abre desde el título de su card (aceptación, o *Informed refusal* si el caso se descartó) y se firma abajo. Las
+  afirmaciones se marcan en `FirmaPaciente` (`reconocimientos`). Dejar de usar `ConsentDocument` fuera de Settings.
+- **PDFs:** *Treatment acceptance consent* e *Informed refusal* con la estructura de red.dev; variables nuevas en `pdfs.md`.
+- **Total de visita** calculado de los fees con dos decimales (`sumaFees`).
+
 ### Auditoría de consistencia, Storybook como Atlassian y PDFs con su historial ([#245](https://github.com/JulianGerardi/red-dental-studio/pull/245))
 - **Un valor por estado:** deshabilitado `opacity-40`, foco `outline-2 outline-offset-2 outline-dash-blue`, `shadow-xs` en
   campos y botones, controles de 28 / 32 / 36 (nada de 40). Regla en `design-reference/figma/README.md`.
