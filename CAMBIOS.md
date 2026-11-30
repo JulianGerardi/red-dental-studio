@@ -3,6 +3,12 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-11-30
+
+### Clinical Mode: switches de Anthropometry arriba ([#NUM](https://github.com/JulianGerardi/red-dental-studio/pull/NUM))
+- **`VitalsPanel`**: el switch de unidad (lb / kg, ft / in / cm) sube a la fila de Weight / Height / BMI, a la derecha de
+  esas pestañas; ya no queda entre el medidor y el campo. BMI no tiene unidad: en esa pestaña no hay segundo switch.
+
 ## 2026-11-29
 
 ### Clinical Mode: Vitals sin Trend, tabla estándar, stepper y textos de red.dev ([#249](https://github.com/JulianGerardi/red-dental-studio/pull/249))

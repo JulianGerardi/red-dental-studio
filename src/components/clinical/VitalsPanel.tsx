@@ -282,7 +282,12 @@ export function VitalsPanel() {
       titulo="Anthropometry" subtitulo={`${vista} measurement`} categoria={vista === 'BMI' ? zonaBmi?.categoria : undefined} tono={zonaBmi?.tono}
       medidor={
         <>
-          <Tabs size="sm" aria-label="Measurement" tabs={['Weight', 'Height', 'BMI'] as const} value={vista} onChange={setVista} className="mt-3 w-fit" />
+          {/* Los switches arriba a la izquierda, juntos; BMI no tiene unidad (clinical-mode.md, Vitals). */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Tabs size="sm" aria-label="Measurement" tabs={['Weight', 'Height', 'BMI'] as const} value={vista} onChange={setVista} className="w-fit" />
+            {vista === 'Weight' && <Tabs size="sm" aria-label="Weight unit" tabs={['lb', 'kg'] as const} value={unidadPeso} onChange={cambiarPeso} className="w-fit" />}
+            {vista === 'Height' && <Tabs size="sm" aria-label="Height unit" tabs={['ft / in', 'cm'] as const} value={modoAltura} onChange={cambiarAltura} className="w-fit" />}
+          </div>
           <div className="mt-2">
             {vista === 'Weight' && (
               <Medidor arcos={[{ etiqueta: `Weight in ${unidadPeso}`, min: peso.min, max: peso.max, paso: peso.paso, valor: v.weight, onValor: poner('weight') }]}>
@@ -313,14 +318,10 @@ export function VitalsPanel() {
       }
     >
       {vista === 'Weight' && (
-        <>
-          <Tabs size="sm" aria-label="Weight unit" tabs={['lb', 'kg'] as const} value={unidadPeso} onChange={cambiarPeso} className="mx-auto mt-2 w-fit" />
-          <div className="mt-3 flex"><CampoVitalInput key={unidadPeso} campo={peso} valor={v.weight} onChange={poner('weight')} label="" nombre={`Weight in ${unidadPeso}`} /></div>
-        </>
+        <div className="mt-3 flex"><CampoVitalInput key={unidadPeso} campo={peso} valor={v.weight} onChange={poner('weight')} label="" nombre={`Weight in ${unidadPeso}`} /></div>
       )}
       {vista === 'Height' && (
         <>
-          <Tabs size="sm" aria-label="Height unit" tabs={['ft / in', 'cm'] as const} value={modoAltura} onChange={cambiarAltura} className="mx-auto mt-2 w-fit" />
           <div className="mt-3 flex items-start gap-3">
             {modoAltura === 'cm'
               ? <CampoVitalInput campo={ALTURA_CM} valor={v.cm} onChange={poner('cm')} label="" sinBotones unidad="cm" nombre="Height in cm" />
