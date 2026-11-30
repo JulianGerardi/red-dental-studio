@@ -161,8 +161,10 @@ Julián: *"corregí y normalizá esta sección de acuerdo a los lineamientos de 
 *Patterns / Tables*, *Tablas estandarizadas v2* (README, 2026-11-24) y la tabla hermana con selección, Clinical notes
 (`PatientSummaryPanel`, clinical-mode.md, 4ª vuelta del 2026-11-28).
 
-1. **Ícono de archivo neutro** (`ink-muted`), como pide *Tablas v2* punto 5: seguía en `dash-blue`. El nombre va con
-   `TextCell` (trunca y muestra el completo con _title_).
+1. **Sin ícono y con la columna *Format* (PDF)** (Julián, mirando red.dev: *"yo le sacaría el ícono porque no usamos
+   íconos en tabla, por ahí sumarle una columna que diga pdf"*). red.dev pone el ícono en una caja azul en cada fila; acá
+   se va (también el "ícono neutro" del punto 5 de *Tablas v2*, que esto reemplaza) y el tipo de archivo pasa a su
+   columna, después de Name. El nombre va con `TextCell` (trunca y muestra el completo con _title_).
 2. **Download como en Clinical notes y red.dev**: botón `secondary` con texto, **apagado hasta elegir** y con la cantidad
    (*Download (2)*); al bajar avisa *Download started*. Antes era sólo el ícono, siempre habilitado, con el toast *Select
    at least one document to download.*: corrige el punto 3 de CON-4143 del 2026-11-12, para que las dos tablas con
@@ -177,5 +179,9 @@ Queda para decidir:
   *Informed consent / refusal*: no se inventaron.
 - **El paciente fijo.** Las pestañas de la ficha (Treatments, Insurance, Ledger, Documents) dicen *John Smith* en el rastro
   y el panel aunque la URL sea de otro paciente (`/patients/abril-viola/...`). Es de todas, no de esta tabla.
-- **Ícono suelto.** *Foundations / Icons* (2026-11-30) dice que un ícono que sólo decora no se usa; *Tablas v2* pide el ícono
-  de archivo neutro. Se siguió la de tablas.
+- **Que *PDF* abra el documento.** Hoy es texto. Sería el link natural a la hoja (las plantillas de `src/pdfs`), con la
+  misma falta de datos de los casos que el ⋮.
+
+red.dev (revisado el 2026-11-30, paciente *Aaa Test Aaa*): además de consentimientos lista *Prescription - <id>*,
+*Clinical Note - <paciente>* y *Treatment Consent - <caso>*; *Last Update* a la derecha (acá a la izquierda, regla de
+fechas) y sin orden por fecha. Tocar la fila no hace nada.

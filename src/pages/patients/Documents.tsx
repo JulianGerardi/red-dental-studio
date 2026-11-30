@@ -39,14 +39,9 @@ const FIRMA_TONO: Record<Doc['firma'], PillTone> = {
 
 /* La tabla estándar (ui/data-table); reglas en design-reference/figma/modulos/treatments.md (2026-11-30). */
 const COLUMNAS: DataTableColumn<Doc>[] = [
-  {
-    key: 'name', header: 'Name', cell: (d) => (
-      <span className="flex min-w-0 items-center gap-2.5">
-        <FileText aria-hidden className="size-4 shrink-0 text-ink-muted" />
-        <TextCell>{d.name}</TextCell>
-      </span>
-    ),
-  },
+  /* Sin ícono: en las tablas no van (Julián, 2026-11-30). */
+  { key: 'name', header: 'Name', cell: (d) => <TextCell>{d.name}</TextCell> },
+  { key: 'formato', header: 'Format', width: 80, cell: () => 'PDF' },
   { key: 'firma', header: 'Signature', width: 160, cell: (d) => <Pill tone={FIRMA_TONO[d.firma]}>{d.firma}</Pill> },
   { key: 'fecha', header: 'Last update', width: 140, cell: (d) => d.fecha },
 ]
