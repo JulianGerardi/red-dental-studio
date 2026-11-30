@@ -87,13 +87,16 @@ export function Fila({
   )
 }
 
-export function LocationSelector() {
+export function LocationSelector({ locations = LOCATIONS }: {
+  /** Las sedes a las que tiene acceso el usuario; con una sola no hay menú. */
+  locations?: Location[]
+}) {
   const [open, setOpen] = useState(false)
-  const [actual, setActual] = useState(LOCATIONS[0].name)
-  const [favoritas, setFavoritas] = useState<string[]>([LOCATIONS[0].name])
+  const [actual, setActual] = useState(locations[0].name)
+  const [favoritas, setFavoritas] = useState<string[]>([locations[0].name])
   const [q, setQ] = useState('')
   const ref = useRef<HTMLDivElement>(null)
-  const elegida = LOCATIONS.find((l) => l.name === actual) ?? LOCATIONS[0]
+  const elegida = locations.find((l) => l.name === actual) ?? locations[0]
 
   /* Estado explícito en vez de :focus — un click en un button no siempre
      mueve document.activeElement ni dispara :focus-visible. */
@@ -112,14 +115,14 @@ export function LocationSelector() {
   }, [open])
 
   const { favs, resto } = useMemo(() => {
-    const visibles = LOCATIONS.filter((l) =>
+    const visibles = locations.filter((l) =>
       `${l.name} ${l.ciudad} ${l.timezone}`.toLowerCase().includes(q.trim().toLowerCase()),
     )
     return {
       favs: visibles.filter((l) => favoritas.includes(l.name)),
       resto: visibles.filter((l) => !favoritas.includes(l.name)),
     }
-  }, [q, favoritas])
+  }, [q, favoritas, locations])
 
   const elegir = (loc: Location) => {
     setOpen(false)
@@ -136,6 +139,21 @@ export function LocationSelector() {
 
   const total = favs.length + resto.length
 
+  const identidad = (
+    <>
+      <span className={cn(CAJA_ICONO, 'size-8')}><MapPin className="size-4" /></span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-sm font-medium text-ink">{elegida.name}</span>
+        <span className="text-[13px] text-ink-muted">{elegida.ciudad}</span>
+      </span>
+    </>
+  )
+
+  /* Con una sola sede no hay a dónde cambiar: se muestra, sin flecha ni menú (header-sidebar.md, 2026-11-30). */
+  if (locations.length <= 1) {
+    return <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label={`Location: ${elegida.name}, ${elegida.ciudad}`}>{identidad}</div>
+  }
+
   return (
     <div ref={ref} className="relative shrink-0">
       <button
@@ -151,11 +169,7 @@ export function LocationSelector() {
           open && 'bg-surface-muted',
         )}
       >
-        <span className={cn(CAJA_ICONO, 'size-8')}><MapPin className="size-4" /></span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-sm font-medium text-ink">{elegida.name}</span>
-          <span className="text-[13px] text-ink-muted">{elegida.ciudad}</span>
-        </span>
+        {identidad}
         <ChevronDown className={cn('size-3.5 shrink-0 text-ink-muted transition-transform duration-200', open && 'rotate-180')} />
       </button>
 

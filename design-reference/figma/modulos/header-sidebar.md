@@ -337,6 +337,20 @@ nombre en azul, la ciudad en negro, en una caja con borde; en el panel, cuadrado
 Julián: "ese search no sé qué busca, saquémoslo; eso nos da lugar para que quede mejor lo de location". Buscaba en una
 lista fija de 3 pacientes y 4 pantallas (`INDICE`) y el ⌘ no abría nada. Se va `GlobalSearch`, su `INDICE` y la prop
 `showCommandHint` del `Topbar`; también sus dos stories (*Topbar parts › Search*) y la pantalla *Search* del flujo de Figma
-de Header & Sidebar. Buscar pacientes sigue en la pantalla Patients. Dónde va el selector de location con el lugar que
-queda: propuestas en curso.
+de Header & Sidebar. Buscar pacientes sigue en la pantalla Patients.
+
+### Location a la izquierda, junto al saludo (opción A)
+
+Referencias de software dental y médico: Dentally deja la sede activa arriba a la derecha con un desplegable; Cerbo la
+elige al entrar y la cambia desde el menú de la cuenta; Dentrix Ascend, con un ícono junto a Settings; WebPT pasa el
+cambio a un menú lateral sólo para quien maneja varias clínicas; Digitail y Dentrix Ascend muestran el selector sólo a
+quien tiene más de una sede. De cuatro propuestas (A: el contexto a la izquierda; B: donde estaba; C: dentro del perfil;
+D: en el Sidebar) Julián eligió la **A**:
+
+- **El contexto a la izquierda, las acciones a la derecha:** saludo con la fecha, un divisor (`w-px bg-line`, 32px) y la
+  location; a la derecha quedan la campana y el perfil. Recepción ve de un vistazo quién es, qué día es y en qué sede.
+- Al bajar el ancho cae primero el saludo (`lg`) y después la location (`md`); sin saludo, el cuadrado de la location
+  queda en el borde del título (82px). Medido a 800, 1024, 1280, 1440 y 1920: sin desborde y todo centrado a 32px.
+- **Con una sola sede** (`locations` con un elemento) se muestra igual pero sin flecha ni menú: no hay a dónde cambiar.
+  Hoy la app siempre tiene cinco; la regla de quién ve qué sedes no está en Jira (a validar).
 
