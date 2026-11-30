@@ -180,10 +180,11 @@ export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, uni
     setError(null)
     onChange(n)
   }
+  /* Vacío, como red.dev: + arranca en el mínimo más un paso y - en el mínimo. */
   const sumar = (signo: 1 | -1) => {
-    const base = valor ?? campo.inicio - signo * campo.paso
     setError(null)
-    onChange(redondear(Math.min(campo.max, Math.max(campo.min, base + signo * campo.paso)), campo.paso))
+    if (valor === null) { onChange(signo > 0 ? redondear(campo.min + campo.paso, campo.paso) : campo.min); return }
+    onChange(redondear(Math.min(campo.max, Math.max(campo.min, valor + signo * campo.paso)), campo.paso))
   }
   const nombre = nombreProp ?? (label || campo.label || campo.id)
 
@@ -291,7 +292,7 @@ export function VitalsPanel() {
 
   const anthropometry = (
     <TarjetaVital
-      titulo="Anthropometry" subtitulo={`${vista} measurement`} categoria={zonaBmi?.categoria} tono={zonaBmi?.tono}
+      titulo="Anthropometry" subtitulo={`${vista} measurement`} categoria={vista === 'BMI' ? zonaBmi?.categoria : undefined} tono={zonaBmi?.tono}
       medidor={
         <>
           <Tabs size="sm" aria-label="Measurement" tabs={['Weight', 'Height', 'BMI'] as const} value={vista} onChange={setVista} className="mt-3 w-fit" />

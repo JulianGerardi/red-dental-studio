@@ -4957,3 +4957,20 @@ percentil para menores de 18 (BMI y presión) queda pendiente porque el paciente
 
 **A validar con usuarios**: si la banda normal en la pista se lee de un vistazo durante la carga, y si dos arcos en
 Blood pressure se entienden sin la leyenda del pie.
+
+### Chequeo final contra red.dev (2026-11-29)
+
+Antes de subir, Julián preguntó si cada flujo, botón y decisión estaba chequeado con red.dev. Se volvió a recorrer:
+
+- **Igualado**: "+" con el campo vacío arranca en el mínimo más un paso (Temperature 93.1) y "−" en el mínimo
+  (Respiration 4); la pill del BMI se ve sólo en la pestaña BMI; lb → kg convierte (180 → 81.6).
+- **Distinto a propósito** (gana Jira, que es la fuente de la lógica):
+  - Un valor fuera de rango en red.dev **se corta solo al máximo sin avisar** (Heart rate 300 → 220): un dato clínico
+    cambiado en silencio. Acá queda el mensaje de la historia y el valor no se toma.
+  - En red.dev el **Save siguió deshabilitado con valores cargados** (sin encuentro iniciado, a confirmar). Acá se habilita
+    con al menos una medición, como pide CON-1575.
+  - Con kg, red.dev sigue diciendo "Range: 0 - 900 lb"; acá dice 0 - 408 kg (CON-3188).
+- **Rediseño aprobado por Julián** (no es copia): medidor con zonas, presión con dos arcos y la tendencia en Vital
+  measures; el historial flota como la Problem List en vez del modal de red.dev.
+- **No verificado**: qué hace red.dev después de guardar (no se guardó nada allá). Acá se limpian las cards y el aviso
+  ofrece "View".
