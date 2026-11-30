@@ -13,6 +13,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   `PanelLeftOpen`, con tooltip) y el bloque del logo pasa a `px-6` para alinearse con los ítems. En el `Topbar` el botón
   queda sólo en celular (`md:hidden`), y el Topbar pasa a `md:pl-6` para alinear el saludo con el título.
 
+### Documents del paciente: tabla normalizada, sin ícono y con Format ([#263](https://github.com/JulianGerardi/red-dental-studio/pull/263))
+- `pages/patients/Documents.tsx`: sin el ícono de archivo en Name (las tablas no llevan íconos) y columna nueva **Format**
+  (*PDF*) después de Name. El nombre va con `TextCell`; Signature pasa a 160 px.
+- **Download** como Clinical notes y red.dev: `secondary` con texto, apagado hasta elegir y con la cantidad
+  (*Download (2)*); avisa *Download started*. Se va el toast *Select at least one document to download.*
+- e2e nuevo en `tests/documents.e2e.ts`. Decisiones y comparación con red.dev en `treatments.md` (CON-4143, 2026-11-30).
+
 ### Figma: recaptura de Patient record — Overview ([#262](https://github.com/JulianGerardi/red-dental-studio/pull/262))
 - **Figma Flows:** 💊 *Patient record — Overview* recapturada con `main` (19 pantallas): Pending documents con el cuadrado
   celeste, rótulo gris con `Globo` y la acción primaria, y las cards clínicas con `CAJA_ICONO`. Reconectada a la library.
