@@ -28,7 +28,7 @@ npm run ds:tokenize      # pasa colores escritos a mano a su token
 Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con esa fecha al final):
 
 - **Welcome**: qué es, cómo está ordenado y cómo probar un elemento.
-- **Foundations**: Colors, Typography, Spacing and sizing, Radius and shadows e Interaction states.
+- **Foundations**: Colors, Typography, Spacing and sizing, Radius and shadows, Interaction states e Icons.
 - **Components**: las piezas de `ui/`, por categoría (Actions, Forms and input, Navigation, Messaging, Overlays, Status
   indicators, Text and data display). Antes estaban partidas entre *Elements* y *Components / UI*.
 - **Patterns**: Tables, Forms and drawers, Empty loading and error, Confirm and delete, Page structure.
@@ -1476,3 +1476,17 @@ stepper viejo.
 - **Specs** (leídos de lo dibujado): campo 36 px, botones de paso 28 px, card con padding 16 y radio 8, pie con línea
   `line`, switch `ui/tabs` sm.
 - `Lectura`, `TarjetaVital` y `Valor` pasan a exportarse para documentarlos; la app no cambia.
+
+## Icons: el cuadrado celeste como regla (2026-11-30)
+
+Julián: los íconos sueltos de los bloques clínicos del Patient Dashboard no seguían ninguna regla; se aplicó la de "cuando
+tenemos íconos" (PR #256) y se pidió documentarlo. Sin historia de Jira (regla visual).
+
+- **Página nueva *Foundations / Icons*** (`guias/Icons.stories.tsx`): los dos tipos de ícono —el que nombra, en
+  `CAJA_ICONO` (36 / 32 / 20 px), y el que hace, `ICONO_SUELTO` / `ICONO_TACHO`—, cuatro reglas, dos Do / Don't (ícono
+  suelto en negro; cuadrado del color del estado) y *En la app* con las cards clínicas y los contadores de Clinical Mode
+  (uno elegido) con el mismo marcado que la app.
+- ***Screens / Parts / Patient Overview***: *Parts* nombra el cuadrado en *Clinical cards*; *Specs* suma la medida de la
+  card (48 px, `CAJA_ICONO size-8`, `px-4 py-2`) y `ICONO_CATEGORIA`.
+- Regla transversal en `design-reference/figma/README.md` (ficha del turno, punto 6); detalle en `patient-dashboard.md` y
+  `clinical-mode.md` (2026-11-30).
