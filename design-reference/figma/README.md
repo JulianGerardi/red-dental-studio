@@ -1023,6 +1023,9 @@ sesión, `auditar-drawers.mjs`). El hover ya era `surface-muted` en 269 de 341 e
    hospitalization* (los dos decían *New allergy*), *Strength* (era *Strenght*) y el placeholder de Notes de Medication
    (*Add notes*, era el de un referral). Ver patient-dashboard.md, anomalías 44 a 46.
 
+10. **La lista de un contador no queda encima del drawer** (Clinical Mode): *Add* y el lápiz de Medications, Conditions y
+    Allergy cierran la lista al abrir el drawer (antes quedaba sobre el velo, sin oscurecerse).
+
 **Queda para decidir** (cambia color, ya anotado el 28/11): el date picker usa `primary` y `border-input` de shadcn y sus
 flechas van al 50 % en reposo. El alcance elegido en New procedure sigue con anillo azul: los cuadrados ya son azules y
 `SELECCIONADO` no se distinguiría; hace falta otro dibujo para el no elegido. Los campos deshabilitados siguen en gris
