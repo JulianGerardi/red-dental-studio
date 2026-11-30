@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -48,6 +48,7 @@ import { EstimateDetails, PrototypeControls, situacionDe, type Escenario } from 
 import { estimacionesIniciales, type Estimacion } from '@/data/estimaciones'
 import { OBLIGATORIO } from '@/lib/validacion'
 import { RadioMark } from '@/components/ui/radio-mark'
+import { Fecha } from '@/components/ui/fecha'
 
 /* Figma 4118:220403 "Treatment Plan — Section (Cases, Workflow & Dialogs)":
    el rail de estados, la tabla de no asignados, el caso con sus visitas y los
@@ -435,12 +436,8 @@ export function DialogoCompletar({ onClose, onConfirm }: {
                   label={`Mark ${c.zona} as treated`}
                   onChange={(v) => setMarcadas((m) => (v ? [...m, c.id] : m.filter((x) => x !== c.id)))}
                 />
-                <Pill tone="success">
-                  {c.estado}
-                </Pill>
-                <span className="text-dash-blue flex items-center gap-1 text-[12px] font-medium">
-                  <CalendarDays className="size-3" /> {c.fecha}
-                </span>
+                <Pill tone="success" size="sm">{c.estado}</Pill>
+                <Fecha fecha={c.fecha} />
                 <RowActionsMenu label={c.zona} className="ml-auto">
                   <RowActionsEmpty>No condition actions available</RowActionsEmpty>
                 </RowActionsMenu>

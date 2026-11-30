@@ -8,7 +8,7 @@ import { FilterMenu } from '@/components/ui/filter-menu'
 import { SearchInput } from '@/components/ui/search-input'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { FieldLabel } from '@/components/patients/form'
-import { IconoArea, NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
+import { IconoArea, IconoDental, NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
 import { CajaIcono, ConAyuda } from './ProcedureRow'
 import { DescriptorFields } from './DescriptorFields'
 import { FilaArea } from './DatosHallazgo'
@@ -131,7 +131,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                       <span className="flex shrink-0 items-center gap-1.5">
                         {c.areas.map((a) => (
                           <ConAyuda key={a} texto={a === 'Landmark' ? 'Anatomical landmark' : a === 'Mouth' ? 'Mouth' : NOMBRE_ALCANCE[ICONO_AREA[a]]}>
-                            <span><CajaIcono estado={motivo ? 'error' : 'default'}>{a === 'Landmark' ? <IconoArea tipo="Extraoral" className="text-current" /> : <ScopeIcon scope={ICONO_AREA[a]} />}</CajaIcono></span>
+                            <span><CajaIcono estado={motivo ? 'error' : 'default'}>{a === 'Landmark' ? <IconoArea tipo="Extraoral" /> : a === 'Mouth' ? <IconoDental forma="Mouth" /> : <ScopeIcon scope={ICONO_AREA[a]} />}</CajaIcono></span>
                           </ConAyuda>
                         ))}
                       </span>
