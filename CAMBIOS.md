@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Figma: recaptura de las páginas con el header nuevo
+### Figma: recaptura de las páginas con el header nuevo ([#270](https://github.com/JulianGerardi/red-dental-studio/pull/270))
 - **Figma Flows:** las 16 páginas que usan el app shell recapturadas con `main` (56 flujos, 235 pantallas): el saludo en
   dos renglones, el logo como botón de colapsar y el Topbar alineado. Conectadas a la library (0 instancias locales).
   Sin cambios en la app.
