@@ -5241,3 +5241,28 @@ Pedido de Julián sobre lo publicado (#265), con captura marcada.
 - **Review exam vacío como red.dev**: "No reviews" / "No reviews registered for this exam." con `ui/empty-state`, en todos
   los exámenes (`ReviewList`). Antes decía "This exam hasn't been reviewed yet. / Use Review exam to sign it off.", que
   venía de Confidentally 2.0, no de red.dev. El vacío de findings del visor usa la misma pieza ("No findings").
+
+### CON-2069 · CON-2999 · Radiographic: elegir el área del finding (2026-11-30, tercera vuelta)
+
+Bloque 3 de la propuesta. Antes, el finding marcado sobre la placa se guardaba siempre en "Mouth" porque New Condition
+esperaba el área del chart y la placa no tiene chart.
+
+- **Paso nuevo "Area"** antes de Condition, sólo en Radiographic (`NewConditionDrawer elegirArea`; los otros exámenes no
+  cambian). Pasos: **Area · Condition · Descriptors**.
+- **Teeth** (CON-2069 "Select teeth", uno o más): el selector gráfico de Lab order, `ArcadaAnatomica`, como pide CON-2999,
+  con Permanent / Primary y los dientes marcados como chips.
+- **Other areas** (CON-2069 "Other treatment areas", una opción a la vez): Arch (Maxillary / Mandibular), Mouth, Quadrant
+  (Upper right…Lower right) o **Anatomical landmarks**: los 38 de red.dev (`LANDMARKS`, de su código), con buscador.
+- **Sin nada elegido** va a toda la boca, con el aviso en el paso. CON-2069 dice "se muestra un mensaje informando al
+  usuario que si no selecciona nada," y se corta; el resto es inferido: anotado para confirmar.
+- **Compatibilidad** (etapa 3 de CON-2069): la condición tiene que admitir el área (`motivoArea`). Teeth pide Tooth o
+  Surface, Quadrant pide Quadrant, Arch y Mouth piden Mouth, un landmark pide Landmark. Las que no van quedan en rojo con
+  "Does not apply: it can't be recorded on …" y, en este paso, **las que aplican van primero**.
+- **Catálogo de Radiographic** (`CONDICIONES_RX`, mock): las dos condiciones que se vieron en red.dev (Impacted tooth,
+  Ameloblastoma of jaw), las de los findings de ejemplo y las de Dental assessment que se leen en una placa. `AreaCondicion`
+  suma `Landmark`, con el ícono de Extraoral.
+- **Cómo se guarda**: un diente → Tooth (con `tooth`); varios → Range ("Teeth 3, 4"), un solo finding como en Dental
+  assessment; Quadrant y Arch con su valor; landmark → Extraoral (el backend tiene un único INTRA_EXTRA_ORAL); nada → Mouth.
+  El finding de ejemplo de Maxillary sinus pasa de Intraoral a Extraoral para que coincida.
+- **Pendiente**: superficies por diente (red.dev las pide para Tooth; acá no hay rueda en este paso) y la "visualización
+  dinámica de campos" de la etapa 4, que la historia no detalla.

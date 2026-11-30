@@ -12,6 +12,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `scripts/figma/flujos/settings-employees.mjs`: *Unsaved changes* usa la pestaña *Information* (antes *Employee*).
   Detalle en `design-reference/figma-docs.md`.
 
+### Patients: Recent Patients con 4 cards, igual que Today Appointments ([#269](https://github.com/JulianGerardi/red-dental-studio/pull/269))
+- **`pages/Patients`**: los dos paneles de la barra muestran 4 cards fijas (`ShowMore enCaja`, `limit` 4) con `gap-2`
+  entre cards; Recent Patients deja `llenarAlto` (a 1440 px mostraba 3 y un hueco antes de "Show N more").
+- La barra toma como mínimo el alto de la tabla (`lg:min-h-[var(--alto-tabla)]`) y Recent Patients lleva `flex-1` con
+  el "Show N more" al pie (`alPie`): termina en el mismo borde que la tabla. Con una tabla corta no recorta cards.
+
+### Radiographic: elegir el área del finding ([#268](https://github.com/JulianGerardi/red-dental-studio/pull/268))
+- **`NewConditionDrawer`** suma `elegirArea` (sólo Radiographic): paso **Area** antes de Condition, con Teeth
+  (`ArcadaAnatomica`, CON-2999) u Other areas (Arch, Mouth, Quadrant, Anatomical landmarks). Sin nada, va a Mouth.
+- Pieza nueva **`dental/AreaRadiografia`** con los 38 landmarks de red.dev y la validación condición/área (`motivoArea`).
+- `AreaCondicion` suma `Landmark`; catálogo mock `CONDICIONES_RX`. El finding guarda su `treatmentArea` real.
+
 ### Topbar alineado en pantallas anchas y docs del saludo y el logo ([#267](https://github.com/JulianGerardi/red-dental-studio/pull/267))
 - `Topbar`: el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`. Desde ~1480px el saludo quedaba
   12px a la derecha del título; ahora coinciden en todos los anchos, y el perfil termina en el borde derecho del

@@ -263,3 +263,5 @@ Billing, las cinco de Settings, Notifications y Help. Quedan como estaban las qu
 - Ledger (16 textos) y Billing (5) trajeron Liberation Mono: pasaron a Roboto Mono antes de ordenar.
 - `ordenar`, `arreglar` (la copia de `rds.ds`) y los motores de la library con `use_figma`: 9.390 instancias de la
   library en las 16 páginas, 0 locales.
+- **Pendiente:** la captura es anterior a #269 (Recent Patients con 4 cards): en 🧍 Patients el panel muestra 3 cards y el
+  hueco de antes hasta que se recapture esa página.

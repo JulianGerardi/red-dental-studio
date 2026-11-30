@@ -15,7 +15,7 @@ import { ExamPanelHeader, type ExamPanelTab } from '@/components/clinical/dental
 import { ReviewList, type ExamReview } from '@/components/clinical/dental/ReviewList'
 import { ReviewExamDialog } from '@/components/clinical/dental/ReviewExamDialog'
 import { NewConditionDrawer, type CondicionDraft } from '@/components/clinical/dental/NewConditionDrawer'
-import { CONDICIONES } from '@/components/clinical/dental/condiciones'
+import { CONDICIONES_RX } from '@/components/clinical/dental/condiciones'
 import { STATUS_STYLE, type Finding } from '@/components/clinical/dental/data'
 import { textoDescriptores } from '@/components/clinical/dental/DescriptorFields'
 import type { EstudioRx } from '@/data/clinical-mode'
@@ -398,15 +398,18 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   function guardarCondicion(d: CondicionDraft) {
     if (!pendiente) return
     guardado.current = true
-    const lugar = d.chips.join(', ') || 'Mouth'
+    /* El área elegida en el paso Area (CON-2069): un diente queda como Tooth, varios como Range, el resto con su tipo. */
+    const area = d.treatmentArea ?? { tipo: 'Mouth' as const, valor: 'Mouth' }
+    const tooth = area.tipo === 'Tooth' && !Number.isNaN(Number(area.valor)) ? Number(area.valor) : null
+    const lugar = area.tipo === 'Tooth' ? `Tooth ${area.valor}` : area.tipo === 'Range' ? `Teeth ${area.valor}` : area.valor
     const nuevo: Finding = {
       id: `F-${Date.now()}`, area: lugar, condition: d.condicion.nombre, descriptor: textoDescriptores(d.descriptors), date: HOY,
-      status: 'Active', tooth: null, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [],
-      examen: 'Radiographic', kind: 'condition', descriptors: d.descriptors, treatmentArea: { tipo: 'Mouth', valor: lugar },
+      status: 'Active', tooth, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [],
+      examen: 'Radiographic', kind: 'condition', descriptors: d.descriptors, treatmentArea: area,
       radiografia: { estudio: estudio.id, placa, ...pendiente },
     }
     setFindings((f) => [...f, nuevo])
-    aviso.ok(`${d.condicion.nombre} marked on image ${indice + 1}.`)
+    aviso.ok(`${d.condicion.nombre} marked on ${lugar.toLowerCase() === 'mouth' ? 'the mouth' : lugar} (image ${indice + 1}).`)
   }
 
   /* La geometría de los otros exámenes (ExamLayout): findings a la izquierda en 300 px y, a la derecha, la fila de
@@ -471,7 +474,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
       </div>
 
       <NewConditionDrawer
-        open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES['Dental assessment']}
+        open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES_RX} elegirArea
         onSave={guardarCondicion}
         onClose={() => { if (!guardado.current) aviso.info('The mark was removed.'); setPendiente(null) }}
       />
