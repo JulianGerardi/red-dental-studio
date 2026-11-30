@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Microanimaciones fases 3 y 4: feedback de estado y entrada escalonada ([#282](https://github.com/JulianGerardi/red-dental-studio/pull/282))
+- **Casilla** dibuja el tilde al tocarla; **switch** se estira al apretarlo; **toast** con salto del ícono y, si tiene
+  acción, barra del tiempo (9 s, pausa con hover).
+- **`NumeroAnimado`** (`lib/movimiento`) en `StatCard` y `StatStrip`: rueda al valor nuevo conservando el formato.
+- **Entrada escalonada**, sólo fade: `revelar` (bloques de la pantalla, en `AppShell`) y `revelar-items` (notificaciones,
+  campana, filas de `ui/data-table` al salir del skeleton). Van en `@layer components` con `:where()`.
+- La campana suma su propio `ResalteDeMenu` para que el resaltado acompañe el scroll. Regla en
+  `design-reference/figma/README.md` (2026-11-30).
+
 ### Findings, avisos y área elegida con las piezas del sistema ([#281](https://github.com/JulianGerardi/red-dental-studio/pull/281))
 - **Estado del finding = `ui/pill`** con `TONO_ESTADO` (`DatosHallazgo`) en `FindingCard`, los buscadores de findings y
   `LinkedFindingCard`. `STATUS_STYLE` queda sólo con `rail` y `dot`.
