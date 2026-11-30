@@ -115,8 +115,9 @@ el flujo correspondiente.
   probó, más capturas), como `settings-billing/`, y la decisión que sale de ahí va al `.md` del módulo. Los datos de la
   app siguen siendo mock (`src/data/`): no se copian personas ni datos de red.
 - **Entrar:** Playwright contra `/login` (campos `email` y `password`); desde la sesión en la nube red responde
-  (probado el 2026-11-29). Las credenciales **nunca** van al repo, a este archivo ni al chat: se leen de las variables
-  `RED_EMAIL` y `RED_PASSWORD` de la sesión si están cargadas; si no, se le piden a Julián.
+  (probado el 2026-11-30). Las credenciales **nunca** van al repo, a este archivo ni al chat: se leen de las variables
+  `RED_DEV_EMAIL` y `RED_DEV_PASSWORD`, que Julián carga en el environment de la nube; si la sesión no las tiene, se
+  le piden a él.
 
 ## Cómo se trabaja una tanda
 
