@@ -1,30 +1,39 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Saludo } from './Saludo'
-import { Bloque, Lienzo, Muestra, Tabla, TablaPartes, Token, useMedidas } from '@/design-system/kit'
+import { Saludo, SALUDO, fechaDelDia } from './Saludo'
+import { Bloque, Lienzo, Muestra, Tabla, TablaPartes, Token, medidasDe, type Medidas as MedidasDe } from '@/design-system/kit'
 
-type Args = { mode: 'Animated' | 'Greeting' | 'Date' }
+type Args = { day: string }
 
-const DIA = new Date(2026, 1, 28)
+const DIAS: Record<string, Date> = {
+  'Saturday, February 28, 2026': new Date(2026, 1, 28),
+  'Monday, November 30, 2026': new Date(2026, 10, 30),
+  'Wednesday, September 30, 2026 (longest)': new Date(2026, 8, 30),
+}
+const DIA = DIAS['Saturday, February 28, 2026']
 
 const meta = {
   title: 'Modules/Layout/Greeting',
   parameters: {
     layout: 'padded',
     docs: {
+      jira: ['CON-2933'],
       description: {
         component: [
-          'El saludo del Topbar (`@/components/layout/Saludo`, Julián, 2026-10-13): **"Hi! Dentist Sarah" se escribe letra por letra**, se borra y en su lugar se escribe **la fecha del día** ("Saturday - February 28, 2026"), con el calendario en vez de la mano.',
+          'El saludo del Topbar (`@/components/layout/Saludo`, dashboard.md, 2026-11-30): **el calendario en su cuadrado celeste** y al lado dos renglones fijos, **"Hi! Dentist Sarah"** arriba y **la fecha del día** abajo ("Monday, November 30, 2026").',
           '',
-          '**Cuándo se anima:** una vez por sesión del navegador; al recargar o volver a entrar en la misma pestaña va la fecha directo. Con *reducir movimiento* activado, también la fecha directo. El lector de pantalla lee saludo y fecha juntos, nunca letra por letra. Se ve desde 1024px, como el saludo de antes.',
+          '- **Sin emoji ni animación:** antes se escribía letra por letra con 👋 y 📅; los emoji se veían distinto en cada sistema y la animación no dejaba leer saludo y fecha a la vez.',
+          '- **El ícono nombra** (la fecha), así que va en `CAJA_ICONO` de 32, como la campana (*Foundations / Icons*).',
+          '- **Alineado con la página:** el cuadrado arranca en el mismo borde que el título de la pantalla, en todos los anchos (el Topbar lleva el mismo margen que el contenido). Se ve desde 1024px.',
           '',
-          '**Probalo:** en *Playground* elegí la animación o cada estado fijo desde *Controls*; "Replay" la vuelve a escribir.',
+          '**Probalo:** en *Playground* elegí el día desde *Controls*.',
         ].join('\n'),
       },
     },
   },
-  args: { mode: 'Animated' },
+  args: { day: 'Saturday, February 28, 2026' },
   argTypes: {
-    mode: { control: 'inline-radio', options: ['Animated', 'Greeting', 'Date'], description: 'La animación completa o un estado fijo.' },
+    day: { control: 'select', options: Object.keys(DIAS), description: 'El día que se muestra; en la app, hoy.' },
   },
 } satisfies Meta<Args>
 
@@ -38,22 +47,20 @@ const Barra = ({ children }: { children: React.ReactNode }) => (
 )
 
 export const Playground: Story = {
-  render: () => <Barra><Saludo fecha={DIA} /></Barra>,
+  render: ({ day }) => <Barra><Saludo fecha={DIAS[day]} /></Barra>,
 }
 
 export const Parts: Story = {
   parameters: sinControles,
   render: () => (
     <Lienzo>
-      <Bloque nota="Primero el saludo con la mano; después la fecha con el calendario.">
+      <Bloque nota="El cuadrado con el calendario y, al lado, el saludo y la fecha.">
         <Barra><Saludo fecha={DIA} /></Barra>
       </Bloque>
       <TablaPartes partes={[
-        ['Icon', 'La mano 👋 con el saludo; el calendario 📅 con la fecha, que entra con un giro corto. Los dos son emoji (3D).', 'Saludo'],
-        ['Text', '16px Regular negro, en una línea. El saludo es el del Figma; la fecha, "Weekday - Month D, YYYY".', 'SALUDO · fechaDelDia'],
-        ['Caret', 'Barra azul de 2px que titila mientras se escribe; se va al terminar.', 'saludo-cursor'],
-        ['Reserved width', 'Una copia invisible del texto más largo: la barra de arriba no se corre mientras se escribe.', 'grid'],
-        ['Screen reader text', 'Saludo y fecha en un texto oculto; la parte animada va con aria-hidden.', 'sr-only'],
+        ['Icon', 'Calendar de 16 en el cuadrado celeste de 32: el ícono que nombra la fecha, el mismo Calendar del campo de fecha.', 'CAJA_ICONO · Calendar'],
+        ['Greeting', `"${SALUDO}", el texto del Figma. 14px Medium negro.`, 'SALUDO'],
+        ['Date', `El día de hoy, "${fechaDelDia(DIA)}". 13px Regular gris.`, 'fechaDelDia'],
       ]} />
     </Lienzo>
   ),
@@ -64,24 +71,40 @@ export const States: Story = {
   render: () => (
     <Lienzo>
       <div className="grid gap-6 md:grid-cols-2">
-        <Muestra titulo="Date (end)" nota="Así queda, y así se ve directo al volver en la misma sesión o con reducir movimiento.">
+        <Muestra titulo="Default" nota="Siempre igual: no cambia al pasar el mouse, no es un botón.">
           <Barra><Saludo fecha={DIA} /></Barra>
         </Muestra>
+        <Muestra titulo="Longest date" nota="El día y el mes más largos (unos 190px): entra en una línea; el Topbar lo muestra desde 1024px.">
+          <Barra><Saludo fecha={DIAS['Wednesday, September 30, 2026 (longest)']} /></Barra>
+        </Muestra>
       </div>
-      <Muestra titulo="Longest date" nota="El día y el mes más largos (unos 300px): entra igual en una línea; el Topbar lo muestra desde 1024px.">
-        <Barra><Saludo fecha={new Date(2026, 8, 30)} /></Barra>
-      </Muestra>
     </Lienzo>
   ),
 }
 
-function MedidaTexto() {
-  const { ref, m } = useMedidas('p')
+const PARTES_MEDIDAS: [string, string][] = [['Icon box', '[aria-hidden]'], ['Greeting', 'p > span:first-child'], ['Date', 'p > span:last-child']]
+
+function Medidas() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [m, setM] = useState<(MedidasDe | null)[]>([])
+  useLayoutEffect(() => {
+    setM(PARTES_MEDIDAS.map(([, sel]) => {
+      const el = ref.current?.querySelector<HTMLElement>(sel)
+      return el ? medidasDe(el) : null
+    }))
+  }, [])
   return (
     <>
       <div ref={ref}><Barra><Saludo fecha={DIA} /></Barra></div>
-      <Tabla encabezado={['Part', 'Text', 'Gap']} minimo={420}>
-        <tr><td className="font-semibold">Greeting</td><td className="tabular-nums">{m?.texto} · {m?.peso}</td><td className="tabular-nums">{m?.gap}</td></tr>
+      <Tabla encabezado={['Part', 'Size', 'Text', 'Icon']} minimo={480}>
+        {PARTES_MEDIDAS.map(([parte], i) => (
+          <tr key={parte}>
+            <td className="font-semibold">{parte}</td>
+            <td className="tabular-nums">{i === 0 && m[i] ? `${m[i]!.ancho} × ${m[i]!.alto}` : '—'}</td>
+            <td className="tabular-nums">{i > 0 && m[i] ? `${m[i]!.texto} · ${m[i]!.peso}` : '—'}</td>
+            <td className="tabular-nums">{i === 0 ? m[i]?.icono ?? '—' : '—'}</td>
+          </tr>
+        ))}
       </Tabla>
     </>
   )
@@ -91,13 +114,14 @@ export const Specs: Story = {
   parameters: sinControles,
   render: () => (
     <Lienzo>
-      <Bloque titulo="Size" nota="Leído del saludo dibujado.">
-        <MedidaTexto />
+      <Bloque titulo="Size" nota="Leído del saludo dibujado. Entre el cuadrado y el texto, 10px.">
+        <Medidas />
       </Bloque>
       <Bloque titulo="Colors">
         <Tabla encabezado={['Part', 'Token']} minimo={420}>
-          <tr><td className="font-semibold">Text</td><td>black</td></tr>
-          <tr><td className="font-semibold">Calendar icon and caret</td><td><Token nombre="dash-blue" /></td></tr>
+          <tr><td className="font-semibold">Icon box</td><td><Token nombre="info-bg" /> · icon <Token nombre="dash-busy-fg" /></td></tr>
+          <tr><td className="font-semibold">Greeting</td><td><Token nombre="ink" /></td></tr>
+          <tr><td className="font-semibold">Date</td><td><Token nombre="ink-muted" /></td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>

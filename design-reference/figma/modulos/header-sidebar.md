@@ -295,3 +295,15 @@ saludo en dos renglones (dashboard.md, misma fecha).
 - Sin el botón delante, el Topbar pasa a `md:pl-6`: el saludo arranca en el mismo borde que el título de la pantalla.
 - Reemplaza el **Toggle** del Header de la segunda pasada (2026-08-25) en escritorio.
 - **A validar con usuarios:** que se descubra colapsar sin una pista visible en reposo.
+
+### Topbar alineado con la página en pantallas anchas (2026-11-30)
+
+Julián: "no quedó alineado el ícono con la palabra Dashboard". Hasta 1440px coincidían; desde ~1480px (cuando entra el
+ancho máximo de `ANCHO_PAGINA`) el cuadrado del saludo quedaba **12px a la derecha** del título. Causa: `<main>` lleva
+`sm:pr-6` (el lugar de la pestaña *Currently being seen*) y el `<header>` no, así que los dos centraban su caja en anchos
+distintos.
+
+- El `<header>` lleva el mismo `sm:pr-6` y su contenido `md:px-6`, como la página. Medido a 1024, 1280, 1440, 1500,
+  1920 y 2560: el cuadrado y el título en el mismo borde, y el borde derecho del perfil en el del contenido (antes quedaba
+  32px más afuera). En celular no cambia.
+

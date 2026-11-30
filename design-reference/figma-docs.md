@@ -237,3 +237,13 @@ commit de `main` del día (4 flujos, 19 pantallas, un lote): Pending documents c
 reintentó). `ordenar` y `arreglar` con el bridge; motores de la library con `use_figma` (`motorLib` en dos tandas,
 `chipcountLib`, `binder`, `reconectarRun`, `rebindRun`, `estilosRun`): 1132 instancias de la library, 0 locales. Ojo: el
 bridge tarda en ver lo que hace `use_figma` (contó 0 instancias justo después); verificar con `use_figma`.
+
+2026-11-30 (recaptura de 🧭 Header & Sidebar, después de #264): se recapturó la página entera desde la rama
+`claude/saludo-docs` (2 flujos, 12 pantallas, un lote): el saludo en dos renglones con el calendario en `CAJA_ICONO`, el
+logo como botón de colapsar y el Topbar alineado con el contenido. *Sidebar & header* suma *Expand from the logo* y
+*Collapse from the logo*. `html_to_figma` respondió 504 y terminó igual (no se reintentó). `ordenar` y `arreglar` con el
+bridge; motores de la library con `use_figma` (`motorLib`, `chipcountLib`, `binder`, `reconectarRun`, `rebindRun` en dos
+tandas, `estilosRun`): 671 instancias de la library, 0 locales. **El `:hover` no se captura** (la serialización copia los
+estilos sin el mouse; el tooltip sí entra porque es un elemento aparte): en esas dos pantallas el botón del logo se
+desacopló y se le puso a mano el cuadrado blanco al 15% y el ícono de Lucide (`panel-left-open` / `panel-left-close`).
+Las demás páginas siguen con el Topbar y el logo de antes hasta su próxima recaptura.

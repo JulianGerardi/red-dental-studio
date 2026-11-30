@@ -13,8 +13,10 @@ export default {
       jira: ['CON-2933'],
       resumen: 'Moverse por la app y cambiar de sede.',
       pantallas: [
-        { nombre: 'Sidebar collapsed', ruta: '/', alto: 'fijo', nota: 'Por defecto el menú va plegado, con tooltips.' },
-        { nombre: 'Sidebar expanded', hacer: clic('Expand sidebar'), alto: 'fijo', nota: 'Expand sidebar muestra los nombres de cada sección.' },
+        { nombre: 'Sidebar collapsed', ruta: '/', alto: 'fijo', nota: 'Por defecto el menú va plegado, con tooltips. Arriba, el saludo: calendario, "Hi! Dentist Sarah" y la fecha del día.' },
+        { nombre: 'Expand from the logo', hacer: pasos((p) => p.getByRole('button', { name: 'Expand sidebar' }).first().hover()), alto: 'fijo', nota: 'El logo es el botón: al pasar el mouse muestra el ícono de expandir y el tooltip Expand sidebar.' },
+        { nombre: 'Sidebar expanded', hacer: clic('Expand sidebar'), alto: 'fijo', nota: 'Un clic en el logo muestra los nombres de cada sección; logo y nombre quedan en la columna de los ítems.' },
+        { nombre: 'Collapse from the logo', hacer: pasos((p) => p.getByRole('button', { name: 'Collapse sidebar' }).first().hover()), alto: 'fijo', nota: 'Expandido, el logo muestra el ícono de colapsar al pasar el mouse; otro clic lo pliega.' },
         { nombre: 'Select location', ruta: '/', hacer: clic(/Abril - Los Angeles/), alto: 'fijo', nota: 'El selector de sede: favoritas arriba y todas debajo, con el rol que se tiene en cada una.' },
         { nombre: 'Search', ruta: '/', hacer: pasos((p) => p.getByPlaceholder('Search...').first().click(), llenar('Search...', 'john')), alto: 'fijo', nota: 'Buscador global de pacientes (CON-2933).' },
         { nombre: 'My Account', ruta: '/', hacer: clic(/Sarah Stone/), alto: 'fijo', nota: 'Menú de la cuenta: Profile, Suscription, Support, Help center y Log out.' },

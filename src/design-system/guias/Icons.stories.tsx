@@ -56,7 +56,7 @@ export const Icons: Story = {
       <Seccion titulo="Los dos tipos">
         <Valores filas={[
           ['CAJA_ICONO · size-9', <span className={cn(CAJA_ICONO, 'size-9')}><ClipboardList className="size-4" /></span>, <>36 px, ícono de 16. Al lado de una fila de dos renglones: Pending task, Pending documents, la pantalla de Notifications.</>],
-          ['CAJA_ICONO · size-8', <span className={cn(CAJA_ICONO, 'size-8')}><Bell className="size-4" /></span>, <>32 px, ícono de 16. Una fila de un renglón: el menú de la campana y las cards clínicas del Patient Overview.</>],
+          ['CAJA_ICONO · size-8', <span className={cn(CAJA_ICONO, 'size-8')}><Bell className="size-4" /></span>, <>32 px, ícono de 16. Una fila de un renglón: el menú de la campana, las cards clínicas del Patient Overview y el saludo del Topbar.</>],
           ['CAJA_ICONO · size-5', <span className={cn(CAJA_ICONO, 'size-5 rounded-[5px]')}><ICONO_CATEGORIA.Medication className="size-3.5" /></span>, <>20 px, ícono de 14, esquina de 5. Dentro de un botón sm (28): los contadores de Clinical Mode. Elegido, <C>bg-white/20</C> y ícono blanco.</>],
           ['ICONO_SUELTO', <span className={ICONO_SUELTO}><MoreVertical className="size-4" /></span>, <>Un ícono que hace algo: el ⋮, el lápiz, el historial. Negro, sin fondo, gris al pasar el mouse.</>],
           ['ICONO_TACHO', <span className={ICONO_TACHO}><Trash2 className="size-4" /></span>, <>Borrar, sólo ícono. Rojo (ver <i>Interaction states</i>).</>],

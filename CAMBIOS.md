@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar alineado en pantallas anchas y docs del saludo y el logo
+- `Topbar`: el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`. Desde ~1480px el saludo quedaba
+  12px a la derecha del título; ahora coinciden en todos los anchos, y el perfil termina en el borde derecho del
+  contenido.
+- **Storybook:** *Modules / Layout / Greeting* rehecha (sin animación ni emoji); *Components / Navigation / Navigation*
+  con el logo como botón (Parts, States con el hover, Specs). Textos al día en *Date picker* y *Foundations / Icons*.
+- **Figma Flows:** 🧭 Header & Sidebar recapturada (12 pantallas), con *Expand / Collapse from the logo*.
+
 ### Radiographic: estudios con placas y visor con puntos ([#265](https://github.com/JulianGerardi/red-dental-studio/pull/265))
 - **Modelo**: la grilla lista estudios (`ESTUDIOS_RX`, una o más placas). Un finding marcado sobre una placa guarda
   `Finding.radiografia: { estudio, placa, x, y }` (en %). Se van `RADIOGRAFIAS`, `HALLAZGOS`, `ZONAS` y
