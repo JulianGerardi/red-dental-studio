@@ -652,3 +652,8 @@ app; probar la regla de "cuando tenemos íconos". Sin historia de Jira (regla vi
   notificaciones. La card baja su padding vertical (12 → 8) para no crecer más de lo que pide el cuadrado.
 - El ícono de cada bloque sale de `ICONO_CATEGORIA` (`data/clinicalItems.ts`), el mismo que usan los contadores de
   Clinical Mode.
+
+**Columna de fechas (2026-11-30):** el botón de cada fila dice otra cosa (*Send reminder*, *Request update*, *Upload*…) y
+corría la fecha. Ahora el hueco del botón mide lo de la acción más ancha de la lista: un fantasma invisible por acción en
+la misma celda del grid, sin un ancho fijo en px; el botón va pegado a la derecha. Medido: todas las fechas terminan en
+el mismo borde en las tres pestañas.
