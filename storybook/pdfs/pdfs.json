@@ -1377,7 +1377,7 @@
     "category": "Treatment & consent",
     "name": "Procedure consent",
     "generated": "When the consent is requested; View consent and Download PDF in the treatment plan.",
-    "signed_by": "The patient (or legal guardian) and the provider.",
+    "signed_by": "The patient (or legal guardian).",
     "layout": "same as the app",
     "template": "procedure-consent.html",
     "sample_pdf": "procedure-consent.pdf",
@@ -1400,9 +1400,7 @@
       "clinical_findings",
       "nature_of_procedure",
       "patient_signed_date",
-      "patient_signature_image",
-      "provider_signed_date",
-      "provider_signature_image"
+      "patient_signature_image"
     ],
     "lists": {
       "risks": [
@@ -1443,11 +1441,13 @@
         }
       ],
       "patient_signed_date": "November 25, 2026",
-      "patient_signature_image": "",
-      "provider_signed_date": "November 25, 2026",
-      "provider_signature_image": ""
+      "patient_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-11-29",
+        "what": "Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes"
+      },
       {
         "date": "2026-11-28",
         "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
