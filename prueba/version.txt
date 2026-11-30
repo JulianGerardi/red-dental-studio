@@ -1,1 +1,1 @@
-claude/radiographic-textos 836ed6e5b2d51809796c224bf3777d471f66739c
+claude/normalizar-findings ca9d4a91f1294c8c7f8f4b9ffd089435dbd722bd
