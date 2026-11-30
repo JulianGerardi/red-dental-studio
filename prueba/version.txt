@@ -1,1 +1,1 @@
-claude/pensive-dijkstra-lsv3gb-2 242ad78a20a9d524fc3f8d2b6b5c0e3d445ea1c6
+claude/storybook-al-dia 2929ad10f9e84530c61b58128a5273ea30977209
