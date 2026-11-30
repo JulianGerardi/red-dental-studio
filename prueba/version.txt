@@ -1,1 +1,1 @@
-claude/breadcrumb-regla-corregida ab87c075e86436c194e2333c776e23143dface21
+claude/docs-breadcrumb-regla a9c8c56be3bd14725345da63b4082a700d433c77
