@@ -652,3 +652,10 @@ Julián: Recent Patients "tiene que quedar igual que Today Appointments, debe mo
 - La barra toma como **mínimo** el alto medido de la tabla (`lg:min-h-[var(--alto-tabla)]`); Recent Patients lleva
   `flex-1` y su "Show N more" va al pie (`alPie`), así absorbe cualquier diferencia de 1–2 px sin dejar el botón
   flotando. Con una tabla corta (página 2) la barra mide lo suyo y no recorta ninguna card.
+
+## Recent patients como componente (2026-11-30)
+
+Para documentarlo en Storybook, el panel pasa de `pages/Patients.tsx` a `components/patients/RecentPatientsPanel`, sin
+cambios visibles: el mismo `Panel`, el buscador propio, 4 cards (`LIMITE_RECIENTES`) y "Show N more" al pie. La página
+le pasa los 10 recientes del store y `flex-1`. Página: *Modules / Patients / Recent patients* (design-system.md).
+

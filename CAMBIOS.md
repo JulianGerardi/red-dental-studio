@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Docs: Recent patients en Storybook
+- **`patients/RecentPatientsPanel`** (nuevo): el panel Recent patients sale de `pages/Patients.tsx` a un componente, sin
+  cambios visibles. `PatientCard` suma `menuAbierto` (sólo stories). `SEMILLA` de `patientsStore` pasa a exportarse.
+- **Storybook:** página *Modules / Patients / Recent patients* (Playground, Parts, States, Specs) con el panel y su card;
+  se borra `PatientCard.stories.tsx`.
+
 ### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
 - **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra
   4 cards, igual que la app. Conectada a la library (0 instancias locales). Sin cambios en la app.

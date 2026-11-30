@@ -13,7 +13,8 @@ import * as AppointmentCardStories from '@/components/dashboard/AppointmentCard.
 import { OperatoryCard } from '@/components/dashboard/OperatoryCard'
 import { TaskRow } from '@/components/dashboard/DashboardRows'
 import { TAREAS_PACIENTE } from '@/components/dashboard/dashboard-data'
-import * as PatientCardStories from '@/components/patients/PatientCard.stories'
+import { PatientCard } from '@/components/patients/PatientCard'
+import { SEMILLA } from '@/data/patientsStore'
 import * as PatientAppointmentCardStories from '@/components/patients/PatientAppointmentCard.stories'
 import { SettingsSectionCard } from '@/components/settings/SettingsSectionCard'
 import { cn } from '@/lib/utils'
@@ -137,7 +138,6 @@ export const Anatomy: Story = {
 /* Las cards que ya usa la app, con sus datos de ejemplo. */
 const { Default: Appointment } = composeStories(AppointmentCardStories)
 const tarea = TAREAS_PACIENTE[0]!
-const { Active: Patient } = composeStories(PatientCardStories)
 const { Booked: PatientAppointment } = composeStories(PatientAppointmentCardStories)
 
 const EN_LA_APP: { nombre: string; uso: string; ancho: number; nodo: ReactNode }[] = [
@@ -147,7 +147,7 @@ const EN_LA_APP: { nombre: string; uso: string; ancho: number; nodo: ReactNode }
   { nombre: 'AppointmentCard', uso: 'One appointment in Today appointments (Patients). The Dashboard uses rows (DashboardRows).', ancho: 360, nodo: <Appointment /> },
   { nombre: 'OperatoryCard', uso: 'One room and who is in it.', ancho: 300, nodo: <OperatoryCard room={{ name: 'Operatory 2', status: 'Available', patientsToday: 4, provider: 'Daniel Anderson' }} /> },
   { nombre: 'TaskRow', uso: 'A pending task in Pending Task (Dashboard and Patient Dashboard), in its inner card.', ancho: 420, nodo: <div className={TARJETA_INTERNA}><TaskRow task={tarea} /></div> },
-  { nombre: 'PatientCard', uso: 'A patient in Recent patients (Patients).', ancho: 340, nodo: <Patient /> },
+  { nombre: 'PatientCard', uso: 'A patient in Recent patients (Patients). Its page: Modules / Patients / Recent patients.', ancho: 340, nodo: <PatientCard row={SEMILLA[0]!} onEdit={() => {}} /> },
   { nombre: 'PatientAppointmentCard', uso: 'One appointment in the Patient Dashboard. Same card as the appointment requests in Scheduling (TarjetaTurno): bar and pill in the status color.', ancho: 280, nodo: <PatientAppointment /> },
 ]
 

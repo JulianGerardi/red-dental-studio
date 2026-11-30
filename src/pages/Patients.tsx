@@ -1,9 +1,9 @@
 import { SearchInput } from '@/components/ui/search-input'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Plus, CalendarDays, Users } from 'lucide-react'
+import { Plus, CalendarDays } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { PatientsTable, type PatientRow } from '@/components/patients/PatientsTable'
-import { PatientCard } from '@/components/patients/PatientCard'
+import { RecentPatientsPanel } from '@/components/patients/RecentPatientsPanel'
 import { usePatients } from '@/data/patientsStore'
 import { PageTitle } from '@/components/ui/page-title'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
@@ -28,7 +28,6 @@ import { CONTENEDOR_PAGINA } from '@/lib/estilos'
 /* Los dos paneles igual: 4 filas fijas, "Show N more" con scroll adentro, y la barra termina a la altura de la tabla
    (patients.md, 2026-11-30). */
 const LIMITE_TURNOS = 4
-const LIMITE_RECIENTES = 4
 const CANTIDAD_RECIENTES = 10
 
 /* El total -no el filtrado ni el visible- al lado del título del panel: el Globo de la campana. Vive en
@@ -47,7 +46,6 @@ export default function Patients() {
   /* Edit Patient es una pantalla, como la ficha de una Location (patients.md, 2026-11-17). */
   const editar = (r: PatientRow) => navigate(`/patients/${r.id}/edit`)
   const [buscarTurno, setBuscarTurno] = useState('')
-  const [buscarReciente, setBuscarReciente] = useState('')
   const [turnoEditando, setTurnoEditando] = useState<DatosTurno | null>(null)
 
   /* La barra toma como mínimo el alto de la tabla y Recent Patients se estira al pie (patients.md, 2026-11-30). */
@@ -70,10 +68,6 @@ export default function Patients() {
      las cards de resumen de Billing; cada panel tiene su buscador. Los nuevos pacientes entran primero en el store:
      los 10 primeros son los recientes. */
   const recientes = useMemo(() => patients.slice(0, CANTIDAD_RECIENTES), [patients])
-  const recientesFiltrados = useMemo(
-    () => recientes.filter((r) => r.name.toLowerCase().includes(buscarReciente.toLowerCase())),
-    [recientes, buscarReciente],
-  )
   const turnosFiltrados = useMemo(
     () => TURNOS_PATIENTS.filter((a) => a.name.toLowerCase().includes(buscarTurno.toLowerCase())),
     [buscarTurno],
@@ -139,21 +133,7 @@ export default function Patients() {
             )}
           </Panel>
 
-          <Panel title={<>Recent patients <Globo n={recientes.length} texto={['recent patient', 'recent patients']} /></>} bodyClassName="gap-2 pt-0" className="flex-1 [&>header]:min-h-10">
-            {buscador(buscarReciente, setBuscarReciente, 'Search recent patients')}
-            {recientesFiltrados.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title={buscarReciente ? 'No matching patients' : 'No patients yet'}
-                detail={buscarReciente ? 'Try a different name.' : 'New patients will show up here.'}
-                className="py-6"
-              />
-            ) : (
-              <ShowMore total={recientesFiltrados.length} limit={LIMITE_RECIENTES} label="recent patients" enCaja alPie className="flex flex-col gap-2">
-                {(n) => recientesFiltrados.slice(0, n).map((r) => <PatientCard key={r.id} row={r} onEdit={editar} />)}
-              </ShowMore>
-            )}
-          </Panel>
+          <RecentPatientsPanel patients={recientes} onEdit={editar} className="flex-1" />
         </div>
       </div>
 
