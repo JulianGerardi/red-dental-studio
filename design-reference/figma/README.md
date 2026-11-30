@@ -1152,6 +1152,23 @@ y frenada 4x), lo que se veía trabado era:
     el fondo azul relanzaba su viaje de 160 ms en cada cuadro y quedaba atrás del ítem. Ahora sólo viaja cuando cambia la
     selección; si lo que cambió es el tamaño, acompaña cuadro a cuadro (`useIndicador`).
 20. **El cuadro en blanco al navegar:** ver el punto 11.
-21. Lo que no es de las animaciones: abrir Exams en Clinical mode monta el odontograma (unos 11.900 elementos, que suman sus
-    propios estilos al montarse) y frena un instante la pantalla. Ya pasaba antes; si molesta, va aparte.
+21. **Clinical mode al abrir Exams** (Julián lo seguía viendo trabado): dos causas, ninguna de las animaciones.
+    - Cada diente de `react-advanced-odontogram` traía su propio `<style>`, y cada uno que entra hace recalcular los estilos
+      de toda la página. `vite.dientes.ts` los saca al armar la app y la regla (`[data-active="0"]`) vive una sola vez en
+      `odontogram-scoped.css`.
+    - `CarasLinguales` volvía a clonar los 12 dientes linguales en cada cambio de clase del odontograma, cuadro a cuadro
+      mientras cargaba. Ahora sólo los clona si cambió su SVG o la librería avisó un cambio; si no, sólo acompaña la
+      selección.
+    - Con la CPU frenada 4x: de unas 12 tareas largas de ~120 ms seguidas a 3, de 40 a 76 ms.
+
+**Cierres y despliegues (2026-11-30, mismo día):**
+
+22. **Las cruces de cerrar** giran un cuarto de vuelta con el mouse encima y se achican al apretar (toda `.lucide-x` dentro
+    de un botón o link, en `index.css`).
+23. **Drawer:** entra desde el borde derecho entero (240 ms) y sale hacia él (160 ms); sus secciones suben de a una detrás
+    del panel (`desplegar`, 40 ms entre sí). Cada paso conserva su propia entrada.
+24. **La ficha del turno** (Dashboard y Scheduling): crece desde el borde de la card que la abrió, a la altura de su centro
+    (`origenFicha` en `lib/anclaje`), con el contenido subiendo detrás, y la X, Escape o el clic afuera la hacen volver
+    hacia la card (`useSalida` en `lib/movimiento`). En celular, la hoja baja al cerrarse. Tocar otra card con una abierta
+    abre la nueva; los links que llevan a otra pantalla cierran de una.
 

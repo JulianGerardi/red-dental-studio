@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { onStateChange } from 'react-advanced-odontogram'
 
 /* Las caras lingual/palatina de los anteriores, en los 12 cuadrados que la
@@ -17,7 +17,10 @@ import { onStateChange } from 'react-advanced-odontogram'
 const MARCA = 'data-cara-de'
 
 export function CarasLinguales({ raiz }: { raiz: HTMLElement | null }) {
-  const sincronizar = useCallback(() => {
+  /* De qué SVG salió cada copia: si es el mismo y nada avisó un cambio de estado, sólo se acompaña la selección. Recopiar
+     las 12 en cada cambio de clase trababa Clinical mode mientras cargaba el odontograma (README de figma, movimiento). */
+  const copiadoDe = useRef(new WeakMap<HTMLElement, Element>())
+  const sincronizar = useCallback((completo: boolean) => {
     const grid = raiz?.querySelector<HTMLElement>('#toothGrid')
     if (!grid) return
 
@@ -31,6 +34,11 @@ export function CarasLinguales({ raiz }: { raiz: HTMLElement | null }) {
       const original = modelo?.querySelector('svg')
       const numero = modelo?.getAttribute('data-tooth')
       if (!original || !numero) return
+      if (!completo && copiadoDe.current.get(celda) === original && celda.hasAttribute(MARCA)) {
+        celda.classList.toggle('active', modelo.classList.contains('active'))
+        return
+      }
+      copiadoDe.current.set(celda, original)
 
       const copia = original.cloneNode(true) as SVGElement
       /* Sin ids: duplicarlos rompería los `getElementById` de la librería.
@@ -69,17 +77,17 @@ export function CarasLinguales({ raiz }: { raiz: HTMLElement | null }) {
     const observer = new MutationObserver((registros) => {
       if (registros.every((r) => (r.target as Element).closest?.(`[${MARCA}]`))) return
       cancelAnimationFrame(pedido)
-      pedido = requestAnimationFrame(copiar)
+      pedido = requestAnimationFrame(() => copiar(false))
     })
-    const copiar = () => {
-      sincronizar()
+    const copiar = (completo: boolean) => {
+      sincronizar(completo)
       observer.takeRecords()
     }
-    copiar()
+    copiar(true)
     observer.observe(raiz, { subtree: true, attributes: true, attributeFilter: ['class'] })
 
     /* Redibujar con los avisos de la propia librería. */
-    const baja = onStateChange(copiar)
+    const baja = onStateChange(() => copiar(true))
 
     return () => {
       baja?.()

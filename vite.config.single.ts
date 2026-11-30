@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { sinEstilosEnDientes } from './vite.dientes.ts'
 
 const fuentesPdfStub = new URL('./src/lib/pdf-font-stubs.ts', import.meta.url).pathname
 
@@ -8,7 +9,9 @@ const fuentesPdfStub = new URL('./src/lib/pdf-font-stubs.ts', import.meta.url).p
    Un <script type="module"> inline no ejecuta dentro de un iframe
    sandboxeado con origen opaco, que es donde corre el artifact. */
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), sinEstilosEnDientes()],
+  /* En dev las dependencias se pre-empaquetan aparte: ahí también. */
+  optimizeDeps: { rolldownOptions: { plugins: [sinEstilosEnDientes()] } },
   resolve: {
     alias: [
       { find: '@', replacement: new URL('./src', import.meta.url).pathname },

@@ -241,3 +241,18 @@ export function NumeroAnimado({ valor }: { valor: string }) {
   }, [valor])
   return <>{mostrado}</>
 }
+
+/** Para lo que se monta con `{abierto && <X />}`: `salir()` deja ver la salida (`saliendo`) y llama a `onClose` cuando
+    termina. Con reducir movimiento cierra al instante. */
+export function useSalida(onClose: () => void, ms = 120) {
+  const [saliendo, setSaliendo] = useState(false)
+  const reloj = useRef(0)
+  useEffect(() => () => clearTimeout(reloj.current), [])
+  const salir = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    setSaliendo(true)
+    clearTimeout(reloj.current)
+    reloj.current = window.setTimeout(onClose, ms)
+  }, [onClose, ms])
+  return { saliendo, salir }
+}
