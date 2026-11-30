@@ -263,5 +263,12 @@ Billing, las cinco de Settings, Notifications y Help. Quedan como estaban las qu
 - Ledger (16 textos) y Billing (5) trajeron Liberation Mono: pasaron a Roboto Mono antes de ordenar.
 - `ordenar`, `arreglar` (la copia de `rds.ds`) y los motores de la library con `use_figma`: 9.390 instancias de la
   library en las 16 páginas, 0 locales.
-- **Pendiente:** la captura es anterior a #269 (Recent Patients con 4 cards): en 🧍 Patients el panel muestra 3 cards y el
-  hueco de antes hasta que se recapture esa página.
+- 🧍 Patients se volvió a recapturar ese mismo día, después de #269 (ver abajo).
+
+2026-11-30 (recaptura de 🧍 Patients, después de #269): la página entera con el commit de `main` (7 flujos, 25
+pantallas): *Recent Patients* con 4 cards y "Show 6 more", terminando en el borde de la tabla. `html_to_figma` respondió
+504 y los 8 frames terminaron de entrar ~4 minutos después: antes de reimportar, esperar y mirar la página con
+`use_figma`. La primera captura falló al abrir pantallas porque Vite estaba reoptimizando dependencias y recargaba al
+escribir en `.figma-capturas/`: con el server ya estable entró 25/25. `ordenar`, `arreglar` y los motores de la library
+con `use_figma`: 1.987 instancias de la library, 0 locales.
+
