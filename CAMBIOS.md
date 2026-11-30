@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Pending task: botón del PDF con el punto rojo de la campana ([#257](https://github.com/JulianGerardi/red-dental-studio/pull/257))
+- **`Globo`** (`ui/globo`) suma `punto`: el rojo de la campana sin número, para algo pendiente en un botón de ícono.
+- **Pending task** (`TaskRow`, `PendingTaskCard`): el PDF pasa a `Button` secondary sm iconOnly con ese punto; deja de
+  usarse el cuadrado `bg-dash-bad-chip` hecho a mano.
+
 ### Bloques clínicos con ícono en cuadrado celeste ([#256](https://github.com/JulianGerardi/red-dental-studio/pull/256))
 - **`CAJA_ICONO`** (`lib/estilos`): el cuadrado celeste de los íconos (Pending task, notificaciones) en un solo lugar.
 - **Patient Dashboard**: Allergies, Medical conditions, Medication y Past surgery llevan el ícono en ese cuadrado.
