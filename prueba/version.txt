@@ -1,1 +1,1 @@
-claude/vitals-tabla 70456f65bd0880e621a5b8c8f7d4ef8054f78cab
+claude/treatment-plan-red-dev 14e3fe67119629a7ce8e5c53869d7e5d02bd8a36
