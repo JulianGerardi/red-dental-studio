@@ -148,7 +148,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
         rowKey={(e) => e.id}
         rowLabel={rotulo}
         /* A la nota se entra sólo desde el ⋮ (Julián, 2026-11-28). Sin permiso para leerla, no hay nada que abrir ni bajar. */
-        rowActions={(e) => <DropdownMenuItem onSelect={() => abrir(e.id)}><Eye /> View clinical note</DropdownMenuItem>}
+        rowActions={(e) => <DropdownMenuItem onSelect={() => abrir(e.id)}><Eye /> View</DropdownMenuItem>}
         isRowDisabled={(e) => !seAbre(e)}
         selectable
         selected={elegidos}

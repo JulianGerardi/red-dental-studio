@@ -96,7 +96,7 @@ export function MenuProcedimientoCita({ p, onDialogo }: { p: ProcedimientoCita; 
         <>
           <RowActionsGroup>Phase</RowActionsGroup>
           <DropdownMenuItem onSelect={() => ejecutar(p)}>
-            {a.tipo === 'start' ? <Play /> : <CircleCheck />} {a.label}
+            {a.tipo === 'start' ? <Play /> : <CircleCheck />} {a.tipo === 'start' ? 'Start' : a.label}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
         </>
@@ -106,7 +106,7 @@ export function MenuProcedimientoCita({ p, onDialogo }: { p: ProcedimientoCita; 
           <RowActionsGroup>Procedure</RowActionsGroup>
           <DropdownMenuItem onSelect={() => (esAnticipado(p) ? onDialogo({ tipo: 'anticipado', p }) : ejecutar(p))}>
             <CircleCheck />
-            {registrosHoy(p).length && p.fases > 1 ? `Complete procedure at phase ${faseDeCierre(p)}` : 'Complete procedure'}
+            {registrosHoy(p).length && p.fases > 1 ? `Complete at phase ${faseDeCierre(p)}` : 'Complete'}
           </DropdownMenuItem>
           {(p.estado === 'In progress' ? ['discontinue'] as const : ['refer', 'discard'] as const).map((accion) => {
             const { label, icono: Icono, peligro } = ACCION[accion]
@@ -128,7 +128,7 @@ export function MenuProcedimientoCita({ p, onDialogo }: { p: ProcedimientoCita; 
         <ACCION.edit.icono /> Edit
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => onDialogo({ tipo: 'historial', p })}>
-        <History /> View execution history
+        <History /> View history
       </DropdownMenuItem>
     </>
   )

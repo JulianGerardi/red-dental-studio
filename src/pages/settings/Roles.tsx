@@ -101,7 +101,7 @@ export function SettingsRoles() {
                 rol={r} to={rutaRol(r.id)}
                 acciones={r.sistema ? (
                   <>
-                    <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Eye className="size-4 shrink-0" /> View permissions</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Eye className="size-4 shrink-0" /> View</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
                   </>
                 ) : (

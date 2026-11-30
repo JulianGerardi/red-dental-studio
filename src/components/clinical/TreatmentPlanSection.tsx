@@ -203,10 +203,10 @@ export const SIN_CONSENTIMIENTO_NI_TURNO: EstadoCaso[] = ['Planning', 'Pending',
 const PRESENTAR: AccionMenu = { label: 'Present', clave: 'present', icono: Presentation }
 const ACCIONES_CASO: Partial<Record<EstadoCaso, AccionMenu[]>> = {
   Planning: [{ label: 'Delete', clave: 'delete', icono: Trash2, peligro: true }],
-  Presented: [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discarded', clave: 'discard', icono: CircleX, peligro: true }],
+  Presented: [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX, peligro: true }],
 }
 const ACCIONES_PIE: Partial<Record<EstadoCaso, AccionMenu[]>> = {
-  Planning: [{ label: 'Delete treatment', clave: 'deleteTreatment', icono: Trash2, peligro: true }],
+  Planning: [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2, peligro: true }],
 }
 const ACCIONES_TRATAMIENTO: Record<EstadoCaso, AccionMenu[]> = {
   Planning: [PRESENTAR, EXPIRAR, CANCELAR],

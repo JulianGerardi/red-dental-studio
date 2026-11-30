@@ -118,7 +118,7 @@ export function WorkflowCard({
         </ConAyuda>
       )}
       <RowActionsMenu label={wf.nombre}>
-        <DropdownMenuItem onSelect={onElegir}><Eye /> View workflow</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onElegir}><Eye /> View</DropdownMenuItem>
       </RowActionsMenu>
     </div>
   )
@@ -209,7 +209,7 @@ const procedimientosDe = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos)
 function MenuProcedimiento({ p, onTreatmentPlan }: { p: Procedimiento; onTreatmentPlan?: () => void }) {
   return (
     <RowActionsMenu label={`${p.codigo} ${p.nombre}`}>
-      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()}><ClipboardList /> Open in treatment plan</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()}><ClipboardList /> View</DropdownMenuItem>
     </RowActionsMenu>
   )
 }

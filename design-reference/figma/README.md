@@ -1015,6 +1015,18 @@ borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. J
   mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
   del ⋮ en vez de mostrar un botón que no abre nada.
 - **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
+- **Textos: sólo la acción** (segunda vuelta, Julián: *"debe ser solo el nombre: Edit, Cancel"*). La fila ya dice sobre qué
+  se actúa, así que el ítem no lo repite: *Edit appointment* → **Edit**, *Cancel appointment* → **Cancel**, *Edit / Delete
+  relationship* → **Edit / Delete**, *Remove from case* → **Remove**, *Delete treatment* → **Delete** (bajo el grupo
+  *Treatment*). Abrir o ir al detalle es siempre **View** (antes *Go to appointment*, *Overview*, *View permissions*,
+  *View workflow*, *View clinical note*, *View full record*, *Open in treatment plan*). El objeto queda sólo cuando no es
+  la fila: *View history*, *Apply credit*, *Manage licenses*, *Compare fees*, *Disable clinical practitioner* (al lado
+  de *Disable*), *Generate consent*. Los pasos de estado siguen con su verbo (*Start monitoring*, *Mark as treated*,
+  *Mark as no-show* —antes también *no show*—), y en el procedimiento de la cita *Start*, *Complete* y *Complete at
+  phase N*. *Discarded* del caso pasa a **Discard** y *Inactive / Active* de los planes de un carrier a **Deactivate /
+  Activate**, como el resto. Los botones de las confirmaciones (*Cancel appointment* / *Keep appointment*) no cambian:
+  ahí el objeto evita confundir con el *Cancel* del diálogo. **Anomalía:** CON-4177 lista *Edit appointment, Mark as
+  no-show y Cancel appointment*; en la app quedan *Edit*, *Mark as no-show* y *Cancel*.
 - Se fueron el tooltip *More actions* del ⋮ de procedimientos (ningún otro ⋮ lo tenía) y el *History* del consentimiento
   pasa a 28 px como el ⋮ de al lado. *Hours* de una Location suma íconos y deja *Cancel appointment* en rojo al final.
 

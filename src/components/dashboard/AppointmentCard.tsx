@@ -194,7 +194,7 @@ export function AppointmentCardCompacta({
           <Pencil className="size-4 shrink-0" /> Edit
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/scheduling')}>
-          <CalendarDays className="size-4 shrink-0" /> Go to appointment
+          <CalendarDays className="size-4 shrink-0" /> View
         </DropdownMenuItem>
       </RowActionsMenu>
     </InnerCard>
@@ -223,7 +223,7 @@ export type AccionMenu = {
    card). Con `acciones`, las que tocan según el estado de la cita; nunca Check In ni Check Out, que tienen su botón
    (dashboard.md, 2026-11-19). Las destructivas van al final, después de un separador. */
 export function MenuCard({ nombre, onEdit, acciones }: { nombre: string; onEdit?: () => void; acciones?: AccionMenu[] }) {
-  const lista = acciones ?? (onEdit ? [{ label: 'Edit appointment', icon: Pencil, onSelect: onEdit }] : [])
+  const lista = acciones ?? (onEdit ? [{ label: 'Edit', icon: Pencil, onSelect: onEdit }] : [])
   const normales = lista.filter((x) => !x.destructiva)
   const destructivas = lista.filter((x) => x.destructiva)
   const item = (x: AccionMenu) => (

@@ -210,7 +210,7 @@ export function CarrierPlans({ carrier }: { carrier: Aseguradora }) {
                 aviso.ok(`${p.nombre} is now ${estado.toLowerCase()}.`, { label: 'Undo', onClick: () => guardar('planes', p) })
               }}
             >
-              <Power className="size-4 shrink-0" /> {p.estado === 'Active' ? 'Inactive' : 'Active'}
+              <Power className="size-4 shrink-0" /> {p.estado === 'Active' ? 'Deactivate' : 'Activate'}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => borrar.plan(p)}><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>

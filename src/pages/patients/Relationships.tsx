@@ -42,10 +42,10 @@ export function MenuAcciones({
   return (
     <RowActionsMenu label={nombre} className="ml-auto">
       <DropdownMenuItem onSelect={onEdit}>
-        <Pencil className="size-4 shrink-0" /> Edit relationship
+        <Pencil className="size-4 shrink-0" /> Edit
       </DropdownMenuItem>
       <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-        <Trash2 className="size-4 shrink-0" /> Delete relationship
+        <Trash2 className="size-4 shrink-0" /> Delete
       </DropdownMenuItem>
     </RowActionsMenu>
   )

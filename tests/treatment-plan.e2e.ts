@@ -70,9 +70,9 @@ test('las filas de las visitas se marcan y el menú cambia con el estado', async
   await screen.getByRole('button', 'Clear').tap()
 
   await screen.getByRole('button', 'Actions for this case').tap()
-  await expect(screen.getByRole('menuitem', /^Delete$/)).toBeVisible()
+  // Delete del caso (grupo Case) y del tratamiento (grupo Treatment): los textos sólo nombran la acción.
+  await expect(screen.getByRole('menuitem', /^Delete$/)).toHaveCount(2)
   await expect(screen.getByRole('menuitem', /^Present$/)).toBeVisible()
-  await expect(screen.getByRole('menuitem', /Delete treatment/)).toBeVisible()
 })
 
 /* CON-4052: el menú ⋮ según el estado del procedimiento y del plan. Antes de aceptar, Complete está pero bloqueado; en
@@ -213,7 +213,7 @@ test('el historial del consentimiento lista sus versiones', async ({ app, screen
 test('Remove from case lo deja en Unassigned', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode?case=c1')
   await screen.getByRole('button', /Actions for D4341/).tap()
-  await screen.getByRole('menuitem', /Remove from case/).tap()
+  await screen.getByRole('menuitem', /^Remove$/).tap()
   const dialogo = screen.getByRole('dialog', 'Remove from case')
   await expect(dialogo.getByText(/so it will be removed from this case and return to Unassigned/)).toBeVisible()
   await dialogo.getByRole('button', 'Confirm').tap()

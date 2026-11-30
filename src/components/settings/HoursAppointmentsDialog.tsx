@@ -115,10 +115,10 @@ export function HoursAppointmentsDialog({
             t={t}
             acciones={
               <RowActionsMenu label={`appointment for ${t.paciente}`}>
-                <DropdownMenuItem onSelect={() => setEditando(t)}><Pencil /> Edit appointment</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => marcar(t, 'No show')}><UserX /> Mark as no show</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setEditando(t)}><Pencil /> Edit</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => marcar(t, 'No show')}><UserX /> Mark as no-show</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={() => marcar(t, 'Cancelled')}><CalendarX /> Cancel appointment</DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onSelect={() => marcar(t, 'Cancelled')}><CalendarX /> Cancel</DropdownMenuItem>
               </RowActionsMenu>
             }
           />

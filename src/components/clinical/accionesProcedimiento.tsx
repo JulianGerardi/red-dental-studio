@@ -51,7 +51,7 @@ export const ACCION: Record<AccionProcedimiento, { label: string; icono: LucideI
   discard: { label: 'Discard', icono: XCircle, a: 'Discarded', peligro: true },
   discontinue: { label: 'Discontinue', icono: CircleSlash, a: 'Discontinued', peligro: true },
   delete: { label: 'Delete', icono: Trash2, peligro: true },
-  remove: { label: 'Remove from case', icono: Trash2, peligro: true },
+  remove: { label: 'Remove', icono: Trash2, peligro: true },
 }
 
 export type ItemAccion = { accion: AccionProcedimiento; bloqueada?: boolean; motivo?: string }

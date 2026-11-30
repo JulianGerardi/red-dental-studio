@@ -35,7 +35,7 @@ export function FindingActionsMenu({
     <RowActionsMenu label={finding.area}>
       {onVer && (
         <DropdownMenuItem onSelect={onVer}>
-          <Maximize2 /> View full record
+          <Maximize2 /> View
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={onEdit}>
