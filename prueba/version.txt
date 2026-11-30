@@ -1,1 +1,1 @@
-claude/normalizar-findings ca9d4a91f1294c8c7f8f4b9ffd089435dbd722bd
+claude/normalizar-findings 9ea4e97d8bbf30d99cb10571189f2df3124f1fcb
