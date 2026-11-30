@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Figma: recaptura de Patient record — Overview ([#262](https://github.com/JulianGerardi/red-dental-studio/pull/262))
+- **Figma Flows:** 💊 *Patient record — Overview* recapturada con `main` (19 pantallas): Pending documents con el cuadrado
+  celeste, rótulo gris con `Globo` y la acción primaria, y las cards clínicas con `CAJA_ICONO`. Reconectada a la library.
+  Sin cambios en la app; el detalle, en `design-reference/figma-docs.md`.
+
+### Clinical Mode: la lista del contador se cierra al abrir el drawer ([#261](https://github.com/JulianGerardi/red-dental-studio/pull/261))
+- `ClinicalTopBar`: *Add* y editar desde Medications, Conditions o Allergy cierran la lista antes de abrir el drawer; ya
+  no queda encima del velo.
+
 ### Docs: Foundations / Icons en Storybook y Figma ([#260](https://github.com/JulianGerardi/red-dental-studio/pull/260))
 - **Storybook:** página nueva *Foundations / Icons* (`guias/Icons.stories.tsx`): `CAJA_ICONO` (36 / 32 / 20) para el ícono
   que nombra, `ICONO_SUELTO` / `ICONO_TACHO` para el que hace, reglas y Do / Don't. *Patient Overview* suma el cuadrado en

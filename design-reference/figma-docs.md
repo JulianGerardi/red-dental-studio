@@ -227,6 +227,13 @@ corridos con el bridge; los motores de la library no. La pantalla Vitals de *Cli
 `color/brand/info-bg`, `radius/lg`, ícono en `color/status/dash-busy-fg`), el botón pasa a padding 8 arriba y abajo y las
 filas de la grilla de 43.5 a 48. 🦷 Clinical Mode: los 400 contadores (100 barras × 4) llevan el cuadrado de 20 px con el
 ícono de 14 (Link2 para Referrals, desde su SVG) y padding izquierdo 6; el elegido (Medications abierto), blanco al 20 %
-con el ícono blanco. Ninguna barra se desborda a 1512. Pending documents sigue con los cuadrados de color de antes del
-#254: espera la recaptura de esa tanda. Ojo: no buscar en todo el archivo con `loadAllPagesAsync` (colgó el bridge
+con el ícono blanco. Ninguna barra se desborda a 1512. Pending documents quedó con los cuadrados de color de antes del
+#254 hasta la recaptura de abajo. Ojo: no buscar en todo el archivo con `loadAllPagesAsync` (colgó el bridge
 varios minutos); ir página por página.
+
+2026-11-30 (recaptura de 💊 Patient record — Overview, después de #254 y #256): se recapturó la página entera con el
+commit de `main` del día (4 flujos, 19 pantallas, un lote): Pending documents con el cuadrado celeste, el rótulo gris con
+`Globo` y la acción primaria; las cards clínicas con `CAJA_ICONO`. `html_to_figma` respondió 504 y terminó igual (no se
+reintentó). `ordenar` y `arreglar` con el bridge; motores de la library con `use_figma` (`motorLib` en dos tandas,
+`chipcountLib`, `binder`, `reconectarRun`, `rebindRun`, `estilosRun`): 1132 instancias de la library, 0 locales. Ojo: el
+bridge tarda en ver lo que hace `use_figma` (contó 0 instancias justo después); verificar con `use_figma`.
