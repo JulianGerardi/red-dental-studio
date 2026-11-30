@@ -5406,3 +5406,27 @@ visual del design system (README, *Seleccionado* y *Globos y hovers*).
   área que se guarda (`tratamientoDe`). Los chips con ✕ (lo elegido en el chart, que se puede sacar) siguen siendo `Chip`.
 - **Mouth se lee "Entire oral cavity"** en el valor del área (Radiographic, No finding), como ya lo hacían los
   procedimientos: la fila decía "Mouth · Mouth".
+
+## Fecha junto a la pill e iconografía dental (2026-11-30)
+
+Pedido de Julián con captura del panel de Findings y un video de New Condition. Sin historia de Jira: es diseño.
+
+- **`ui/fecha` (nuevo)**: la fecha de un registro al lado de su pill, en `FindingCard`, `OpcionFinding`,
+  `LinkedFindingCard` y la fila de condición de Treatment plan (que pasa a `Pill sm`, como toda card). Es un dato y no un
+  link, así que deja el azul: gris (`ink-muted`, 12 px) con el calendario, `<time>` con `dateTime` y tooltip "Created on …".
+  Se mostraron tres propuestas (dato, etiqueta gris del alto de la pill, separada con "·" sin ícono); Julián probó la
+  etiqueta y se quedó con **dato**. El workflow de Treatment tiene la fecha debajo del nombre, sin pill: no
+  se tocó.
+- **Iconografía dental nueva** (`IconoDental` en `ScopeIcons`): diente, superficie (cinco caras), cuadrante (la boca con
+  un cuarto marcado), arcada (herradura) y boca (abierta, con las dos filas de dientes), con el trazo de lucide para que
+  se lean a 13-15 px. Reemplaza a `tooth.svg`, `arch.svg` y `mouth.svg` del Figma 2.0, ilustrados con líneas finas y
+  rellenos `#2D2D2D` que a ese tamaño se ensuciaban (el de *Partial edentulism*).
+- **Mouth lleva la boca, no la arcada**: las condiciones de toda la boca (Partial edentulism) mostraban el ícono de arcada.
+- **La cara de Anatomical landmark salía negra** en New Condition (`text-current` heredaba el color del texto): ahora
+  blanca, como el resto.
+- **Filas de Existing / Planned (New Procedure) y de New Condition, con el diseño de las cards de la app** (pedido de
+  Julián después de la fecha): card interna sin borde (`TARJETA_INTERNA`), hover gris, elegida con
+  `TARJETA_SELECCIONADA` y el error en rojo suave sin stroke (`CAJA_FILA` en `ProcedureRow`, compartido con New
+  Condition y `ConditionRow`). Como la card de finding: arriba el código con su área en `Pill sm` (info; neutral si está
+  apagada) y los íconos a la derecha, debajo la descripción. Las etiquetas a mano del área y de los alcances del buscador
+  (`OpcionProcedimiento`) pasan a `Pill`. El botón de la fila se anuncia "D0120 - descripción, área" y suma foco visible.

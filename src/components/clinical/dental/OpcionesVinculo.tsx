@@ -1,7 +1,7 @@
-import { Calendar } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
 import { TONO_ESTADO } from './DatosHallazgo'
 import { SCOPES, codigoDiagnostico, type Finding, type ProcedureOption } from './data'
+import { Fecha } from '@/components/ui/fecha'
 
 /* Cómo se ve un finding, un diagnóstico o una condition en los buscadores (Link to finding / Link to diagnosis, las
    pestañas Findings / Diagnostic de Edit Procedure, la condition de New Condition): el contenido de la card de un
@@ -14,7 +14,7 @@ export function OpcionFinding({ finding }: { finding: Pick<Finding, 'condition' 
     <span className="flex min-w-0 flex-col gap-2">
       <span className="flex flex-wrap items-center gap-2">
         <Pill tone={TONO_ESTADO[finding.status]} size="sm">{finding.status}</Pill>
-        <span className="text-dash-blue flex items-center gap-1 text-[11px] font-semibold"><Calendar className="size-2.5" /> {finding.date}</span>
+        <Fecha fecha={finding.date} />
       </span>
       <span className="flex flex-col gap-0.5 pl-1">
         <span className="text-xs font-extrabold text-ink">
@@ -66,7 +66,7 @@ export function OpcionProcedimiento({ procedure }: { procedure: ProcedureOption 
         <span className="font-medium text-ink">{procedure.label}</span>
       </span>
       <span className="flex flex-wrap gap-1">
-        {alcances.map((s) => <span key={s} className="rounded bg-dash-count-bg px-1.5 py-0.5 text-[11px] font-semibold text-dash-blue">{s}</span>)}
+        {alcances.map((s) => <Pill key={s} tone="info" size="sm">{s}</Pill>)}
       </span>
     </span>
   )

@@ -1,9 +1,10 @@
 import { cn } from '@/lib/utils'
-import { Calendar, Link2, Link2Off } from 'lucide-react'
+import { Link2, Link2Off } from 'lucide-react'
 import { STATUS_STYLE, type Finding } from './data'
 import { TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Pill } from '@/components/ui/pill'
 import { TONO_ESTADO } from './DatosHallazgo'
+import { Fecha } from '@/components/ui/fecha'
 
 /* Un hallazgo del examen para vincular al procedimiento: estado y fecha arriba, el nombre del hallazgo y, si tiene,
    sus superficies; link/unlink a la derecha. */
@@ -21,9 +22,7 @@ export function LinkedFindingCard({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <Pill tone={TONO_ESTADO[finding.status]} size="sm">{finding.status}</Pill>
-          <span className="text-dash-blue flex items-center gap-1 text-[11px] font-semibold">
-            <Calendar className="size-2.5" /> {finding.date}
-          </span>
+          <Fecha fecha={finding.date} />
         </div>
         <p className="mt-0.5 text-[13px] leading-tight font-bold text-ink">
           {nombre}
