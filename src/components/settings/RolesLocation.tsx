@@ -49,8 +49,7 @@ export function FilaRol({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border transition-colors',
-        abierto ? 'border-dash-blue' : 'border-line',
+        'overflow-hidden rounded-xl bg-surface shadow-inner-card transition-colors',
       )}
     >
       <div className={cn('flex items-center gap-3 px-4 py-3.5', abierto ? 'bg-dash-count-bg' : 'bg-surface')}>

@@ -642,3 +642,10 @@ referencia. Sin historia de Jira: regla visual.
 3. La acción (*Send reminder*, *Request update*, *Upload*…) es siempre el botón primario sm, como *Complete this task*;
    antes era secundario en los que no estaban vencidos.
 4. Sin cambio: la fecha va en rojo sólo si está vencida (*Overdue 5 days*); quién tiene que actuar, debajo.
+
+## Títulos de los drawers clínicos (2026-11-30)
+
+Sin historia de Jira. Con la regla del 20/11 (los errores del Figma ya no se copian) se corrigen las anomalías 44 a 46:
+Medication se titula *New medication*, Past surgery *New past surgery or hospitalization*, *Strength* en vez de
+*Strenght* y Notes de Medication con *Add notes*. Notes sigue obligatorio sólo en Medication (es regla, no texto).
+

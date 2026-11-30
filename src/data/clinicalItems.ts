@@ -78,15 +78,13 @@ export const CONFIG: Record<Categoria, ConfigCategoria> = {
   },
 
   Medication: {
-    /* El frame se llama "New Medication Form" pero el título dice
-       "New allergy". Se replica — ver anomalía 44. */
-    titulo: 'New allergy',
+    /* El Figma decía "New allergy"; corregido (anomalía 44, patient-dashboard.md 2026-11-30). */
+    titulo: 'New medication',
     singular: 'Medication',
     principal: 'medication',
     campos: [
       { tipo: 'buscador', key: 'medication', label: 'Medication', req: true, opciones: ['Amoxicillin', 'Ibuprofen', 'Paracetamol', 'Omeprazole', 'Metformin'] },
-      /* "Strenght" es el error del Figma. Anomalía 45. */
-      { tipo: 'texto', key: 'strength', label: 'Strenght', req: true, ph: '500' },
+      { tipo: 'texto', key: 'strength', label: 'Strength', req: true, ph: '500' },
       { tipo: 'unidad', key: 'strengthUnit', opciones: ['mg', 'g', 'ml', 'mcg'] },
       { tipo: 'select', key: 'form', label: 'Dosage form', req: true, opciones: ['Tablet', 'Capsule', 'Syrup', 'Injection'] },
       { tipo: 'select', key: 'status', label: 'Status', req: true, opciones: ESTADOS },
@@ -96,17 +94,14 @@ export const CONFIG: Record<Categoria, ConfigCategoria> = {
       { tipo: 'texto', key: 'dose', label: 'Dose', req: true, ph: '1' },
       { tipo: 'unidad', key: 'doseUnit', opciones: ['Tablet', 'Capsule', 'ml', 'Drop'] },
       { tipo: 'select', key: 'frequency', label: 'Frequency', req: true, opciones: ['Once daily', 'Twice daily', 'Three times daily', 'As needed'] },
-      /* Notes obligatorio sólo acá, y con el placeholder de un formulario de
-         referrals. Anomalía 46. */
-      { tipo: 'notas', key: 'notes', label: 'Notes', req: true, ph: 'Include patient history, previous treatments, and specific questions for the specialist...' },
+      /* Notes obligatorio sólo acá (anomalía 46). */
+      { tipo: 'notas', key: 'notes', label: 'Notes', req: true, ph: 'Add notes' },
     ],
     resumen: (v) => [v.dose, v.frequency].filter(Boolean).join(' - ').toUpperCase(),
   },
 
   'Past surgery and hospitalization': {
-    /* Mismo caso que Medication: el frame es de cirugías y el título dice
-       "New allergy". Anomalía 44. */
-    titulo: 'New allergy',
+    titulo: 'New past surgery or hospitalization',
     singular: 'Past surgery or hospitalization',
     principal: 'surgery',
     campos: [

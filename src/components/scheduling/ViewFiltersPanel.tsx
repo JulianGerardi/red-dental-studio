@@ -172,8 +172,7 @@ export function ViewFiltersPanel({
     >
       <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-4 pt-5 pb-4 @2xl:px-6 @2xl:pt-6">
         <div>
-          <h2 id={idTitulo} className="text-[22px] leading-none font-bold text-ink">View</h2>
-          <p className="mt-1.5 text-[11px] text-ink-muted">Customize the schedule you want to see</p>
+          <h2 id={idTitulo} className="text-[18px] leading-tight font-bold text-ink">View</h2>
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className={cn(ICONO_SUELTO, '-mt-1 -mr-1 size-8')}>
           <X className="size-5" />

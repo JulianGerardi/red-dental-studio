@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Chip } from '@/components/ui/chip'
 import { Drawer, DrawerActions, DrawerStep } from '@/components/ui/drawer'
 import { FilterMenu } from '@/components/ui/filter-menu'
@@ -96,7 +97,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                       onKeyDown={(e) => { if (!motivo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setElegida(c.nombre) } }}
                       className={cn(
                         'flex w-full items-start gap-2 rounded-md border px-3 py-[11px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
-                        motivo ? 'cursor-not-allowed border-field-error bg-dash-bad-bg' : on ? 'cursor-pointer border-line bg-dash-count-bg' : 'cursor-pointer border-line bg-surface hover:bg-surface-muted',
+                        motivo ? 'cursor-not-allowed border-field-error bg-dash-bad-bg' : on ? `cursor-pointer border-transparent ${TARJETA_SELECCIONADA}` : 'cursor-pointer border-transparent bg-surface shadow-inner-card hover:bg-surface-muted',
                       )}
                     >
                       <span className="flex min-w-0 flex-1 flex-col gap-1">

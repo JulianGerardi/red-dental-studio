@@ -9,7 +9,7 @@ import { FilterTrigger } from '@/components/ui/filter-menu'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
-import { BOTON_ICONO_REDONDO, ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
+import { BOTON_ICONO_REDONDO, ICONO_TACHO, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import {
   HALLAZGOS, ZONAS, PROCEDIMIENTOS_CONDICION, type Hallazgo, type Radiografia,
 } from '@/data/clinical-mode'
@@ -156,12 +156,12 @@ export function NewCondition({ onClose }: { onClose: () => void }) {
                       disabled={p.deshabilitado}
                       onClick={() => setElegido(i)}
                       className={cn(
-                        'flex items-center gap-2 rounded-lg border p-3 text-left transition-colors',
+                        TARJETA_INTERNA, 'flex items-center gap-2 p-3 text-left transition-colors',
                         p.deshabilitado
-                          ? 'cursor-not-allowed border-line bg-surface-muted text-ink-faint'
+                          ? 'cursor-not-allowed opacity-40'
                           : elegido === i
-                            ? 'border-dash-blue'
-                            : 'border-line hover:bg-surface-muted',
+                            ? TARJETA_SELECCIONADA
+                            : 'hover:bg-surface-muted',
                       )}
                     >
                       <span className="min-w-0 flex-1 text-[13px]">

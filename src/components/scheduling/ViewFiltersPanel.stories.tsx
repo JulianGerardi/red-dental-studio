@@ -99,7 +99,7 @@ export const InTheToolbar: Story = {
   name: 'In the toolbar',
   parameters: sinControles,
   render: () => <EnLaBarra />,
-  play: secuencia(pulsar(/^View$/), esperar(/Customize the schedule you want to see/)),
+  play: secuencia(pulsar(/^View$/), esperar(/Proposed/)),
 }
 
 export const Parts: Story = {
@@ -124,7 +124,7 @@ export const Parts: Story = {
         <div className="w-[400px] rounded-lg bg-white p-4"><SeccionFiltro titulo="Providers" conteo="1 of 12 selected"><span /></SeccionFiltro></div>
       </Bloque>
       <TablaPartes partes={[
-        ['Header', '"View" (22px Bold) y la bajada "Customize the schedule you want to see". La ✕ cierra sin guardar. Una línea lo separa del cuerpo.', 'header · ICONO_SUELTO'],
+        ['Header', '"View" (18 bold, como ui/drawer) sin bajada (README, *Drawers sin bajada*). La ✕ cierra sin guardar. Una línea lo separa del cuerpo.', 'header · ICONO_SUELTO'],
         ['Status', 'Select all Status, Proposed, Check In y Cancelled en una fila que baja de renglón si no entra. Arriba a la derecha: "1 selected".', 'SeccionFiltro · GrupoFiltro · OpcionFiltro'],
         ['Providers search', 'Filtra por nombre o especialidad mientras se escribe. No cambia lo elegido.', 'input type="search"'],
         ['Providers', 'Select all providers y los doce, de a dos. "1 of 12 selected" arriba; "Showing all 12 providers" (o "Showing 4 of 12") abajo.', 'OpcionFiltro marca="avatar"'],
