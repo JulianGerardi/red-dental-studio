@@ -4,6 +4,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { CAJA_ICONO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -40,7 +41,7 @@ function useDocsPendientes(iniciales: DocPendiente[]) {
    task y Pending documents", 2026-11-30). */
 function IconoDoc({ d }: { d: DocPendiente }) {
   const Icono = ICONO[d.tipo]
-  return <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg"><Icono className="size-4" /></span>
+  return <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
 }
 
 /* Cuántos documentos se ven antes de "Show N more" (patient-dashboard.md, 2026-10-12). */

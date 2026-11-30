@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Bloques clínicos con ícono en cuadrado celeste ([#256](https://github.com/JulianGerardi/red-dental-studio/pull/256))
+- **`CAJA_ICONO`** (`lib/estilos`): el cuadrado celeste de los íconos (Pending task, notificaciones) en un solo lugar.
+- **Patient Dashboard**: Allergies, Medical conditions, Medication y Past surgery llevan el ícono en ese cuadrado.
+- **Clinical Mode**: los contadores de la barra también; la barra pasa a una fila desde 1420 px (antes 1320).
+- Íconos de cada bloque en `ICONO_CATEGORIA` (`data/clinicalItems.ts`).
+
 ### Pending documents: ícono, rótulo y botón como Pending task ([#254](https://github.com/JulianGerardi/red-dental-studio/pull/254))
 - `PendingDocuments`: ícono en el cuadrado celeste de Pending task, rótulo de grupo gris con `Globo` y la acción siempre
   primaria sm. La fecha sigue en rojo sólo si está vencida.

@@ -5137,3 +5137,13 @@ Julián: "para que quede todo igual, los switch ponelos arriba a la izquierda".
   esas pestañas. Así la card queda como las demás: switches, medidor, campo y pie, sin un switch entre el medidor y el
   campo. BMI no tiene unidad, así que en esa pestaña no aparece el segundo switch.
 - BMI se probó: con 180 lb y 5'9" da 26.58 Overweight, igual que red.dev. Sin peso y altura cargados muestra "--".
+
+## Contadores con ícono en cuadrado celeste (2026-11-30)
+
+Pedido de Julián junto con los bloques clínicos del Patient Dashboard (`patient-dashboard.md`, misma fecha): los
+contadores de la barra (Referrals, Medications, Conditions, Allergy) llevan el ícono del bloque en el cuadrado celeste
+(`CAJA_ICONO`, 20 px por el botón de 28; ícono de 14). Elegido, el cuadrado pasa a blanco translúcido sobre el azul.
+Los íconos salen de `ICONO_CATEGORIA`; Referrals, que no es una categoría clínica, lleva `Link2`.
+
+- **Ancho**: los cuatro cuadrados suman ~85 px, así que la barra entra en una fila desde **1420 px** (antes 1320). Más
+  angosto, los contadores bajan a su propia línea como antes. Medido sin desborde a 1420 y 1320.

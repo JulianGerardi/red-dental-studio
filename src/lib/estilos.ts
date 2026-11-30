@@ -18,6 +18,9 @@ export const BOTON_ICONO_REDONDO =
 /* En pantallas táctiles el área de toque crece a 36px con un ::after invisible, sin mover nada (AREA_TOQUE). */
 export const AREA_TOQUE = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
 
+/* Un ícono que nombra algo (no una acción) va en cuadrado celeste: Pending task, notificaciones, bloques clínicos (README, 2026-11-30). */
+export const CAJA_ICONO = 'flex shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg'
+
 export const ICONO_SUELTO =
   `${AREA_TOQUE} flex size-7 shrink-0 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted`
 

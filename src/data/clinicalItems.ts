@@ -6,6 +6,8 @@
    Ese detalle nace del formulario de medicación, así que para las otras tres
    se arma con los campos que sí tienen. */
 
+import { Clipboard, ClipboardList, Link2, PersonStanding, Pill, type LucideIcon } from 'lucide-react'
+
 export type Estado = 'Prescribed' | 'Completed'
 
 export type ClinicalItem = {
@@ -23,6 +25,15 @@ export type Categoria =
   | 'Medical conditions'
   | 'Medication'
   | 'Past surgery and hospitalization'
+
+/* El ícono de cada bloque, el mismo en el Patient Dashboard y en los contadores de Clinical Mode (CAJA_ICONO). */
+export const ICONO_CATEGORIA: Record<Categoria | 'Referrals', LucideIcon> = {
+  Allergies: PersonStanding,
+  'Medical conditions': Clipboard,
+  Medication: Pill,
+  'Past surgery and hospitalization': ClipboardList,
+  Referrals: Link2,
+}
 
 export type Campo =
   | { tipo: 'buscador'; key: string; label: string; req?: boolean; opciones: string[] }

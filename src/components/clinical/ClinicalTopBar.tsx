@@ -8,7 +8,7 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { BOTON_ENCUENTRO, type EstadoEncuentro } from '@/lib/encuentro'
-import { BOTON_EXPANDIBLE, SELECCIONADO } from '@/lib/estilos'
+import { BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
 import { ENCUENTRO_HOY } from '@/data/historial'
@@ -24,7 +24,7 @@ import { Globo } from '@/components/ui/globo'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
-import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 
 const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -219,6 +219,7 @@ export function ClinicalTopBar({
   const contadorBoton = (c: Contador) => {
     const on = flot?.tipo === 'contador' && flot.c.id === c.id
     const n = cuenta(c)
+    const Icono = ICONO_CATEGORIA[CATEGORIA_DE[c.id] ?? 'Referrals']
     return (
       <button
         key={c.id}
@@ -232,6 +233,7 @@ export function ClinicalTopBar({
           on && SELECCIONADO,
         )}
       >
+        <span className={cn(CAJA_ICONO, '-ml-1 size-5 rounded-[5px]', on && 'bg-white/20 text-white')}><Icono className="size-3.5" /></span>
         {c.titulo}
         <Globo n={n} texto={['item on record', 'items on record']} invertido={on} sinTooltip />
       </button>
@@ -289,7 +291,7 @@ export function ClinicalTopBar({
   return (
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
-    <div className="relative flex flex-wrap items-center gap-3 min-[1320px]:flex-nowrap">
+    <div className="relative flex flex-wrap items-center gap-3 min-[1420px]:flex-nowrap">
       {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
       <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
         <ChevronLeft className="size-[18px] shrink-0" />
@@ -311,10 +313,10 @@ export function ClinicalTopBar({
           </div>
         ))}
       </dl>
-      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1319px]:hidden" />
+      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
-      {/* Por debajo de 1320 los contadores bajan a su propia línea: la fila no entra. */}
-      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1319px]:order-last max-[1319px]:w-full">{CONTADORES.map(contadorBoton)}</span>
+      {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
+      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">{CONTADORES.map(contadorBoton)}</span>
 
       <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
         <span className="flex shrink-0 items-center gap-2">{pastillas}</span>
