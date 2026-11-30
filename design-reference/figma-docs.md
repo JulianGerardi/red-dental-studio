@@ -216,3 +216,8 @@ Con el dev server andando (`npm run dev`, `:5182`) y el conector de Figma.
   design system como library.
 - En celular y tablet la app cambia de layout; el archivo documenta el escritorio (1512). Los otros anchos están en el
   Storybook (*Devices*).
+
+2026-11-30 (Vitals, #248 · #249 · #251): 🦷 Clinical Mode suma la sección *Clinical Mode — Vitals* (7 pantallas, `flujos/clinical-mode-6.mjs`):
+vacío, mediciones cargadas, Height, BMI, error de validación, Saved y Vital measures. Se importó sólo ese lote; el encabezado
+duplicado que trae cada captura se borró y su fila pasó al índice del encabezado de la página (09). `ordenar` y `arreglar`
+corridos con el bridge; los motores de la library no. La pantalla Vitals de *Clinical Mode — Exams* sigue siendo la del 29/11.
