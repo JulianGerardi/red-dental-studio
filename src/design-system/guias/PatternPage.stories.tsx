@@ -35,6 +35,9 @@ export const PageStructure: Story = {
           <Reglas items={[
             ['El H1 dice lo mismo que el último tramo del rastro.', 'Una sección se llama como en el menú; un ítem, por su nombre (Abril, Elena Martinez); lo que todavía no existe, por la acción (New role). Las pestañas no cambian el título. Lo vigila tests/breadcrumb-titulo.e2e.ts.'],
             ['El estado de un ítem va al lado de su título.', 'No repetido más abajo.'],
+            ['Pantalla de configuración única (Account): el título nombra la sección.', 'El nombre del ítem (Red Dental Studio) va como campo Name.'],
+            ['Lista y editor (Consents, Fee schedules): rastro y H1 en la sección; el ítem, en el encabezado del editor.', 'El panel de la lista no lleva título propio: repetiría el de la página.'],
+            ['La primera pestaña de una ficha se llama Information.', 'No como la pantalla (Account, Location, Employee).'],
             ['La acción de la pantalla va a la derecha del título, en md.', 'Una sola primaria por vista.'],
           ]} />
         </div>
