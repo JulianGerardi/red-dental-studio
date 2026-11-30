@@ -1,1 +1,1 @@
-claude/documents-tabla 192e65fcafb902cf8d16ec307c15b1e2ba3565a2
+claude/radiographic-visor dd42ec56c9ea13634ae2742d6872b73d36287b07
