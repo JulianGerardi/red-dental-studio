@@ -1448,3 +1448,20 @@ Julián: "hay cosas desactualizadas … fijate que el do y don't en algunos est�
    Treatment plan dejan el borde azul. Foco `outline-dash-ring` → `dash-blue` en InfoTip, Patient in session y Confibot.
 5. **Verificación:** las 264 páginas de docs abiertas en el Storybook compilado con Playwright: ninguna con error (la de
    EstimateDetails muestra a propósito el texto de su estado de error).
+
+## Vitals: página nueva en Modules / Clinical (2026-11-30, CON-2806, CON-3188, CON-1576)
+
+Documenta lo publicado en #248, #249 y #251 (clinical-mode.md, Vitals). Una sola página, *Modules / Clinical / Vitals*
+(`VitalsPanel.stories.tsx`), reemplaza a *VitalsPanel* y *VitalsPanel parts*, que mostraban el Save atado a la nota y el
+stepper viejo.
+
+- **Playground**: el examen vacío como red.dev. **Filled**, **BMI calculated** (180 lb, 5'9" → 26.58 Overweight), **With
+  validation errors** (Heart rate 300, letras en Temperature), **Vital measures open** y **from the button** (la tabla con
+  `Showing 1 to 10 of 14 results`).
+- **Parts**: card (`TarjetaVital`), pill, switches de Anthropometry, medidor (`Medidor`), lectura (`Lectura`), campo
+  (`CampoVitalInput`), pie del rango y Vital measures (`VitalMeasuresFlotante`).
+- **States**: medidor vacío / ok / warn / bad, dos arcos y BMI de sólo lectura; campo vacío, con valor, en el mínimo (−
+  apagado), con error y con rótulo; card con y sin categoría; el valor de la tabla (`Valor`) con triángulo o raya.
+- **Specs** (leídos de lo dibujado): campo 36 px, botones de paso 28 px, card con padding 16 y radio 8, pie con línea
+  `line`, switch `ui/tabs` sm.
+- `Lectura`, `TarjetaVital` y `Valor` pasan a exportarse para documentarlos; la app no cambia.
