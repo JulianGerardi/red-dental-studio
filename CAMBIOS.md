@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Edit finding: Selected surface en fila con separador ([#286](https://github.com/JulianGerardi/red-dental-studio/pull/286))
+- **Bug:** con varias superficies, el rótulo se partía y la lista se salía de la card. `FilaDato` ahora no corta el
+  rótulo y el valor largo baja de línea adentro (vale para todas las filas de dato).
+- **Selected surface:** una al lado de la otra, separadas por una línea (`border-line`), en el orden de la rueda.
+
 ### Microanimaciones: el activo acompaña al menú lateral y la pantalla entra sin cuadro en blanco ([#285](https://github.com/JulianGerardi/red-dental-studio/pull/285))
 - **`useIndicador`**: sólo viaja cuando cambia la selección; si cambia el tamaño del contenedor (menú lateral que se abre),
   acompaña cuadro a cuadro en vez de perseguir al ítem.
