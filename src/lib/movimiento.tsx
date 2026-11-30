@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 
 /* Fondo que se desliza entre los ítems de una lista en vez de prenderse y apagarse en cada uno (propuesta de
@@ -102,7 +102,8 @@ export function Deslizador({ estado, velocidad = 'rapida', className }: {
 }
 
 /** Para menús de Radix, que marcan el ítem resaltado (mouse o teclado) con `data-highlighted`: el fondo lo sigue. Va como
-    primer hijo del contenido del menú, que tiene que ser `relative`. */
+    primer hijo del contenido del menú, que tiene que ser `relative`. Si el menú tiene una lista con scroll propio (la
+    campana), esa lista lleva el suyo y el de afuera la deja. */
 export function ResalteDeMenu() {
   const marca = useRef<HTMLSpanElement>(null)
   const [estado, setEstado] = useState<Deslizable>(OCULTO)
@@ -110,8 +111,10 @@ export function ResalteDeMenu() {
   useLayoutEffect(() => {
     const cont = marca.current?.parentElement
     if (!cont) return
+    cont.dataset.resalte = ''
     const actualizar = () => {
-      const el = cont.querySelector<HTMLElement>('[data-highlighted]')
+      let el = cont.querySelector<HTMLElement>('[data-highlighted]')
+      if (el && el.parentElement?.closest('[data-resalte]') !== cont) el = null
       if (el) setPeligro(el.dataset.variant === 'destructive')
       setEstado((p) => siguiente(p, el ? medir(cont, el) : null))
     }
@@ -125,4 +128,44 @@ export function ResalteDeMenu() {
       <Deslizador estado={estado} className={cn('rounded-md', peligro ? 'bg-destructive/10 dark:bg-destructive/20' : 'bg-surface-muted')} />
     </>
   )
+}
+
+/* Número que rueda hasta el valor nuevo (métricas). "$1,234.50", "12", "98%": anima la cifra y deja igual lo de
+   alrededor; si cambia el formato o el usuario pidió reducir movimiento, salta directo. */
+function partir(texto: string) {
+  const m = texto.match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/s)
+  if (!m) return null
+  const [, prefijo, cifra, sufijo] = m
+  const decimales = cifra.split('.')[1]?.length ?? 0
+  const comas = cifra.includes(',')
+  return {
+    prefijo, sufijo, n: Number(cifra.replace(/,/g, '')),
+    formato: (x: number) => prefijo + x.toLocaleString('en-US', { minimumFractionDigits: decimales, maximumFractionDigits: decimales, useGrouping: comas }) + sufijo,
+  }
+}
+
+const DURA_NUMERO = 400
+
+export function NumeroAnimado({ valor }: { valor: string }) {
+  const [mostrado, setMostrado] = useState(valor)
+  const previo = useRef(valor)
+  useEffect(() => {
+    const a = partir(previo.current)
+    const b = partir(valor)
+    previo.current = valor
+    if (!a || !b || a.prefijo !== b.prefijo || a.sufijo !== b.sufijo || a.n === b.n || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setMostrado(valor)
+      return
+    }
+    let raf = 0
+    const t0 = performance.now()
+    const paso = (t: number) => {
+      const k = Math.min(1, (t - t0) / DURA_NUMERO)
+      setMostrado(k === 1 ? valor : b.formato(a.n + (b.n - a.n) * (1 - (1 - k) ** 3)))
+      if (k < 1) raf = requestAnimationFrame(paso)
+    }
+    raf = requestAnimationFrame(paso)
+    return () => cancelAnimationFrame(raf)
+  }, [valor])
+  return <>{mostrado}</>
 }

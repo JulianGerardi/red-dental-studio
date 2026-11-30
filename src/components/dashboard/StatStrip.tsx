@@ -1,3 +1,4 @@
+import { NumeroAnimado } from '@/lib/movimiento'
 import { CalendarDays, Clock, Activity, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { InfoTip } from '@/components/ui/info-tip'
@@ -58,7 +59,7 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
                 <span className="truncate text-[10px] font-semibold tracking-wide text-dash-muted uppercase">{label}</span>
                 {info && <InfoTip title={label}>{info}</InfoTip>}
               </span>
-              <span className="mt-1 block text-[17px] leading-none font-bold text-dash-blue tabular-nums">{value}</span>
+              <span className="mt-1 block text-[17px] leading-none font-bold text-dash-blue tabular-nums"><NumeroAnimado valor={value} /></span>
               {nota && <span className="mt-1 block truncate text-[11px] text-ink-muted">{nota}</span>}
             </span>
           </div>
@@ -87,7 +88,7 @@ export function StatStrip({ stats = STATS, apilada = false }: { stats?: Stat[]; 
             <Icon className="size-[18px]" aria-hidden />
           </span>
           <span className="text-[13px] leading-snug font-medium whitespace-nowrap text-ink-muted">{label}</span>
-          <span className="text-[17px] leading-none font-bold text-dash-blue tabular-nums">{value}</span>
+          <span className="text-[17px] leading-none font-bold text-dash-blue tabular-nums"><NumeroAnimado valor={value} /></span>
           {info && <InfoTip title={label} className="max-md:ml-auto">{info}</InfoTip>}
         </div>
       ))}

@@ -17,11 +17,13 @@ export function Toaster() {
   )
 }
 
+/* El ícono entra con un pequeño salto, como el tilde de un paso completo (paso-check). */
+const SALTO = 'motion-safe:[&>svg]:animate-[paso-check_var(--duracion-lenta)_cubic-bezier(0.34,1.56,0.64,1)_both]'
 const ICONO = {
-  ok: <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-dash-ok-fg"><Check className="size-3 text-white" strokeWidth={3} /></span>,
-  error: <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-dash-bad-fg"><X className="size-3 text-white" strokeWidth={3} /></span>,
-  warn: <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warn-fg"><TriangleAlert className="size-3 text-white" strokeWidth={3} /></span>,
-  info: <span className="bg-dash-blue flex size-5 shrink-0 items-center justify-center rounded-full"><Info className="size-3 text-white" strokeWidth={3} /></span>,
+  ok: <span className={cn(SALTO, 'flex size-5 shrink-0 items-center justify-center rounded-full bg-dash-ok-fg')}><Check className="size-3 text-white" strokeWidth={3} /></span>,
+  error: <span className={cn(SALTO, 'flex size-5 shrink-0 items-center justify-center rounded-full bg-dash-bad-fg')}><X className="size-3 text-white" strokeWidth={3} /></span>,
+  warn: <span className={cn(SALTO, 'flex size-5 shrink-0 items-center justify-center rounded-full bg-warn-fg')}><TriangleAlert className="size-3 text-white" strokeWidth={3} /></span>,
+  info: <span className={cn(SALTO, 'bg-dash-blue flex size-5 shrink-0 items-center justify-center rounded-full')}><Info className="size-3 text-white" strokeWidth={3} /></span>,
 }
 
 /* Acción opcional: cuando el resultado deja algo por ver en otra pantalla,
@@ -31,6 +33,8 @@ export type AccionToast = { label: string; onClick: () => void }
 /* Con título, el texto explica la regla que frenó la acción y la acción baja debajo del texto
    ("Procedure cannot be updated", clinical-mode.md 2026-10-17). */
 export type MensajeToast = string | { titulo: string; texto: string }
+
+const DURA_CON_ACCION = 9000
 
 function mostrar(tipo: keyof typeof ICONO, mensaje: MensajeToast, accion?: AccionToast) {
   const conTitulo = typeof mensaje !== 'string'
@@ -45,7 +49,11 @@ function mostrar(tipo: keyof typeof ICONO, mensaje: MensajeToast, accion?: Accio
         </button>
       )
       return (
-        <div className={cn('flex w-[360px] gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(0_0_0/0.12)]', conTitulo ? 'items-start' : 'items-center')}>
+        <div className={cn('relative flex w-[360px] gap-3 overflow-hidden rounded-xl border border-line bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(0_0_0/0.12)]', conTitulo ? 'items-start' : 'items-center')}>
+          {/* Con acción (Undo, ir a…), una barra cuenta el tiempo que queda; se frena con el mouse encima, como el toast. */}
+          {accion && (
+            <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-dash-blue/40 motion-safe:animate-[tiempo-toast_9000ms_linear_forwards] [ol:hover_&]:[animation-play-state:paused]" />
+          )}
           {ICONO[tipo]}
           {conTitulo ? (
             <span className="flex min-w-0 flex-1 flex-col">
@@ -70,7 +78,7 @@ function mostrar(tipo: keyof typeof ICONO, mensaje: MensajeToast, accion?: Accio
       )
     },
     /* Con acción dura más: hay que darle tiempo al usuario a decidir. */
-    accion ? { duration: 9000 } : undefined,
+    accion ? { duration: DURA_CON_ACCION } : undefined,
   )
 }
 
