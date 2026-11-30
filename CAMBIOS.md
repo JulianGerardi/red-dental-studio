@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Docs: Recent patients en Storybook
+### Docs: Recent patients en Storybook ([#275](https://github.com/JulianGerardi/red-dental-studio/pull/275))
 - **`patients/RecentPatientsPanel`** (nuevo): el panel Recent patients sale de `pages/Patients.tsx` a un componente, sin
   cambios visibles. `PatientCard` suma `menuAbierto` (sólo stories). `SEMILLA` de `patientsStore` pasa a exportarse.
 - **Storybook:** página *Modules / Patients / Recent patients* (Playground, Parts, States, Specs) con el panel y su card;
