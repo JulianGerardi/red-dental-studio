@@ -4,7 +4,8 @@ import type { AreaElegida } from './seleccionChart'
 /* New Condition como red.dev: cada examen con su lista de condiciones, cada una con sus áreas (los íconos de la derecha) y
    la regla que la valida contra las piezas elegidas. Ver design-reference/figma/modulos/clinical-mode.md (2026-11-28). */
 
-export type AreaCondicion = 'Tooth' | 'Surface' | 'Quadrant' | 'Mouth'
+/** Landmark: un Anatomical landmark de la placa (sólo Radiographic). */
+export type AreaCondicion = 'Tooth' | 'Surface' | 'Quadrant' | 'Mouth' | 'Landmark'
 export type Condicion = {
   nombre: string
   areas: AreaCondicion[]
@@ -46,7 +47,26 @@ export const CONDICIONES: Record<'Dental assessment' | 'Periodontal', Condicion[
   ],
 }
 
-export const ICONO_AREA: Record<AreaCondicion, ProcedureScope> = { Tooth: 'Tooth', Surface: 'Surface', Quadrant: 'Quadrant', Mouth: 'Arch' }
+export const ICONO_AREA: Record<Exclude<AreaCondicion, 'Landmark'>, ProcedureScope> = { Tooth: 'Tooth', Surface: 'Surface', Quadrant: 'Quadrant', Mouth: 'Arch' }
+
+/* Radiographic: las condiciones que se marcan sobre una placa. Mock: las dos de red.dev (Impacted tooth, Ameloblastoma of jaw)
+   y las de los findings de ejemplo, más las de Dental assessment que se ven en una radiografía (clinical-mode.md, 2026-11-30). */
+export const CONDICIONES_RX: Condicion[] = [
+  { nombre: 'Impacted tooth', areas: ['Tooth'] },
+  { nombre: 'Periapical radiolucency', areas: ['Tooth'] },
+  { nombre: 'Periapical lesion', areas: ['Tooth'] },
+  { nombre: 'Widened periodontal ligament space', areas: ['Tooth'] },
+  { nombre: 'Retained root fragment', areas: ['Tooth'] },
+  { nombre: 'Interproximal caries', areas: ['Tooth', 'Surface'] },
+  { nombre: 'Horizontal bone loss', areas: ['Tooth', 'Quadrant'] },
+  { nombre: 'Subgingival dental calculus', areas: ['Tooth', 'Surface'], regla: 'Dental calculus' },
+  { nombre: 'Periodontitis', areas: ['Tooth', 'Quadrant'], regla: 'Periodontitis (PD/CAL/BOP derived)' },
+  { nombre: 'Partial edentulism', areas: ['Mouth'], regla: 'Total acquired absence' },
+  { nombre: 'Ameloblastoma of jaw', areas: ['Landmark'] },
+  { nombre: 'Odontogenic cyst', areas: ['Tooth', 'Landmark'] },
+  { nombre: 'Sinus mucosal thickening', areas: ['Landmark'] },
+  NO_FINDINGS,
+]
 
 /** "Does not apply" de una condición: la primera pieza elegida que falta. Sin piezas elegidas no se valida. */
 export function motivoCondicion(c: Condicion, area: AreaElegida, ausentes: number[]): string | null {

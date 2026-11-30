@@ -8,21 +8,25 @@ import { FilterMenu } from '@/components/ui/filter-menu'
 import { SearchInput } from '@/components/ui/search-input'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { FieldLabel } from '@/components/patients/form'
-import { NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
+import { IconoArea, NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
 import { CajaIcono, ConAyuda } from './ProcedureRow'
 import { DescriptorFields } from './DescriptorFields'
 import { AREAS_CONDICION, ICONO_AREA, motivoCondicion, type AreaCondicion, type Condicion } from './condiciones'
 import type { AreaElegida } from './seleccionChart'
+import type { AreaTratamiento } from './data'
+import { AREA_RX_VACIA, AreaRadiografia, areaElegidaDe, motivoArea, tratamientoDe, type AreaRx } from './AreaRadiografia'
 
 /* New Condition de red.dev (Dental assessment y Periodontal): Selected area con lo elegido en el chart, la lista del examen
    validada contra esas piezas, búsqueda y Filter por Treatment Area. Descriptors queda como paso opcional (Julián,
    2026-10-22). Ver design-reference/figma/modulos/clinical-mode.md (2026-11-28). */
 
-export type CondicionDraft = { condicion: Condicion; chips: string[]; piezas: number[]; descriptors: Record<string, string> }
+export type CondicionDraft = { condicion: Condicion; chips: string[]; piezas: number[]; descriptors: Record<string, string>; treatmentArea?: AreaTratamiento }
 
 const PASOS = ['Condition', 'Descriptors'] as const
+/* Radiographic: sin chart, el área se elige en un paso propio antes de la condición (CON-2069). */
+const PASOS_CON_AREA = ['Area', 'Condition', 'Descriptors'] as const
 
-export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose, onSave }: {
+export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose, onSave, elegirArea }: {
   open: boolean
   /** Lo elegido en el chart al abrir. */
   area: AreaElegida
@@ -31,6 +35,8 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
   condiciones: Condicion[]
   onClose: () => void
   onSave: (draft: CondicionDraft) => void
+  /** Suma el paso Area (Radiographic): el área no viene del chart. */
+  elegirArea?: boolean
 }) {
   const [paso, setPaso] = useState(0)
   const [chips, setChips] = useState<string[]>([])
@@ -38,39 +44,52 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
   const [areas, setAreas] = useState<AreaCondicion[]>([])
   const [elegida, setElegida] = useState<string | null>(null)
   const [descriptors, setDescriptors] = useState<Record<string, string>>({})
+  const [areaRx, setAreaRx] = useState<AreaRx>(AREA_RX_VACIA)
+  const pasos = elegirArea ? PASOS_CON_AREA : PASOS
+  /* El paso de la condición y el de los descriptores, corridos uno si hay paso Area. */
+  const pasoCondicion = elegirArea ? 1 : 0
 
   useEffect(() => {
     if (!open) return
-    setPaso(0); setChips(area.chips); setBusqueda(''); setAreas([]); setElegida(null); setDescriptors({})
+    setPaso(0); setChips(area.chips); setBusqueda(''); setAreas([]); setElegida(null); setDescriptors({}); setAreaRx(AREA_RX_VACIA)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   /* Al sacar un chip de pieza, esa pieza deja de contar para la validación. */
-  const piezas = area.grupo ? area.piezas : area.piezas.filter((p) => chips.includes(String(p)))
-  const vigente: AreaElegida = { ...area, chips, piezas }
+  const base = elegirArea ? areaElegidaDe(areaRx) : area
+  const chipsVigentes = elegirArea ? base.chips : chips
+  const piezas = base.grupo ? base.piezas : base.piezas.filter((p) => chipsVigentes.includes(String(p)) || chipsVigentes.includes(`Tooth ${p}`))
+  const vigente: AreaElegida = { ...base, chips: chipsVigentes, piezas }
+  const motivoDe = (c: Condicion) => motivoCondicion(c, vigente, ausentes) ?? (elegirArea ? motivoArea(c, areaRx) : null)
   const conPiezas = piezas.length > 0
   const texto = busqueda.trim().toLowerCase()
-  const lista = condiciones.filter((c) => (!texto || c.nombre.toLowerCase().includes(texto)) && (!areas.length || c.areas.some((a) => areas.includes(a))))
+  const filtradas = condiciones.filter((c) => (!texto || c.nombre.toLowerCase().includes(texto)) && (!areas.length || c.areas.some((a) => areas.includes(a))))
+  /* Con paso Area, primero las que van en el área elegida: si no, las que aplican quedan debajo de las que no. */
+  const lista = elegirArea ? [...filtradas].sort((x, y) => Number(!!motivoDe(x)) - Number(!!motivoDe(y))) : filtradas
   const condicion = condiciones.find((c) => c.nombre === elegida) ?? null
 
   const guardar = () => {
     if (!condicion) return
-    onSave({ condicion, chips, piezas, descriptors })
+    onSave({ condicion, chips: chipsVigentes, piezas, descriptors, treatmentArea: elegirArea ? tratamientoDe(areaRx) : undefined })
     onClose()
   }
 
   return (
     <Drawer
-      open={open} onClose={onClose} title="New Condition" steps={PASOS} step={paso}
-      footer={<DrawerActions step={paso} total={PASOS.length} onNext={() => setPaso(1)} onBack={() => setPaso(0)} onCancel={onClose} onSave={guardar} nextDisabled={!condicion} saveDisabled={!condicion} />}
+      open={open} onClose={onClose} title="New Condition" steps={pasos} step={paso}
+      footer={<DrawerActions step={paso} total={pasos.length} onNext={() => setPaso((p) => p + 1)} onBack={() => setPaso((p) => p - 1)} onCancel={onClose} onSave={guardar} nextDisabled={paso === pasoCondicion && !condicion} saveDisabled={!condicion} />}
     >
       <DrawerStep index={paso} step={paso}>
-        {paso === 0 ? (
+        {elegirArea && paso === 0 ? (
+          <AreaRadiografia value={areaRx} onChange={(a) => { setAreaRx(a); if (condicion && motivoDe(condicion)) setElegida(null) }} />
+        ) : paso === pasoCondicion ? (
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col items-start gap-2 border-b border-line pb-4">
               <FieldLabel>Selected area</FieldLabel>
               <div className="flex w-full flex-wrap gap-2">
-                {chips.length
+                {elegirArea
+                  ? chipsVigentes.map((c) => <Chip key={c}>{c}</Chip>)
+                  : chips.length
                   ? chips.map((c) => <Chip key={c} removeLabel={`Remove ${c}`} onRemove={() => setChips((x) => x.filter((y) => y !== c))}>{c}</Chip>)
                   : <span className="text-xs font-medium text-ink-faint">Nothing selected on the chart.</span>}
               </div>
@@ -87,7 +106,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
             <TooltipProvider delayDuration={200}>
               <div className="flex w-full flex-col gap-2" role="listbox" aria-label="Conditions">
                 {lista.map((c) => {
-                  const motivo = motivoCondicion(c, vigente, ausentes)
+                  const motivo = motivoDe(c)
                   const on = c.nombre === elegida
                   return (
                     <div
@@ -110,8 +129,8 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
                         {c.areas.map((a) => (
-                          <ConAyuda key={a} texto={a === 'Mouth' ? 'Mouth' : NOMBRE_ALCANCE[ICONO_AREA[a]]}>
-                            <span><CajaIcono estado={motivo ? 'error' : 'default'}><ScopeIcon scope={ICONO_AREA[a]} /></CajaIcono></span>
+                          <ConAyuda key={a} texto={a === 'Landmark' ? 'Anatomical landmark' : a === 'Mouth' ? 'Mouth' : NOMBRE_ALCANCE[ICONO_AREA[a]]}>
+                            <span><CajaIcono estado={motivo ? 'error' : 'default'}>{a === 'Landmark' ? <IconoArea tipo="Extraoral" className="text-current" /> : <ScopeIcon scope={ICONO_AREA[a]} />}</CajaIcono></span>
                           </ConAyuda>
                         ))}
                       </span>
