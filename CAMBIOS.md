@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Pending documents: fechas en columna ([#258](https://github.com/JulianGerardi/red-dental-studio/pull/258))
+- `PendingDocuments`: el hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda de grid),
+  así la fecha queda en columna aunque cada fila tenga otra acción. Sin ancho fijo en px.
+
 ### Pending task: botón del PDF con el punto rojo de la campana ([#257](https://github.com/JulianGerardi/red-dental-studio/pull/257))
 - **`Globo`** (`ui/globo`) suma `punto`: el rojo de la campana sin número, para algo pendiente en un botón de ícono.
 - **Pending task** (`TaskRow`, `PendingTaskCard`): el PDF pasa a `Button` secondary sm iconOnly con ese punto; deja de
