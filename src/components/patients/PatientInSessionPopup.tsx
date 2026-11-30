@@ -303,7 +303,7 @@ export function PatientInSessionPopup({ onRect }: {
   return (
     <div
       ref={ref}
-      className="fixed z-[41] flex flex-col items-end gap-1 motion-safe:animate-[panel-in_180ms_ease-out]"
+      className="fixed z-[41] flex flex-col items-end gap-1 motion-safe:animate-[panel-in_var(--duracion-lenta)_var(--ease-fluido)]"
       style={{
         ...(haciaIzquierda ? { right: window.innerWidth - pos.x - ANCHO_CERRADO } : { left: pos.x }),
         ...(abierto && haciaArriba ? { bottom: window.innerHeight - pos.y - ALTO_CERRADO } : { top: pos.y }),

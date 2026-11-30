@@ -44,7 +44,7 @@ export function StatusLegend() {
       </button>
 
       {open && (
-        <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+6px)] left-0 z-40 w-[228px] rounded-lg border border-line bg-surface p-2 shadow-lg">
+        <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+6px)] left-0 z-40 w-[228px] rounded-lg border border-line bg-surface p-2 shadow-lg">
           {LEGEND.map(({ state, dot }) => {
             const s = BLOCK_STYLE[state]
             return (

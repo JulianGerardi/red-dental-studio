@@ -66,7 +66,7 @@ export function Flotante({
       role="dialog"
       aria-label={titulo}
       style={{ left, top: ancla.bottom + 6, width: ancho }}
-      className="motion-safe:animate-[loc-in_120ms_ease-out] fixed z-50 rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+      className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] fixed z-50 rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10"
     >
       <p className="text-[13px] font-bold text-ink">{titulo}</p>
       {children}

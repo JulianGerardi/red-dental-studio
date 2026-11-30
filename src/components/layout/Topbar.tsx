@@ -300,7 +300,7 @@ export function GlobalSearch({ showCommandHint }: { showCommandHint: boolean }) 
         </span>
       )}
       {open && q.trim() && (
-        <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-50 w-full overflow-hidden rounded-md border border-line bg-surface py-1 shadow-lg">
+        <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-50 w-full overflow-hidden rounded-md border border-line bg-surface py-1 shadow-lg">
           {resultados.length === 0 ? (
             <p className="px-3 py-2 text-[13px] text-ink-faint">No results for “{q}”</p>
           ) : (

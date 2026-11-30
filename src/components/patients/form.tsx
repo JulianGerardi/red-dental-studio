@@ -211,7 +211,7 @@ export function SelectField({
           <ChevronDown className={cn('size-4 shrink-0 text-ink transition-transform', open && 'rotate-180')} />
         </button>
         {open && (
-          <div className={cn('motion-safe:animate-[loc-in_120ms_ease-out] absolute left-0 z-30 flex w-full flex-col overflow-hidden rounded-md border border-line bg-surface shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
+          <div className={cn('motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute left-0 z-30 flex w-full flex-col overflow-hidden rounded-md border border-line bg-surface shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
             {buscable && (
               <div className="border-b border-line p-1.5">
                 <div className="relative">
@@ -499,7 +499,7 @@ export function SearchField({
           </div>
         )}
         {abierto && sugerencias.length > 0 && (
-          <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-30 max-h-60 w-full overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
+          <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 max-h-60 w-full overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
             {sugerencias.map((o) => {
               const sub = subtext?.(o)
               return (
@@ -679,7 +679,7 @@ export function PersonSearchField({
             </button>
           )}
           {visible && (
-            <div id={listaId} role="listbox" aria-label={label} className={cn('motion-safe:animate-[loc-in_120ms_ease-out] absolute left-0 z-30 flex max-h-72 w-full flex-col gap-1 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
+            <div id={listaId} role="listbox" aria-label={label} className={cn('motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute left-0 z-30 flex max-h-72 w-full flex-col gap-1 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
               {sugerencias.map((v, i) => (
                 <button
                   key={v}

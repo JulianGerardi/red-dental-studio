@@ -102,7 +102,7 @@ export function PatientDetailsPopover({
       role="dialog"
       aria-label={`Details for ${name}`}
       style={{ left, top, width: ancho }}
-      className={cn(FICHA_TURNO, BARRA_TONOS[tono], 'motion-safe:animate-[loc-in_160ms_ease-out] absolute z-50')}
+      className={cn(FICHA_TURNO, BARRA_TONOS[tono], 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute z-50')}
     >
       <FichaCabecera
         iniciales={initials}

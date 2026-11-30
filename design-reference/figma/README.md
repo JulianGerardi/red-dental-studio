@@ -1074,3 +1074,35 @@ sesión, `auditar-drawers.mjs`). El hover ya era `surface-muted` en 269 de 341 e
 flechas van al 50 % en reposo. El alcance elegido en New procedure sigue con anillo azul: los cuadrados ya son azules y
 `SELECCIONADO` no se distinguiría; hace falta otro dibujo para el no elegido. Los campos deshabilitados siguen en gris
 (fondo `surface-muted`), no al 40 %.
+
+## Regla: movimiento, tres velocidades y fondos que se deslizan (2026-11-30)
+
+Julián pidió microanimaciones "que le den vida a la app", con fluidfunctionalism.com de referencia. Se armó un demo
+(Sidebar y Tabs), lo aprobó y pidió sumar las estrellas y los steppers. Sin historia de Jira: es una regla visual del
+design system.
+
+1. **Tres velocidades y una curva, en `index.css`:** `--duracion-rapida` 80 ms (hover, tooltips), `--duracion-media`
+   160 ms (menús, popovers, pestañas, paneles flotantes chicos), `--duracion-lenta` 240 ms (drawers, hojas, pasos) y
+   `ease-fluido`. **Salir es un escalón más rápido que entrar:** `--duracion-salida-media` 120 ms y
+   `--duracion-salida-lenta` 160 ms. Las ~20 animaciones sueltas de entrada (100 a 260 ms, cuatro curvas) se pasaron a
+   estos tokens. Quedan con su tiempo las coreografías propias: tours, Login, Confibot, `session-live`, `col-hint`,
+   `paciente-entra`.
+2. **Fondo que se desliza (`lib/movimiento`):** en una lista, el hover es un solo fondo que viaja de un ítem a otro en vez
+   de prenderse y apagarse en cada uno; el activo de pestañas y del menú lateral también viaja al cambiar. Llega desde
+   afuera sin viajar (aparece en su lugar). Va en `ui/tabs` y `TabLinks` (activo azul + hover blanco sobre el gris del
+   segmentado), el menú lateral (activo azul + hover gris; Confibot abierto y Settings conservan su fondo propio), el
+   menú flotante de Settings, el selector de locación, todo `ui/dropdown-menu` (sigue a `data-highlighted`, así que
+   también con teclado; en rojo tenue sobre una acción destructiva) y las filas que se abren de `ui/data-table`.
+   **No va** en tablas que se reordenan (las filas cambian de lugar), en cards sueltas con fondo propio (`search-picker`),
+   ni donde un clic equivocado hace daño (odontograma).
+3. **Drawers salen:** la X, Escape y el clic afuera cierran con `panel-out` (160 ms) y recién después llega `onClose`.
+   Guardar y Cancel siguen cerrando en el acto: los cierra el padre, que desmonta el drawer.
+4. **Estrella de favorito** (selector de locación): al marcarla salta y suelta un anillo de su color; al sacarla se
+   achica; la fila entra con un fade a su lista nueva. Las chispas de IA (`Sparkles`) titilan una vez con el hover.
+5. **Stepper (`ui/step-indicator`):** al avanzar, en orden: salta el tilde, la regla se llena y el paso nuevo se enciende
+   (azul con anillo) cuando la regla llega, a los 440 ms. Al volver, sin espera. Al abrir el drawer no se anima nada.
+6. **Reducir movimiento:** los fondos y menús dejan de desplazarse y escalar (queda el fade) y los drawers cierran en el
+   acto.
+
+**A validar con usuarios:** si en recepción, que cambia mucho de pestaña, los 160 ms del activo se sienten ágiles, y si
+los 440 ms del stepper no demoran a quien avanza rápido.
