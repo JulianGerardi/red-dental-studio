@@ -81,7 +81,7 @@ export function SearchPicker<T>({
           </button>
         )}
         {abierto && q && (
-          <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-30 flex max-h-80 w-full flex-col gap-2 overflow-y-auto rounded-lg border border-line bg-surface-subtle p-2 shadow-lg">
+          <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 flex max-h-80 w-full flex-col gap-2 overflow-y-auto rounded-lg border border-line bg-surface-subtle p-2 shadow-lg">
             {resultados.map((item) => (
               <button
                 key={getId(item)} type="button" onClick={() => elegir(item)}

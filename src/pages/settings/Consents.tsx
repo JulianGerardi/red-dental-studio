@@ -321,7 +321,7 @@ export function SelectorProcedimientos({ elegidos, onCambiar, error }: {
           </button>
         )}
         {abierto && (
-          <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-30 w-full overflow-hidden rounded-md border border-line bg-surface shadow-lg">
+          <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 w-full overflow-hidden rounded-md border border-line bg-surface shadow-lg">
             {opciones.length === 0 ? (
               <p className="px-3 py-10 text-center text-[13px] text-ink-muted">No results found.</p>
             ) : (

@@ -193,7 +193,7 @@ export function ManijaResize<T extends string>({
       <span
         className={cn(
           'relative w-[3px] rounded-full transition-[height,background-color] duration-150',
-          'motion-safe:animate-[col-grip-in_150ms_ease-out]',
+          'motion-safe:animate-[col-grip-in_var(--duracion-media)_var(--ease-fluido)]',
           activa
             ? 'bg-dash-blue h-[26px]'
             : cn(

@@ -78,7 +78,7 @@ export function ClinicalPopover({
       role="dialog"
       aria-label={title}
       style={{ left, top, width: ancho }}
-      className="motion-safe:animate-[fab-panel-in_160ms_cubic-bezier(0.16,1,0.3,1)] absolute z-40 origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+      className="motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] absolute z-40 origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10"
     >
       <div className="flex flex-col gap-0.5">
         {items.length === 0 && (

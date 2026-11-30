@@ -274,7 +274,7 @@ export function EndEncounterDrawer({ open, onClose, onEnd }: { open: boolean; on
         <div
           key={vista?.tipo ?? 'lista'}
           ref={(n) => { if (n && vista) n.scrollIntoView({ block: 'start' }) }}
-          className={cn('scroll-mt-5', vista ? 'motion-safe:animate-[paso-entra_260ms_ease-out]' : vuelta && 'motion-safe:animate-[paso-vuelve_260ms_ease-out]')}
+          className={cn('scroll-mt-5', vista ? 'motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]' : vuelta && 'motion-safe:animate-[paso-vuelve_var(--duracion-lenta)_var(--ease-fluido)]')}
         >
           {partes.children}
         </div>

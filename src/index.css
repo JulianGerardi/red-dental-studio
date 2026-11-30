@@ -259,6 +259,14 @@
 @theme static {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
+  /* Movimiento: tres velocidades y una curva; el cierre va un escalón más rápido (propuesta de microanimaciones). */
+  --duracion-rapida: 80ms;
+  --duracion-media: 160ms;
+  --duracion-lenta: 240ms;
+  --duracion-salida-media: 120ms;
+  --duracion-salida-lenta: 160ms;
+  --ease-fluido: cubic-bezier(0.22, 1, 0.36, 1);
+
   --color-dash-blue: #1d56bc;
   --color-dash-blue-hover: #1a4da9;
   /* Anillo de foco/activo del sistema, medido en el FAB del calendario. */
@@ -580,6 +588,11 @@ body { font-family: var(--font-sans); }
   to   { transform: translateX(0);    opacity: 1; }
 }
 
+@keyframes panel-out {
+  from { transform: translateX(0);    opacity: 1; }
+  to   { transform: translateX(24px); opacity: 0; }
+}
+
 @keyframes sheet-in {
   from { transform: translateY(12px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
@@ -643,6 +656,38 @@ body { font-family: var(--font-sans); }
 @keyframes paso-anillo {
   from { box-shadow: 0 0 0 0 rgba(26,128,77,.45); }
   to   { box-shadow: 0 0 0 7px rgba(26,128,77,0); }
+}
+/* El paso nuevo se enciende cuando la regla verde llega a él (step-indicator). */
+@keyframes paso-activo {
+  0%   { background-color: var(--color-line-strong); transform: scale(.85); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-dash-blue) 45%, transparent); }
+  55%  { background-color: var(--color-dash-blue); transform: scale(1.1); }
+  100% { background-color: var(--color-dash-blue); transform: none; box-shadow: 0 0 0 7px transparent; }
+}
+/* Favorito: la estrella salta y suelta un anillo de su propio color. */
+@keyframes estrella-on {
+  0%   { transform: scale(.4) rotate(-30deg); }
+  60%  { transform: scale(1.25) rotate(8deg); }
+  100% { transform: none; }
+}
+@keyframes estrella-off {
+  0%   { transform: scale(.75); }
+  100% { transform: none; }
+}
+@keyframes estrella-anillo {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 50%, transparent); }
+  to   { box-shadow: 0 0 0 9px transparent; }
+}
+/* Las chispas de IA titilan una vez al pasar el mouse por su botón. */
+@keyframes chispa {
+  0%   { transform: none; }
+  40%  { transform: scale(1.2) rotate(-12deg); }
+  70%  { transform: scale(.95) rotate(6deg); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a):hover > .lucide-sparkles { animation: chispa 520ms var(--ease-fluido); }
+  :is(button, a):hover .lucide-star { transform: rotate(-14deg) scale(1.1); }
+  .lucide-star { transition: transform var(--duracion-rapida) var(--ease-fluido); }
 }
 
 /* Help: apunta al control real de la pantalla. Corre una vez al llegar. */
@@ -760,5 +805,13 @@ body { font-family: var(--font-sans); }
   [class*="tour-"], [style*="tour-"], [style*="coach-spotlight"],
   [style*="col-hint"], [class*="col-grip-in"], [class*="login-fila"], [class*="login-diente"], [class*="confibot-sheen"] {
     animation: none !important;
+  }
+}
+
+/* Reducir movimiento: los menús y overlays de tw-animate dejan de desplazarse y escalar; queda sólo el fade. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    --tw-enter-translate-x: 0 !important; --tw-enter-translate-y: 0 !important; --tw-enter-scale: 1 !important; --tw-enter-rotate: 0 !important;
+    --tw-exit-translate-x: 0 !important; --tw-exit-translate-y: 0 !important; --tw-exit-scale: 1 !important; --tw-exit-rotate: 0 !important;
   }
 }
