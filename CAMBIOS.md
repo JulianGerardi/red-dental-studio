@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Findings, avisos y área elegida con las piezas del sistema ([#281](https://github.com/JulianGerardi/red-dental-studio/pull/281))
+- **Estado del finding = `ui/pill`** con `TONO_ESTADO` (`DatosHallazgo`) en `FindingCard`, los buscadores de findings y
+  `LinkedFindingCard`. `STATUS_STYLE` queda sólo con `rail` y `dot`.
+- **Card de finding en Radiographic**: elegida con `TARJETA_SELECCIONADA` y hover `surface-muted`, sin anillos azules.
+- **Avisos con `ui/alert`**: paso Area de New Condition, Review exam, `DocumentViewer` (`notice` acepta
+  `{ title, detail }`) y el error de campos obligatorios de Consents.
+- **Lo elegido de sólo lectura va como fila de dato** (`FilaDato` / `FilaArea`, nuevo `CuadradoArea`), no como `Chip`:
+  *Selected surface* de Edit finding y *Selected area* del paso Condition. `Chip` queda para lo que se saca con ✕.
+- Mouth se lee "Entire oral cavity".
+
 ### Review Exam y No Finding con la lógica de red.dev; colaboradores y vacío en Radiographic ([#280](https://github.com/JulianGerardi/red-dental-studio/pull/280))
 - **`ExamPanelHeader`** suma `review` y `noFinding` con las reglas y motivos de red.dev: un review por profesional por
   día (*Reviewed*), sin findings no se revisa; *Mark as No Findings* con confirmación, apagado con condiciones o ya

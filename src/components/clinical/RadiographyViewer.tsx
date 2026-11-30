@@ -366,9 +366,10 @@ export function FilaHallazgo({ punto, activo, elegido, accion, onActivo, onEnfoc
     <div
       id={`rx-${punto.id}`} onMouseEnter={() => onActivo(true)} onMouseLeave={() => onActivo(false)}
       onClick={(e) => { if (!(e.target as HTMLElement).closest('button, [role="menu"]')) onElegir() }}
-      className={cn('cursor-pointer rounded-lg transition-shadow', elegido ? 'ring-2 ring-dash-blue' : activo && 'ring-2 ring-dash-blue/40')}
+      className="cursor-pointer rounded-lg"
     >
-      <FindingCard finding={f} marca={marca} action={accion} />
+      {/* Elegida y hover como el resto de las cards (README, "Seleccionado"). */}
+      <FindingCard finding={f} marca={marca} action={accion} className={elegido ? TARJETA_SELECCIONADA : cn('transition-colors', activo && 'bg-surface-muted')} />
     </div>
   )
 }
@@ -440,7 +441,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
     if (!pendiente) return
     guardado.current = true
     /* El área elegida en el paso Area (CON-2069): un diente queda como Tooth, varios como Range, el resto con su tipo. */
-    const area = d.treatmentArea ?? { tipo: 'Mouth' as const, valor: 'Mouth' }
+    const area = d.treatmentArea ?? { tipo: 'Mouth' as const, valor: 'Entire oral cavity' }
     const tooth = area.tipo === 'Tooth' && !Number.isNaN(Number(area.valor)) ? Number(area.valor) : null
     const lugar = area.tipo === 'Tooth' ? `Tooth ${area.valor}` : area.tipo === 'Range' ? `Teeth ${area.valor}` : area.valor
     const nuevo: Finding = {

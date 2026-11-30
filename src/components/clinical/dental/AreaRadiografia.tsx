@@ -1,4 +1,3 @@
-import { CircleAlert } from 'lucide-react'
 import { Tabs } from '@/components/ui/tabs'
 import { Chip } from '@/components/ui/chip'
 import { FieldLabel, SelectField } from '@/components/patients/form'
@@ -7,6 +6,7 @@ import { ArcadaAnatomica } from './ArcadaAnatomica'
 import type { AreaTratamiento } from './data'
 import type { AreaCondicion, Condicion } from './condiciones'
 import type { AreaElegida } from './seleccionChart'
+import { Alert } from '@/components/ui/alert'
 
 /* Paso Area de New Condition en Radiographic (CON-2069, CON-2999): la placa no tiene chart, así que el área se elige acá.
    "Teeth" con el selector gráfico de Lab order, u "Other areas": Arch, Mouth, Quadrant o un Anatomical landmark de red.dev,
@@ -58,7 +58,7 @@ export function tratamientoDe(a: AreaRx): AreaTratamiento {
   const tipo = tipoDe(a)
   if (tipo === 'Teeth') return a.dientes.length === 1 ? { tipo: 'Tooth', valor: a.dientes[0]! } : { tipo: 'Range', valor: a.dientes.join(', ') }
   if (tipo === 'Anatomical landmarks') return { tipo: 'Extraoral', valor: a.valor! }
-  if (tipo === 'Mouth') return { tipo: 'Mouth', valor: 'Mouth' }
+  if (tipo === 'Mouth') return { tipo: 'Mouth', valor: 'Entire oral cavity' }
   return { tipo, valor: a.valor! }
 }
 
@@ -112,10 +112,7 @@ export function AreaRadiografia({ value, onChange }: { value: AreaRx; onChange: 
       )}
 
       {tipoDe(value) === 'Mouth' && value.tipo !== 'Mouth' && (
-        <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
-          <CircleAlert className="mt-px size-4 shrink-0 text-ink" aria-hidden />
-          With nothing selected, the condition is recorded for the whole mouth.
-        </p>
+        <Alert tone="info" title="With nothing selected, the condition is recorded for the whole mouth." />
       )}
     </div>
   )

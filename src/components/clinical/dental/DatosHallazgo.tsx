@@ -59,11 +59,14 @@ export const TONO_ESTADO: Record<FindingStatus, PillTone> = {
   'No treatment needed': 'danger', 'Patient declined': 'danger', 'Clinic declined': 'danger', Discarded: 'danger', Referred: 'purple',
 }
 
+/** El cuadrado azul del ícono de un área (diente, superficie, arcada…). */
+export const CuadradoArea = ({ children }: { children: ReactNode }) => <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[4px] bg-dash-blue">{children}</span>
+
 /** El área de tratamiento: el ícono de su tipo en el cuadrado azul (como el del diente), el tipo y su valor. */
 export function FilaArea({ area }: { area: AreaTratamiento }) {
   return (
     <FilaDato
-      icono={<span className="flex size-[22px] shrink-0 items-center justify-center rounded-[4px] bg-dash-blue"><IconoArea tipo={area.tipo} /></span>}
+      icono={<CuadradoArea><IconoArea tipo={area.tipo} /></CuadradoArea>}
       rotulo={NOMBRE_AREA[area.tipo]}
     >
       {area.valor}
