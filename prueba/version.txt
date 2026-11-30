@@ -1,1 +1,1 @@
-claude/figma-header-recaptura 2a49433d03e541eb2c025618b762ca68d3cdfc2c
+claude/figma-header-recaptura bbeda87eb23c36feeb8a0e90908b1dd3f86a4cfd
