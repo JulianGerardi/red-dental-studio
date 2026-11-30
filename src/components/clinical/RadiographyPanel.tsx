@@ -105,6 +105,12 @@ export function RadiographyPanel() {
       <RadiographyViewer
         estudios={estudios} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
         onAgregarImagenes={() => { setSubiendo(estudio.id); setAbierto(null) }}
+        onBorrarPlaca={(placa) => {
+          const quedan = estudio.placas.filter((p) => p.id !== placa)
+          /* Sin placas no queda estudio: se va de la grilla y se vuelve a ella, como red.dev. */
+          setEstudios((es) => (quedan.length ? es.map((e) => (e.id === estudio.id ? { ...e, placas: quedan } : e)) : es.filter((e) => e.id !== estudio.id)))
+          if (!quedan.length) setAbierto(null)
+        }}
         reviews={reviews[estudio.id] ?? []}
         onReview={(nota) => setReviews((r) => ({
           ...r, [estudio.id]: [{ id: `R-${Date.now()}`, date: HOY, provider: 'Elena Martinez', note: nota }, ...(r[estudio.id] ?? [])],

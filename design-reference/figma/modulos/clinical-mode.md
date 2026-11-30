@@ -5317,3 +5317,29 @@ cambia lo que hace.
 - Las placas subidas se ven con su imagen (`PLACAS_SUBIDAS`); un PDF, como documento.
 - Normalizado: Cancel pasa a `ui/button` (se ve igual).
 - **Pendiente** de CON-1658: reordenar las placas (drag & drop) y borrar una (CON-1541), que es el bloque siguiente.
+
+### CON-1541 · Radiographic: borrar una placa (2026-11-30, sexta vuelta)
+
+Julián pidió el bloque "borrado de placas" **sólo si está en red.dev**: está (CON-1541 y el código de red.dev). Se arma como
+allá, **sin Undo**: red.dev dice que no se puede deshacer, y la regla de la app (toda eliminación con Undo) queda a un lado
+acá por esa decisión.
+
+- **Tacho** abajo a la derecha de cada miniatura, sólo al pasar el mouse (o con foco de teclado), como red.dev.
+- **Con findings**: "This image cannot be deleted" / "It has associated clinical findings. Please remove all associated
+  conditions before deleting the image.", con una sola salida, *Cancel* (`ConfirmDialog hideCancel`).
+- **Sin findings**: "Do you want to delete this image?" / "This action can’t be undone. The image will be permanently
+  removed from the patient’s medical record.", *Cancel* y *Confirm* en rojo. Al confirmar, "The image has been
+  successfully deleted.".
+- **La última placa** se lleva el estudio: sale de la grilla y se vuelve a ella (red.dev: `removeRadiographicCard`).
+- No pide encuentro: en red.dev depende sólo del permiso de manejar imágenes.
+- Pendiente de CON-1658: reordenar las placas (drag & drop).
+
+**El botón del encuentro en red.dev** (pregunta de Julián, misma fecha; leído del código de red.dev, no hay paciente con
+encuentro en la ubicación Abril para capturarlo): es un componente según el estado del encuentro del paciente, y **no se
+muestra si el paciente no tiene un encuentro creado** (el encuentro sale del turno). Planned: *Start Encounter* (verde),
+menú *Cancel Encounter* (pide motivo). In progress: *Complete Encounter*, menú *Pause Encounter* y *Discharge Patient*.
+On hold: *Resume Encounter* (ámbar), menú *Discharge Patient*. Completed: *Completed* apagado. Al completar: "Encounter
+Completed" con *Remind me later* / *Review and sign*. Diferencias con la app, para decidir: acá el botón está siempre (sin
+encuentro creado arranca en *Start encounter*), en pausa dice *Pending encounter* en vez de *Resume Encounter*, sin empezar
+no tiene menú (falta *Cancel Encounter*), y el aviso de Radiographic repite el botón (red.dev no tiene aviso: pone el
+motivo en cada control).
