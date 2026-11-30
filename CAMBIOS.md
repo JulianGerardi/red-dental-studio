@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Radiographic: punto elegido, placa a todo el ancho y Review exam como red.dev ([#266](https://github.com/JulianGerardi/red-dental-studio/pull/266))
+- **Visor**: tocar un punto o el número de una card lo deja elegido, con el detalle abierto sin el mouse encima
+  (`EscenaPlaca` suma `elegido`/`onSoltar`; el tooltip del punto pasa a controlado). La placa ocupa todo el lienzo y el
+  panel de findings mide lo mismo que el bloque de la placa.
+- **`ReviewList`**: el vacío es el de red.dev ("No reviews") con `ui/empty-state`, en todos los exámenes; deja de usarse el
+  texto de Confidentally 2.0.
+
 ### Radiographic: estudios con placas y visor con puntos ([#265](https://github.com/JulianGerardi/red-dental-studio/pull/265))
 - **Modelo**: la grilla lista estudios (`ESTUDIOS_RX`, una o más placas). Un finding marcado sobre una placa guarda
   `Finding.radiografia: { estudio, placa, x, y }` (en %). Se van `RADIOGRAFIAS`, `HALLAZGOS`, `ZONAS` y
