@@ -1,10 +1,11 @@
-import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useContext, useMemo, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, Bookmark, Calculator, Pencil, MoreVertical, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentBlock } from '@/components/clinical/ConsentBlock'
+import { ItemLista, PanelLista } from '@/components/settings/ListaEditor'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 import { registrosDe, type Registro } from '@/components/clinical/registros'
 import { Avatar } from '@/components/ui/avatar'
@@ -479,104 +480,79 @@ export function DialogoBorrarCaso({ nombre, plan, onConfirm, onClose }: { nombre
 /* El estado de un grupo (una fecha): el de sus casos vivos; si todos se descartaron, Discarded. */
 export const estadoGrupo = (casos: Caso[]): EstadoCaso => casos.find((c) => c.estado !== 'Discarded')?.estado ?? 'Discarded'
 
-/* El punto de cada caso en la lista: el color de su estado. */
-const PUNTO_CASO: Record<EstadoCaso, string> = {
-  Planning: 'bg-ink-faint', Pending: 'bg-purple-fg', Presented: 'bg-dash-busy-fg', 'Waiting for consent': 'bg-warn-fg', Accepted: 'bg-dash-ok-fg',
-  'In progress': 'bg-dash-blue', Discarded: 'bg-dash-bad-fg', Cancelled: 'bg-dash-bad-fg', Expired: 'bg-ink-faint',
-}
 
 /* Como en la app real (red.dev): arriba Unassigned Items y debajo los planes agrupados por fecha de creación, la más
    nueva primero. Cada fecha lleva el estado del grupo y se despliega con sus casos (las alternativas). Ver
    clinical-mode.md. */
 export function Rail({
-  casos, vista, casoId, onUnassigned, onCaso,
+  casos, vista, casoId, onUnassigned, onCaso, sueltos = 0, onAccion,
 }: {
   casos: Caso[]
   vista: 'unassigned' | 'caso'
   casoId: string
   onUnassigned: () => void
   onCaso: (id: string) => void
+  /** Cuántos procedimientos hay sin caso (el dato chico de Unassigned items). */
+  sueltos?: number
+  /** Una acción del ⋮ de un caso: abre el caso y su diálogo. */
+  onAccion?: (id: string, a: AccionMenu) => void
 }) {
-  const fechas = [...new Set(casos.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
-  const fechaElegida = casos.find((c) => c.id === casoId)?.creado
-  const [abiertas, setAbiertas] = useState<string[]>(() => [vista === 'caso' && fechaElegida ? fechaElegida : fechas[0]!])
-  const alternar = (f: string) => setAbiertas((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]))
-  /* Al cambiar de caso su fecha se abre, pero después se puede cerrar como cualquier otra. */
-  useEffect(() => {
-    if (vista === 'caso' && fechaElegida) setAbiertas((xs) => (xs.includes(fechaElegida) ? xs : [...xs, fechaElegida]))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [casoId, vista])
-
+  const [q, setQ] = useState('')
+  const filtrados = casos.filter((c) => !q.trim() || c.nombre.toLowerCase().includes(q.trim().toLowerCase()))
+  const fechas = [...new Set(filtrados.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
+  const procedimientos = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed').length
   return (
-    <nav aria-label="Treatment plans" className="flex shrink-0 flex-col self-start rounded-lg bg-surface shadow-panel p-2 lg:max-h-[720px] lg:w-[300px]">
-      <button
-        onClick={onUnassigned}
-        aria-current={vista === 'unassigned' ? 'page' : undefined}
-        className={cn(
-          'flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors',
-          vista === 'unassigned' ? SELECCIONADO : 'text-ink hover:bg-surface-muted',
+    /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
+       la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
+    <nav aria-label="Treatment plans" className="w-full shrink-0 self-start lg:w-[340px]">
+      <PanelLista titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}>
+        {!q.trim() && (
+          <ItemLista
+            nombre="Unassigned items"
+            activo
+            estado={{ nombre: 'Unassigned', tono: 'neutral' }}
+            extra={<span className="text-[12px] text-ink-muted">{sueltos} {sueltos === 1 ? 'procedure' : 'procedures'}</span>}
+            elegido={vista === 'unassigned'}
+            onElegir={onUnassigned}
+            etiqueta="Unassigned items"
+            icono={<Captions className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden />}
+            sinMenu
+          />
         )}
-      >
-        <Captions className="size-4 shrink-0" /> Unassigned items
-      </button>
-      <TooltipProvider delayDuration={200}>
-      <ul className="mt-1 flex min-h-0 flex-col overflow-y-auto">
         {fechas.map((f) => {
-          const delDia = casos.filter((c) => c.creado === f)
-          const abierta = abiertas.includes(f)
-          const estado = estadoGrupo(delDia)
+          const delDia = filtrados.filter((c) => c.creado === f)
+          const estado = estadoGrupo(casos.filter((c) => c.creado === f))
           return (
-            <li key={f}>
-              <button
-                onClick={() => alternar(f)}
-                aria-expanded={abierta}
-                aria-label={`${f}, ${estado}, ${delDia.length} ${delDia.length === 1 ? 'case' : 'cases'}`}
-                className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-surface-muted"
-              >
-                <span className="text-[13px] text-ink tabular-nums">{f}</span>
-                <Pill tone={TONO_CASO[estado]} size="sm" className="ml-auto whitespace-nowrap">{estado}</Pill>
-                <ChevronRight className={cn('size-4 shrink-0 text-ink-faint transition-transform', abierta && 'rotate-90')} />
-              </button>
-              {abierta && (
-                /* La línea del árbol une los casos con su fecha. */
-                <ul className="relative mb-1 ml-5 flex flex-col gap-1 border-l border-line pl-3">
-                  {delDia.map((c) => {
-                    const on = vista === 'caso' && c.id === casoId
-                    return (
-                      <li key={c.id} className="relative before:absolute before:top-1/2 before:-left-3 before:w-2.5 before:border-t before:border-line">
-                        {/* El punto del estado va sobre la línea del árbol, al inicio de cada caso. */}
-                        <ConAyuda texto={c.estado}>
-                          <span aria-label={c.estado} className={cn('absolute top-1/2 -left-[16.5px] z-10 size-2 -translate-y-1/2 rounded-full ring-2 ring-surface', PUNTO_CASO[c.estado])} />
-                        </ConAyuda>
-                        <button
-                          onClick={() => onCaso(c.id)}
-                          aria-current={on ? 'page' : undefined}
-                          aria-label={`${c.nombre}, ${c.estado}`}
-                          className={cn(
-                            'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors',
-                            on ? SELECCIONADO : 'hover:bg-surface-muted',
-                          )}
-                        >
-                          <span className="bg-warning flex size-5 shrink-0 items-center justify-center rounded text-white">
-                            <Bookmark className="size-3" fill="currentColor" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className={cn('block truncate text-[13px] font-medium', on ? 'text-white' : 'text-ink')}>{c.nombre}</span>
-                            <span className={cn('flex items-center gap-1 text-[11px]', on ? 'text-white/80' : 'text-ink-muted')}>
-                              <CalendarDays className="size-2.5" /> Update: {c.creado}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </li>
+            <Fragment key={f}>
+              <li className="flex items-center gap-2 px-1 pt-2 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+                <span className="tabular-nums">{f}</span>
+                <Pill tone={TONO_CASO[estado]} size="sm" className="normal-case tracking-normal">{estado}</Pill>
+              </li>
+              {delDia.map((c) => {
+                const acciones = [...(ACCIONES_CASO[c.estado] ?? []), ...ACCIONES_TRATAMIENTO[c.estado], ...(ACCIONES_PIE[c.estado] ?? [])]
+                return (
+                  <ItemLista
+                    key={c.id}
+                    nombre={c.nombre}
+                    activo
+                    estado={{ nombre: c.estado, tono: TONO_CASO[c.estado] }}
+                    extra={<span className="text-[12px] text-ink-muted">{procedimientos(c)} {procedimientos(c) === 1 ? 'procedure' : 'procedures'}</span>}
+                    elegido={vista === 'caso' && c.id === casoId}
+                    onElegir={() => onCaso(c.id)}
+                    etiqueta={`${c.nombre}, ${c.estado}`}
+                    icono={<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>}
+                    acciones={acciones.length ? acciones.map((a) => (
+                      <DropdownMenuItem key={a.clave} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => onAccion?.(c.id, a)}>
+                        <a.icono className="size-4 shrink-0" /> {a.label}
+                      </DropdownMenuItem>
+                    )) : <p className="px-2 py-1.5 text-[12px] text-ink-muted italic">No actions available</p>}
+                  />
+                )
+              })}
+            </Fragment>
           )
         })}
-      </ul>
-      </TooltipProvider>
+      </PanelLista>
     </nav>
   )
 }
@@ -1436,8 +1412,14 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         casos={casos}
         vista={vista === 'unassigned' ? 'unassigned' : 'caso'}
         casoId={caso.id}
+        sueltos={sueltos.length}
         onUnassigned={() => setVista('unassigned')}
         onCaso={(id) => { setCasoId(id); setVista('caso') }}
+        onAccion={(id, a) => {
+          setCasoId(id); setVista('caso')
+          if (a.clave === 'consent') aviso.ok('Consent generated and sent to the patient for signature.')
+          else setDialogo(a.clave)
+        }}
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">

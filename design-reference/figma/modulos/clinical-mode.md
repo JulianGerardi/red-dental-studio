@@ -5070,3 +5070,16 @@ datos; Consent history como se aplica ese componente en otros lados.
 - **Consent history** como *View execution history* (EndEncounterDrawer): `ui/drawer` con la tabla del sistema (Version ·
   Date · Status · Document). La versión vigente lleva *View consent*, que abre el documento; las anteriores, *Replaced*.
   Reemplaza el popover de la vuelta anterior (el contenido sigue siendo el de red.dev: versión, estado y fecha).
+
+## Treatment plan con el diseño de Settings › Consents y Fee schedules (2026-11-29, cuarta vuelta)
+
+Julián: "tener el mismo diseño que hicimos en consent, en fee schedule y replicarlo en treatment plan".
+
+- **El rail de los planes es `PanelLista` + `ItemLista`** (`settings/ListaEditor`, el patrón lista + editor de Consents y
+  Fee schedules): card con título *Treatment plans*, buscador *Search cases* y la lista en cards (nombre, pill de estado,
+  cantidad de procedimientos y ⋮), la elegida con `TARJETA_SELECCIONADA`. *Unassigned items* es la primera card (sin ⋮,
+  con los procedimientos sueltos). Los casos siguen agrupados por la fecha del plan (alternativas), ahora con un rótulo
+  (fecha y estado del grupo) en lugar del árbol desplegable. El ⋮ de cada caso tiene las mismas acciones que el menú del
+  caso y las abre sobre ese caso.
+- `ItemLista` suma `etiqueta` (nombre accesible: "caso, estado"), `sinMenu` e `icono` (el marcador del caso).
+- La lógica no cambia: estados, menús, encuentro, consentimientos y Estimate details siguen como la vuelta anterior.
