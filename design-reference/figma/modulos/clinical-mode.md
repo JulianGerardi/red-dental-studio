@@ -4945,7 +4945,7 @@ prueba, sin guardar) y se propuso el rediseño; Julián eligió las cuatro opcio
 - Colores: sólo tokens (`dash-ok-fg`, `warn-fg`, `dash-bad-fg`, `dash-blue`, `dash-count-bg`).
 
 **Para el dev**: datos y reglas en `src/data/vitales.ts` (zonas, categorías, conversiones, historial de ejemplo);
-`VitalsPanel` (Medidor, CampoVitalInput) y `VitalMeasuresFlotante` (TendenciaVital). Se van de `data/clinical-mode`
+`VitalsPanel` (Medidor, CampoVitalInput) y `VitalMeasuresFlotante` (la tabla; la tendencia se sacó en la segunda vuelta). Se van de `data/clinical-mode`
 `VITALES`, `VITAL_COLOR` y `AVISO_PRESION` (el aviso con texto de otra pantalla).
 
 **Anomalías de red.dev**: con valores cargados el Save seguía deshabilitado (no había encuentro iniciado); la tabla del
@@ -4974,3 +4974,31 @@ Antes de subir, Julián preguntó si cada flujo, botón y decisión estaba chequ
   measures; el historial flota como la Problem List en vez del modal de red.dev.
 - **No verificado**: qué hace red.dev después de guardar (no se guardó nada allá). Acá se limpian las cards y el aviso
   ofrece "View".
+
+### Segunda vuelta (2026-11-29): sin Trend, tabla estándar y stepper nuevo
+
+Julián: "no te salgas de lo que hay acá, le sumaste eso en la tabla de trend que no va"; los + y − "poco lindos"; la tabla
+"le falta alinear la paginación a como está estandarizada".
+
+- **Sin Trend**: Vital measures es sólo la tabla, como el modal de red.dev (se van *Trend/Table*, el selector de vital y
+  `TendenciaVital`). Queda flotando como View Problem List, con la misma card: título, `DataTable` compacta y el pie
+  estándar (Showing…, Rows per page y el paginado). La columna de la hora se llama **Taken at** como en red.dev; la de la
+  fecha, *Date* (red.dev la titula "Action", anomalía ya anotada).
+- **Paginado visible**: el historial de ejemplo pasa a 14 registros (2025–2026) para que se vea `‹ 1 2 ›`, como en
+  Problem List y Lab order; el paginado sólo aparece con más de una página.
+- **Stepper rediseñado**: un solo campo de 36 px como los del formulario (borde `line`, foco `dash-blue`, error
+  `field-error`) con − y + adentro como botones fantasma de 28 px; el valor al centro en semibold y la unidad al lado.
+  En el mínimo el − se apaga y en el máximo el +. Antes eran dos botones redondos sueltos a los costados del input.
+
+### Tercera vuelta (2026-11-29): sólo los textos de red.dev en las cards
+
+Julián: "los textos en las cards, si están en red ponelos de otra manera así queda todo alineado; si no está, sacalo".
+En red.dev cada card lleva título, subtítulo y una línea "Range: …" (BMI, ninguna).
+
+- **Fuera** (no están en red.dev): "Outer arc systolic · inner arc diastolic · Normal: below 120/80 mmHg", "Normal: 95 – 99.5
+  °F" y sus pares, "Calculated from weight and height.", "Normal weight: 18.5 – 24.9", "Add weight and height to calculate
+  the BMI." y los números de los bordes normales sobre la pista del medidor. Las zonas siguen pintadas en el arco.
+- **Mismo texto, otra forma**: el rango es el pie de la card, separado por una línea, con "Range" a la izquierda y el valor
+  a la derecha (Weight dice "lb" como red.dev, no "lbs"). Campos y pie van abajo de todo, así en cada fila de cards quedan
+  a la misma altura aunque una tenga pestañas o rótulos de más. BMI no lleva pie, como en red.dev.
+- Quedan los mensajes de error de Jira (no son textos fijos de la card).
