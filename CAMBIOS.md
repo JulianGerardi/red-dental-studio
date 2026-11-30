@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Topbar: el saludo en dos renglones y colapsar desde el logo
+### Topbar: el saludo en dos renglones y colapsar desde el logo ([#264](https://github.com/JulianGerardi/red-dental-studio/pull/264))
 - `Saludo`: calendario Lucide en `CAJA_ICONO` de 32; al lado, "Hi! Dentist Sarah" arriba y la fecha abajo
   ("Monday, November 30, 2026"), fijos. Se van los emoji 👋 y 📅 y la animación de escritura: `Saludo` ya no recibe
   `animar` ni `fase`, y `SALUDO_TIEMPOS` y los keyframes `saludo-cursor` / `saludo-icono` dejan de existir.
