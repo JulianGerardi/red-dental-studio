@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react'
 import { MoreVertical } from 'lucide-react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ICONO_SUELTO } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 
-/* El kebab de acciones de fila, igual en toda tabla del sistema: mismo
-   ícono, mismo botón sin caja (`ICONO_SUELTO`) y el mismo menú desplegable
-   de Radix -antes cada tabla lo re-implementaba a mano, con su propio
-   click-outside y su propio Escape. */
+/* El ⋮ de acciones, igual en toda la app: mismo botón, título "Actions", ítems de 13 px con ícono gris de 16 px y ancho
+   mínimo de 200 px (README, "menú ⋮ estándar", 2026-11-30). */
+
+const ITEMS =
+  '[&_[data-slot=dropdown-menu-item]]:gap-2 [&_[data-slot=dropdown-menu-item]]:text-[13px] ' +
+  '[&_[data-slot=dropdown-menu-item]_svg]:size-4 [&_[data-slot=dropdown-menu-item]:not([data-variant=destructive],[aria-disabled=true])_svg]:text-ink-muted'
 
 export function RowActionsMenu({
   label, className, abierto, onOpenChange, children,
@@ -26,9 +28,20 @@ export function RowActionsMenu({
       <DropdownMenuTrigger aria-label={`Actions for ${label}`} className={cn(ICONO_SUELTO, 'data-[state=open]:bg-surface-muted', className)}>
         <MoreVertical className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max max-w-[280px] min-w-[190px]">
+      <DropdownMenuContent align="end" className={cn('w-max max-w-[280px] min-w-[200px]', ITEMS)}>
+        <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
   )
+}
+
+/** Subtítulo de un grupo cuando el menú tiene más de uno (Case / Treatment, Phase, Estimation details). */
+export function RowActionsGroup({ children }: { children: ReactNode }) {
+  return <DropdownMenuLabel className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{children}</DropdownMenuLabel>
+}
+
+/** Cuando el ⋮ no tiene nada para ofrecer en ese estado: lo dice en vez de abrir un menú vacío. */
+export function RowActionsEmpty({ children }: { children: ReactNode }) {
+  return <p className="px-1.5 pb-1.5 text-[12px] text-ink-muted italic">{children}</p>
 }

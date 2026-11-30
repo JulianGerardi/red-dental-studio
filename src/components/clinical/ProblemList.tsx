@@ -2,14 +2,13 @@ import { useMemo, useState } from 'react'
 import {
   Ban, Check, CheckCheck, CircleSlash, Eye, Info, Pencil, Play, RotateCcw, Search, Trash2, UserX, XCircle, type LucideIcon,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Tabs } from '@/components/ui/tabs'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawer'
 import type { Finding } from '@/components/clinical/dental/data'
@@ -172,13 +171,12 @@ export function ProblemList({ procedimientoInicial }: {
   function menu<E extends string>(grupos: Accion<E>[][], elegir: (a: Accion<E>) => void) {
     return (
       <>
-        <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
         {grupos.map((g, i) => (
           <div key={i}>
             {i > 0 && <DropdownMenuSeparator />}
             {g.map((a) => (
-              <DropdownMenuItem key={a.label} onSelect={() => elegir(a)} className={cn('gap-2 text-[13px]', a.peligro && 'text-dash-bad-fg focus:text-dash-bad-fg')}>
-                <a.icono className={cn('size-4', a.peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {a.label}
+              <DropdownMenuItem key={a.label} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => elegir(a)}>
+                <a.icono /> {a.label}
               </DropdownMenuItem>
             ))}
           </div>

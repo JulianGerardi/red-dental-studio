@@ -1,7 +1,7 @@
 import { Fragment, useId, useState } from 'react'
 import { CircleCheck, CircleSlash, Pencil, Play, Send, Trash2, XCircle, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PillTone } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -80,7 +80,6 @@ export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; on
   const id = useId()
   return (
     <>
-      <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
       {grupos.map((g, i) => (
         <Fragment key={i}>
           {i > 0 && <DropdownMenuSeparator />}
@@ -91,13 +90,11 @@ export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; on
                 key={accion}
                 aria-disabled={bloqueada || undefined}
                 aria-describedby={bloqueada ? `${id}-bloqueo` : undefined}
+                variant={peligro && !bloqueada ? 'destructive' : 'default'}
                 onSelect={(e) => (bloqueada ? e.preventDefault() : onElegir(accion))}
-                className={cn(
-                  'gap-2 text-[13px]',
-                  bloqueada ? 'cursor-not-allowed text-ink-faint focus:bg-surface-subtle focus:text-ink-faint' : peligro && 'text-dash-bad-fg focus:text-dash-bad-fg',
-                )}
+                className={cn(bloqueada && 'cursor-not-allowed text-ink-faint focus:bg-surface-subtle focus:text-ink-faint')}
               >
-                <Icono className={cn('size-4', bloqueada ? 'text-ink-faint' : peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {label}
+                <Icono className={cn(bloqueada && 'text-ink-faint')} /> {label}
               </DropdownMenuItem>
             )
             if (!bloqueada) return item

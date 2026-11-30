@@ -48,7 +48,7 @@ test('en Planning se edita y desde Presented no', async ({ app, screen }) => {
 /* Expire y Cancel, como red.dev: con lab orders o referrals en Requested no se confirman (clinical-mode.md, 2026-11-29). */
 test('Expire pide resolver los lab orders y referrals activos', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode?case=c3')
-  await screen.getByRole('button', 'Case actions').tap()
+  await screen.getByRole('button', 'Actions for this case').tap()
   await screen.getByRole('menuitem', 'Expire').tap()
   const dialogo = screen.getByRole('dialog', 'Expire treatment plan')
   await expect(dialogo.getByText(/Resolve all items below before you can confirm the expiry/)).toBeVisible()
@@ -69,7 +69,7 @@ test('las filas de las visitas se marcan y el menú cambia con el estado', async
   await expect(screen.getByText('4 selected')).toBeVisible()
   await screen.getByRole('button', 'Clear').tap()
 
-  await screen.getByRole('button', 'Case actions').tap()
+  await screen.getByRole('button', 'Actions for this case').tap()
   await expect(screen.getByRole('menuitem', /^Delete$/)).toBeVisible()
   await expect(screen.getByRole('menuitem', /^Present$/)).toBeVisible()
   await expect(screen.getByRole('menuitem', /Delete treatment/)).toBeVisible()

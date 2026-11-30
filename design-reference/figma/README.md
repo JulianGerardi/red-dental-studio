@@ -994,6 +994,30 @@ Queda para decidir (cambia color): Treatments, *Discarded* de radiografías, col
 date picker y cards de Settings. **A validar con usuarios:** si el 40 % de deshabilitado se distingue en monitores de
 recepción con poco contraste.
 
+## Regla: menú ⋮ estándar (2026-11-30)
+
+Sin historia de Jira. Julián: *"en una parte está el nombre que dice Actions y las acciones, y en la de abajo no dice
+nombre"*. Había 22 menús ⋮: 9 con título (siete textos —Actions, Options, Consent actions, Actions case, Workflow,
+PHASE, Estimation details— en cuatro estilos) y 13 sin título; tres botones distintos (el suelto, uno con caja y borde en
+las citas del Dashboard y uno más chico y gris en los findings); ítems con y sin ícono, de 13 y 14 px; tres rojos para
+borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. Julián eligió la opción "Siempre
+*Actions*" y normalizar todo lo demás:
+
+- **Todo ⋮ es `ui/row-actions-menu` (`RowActionsMenu`)**: el mismo botón (`ICONO_SUELTO`, 28 px, marcado mientras está
+  abierto), `aria-label` *Actions for {nombre}* y el título **Actions** (12 px, semibold, `text-ink`) que pone la pieza
+  sola; nadie lo escribe a mano. *Options* de las tareas (red.dev) pasa a *Actions*.
+- **Ítems:** siempre con ícono de 16 px en `text-ink-muted` y texto de 13 px (lo fija el menú, no cada ítem). Lo que
+  borra o cancela va con `variant="destructive"`, al final y después de un separador.
+- **Más de un grupo:** cada uno con `RowActionsGroup` (11 px, mayúsculas, gris): *Case* / *Treatment* en el caso,
+  *Phase* / *Procedure* / *General* en el procedimiento de la cita (antes el último se llamaba *Actions*, igual que el
+  título), *Estimation details* en el Ledger.
+- **Sin acciones en ese estado:** `RowActionsEmpty` lo dice (*No case actions available*). El ⋮ de Conditions, que sólo
+  mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
+  del ⋮ en vez de mostrar un botón que no abre nada.
+- **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
+- Se fueron el tooltip *More actions* del ⋮ de procedimientos (ningún otro ⋮ lo tenía) y el *History* del consentimiento
+  pasa a 28 px como el ⋮ de al lado. *Hours* de una Location suma íconos y deja *Cancel appointment* en rojo al final.
+
 ## Auditoría de drawers contra las reglas recientes (2026-11-30)
 
 Julián: *"fijate que todos los drawer de toda la app cumplan con las reglas que fuimos haciendo últimamente en hover,

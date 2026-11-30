@@ -1,9 +1,8 @@
 import {
-  Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, MoreVertical, Pencil, Play, ShieldX, Trash2, UserRoundX,
+  Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, Pencil, Play, ShieldX, Trash2, UserRoundX,
 } from 'lucide-react'
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { ACTIONS, type FindingAction } from './actions'
 import type { Finding } from './data'
 
@@ -33,41 +32,33 @@ export function FindingActionsMenu({
   const puedeTratar = finding.status === 'Active' || finding.status === 'Monitoring'
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button" aria-label={`Actions for ${finding.area}`} className="flex size-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted">
-          <MoreVertical className="size-3.5" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[248px]">
-        <p className="px-2 py-1.5 text-sm font-bold text-ink">Actions</p>
-        {onVer && (
-          <DropdownMenuItem onSelect={onVer}>
-            <Maximize2 className="size-4" /> View full record
+    <RowActionsMenu label={finding.area}>
+      {onVer && (
+        <DropdownMenuItem onSelect={onVer}>
+          <Maximize2 /> View full record
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={onEdit}>
+        <Pencil /> Edit
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      {FILAS.map(({ action, Icon }) => {
+        const copy = ACTIONS[action]
+        const disabled = action === 'treat' && !puedeTratar
+        return (
+          <DropdownMenuItem
+            key={action} disabled={disabled}
+            variant={copy.destructive ? 'destructive' : 'default'}
+            onSelect={() => onAction(action)}
+          >
+            <Icon /> {copy.label}
           </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={onEdit}>
-          <Pencil className="size-4" /> Edit
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {FILAS.map(({ action, Icon }) => {
-          const copy = ACTIONS[action]
-          const disabled = action === 'treat' && !puedeTratar
-          return (
-            <DropdownMenuItem
-              key={action} disabled={disabled}
-              className={copy.destructive ? 'text-field-error focus:bg-dash-bad-bg focus:text-field-error' : undefined}
-              onSelect={() => onAction(action)}
-            >
-              <Icon className="size-4" /> {copy.label}
-            </DropdownMenuItem>
-          )
-        })}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-field-error focus:bg-dash-bad-bg focus:text-field-error" onSelect={() => onAction('delete')}>
-          <Trash2 className="size-4" /> Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        )
+      })}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" onSelect={() => onAction('delete')}>
+        <Trash2 /> Delete
+      </DropdownMenuItem>
+  </RowActionsMenu>
   )
 }

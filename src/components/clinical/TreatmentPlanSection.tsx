@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, FileText, MoreVertical, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -36,7 +36,8 @@ import { Alert } from '@/components/ui/alert'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsEmpty, RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
@@ -187,7 +188,7 @@ const ESTADO_TRAS: Partial<Record<ClaveDialogo, EstadoCaso>> = {
   finish: 'Pending', present: 'Presented', accept: 'Waiting for consent', discard: 'Discarded', expire: 'Expired', cancel: 'Cancelled',
 }
 
-/* El menú del caso, como en la app real: "Actions case" y "Actions treatment", según el estado. Lo que cierra o borra
+/* El menú del caso, como en la app real: grupos Case y Treatment (antes "Actions case" y "Actions treatment"; README, menú ⋮ estándar). Lo que cierra o borra
    va en rojo. Ver clinical-mode.md. */
 type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment' | 'consent'; icono: LucideIcon; peligro?: boolean }
 const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff, peligro: true }
@@ -422,13 +423,9 @@ export function DialogoCompletar({ onClose, onConfirm }: {
                 <span className="text-dash-blue flex items-center gap-1 text-[12px] font-medium">
                   <CalendarDays className="size-3" /> {c.fecha}
                 </span>
-                <button
-                  onClick={() => aviso.info('Condition actions are not available in this release.')}
-                  aria-label={`Actions for ${c.zona}`}
-                  className={`${ICONO_SUELTO} ml-auto`}
-                >
-                  <MoreVertical className="size-4" />
-                </button>
+                <RowActionsMenu label={c.zona} className="ml-auto">
+                  <RowActionsEmpty>No condition actions available</RowActionsEmpty>
+                </RowActionsMenu>
               </div>
               <p className="mt-2 text-[13px] font-bold text-ink">{c.zona}</p>
               <p className="text-[12px] text-ink-medium">
@@ -721,18 +718,9 @@ export function TablaProcedimientos({
               <td className="px-3">
                 <span className="flex items-center justify-end gap-1">
                   {grupos.length > 0 && (
-                    <DropdownMenu>
-                      <ConAyuda texto="More actions">
-                        <DropdownMenuTrigger asChild>
-                          <button aria-label={`Actions for ${p.codigo}`} className={ICONO_SUELTO}>
-                            <MoreVertical className="size-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                      </ConAyuda>
-                      <DropdownMenuContent align="end" className="w-[200px]">
-                        <ItemsAcciones grupos={grupos} onElegir={(a) => onAccion?.(p, a)} />
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <RowActionsMenu label={p.codigo}>
+                      <ItemsAcciones grupos={grupos} onElegir={(a) => onAccion?.(p, a)} />
+                    </RowActionsMenu>
                   )}
                   {iconos && (
                     <>
@@ -911,8 +899,8 @@ export function VistaCaso({
     else onDialogo(a.clave)
   }
   const itemMenu = (a: AccionMenu) => (
-    <DropdownMenuItem key={a.clave} onSelect={() => elegir(a)} className={cn('gap-2 text-[13px]', a.peligro && 'text-dash-bad-fg focus:text-dash-bad-fg')}>
-      <a.icono className={cn('size-4', a.peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {a.label}
+    <DropdownMenuItem key={a.clave} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => elegir(a)}>
+      <a.icono /> {a.label}
     </DropdownMenuItem>
   )
   const accionesCaso = ACCIONES_CASO[caso.estado] ?? []
@@ -972,21 +960,14 @@ export function VistaCaso({
                   <Button disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
                 </span>
               </AyudaSi>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button aria-label="Case actions" className={`${ICONO_SUELTO} size-8 shrink-0`}>
-                    <MoreVertical className="size-4" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[210px]">
-                  <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions case</DropdownMenuLabel>
-                  {accionesCaso.length ? accionesCaso.map(itemMenu) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No case actions available</p>}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Treatment actions</DropdownMenuLabel>
-                  {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
-                  {ACCIONES_PIE[caso.estado] && <><DropdownMenuSeparator />{ACCIONES_PIE[caso.estado]!.map(itemMenu)}</>}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <RowActionsMenu label="this case">
+                <RowActionsGroup>Case</RowActionsGroup>
+                {accionesCaso.length ? accionesCaso.map(itemMenu) : <RowActionsEmpty>No case actions available</RowActionsEmpty>}
+                <DropdownMenuSeparator />
+                <RowActionsGroup>Treatment</RowActionsGroup>
+                {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
+                {ACCIONES_PIE[caso.estado] && <><DropdownMenuSeparator />{ACCIONES_PIE[caso.estado]!.map(itemMenu)}</>}
+              </RowActionsMenu>
               <button
                 onClick={() => setColapsado((v) => !v)}
                 aria-expanded={!colapsado}
