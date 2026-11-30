@@ -5266,3 +5266,30 @@ esperaba el área del chart y la placa no tiene chart.
   El finding de ejemplo de Maxillary sinus pasa de Intraoral a Extraoral para que coincida.
 - **Pendiente**: superficies por diente (red.dev las pide para Tooth; acá no hay rueda en este paso) y la "visualización
   dinámica de campos" de la etapa 4, que la historia no detalla.
+
+### Radiographic: aviso de encuentro y marcar tocando la placa (2026-11-30, cuarta vuelta)
+
+Bloque 5 de la propuesta, más dos pedidos de Julián: "cuando toque abra el add finding también" y "que todo se alinee al
+flujo de red".
+
+**Qué pide encuentro en curso, como red.dev** (leído de su código: cada control mira `lastPatientEncounter`; el texto, el
+que muestra red.dev en el tooltip: "You cannot perform actions without an active encounter."):
+
+| Acción | red.dev | Acá |
+|---|---|---|
+| Add Exam | apagado sin encuentro | igual |
+| Marcar un finding (Add finding o tocar la placa) | el formulario se abre apagado | no se abre: avisa el motivo en un toast |
+| Menú de estados del finding (Edit, Monitoring…, Delete) | todo apagado, motivo en tooltip | todo apagado, motivo arriba del menú; *View full record* sigue (sólo lectura) |
+| Review exam | no pide encuentro | igual |
+| Sumar placas a un estudio (+) | sólo permiso, no encuentro | igual |
+
+- **Un solo aviso** (`AvisoEncuentro`, `ui/alert` warning) arriba de la grilla y del visor, en vez de un tooltip por control:
+  "No active encounter" o, en pausa, "The encounter is paused", con el mismo botón de la barra (*Start encounter* /
+  *Resume encounter*, `BOTON_ENCUENTRO`). Al arrancarlo desde ahí, la barra pasa a *Complete encounter*. Usa el estado
+  compartido `useEstadoEncuentro` (en curso = `enCurso`), como Treatment plan.
+- `FindingActionsMenu` suma `bloqueo` (el motivo); `useGestionFindings().menu(f, bloqueo)`.
+- **Tocar la placa marca** (`EscenaPlaca marcarConClic`): un clic sin arrastrar pone el marcador pendiente y abre New
+  Condition, como red.dev, sin pasar por *Add finding* (que queda como atajo con la ayuda "Click on the image…"). Tocar un
+  punto lo elige; tocarlo de nuevo lo suelta; Escape también.
+- **Pendiente, fuera de Radiographic**: Add Procedure y Add Condition de la fila de acciones de todos los exámenes
+  (`ExamLayout`) también piden encuentro en red.dev y acá no.

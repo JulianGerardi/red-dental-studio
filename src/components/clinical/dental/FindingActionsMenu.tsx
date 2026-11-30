@@ -21,9 +21,11 @@ const FILAS: Fila[] = [
 ]
 
 export function FindingActionsMenu({
-  finding, onEdit, onAction, onVer,
+  finding, onEdit, onAction, onVer, bloqueo,
 }: {
   finding: Finding
+  /** Por qué no se puede cambiar nada (sin encuentro en curso): apaga las acciones y lo dice arriba del menú. */
+  bloqueo?: string
   onEdit: () => void
   onAction: (action: Exclude<FindingAction, 'edit'>) => void
   /** View full record: el drawer de la Problem List con lo vinculado al finding. Ver clinical-mode.md (2026-10-13). */
@@ -41,18 +43,19 @@ export function FindingActionsMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[248px]">
         <p className="px-2 py-1.5 text-sm font-bold text-ink">Actions</p>
+        {bloqueo && <p className="px-2 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueo}</p>}
         {onVer && (
           <DropdownMenuItem onSelect={onVer}>
             <Maximize2 className="size-4" /> View full record
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={onEdit}>
+        <DropdownMenuItem disabled={!!bloqueo} onSelect={onEdit}>
           <Pencil className="size-4" /> Edit
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {FILAS.map(({ action, Icon }) => {
           const copy = ACTIONS[action]
-          const disabled = action === 'treat' && !puedeTratar
+          const disabled = !!bloqueo || (action === 'treat' && !puedeTratar)
           return (
             <DropdownMenuItem
               key={action} disabled={disabled}
@@ -64,7 +67,7 @@ export function FindingActionsMenu({
           )
         })}
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-field-error focus:bg-dash-bad-bg focus:text-field-error" onSelect={() => onAction('delete')}>
+        <DropdownMenuItem disabled={!!bloqueo} className="text-field-error focus:bg-dash-bad-bg focus:text-field-error" onSelect={() => onAction('delete')}>
           <Trash2 className="size-4" /> Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
