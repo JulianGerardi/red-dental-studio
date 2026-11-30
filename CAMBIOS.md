@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Microanimaciones: el activo acompaña al menú lateral y la pantalla entra sin cuadro en blanco ([#285](https://github.com/JulianGerardi/red-dental-studio/pull/285))
+- **`useIndicador`**: sólo viaja cuando cambia la selección; si cambia el tamaño del contenedor (menú lateral que se abre),
+  acompaña cuadro a cuadro en vez de perseguir al ítem.
+- **`revelar`**: los bloques de la pantalla se asientan juntos desde el 40 % (sin cuadro en blanco al navegar); las listas,
+  a 30 ms entre filas. Regla en `design-reference/figma/README.md` (2026-11-30, puntos 11, 12 y 19 a 21).
+
 ### Fecha junto a la pill, iconografía dental y filas de Existing / Planned ([#284](https://github.com/JulianGerardi/red-dental-studio/pull/284))
 - **`ui/fecha`** (nuevo): `<Fecha fecha="05/14/2026" />`, gris con calendario, al lado de la pill de findings y de las
   condiciones de Treatment plan. La fecha ya no va en azul.

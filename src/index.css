@@ -689,7 +689,7 @@ body { font-family: var(--font-sans); }
 }
 /* Entrada de pantalla y de listas: sólo fade, sin desplazar (app de uso diario: se asienta una vez). */
 @keyframes revelar {
-  from { opacity: 0; }
+  from { opacity: .4; }
 }
 /* Scheduling: el turno nuevo o movido se asienta en su lugar con un anillo azul que se abre (TurnoCalendario). */
 @keyframes turno-llega {
@@ -851,25 +851,19 @@ body { font-family: var(--font-sans); }
   }
 }
 
-/* Entrada escalonada: los bloques de cada pantalla (hijos de la página, en <main class="revelar">) y las filas de una
-   lista (`revelar-items`) aparecen de a uno, 60 / 40 ms entre sí, hasta 8. Sin especificidad y en una capa, para que la
-   animación propia de una pieza gane. */
+/* Entrada: los bloques de cada pantalla (hijos de la página, en <main class="revelar">) se asientan juntos, y las filas de
+   una lista (`revelar-items`) con 30 ms entre sí, hasta 8. Arrancan al 40 %, no en blanco: un cuadro vacío al navegar y
+   los bloques apareciendo de a uno se veían trabados (Julián, 2026-11-30). Sin especificidad y en una capa, para que la
+   animación propia de cada pieza gane. */
 @layer components {
   :where(.revelar > * > :nth-child(-n+8)), :where(.revelar-items > :nth-child(-n+8)) {
     animation: revelar var(--duracion-media) var(--ease-fluido) backwards;
   }
-  :where(.revelar > * > :nth-child(2)) { animation-delay: 60ms; }
-  :where(.revelar > * > :nth-child(3)) { animation-delay: 120ms; }
-  :where(.revelar > * > :nth-child(4)) { animation-delay: 180ms; }
-  :where(.revelar > * > :nth-child(5)) { animation-delay: 240ms; }
-  :where(.revelar > * > :nth-child(6)) { animation-delay: 300ms; }
-  :where(.revelar > * > :nth-child(7)) { animation-delay: 360ms; }
-  :where(.revelar > * > :nth-child(8)) { animation-delay: 420ms; }
-  :where(.revelar-items > :nth-child(2)) { animation-delay: 40ms; }
-  :where(.revelar-items > :nth-child(3)) { animation-delay: 80ms; }
-  :where(.revelar-items > :nth-child(4)) { animation-delay: 120ms; }
-  :where(.revelar-items > :nth-child(5)) { animation-delay: 160ms; }
-  :where(.revelar-items > :nth-child(6)) { animation-delay: 200ms; }
-  :where(.revelar-items > :nth-child(7)) { animation-delay: 240ms; }
-  :where(.revelar-items > :nth-child(8)) { animation-delay: 280ms; }
+  :where(.revelar-items > :nth-child(2)) { animation-delay: 30ms; }
+  :where(.revelar-items > :nth-child(3)) { animation-delay: 60ms; }
+  :where(.revelar-items > :nth-child(4)) { animation-delay: 90ms; }
+  :where(.revelar-items > :nth-child(5)) { animation-delay: 120ms; }
+  :where(.revelar-items > :nth-child(6)) { animation-delay: 150ms; }
+  :where(.revelar-items > :nth-child(7)) { animation-delay: 180ms; }
+  :where(.revelar-items > :nth-child(8)) { animation-delay: 210ms; }
 }

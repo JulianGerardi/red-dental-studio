@@ -17,11 +17,12 @@ export function medir(cont: HTMLElement, el: HTMLElement): Caja {
 
 const igual = (a: Caja | null, b: Caja | null) => !!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h
 
-/* Si estaba oculto aparece en su lugar (sin viajar desde el ítem anterior); si ya se veía, viaja. */
-function siguiente(prev: Deslizable, caja: Caja | null): Deslizable {
+/* Si estaba oculto aparece en su lugar (sin viajar desde el ítem anterior); si ya se veía, viaja. `viajar: false` cuando
+   lo que cambió es el tamaño del contenedor (el menú lateral que se abre): acompaña cuadro a cuadro en vez de perseguirlo. */
+function siguiente(prev: Deslizable, caja: Caja | null, viajar = true): Deslizable {
   if (!caja) return prev.visible ? { ...prev, visible: false, viaja: false } : prev
   if (prev.visible && igual(prev.caja, caja)) return prev
-  return { caja, visible: true, viaja: prev.visible }
+  return { caja, visible: true, viaja: prev.visible && viajar }
 }
 
 /** Sigue al ítem activo (`selector`, ej. `[aria-selected="true"]`); `clave` es lo que cambia la selección. */
@@ -30,12 +31,12 @@ export function useIndicador(ref: RefObject<HTMLElement | null>, selector: strin
   useLayoutEffect(() => {
     const cont = ref.current
     if (!cont) return
-    const actualizar = () => {
+    const actualizar = (viajar: boolean) => {
       const el = cont.querySelector<HTMLElement>(selector)
-      setEstado((p) => siguiente(p, el ? medir(cont, el) : null))
+      setEstado((p) => siguiente(p, el ? medir(cont, el) : null, viajar))
     }
-    actualizar()
-    const ro = new ResizeObserver(actualizar)
+    actualizar(true)
+    const ro = new ResizeObserver(() => actualizar(false))
     ro.observe(cont)
     for (const hijo of cont.children) ro.observe(hijo)
     return () => ro.disconnect()
