@@ -2,7 +2,7 @@
 import { clic, pasos, escribir, texto, llenar } from './_util.mjs'
 
 const CM = '/patients/patient-0001/clinical-mode'
-const registro = (nombre) => pasos(clic(/^Exams/), clic(nombre, 'menuitem'))
+const registro = (nombre) => pasos(clic('Records', 'tab'), clic(typeof nombre === 'string' ? new RegExp(`^${nombre}$`, 'i') : nombre, 'button'))
 const examen = (nombre, nota) => ({ nombre, ruta: CM, hacer: clic(nombre), alto: 'fijo', nota })
 const firmaProvider = pasos(
   clic(/Provider Signature/),
@@ -55,7 +55,7 @@ export default {
         examen('Extraoral', 'Extraoral: hallazgos por zona de cabeza y cuello.'),
         examen('Intraoral', 'Intraoral: hallazgos por zona de la boca.'),
         examen('Dental assessment', 'Dental assessment: odontograma con condiciones y procedimientos por diente.'),
-        examen('Periodontal', 'Periodontal: placeholder «Planned» en la app. El diseño (Periodontal Chart) está en Platform Design y se documenta aparte.'),
+        examen('Periodontal', 'Periodontal como red.dev: selector de exámenes, New exam como borrador con Cancel / Save measures, el chart del alto de Dental assessment y los Findings.'),
         examen('Radiographic', 'Radiographic: hallazgos sobre radiografías.'),
       ],
     },
@@ -65,9 +65,9 @@ export default {
       jira: ['CON-2083', 'CON-1751', 'CON-2833'],
       resumen: 'Desde Dental assessment se carga una condición (con descriptores) o un procedimiento (ligado a un hallazgo).',
       pantallas: [
-        { nombre: 'Add Condition', ruta: CM, hacer: pasos(clic('Dental assessment'), clic('Add Condition')), alto: 'fijo', nota: 'Add Condition: se elige la condición y dónde (diente, superficie).' },
-        { nombre: 'Condition · Descriptors', hacer: pasos(clic('D2740 on tooth'), clic(/Next Step/)), alto: 'fijo', nota: 'Descriptors: se eligen al crear y se corrigen después desde Edit.' },
-        { nombre: 'Condition saved', hacer: pasos(clic('Painful'), clic('Round'), clic(/^Save/)), alto: 'fijo', nota: 'Save suma el hallazgo al diente y a la Problem List.' },
+        { nombre: 'Add Condition', ruta: CM, hacer: pasos(clic('Dental assessment'), clic('Add Condition')), alto: 'fijo', nota: 'Add condition: la lista de conditions del examen (dental/condiciones.ts), con el área que se eligió en el chart.' },
+        { nombre: 'Condition · Descriptors', hacer: pasos(clic(/^Dental caries-free/, 'option'), clic(/Next step/)), alto: 'fijo', nota: 'New condition lista las conditions del examen; las que no aplican al área elegida en el chart quedan apagadas con el motivo. Next step pasa a los Descriptors.' },
+        { nombre: 'Condition saved', hacer: clic(/^Save/), alto: 'fijo', nota: 'Save suma el hallazgo al área y a la Problem List.' },
         { nombre: 'Add Procedure', ruta: CM, hacer: pasos(clic('Dental assessment'), clic('Add Procedure')), alto: 'fijo', nota: 'Add Procedure: se busca por código CDT.' },
         { nombre: 'Finding menu', ruta: CM, hacer: pasos(clic('Dental assessment'), clic(/^Actions for Tooth 3$/)), alto: 'fijo', nota: 'El ⋮ de un hallazgo: Edit, View full record y sus acciones.' },
       ],
@@ -76,14 +76,14 @@ export default {
       nombre: 'Clinical Mode — Records',
       rol: 'Odontólogo',
       jira: ['CON-2214', 'CON-2212', 'CON-2321', 'CON-2724'],
-      resumen: 'El menú Exams abre los registros: Treatment, Patient Summary, Lab Order, Prescription y Referral.',
+      resumen: 'La pestaña Records abre los registros: Treatment plan, Treatment, Patient summary, Lab order, Prescription y Referral.',
       pantallas: [
-        { nombre: 'Records menu', ruta: CM, hacer: clic(/^Exams/), alto: 'fijo', nota: 'El desplegable al lado de Exams cambia entre exámenes y registros.' },
+        { nombre: 'Records', ruta: CM, hacer: clic('Records', 'tab'), alto: 'fijo', nota: 'La botonera cambia entre Overview, Exams y Records; en Records, un botón por registro.' },
         { nombre: 'Treatment', ruta: CM, hacer: registro('Treatment'), alto: 'fijo', nota: 'Treatment: los workflows del encuentro (Chief Complaint, Triage…) y la narrativa.' },
-        { nombre: 'Patient Summary', ruta: CM, hacer: registro('Patient Summary'), alto: 'fijo', nota: 'Patient Summary: placeholder «Planned» en la app; todavía no hay diseño.' },
-        { nombre: 'Lab Order', ruta: CM, hacer: registro('Lab Order'), alto: 'fijo', nota: 'Lab Order: órdenes de laboratorio, con filtro por estado; Cancel order se deshace con Undo.' },
-        { nombre: 'Prescription', ruta: CM, hacer: registro('Prescription'), alto: 'fijo', nota: 'Prescription: placeholder «Planned» en la app. El diseño (List y New Prescription) está en Platform Design y se documenta aparte.' },
-        { nombre: 'Referral', ruta: CM, hacer: registro('Referral'), alto: 'fijo', nota: 'Referral: placeholder «Planned» en la app. El diseño (List y Create) está en Platform Design y se documenta aparte.' },
+        { nombre: 'Patient Summary', ruta: CM, hacer: registro('Patient Summary'), alto: 'fijo', nota: 'Patient summary: los encuentros del paciente con sus procedimientos, exámenes y órdenes; el ⋮ abre la nota clínica (CON-2731).' },
+        { nombre: 'Lab Order', ruta: CM, hacer: registro('Lab Order'), alto: 'fijo', nota: 'Lab order: tabla estándar con Filter (Status y Provider) y New lab order; el ⋮ con las acciones del estado (CON-2214).' },
+        { nombre: 'Prescription', ruta: CM, hacer: registro('Prescription'), alto: 'fijo', nota: 'Prescription: la misma tabla con la columna Medication (chip y +N) y New prescription (CON-2212).' },
+        { nombre: 'Referral', ruta: CM, hacer: registro('Referral'), alto: 'fijo', nota: 'Referral: la misma tabla; Requested suma Complete y Reject (CON-2321).' },
       ],
     },
     {
@@ -123,7 +123,7 @@ export default {
         { nombre: 'Consent · Requested', ruta: `${CM}?case=c3`, hacer: clic(/Open consent for D2391: Requested/), alto: 'fijo', nota: 'La columna Consent abre el documento. Patient Signature está apagado hasta marcar las afirmaciones.' },
         {
           nombre: 'Patient Signature',
-          hacer: async (p) => { for (let i = 0; i < 5; i += 1) await p.getByRole('checkbox').nth(i).click(); await p.getByRole('button', { name: /Patient Signature/ }).click() },
+          hacer: async (p) => { const c = p.getByRole('checkbox'); for (let i = 0; i < await c.count(); i += 1) await c.nth(i).click(); await p.getByRole('button', { name: /Patient signature/i }).click() },
           alto: 'fijo', nota: 'El paciente adopta una firma prediseñada (o la dibuja) con sus iniciales.',
         },
         { nombre: 'Patient signed', hacer: clic(/Adopt and Sign/), alto: 'fijo', nota: 'Firmado el paciente, queda pendiente el provider.' },

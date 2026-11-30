@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'El encabezado de las pantallas de Settings: título, bajada, acción principal alineada con el título y, debajo, la barra de búsqueda. La guía completa (anatomía, medidas, qué pantalla usa qué) está en *Elements / Page header*.',
+          'El encabezado de las pantallas de Settings: título, bajada, acción principal alineada con el título y, debajo, la barra de búsqueda. La guía completa (anatomía, medidas, qué pantalla usa qué) está en *Components / Navigation / Page header*.',
           '',
           '**etiquetas** (2026-10-08): pills al lado del título, para el detalle de un ítem (Active, Default).',
           '',
@@ -76,7 +76,7 @@ export const Specs: Story = {
   parameters: sinControles,
   render: () => (
     <Lienzo>
-      <p className="text-[13px] text-ink-medium">Measures, spacing and the headers in use are in <b>Elements / Page header</b>. Tags sit 8px from the title, centered on its line.</p>
+      <p className="text-[13px] text-ink-medium">Measures, spacing and the headers in use are in <b>Components / Navigation / Page header</b>. Tags sit 8px from the title, centered on its line.</p>
     </Lienzo>
   ),
 }

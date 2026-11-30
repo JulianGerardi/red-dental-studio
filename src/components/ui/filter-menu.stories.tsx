@@ -33,7 +33,7 @@ const meta = {
   args: { kind: 'multiple', size: 'md', counts: true, disabled: false },
   argTypes: {
     kind: { control: 'inline-radio', options: ['multiple', 'single', 'with search'], description: 'Varias opciones (casillas), una (radio, con un valor por defecto) o con búsqueda.' },
-    size: { control: 'inline-radio', options: ['md', 'sm'], description: 'md 36px junto a buscadores · sm 28px en encabezados de cards.' },
+    size: { control: 'inline-radio', options: ['md', 'sm'], description: 'md 32px junto a buscadores · sm 28px en encabezados de cards.' },
     counts: { control: 'boolean', description: 'Cuántas filas tiene cada opción.' },
     disabled: { control: 'boolean', description: 'Deshabilitado: la tabla está cargando o sin permiso.' },
   },

@@ -3,7 +3,7 @@ import { HOUR_PX } from './calendar-data'
 import { TurnoCalendario } from './TurnoCalendario'
 
 /* La página completa, con los siete estados y las otras cards de turno, está
-   en Elements / Appointment cards. */
+   en Components / Text and data display / Appointment cards. */
 const meta = {
   title: 'Modules/Scheduling/TurnoCalendario',
   component: TurnoCalendario,

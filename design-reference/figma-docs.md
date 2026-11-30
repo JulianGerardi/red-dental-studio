@@ -124,6 +124,27 @@ cambiaron a Roboto Mono antes de importar, y la firma escrita sale en Times New 
 `arreglar` pasó a Playfair Display Italic (13 textos). La pestaña PDF no se captura (el navegador no dibuja PDF). `html_to_figma`
 respondió 504 y terminó igual; no se reintentó. Los motores de la library no se corrieron en esta página.
 
+2026-11-29 (todo el archivo, después de la auditoría y del Storybook como Atlassian): se **recapturaron las 21 páginas**
+(86 flujos, 374 pantallas)
+de módulo con el commit de `main` del día; todas eran del 14 o del 18/11. Cambios en los flujos (`scripts/figma/flujos/`):
+- **`_util.mjs`**: los nombres con regex ya no distinguen mayúsculas (`sinMayus`). El pase a sentence case del 20/11 había
+  roto 108 pantallas (`/New Patient/` contra "New patient").
+- **Clinical Mode**: la botonera es Overview · Exams · Records; `registro()` abre la pestaña Records y el botón del registro.
+  `clinical-mode-4.mjs` se reescribió: Lab order, Prescription, Referral (lista, Filter, ⋮, New y obligatorios) y Patient
+  summary con la nota, como están en la app (antes documentaba los placeholders con el diseño de Platform Design).
+  Periodontal deja de ser placeholder; New condition elige de la lista.
+- **Flujos que ya no existían en la app**: la lista de cuentas (Settings — Accounts queda con Edit Account y suma
+  Preferences), el login que validaba vacío (ahora *Signed in*), el filtro y el buscador del Ledger, Patient View y
+  Deactivate template del Consent preview (Deactivate va por el ⋮), Pending Signature del encuentro (End encounter).
+- **Nuevos**: Roles (lista, ⋮, página del rol y New role) en Settings — Employees, Preferences en Settings — Accounts y la
+  pestaña Assignments del fee schedule.
+- **Proceso**: falta el paquete `playwright` (está `playwright-core`, misma API): `ln -s playwright-core
+  node_modules/playwright` antes de `figma:capturar`. Los motores de la library (`motorLib`, `chipcountLib`…) se guardaron
+  con el plugin de `use_figma` y el Desktop Bridge no los ve: `ordenar` y `arreglar` se guardaron también para el bridge
+  (`figma.root.getPluginData('rds.arreglar')`, se corre con `new AsyncFunction('PAGE_IDS', código)`). `html_to_figma`
+  respondió 504 en la mitad de las subidas y **todas terminaron igual**, tarde: antes de reintentar, mirar la página. Mientras
+  Figma procesa una importación grande, el bridge queda ocupado varios minutos: vaciar las páginas antes de subir.
+
 **Recapturar una página ya conectada a la library** (Locations, 2026-11-16): después de ordenar y arreglar, correr los
 motores guardados en el archivo, en este orden y con `PAGES` = el nombre de la página: `motorLib`, `chipcountLib`, `binder`,
 `reconectarRun`, `rebindRun` y `estilosRun`. Se corren con `new AsyncFunction('PAGES', 't0', 'LIM', código)(PAGES,

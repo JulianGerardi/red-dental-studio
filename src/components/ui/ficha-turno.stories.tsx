@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MemoryRouter } from 'react-router-dom'
 import { DoorOpen, IdCard, User } from 'lucide-react'
 import { FICHA_ACCION, FICHA_TURNO, FichaCabecera, FichaFila } from './ficha-turno'
 import { Button } from './button'
@@ -9,7 +8,6 @@ import { Bloque, Lienzo } from '@/design-system/kit'
 const meta = {
   title: 'Components/Overlays/Appointment popover',
   component: FichaCabecera,
-  decorators: [(S) => <MemoryRouter><S /></MemoryRouter>],
   parameters: {
     layout: 'padded',
     docs: {

@@ -75,7 +75,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'Lo que se despliega debajo de una fila del **Ledger** (y de **Billing** con un paciente elegido): el contexto de la transacción, su detalle financiero y las transacciones relacionadas, en filas compactas (*Components / UI / DetailList*), sin abrir el registro completo. Historia de usuario y prototipo de Julián (2026-10-14). Sólo lectura.',
+          'Lo que se despliega debajo de una fila del **Ledger** (y de **Billing** con un paciente elegido): el contexto de la transacción, su detalle financiero y las transacciones relacionadas, en filas compactas (*Components / Text and data display / DetailList*), sin abrir el registro completo. Historia de usuario y prototipo de Julián (2026-10-14). Sólo lectura.',
           '',
           '**Arriba**, la descripción y al costado el identificador, el estado y la pieza. **Las filas, según el tipo:**',
           '',

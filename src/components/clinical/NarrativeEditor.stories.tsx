@@ -112,7 +112,7 @@ export const Specs: Story = {
   parameters: { layout: 'padded', controls: { disable: true }, docs: { story: { inline: true } } },
   render: () => (
     <Lienzo>
-      <Bloque titulo="Specs" nota="Lo común a todos los drawers está en Components / UI / Drawer.">
+      <Bloque titulo="Specs" nota="Lo común a todos los drawers está en Components / Overlays / Drawer.">
         <Tabla encabezado={["Item", "Value"]} minimo={560}>
           <tr><td className="font-semibold">Size</td><td>xl · 760px</td></tr>
           <tr><td className="font-semibold">Generation</td><td>900ms de skeleton; el borrador se arma con borradorNarrativa de data/workflows.ts.</td></tr>

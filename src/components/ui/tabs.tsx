@@ -7,7 +7,7 @@ import { Globo } from '@/components/ui/globo'
 
 /* Tabs de la app: un control segmentado -caja gris con la pestaña activa en
    azul-, el mismo que ya usaban a mano Ledger, Billing, Account, Employees,
-   Consents, Scheduling y el panel del paciente. Ver Elements / Tabs.
+   Consents, Scheduling y el panel del paciente. Ver Components / Navigation / Tabs.
 
    Por qué así:
    - Segmentado y no subrayado: las pestañas de la app cambian vistas de un

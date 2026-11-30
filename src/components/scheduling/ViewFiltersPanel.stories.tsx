@@ -165,7 +165,7 @@ export const States: Story = {
           <Fila estado="Keyboard focus" nota="Anillo azul por dentro. Tab entra al grupo por la opción elegida; las flechas recorren y eligen.">
             <Forzar selector="button" estado="focus-visible" className="w-[300px] p-1">{OPCION}</Forzar>
           </Fila>
-          <Fila estado="Selected" nota="Radio lleno y fondo celeste (info-bg). Una por grupo.">
+          <Fila estado="Selected" nota="Radio lleno y TARJETA_SELECCIONADA (dash-count-bg con el filo gris). Una por grupo.">
             <div className="w-[300px]"><OpcionFiltro nombre="Dr. Emily Okonkwo" detalle="Pediatric specialist" marca="avatar" on enfocable onElegir={nada} className="w-full" /></div>
           </Fila>
           <Fila estado="Long name" nota="Nombre y bajada se recortan en un renglón; el nombre completo queda en el title.">
@@ -228,7 +228,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Title · subtitle</td><td>22px Bold ink · 11px Regular ink-muted</td></tr>
           <tr><td className="font-semibold">Section label · count</td><td>13px Medium ink · 11px ink-muted, números tabulares</td></tr>
           <tr><td className="font-semibold">Option</td><td>40px mín. · padding 6/12 (Status 6/16) · radio 8 · gap 12 · radio de 18px (<code>Radio</code>) · nombre 13px Semibold · bajada 11px ink-muted</td></tr>
-          <tr><td className="font-semibold">Avatar · room</td><td>Avatar de 28px (Elements / Avatars) · círculo dash-blue para la sala</td></tr>
+          <tr><td className="font-semibold">Avatar · room</td><td>Avatar de 28px (Components / Text and data display / Avatars) · círculo dash-blue para la sala</td></tr>
           <tr><td className="font-semibold">Search</td><td>36px · borde line, dash-blue con foco · ícono 16px · 13px</td></tr>
           <tr><td className="font-semibold">Columns</td><td>Providers de a dos desde 512px de caja; Rooms de 248px al costado desde 896px (24px a cada lado de la línea)</td></tr>
           <tr><td className="font-semibold">Current view</td><td>info-bg · radio 8 · padding 12/16 · 11px Medium dash-blue, 13px Semibold, 11px ink-muted</td></tr>

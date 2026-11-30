@@ -70,7 +70,7 @@ export const Parts: Story = {
         <Tabla encabezado={['Part', 'What it does']} minimo={600} arriba>
           <tr><td className="font-semibold">Trigger</td><td>Los tres puntos en la esquina de la card del finding; su nombre accesible es "Actions for" y el área (Tooth 3, Soft Palate).</td></tr>
           <tr><td className="font-semibold">Actions</td><td>El título del menú, como el de la Problem List.</td></tr>
-          <tr><td className="font-semibold">View full record</td><td>Primero, junto a Edit: mirar antes de cambiar. Abre el drawer de la Problem List (Components / Clinical / RecordDetail) con lo vinculado al finding; un link a otro registro cambia el drawer a ese.</td></tr>
+          <tr><td className="font-semibold">View full record</td><td>Primero, junto a Edit: mirar antes de cambiar. Abre el drawer de la Problem List (Modules / Clinical / RecordDetail) con lo vinculado al finding; un link a otro registro cambia el drawer a ese.</td></tr>
           <tr><td className="font-semibold">Edit</td><td>Abre Edit Finding.</td></tr>
           <tr><td className="font-semibold">Status actions</td><td>Start Monitoring, Start Treatment, Mark As Treated, Mark As Externally Treated; en rojo los que cierran sin tratar y Discard. Cada uno pide confirmación.</td></tr>
           <tr><td className="font-semibold">Delete</td><td>Separado al final, en rojo. Se deshace desde el aviso.</td></tr>

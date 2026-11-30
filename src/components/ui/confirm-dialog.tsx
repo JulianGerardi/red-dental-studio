@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 
 /* Confirmación de una sola pregunta ("Discard and close?"): lo único que no se abre como drawer, igual que en
-   Confidentally 2.0. Es chica y centrada porque se contesta sin cargar nada. Ver Elements / ConfirmDialog.
+   Confidentally 2.0. Es chica y centrada porque se contesta sin cargar nada. Ver Components / Overlays / ConfirmDialog.
    Con `otherAction` es una decisión de tres salidas antes de seguir (Consent required, clinical-mode.md 2026-10-17).
    El tono lleva un ícono de 16 px junto al título, sin círculo (propuesta A, figma/README.md 2026-11-16). */
 export function ConfirmDialog({

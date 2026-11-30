@@ -54,7 +54,7 @@ export function UnitField({
 }
 
 /* Country Code y el número. Con (+1) el número va en dos campos, Area Code (3 digits) y Number (7 digits); con otro país,
-   uno solo. Sólo se guardan dígitos. De a dos como el resto del drawer, nunca tres por fila (Components / UI / Drawer → Specs). */
+   uno solo. Sólo se guardan dígitos. De a dos como el resto del drawer, nunca tres por fila (Components / Overlays / Drawer → Specs). */
 export function PhoneFields({
   value, onChange, required, errores, className,
 }: {

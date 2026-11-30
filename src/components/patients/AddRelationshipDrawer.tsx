@@ -1,3 +1,4 @@
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { DrawerActions, DrawerSection, DrawerStep } from '@/components/ui/drawer'
@@ -19,7 +20,7 @@ export { DIRECTORIO, type PersonaDirectorio }
    (relationships.md, 2026-11-12). */
 export function PersonaSeleccionada({ p }: { p: PersonaDirectorio }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-dash-blue bg-surface p-3">
+    <div className={cn(TARJETA_SELECCIONADA, 'flex items-center gap-3 rounded-lg p-3')}>
       <PersonaFila nombre={p.name} chips={chipsPersona(p.dob, p.email)} />
     </div>
   )
@@ -34,8 +35,8 @@ export function OpcionDireccion({ texto, elegida, onElegir }: { texto: string; e
       aria-checked={elegida}
       onClick={onElegir}
       className={cn(
-        'flex min-h-11 items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-left text-[13px] text-ink',
-        elegida ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
+        'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-ink transition-colors',
+        elegida ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
       )}
     >
       <RadioMark on={elegida} />

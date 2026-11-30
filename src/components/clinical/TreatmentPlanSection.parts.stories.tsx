@@ -38,7 +38,7 @@ export const CaseRail: Story = {
   render: () => <div className="w-[300px]"><Rail casos={CASOS} vista="caso" casoId={CASOS[0].id} onUnassigned={() => {}} onCaso={() => {}} /></div>,
 }
 
-/* La tabla de procedimientos tiene su página: Components / Clinical / TreatmentPlanSection table. */
+/* La tabla de procedimientos tiene su página: Modules / Clinical / TreatmentPlanSection table. */
 
 export const CaseView: Story = {
   render: () => <VistaCaso caso={CASOS[0]} favorito={false} onFavorito={() => {}} onDialogo={() => {}} onMover={() => {}} onCompletar={() => {}} />,

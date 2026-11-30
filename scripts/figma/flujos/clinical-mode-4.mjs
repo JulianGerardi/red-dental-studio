@@ -1,55 +1,57 @@
-/* Clinical Mode, cuarta tanda (2026-11-16): pantallas que en la app son placeholders «Planned» (Prescription, Referral, ROS,
-   Treatment History). Se captura el shell real de la app con la pestaña activa y la documentación del flujo; después, en
-   Figma, el contenido placeholder se reemplaza por el del diseño de Platform Design (ver design-reference/figma-docs.md). */
+/* Clinical Mode, registros (2026-11-29): Lab order, Prescription, Referral y Patient summary, como están en la app desde
+   el 2026-11-27 (RegistrosPanel, las fichas y la nota clínica). Reemplaza la tanda del 2026-11-16, que documentaba los
+   placeholders con el diseño de Platform Design. Ver design-reference/figma/modulos/clinical-mode.md. */
 import { clic, pasos } from './_util.mjs'
 
 const CM = '/patients/patient-0001/clinical-mode'
-const registro = (n) => pasos(clic(/^Exams/), clic(new RegExp(`^${n}$`), 'menuitem'))
-const examen = (n) => clic(n, 'button')
-const hist = registro('Patient Summary')
+const registro = (nombre) => pasos(clic('Records', 'tab'), clic(new RegExp(`^${nombre}$`, 'i'), 'button'))
+const menu = (tipo) => clic(new RegExp(`^Actions for ${tipo}`), 'button', 0)
+const opcion = (o) => clic(new RegExp(`^${o}`), 'menuitem')
+
+const flujoRegistro = (titulo, tipo, nombre, jira, notas) => ({
+  nombre: `${titulo} — List, new and actions`,
+  rol: 'Odontólogo · asistente',
+  jira,
+  resumen: notas.resumen,
+  pantallas: [
+    { nombre: `${titulo} list`, ruta: CM, hacer: registro(titulo), alto: 'fijo', nota: notas.lista },
+    { nombre: 'Filter', hacer: clic(new RegExp(`^Filter ${tipo}s`)), alto: 'fijo', nota: 'Filter por Status y Provider, con la cantidad y el color de cada estado.' },
+    { nombre: 'Row actions', ruta: CM, hacer: pasos(registro(titulo), menu(tipo)), alto: 'fijo', nota: 'El ⋮ de la fila: Options con las acciones del estado; fuera de Pending, Edit apagado con su motivo.' },
+    { nombre: `New ${nombre}`, ruta: CM, hacer: pasos(registro(titulo), clic(new RegExp(`^New ${nombre}`))), alto: 'fijo', nota: notas.nuevo },
+    { nombre: `New ${nombre} · required`, hacer: clic(/^Save/), alto: 'fijo', nota: 'Save con obligatorios vacíos: cada campo dice This field is required. y arriba el aviso Uncompleted fields.' },
+  ],
+})
 
 export default {
   pagina: '🦷 Clinical Mode',
   orden: 13,
-  resumen: 'Prescription, Referral, ROS y Treatment History: diseño de Platform Design adecuado al shell de la plataforma.',
-  jira: ['CON-2212', 'CON-2321', 'CON-1397'],
+  resumen: 'Los registros del encuentro: Lab order, Prescription, Referral y Patient summary, con la misma tabla, la misma ficha y la misma máquina de estados que Pending Task.',
+  jira: ['CON-2212', 'CON-2214', 'CON-2321', 'CON-2727', 'CON-2731'],
   flujos: [
+    flujoRegistro('Lab order', 'lab order', 'lab order', ['CON-2214', 'CON-2215', 'CON-2218'], {
+      resumen: 'Pedir un trabajo al laboratorio: Pending → Requested → Delivered, Delayed, Rejected o Cancelled. Sólo Pending se edita.',
+      lista: 'Tabla estándar: provider, estado, fechas (el vencimiento en rojo si vence pronto), PDF y el ⋮. Sólo Filter y New lab order.',
+      nuevo: 'New lab order: General information (laboratorio, procedimiento, Teeth & surface con las arcadas de red.dev) y Details (trabajo, indicaciones, adjuntos). Ordering provider y Order date se completan solos.',
+    }),
+    flujoRegistro('Prescription', 'prescription', 'prescription', ['CON-2212', 'CON-2354', 'CON-2230'], {
+      resumen: 'Recetar: Pending → Active → Expired o Cancelled. Al activarla, las medicaciones pasan a la lista del paciente.',
+      lista: 'La misma tabla con la columna Medication: la primera en un chip y el resto detrás de +N, que despliega.',
+      nuevo: 'New prescription: las medicaciones (nombre, fuerza, forma, cantidad, refills, genérico y controlada; dosis, vía, frecuencia y duración) y las indicaciones. El vencimiento va en el título.',
+    }),
+    flujoRegistro('Referral', 'referral', 'referral', ['CON-2321', 'CON-2323', 'CON-2584'], {
+      resumen: 'Derivar a otro profesional: Pending → Requested → Completed, Rejected o Cancelled.',
+      lista: 'La misma tabla; una derivación Requested suma Complete y Reject en el ⋮.',
+      nuevo: 'New referral: Referred provider (con New provider para darlo de alta), los procedimientos a derivar, ASAP, Mandatory to continue treatment, la nota y los adjuntos.',
+    }),
     {
-      nombre: 'Prescription — List & New',
+      nombre: 'Patient summary — Encounters and clinical note',
       rol: 'Odontólogo',
-      jira: ['CON-2212'],
-      resumen: 'Las recetas del paciente y el alta de una receta nueva. En la app hoy es un placeholder «Planned»; el contenido sale del diseño de Platform Design.',
+      jira: ['CON-2727', 'CON-2728', 'CON-2730', 'CON-2731'],
+      resumen: 'Los encuentros del paciente y su nota clínica: se firma con el encuentro Completed o Fulfilled; firmada, suma Add addendum.',
       pantallas: [
-        { nombre: 'Prescription list', ruta: CM, hacer: registro('Prescription'), alto: 'fijo', nota: 'Tabla de recetas: provider, medicamentos (con cantidad), estado, fechas de creación, inicio y fin (en rojo si vence pronto) y acciones. Pie "Showing 9 active prescriptions" y View History.' },
-        { nombre: 'New Prescription', ruta: CM, hacer: registro('Prescription'), alto: 'fijo', nota: 'New Prescription: Medication Details (medicamento, dosis, forma, cantidad, refills y tres interruptores) y Directions for Use (dosage, vía, frecuencia y duración) con el resumen en azul; Additional instructions, New Medication, Cancel y Save.' },
-      ],
-    },
-    {
-      nombre: 'Referral — List & New',
-      rol: 'Odontólogo',
-      jira: ['CON-2321'],
-      resumen: 'Las derivaciones del paciente y el alta de una nueva. En la app hoy es un placeholder «Planned».',
-      pantallas: [
-        { nombre: 'Referral list', ruta: CM, hacer: registro('Referral'), alto: 'fijo', nota: 'Tabla de derivaciones con filtro, estado y acciones por fila.' },
-        { nombre: 'Referral create', ruta: CM, hacer: registro('Referral'), alto: 'fijo', nota: 'Referral: General information (Referral Provider, Procedure Finder, procedimientos elegidos, ASAP y Mandatory to continue treatment) y Notes (Dental Work Requested, Special Instructions y carga de archivos con avance).' },
-      ],
-    },
-    {
-      nombre: 'ROS — General',
-      rol: 'Odontólogo',
-      jira: ['CON-1397'],
-      resumen: 'Review of Systems: síntomas por sistema, marcados como negativos o activos. En la app hoy es un placeholder «Planned».',
-      pantallas: [
-        { nombre: 'ROS · General', ruta: CM, hacer: examen('ROS'), alto: 'fijo', nota: 'A la izquierda los hallazgos del paciente; a la derecha los sistemas (General, H.E.E.N.T, Cardiovascular, Respiratory…) y la tabla de condiciones con interruptor Negative / Active, Mark all Negative y acciones.' },
-      ],
-    },
-    {
-      nombre: 'Treatment History',
-      rol: 'Odontólogo',
-      jira: ['CON-3939'],
-      resumen: 'El historial de tratamientos y de planes del paciente. No existe todavía en la app: el diseño de Platform Design está marcado WIP.',
-      pantallas: [
-        { nombre: 'Treatment History', ruta: CM, hacer: hist, alto: 'fijo', nota: 'Tabla del historial con filtro por fecha. WIP en el diseño: sin estados ni acciones definidos.' },
+        { nombre: 'Patient summary', ruta: CM, hacer: registro('Patient summary'), alto: 'fijo', nota: 'Fecha, provider, procedimientos (el primero y +N), Exams, Ref, Lab y Prescription (tilde o raya) y la nota con su firma.' },
+        { nombre: 'Encounter actions', hacer: clic(/^Actions for/, 'button', 0), alto: 'fijo', nota: 'El ⋮ de cada encuentro: View clinical note.' },
+        { nombre: 'Clinical note', hacer: opcion('View clinical note'), alto: 'fijo', nota: 'La plantilla Clinical note de src/pdfs completada con los eventos del encuentro, en el visor de documentos. Sin salir de la pestaña (?note=).' },
       ],
     },
   ],

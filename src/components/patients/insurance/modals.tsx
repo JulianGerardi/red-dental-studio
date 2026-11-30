@@ -144,7 +144,7 @@ export function NewSubscriptionModal({
 
           {modo === 'nuevo' && (
             <SectionCard title="New subscriber">
-              {/* De a dos, como New Patient: nunca tres por fila (Components / UI / Drawer → Specs → Fields). */}
+              {/* De a dos, como New Patient: nunca tres por fila (Components / Overlays / Drawer → Specs → Fields). */}
               <div className="grid gap-4 sm:grid-cols-2">
                 {/* "Loremp" es el placeholder del Figma. */}
                 <TextField label="Name" required placeholder="Loremp" value={d.nombre} onChange={set('nombre')} error={req('nombre')} />

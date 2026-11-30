@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'El avatar de *Elements / Avatars* con la foto editable: en la ficha de un empleado (56), en el panel del paciente (62) y, en celeste y sin iniciales, el logo de la cuenta (44). Misma forma y color que cualquier otro avatar.',
+          'El avatar de *Components / Text and data display / Avatars* con la foto editable: en la ficha de un empleado (56), en el panel del paciente (62) y, en celeste y sin iniciales, el logo de la cuenta (44). Misma forma y color que cualquier otro avatar.',
           '',
           '**Probalo:** en *Playground* pasá el mouse o llegá con Tab y elegí una imagen; cambiá el tamaño desde *Controls*.',
         ].join('\n'),

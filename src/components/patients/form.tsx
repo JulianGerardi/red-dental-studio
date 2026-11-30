@@ -792,7 +792,7 @@ export function SectionCard({
 
 /* Los formularios que se abren encima de una pantalla. Desde 2026-10-06 se abren como drawer (ui/drawer), no como modal
    centrado: Julián pidió que todo pop up sea un drawer, con los pasos de Confidentally 2.0 cuando el formulario tiene
-   varias partes. El ancho pedido elige el tamaño del drawer. Ver Components / UI / Drawer. */
+   varias partes. El ancho pedido elige el tamaño del drawer. Ver Components / Overlays / Drawer. */
 const tamanoDe = (width: string): DrawerSize => {
   const px = Number(width.match(/\d+/)?.[0] ?? 860)
   return px <= 480 ? 'md' : px <= 640 ? 'lg' : px <= 860 ? 'xl' : '2xl'

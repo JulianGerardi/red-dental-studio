@@ -17,7 +17,7 @@ const meta = {
       decisionsFrom: 'pages/Dashboard.tsx',
       description: {
         component: [
-          'Las partes propias del dashboard (`@/pages/Dashboard`): la **fila de fecha** de arriba, que manda sobre toda la pantalla, con el atajo a las **preguntas frecuentes**, y el **botón de filtro** de cada panel. La pantalla completa está en *Pages*.',
+          'Las partes propias del dashboard (`@/pages/Dashboard`): la **fila de fecha** de arriba, que manda sobre toda la pantalla, con el atajo a las **preguntas frecuentes**, y el **botón de filtro** de cada panel. La pantalla completa está en *Screens*.',
           '',
           '**Cómo se usa:** el selector elige el día; *Today* vuelve a hoy sin abrir el calendario y sólo aparece cuando el día elegido no es hoy; el escudo con el signo de pregunta lleva a las preguntas frecuentes (*Help*, con el Dashboard abierto; Julián, 2026-10-13). Los tres miden 32px de alto, como el resto de los inputs de la app. El selector es el `DatePicker` en su look *toolbar* ("Feb 28, 2026"): el mismo campo y calendario que el filtro de fecha de Notifications.',
           '',

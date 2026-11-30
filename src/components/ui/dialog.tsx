@@ -7,7 +7,7 @@ import { XIcon } from "lucide-react"
 
 /* Dialog: una ventana sobre la pantalla para confirmar o completar algo
    antes de seguir (confirmar un procedimiento, revisar un examen). Ver
-   Components / UI / Dialog.
+   Components / Overlays / Dialog.
 
    Por qué así:
    - Bloquea lo de atrás a propósito: se usa cuando la decisión tiene que

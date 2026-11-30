@@ -205,7 +205,7 @@ function CuentaPortal() {
 
 /* Figma: en New Patient las dos opciones; en Edit Patient, "Interpreter required" y la cuenta del portal como estado
    ("Linked"). Si el paciente aún no tiene cuenta, Edit ofrece la misma opción que New. El Figma dibuja Email a todo el
-   ancho; acá va en la grilla de a dos, como pide la regla de los drawers (Components / UI / Drawer → Specs → Fields). */
+   ancho; acá va en la grilla de a dos, como pide la regla de los drawers (Components / Overlays / Drawer → Specs → Fields). */
 /* Sólo New Patient: tomar a alguien que el sistema ya tiene (empleado, contacto, suscriptor) en vez de cargar sus datos.
    Ver modulos/patients.md, 2026-11-02. */
 export type VinculoPersona = {

@@ -18,7 +18,7 @@ const meta = {
           '',
           '**Visita linkeada a otro turno** (desde 2026-10-17): una visita pertenece a un solo turno. Si la que se elige ya tiene uno, su fila lo muestra —fecha, hora y estado— con un círculo de info, y **Save pregunta *Move treatment visit?***. *Move visit* la desvincula del turno anterior y la linkea al nuevo; *Cancel* vuelve al drawer sin tocar nada. Es una pregunta de sí o no, por eso es un `ConfirmDialog` y no un tercer paso.',
           '',
-          '**Las sugerencias de Patient y los dos Provider llevan una segunda línea** (2026-10-19): fecha de nacimiento y email del paciente, email del provider (`SearchField` → prop `subtext`, *Elements / Fields*). Julián: "antes además del nombre decía la fecha de nacimiento y email". El del provider sale de Settings → Employees; el del paciente es mock propio de esta pantalla, sin ficha única para esos cuatro nombres.',
+          '**Las sugerencias de Patient y los dos Provider llevan una segunda línea** (2026-10-19): fecha de nacimiento y email del paciente, email del provider (`SearchField` → prop `subtext`, *Components / Forms and input / Fields*). Julián: "antes además del nombre decía la fecha de nacimiento y email". El del provider sale de Settings → Employees; el del paciente es mock propio de esta pantalla, sin ficha única para esos cuatro nombres.',
           '',
           '**Probalo:** en *Playground* completá el paso 1, avanzá y elegí **Visit 2** (es la linkeada); después apretá Save.',
         ].join('\n'),
@@ -88,7 +88,7 @@ export const Specs: Story = {
     <SpecsDelDrawer filas={[
       ['Size', 'lg · 560px; con el calendario del día, el panel se despliega a la izquierda'],
       ['Opens from', 'New appointment y Schedule (una solicitud) en Scheduling; Edit en el Dashboard y en Patients.'],
-      ['Move question', 'ConfirmDialog de 420px sobre el drawer: Move treatment visit?, con Cancel y Move visit. Detalle en Components / Scheduling / TreatmentPlanPicker.'],
+      ['Move question', 'ConfirmDialog de 420px sobre el drawer: Move treatment visit?, con Cancel y Move visit. Detalle en Modules / Scheduling / TreatmentPlanPicker.'],
       ['Toasts', '"Appointment for {patient} booked at {time}." y, si se movió una visita, "{Visit} moved from the {date} appointment."'],
       ['Texts', 'Los del Figma; los de la visita linkeada, del prototipo de Julián (2026-10-17).'],
     ]} />

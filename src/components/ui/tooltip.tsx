@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
 
 /* Tooltip: el nombre de algo que se muestra sólo como ícono, al pasar el
-   mouse o al llegar con el teclado. Ver Components / UI / Tooltip.
+   mouse o al llegar con el teclado. Ver Components / Overlays / Tooltip.
 
    Por qué así:
    - Sólo para nombrar, no para explicar: si hace falta más de una línea, es

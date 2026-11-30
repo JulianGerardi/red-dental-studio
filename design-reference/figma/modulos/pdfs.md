@@ -288,3 +288,22 @@ Julián: "actualizá el archivo de pdf con lo nuevo que hicimos". Las plantillas
    CON-2323.
 4. En los documentos *Same as the app*, lo completado se rotula *Added* (antes *Proposed*, que confundía).
 5. La lista de la izquierda marca el documento elegido con `TARJETA_SELECCIONADA` (regla de *Seleccionado*).
+
+## 2026-11-29 · Consentimientos del caso como red.dev y la app usa las plantillas (CON-2923, CON-2715, CON-2716, CON-195, CON-4119)
+
+Julián: "los pdf de esta sección no están alineados a los pdf que tenemos diseñados"; "sí, todo" a la propuesta.
+
+- **Treatment acceptance consent** e **Informed refusal** se rehicieron con la estructura del documento de red.dev
+  *Dental Treatment Plan & Informed Consent* (relevado en `clinical-mode.md`, 2026-11-29), con nuestro estilo: tipo
+  *Treatment plan & consent*, el aviso de que es parte de la historia clínica, encabezado con plan, fecha y tipo de plan;
+  *Treatment plan summary* por visita (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee) y la estimación
+  (aceptación: las cinco cifras "Estimated…"; rechazo: sólo el total), *Plan discussion* (cinco listas que llegan según el
+  tipo de plan: `benefits`, `risks`, `alternatives`, `indications`, `consequences`), las condiciones fijas, *Affirmations*
+  (casillas marcadas con la firma del paciente), *Authorization and consent* o *Declination of treatment / informed
+  refusal* y *Provider attestation*; firman paciente y provider. Variables nuevas: `plan_date`, `plan_type`,
+  `plan_type_description`, `visits[].procedures[].phase`. Salen `treatment_plan_name`, `decision_date`, `consent_text_html`.
+- Las dos pasan a **origen 'app'**: la app las abre desde la card del consentimiento del caso.
+- La app muestra **procedure-consent** con la plantilla (antes una hoja propia con el diseño viejo).
+
+Anomalías: en red.dev las afirmaciones y los reconocimientos son viñetas; acá quedan como casillas (el estilo de nuestras
+hojas) y la app las pide en la ventana de firma.

@@ -16,7 +16,7 @@ import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawe
 import type { Finding } from '@/components/clinical/dental/data'
 import { bloqueoEstimadoDe, cambiosDeProcedimiento, findingDeProblema, findingDeProcedimiento } from '@/components/clinical/dental/registroComoFinding'
 import {
-  AYUDA_CONSENTIMIENTO, CASOS, NO_ASIGNADOS, CATEGORIAS, DIALOGOS, OPCIONES_BORRAR_CASO, MOVER,
+  AYUDA_CONSENTIMIENTO, sumaFees, CASOS, NO_ASIGNADOS, CATEGORIAS, DIALOGOS, OPCIONES_BORRAR_CASO, MOVER,
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
@@ -170,7 +170,7 @@ export function AccionCaso({
 /* ── Diálogos ─────────────────────────────────────────────────────── */
 
 /* Con contenido para elegir (Move to, New group, Complete, Delete case) se abre como drawer; si es sólo una pregunta
-   (Discard, Expire, Present…) es una confirmación chica. Ver Components / UI / Drawer. */
+   (Discard, Expire, Present…) es una confirmación chica. Ver Components / Overlays / Drawer. */
 export function Dialogo({
   titulo, bajada, texto, children, onConfirm, onClose, confirmar = 'Confirm', cierra = true,
 }: {
@@ -211,8 +211,8 @@ export function OpcionRadio({
     <button
       onClick={onClick}
       className={cn(
-        'flex gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-muted',
+        'flex gap-3 rounded-lg px-3.5 py-3 text-left transition-colors',
+        on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
       )}
     >
       <RadioMark on={on} className="mt-0.5" />
@@ -731,7 +731,7 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
     .map((v, i) => ({
       ...v,
       nombre: `Visit ${i + 1}`,
-      total: `$${v.procedimientos.reduce((t, p) => t + Number(p.fee.replace(/[^0-9.]/g, '')), 0)}`,
+      total: `$${sumaFees(v.procedimientos)}`,
     }))
 }
 
@@ -1325,7 +1325,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         {vista === 'caso' && !SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && (
-          <ConsentBlock key={`consentimiento-${caso.id}`} firmado={caso.estado !== 'Waiting for consent'} onFirmado={casoFirmado} procedimientos={delCaso} onAbrirProcedimiento={(id) => abrirConsentimiento(id, true)} historial={historial} onHistorial={setHistorial} />
+          <ConsentBlock key={`consentimiento-${caso.id}`} caso={caso} firmado={caso.estado !== 'Waiting for consent'} onFirmado={casoFirmado} procedimientos={delCaso} onAbrirProcedimiento={(id) => abrirConsentimiento(id, true)} historial={historial} onHistorial={setHistorial} />
         )}
 
         {vista === 'unassigned' ? (

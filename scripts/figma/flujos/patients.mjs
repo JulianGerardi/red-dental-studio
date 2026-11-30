@@ -22,7 +22,7 @@ export default {
       resumen: 'Consultar pacientes: buscar por nombre y entrar a la ficha o a las acciones de la fila.',
       pantallas: [
         { nombre: 'Patients list', ruta: '/patients', nota: 'Punto de partida. La tabla trae 10 por página; a la derecha, los turnos de hoy y los pacientes recientes.' },
-        { nombre: 'Search by name', hacer: pasos(escribir(/Search by Name/, 'Sofia'), clic('Search')), nota: 'Escribe nombre o apellido y toca Search: la tabla queda con las coincidencias.' },
+        { nombre: 'Search by name', hacer: pasos(escribir(/Search patients by name/, 'Sofia')), nota: 'Escribe nombre o apellido y toca Search: la tabla queda con las coincidencias.' },
         { nombre: 'Row actions', ruta: '/patients', hacer: menuFila('Abril Viola'), nota: 'El menú ⋮ de la fila ofrece Overview (ficha) y Edit (pantalla Edit Patient). El nombre también lleva a la ficha.' },
       ],
     },

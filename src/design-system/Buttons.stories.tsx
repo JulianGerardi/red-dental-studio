@@ -19,7 +19,7 @@ export const Botones: Story = {
     return (
       <Page
         titulo="Buttons in code"
-        bajada={`Para quien migra código: cuánto se aparta hoy la app del botón estándar (Elements / Buttons). Son los ${total} <button> de la app, leídos del código; ${meta.usosDeButtonUI} usan el componente Button, el resto tiene clases propias. Si el código cambia, cambia acá.`}
+        bajada={`Para quien migra código: cuánto se aparta hoy la app del botón estándar (Components / Actions / Buttons). Son los ${total} <button> de la app, leídos del código; ${meta.usosDeButtonUI} usan el componente Button, el resto tiene clases propias. Si el código cambia, cambia acá.`}
       >
         <Seccion titulo="Sizes in use" nota="Cuántos botones usan cada valor, en toda la app. Si hay más de un valor, hay botones del mismo tipo que no miden lo mismo.">
           <TamanosEnUso looks={botones} total={total} />
@@ -46,7 +46,7 @@ export const Botones: Story = {
             ]}
           />
           <p className="mt-3 max-w-[70ch] text-[12.5px] text-ink-muted">
-            El botón estándar (<code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px]">ui/Button</code>, en Elements / Buttons) ya resuelve todos estos estados; la app lo usa en {meta.usosDeButtonUI} lugares.
+            El botón estándar (<code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px]">ui/Button</code>, en Components / Actions / Buttons) ya resuelve todos estos estados; la app lo usa en {meta.usosDeButtonUI} lugares.
           </p>
         </Seccion>
 

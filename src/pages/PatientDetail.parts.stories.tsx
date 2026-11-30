@@ -21,7 +21,7 @@ const meta = {
         component: [
           'El Overview del paciente (`@/pages/PatientDetail`): los cuatro bloques clínicos arriba y, abajo, **dos columnas**. A la izquierda **Pending Task** y debajo **Pending documents**; a la derecha **Appointments**, una columna de 280px del alto de las dos. Desde 1024px; antes, todo en una columna en ese orden.',
           '',
-          '**Cuántos se ven:** 3 tareas y 4 documentos siempre. Turnos: 7 en la columna (entran a la par de la izquierda) y 3 cuando va apilado. Más allá, "Show N more" (`ui/show-more`). La pantalla completa, con el menú y el header, está en *Pages*.',
+          '**Cuántos se ven:** 3 tareas y 4 documentos siempre. Turnos: 7 en la columna (entran a la par de la izquierda) y 3 cuando va apilado. Más allá, "Show N more" (`ui/show-more`). La pantalla completa, con el menú y el header, está en *Screens*.',
           '',
           '**Probalo:** en *Playground* cambiá la cantidad de turnos desde *Controls* y mirá cuándo aparece "Show N more"; en *Guidelines → Devices* la misma pantalla en el celular, la tablet y el escritorio.',
         ].join('\n'),

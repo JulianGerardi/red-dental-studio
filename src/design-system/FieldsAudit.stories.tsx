@@ -21,7 +21,7 @@ export const CamposEnCodigo: Story = {
     return (
       <Page
         titulo="Fields in code"
-        bajada={`Para quien migra código: los ${total} <input>, <select> y <textarea> de la app con estilo propio, leídos del código, comparados con los campos estándar (Elements / Fields). Si el código cambia, cambia acá.`}
+        bajada={`Para quien migra código: los ${total} <input>, <select> y <textarea> de la app con estilo propio, leídos del código, comparados con los campos estándar (Components / Forms and input / Fields). Si el código cambia, cambia acá.`}
       >
         <Seccion titulo="Sizes in use" nota="Cuántos campos usan cada valor. Más de un valor quiere decir que hay campos del mismo tipo que no miden lo mismo.">
           <TamanosEnUso looks={campos.filter((r) => r.inputType !== 'checkbox' && r.inputType !== 'file')} total={total} />

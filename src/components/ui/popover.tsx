@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
 /* Popover: un panel chico que se abre al lado de un botón y se queda abierto
-   hasta que se cierra. Ver Components / UI / Popover.
+   hasta que se cierra. Ver Components / Overlays / Popover.
 
    Por qué así:
    - Para consultar o elegir sin salir de la pantalla (la tarjeta de datos

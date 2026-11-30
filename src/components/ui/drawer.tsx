@@ -8,7 +8,7 @@ import { StepIndicator } from '@/components/ui/step-indicator'
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
    lógica, los steps y cómo está organizado copia del 2.0"); los colores, la tipografía y los componentes, los de esta
-   plataforma. Las confirmaciones de una sola pregunta siguen siendo ConfirmDialog. Ver Components / UI / Drawer.
+   plataforma. Las confirmaciones de una sola pregunta siguen siendo ConfirmDialog. Ver Components / Overlays / Drawer.
 
    Como en 2.0:
    - Título solo arriba, sin bajada (Julián, 2026-11-17): `description` queda para el lector de pantalla. Si hay varias

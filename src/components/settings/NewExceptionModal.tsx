@@ -65,7 +65,7 @@ export function NewExceptionModal({
       width="max-w-[420px]"
       actions={<DrawerActions onCancel={onClose} onSave={guardar} />}
     >
-      {/* Campos de a dos y del mismo ancho (Components / UI / Drawer → Specs → Fields): el recuadro del frame se saca
+      {/* Campos de a dos y del mismo ancho (Components / Overlays / Drawer → Specs → Fields): el recuadro del frame se saca
           para que el rango no quede más angosto que el resto. Ver locations.md. */}
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">

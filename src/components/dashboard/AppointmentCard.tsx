@@ -37,7 +37,7 @@ export const ACCION_TURNO: Record<AccionTurno, ButtonVariant> = {
 /* Figma 4430:57451. El card se rediseñó: sin borde, con la foto y el badge
    "Check in" a la izquierda, los chips TR/CC y el kebab a la derecha, los dos
    campos grises con la caja de hora al costado, y el botón de acción a lo
-   ancho del pie. Ver Elements / Appointment cards.
+   ancho del pie. Ver Components / Text and data display / Appointment cards.
 
    Por qué así:
    - Es la card más grande de las cuatro de turnos porque es la de trabajo del

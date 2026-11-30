@@ -272,7 +272,7 @@ export function PatientInSessionPopup({ onRect }: {
         <button
           type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
           aria-label={abierto ? 'Hide currently being seen list' : 'Open currently being seen'}
-          className="pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+          className="pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
         >
           <ChevronLeft className={cn('size-4 shrink-0 transition-transform duration-200', abierto && 'rotate-180')} />
           <UserRound className="size-3.5 shrink-0" />
@@ -315,7 +315,7 @@ export function PatientInSessionPopup({ onRect }: {
           <TooltipTrigger asChild>
             <button
               type="button" onClick={() => setRecogido(true)} aria-label="Hide currently being seen"
-              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
             >
               <PanelRightClose className="size-3.5" />
             </button>

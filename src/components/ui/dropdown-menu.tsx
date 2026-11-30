@@ -4,7 +4,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
 /* DropdownMenu: la lista de acciones que abre un botón (el ⋮ de cada fila,
-   Columns, los filtros). Ver Components / UI / DropdownMenu.
+   Columns, los filtros). Ver Components / Actions / DropdownMenu.
 
    Por qué así:
    - Un solo menú para toda la app: antes cada tabla tenía el suyo, con su

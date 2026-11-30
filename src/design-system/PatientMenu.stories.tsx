@@ -6,7 +6,7 @@ import { PatientMenuPreview, type PatientMenuPreviewState } from '@/components/p
 import { Toaster } from '@/components/ui/toaster'
 import { Bloque, Forzar, Tabla, Token, medidasDe, type Medidas as MedidasDe } from './kit'
 
-/* El menú del paciente solo, sin la pantalla: las pantallas están en Pages.
+/* El menú del paciente solo, sin la pantalla: las pantallas están en Screens.
    Tiene su propio router, así que elegir una sección cambia el ítem activo
    como en la app; a la derecha, un recuadro marca dónde va la pantalla y mide
    el ancho que le queda. */
@@ -46,7 +46,7 @@ const meta = {
       decisionsFrom: 'components/patients/PatientSidePanel.tsx',
       description: {
         component: [
-          'El panel de la izquierda en todas las pantallas de un paciente (`@/components/patients/PatientSidePanel`). Acá está solo: las pantallas de cada sección están en *Pages*.',
+          'El panel de la izquierda en todas las pantallas de un paciente (`@/components/patients/PatientSidePanel`). Acá está solo: las pantallas de cada sección están en *Screens*.',
           '',
           'Hace tres cosas: **dice quién es el paciente** (foto, nombre, estado, edad), **lleva a cada sección** de su ficha y **arranca la atención** (encuentro y Clinical Mode). Abajo tiene sus datos generales y de contacto.',
           '',

@@ -11,7 +11,7 @@ import {
    Accounts, un desplegable propio en la Problem List y un popover en Workflows). Mismo botón -ícono, "Filter" y cuántos
    filtros hay aplicados- y mismo menú: grupos de varias opciones (casillas) o de una (radio), con cantidad o ícono por
    opción, búsqueda opcional y Clear all. Sin puntos de color: el estado se lee por el nombre (Julián, 2026-11-20). Se
-   aplica al tocar, sin botón Apply. Ver Elements / Filter. */
+   aplica al tocar, sin botón Apply. Ver Components / Forms and input / Filter. */
 
 export type FilterOption = string | {
   value: string
