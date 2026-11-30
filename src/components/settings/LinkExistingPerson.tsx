@@ -1,3 +1,4 @@
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { useState } from 'react'
 import { Search, Delete, X } from 'lucide-react'
 import { LinkPersonCheckbox, FieldLabel } from '@/components/patients/form'
@@ -67,7 +68,7 @@ export function LinkExistingPerson({
           ))}
 
           {vinculado && (
-            <div className="border-dash-blue flex items-center gap-3 rounded-lg border bg-info-bg p-3">
+            <div className={`flex items-center gap-3 rounded-lg p-3 ${TARJETA_SELECCIONADA}`}>
               <Avatar initials={vinculado.iniciales} size={36} />
               <span className="min-w-0 leading-tight">
                 <span className="block text-[13px] font-bold text-ink uppercase">{vinculado.nombre}</span>

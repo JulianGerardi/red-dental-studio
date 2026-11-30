@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link2, Link2Off, Plus, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_INTERNA } from '@/lib/estilos'
+import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { control } from '@/components/patients/form'
 
 /* Buscador independiente (Julián, 2026-10-24, sobre grabaciones de red.dev): no muestra nada mientras no se escribe; al
    escribir, los resultados flotan en un desplegable pegado al input, encima de lo que haya debajo (la lista del catálogo
    en New Procedure), y la ✕ del input limpia la búsqueda. Cada resultado es una card con el estilo de la app; al pasar el
-   mouse aparece la acción (vincular, agregar). Lo elegido queda debajo, en una card azul con su botón para sacarlo; con
+   mouse aparece la acción (vincular, agregar). Lo elegido queda debajo, en `TARJETA_SELECCIONADA` con su botón para sacarlo; con
    `multiple` se suman varios (lo que vincula un procedimiento), sin eso elegir reemplaza (la condition de New Condition).
    Sin `selected` a la vista (`ocultarElegidos`), sólo busca y avisa por `onSelect`. Ver
    design-reference/figma/modulos/clinical-mode.md (2026-10-24). */
@@ -100,12 +100,12 @@ export function SearchPicker<T>({
         <div className="flex flex-col gap-2">
           {tituloElegidos && <p className="text-xs font-medium text-ink">{tituloElegidos}</p>}
           {selected.map((item) => (
-            <div key={getId(item)} className={cn(TARJETA_INTERNA, 'flex items-center gap-2 p-3 ring-1 ring-dash-blue')}>
+            <div key={getId(item)} className={cn('flex items-center gap-2 rounded-lg p-3', TARJETA_SELECCIONADA)}>
               <span className="min-w-0 flex-1">{(renderSelected ?? renderOption)(item)}</span>
               {onRemove && !disabled && (
                 <button
                   type="button" aria-label={`Remove ${getText(item)}`} title={accion === 'vincular' ? 'Unlink' : 'Remove'} onClick={() => onRemove(item)}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-dash-blue transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-dash-blue"
                 >
                   {accion === 'vincular' ? <Link2Off className="size-4" /> : <X className="size-4" />}
                 </button>
