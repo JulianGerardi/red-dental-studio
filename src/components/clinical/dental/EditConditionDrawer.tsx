@@ -18,6 +18,9 @@ import { ScopeIcon } from './ScopeIcons'
    (2026-10-24, 2026-10-27 y 2026-11-25). */
 /* La Problem List guarda también M, D, I y F, que la rueda no tiene: se nombran igual (clinical-mode.md, 2026-11-25). */
 const OTRAS_SUPERFICIES: Record<string, string> = { M: 'Mesial', D: 'Distal', I: 'Incisal', F: 'Facial' }
+/* Una por línea y en el orden de la rueda, no en el de los clics (clinical-mode.md, 2026-11-30). */
+const ORDEN = [...Object.keys(SURFACE_NAMES), ...Object.keys(OTRAS_SUPERFICIES)]
+const ordenarSuperficies = (s: Surface[]) => [...s].sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b))
 
 export function EditConditionDrawer({
   finding, onClose, onSave,
@@ -63,7 +66,16 @@ export function EditConditionDrawer({
                 {/* Lo elegido como un dato más del drawer, no con chips (clinical-mode.md, 2026-11-30). */}
                 <div className="flex flex-col gap-2">
                   <FilaDato icono={<CuadradoArea><ScopeIcon scope="Surface" /></CuadradoArea>} rotulo="Selected surface">
-                    {surfaces.length ? surfaces.map((s) => `${s} - ${SURFACE_NAMES[s] ?? OTRAS_SUPERFICIES[s] ?? s}`).join(', ') : <span className="text-ink-faint">None</span>}
+                    {surfaces.length ? (
+                      // En fila con una línea entre cada una; la del final de cada renglón queda recortada (clinical-mode.md, 2026-11-30).
+                      <span className="block overflow-hidden">
+                        <span className="-mr-[17px] flex flex-wrap justify-end gap-y-1">
+                          {ordenarSuperficies(surfaces).map((s) => (
+                            <span key={s} className="mr-2 whitespace-nowrap border-r border-line pr-2">{s} - {SURFACE_NAMES[s] ?? OTRAS_SUPERFICIES[s] ?? s}</span>
+                          ))}
+                        </span>
+                      </span>
+                    ) : <span className="text-ink-faint">None</span>}
                   </FilaDato>
                   <p className="text-[11px] leading-[1.3] text-ink-muted">Select a surface to update the finding</p>
                 </div>
