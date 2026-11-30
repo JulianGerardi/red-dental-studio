@@ -1448,3 +1448,14 @@ Julián: "hay cosas desactualizadas … fijate que el do y don't en algunos est�
    Treatment plan dejan el borde azul. Foco `outline-dash-ring` → `dash-blue` en InfoTip, Patient in session y Confibot.
 5. **Verificación:** las 264 páginas de docs abiertas en el Storybook compilado con Playwright: ninguna con error (la de
    EstimateDetails muestra a propósito el texto de su estado de error).
+
+## Regla corregida de breadcrumb y título (2026-11-30)
+
+Lo publicado en #252, en el Storybook:
+
+- **Modules / Settings / List and editor:** la descripción y *Parts* dicen que `PanelLista` no lleva título visible
+  (`titulo` queda como nombre accesible). Suma **Specs** (`SpecsMedidas`: panel, ítem y encabezado del editor), que le
+  faltaba para tener la estructura de Buttons.
+- **Patterns / Page structure:** las reglas del encabezado suman la pantalla de configuración única (Account), lista y
+  editor (rastro y H1 en la sección, el ítem en el editor, panel sin título) y la primera pestaña *Information*.
+- **Screens / Settings employee detail** ya muestra la pestaña *Information* (lee la pantalla real).
