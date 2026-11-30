@@ -5,9 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Topbar: el panel de location alineado
-- `LocationSelector`: título, buscador, rótulos y el contenido de cada fila en un solo borde izquierdo (la lista con
-  `-mx-2.5`, el fondo de la fila sale al padding). El buscador del panel pasa a `SearchInput` `sm`.
+### Topbar: el selector de location como el saludo, y su panel alineado
+- `LocationSelector`: el botón pasa a `CAJA_ICONO` con el pin y dos renglones (sede y ciudad), sin caja, como el saludo y
+  el perfil; `aria-label` "Location: <sede>, <ciudad>". En el panel, cada sede con `CAJA_ICONO` + `Hospital` (antes,
+  iniciales).
+- Título, buscador, rótulos y el contenido de cada fila en un solo borde izquierdo (la lista con `-mx-2.5`). El buscador
+  del panel pasa a `SearchInput` `sm`.
 
 ### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
 - **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra

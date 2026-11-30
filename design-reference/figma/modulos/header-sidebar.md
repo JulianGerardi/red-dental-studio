@@ -318,3 +318,17 @@ pero adentro había tres bordes: el título y el buscador a 16px del panel, los 
 - El buscador del panel pasa a `ui/search-input` `sm` (28px), el de adentro de una card; antes era un input armado a mano
   de 32px. El texto sigue siendo "Search...".
 
+### El selector como el saludo y el perfil (opción B)
+
+Julián: "no me gusta cómo queda el selector con el ícono, siento que no tiene nada que ver con la app" (el pin y el
+nombre en azul, la ciudad en negro, en una caja con borde; en el panel, cuadrados con iniciales). De tres propuestas
+(A: botón secondary; B: como el saludo; C: como el campo de fecha) eligió la **B**:
+
+- **Botón sin caja:** `CAJA_ICONO` de 32 con el pin y dos renglones, la sede arriba (14 Medium `ink`) y la ciudad abajo
+  (13 `ink-muted`), con el chevron gris. Las mismas medidas que el saludo; hover y abierto con `bg-surface-muted`.
+  `aria-label` "Location: <sede>, <ciudad>".
+- **Panel:** cada sede lleva `CAJA_ICONO` con `Hospital` en vez del cuadrado con iniciales (ícono que nombra, *Foundations
+  / Icons*); en la elegida el cuadrado va blanco sobre el celeste de la fila.
+- A 1024 entra con el nombre más largo (Northgate Clinic) sin desbordar: el buscador se achica.
+- El flujo de Figma (`header-sidebar.mjs` › Select location) abre el selector por su `aria-label`.
+

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapPin, ChevronDown, Check, Star } from 'lucide-react'
+import { MapPin, ChevronDown, Check, Star, Hospital } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
 import { SearchInput } from '@/components/ui/search-input'
@@ -38,9 +38,6 @@ export const LOCATIONS: Location[] = [
   { name: 'Riverside Care', ciudad: 'Austin', timezone: 'America/Chicago', roles: ['Hygienist'] },
 ]
 
-const iniciales = (n: string) =>
-  n.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-
 export function Fila({
   loc, actual, favorita, onElegir, onFavorita,
 }: {
@@ -59,9 +56,7 @@ export function Fila({
       )}
     >
       <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        <span className={cn('text-dash-blue-hover flex size-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold', actual ? 'bg-surface' : 'bg-dash-count-bg')}>
-          {iniciales(loc.name)}
-        </span>
+        <span className={cn(CAJA_ICONO, 'size-8', actual && 'bg-surface')}><Hospital className="size-4" /></span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-[13px] leading-none font-semibold text-ink">
@@ -148,23 +143,20 @@ export function LocationSelector() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={`Location: ${elegida.name}, ${elegida.ciudad}`}
         className={cn(
-          'flex h-7 items-center gap-2.5 rounded-md border bg-surface py-1 pr-[9px] pl-[7px] transition-colors',
-          /* Abierto, el selector toma borde azul (Figma: border-dash-blue). */
-          open ? 'border-dash-blue' : 'border-line',
+          /* Como el saludo y el perfil: cuadrado celeste y dos renglones, sin caja (header-sidebar.md, 2026-11-30). */
+          '-mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1 text-left whitespace-nowrap transition-colors',
+          'hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue',
+          open && 'bg-surface-muted',
         )}
       >
-        <MapPin className="text-dash-blue size-3.5 shrink-0" />
-        <span className="text-[13px] leading-none whitespace-nowrap">
-          <span className="text-dash-blue">{elegida.name}</span>{' '}
-          <span className="font-medium text-ink">- {elegida.ciudad}</span>
+        <span className={cn(CAJA_ICONO, 'size-8')}><MapPin className="size-4" /></span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-sm font-medium text-ink">{elegida.name}</span>
+          <span className="text-[13px] text-ink-muted">{elegida.ciudad}</span>
         </span>
-        <ChevronDown
-          className={cn(
-            'size-3.5 shrink-0 text-ink transition-transform duration-200',
-            open && 'rotate-180',
-          )}
-        />
+        <ChevronDown className={cn('size-3.5 shrink-0 text-ink-muted transition-transform duration-200', open && 'rotate-180')} />
       </button>
 
       {open && (
