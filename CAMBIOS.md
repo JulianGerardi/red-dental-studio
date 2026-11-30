@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Storybook y Figma: Vitals documentado ([#NUM](https://github.com/JulianGerardi/red-dental-studio/pull/NUM))
+### Storybook y Figma: Vitals documentado ([#255](https://github.com/JulianGerardi/red-dental-studio/pull/255))
 - **Storybook**: página nueva *Modules / Clinical / Vitals* (`VitalsPanel.stories.tsx`) con Playground, Parts, States y Specs;
   reemplaza a *VitalsPanel* y *VitalsPanel parts* (se borra `VitalsPanel.parts.stories.tsx`). `Lectura`, `TarjetaVital` y
   `Valor` pasan a exportarse sólo para documentarlos.
