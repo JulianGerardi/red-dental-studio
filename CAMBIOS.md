@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar: sin buscador y el selector de location como el saludo ([#276](https://github.com/JulianGerardi/red-dental-studio/pull/276))
+- **Sin buscador global:** se van `GlobalSearch` (buscaba en una lista fija) y la prop `showCommandHint` del `Topbar`.
+- `LocationSelector` recibe `locations` (por defecto `LOCATIONS`); con una sola sede se muestra sin flecha ni menú. Sigue
+  a la derecha, antes de la campana.
+- `LocationSelector`: el botón pasa a `CAJA_ICONO` con el pin y dos renglones (sede y ciudad), sin caja, como el saludo y
+  el perfil; `aria-label` "Location: <sede>, <ciudad>". En el panel, cada sede con `CAJA_ICONO` + `Hospital` (antes,
+  iniciales).
+- Título, buscador, rótulos y el contenido de cada fila en un solo borde izquierdo (la lista con `-mx-2.5`). El buscador
+  del panel pasa a `SearchInput` `sm`.
+
 ### Docs: Recent patients en Storybook ([#275](https://github.com/JulianGerardi/red-dental-studio/pull/275))
 - **`patients/RecentPatientsPanel`** (nuevo): el panel Recent patients sale de `pages/Patients.tsx` a un componente, sin
   cambios visibles. `PatientCard` suma `menuAbierto` (sólo stories). `SEMILLA` de `patientsStore` pasa a exportarse.
