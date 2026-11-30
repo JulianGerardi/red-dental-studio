@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Docs: Foundations / Icons en Storybook y Figma
+### Docs: Foundations / Icons en Storybook y Figma ([#260](https://github.com/JulianGerardi/red-dental-studio/pull/260))
 - **Storybook:** página nueva *Foundations / Icons* (`guias/Icons.stories.tsx`): `CAJA_ICONO` (36 / 32 / 20) para el ícono
   que nombra, `ICONO_SUELTO` / `ICONO_TACHO` para el que hace, reglas y Do / Don't. *Patient Overview* suma el cuadrado en
   *Parts* y *Specs*. Sin cambios en la app.
