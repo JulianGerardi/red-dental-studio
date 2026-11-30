@@ -1106,3 +1106,20 @@ design system.
 
 **A validar con usuarios:** si en recepción, que cambia mucho de pestaña, los 160 ms del activo se sienten ágiles, y si
 los 440 ms del stepper no demoran a quien avanza rápido.
+
+**Fases 3 y 4 (2026-11-30, mismo día):** feedback de estado y entrada.
+
+7. **Casilla (`ui/checkbox`):** al tocarla el tilde se dibuja (160 ms) y la caja se achica un poco mientras se aprieta.
+   Si aparece ya marcada (una tabla que carga con filas elegidas), no se dibuja.
+8. **Switch (`ui/switch`):** el círculo se estira mientras se aprieta y llega al otro lado con un rebote corto.
+9. **Toast:** el ícono entra con el salto del tilde de un paso. Con acción (Undo, ir a…), una barra de 2 px al pie cuenta
+   los 9 s que quedan para usarla y se frena con el mouse encima, como el toast.
+10. **Métricas (`StatCard`, `StatStrip`):** al cambiar, el número rueda hasta el valor nuevo (400 ms) y conserva lo de
+    alrededor ("$", "%", decimales, comas). Si cambia el formato (un texto), salta directo. Al llegar a la pantalla no
+    rueda.
+11. **Entrada de pantalla (`revelar` en `<main>`):** al llegar a una pantalla, sus bloques aparecen de a uno, 60 ms
+    entre sí y hasta 8, sólo con fade: nada se desplaza ni se mueve con el scroll (una app de todos los días se asienta
+    una vez). Cambiar de sub-ruta dentro de la misma pantalla no lo repite.
+12. **Listas (`revelar-items`):** las filas de Notifications y del panel de la campana entran de a una (40 ms, hasta 8).
+    `ui/data-table` hace lo mismo al pasar del skeleton (`loading`) a las filas.
+13. Lo que tiene su propia animación de entrada la conserva: `revelar` va en una capa sin especificidad.

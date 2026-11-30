@@ -85,7 +85,8 @@ export function AppShell() {
             El pb reserva el alto del botón flotante de Confibot sólo en celular (lo que cae al pie, Cancel/Save, se
             puede scrollear por encima de él); desde sm la página termina a ras, con el py de la página, como en la app
             de red (Julián, 2026-10-25: el hueco de ~110px al final no estaba alineado con el resto del padding). */}
-        <main className="bg-page-background flex-1 overflow-x-clip pb-24 sm:pr-6 sm:pb-0">
+        {/* revelar: los bloques de cada pantalla entran escalonados al llegar (README, movimiento). */}
+        <main className="revelar bg-page-background flex-1 overflow-x-clip pb-24 sm:pr-6 sm:pb-0">
           <Outlet />
         </main>
       </div>

@@ -150,7 +150,7 @@ export default function Notifications() {
           grupos.map((g) => (
             <div key={g.titulo}>
               <h2 className="border-b border-line-row bg-surface-subtle px-4 py-2 text-[11px] font-semibold tracking-[0.06em] text-ink-muted uppercase">{g.titulo}</h2>
-              <ul className="m-0 list-none p-0">
+              <ul className="revelar-items m-0 list-none p-0">
                 {g.items.map((n) => (
                   <FilaNotificacion key={n.id} n={n} onAbrir={abrir} onMarcar={(x, estado) => notis.marcar([x.id], estado)} />
                 ))}

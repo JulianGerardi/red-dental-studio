@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { NumeroAnimado } from '@/lib/movimiento'
 import { InfoTip } from '@/components/ui/info-tip'
 import { TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
 
@@ -43,7 +44,7 @@ export function StatCard({ label, value, info, icon: Icon, interna, enFila, fila
       <p className={cn(
         'mt-2 text-xl font-bold [overflow-wrap:break-word] text-dash-blue tabular-nums',
         filaSiNoEntra && '[@container_hoy_(max-height:339px)]:mt-0 [@container_hoy_(max-height:339px)]:shrink-0 [@container_hoy_(max-height:339px)]:text-base [@container_hoy_(max-height:339px)]:whitespace-nowrap',
-      )}>{value}</p>
+      )}><NumeroAnimado valor={value} /></p>
     </div>
   )
 }

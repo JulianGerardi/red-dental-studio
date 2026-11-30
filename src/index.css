@@ -677,6 +677,20 @@ body { font-family: var(--font-sans); }
   from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 50%, transparent); }
   to   { box-shadow: 0 0 0 9px transparent; }
 }
+/* Casilla: el tilde se dibuja (ui/checkbox). */
+@keyframes tilde-dibuja {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+/* Toast con acción: la barra cuenta el tiempo que queda para usarla (ui/toaster). */
+@keyframes tiempo-toast {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+/* Entrada de pantalla y de listas: sólo fade, sin desplazar (app de uso diario: se asienta una vez). */
+@keyframes revelar {
+  from { opacity: 0; }
+}
 /* Las chispas de IA titilan una vez al pasar el mouse por su botón. */
 @keyframes chispa {
   0%   { transform: none; }
@@ -814,4 +828,27 @@ body { font-family: var(--font-sans); }
     --tw-enter-translate-x: 0 !important; --tw-enter-translate-y: 0 !important; --tw-enter-scale: 1 !important; --tw-enter-rotate: 0 !important;
     --tw-exit-translate-x: 0 !important; --tw-exit-translate-y: 0 !important; --tw-exit-scale: 1 !important; --tw-exit-rotate: 0 !important;
   }
+}
+
+/* Entrada escalonada: los bloques de cada pantalla (hijos de la página, en <main class="revelar">) y las filas de una
+   lista (`revelar-items`) aparecen de a uno, 60 / 40 ms entre sí, hasta 8. Sin especificidad y en una capa, para que la
+   animación propia de una pieza gane. */
+@layer components {
+  :where(.revelar > * > :nth-child(-n+8)), :where(.revelar-items > :nth-child(-n+8)) {
+    animation: revelar var(--duracion-media) var(--ease-fluido) backwards;
+  }
+  :where(.revelar > * > :nth-child(2)) { animation-delay: 60ms; }
+  :where(.revelar > * > :nth-child(3)) { animation-delay: 120ms; }
+  :where(.revelar > * > :nth-child(4)) { animation-delay: 180ms; }
+  :where(.revelar > * > :nth-child(5)) { animation-delay: 240ms; }
+  :where(.revelar > * > :nth-child(6)) { animation-delay: 300ms; }
+  :where(.revelar > * > :nth-child(7)) { animation-delay: 360ms; }
+  :where(.revelar > * > :nth-child(8)) { animation-delay: 420ms; }
+  :where(.revelar-items > :nth-child(2)) { animation-delay: 40ms; }
+  :where(.revelar-items > :nth-child(3)) { animation-delay: 80ms; }
+  :where(.revelar-items > :nth-child(4)) { animation-delay: 120ms; }
+  :where(.revelar-items > :nth-child(5)) { animation-delay: 160ms; }
+  :where(.revelar-items > :nth-child(6)) { animation-delay: 200ms; }
+  :where(.revelar-items > :nth-child(7)) { animation-delay: 240ms; }
+  :where(.revelar-items > :nth-child(8)) { animation-delay: 280ms; }
 }

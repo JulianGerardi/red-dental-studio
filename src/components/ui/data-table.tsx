@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, GripVertical, MoveHorizontal, RotateCw, Search, SearchX, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -133,6 +133,17 @@ export function DataTable<T>({
   const arrastrada = useRef<T | null>(null)
   /* El hover de las filas que se abren es un fondo que se desliza; no en las que se reordenan (cambian de lugar). */
   const cuerpo = useRef<HTMLDivElement>(null)
+  /* Del skeleton a las filas: entran de a una en vez de cambiar de golpe (README, movimiento). */
+  const cargaba = useRef(loading)
+  const [recienCargada, setRecienCargada] = useState(false)
+  useEffect(() => {
+    const venia = cargaba.current
+    cargaba.current = loading
+    if (!venia || loading) return
+    setRecienCargada(true)
+    const t = window.setTimeout(() => setRecienCargada(false), 600)
+    return () => window.clearTimeout(t)
+  }, [loading])
   const hover = useHoverFluido(cuerpo, reorder ? '[data-nunca]' : '[role="row"][tabindex]:not([aria-selected="true"]):not([aria-expanded="true"])', 'y', false)
   const anchos = useAnchoColumnas<string>(Object.fromEntries(columns.map((c) => [c.key, c.width ?? MIN_FLEX])))
 
@@ -241,7 +252,7 @@ export function DataTable<T>({
         aria-disabled={disabled || undefined}
         className={cn('overflow-x-auto rounded-lg border border-line-row bg-surface', llenar && 'lg:flex lg:flex-1 lg:flex-col', disabled && 'pointer-events-none select-none opacity-60')}
       >
-        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: minimo }} className={cn('relative', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <Deslizador estado={hover.estado} className="bg-surface-muted" />
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
             {reorder && <span className="w-5 shrink-0" aria-hidden />}
