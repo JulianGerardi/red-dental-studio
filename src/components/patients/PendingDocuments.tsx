@@ -4,8 +4,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { CAJA_ICONO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -40,7 +41,7 @@ function useDocsPendientes(iniciales: DocPendiente[]) {
    task y Pending documents", 2026-11-30). */
 function IconoDoc({ d }: { d: DocPendiente }) {
   const Icono = ICONO[d.tipo]
-  return <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg"><Icono className="size-4" /></span>
+  return <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
 }
 
 /* Cuántos documentos se ven antes de "Show N more" (patient-dashboard.md, 2026-10-12). */
@@ -56,6 +57,7 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES }: {
   docs?: DocPendiente[]
 }) {
   const { docs, resolver } = useDocsPendientes(iniciales)
+  const acciones = [...new Set(docs.map((d) => d.accion))]
   /* Tabs por urgencia en vez de por quién actúa -mismas categorías que Pending Task, como tabs en las dos
      (Julián, 2026-10-29)-. Quién tiene que actuar sigue viéndose en cada fila. */
   const [urgencia, setUrgencia] = useState(GRUPOS[0]!.titulo)
@@ -113,7 +115,12 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES }: {
                             <span className={cn('text-[12px] font-semibold tabular-nums', d.dias < 0 ? 'text-dash-bad-fg' : 'text-ink')}>{venceTexto(d)}</span>
                             <span className="text-[11px] text-ink-muted">{QUIEN[d.responsable]}</span>
                           </span>
-                          <Button size="sm" className="shrink-0" onClick={() => resolver(d)}>{d.accion}</Button>
+                          {/* El hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda): las
+                              fechas quedan en columna aunque cada fila diga otra cosa (patient-dashboard.md, 2026-11-30). */}
+                          <span className="grid shrink-0 justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
+                            {acciones.map((a) => <span key={a} aria-hidden className={cn(buttonClasses({ size: 'sm' }), 'invisible')}>{a}</span>)}
+                            <Button size="sm" onClick={() => resolver(d)}>{d.accion}</Button>
+                          </span>
                         </span>
                       </li>
                     ))}

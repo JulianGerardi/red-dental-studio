@@ -5,6 +5,30 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Drawers alineados a las reglas de hover, selección y tokens (#PR)
+- Auditados los 70 drawers con Playwright (README, *Auditoría de drawers*, 2026-11-30). Cards dentro de un drawer con
+  `TARJETA_INTERNA` y elegidas con `TARJETA_SELECCIONADA` (ProcedureRow, ConditionRow, New condition, radiografía,
+  Insurance defaults, Roles & location, Assignments, Exam review); sin hovers con opacidad.
+- `ui/drawer` pinta `text-ink`; `ui/dialog` (bajada) usa `ink-muted`; el date picker ya no cambia el borde al pasar.
+- `SeccionLedger` sin caja (como `DrawerSection`); el Delete apagado del turno al 40 %; View de Scheduling sin bajada.
+- `LinkTreatmentPlanDrawer` pasa a `ModalShell` + `DrawerSection` + `DrawerActions` (sigue desconectado).
+- Clinical items: *New medication*, *New past surgery or hospitalization*, *Strength*, Notes con *Add notes*.
+
+### Pending documents: fechas en columna ([#258](https://github.com/JulianGerardi/red-dental-studio/pull/258))
+- `PendingDocuments`: el hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda de grid),
+  así la fecha queda en columna aunque cada fila tenga otra acción. Sin ancho fijo en px.
+
+### Pending task: botón del PDF con el punto rojo de la campana ([#257](https://github.com/JulianGerardi/red-dental-studio/pull/257))
+- **`Globo`** (`ui/globo`) suma `punto`: el rojo de la campana sin número, para algo pendiente en un botón de ícono.
+- **Pending task** (`TaskRow`, `PendingTaskCard`): el PDF pasa a `Button` secondary sm iconOnly con ese punto; deja de
+  usarse el cuadrado `bg-dash-bad-chip` hecho a mano.
+
+### Bloques clínicos con ícono en cuadrado celeste ([#256](https://github.com/JulianGerardi/red-dental-studio/pull/256))
+- **`CAJA_ICONO`** (`lib/estilos`): el cuadrado celeste de los íconos (Pending task, notificaciones) en un solo lugar.
+- **Patient Dashboard**: Allergies, Medical conditions, Medication y Past surgery llevan el ícono en ese cuadrado.
+- **Clinical Mode**: los contadores de la barra también; la barra pasa a una fila desde 1420 px (antes 1320).
+- Íconos de cada bloque en `ICONO_CATEGORIA` (`data/clinicalItems.ts`).
+
 ### Pending documents: ícono, rótulo y botón como Pending task ([#254](https://github.com/JulianGerardi/red-dental-studio/pull/254))
 - `PendingDocuments`: ícono en el cuadrado celeste de Pending task, rótulo de grupo gris con `Globo` y la acción siempre
   primaria sm. La fecha sigue en rojo sólo si está vencida.

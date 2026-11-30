@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { aviso } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
-import { ANCHO_PAGINA } from '@/lib/estilos'
+import { ANCHO_PAGINA, CAJA_ICONO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
 import { useTema } from '@/lib/tema'
@@ -228,7 +228,7 @@ export function Campana({
               >
                 {/* La misma fila que Notifications: punto, ícono en cuadrado celeste y negrita si no se leyó (notifications.md, 2026-11-28). */}
                 <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg">
+                <span className={cn(CAJA_ICONO, 'size-8')}>
                   <n.icon className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1 pt-1.5">
