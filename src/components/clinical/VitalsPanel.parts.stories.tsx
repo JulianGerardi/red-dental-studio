@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { DIASTOLICA, HISTORIAL_VITALES, SIMPLES, SISTOLICA } from '@/data/vitales'
+import { DIASTOLICA, SIMPLES, SISTOLICA } from '@/data/vitales'
 import { CampoVitalInput, Medidor } from './VitalsPanel'
-import { TendenciaVital } from './VitalMeasuresFlotante'
 
 const meta = { title: 'Modules/Clinical/VitalsPanel parts', parameters: { layout: 'padded' } } satisfies Meta
 
@@ -44,14 +43,3 @@ function PressureDemo() {
   )
 }
 export const PressureGauge: Story = { render: () => <PressureDemo /> }
-
-export const Trend: Story = {
-  render: () => (
-    <div className="w-[1000px]">
-      <TendenciaVital
-        medida={{ nombre: 'Temperature', unidad: '°F', series: [{ nombre: 'Temperature', valor: (r) => r.temperatura, zonas: TEMP.zonas }], banda: [95, 99.5], decimales: 1 }}
-        datos={HISTORIAL_VITALES}
-      />
-    </div>
-  ),
-}
