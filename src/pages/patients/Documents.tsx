@@ -7,7 +7,7 @@ import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
+import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { Button } from '@/components/ui/button'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
 
@@ -37,18 +37,17 @@ const FIRMA_TONO: Record<Doc['firma'], PillTone> = {
   'Pending signature': 'warning',
 }
 
-/* La tabla estándar (ui/data-table) con las columnas de documentos. */
+/* La tabla estándar (ui/data-table); reglas en design-reference/figma/modulos/treatments.md (2026-11-30). */
 const COLUMNAS: DataTableColumn<Doc>[] = [
   {
     key: 'name', header: 'Name', cell: (d) => (
-      <span className="flex min-w-0 items-center gap-3">
-        {/* Ícono neutro, sin la caja azul: el avatar queda para personas (tablas estandarizadas v2, 2026-11-24). */}
-        <FileText aria-hidden className="text-dash-blue size-4 shrink-0" />
-        <span className="truncate" title={d.name}>{d.name}</span>
+      <span className="flex min-w-0 items-center gap-2.5">
+        <FileText aria-hidden className="size-4 shrink-0 text-ink-muted" />
+        <TextCell>{d.name}</TextCell>
       </span>
     ),
   },
-  { key: 'firma', header: 'Signature', width: 200, cell: (d) => <Pill tone={FIRMA_TONO[d.firma]}>{d.firma}</Pill> },
+  { key: 'firma', header: 'Signature', width: 160, cell: (d) => <Pill tone={FIRMA_TONO[d.firma]}>{d.firma}</Pill> },
   { key: 'fecha', header: 'Last update', width: 140, cell: (d) => d.fecha },
 ]
 
@@ -75,23 +74,17 @@ export default function Documents() {
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* El encabezado de las tablas por defecto (Locations, Employees): título con la acción alineada y el buscador de
-              36px con Search en su fila (documents en treatments.md, 2026-10-12). */}
           <SettingsPageHeader
             titulo="Documents"
             accion={(
+              /* Como Clinical notes: apagado hasta elegir y con la cantidad elegida. */
               <Button
                 variant="secondary"
                 size="md"
-                iconOnly
-                aria-label="Download selected"
-                onClick={() =>
-                  sel.length
-                    ? aviso.ok(`${sel.length} document${sel.length > 1 ? 's' : ''} downloaded.`)
-                    : aviso.warn('Select at least one document to download.')
-                }
+                disabled={!sel.length}
+                onClick={() => aviso.ok('Download started')}
               >
-                <Download />
+                <Download /> Download{sel.length > 0 && ` (${sel.length})`}
               </Button>
             )}
           >

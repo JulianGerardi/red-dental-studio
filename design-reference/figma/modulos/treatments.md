@@ -154,3 +154,28 @@ Comparativa con red.dev (ticket CON-4143, asignado a Abril). Las dos pantallas y
 
 Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ver `design-reference/figma/README.md`
 (*Tablas estandarizadas v2*, 2026-11-24).
+
+## CON-4143 · Documents normalizada con las reglas de tablas (2026-11-30)
+
+Julián: *"corregí y normalizá esta sección de acuerdo a los lineamientos de las tablas y como lo armamos"*. Se revisó contra
+*Patterns / Tables*, *Tablas estandarizadas v2* (README, 2026-11-24) y la tabla hermana con selección, Clinical notes
+(`PatientSummaryPanel`, clinical-mode.md, 4ª vuelta del 2026-11-28).
+
+1. **Ícono de archivo neutro** (`ink-muted`), como pide *Tablas v2* punto 5: seguía en `dash-blue`. El nombre va con
+   `TextCell` (trunca y muestra el completo con _title_).
+2. **Download como en Clinical notes y red.dev**: botón `secondary` con texto, **apagado hasta elegir** y con la cantidad
+   (*Download (2)*); al bajar avisa *Download started*. Antes era sólo el ícono, siempre habilitado, con el toast *Select
+   at least one document to download.*: corrige el punto 3 de CON-4143 del 2026-11-12, para que las dos tablas con
+   selección se comporten igual. El pie sigue diciendo *2 selected ·*. Queda en la fila del título (2026-10-12).
+3. **Signature a 160 px** (era 200): entra *Pending signature* en md y le deja más lugar al nombre.
+
+Queda para decidir:
+
+- **⋮ con *View document*.** CON-2911 (Done) pide la vista previa del documento con *Sign*; Clinical notes ya abre su nota
+  desde el ⋮ en `ui/document-viewer`. Para Documents hay hoja de *Procedure consent* (`hojaConsentimientoProcedimiento`),
+  pero no hay datos de los casos de John Smith (*Endodontic Treatment*, *Crown Option*, *Implant Option*) para armar la de
+  *Informed consent / refusal*: no se inventaron.
+- **El paciente fijo.** Las pestañas de la ficha (Treatments, Insurance, Ledger, Documents) dicen *John Smith* en el rastro
+  y el panel aunque la URL sea de otro paciente (`/patients/abril-viola/...`). Es de todas, no de esta tabla.
+- **Ícono suelto.** *Foundations / Icons* (2026-11-30) dice que un ícono que sólo decora no se usa; *Tablas v2* pide el ícono
+  de archivo neutro. Se siguió la de tablas.
