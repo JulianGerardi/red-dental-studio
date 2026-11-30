@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Button, buttonClasses } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
@@ -47,17 +47,6 @@ export type ArcoMedidor = {
   zonas?: Zona[]
   /** Sin esto el arco es de sólo lectura (BMI). */
   onValor?: (v: number) => void
-}
-
-/** Los bordes de la zona normal, para marcarlos en la pista: "95" y "99.5". */
-export function bordesNormales(zonas: Zona[] | undefined, paso: number) {
-  if (!zonas) return []
-  const i = zonas.findIndex((z) => z.tono === 'ok')
-  if (i < 0) return []
-  const bordes: number[] = []
-  if (i > 0) bordes.push(Number((zonas[i - 1]!.hasta + paso).toFixed(1)))
-  if (i < zonas.length - 1) bordes.push(zonas[i]!.hasta)
-  return bordes
 }
 
 const tonoDe = (a: ArcoMedidor): Tono | null => (a.valor === null || !a.zonas ? null : zonaDe(a.valor, a.zonas).tono)
@@ -133,10 +122,6 @@ export function Medidor({ arcos, children }: { arcos: ArcoMedidor[]; children: R
               )}
               <circle className="perilla" cx={kx} cy={ky} r={8.5} fill="#fff" strokeWidth={2} stroke="transparent" />
               <circle cx={kx} cy={ky} r={5.5} style={{ fill: color }} />
-              {arcos.length === 1 && bordesNormales(a.zonas, a.paso).map((b) => {
-                const [tx, ty] = punto(r + PISTA / 2 + 10, fraccion(b, a.min, a.max))
-                return <text key={b} x={tx} y={ty} textAnchor="middle" dominantBaseline="middle" className="fill-ink-muted text-[10px]">{b}</text>
-              })}
             </g>
           )
         })}
@@ -157,6 +142,8 @@ function Lectura({ texto, unidad, chica }: { texto: string | null; unidad?: stri
 }
 
 /** Un campo con -/+ y las validaciones de Jira: sólo números y dentro del rango; si no, el mensaje y no se aplica. */
+const PASO = 'mx-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-medium hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4'
+
 export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, unidad, nombre: nombreProp }: {
   campo: CampoVital
   valor: number | null
@@ -191,18 +178,19 @@ export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, uni
   return (
     <div className="min-w-0 flex-1">
       {label !== '' && (label ?? campo.label) && <span className="mb-1 block text-center text-[12px] text-ink-medium">{label ?? campo.label}</span>}
-      <div className="flex items-center justify-center gap-1.5">
+      {/* Stepper: un solo campo con − y + adentro, como el resto de los formularios (clinical-mode.md, Vitals). */}
+      <div className={cn('flex h-9 items-center rounded-md border bg-surface shadow-xs', error ? 'border-field-error' : 'border-line focus-within:border-dash-blue')}>
         {!sinBotones && (
-          <button type="button" onClick={() => sumar(-1)} aria-label={`Decrease ${nombre}`} className={buttonClasses({ size: 'sm', iconOnly: true, className: 'rounded-full' })}><Minus /></button>
+          <button type="button" onClick={() => sumar(-1)} disabled={valor !== null && valor <= campo.min} aria-label={`Decrease ${nombre}`} className={PASO}><Minus /></button>
         )}
         <input
           value={texto} onChange={(e) => escribir(e.target.value)} inputMode="decimal" aria-label={nombre} aria-invalid={!!error}
           placeholder={sinBotones ? '0' : undefined}
-          className={cn('h-8 w-full min-w-0 rounded-md border text-center text-[13px] font-medium tabular-nums focus:outline-none', error ? 'border-field-error' : 'focus:border-dash-blue border-line')}
+          className="h-full w-full min-w-0 bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums placeholder:font-normal placeholder:text-ink-faint focus:outline-none"
         />
-        {unidad && <span className="shrink-0 text-[12px] text-ink-muted">{unidad}</span>}
+        {unidad && <span className="shrink-0 pr-3 text-[12px] text-ink-muted">{unidad}</span>}
         {!sinBotones && (
-          <button type="button" onClick={() => sumar(1)} aria-label={`Increase ${nombre}`} className={buttonClasses({ size: 'sm', iconOnly: true, className: 'rounded-full' })}><Plus /></button>
+          <button type="button" onClick={() => sumar(1)} disabled={valor !== null && valor >= campo.max} aria-label={`Increase ${nombre}`} className={PASO}><Plus /></button>
         )}
       </div>
       {error && <p role="alert" className="mt-1 text-center text-[11px] text-field-error">{error}</p>}
@@ -210,9 +198,11 @@ export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, uni
   )
 }
 
-/** La card de cada vital: título, pill de la categoría, medidor, campos y el rango. */
+/** La card de cada vital: título, pill de la categoría, medidor, campos y el rango. Sólo los textos de red.dev. */
 function TarjetaVital({ titulo, subtitulo, categoria, tono, medidor, children, pie }: {
-  titulo: string; subtitulo: string; categoria?: string; tono?: Tono; medidor: ReactNode; children?: ReactNode; pie: ReactNode
+  titulo: string; subtitulo: string; categoria?: string; tono?: Tono; medidor: ReactNode; children?: ReactNode
+  /** El rango, como red.dev; sin rango (BMI) no hay pie. */
+  pie?: string
 }) {
   return (
     <section aria-label={titulo} className={cn('flex flex-col p-4', TARJETA_PANEL)}>
@@ -224,19 +214,16 @@ function TarjetaVital({ titulo, subtitulo, categoria, tono, medidor, children, p
         {categoria && tono && <Pill className={cn('shrink-0', TONO[tono].pill)}>{categoria}</Pill>}
       </div>
       {medidor}
-      {children}
-      <div className="mt-3 space-y-0.5 text-[11px] text-ink-muted">{pie}</div>
+      {/* Campos y rango al pie: en una fila de cards quedan a la misma altura. */}
+      <div className="mt-auto">{children}</div>
+      {pie && (
+        <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-2.5 text-[12px]">
+          <span className="text-ink-muted">Range</span>
+          <span className="font-medium text-ink-medium tabular-nums">{pie}</span>
+        </p>
+      )}
     </section>
   )
-}
-
-const textoNormal = (zonas: Zona[] | undefined, paso: number, unidad: string) => {
-  const ok = zonas?.findIndex((z) => z.tono === 'ok') ?? -1
-  if (!zonas || ok < 0) return null
-  const [a, b] = bordesNormales(zonas, paso)
-  if (ok === 0) return `Normal: below ${(zonas[0]!.hasta + paso).toFixed(paso < 1 ? 1 : 0)} ${unidad}`
-  if (ok === zonas.length - 1) return `Normal: ${a} ${unidad} or more`
-  return `Normal: ${a} – ${b} ${unidad}`
 }
 
 type Valores = Record<'temperature' | 'respiration' | 'heart-rate' | 'spo2' | 'systolic' | 'diastolic' | 'weight' | 'ft' | 'in' | 'cm', number | null>
@@ -320,9 +307,9 @@ export function VitalsPanel() {
         </>
       }
       pie={
-        vista === 'Weight' ? <p>Range: {peso.min} - {peso.max} {unidadPeso === 'lb' ? 'lbs' : 'kg'}</p>
-          : vista === 'Height' ? <p>Range: {modoAltura === 'cm' ? `${ALTURA_CM.min} - ${ALTURA_CM.max} cm` : `${ALTURA_IN.min} - ${ALTURA_IN.max} in`}</p>
-            : <><p>Calculated from weight and height.</p><p>Normal weight: 18.5 – 24.9</p></>
+        vista === 'Weight' ? `${peso.min} – ${peso.max} ${unidadPeso}`
+          : vista === 'Height' ? (modoAltura === 'cm' ? `${ALTURA_CM.min} – ${ALTURA_CM.max} cm` : `${ALTURA_IN.min} – ${ALTURA_IN.max} in`)
+            : undefined
       }
     >
       {vista === 'Weight' && (
@@ -348,9 +335,6 @@ export function VitalsPanel() {
       {vista === 'BMI' && errorBmi && (
         <p role="alert" className="mt-3 text-center text-[11px] text-field-error">BMI calculation error. Check weight and height values.</p>
       )}
-      {vista === 'BMI' && kg === null && pulgadas === null && (
-        <p className="mt-3 text-center text-[12px] text-ink-muted">Add weight and height to calculate the BMI.</p>
-      )}
     </TarjetaVital>
   )
 
@@ -373,7 +357,7 @@ export function VitalsPanel() {
               </Medidor>
             </div>
           }
-          pie={<><p>Outer arc systolic · inner arc diastolic · Normal: below 120/80 mmHg</p><p>Range: Systolic 50-250 | Diastolic 30-150 mmHg</p></>}
+          pie={`Systolic ${SISTOLICA.min} – ${SISTOLICA.max} · Diastolic ${DIASTOLICA.min} – ${DIASTOLICA.max} mmHg`}
         >
           <div className="mt-3 flex items-start gap-2">
             <CampoVitalInput campo={SISTOLICA} valor={v.systolic} onChange={poner('systolic')} />
@@ -393,7 +377,7 @@ export function VitalsPanel() {
                   </Medidor>
                 </div>
               }
-              pie={<><p>{textoNormal(campo.zonas, campo.paso, unidad)}</p><p>Range: {campo.min} - {campo.max} {unidad}</p></>}
+              pie={`${campo.min} – ${campo.max} ${unidad}`}
             >
               <div className="mt-3 flex"><CampoVitalInput campo={campo} valor={valor} onChange={poner(id)} label="" nombre={titulo} /></div>
             </TarjetaVital>

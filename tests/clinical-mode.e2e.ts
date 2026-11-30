@@ -517,6 +517,5 @@ test('Vitals: categorías de Jira, BMI calculado y Save al historial', async ({ 
   await expect(screen.getByText('Vital measures saved.')).toBeVisible()
   await screen.getByRole('button', 'Vital measures').tap()
   const flotante = screen.getByRole('dialog', 'Vital measures')
-  await flotante.getByRole('tab', 'Table').tap()
-  await expect(flotante.getByText(/Showing 1 to 6 of 6 results/)).toBeVisible()
+  await expect(flotante.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
 })

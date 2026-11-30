@@ -91,7 +91,7 @@ export const lbDe = (kg: number) => kg / LB_A_KG
 export const bmiDe = (kg: number | null, metros: number | null) =>
   kg === null || !metros ? null : Math.round((kg / (metros * metros)) * 100) / 100
 
-/* El historial de Vital measures (CON-1576), del más viejo al más nuevo. */
+/* El historial de Vital measures (CON-1576), del más viejo al más nuevo: 14 registros, así la tabla muestra su paginado. */
 export type RegistroVital = {
   id: string; fecha: string; hora: string
   sistolica?: number; diastolica?: number; respiracion?: number; temperatura?: number; pulso?: number; spo2?: number
@@ -102,6 +102,15 @@ const conBmi = (r: RegistroVital): RegistroVital =>
   r.pesoLb && r.alturaIn ? { ...r, bmi: bmiDe(kgDe(r.pesoLb, 'lb'), r.alturaIn * 0.0254) ?? undefined } : r
 
 export const HISTORIAL_VITALES: RegistroVital[] = [
+  { id: 'v-9', fecha: '01/08/2025', hora: '09:30 AM', sistolica: 116, diastolica: 74, respiracion: 15, temperatura: 97.8, pulso: 68, spo2: 99, pesoLb: 176, alturaIn: 69 },
+  { id: 'v-8', fecha: '02/19/2025', hora: '11:15 AM', sistolica: 119, diastolica: 77, respiracion: 16, temperatura: 98.1, pulso: 70, spo2: 98, pesoLb: 177, alturaIn: 69 },
+  { id: 'v-7', fecha: '04/03/2025', hora: '02:05 PM', sistolica: 121, diastolica: 78, respiracion: 16, temperatura: 98.4, pulso: 74, spo2: 98, pesoLb: 178, alturaIn: 69 },
+  { id: 'v-6', fecha: '05/27/2025', hora: '10:20 AM', sistolica: 117, diastolica: 75, respiracion: 14, temperatura: 97.9, pulso: 66, spo2: 99, pesoLb: 177, alturaIn: 69 },
+  { id: 'v-5', fecha: '07/10/2025', hora: '03:40 PM', sistolica: 126, diastolica: 82, respiracion: 18, temperatura: 98.7, pulso: 79, spo2: 97, pesoLb: 179, alturaIn: 69 },
+  { id: 'v-4', fecha: '08/21/2025', hora: '09:00 AM', sistolica: 122, diastolica: 79, respiracion: 17, temperatura: 98.3, pulso: 75, spo2: 98, pesoLb: 180, alturaIn: 69 },
+  { id: 'v-3', fecha: '10/02/2025', hora: '01:10 PM', sistolica: 128, diastolica: 83, respiracion: 19, temperatura: 99.0, pulso: 83, spo2: 96, pesoLb: 181, alturaIn: 69, nota: 'Mild anxiety before the procedure.' },
+  { id: 'v-2', fecha: '11/13/2025', hora: '10:45 AM', sistolica: 120, diastolica: 78, respiracion: 16, temperatura: 98.2, pulso: 72, spo2: 98, pesoLb: 180, alturaIn: 69 },
+  { id: 'v-1', fecha: '12/18/2025', hora: '04:15 PM', sistolica: 123, diastolica: 80, respiracion: 17, temperatura: 98.5, pulso: 77, spo2: 97, pesoLb: 181, alturaIn: 69 },
   { id: 'v1', fecha: '03/14/2026', hora: '09:10 AM', sistolica: 118, diastolica: 76, respiracion: 16, temperatura: 97.9, pulso: 72, spo2: 98, pesoLb: 182, alturaIn: 69 },
   { id: 'v2', fecha: '05/02/2026', hora: '10:40 AM', sistolica: 124, diastolica: 79, respiracion: 18, temperatura: 98.2, pulso: 76, spo2: 97, pesoLb: 184, alturaIn: 69 },
   { id: 'v3', fecha: '06/11/2026', hora: '01:30 PM', sistolica: 132, diastolica: 84, respiracion: 17, temperatura: 98.6, pulso: 81, spo2: 96, pesoLb: 186, alturaIn: 69 },

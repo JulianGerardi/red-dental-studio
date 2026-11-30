@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
+### Clinical Mode: Vitals sin Trend, tabla estándar, stepper y textos de red.dev (#PR)
+- **`VitalMeasuresFlotante`**: sólo la tabla, como red.dev; se van `TendenciaVital`, las pestañas Trend/Table y la story
+  Trend. Card y pie como la Problem List; columna "Taken at". `HISTORIAL_VITALES` pasa a 14 registros (se ve el paginado).
+- **`CampoVitalInput`**: un solo campo de 36 px con − y + adentro (fantasma, se apagan en el mínimo / máximo).
+- **Cards**: sólo título, subtítulo y rango (los textos de red.dev); el rango es el pie (`pie?: string`, BMI sin pie) y
+  campos + pie van abajo para alinear las filas. Se van `bordesNormales`, `textoNormal` y los números de la pista.
+
 ### PDFs exportados: aceptación y rechazo del caso al día ([#247](https://github.com/JulianGerardi/red-dental-studio/pull/247))
 - `public/pdfs/treatment-acceptance.*`, `treatment-refusal.*` y `pdfs.json` regenerados con `npm run pdfs:exportar`: el
   backend baja las plantillas nuevas del #246. Al cambiar una plantilla, correr el export en el mismo PR.
