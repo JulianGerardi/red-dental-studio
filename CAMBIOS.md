@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards
+### Figma: 🧍 Patients recapturada con Recent Patients de 4 cards ([#272](https://github.com/JulianGerardi/red-dental-studio/pull/272))
 - **Figma Flows:** la página de Patients (7 flujos, 25 pantallas) recapturada después de #269: *Recent Patients* muestra
   4 cards, igual que la app. Conectada a la library (0 instancias locales). Sin cambios en la app.
 
