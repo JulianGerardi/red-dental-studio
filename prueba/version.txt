@@ -1,1 +1,1 @@
-claude/documents-tabla 119a6fb38a02ddea1823f6ec0639ddbee341d4a1
+claude/figma-pending-documents 0f7af54bf23e1500d9d9de126c8ff449493c34e0
