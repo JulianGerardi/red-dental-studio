@@ -1,1 +1,1 @@
-claude/figma-header-recaptura bbeda87eb23c36feeb8a0e90908b1dd3f86a4cfd
+claude/menus-kebab-estandar 5f2b4f5f6cd6a7690b9240fd285771761e1eb196
