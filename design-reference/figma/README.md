@@ -969,7 +969,7 @@ calendario tenía la barra recta, sin redondeo de ese lado y sin stroke. Sin his
    Dashboard siguen *Reason for visit* con la tabla de procedimientos, peso, altura, teléfono, última visita y seguro.
 5. **Ícono de las notificaciones** (campana y pantalla) en cuadrado celeste (`rounded-lg`, `info-bg`, ícono
    `dash-busy-fg`), como Pending task y las métricas del Dashboard: el círculo no se usaba en ningún otro lado.
-6. **Un ícono que nombra algo va en cuadrado celeste: `CAJA_ICONO`** (`lib/estilos`, 2026-11-30). Pending
+6. **Un ícono que nombra algo va en cuadrado celeste: `CAJA_ICONO`** (`lib/estilos`, 2026-11-30). Pending documents, Pending
    task, notificaciones (campana y pantalla), los bloques clínicos del Patient Dashboard y los contadores de Clinical
    Mode. El tamaño lo pone cada uso (36, 32 o 20 px dentro de un botón chico). Un ícono que *hace* algo no va acá: es
    `ICONO_SUELTO`.
