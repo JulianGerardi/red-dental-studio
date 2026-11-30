@@ -45,8 +45,8 @@ export function Topbar({
     <header className="h-16 shrink-0 bg-surface sm:pr-6">
       {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4 md:px-6')}>
-      {/* El contexto a la izquierda (saludo con la fecha y la location) y las acciones a la derecha (header-sidebar.md,
-          2026-11-30). Al bajar el ancho cae primero el saludo y después la location. */}
+      {/* El saludo a la izquierda; la location, la campana y el perfil a la derecha (header-sidebar.md, 2026-11-30).
+          Al bajar el ancho cae primero el saludo y después la location. */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 xl:gap-6">
       <div className="flex min-w-0 shrink-0 items-center gap-3.5">
         {/* Sólo en celular abre el menú; desde md colapsar está al pie del Sidebar (header-sidebar.md, 2026-11-30). */}
@@ -65,13 +65,12 @@ export function Topbar({
         </button>
 
         <Saludo className="hidden lg:flex" />
-        <span aria-hidden className="hidden h-8 w-px shrink-0 bg-line lg:block" />
-        <span className="hidden shrink-0 md:block">
-          <LocationSelector />
-        </span>
       </div>
 
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-4 xl:gap-6">
+        <span className="hidden shrink-0 md:block">
+          <LocationSelector />
+        </span>
         <Campana items={notificaciones} ocultas={ocultasDelBanner} onVolverAlBanner={onVolverAlBanner} onAbrir={onAbrirNotificacion} onMarcarTodasLeidas={onMarcarTodasLeidas} />
       </div>
 
