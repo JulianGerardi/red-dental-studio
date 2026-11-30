@@ -5165,25 +5165,27 @@ profesionales (+N), cantidad de findings y **Reviewed** si el estudio tiene una 
 profesional; vacío "No exams found". El botón pasa a **Add Exam**, el nombre de red.dev (abre la misma subida de antes).
 
 **Visor** (`RadiographyViewer`), **vista propia, no drawer** (Julián, misma fecha: "el drawer superpuesto ahí no va… tenés
-que manipular más información"). Al abrir un estudio la grilla se reemplaza por una vista de trabajo (opción **B**,
-elegida entre dos que se le mostraron con capturas):
+que manipular más información"). Al abrir un estudio la grilla se reemplaza por una vista de trabajo con **la misma
+geometría que los otros exámenes** (Julián: "debería tener la misma proporción que los exámenes extra oral"):
 
-- Arriba, **All exams** para volver, el título y los profesionales.
-- Una **franja con los estudios** del paciente (`ListaEstudios horizontal`): fecha, imágenes y findings; se cambia de
-  estudio sin volver, también en celular. La opción A los ponía en una columna a la izquierda, que achicaba la placa y no
-  existía en celular.
-- La card del visor con las **placas en columna** al costado de la imagen (`TiraPlacas vertical`, en fila debajo de `lg`)
-  y la placa sobre el **lienzo punteado** de los charts (`LIENZO_CHART`), como el odontograma.
-- Los findings a la derecha.
+- A la izquierda, el panel de findings de 300 px, como `ExamLayout`.
+- A la derecha, la fila de acciones (**All exams**, el estudio, los profesionales, el zoom y **Add finding**) y el lienzo
+  punteado de los charts (`LIENZO_CHART`) con todo el resto: las placas del estudio en columna y la placa lo más grande
+  que entra (unos 780×570 a 1440×900).
+- **Cambiar de estudio** sin volver: el botón con la fecha ("05/14/2026 · Image 1 of 3") abre la lista de estudios
+  (`ListaEstudios`) en un popover. Antes fue una columna a la izquierda (opción A) y después una franja arriba (opción
+  B); las dos le quitaban alto a la placa.
 
 **Fondo negro descartado** (Julián: "el background negro no va"): se probó la placa sobre un panel negro, tipo visor de
 radiología, y no entraba con el resto de Clinical Mode.
 
-La placa se achica según el alto de la ventana para que la vista entre sin scroll a 1440×900. New Condition abre su
-drawer solo, no uno encima de otro. En red.dev el visor es un drawer.
+New Condition abre su drawer solo, no uno encima de otro. En red.dev el visor es un drawer.
 
-**Número de la lista**: en la columna de findings el número no se agranda al resaltar (sólo el anillo azul), y el fondo
-del hover envuelve la fila completa. Agrandado, el scroll de la lista lo recortaba (Julián, misma fecha).
+**Número en la card** (`FilaHallazgo`): va adentro del encabezado, antes del estado, en un círculo chico con el color del
+estado, igual al punto de la placa (`FindingCard` suma la ranura `marca`). Se mostraron tres variantes con capturas
+(A adentro del encabezado, B "#1" en texto, C pestaña de color) y Julián eligió la A. El número afuera de la card, a la
+izquierda, se agrandaba al resaltar y el scroll de la lista lo recortaba; el resaltado ahora es un anillo alrededor de la
+card, con aire para que no se corte.
 
 - **Puntos numerados con el color del estado** (`STATUS_STYLE`, el de las cards). En red.dev son círculos azules iguales y
   hay que pasar el mouse por cada uno para saber qué es. Tooltip: condición, área, estado y fecha.
