@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{a as t,s as n}from"./RadiographyViewer-BT3ptfCF.js";import{_ as r,o as i}from"./clinical-mode-Bf4rcq7M.js";var a,o,s,c;function l(){return(l=e((()=>{r(),n(),a={title:`Modules/Clinical/RadiographyViewer`,component:t,parameters:{layout:`padded`,docs:{story:{inline:!1,iframeHeight:820}}},args:{estudios:i,estudio:i[0],onCambiarEstudio:()=>{},onVolver:()=>{},onAgregarImagenes:()=>{},onBorrarPlaca:()=>{},reviews:[],onReview:()=>{}}},o={},s={args:{estudio:i[1]}},c=[`Default`,`EmptyImage`],o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  args: {
+    estudio: ESTUDIOS_RX[1]
+  }
+}`,...s.parameters?.docs?.source}}}})))()}l();export{o as Default,s as EmptyImage,c as __namedExportsOrder,a as default};
