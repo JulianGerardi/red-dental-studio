@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
+import { CapaActiva } from '@/lib/movimiento'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 
 /* Botonera de Clinical Mode. Las pestañas son las de siempre; el switch Overview / Exams / Records (ui/tabs) vuelve al
@@ -37,20 +38,23 @@ export function ClinicalToolbar({
       {/* Las opciones del switch y las pestañas miden lo mismo: 32 px, radio 8 y letra de 12 px; en desktop las pestañas
           se reparten el ancho hasta el borde de la card, en angosto scrollean (clinical-mode.md, 2026-11-28). */}
       <div className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 py-1">
-        <div className="flex w-max items-center gap-2 lg:w-full">
-          {items.map((p) => {
-            const on = p === pestana
-            return (
-              <button
-                key={p}
-                onClick={() => onPestana(p)}
-                aria-current={on ? 'page' : undefined}
-                className={buttonClasses({ variant: on ? 'primary' : 'secondary', size: 'md', className: 'rounded-lg text-[12px] lg:grow' })}
-              >
-                {p}
-              </button>
-            )
-          })}
+        {/* Todas blancas debajo; el azul de la elegida viaja con su texto (CapaActiva, README de movimiento). */}
+        <div className="group/fila relative flex w-max items-center gap-2 lg:w-full">
+          {items.map((p) => (
+            <button
+              key={p}
+              onClick={() => onPestana(p)}
+              aria-current={p === pestana ? 'page' : undefined}
+              className={buttonClasses({ variant: 'secondary', size: 'md', className: 'rounded-lg text-[12px] lg:grow' })}
+            >
+              {p}
+            </button>
+          ))}
+          <CapaActiva
+            todos="button" activa='[aria-current="page"]' clave={`${juego.current}${pestana}`}
+            etiquetas={items.map((p) => ({ contenido: p, className: 'text-[12px] font-medium' }))}
+            className="bg-dash-blue text-white group-has-[[aria-current=page]:hover]/fila:bg-dash-blue-hover group-has-[[aria-current=page]:active]/fila:bg-dash-blue-active dark:shadow-glow"
+          />
         </div>
       </div>
     </div>

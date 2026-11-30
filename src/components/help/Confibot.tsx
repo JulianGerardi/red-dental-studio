@@ -237,6 +237,16 @@ export function Confibot({
 }) {
   const [borrador, setBorrador] = useState('')
   const [historial, setHistorial] = useState<Mensaje[]>(() => historialInicial ?? cargarHistorial())
+  /* Lo que ya estaba al abrir no se anima; lo nuevo entra, y la respuesta llega después de "pensar" un momento. */
+  const [yaEstaban] = useState(historial.length)
+  const [pensando, setPensando] = useState(false)
+  const espera = useRef(0)
+  const pendiente = useRef<Mensaje | null>(null)
+  /* Si la hoja se cierra mientras piensa, la respuesta igual queda guardada para la próxima vez que se abra. */
+  useEffect(() => () => {
+    clearTimeout(espera.current)
+    if (pendiente.current && !historialInicial) localStorage.setItem(CLAVE_HISTORIAL, JSON.stringify([...cargarHistorial(), pendiente.current]))
+  }, [historialInicial])
   const listaRef = useRef<HTMLDivElement>(null)
   const ultimaRef = useRef<HTMLDivElement>(null)
 
@@ -247,13 +257,27 @@ export function Confibot({
   useEffect(() => {
     if (!abierto) return
     ultimaRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  }, [historial, abierto])
+  }, [historial, abierto, pensando])
 
   function preguntar(pregunta: string) {
     const q = pregunta.trim()
     if (!q) return
     setBorrador('')
-    setHistorial((h) => [...h, { de: 'user', texto: q }, buscarRespuesta(q)])
+    clearTimeout(espera.current)
+    if (pendiente.current) setHistorial((h) => [...h, pendiente.current!])
+    const respuesta = buscarRespuesta(q)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setHistorial((h) => [...h, { de: 'user', texto: q }, respuesta])
+      return
+    }
+    setHistorial((h) => [...h, { de: 'user', texto: q }])
+    setPensando(true)
+    pendiente.current = respuesta
+    espera.current = window.setTimeout(() => {
+      pendiente.current = null
+      setPensando(false)
+      setHistorial((h) => [...h, respuesta])
+    }, 650)
   }
 
   /* Cierra con Escape o con un clic afuera, como la card de PatientInSessionPopup (Julián, 2026-10-27: la
@@ -353,7 +377,10 @@ export function Confibot({
 
         {historial.map((m, i) =>
           m.de === 'bot' ? (
-            <div key={i} ref={i === historial.length - 1 ? ultimaRef : undefined} className="flex flex-col gap-2">
+            <div
+              key={i} ref={i === historial.length - 1 ? ultimaRef : undefined}
+              className={cn('flex flex-col gap-2', i >= yaEstaban && 'origin-top-left motion-safe:animate-[mensaje-in_var(--duracion-lenta)_var(--ease-fluido)]')}
+            >
               <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-surface-slate px-3 py-2 text-[13px] leading-relaxed text-ink">
                 {m.texto}
               </div>
@@ -379,11 +406,25 @@ export function Confibot({
           ) : (
             <div
               key={i} ref={i === historial.length - 1 ? ultimaRef : undefined}
-              className="bg-dash-blue ml-auto max-w-[90%] rounded-2xl rounded-tr-sm px-3 py-2 text-[13px] leading-relaxed text-white"
+              className={cn(
+                'bg-dash-blue ml-auto max-w-[90%] rounded-2xl rounded-tr-sm px-3 py-2 text-[13px] leading-relaxed text-white',
+                i >= yaEstaban && 'origin-bottom-right motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]',
+              )}
             >
               {m.texto}
             </div>
           ),
+        )}
+
+        {pensando && (
+          <div
+            ref={ultimaRef} role="status" aria-label="Confibot is typing"
+            className="flex w-fit origin-top-left items-center gap-1 rounded-2xl rounded-tl-sm bg-surface-slate px-3 py-3 motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]"
+          >
+            {[0, 1, 2].map((n) => (
+              <span key={n} className="size-1.5 rounded-full bg-ink-muted animate-[punto_900ms_ease-in-out_infinite]" style={{ animationDelay: `${n * 120}ms` }} />
+            ))}
+          </div>
         )}
 
         <div className="flex flex-col gap-1.5 pt-1">

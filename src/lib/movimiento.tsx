@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 
 /* Fondo que se desliza entre los ítems de una lista en vez de prenderse y apagarse en cada uno (propuesta de
    microanimaciones, referencia fluidfunctionalism.com). */
 
-type Caja = { x: number; y: number; w: number; h: number }
+export type Caja = { x: number; y: number; w: number; h: number }
 export type Deslizable = { caja: Caja | null; visible: boolean; viaja: boolean }
 
 const OCULTO: Deslizable = { caja: null, visible: false, viaja: false }
 
-function medir(cont: HTMLElement, el: HTMLElement): Caja {
+export function medir(cont: HTMLElement, el: HTMLElement): Caja {
   const c = cont.getBoundingClientRect()
   const r = el.getBoundingClientRect()
   return { x: r.left - c.left + cont.scrollLeft - cont.clientLeft, y: r.top - c.top + cont.scrollTop - cont.clientTop, w: r.width, h: r.height }
@@ -78,11 +78,13 @@ export function useHoverFluido(ref: RefObject<HTMLElement | null>, selector: str
 }
 
 /** El fondo que se mueve. Va primero adentro de un contenedor `relative`; los ítems, con `relative` para quedar arriba. */
-export function Deslizador({ estado, velocidad = 'rapida', className }: {
+export function Deslizador({ estado, velocidad = 'rapida', className, radio }: {
   estado: Deslizable
   /** rapida: hover · media: el activo de tabs y navegación. */
   velocidad?: 'rapida' | 'media'
   className?: string
+  /** El radio del ítem que cubre, si no es el de la clase. */
+  radio?: string
 }) {
   if (!estado.caja) return null
   const { x, y, w, h } = estado.caja
@@ -96,8 +98,77 @@ export function Deslizador({ estado, velocidad = 'rapida', className }: {
         velocidad === 'media' ? 'duration-(--duracion-media)' : 'duration-(--duracion-rapida)',
         className,
       )}
-      style={{ transform: `translate(${x}px, ${y}px)`, width: w, height: h, opacity: estado.visible ? 1 : 0 }}
+      style={{ transform: `translate(${x}px, ${y}px)`, width: w, height: h, opacity: estado.visible ? 1 : 0, borderRadius: radio }}
     />
+  )
+}
+
+/* Cada ítem medido, en orden, con su radio; y el tamaño del contenido del contenedor (con lo que queda fuera del scroll). */
+function useCajas(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown) {
+  const [medidas, setMedidas] = useState<{ cajas: (Caja & { r: string })[]; ancho: number; alto: number }>({ cajas: [], ancho: 0, alto: 0 })
+  useLayoutEffect(() => {
+    const cont = ref.current
+    if (!cont) return
+    const items = () => [...cont.querySelectorAll<HTMLElement>(selector)]
+    const actualizar = () => setMedidas({
+      cajas: items().map((el) => ({ ...medir(cont, el), r: getComputedStyle(el).borderRadius })),
+      ancho: cont.scrollWidth,
+      alto: cont.scrollHeight,
+    })
+    actualizar()
+    const ro = new ResizeObserver(actualizar)
+    ro.observe(cont)
+    for (const el of items()) ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref, selector, clave])
+  return medidas
+}
+
+export type Etiqueta = { contenido: ReactNode; className?: string }
+
+/** El activo de un grupo de opciones (tabs, botonera): un fondo que viaja de una opción a otra llevando el texto blanco
+    recortado a su forma, así fondo y texto cambian juntos en vez de fundirse dos botones a la vez. Va como último hijo del
+    contenedor (`relative`); `etiquetas` repite, en orden, el contenido de cada ítem de `todos` como se ve activo. */
+export function CapaActiva({ todos, activa, clave, etiquetas, className }: {
+  todos: string
+  activa: string
+  clave: unknown
+  etiquetas: Etiqueta[]
+  /** El fondo y el color del texto (ej. `bg-dash-blue text-white`). */
+  className?: string
+}) {
+  /* El contenedor es el padre de la capa: su ref ya está puesta cuando corren estos efectos (la del padre todavía no). */
+  const capa = useRef<HTMLDivElement>(null)
+  const contenedor = useRef({ get current() { return capa.current?.parentElement ?? null } }).current
+  const indicador = useIndicador(contenedor, activa, clave)
+  const { cajas, ancho, alto } = useCajas(contenedor, todos, clave)
+  const c = indicador.caja ?? { x: 0, y: 0, w: 0, h: 0 }
+  const r = cajas.find((k) => k.x === c.x && k.w === c.w)?.r ?? '6px'
+  return (
+    <div
+      ref={capa}
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute top-0 left-0 ease-fluido duration-(--duracion-media)',
+        indicador.viaja ? 'transition-[clip-path,opacity,background-color]' : 'transition-[opacity,background-color]',
+        'motion-reduce:transition-opacity',
+        className,
+      )}
+      style={{
+        width: ancho, height: alto, opacity: indicador.visible && indicador.caja ? 1 : 0,
+        clipPath: `inset(${c.y}px ${ancho - c.x - c.w}px ${alto - c.y - c.h}px ${c.x}px round ${r})`,
+      }}
+    >
+      {etiquetas.map((e, i) => cajas[i] && (
+        <span
+          key={i}
+          className={cn('absolute flex items-center justify-center whitespace-nowrap', e.className)}
+          style={{ left: cajas[i].x, top: cajas[i].y, width: cajas[i].w, height: cajas[i].h }}
+        >
+          {e.contenido}
+        </span>
+      ))}
+    </div>
   )
 }
 

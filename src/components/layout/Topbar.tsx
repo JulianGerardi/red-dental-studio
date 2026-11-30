@@ -206,7 +206,7 @@ export function Campana({
                 className="items-start gap-2.5 py-2.5 pl-1.5"
               >
                 {/* La misma fila que Notifications: punto, ícono en cuadrado celeste y negrita si no se leyó (notifications.md, 2026-11-28). */}
-                <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
+                <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full bg-dash-blue transition-[scale,opacity] duration-(--duracion-media) ease-fluido', n.estado !== 'unread' && 'scale-0 opacity-0')} />
                 <span className={cn(CAJA_ICONO, 'size-8')}>
                   <n.icon className="size-4" />
                 </span>
