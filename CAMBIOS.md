@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
+### PDFs exportados: aceptación y rechazo del caso al día ([#247](https://github.com/JulianGerardi/red-dental-studio/pull/247))
+- `public/pdfs/treatment-acceptance.*`, `treatment-refusal.*` y `pdfs.json` regenerados con `npm run pdfs:exportar`: el
+  backend baja las plantillas nuevas del #246. Al cambiar una plantilla, correr el export en el mismo PR.
+
 ### Clinical Mode: Vitals como red.dev y gráficos rediseñados ([#248](https://github.com/JulianGerardi/red-dental-studio/pull/248))
 - **Datos nuevos** en `src/data/vitales.ts`: rangos, zonas y categorías de Jira (CON-2806, CON-2827 a CON-2830, CON-3188),
   conversiones lb/kg y ft/in/cm, BMI e historial de ejemplo. Se van de `data/clinical-mode` `VITALES`, `VITAL_COLOR` y
