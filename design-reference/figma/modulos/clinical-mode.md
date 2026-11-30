@@ -5361,3 +5361,48 @@ código (en la ubicación Abril no hay paciente con encuentro para capturarlo) y
   apagados llevan el tooltip "You cannot perform actions without an active encounter." (`MotivoSinEncuentro`); tocar la
   placa lo avisa en un toast y el menú de estados lo dice arriba. Se va `AvisoEncuentro` como aviso (el archivo queda con
   `useConEncuentro`, `SIN_ENCUENTRO_ACCIONES` y `MotivoSinEncuentro`).
+
+### Radiographic: la lógica de red.dev que faltaba (2026-11-30, octava vuelta)
+
+Julián pidió el bloque de textos sólo si está en red.dev y después "avanzá con lo que veas de flujo y lógica que no
+tengamos en nuestra app que sí en red". Leído del código de red.dev:
+
+- **Review Exam** (todos los exámenes, `ExamPanelHeader review`): un review por profesional por día; después el botón dice
+  *Reviewed* y queda apagado con "You have already reviewed this exam."; sin findings en el examen no se puede revisar
+  ("This exam cannot be reviewed because no conditions are registered."). La nota tiene tope de 250 caracteres (con
+  contador) y al guardar avisa "Exam has been successfully reviewed.".
+- **No Finding** (todos los exámenes, `ExamPanelHeader noFinding`): era un botón muerto. Ahora pregunta "Mark as No
+  Findings" / "Are you sure you want to mark this exam as No Findings?" y deja el finding *No Findings* (Mouth). Apagado,
+  con su motivo, si el examen ya tiene condiciones ("…because conditions are already present.") o si ya se marcó hoy
+  ("You have already marked this exam as No Findings."). En Radiographic el finding es del estudio entero
+  (`Finding.estudioRx`) y va arriba de la lista, sin punto. Las reglas miran los findings de ese examen
+  (`reglasReview`, `reglasNoFinding` en `ExamLayout`).
+- **Profesionales del estudio** (CON-1659, "providers que colaboraron"): quien carga un finding, un review, No Findings o
+  placas pasa a figurar en el estudio.
+- **Grilla sin estudios**: "There are no results for this exam" (el vacío de red.dev).
+- **Aviso al guardar un finding** sobre la placa: "The condition has been successfully saved to the exam." (CON-2069).
+- **Textos que no se tocaron** (el md de Julián no se pudo leer: es una sesión compartida): *Select File*/*Continue* de la
+  subida (el diseño queda), mayúsculas del menú de estados (regla de la app, commit d8e1fb8) y el título del diálogo de
+  review.
+
+## Findings, avisos y área elegida, con las piezas del sistema (2026-11-30)
+
+Pedido de Julián sobre Radiographic y los drawers de findings, con capturas. Sin historia de Jira: es normalización
+visual del design system (README, *Seleccionado* y *Globos y hovers*).
+
+- **Estado del finding = `ui/pill`** (`TONO_ESTADO` de `DatosHallazgo`, `size="sm"`), el mismo de Edit Finding y de
+  toda la app. Se va la píldora a mano sin borde con tilde / cruz (`FindingCard`, `OpcionFinding` de los buscadores) y el
+  punto con texto de `LinkedFindingCard`. `STATUS_STYLE` queda sólo con la barra y el punto de la placa (se fue el
+  `bg-[#fef2f2]` suelto).
+- **Card de finding en Radiographic**: elegida con `TARJETA_SELECCIONADA` y hover gris (`surface-muted`), como
+  ConfirmProcedureDialog y el resto de las cards; antes, anillo azul (elegida) y anillo azul tenue (hover).
+  `LinkedDiagnosisCard` pasa de borde azul a `TARJETA_INTERNA` + `TARJETA_SELECCIONADA`.
+- **Avisos = `ui/alert`**: "With nothing selected…" (paso Area), "The review is signed…" (Review exam), el aviso del
+  visor de documentos (`DocumentViewer notice`, ahora texto o `{ title, detail }`; el de firmar un procedimiento lleva
+  título y detalle) y el "required fields" del editor de Consents (`Uncompleted fields`, como Roles y Carriers).
+- **Lo elegido de sólo lectura = fila de dato, no chips** (Julián eligió entre fila, Pill neutral y texto): *Selected
+  surface* de Edit finding es un `FilaDato` con el ícono de superficie en el cuadrado azul (`CuadradoArea`, nuevo export
+  de `DatosHallazgo`) y "None" sin superficies; *Selected area* del paso Condition (Radiographic) es `FilaArea` con el
+  área que se guarda (`tratamientoDe`). Los chips con ✕ (lo elegido en el chart, que se puede sacar) siguen siendo `Chip`.
+- **Mouth se lee "Entire oral cavity"** en el valor del área (Radiographic, No finding), como ya lo hacían los
+  procedimientos: la fila decía "Mouth · Mouth".

@@ -8,13 +8,14 @@ export type FindingStatus =
   | 'Active' | 'Monitoring' | 'In treatment' | 'Treated' | 'Externally treated'
   | 'No treatment needed' | 'Patient declined' | 'Clinic declined' | 'Discarded' | 'Referred'
 
-const GREEN = { badge: 'bg-dash-ok-bg text-dash-ok-fg', rail: 'border-l-dash-ok-fg', dot: 'bg-dash-ok-fg', text: 'text-dash-ok-fg', good: true }
-const BLUE = { badge: 'bg-dash-count-bg text-dash-blue', rail: 'border-l-dash-blue', dot: 'bg-dash-blue', text: 'text-dash-blue', good: true }
-const RED = { badge: 'bg-[#fef2f2] text-field-error', rail: 'border-l-field-error', dot: 'bg-field-error', text: 'text-field-error', good: false }
-const PURPLE = { badge: 'bg-purple-bg text-purple-fg', rail: 'border-l-purple-fg', dot: 'bg-purple-fg', text: 'text-purple-fg', good: false }
-const AMBER = { badge: 'bg-warn-bg text-warn-fg', rail: 'border-l-warn-fg', dot: 'bg-warn-fg', text: 'text-warn-fg', good: false }
+const GREEN = { rail: 'border-l-dash-ok-fg', dot: 'bg-dash-ok-fg' }
+const BLUE = { rail: 'border-l-dash-blue', dot: 'bg-dash-blue' }
+const RED = { rail: 'border-l-field-error', dot: 'bg-field-error' }
+const PURPLE = { rail: 'border-l-purple-fg', dot: 'bg-purple-fg' }
+const AMBER = { rail: 'border-l-warn-fg', dot: 'bg-warn-fg' }
 
-export const STATUS_STYLE: Record<FindingStatus, { badge: string; rail: string; dot: string; text: string; good: boolean }> = {
+/* La barra y el punto de la placa; el estado en sí va en Pill con TONO_ESTADO (DatosHallazgo). */
+export const STATUS_STYLE: Record<FindingStatus, { rail: string; dot: string }> = {
   Active: GREEN, Monitoring: AMBER, 'In treatment': BLUE, Treated: GREEN, 'Externally treated': GREEN,
   'No treatment needed': RED, 'Patient declined': RED, 'Clinic declined': RED, Discarded: RED, Referred: PURPLE,
 }
@@ -118,6 +119,8 @@ export type Finding = {
   estimado?: EstimadoProcedimiento
   /** Radiographic: el punto marcado sobre una placa, en % del ancho y del alto de la imagen. */
   radiografia?: { estudio: string; placa: string; x: number; y: number }
+  /** Radiographic: un finding del estudio entero, sin punto (No Findings). */
+  estudioRx?: string
 }
 
 /* El área de tratamiento de un finding o procedimiento (CON-3700): el tipo -Tooth, Range, Quadrant, Arch, Mouth, o la

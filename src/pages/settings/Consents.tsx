@@ -16,6 +16,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { PROCEDURES } from '@/components/clinical/dental/data'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { Alert } from '@/components/ui/alert'
 
 /* Settings → Consents. Figma 4106:170620 ("New consent template"): lista de
    templates a la izquierda y editor del texto -las tres variantes del frame son
@@ -446,9 +447,7 @@ export function EditorTemplate({ actual, borrador, onBorrador, intentado, onCanc
       <EncabezadoEditor titulo={actual?.titulo ?? 'New template'} activo={actual?.activo} />
 
       {(faltaTitulo || faltaProcedimiento) && (
-        <div role="alert" className="rounded-md border border-dash-bad-fg/30 bg-dash-bad-bg px-3 py-2.5 text-[12px] font-medium text-dash-bad-fg">
-          All required fields marked with (*) must be completed before proceeding.
-        </div>
+        <Alert tone="danger" title="Uncompleted fields">All required fields marked with (*) must be completed before proceeding.</Alert>
       )}
 
       <SelectField
