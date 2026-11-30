@@ -10,6 +10,8 @@ export type Estimacion = {
   visitas?: Visita[]
   /** Lo fija Prototype controls: muestra el escenario elegido aunque el estado del caso diga otra cosa. */
   forzar?: 'editable' | 'bloqueada'
+  /** Cuándo se calculó ("Last calculated", como red.dev). */
+  calculado?: string
 }
 
 export type FilaEstimacion = {
@@ -24,9 +26,16 @@ export type FilaEstimacion = {
   seguro: number
   ajuste: number
   paciente: number
+  /** El ⓘ de Deductibles Applied, como red.dev: la categoría del CDT y lo que queda del deducible. */
+  tipoDeducible: string
+  deducibleRestante: number
 }
 
-export type TotalesEstimacion = Omit<FilaEstimacion, 'id' | 'codigo' | 'nombre' | 'cobertura'>
+export type TotalesEstimacion = Omit<FilaEstimacion, 'id' | 'codigo' | 'nombre' | 'cobertura' | 'tipoDeducible' | 'deducibleRestante'>
+
+/* Las categorías del CDT por el primer dígito del código (D0 Diagnostic services…). */
+const CATEGORIA_CDT = ['Diagnostic services', 'Preventive services', 'Restorative services', 'Endodontics', 'Periodontics', 'Prosthodontics, removable', 'Implant services', 'Oral and maxillofacial surgery', 'Orthodontics', 'Adjunctive general services']
+const categoriaCdt = (codigo: string) => CATEGORIA_CDT[Number(codigo.charAt(1))] ?? 'Other services'
 
 /* Cobertura por categoría del CDT: D0/D1 preventivo, D2-D4 básico, el resto mayor. */
 const cobertura = (codigo: string) => {
@@ -54,6 +63,7 @@ export function filasDeVisitas(visitas: Visita[]): { visita: string; filas: Fila
       return {
         id: p.id, codigo: p.codigo, nombre: p.nombre, cobrado, permitido, cobertura: pct, copago: 0, deducible,
         seguro, ajuste: redondear(cobrado - permitido), paciente: redondear(permitido - seguro),
+        tipoDeducible: categoriaCdt(p.codigo), deducibleRestante: redondear(deducibleRestante),
       }
     }),
   })).filter((g) => g.filas.length > 0)

@@ -52,11 +52,11 @@ const FIRMADO_PROVIDER = { provider_signed_date: 'November 25, 2026', provider_s
 const FIRMADO_PACIENTE = { patient_signed_date: 'November 25, 2026', patient_signature_image: '' }
 
 /* Patient acknowledgment del consentimiento: el mismo texto que la hoja de la app (settings/ConsentDocument). */
+/* Patient acknowledgment del consentimiento del procedimiento: los cuatro de red.dev (2026-11-29). */
 const RECONOCIMIENTOS = [
-  'I have read and understand the information provided regarding the proposed treatment.',
-  'I have had the opportunity to ask questions and have received satisfactory answers.',
-  'I understand the potential risks, benefits, and alternatives to the proposed treatment.',
-  'I understand that I may choose to decline the proposed treatment.',
+  'I have read and understood the information provided.',
+  'I had the opportunity to ask questions.',
+  'My questions were answered to my satisfaction.',
   'I voluntarily consent to the proposed treatment.',
 ]
 /* La descripción del procedimiento con sus findings y diagnósticos debajo, como los trae el evento del caso (CON-2204):
@@ -656,9 +656,10 @@ export const PDFS: Pdf[] = [
     categoria: 'Treatment & consent',
     nombre: 'Procedure consent',
     cuando: 'When the consent is requested; View consent and Download PDF in the treatment plan.',
-    firma: 'The patient (or legal guardian) and the provider.',
+    firma: 'The patient (or legal guardian).',
     origen: 'app',
     cambios: [
+      ['2026-11-29', 'Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
@@ -673,9 +674,9 @@ export const PDFS: Pdf[] = [
         { titulo: 'Clinical findings', bloques: [{ tipo: 'texto', texto: '{{clinical_findings}}' }] },
         { titulo: 'Nature of procedure', bloques: [{ tipo: 'texto', texto: '{{nature_of_procedure}}' }] },
         { titulo: 'Risk and complications', bloques: [{ tipo: 'lista', lista: 'risks', valor: '{{text}}', vacio: 'No content yet.' }] },
-        { titulo: 'Patient acknowledgment', bloques: [{ tipo: 'casillas', items: RECONOCIMIENTOS, marcada: 'patient_signed_date', aviso: 'All acknowledgment checkboxes must be completed before the patient can sign the consent.' }] },
+        { titulo: 'Patient acknowledgment', bloques: [{ tipo: 'libre', html: `<ul class="lista">${RECONOCIMIENTOS.map((r) => `<li>${r}</li>`).join('')}</ul>` }] },
       ],
-      firmas: [PACIENTE, PROVIDER],
+      firmas: [PACIENTE],
       pie: 'Informed consent',
     },
     ejemplo: {

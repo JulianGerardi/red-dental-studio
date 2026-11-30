@@ -19,7 +19,7 @@ import { ICONO_SUELTO, TARJETA_INTERNA, ICONO_TACHO } from '@/lib/estilos'
 /** El título de la ficha, del tamaño de un título de pantalla: la vuelta a la lista, el nombre y el estado a la izquierda;
  *  a la derecha, quién lo hizo y cuándo (`datos`, de sólo lectura), un campo propio del encabezado (`campo`: el vencimiento
  *  de una Prescription, como red.dev) y las acciones (PDF, ⋮). En pantallas angostas la derecha baja a su propia fila. */
-export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volverA, datos, campo }: {
+export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volverA, datos, campo, datosAbajo }: {
   titulo: string
   estado?: string
   tono?: PillTone
@@ -30,7 +30,31 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
   /** Pares rótulo / valor: "Ordering provider" · "Dr. Elena Martinez". */
   datos?: [rotulo: string, valor: ReactNode][]
   campo?: ReactNode
+  /** Los datos en su fila, debajo del título, y las acciones a la altura del título (el caso de Treatment plan, que
+      tiene más acciones que una ficha). */
+  datosAbajo?: boolean
 }) {
+  if (datosAbajo) {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-xl leading-[1.3] font-semibold text-ink">{titulo}</h2>
+          {estado && <Pill tone={tono ?? 'info'}>{estado}</Pill>}
+          {acciones && <span className="ml-auto flex flex-wrap items-center gap-2">{acciones}</span>}
+        </div>
+        {!!datos?.length && (
+          <dl className="flex flex-wrap items-stretch gap-y-3 divide-x divide-line">
+            {datos.map(([rotulo, valor]) => (
+              <div key={rotulo} className="flex flex-col gap-0.5 px-4 first:pl-0 last:pr-0">
+                <dt className="text-[11px] leading-4 text-ink-muted">{rotulo}</dt>
+                <dd className="text-[13px] leading-5 font-medium text-ink">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    )
+  }
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
       <div className="flex min-h-8 items-center gap-3">
