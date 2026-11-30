@@ -1,7 +1,8 @@
 import { Fragment, useId, useState } from 'react'
 import { CircleCheck, CircleSlash, Pencil, Play, Send, Trash2, XCircle, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { porPeligro } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PillTone } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -51,7 +52,7 @@ export const ACCION: Record<AccionProcedimiento, { label: string; icono: LucideI
   discard: { label: 'Discard', icono: XCircle, a: 'Discarded', peligro: true },
   discontinue: { label: 'Discontinue', icono: CircleSlash, a: 'Discontinued', peligro: true },
   delete: { label: 'Delete', icono: Trash2, peligro: true },
-  remove: { label: 'Remove from case', icono: Trash2, peligro: true },
+  remove: { label: 'Remove', icono: Trash2, peligro: true },
 }
 
 export type ItemAccion = { accion: AccionProcedimiento; bloqueada?: boolean; motivo?: string }
@@ -80,8 +81,7 @@ export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; on
   const id = useId()
   return (
     <>
-      <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
-      {grupos.map((g, i) => (
+      {porPeligro(grupos.flat(), (x) => !!ACCION[x.accion].peligro).map((g, i) => (
         <Fragment key={i}>
           {i > 0 && <DropdownMenuSeparator />}
           {g.map(({ accion, bloqueada, motivo }) => {
@@ -91,13 +91,11 @@ export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; on
                 key={accion}
                 aria-disabled={bloqueada || undefined}
                 aria-describedby={bloqueada ? `${id}-bloqueo` : undefined}
+                variant={peligro && !bloqueada ? 'destructive' : 'default'}
                 onSelect={(e) => (bloqueada ? e.preventDefault() : onElegir(accion))}
-                className={cn(
-                  'gap-2 text-[13px]',
-                  bloqueada ? 'cursor-not-allowed text-ink-faint focus:bg-surface-subtle focus:text-ink-faint' : peligro && 'text-dash-bad-fg focus:text-dash-bad-fg',
-                )}
+                className={cn(bloqueada && 'cursor-not-allowed text-ink-faint focus:bg-surface-subtle focus:text-ink-faint')}
               >
-                <Icono className={cn('size-4', bloqueada ? 'text-ink-faint' : peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {label}
+                <Icono className={cn(bloqueada && 'text-ink-faint')} /> {label}
               </DropdownMenuItem>
             )
             if (!bloqueada) return item

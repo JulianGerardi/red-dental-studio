@@ -5293,3 +5293,27 @@ que muestra red.dev en el tooltip: "You cannot perform actions without an active
   punto lo elige; tocarlo de nuevo lo suelta; Escape también.
 - **Pendiente, fuera de Radiographic**: Add Procedure y Add Condition de la fila de acciones de todos los exámenes
   (`ExamLayout`) también piden encuentro en red.dev y acá no.
+
+### CON-1657 · CON-1658 · Radiographic: la subida con la lógica de red.dev (2026-11-30, quinta vuelta)
+
+Julián pidió el bloque "subida en pasos" **sólo si está en red.dev**: no está. red.dev sube en una sola pantalla (drawer
+"Create exam" / "Uploads Files": arrastre, URL, lista con avance y *Continue*), sin tipo de placa, fecha ni área. Así que
+no hay pasos. Pidió después "alineá la lógica pero el diseño no": **la pantalla queda como el Figma (4106:201810)** y
+cambia lo que hace.
+
+- **La lista arranca vacía** (antes, cuatro "Report name_T1.pdf" de ejemplo congelados).
+- **Formatos y tope de red.dev**: PDF, JPG y PNG de hasta 10 MB; el texto de la zona lo dice ("PDF, JPG, and PNG formats,
+  up to 10MB"; reemplaza la anomalía 89, "JPEG, PND, PDF, and MP4 formats, up to 50MB", que no coincidía con lo que se
+  acepta). Varios archivos a la vez, arrastrados o elegidos.
+- **Avance real**: el navegador lee el archivo (como el base64 de red.dev) y la barra sigue esa lectura; *Uploading* con el
+  spinner y después *Completed*. Se fue el "37 sec left" fijo.
+- **Validaciones de Jira**: "Invalid file type or size." (CON-1658) y "This image already exists." (CON-1657/1658; mismo
+  nombre y peso, en la cola o en el estudio al que se suman). Save pide al menos una imagen lista y espera a las que se
+  están leyendo (CON-1657: "no se permite crear un examen sin al menos una imagen válida").
+- **URL**: baja el archivo de verdad; si el sitio no lo permite, el mismo error de red.dev ("Network error or CORS block…").
+- **Al guardar**, "Success: The exam has been successfully saved." (CON-1657) y:
+  - desde **Add Exam**: crea el estudio (hoy, profesional de la sesión) y queda primero en la grilla;
+  - desde el **+ del visor**: suma las placas a ese estudio y vuelve al visor (CON-1658).
+- Las placas subidas se ven con su imagen (`PLACAS_SUBIDAS`); un PDF, como documento.
+- Normalizado: Cancel pasa a `ui/button` (se ve igual).
+- **Pendiente** de CON-1658: reordenar las placas (drag & drop) y borrar una (CON-1541), que es el bloque siguiente.

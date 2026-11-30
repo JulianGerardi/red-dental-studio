@@ -262,7 +262,7 @@ test('el menú de un finding del examen abre su registro', async ({ app, screen 
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Dental assessment').tap()
   await screen.getByRole('button', /^Actions for Tooth 3$/).tap()
-  await screen.getByRole('menuitem', 'View full record').tap()
+  await screen.getByRole('menuitem', 'View').tap()
 
   const drawer = screen.getByRole('dialog', /Chronic enamel dental caries/)
   await expect(drawer.getByText('Source exam')).toBeVisible()
@@ -450,19 +450,19 @@ test('End Encounter registra fases en orden, completa antes de tiempo y cierra e
 
   // La endodoncia termina en la fase 2 de 4: Cancel no cambia nada; confirmar la deja Completed.
   await drawer.getByRole('button', 'Actions for Endodontic therapy, molar tooth').tap()
-  await screen.getByRole('menuitem', /^Complete procedure$/).tap()
+  await screen.getByRole('menuitem', /^Complete$/).tap()
   const confirmar = screen.getByRole('dialog', 'Complete procedure?')
   await expect(confirmar.getByText(/It will finish at phase 2 of 4/)).toBeVisible()
   await confirmar.getByRole('button', 'Cancel').tap()
   await expect(drawer.getByRole('button', 'Complete phase 2')).toHaveCount(2)
   await drawer.getByRole('button', 'Actions for Endodontic therapy, molar tooth').tap()
-  await screen.getByRole('menuitem', /^Complete procedure$/).tap()
+  await screen.getByRole('menuitem', /^Complete$/).tap()
   await screen.getByRole('dialog', 'Complete procedure?').getByRole('button', 'Complete procedure').tap()
   await expect(drawer.getByText(/Last completed: phase 2 of 4 · Completed early/)).toBeVisible()
 
   // El historial: sólo lo registrado, con la nota de cada encuentro.
   await drawer.getByRole('button', 'Actions for Endodontic therapy, molar tooth').tap()
-  await screen.getByRole('menuitem', /View execution history/).tap()
+  await screen.getByRole('menuitem', /View history/).tap()
   const historial = screen.getByRole('dialog', 'Execution history')
   await expect(historial.getByRole('row')).toHaveCount(3)
   await expect(historial.getByText('Finished')).toBeVisible()

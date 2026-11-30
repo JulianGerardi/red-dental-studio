@@ -60,7 +60,7 @@ export function PatientsTable({
       rowActions={(r) => (
         <>
           <DropdownMenuItem onSelect={() => navigate(`/patients/${r.id}`)}>
-            <Eye className="size-4 shrink-0" /> Overview
+            <Eye className="size-4 shrink-0" /> View
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onRowAction?.(r)}>
             <Pencil className="size-4 shrink-0" /> Edit

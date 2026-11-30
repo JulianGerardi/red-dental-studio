@@ -7,7 +7,7 @@ import { FilterMenu } from '@/components/ui/filter-menu'
 import { aviso } from '@/components/ui/toaster'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { NewAccountDrawer } from '@/components/settings/NewAccountDrawer'
@@ -128,6 +128,7 @@ export function SettingsAccounts() {
               <DropdownMenuItem onSelect={() => setLicencias(c)}>
                 <KeyRound className="size-4 shrink-0" /> Manage licenses
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => aviso.warn(`${c.nombre} suspended.`)}>
                 <Ban className="size-4 shrink-0" /> Suspend
               </DropdownMenuItem>

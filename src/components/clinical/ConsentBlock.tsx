@@ -5,14 +5,15 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useState } from 'react'
-import { Archive, FileSignature, History, MoreVertical, PenLine } from 'lucide-react'
+import { Archive, FileSignature, History, PenLine } from 'lucide-react'
 import { Drawer } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { CONSENTIMIENTO, type Caso, type Firma, type Procedimiento } from '@/data/treatment-plan'
 import { ICONO_SUELTO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_LINK, TABLA_MARCO, TARJETA_PANEL } from '@/lib/estilos'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { RowActionsEmpty, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Pill } from '@/components/ui/pill'
 
 /* Figma 4122:250449, rediseñado: una sola fila con el documento, su estado y las dos firmas. Ver clinical-mode.md. */
@@ -128,26 +129,18 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, historial: hist
 
       <span className="flex shrink-0 items-center">
         {/* El historial es secundario: sólo el ícono, con su título. */}
-        <button onClick={() => setHistorial(true)} title="Consent history" aria-label="Consent history" className={`${ICONO_SUELTO} size-8`}>
+        <button onClick={() => setHistorial(true)} title="Consent history" aria-label="Consent history" className={ICONO_SUELTO}>
           <History className="size-4" />
         </button>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button aria-label="Consent actions" className={`${ICONO_SUELTO} size-8 shrink-0`}>
-              <MoreVertical className="size-4" />
-            </button>
-          </DropdownMenuTrigger>
-          {/* Como red.dev: el documento se abre desde el título y se firma ahí; el menú sólo descarta el pedido. */}
-          <DropdownMenuContent align="end" className="w-[210px]">
-            <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Consent actions</DropdownMenuLabel>
-            {estado === 'Requested' ? (
-              <DropdownMenuItem onSelect={() => setDescartando(true)} className="gap-2 text-[13px] text-dash-bad-fg focus:text-dash-bad-fg">
-                <Archive className="size-4 text-dash-bad-fg" /> Discard
-              </DropdownMenuItem>
-            ) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No consent actions available</p>}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* Como red.dev: el documento se abre desde el título y se firma ahí; el menú sólo descarta el pedido. */}
+        <RowActionsMenu label="consent">
+          {estado === 'Requested' ? (
+            <DropdownMenuItem variant="destructive" onSelect={() => setDescartando(true)}>
+              <Archive /> Discard
+            </DropdownMenuItem>
+          ) : <RowActionsEmpty>No consent actions available</RowActionsEmpty>}
+        </RowActionsMenu>
       </span>
 
 

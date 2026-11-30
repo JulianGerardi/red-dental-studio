@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Check, X, EllipsisVertical, Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays, type LucideIcon,
+  Check, X, Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { InnerCard, StatusPill } from './primitives'
 import { cn } from '@/lib/utils'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { aviso } from '@/components/ui/toaster'
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
@@ -194,7 +194,7 @@ export function AppointmentCardCompacta({
           <Pencil className="size-4 shrink-0" /> Edit
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/scheduling')}>
-          <CalendarDays className="size-4 shrink-0" /> Go to appointment
+          <CalendarDays className="size-4 shrink-0" /> View
         </DropdownMenuItem>
       </RowActionsMenu>
     </InnerCard>
@@ -223,31 +223,23 @@ export type AccionMenu = {
    card). Con `acciones`, las que tocan según el estado de la cita; nunca Check In ni Check Out, que tienen su botón
    (dashboard.md, 2026-11-19). Las destructivas van al final, después de un separador. */
 export function MenuCard({ nombre, onEdit, acciones }: { nombre: string; onEdit?: () => void; acciones?: AccionMenu[] }) {
-  const lista = acciones ?? (onEdit ? [{ label: 'Edit appointment', icon: Pencil, onSelect: onEdit }] : [])
+  const lista = acciones ?? (onEdit ? [{ label: 'Edit', icon: Pencil, onSelect: onEdit }] : [])
   const normales = lista.filter((x) => !x.destructiva)
   const destructivas = lista.filter((x) => x.destructiva)
   const item = (x: AccionMenu) => (
-    <DropdownMenuItem key={x.label} variant={x.destructiva ? 'destructive' : 'default'} onSelect={x.onSelect} className="text-[13px]">
-      <x.icon className="size-3.5" /> {x.label}
+    <DropdownMenuItem key={x.label} variant={x.destructiva ? 'destructive' : 'default'} onSelect={x.onSelect}>
+      <x.icon /> {x.label}
     </DropdownMenuItem>
   )
+  /* Sin acciones no hay ⋮, pero se guarda su lugar para que las filas sigan alineadas. */
+  if (!lista.length) return <span aria-hidden className="size-7 shrink-0" />
   return (
     <div onClick={(e) => e.stopPropagation()}>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`Actions for ${nombre}`}
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue data-[state=open]:bg-surface-muted"
-        >
-          <EllipsisVertical className="size-4" />
-        </DropdownMenuTrigger>
-        {lista.length > 0 && (
-          <DropdownMenuContent align="end" className="w-max min-w-[190px]">
-            {normales.map(item)}
-            {normales.length > 0 && destructivas.length > 0 && <DropdownMenuSeparator />}
-            {destructivas.map(item)}
-          </DropdownMenuContent>
-        )}
-      </DropdownMenu>
+      <RowActionsMenu label={nombre}>
+        {normales.map(item)}
+        {normales.length > 0 && destructivas.length > 0 && <DropdownMenuSeparator />}
+        {destructivas.map(item)}
+      </RowActionsMenu>
     </div>
   )
 }

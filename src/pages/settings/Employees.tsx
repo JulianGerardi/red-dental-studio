@@ -17,7 +17,7 @@ import {
 import { RolesLocation } from '@/components/settings/RolesLocation'
 import { NewHoursModal } from '@/components/settings/NewHoursModal'
 import { Pill } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { NewEmployeeDrawer } from '@/components/settings/NewEmployeeDrawer'
 import { DataTable, PersonCell, TextCell } from '@/components/ui/data-table'
@@ -124,9 +124,7 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
               {/* "Delete Employee" borra la fila de verdad. Las otras tres son
                   del mismo peso en el frame —mismo ícono de "prohibido"— pero
                   necesitarían estados de cuenta que el sistema todavía no tiene. */}
-              <DropdownMenuItem variant="destructive" onSelect={() => borrar(e)}>
-                <Trash2 className="size-4 shrink-0" /> Delete
-              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               {(['Suspend', 'Terminate', 'Disable'] as const).map((accion) => (
                 <DropdownMenuItem
                   key={accion}
@@ -138,6 +136,9 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
               ))}
               <DropdownMenuItem variant="destructive" onSelect={() => quitarRolProvider(e)}>
                 <UserMinus className="size-4 shrink-0" /> Disable clinical practitioner
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => borrar(e)}>
+                <Trash2 className="size-4 shrink-0" /> Delete
               </DropdownMenuItem>
             </>
           )}

@@ -19,8 +19,8 @@ import {
   APLICACIONES, MOVIMIENTOS, GUARANTOR, DEPENDIENTES, PROVIDERS_LEDGER, alcanceDe, coberturaSeguro, conSaldo, fechaCorta, moneda,
   pendienteDe, tieneCredito, type Aplicacion, type Movimiento,
 } from '@/data/ledger'
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { tratamientoDe } from '@/components/clinical/RecordDetail'
 import { PROCEDIMIENTOS } from '@/data/clinical-mode'
@@ -145,7 +145,7 @@ export function AccionesFila({ m, onAplicar, onAbrirCaso, onOpenChange }: {
       {credito && caso && <DropdownMenuSeparator />}
       {caso && (
         <>
-          <DropdownMenuLabel className="text-xs text-ink-muted">Estimation details</DropdownMenuLabel>
+          <RowActionsGroup>Estimation details</RowActionsGroup>
           <DropdownMenuItem onSelect={() => onAbrirCaso(caso.id)}>
             <FileText /> <span className="truncate">{caso.nombre}</span>
           </DropdownMenuItem>

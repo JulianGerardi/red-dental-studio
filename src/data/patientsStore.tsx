@@ -88,7 +88,7 @@ export const DATOS_JOHN_SMITH: DatosPaciente = {
   linea1: '456 Oak Avenue', pais: 'United States', estado: 'California', ciudad: 'Los Angeles', zip: '90012',
 }
 
-const SEMILLA: PatientRow[] = [
+export const SEMILLA: PatientRow[] = [
   { id: 'abril-viola', name: 'Abril Viola', initials: 'av', birthday: '04/02/2025', email: 'Abril@gmail.com', status: 'Active' },
   { id: 'marco-rivera', name: 'Marco Rivera', initials: 'mr', birthday: '01/15/2025', email: 'marco.r@gmail.com', status: 'Active' },
   { id: 'sofia-chen', name: 'Sofia Chen', initials: 'sc', birthday: '03/08/2025', email: 'sofia.chen@mail.com', status: 'Inactive' },
