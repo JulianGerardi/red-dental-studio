@@ -10,6 +10,7 @@ import { ColumnPicker } from '@/components/patients/ledger/ColumnPicker'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
 import { ManijaResize, useAnchoColumnas, useAnchoVisible } from '@/components/patients/ledger/useAnchoColumnas'
 import { cn } from '@/lib/utils'
+import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { Avatar } from '@/components/ui/avatar'
 import { InfoTip } from '@/components/ui/info-tip'
 import { TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
@@ -130,6 +131,9 @@ export function DataTable<T>({
   const [abiertas, setAbiertas] = useState<string[]>(defaultExpanded ?? [])
   const refVisible = useAnchoVisible<HTMLDivElement>()
   const arrastrada = useRef<T | null>(null)
+  /* El hover de las filas que se abren es un fondo que se desliza; no en las que se reordenan (cambian de lugar). */
+  const cuerpo = useRef<HTMLDivElement>(null)
+  const hover = useHoverFluido(cuerpo, reorder ? '[data-nunca]' : '[role="row"][tabindex]:not([aria-selected="true"]):not([aria-expanded="true"])', 'y', false)
   const anchos = useAnchoColumnas<string>(Object.fromEntries(columns.map((c) => [c.key, c.width ?? MIN_FLEX])))
 
   /* Si las filas cambian desde afuera (la pantalla busca o filtra), se vuelve
@@ -237,7 +241,8 @@ export function DataTable<T>({
         aria-disabled={disabled || undefined}
         className={cn('overflow-x-auto rounded-lg border border-line-row bg-surface', llenar && 'lg:flex lg:flex-1 lg:flex-col', disabled && 'pointer-events-none select-none opacity-60')}
       >
-        <div style={{ minWidth: minimo }} className={cn(llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: minimo }} className={cn('relative', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+          <Deslizador estado={hover.estado} className="bg-surface-muted" />
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
             {reorder && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
@@ -322,10 +327,10 @@ export function DataTable<T>({
                     onClick={alHacerClic ? (e) => { if (!(e.target as HTMLElement).closest('[role="separator"]')) alHacerClic() } : undefined}
                     onKeyDown={alHacerClic ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alHacerClic() } } : undefined}
                     className={cn(
-                      'group/fila flex items-center gap-3 px-4 transition-colors focus-visible:outline-none focus-visible:bg-surface-muted',
+                      'group/fila relative flex items-center gap-3 px-4 transition-colors focus-visible:outline-none focus-visible:bg-surface-muted',
                       TABLA_TEXTO,
                       ALTO_FILA[density],
-                      off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'cursor-pointer hover:bg-surface-muted',
+                      off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && cn('cursor-pointer', reorder && 'hover:bg-surface-muted'),
                     )}
                   >
                     {reorder && (

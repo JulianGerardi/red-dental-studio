@@ -139,8 +139,8 @@ export function AppointmentDetailsDrawer({
       className={cn(
         FICHA_TURNO,
         chico
-          ? 'motion-safe:animate-[sheet-in_180ms_ease-out] fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
-          : 'motion-safe:animate-[loc-in_150ms_ease-out] absolute z-50',
+          ? 'motion-safe:animate-[sheet-in_var(--duracion-lenta)_var(--ease-fluido)] fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          : 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute z-50',
       )}
     >
       {chico && (

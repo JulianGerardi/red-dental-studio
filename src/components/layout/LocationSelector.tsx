@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapPin, ChevronDown, Check, Star, Hospital } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
@@ -39,20 +40,24 @@ export const LOCATIONS: Location[] = [
 ]
 
 export function Fila({
-  loc, actual, favorita, onElegir, onFavorita,
+  loc, actual, favorita, onElegir, onFavorita, pulso,
 }: {
   loc: Location
   actual: boolean
   favorita: boolean
+  /** Cambia cada vez que se toca su estrella: la fila pasa de lista y se remonta, así que lo lleva el padre. */
+  pulso?: number
   onElegir: () => void
   onFavorita: () => void
 }) {
   return (
     <div
+      data-fluido={actual ? undefined : ''}
       className={cn(
         /* Padding parejo de los cuatro lados y la estrella centrada con la fila (README, "Seleccionado", 2026-11-28). */
         'flex items-center gap-2.5 rounded-lg p-2.5 transition-colors',
-        actual ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
+        pulso && 'motion-safe:animate-[loc-in_var(--duracion-lenta)_var(--ease-fluido)]',
+        actual ? TARJETA_SELECCIONADA : 'relative',
       )}
     >
       <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
@@ -81,7 +86,19 @@ export function Fila({
         aria-pressed={favorita}
         className="flex size-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-dash-blue"
       >
-        <Star className={cn('size-4', favorita ? 'fill-amber-400 text-amber-400' : 'text-ink-faint')} />
+        {/* Sólo anima al tocarla, no al abrir la lista (lib/movimiento). */}
+        <span
+          key={pulso ?? 0}
+          className={cn(
+            'flex rounded-full',
+            favorita ? 'text-amber-400' : 'text-ink-faint',
+            pulso && (favorita
+              ? 'motion-safe:animate-[estrella-on_360ms_cubic-bezier(0.34,1.56,0.64,1),estrella-anillo_520ms_ease-out]'
+              : 'motion-safe:animate-[estrella-off_var(--duracion-media)_var(--ease-fluido)]'),
+          )}
+        >
+          <Star className={cn('size-4', favorita && 'fill-current')} />
+        </span>
       </button>
     </div>
   )
@@ -132,10 +149,15 @@ export function LocationSelector({ locations = LOCATIONS }: {
     aviso.ok(`Switched to ${loc.name} - ${loc.ciudad}.`)
   }
 
-  const alternarFavorita = (loc: Location) =>
+  const [tocada, setTocada] = useState({ nombre: '', n: 0 })
+  const lista = useRef<HTMLDivElement>(null)
+  const hover = useHoverFluido(lista, '[data-fluido]')
+  const alternarFavorita = (loc: Location) => {
+    setTocada((t) => ({ nombre: loc.name, n: t.n + 1 }))
     setFavoritas((prev) =>
       prev.includes(loc.name) ? prev.filter((n) => n !== loc.name) : [...prev, loc.name],
     )
+  }
 
   const total = favs.length + resto.length
 
@@ -180,7 +202,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
           className={cn(
             'absolute top-[calc(100%+5px)] left-0 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-xl border border-line bg-surface p-4',
             'flex flex-col gap-3 shadow-floating',
-            'motion-safe:animate-[loc-in_140ms_ease-out]',
+            'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)]',
           )}
         >
           {/* El contador de la app al lado del título; sigue a la lista (el frame decía 40 con dos). */}
@@ -191,7 +213,8 @@ export function LocationSelector({ locations = LOCATIONS }: {
           <SearchInput size="sm" value={q} onChange={setQ} placeholder="Search..." className="flex-none sm:max-w-none" />
 
           {/* Un solo borde izquierdo: título, buscador, rótulos y el contenido de cada fila; el fondo de la fila sale al padding (header-sidebar.md, 2026-11-30). */}
-          <div className="-mx-2.5 flex max-h-[416px] flex-col gap-1 overflow-y-auto">
+          <div ref={lista} {...hover.handlers} className="relative -mx-2.5 flex max-h-[416px] flex-col gap-1 overflow-y-auto">
+            <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
             {total === 0 && (
               <p className="px-2.5 py-6 text-center text-xs text-ink-faint">No locations match “{q}”.</p>
             )}
@@ -205,6 +228,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
                   <Fila
                     key={loc.name} loc={loc} actual={loc.name === actual} favorita
                     onElegir={() => elegir(loc)} onFavorita={() => alternarFavorita(loc)}
+                    pulso={tocada.nombre === loc.name ? tocada.n : undefined}
                   />
                 ))}
               </>
@@ -221,6 +245,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
                   <Fila
                     key={loc.name} loc={loc} actual={loc.name === actual} favorita={false}
                     onElegir={() => elegir(loc)} onFavorita={() => alternarFavorita(loc)}
+                    pulso={tocada.nombre === loc.name ? tocada.n : undefined}
                   />
                 ))}
               </>

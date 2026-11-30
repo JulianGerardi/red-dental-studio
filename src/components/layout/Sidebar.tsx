@@ -9,6 +9,7 @@ import { SETTINGS_NAV } from '@/data/settings-nav'
 import { useHelp } from '@/components/help/HelpProvider'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
 
 /* Botón de ícono sobre el azul del logo. */
@@ -85,6 +86,18 @@ export function Sidebar({
       expanded ? '' : 'md:mx-0 md:size-8 md:justify-center md:px-0 md:py-0',
       active ? 'bg-dash-blue text-white' : 'text-dash-muted hover:bg-surface-muted',
     )
+  /* Las rutas no pintan su fondo: el activo y el hover son fondos que se deslizan (lib/movimiento). */
+  const itemFluido = (active: boolean) =>
+    cn(
+      'relative flex items-center rounded-md text-sm font-medium transition-colors duration-(--duracion-media)',
+      'mx-3 gap-3 px-3 py-2',
+      expanded ? '' : 'md:mx-0 md:size-8 md:justify-center md:px-0 md:py-0',
+      active ? 'text-white' : 'text-dash-muted',
+    )
+  const lista = useRef<HTMLElement>(null)
+  const indicador = useIndicador(lista, '[aria-current="page"]', `${pathname}${expanded}`)
+  const hover = useHoverFluido(lista, '[data-fluido]')
+  const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"], [aria-pressed="true"]')
 
   return (
     <TooltipProvider delayDuration={100}>
@@ -156,14 +169,18 @@ export function Sidebar({
       </div>
 
       <nav
+        ref={lista}
+        {...hover.handlers}
         className={cn(
-          'flex flex-col gap-1 pt-6',
+          'relative flex flex-col gap-1 pt-6',
           expanded ? '' : 'md:items-center md:gap-[18px]',
         )}
       >
+        <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted" />
+        <Deslizador estado={indicador} velocidad="media" className="rounded-md bg-dash-blue" />
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <ConTooltip key={to} label={label} mostrar={!expanded} abierto={vista.tooltip === label}>
-            <NavLink to={to} end={end} aria-label={label} className={item(activa(to, end))}>
+            <NavLink to={to} end={end} aria-label={label} data-fluido className={itemFluido(activa(to, end))}>
               <Icon className="size-4 shrink-0" />
               <span className={cn(expanded ? '' : 'md:hidden')}>{label}</span>
             </NavLink>
@@ -177,8 +194,9 @@ export function Sidebar({
             aria-label="Confibot"
             aria-pressed={confibotAbierto}
             data-confibot-toggle
+            data-fluido
             onClick={toggleConfibot}
-            className={item(confibotAbierto)}
+            className={cn(itemFluido(confibotAbierto), confibotAbierto && 'bg-dash-blue')}
           >
             {confibotAbierto ? <PanelRightClose className="size-4 shrink-0" /> : <Bot className="size-4 shrink-0" />}
             <span className={cn(expanded ? '' : 'md:hidden')}>Confibot</span>
@@ -217,7 +235,7 @@ function useFlotante(forzarAbierto?: boolean) {
   return { abierto: abiertoPropio || !!forzarAbierto, setAbierto, abrir, cerrarConDelay, pathname }
 }
 
-const PANEL_FLOTANTE = 'motion-safe:animate-[loc-in_120ms_ease-out] z-50 rounded-2xl border border-line bg-surface p-2 max-md:mt-2 max-md:max-h-[45svh] max-md:overflow-y-auto md:absolute md:left-full md:ml-2 md:w-[236px] md:shadow-floating'
+const PANEL_FLOTANTE = 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] z-50 rounded-2xl border border-line bg-surface p-2 max-md:mt-2 max-md:max-h-[45svh] max-md:overflow-y-auto md:absolute md:left-full md:ml-2 md:w-[236px] md:shadow-floating'
 
 /* Settings ya no abre un sidebar propio adentro de la sección: sus pantallas
    cuelgan de un menú flotante que sale al costado del ítem, como en el
@@ -233,6 +251,8 @@ export function SettingsItem({
   forzarAbierto?: boolean
 }) {
   const { abierto, setAbierto, abrir, cerrarConDelay, pathname } = useFlotante(forzarAbierto)
+  const panel = useRef<HTMLDivElement>(null)
+  const hover = useHoverFluido(panel, '[data-fluido]')
   /* Billing es el único con sub-items: se despliega con su chevron en vez de
      mostrarlos siempre. */
   const [grupo, setGrupo] = useState<string | null>(null)
@@ -283,10 +303,12 @@ export function SettingsItem({
           /* En el panel mobile no hay lugar al costado: ahí se despliega en
              el mismo lugar, debajo del ítem. */
           className={cn(PANEL_FLOTANTE, 'md:bottom-0')}
+          {...hover.handlers}
           /* En mobile el ítem vive al pie del panel, así que los once destinos
              nacen abajo del pliegue. Se los trae a la vista al abrir; en
              desktop no hace falta porque el flotante sale al costado. */
           ref={(el) => {
+            panel.current = el
             if (el && window.matchMedia('(max-width: 767px)').matches) {
               el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
             }
@@ -294,12 +316,14 @@ export function SettingsItem({
           onMouseEnter={abrir}
           onMouseLeave={cerrarConDelay}
         >
+          <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
           {SETTINGS_NAV.map((s) => (
             <div key={s.to}>
               <span
+                data-fluido={pathname.startsWith(s.to) ? undefined : ''}
                 className={cn(
-                  'flex items-center rounded-lg pr-1 transition-colors',
-                  pathname.startsWith(s.to) ? 'bg-dash-count-bg' : 'hover:bg-surface-muted',
+                  'relative flex items-center rounded-lg pr-1 transition-colors',
+                  pathname.startsWith(s.to) && 'bg-dash-count-bg',
                 )}
               >
                 <NavLink
@@ -329,10 +353,11 @@ export function SettingsItem({
                 <NavLink
                   key={c.to}
                   to={c.to}
+                  data-fluido
                   className={({ isActive }) =>
                     cn(
-                      'block rounded-lg py-1.5 pr-3 pl-7 text-[13px] transition-colors',
-                      isActive ? 'text-dash-blue font-medium' : 'text-ink-muted hover:bg-surface-muted',
+                      'relative block rounded-lg py-1.5 pr-3 pl-7 text-[13px] transition-colors',
+                      isActive ? 'text-dash-blue font-medium' : 'text-ink-muted',
                     )
                   }
                 >

@@ -1,8 +1,8 @@
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SELECCIONADO } from '@/lib/estilos'
 import { Globo } from '@/components/ui/globo'
 
 /* Tabs de la app: un control segmentado -caja gris con la pestaña activa en
@@ -36,6 +36,26 @@ export type TabItem<T extends string> =
       className?: string
     }
 
+/* La activa no pinta su fondo: lo pinta un indicador que se desliza de una a otra, y el hover es otro fondo que sigue al
+   puntero (lib/movimiento). */
+const PESTANA = 'relative flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent font-medium whitespace-nowrap transition-colors duration-(--duracion-media) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
+const TIRA = 'relative flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1'
+
+function useFondos(tira: React.RefObject<HTMLElement | null>, item: string, activa: string, clave: unknown) {
+  const indicador = useIndicador(tira, activa, clave)
+  const hover = useHoverFluido(tira, item, 'x')
+  const sobreActiva = hover.estado.visible && !!hover.resaltado.current?.matches(activa)
+  return {
+    handlers: hover.handlers,
+    fondos: (
+      <>
+        <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActiva }} className="rounded-md bg-surface" />
+        <Deslizador estado={indicador} velocidad="media" className={cn('rounded-md', sobreActiva ? 'bg-dash-blue-hover' : 'bg-dash-blue')} />
+      </>
+    ),
+  }
+}
+
 const TAMANO = {
   sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5',
   md: 'h-8 px-3 text-xs [&_svg]:size-3.5',
@@ -61,6 +81,8 @@ export function Tabs<T extends string>({
   'aria-label'?: string
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const tira = useRef<HTMLDivElement>(null)
+  const { handlers, fondos } = useFondos(tira, '[role="tab"]:not(:disabled)', '[aria-selected="true"]', value)
   const items = tabs.map((t) => (typeof t === 'string' ? { value: t } : t)) as Exclude<TabItem<T>, T>[]
   const habilitados = items.map((t, i) => (t.disabled ? -1 : i)).filter((i) => i >= 0)
 
@@ -77,14 +99,13 @@ export function Tabs<T extends string>({
 
   return (
     <div
+      ref={tira}
       role="tablist"
       aria-label={ariaLabel}
-      className={cn(
-        'flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1',
-        fullWidth ? 'w-full' : 'w-fit',
-        className,
-      )}
+      {...handlers}
+      className={cn(TIRA, fullWidth ? 'w-full' : 'w-fit', className)}
     >
+      {fondos}
       {items.map((t, i) => {
         const activa = t.value === value
         const Icono = t.icon
@@ -107,12 +128,11 @@ export function Tabs<T extends string>({
               mover(i, paso)
             }}
             className={cn(
-              'flex shrink-0 items-center justify-center gap-1.5 rounded-md border font-medium whitespace-nowrap transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue',
+              PESTANA,
               'disabled:cursor-not-allowed disabled:opacity-40',
               TAMANO[size],
               fullWidth && 'flex-1',
-              activa ? SELECCIONADO : 'border-transparent text-ink-slate hover:text-ink-soft',
+              activa ? 'text-white' : 'text-ink-slate hover:text-ink-soft',
               t.className,
             )}
           >
@@ -143,8 +163,11 @@ export function TabLinks({ items, actual, size = 'md', className, 'aria-label': 
   className?: string
   'aria-label'?: string
 }) {
+  const tira = useRef<HTMLElement>(null)
+  const { handlers, fondos } = useFondos(tira, 'a', '[aria-current="page"]', actual)
   return (
-    <nav aria-label={ariaLabel} className={cn('flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1', className)}>
+    <nav ref={tira} aria-label={ariaLabel} {...handlers} className={cn(TIRA, 'w-fit', className)}>
+      {fondos}
       {items.map((t) => {
         const activa = t.to === actual
         return (
@@ -152,12 +175,7 @@ export function TabLinks({ items, actual, size = 'md', className, 'aria-label': 
             key={t.to}
             to={t.to}
             aria-current={activa ? 'page' : undefined}
-            className={cn(
-              'flex shrink-0 items-center justify-center gap-1.5 rounded-md border font-medium whitespace-nowrap transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue',
-              TAMANO[size],
-              activa ? SELECCIONADO : 'border-transparent text-ink-slate hover:text-ink-soft',
-            )}
+            className={cn(PESTANA, TAMANO[size], activa ? 'text-white' : 'text-ink-slate hover:text-ink-soft')}
           >
             {t.label}
           </Link>

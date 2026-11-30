@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Microanimaciones: tres velocidades, fondos que se deslizan, estrellas y stepper ([#279](https://github.com/JulianGerardi/red-dental-studio/pull/279))
+- **Tokens de movimiento** en `index.css`: `--duracion-rapida` 80 ms, `--duracion-media` 160 ms, `--duracion-lenta`
+  240 ms, salidas un escalón más rápidas (`--duracion-salida-media` 120, `--duracion-salida-lenta` 160) y `ease-fluido`.
+  Usarlos en vez de milisegundos sueltos.
+- **`lib/movimiento`**: `useHoverFluido` + `Deslizador` (hover que viaja entre ítems), `useIndicador` (el activo que
+  viaja) y `ResalteDeMenu` (sigue a `data-highlighted`). Van en `ui/tabs`, `TabLinks`, menú lateral, menú de Settings,
+  selector de locación, `ui/dropdown-menu` y filas que se abren de `ui/data-table`. Los ítems de menú ya no pintan
+  `focus:bg-*`.
+- **Drawer**: la X, Escape y el clic afuera animan la salida y llaman a `onClose` 160 ms después.
+- Estrella de favorito, chispas de IA (`Sparkles`) y `ui/step-indicator` animados; con reducir movimiento queda el fade.
+  Regla en `design-reference/figma/README.md` (2026-11-30).
+
 ### CLAUDE.md: red.dev como base de cada decisión, capturas y comparativo antes de programar ([#278](https://github.com/JulianGerardi/red-dental-studio/pull/278))
 - **red.dev** (`red.dev.confidentally.com`) es la base de cada decisión: red dice cómo funciona la app hoy, Jira la regla
   de negocio y el design system cómo se ve (lo visual no se copia de red). Se recorre solo mirando, sin cambiar datos, y

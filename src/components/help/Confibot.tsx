@@ -187,7 +187,7 @@ export function ConfibotLanzador({
 
   return (
     <div
-      className="fixed z-40 flex flex-col items-end gap-1 motion-safe:animate-[panel-in_180ms_ease-out]"
+      className="fixed z-40 flex flex-col items-end gap-1 motion-safe:animate-[panel-in_var(--duracion-lenta)_var(--ease-fluido)]"
       style={{ top: pos.y, left: pos.x }}
     >
       {/* 24px a la vista, 40px de área de toque. */}
@@ -319,7 +319,7 @@ export function Confibot({
   const esquinas = enDock ? 'rounded-l-2xl rounded-r-none border-r-0' : 'sm:rounded-2xl'
 
   const hoja = (
-    <div style={altoHoja} className={cn('flex h-[min(560px,82svh)] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-floating sm:max-w-[400px]', enDock ? 'w-[400px] max-w-full' : 'motion-safe:[animation:sheet-in_220ms_ease-out]', esquinas)}>
+    <div style={altoHoja} className={cn('flex h-[min(560px,82svh)] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-floating sm:max-w-[400px]', enDock ? 'w-[400px] max-w-full' : 'motion-safe:[animation:sheet-in_var(--duracion-lenta)_var(--ease-fluido)]', esquinas)}>
       <span aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line sm:hidden" />
 
       <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">

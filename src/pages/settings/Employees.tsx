@@ -251,7 +251,7 @@ export function SettingsEmployeeDetail() {
            popovers del sistema -misma curva que `fab-panel-in`-, para que quede
            claro que "Is provider" acaba de destrabar algo, no que la pantalla
            se reordenó sola. */
-        tabs={tabsVisibles.map((t) => ({ value: t, className: esTabProvider(t) ? 'motion-safe:animate-[tab-in_180ms_cubic-bezier(0.16,1,0.3,1)]' : undefined }))}
+        tabs={tabsVisibles.map((t) => ({ value: t, className: esTabProvider(t) ? 'motion-safe:animate-[tab-in_var(--duracion-media)_var(--ease-fluido)]' : undefined }))}
         value={tab}
         onChange={cambiarTab}
       />
