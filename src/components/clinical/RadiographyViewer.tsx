@@ -1,25 +1,31 @@
-import { Pill } from '@/components/ui/pill'
-import { buttonClasses } from '@/components/ui/button'
-import { Drawer, DrawerActions } from '@/components/ui/drawer'
-import { useState } from 'react'
-import { Chip } from '@/components/ui/chip'
-import { Plus, ZoomIn, ZoomOut, Trash2, Pencil, ChevronDown, CirclePlus, ChevronLeft, Search } from 'lucide-react'
-import { FieldLabel, TextArea, control } from '@/components/patients/form'
-import { FilterTrigger } from '@/components/ui/filter-menu'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as EventoPuntero, type ReactNode } from 'react'
+import { ChevronDown, ChevronLeft, Crosshair, Maximize, Plus, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
+import { Button } from '@/components/ui/button'
+import { Avatar } from '@/components/ui/avatar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
-import { BOTON_ICONO_REDONDO, ICONO_TACHO, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
-import {
-  HALLAZGOS, ZONAS, PROCEDIMIENTOS_CONDICION, type Hallazgo, type Radiografia,
-} from '@/data/clinical-mode'
+import { HOY, useFindingsPaciente, useGestionFindings } from '@/components/clinical/ExamLayout'
+import { FindingCard } from '@/components/clinical/dental/FindingCard'
+import { ExamPanelHeader, type ExamPanelTab } from '@/components/clinical/dental/ExamPanelHeader'
+import { ReviewList, type ExamReview } from '@/components/clinical/dental/ReviewList'
+import { ReviewExamDialog } from '@/components/clinical/dental/ReviewExamDialog'
+import { NewConditionDrawer, type CondicionDraft } from '@/components/clinical/dental/NewConditionDrawer'
+import { CONDICIONES } from '@/components/clinical/dental/condiciones'
+import { STATUS_STYLE, type Finding } from '@/components/clinical/dental/data'
+import { textoDescriptores } from '@/components/clinical/dental/DescriptorFields'
+import type { EstudioRx } from '@/data/clinical-mode'
 
-/* Figma 4106:202309 "Radiography — Panoramic Viewer (Default)" y
-   4106:202622 (panel New Condition).
+/* Visor de un estudio radiográfico (CON-1659): la placa con sus puntos, las miniaturas del estudio y los findings de la
+   placa a la derecha, sincronizados con los puntos. Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
 
-   La placa es la del propio Figma, exportada del nodo 4106:202592. Cada
-   estudio la muestra con un filtro distinto derivado de su id: es una sola
-   imagen de origen, no veinte, y así la grilla no parece un copy-paste. */
+/* La placa es la del Figma (4106:202592), 760×558; cada placa la muestra con un filtro derivado de su id. */
+const ASPECTO = 760 / 558
+const ZOOM_MAX = 4
+const SIN_SELECCION = { chips: [], piezas: [], grupo: null }
 
 export function filtroDe(id: string) {
   const n = [...id].reduce((a, c) => a + c.charCodeAt(0), 0)
@@ -30,311 +36,435 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
   return (
     <img
       src={chica ? PANORAMICA_CHICA : PANORAMICA_GRANDE}
-      alt=""
-      loading="lazy"
-      draggable={false}
-      style={{ filter: filtroDe(id) }}
-      className="h-full w-full object-cover"
+      alt="" loading="lazy" draggable={false} style={{ filter: filtroDe(id) }}
+      className="h-full w-full object-cover select-none"
     />
   )
 }
 
-/* Design System 432:15211. La card va sobre gris #f9f9f9 con la barra de
-   acento a la izquierda, la zona en versalitas y dos acciones —borrar y
-   editar— en cajitas blancas. Los rojos y verdes salen muestreados del nodo. */
-const PILL: Record<Hallazgo['estado'], string> = {
-  Active: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg',
-  Discarded: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg',
-}
-const ACENTO: Record<Hallazgo['estado'], string> = {
-  Active: 'var(--color-green)',
-  Discarded: '#d20319',
+export type PuntoRx = { id: string; n: number; x: number; y: number; finding?: Finding }
+
+/** El punto sobre la placa: número del finding y color de su estado; el pendiente (recién marcado) va en ámbar. */
+export function PinRx({ punto, activo, enLista, className }: { punto: PuntoRx; activo?: boolean; enLista?: boolean; className?: string }) {
+  const color = punto.finding ? STATUS_STYLE[punto.finding.status].dot : 'bg-warn-fg'
+  return (
+    <span
+      className={cn(
+        'flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-[0_2px_6px_rgb(0_0_0/0.35)] ring-2 ring-white transition-transform',
+        color, activo && (enLista ? 'ring-dash-blue' : 'scale-125 ring-dash-blue'), className,
+      )}
+    >
+      {punto.finding ? punto.n : <Plus className="size-3.5" strokeWidth={3} />}
+    </span>
+  )
 }
 
-export function FichaHallazgo({ h, onBorrar }: { h: Hallazgo; onBorrar: () => void }) {
+type Vista = { z: number; x: number; y: number }
+
+/** La placa con zoom (botones, rueda) y arrastre para moverse cuando está ampliada. Los puntos no se agrandan con el zoom. */
+export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcando, onMarcar, enfoque, encabezado, acciones, lateral }: {
+  placa: string
+  /** Dentro del lienzo, a la izquierda de la placa (las placas del estudio). */
+  lateral?: ReactNode
+  /** A la izquierda de la barra de arriba (fecha, número de placa). */
+  encabezado?: ReactNode
+  /** A la derecha del zoom (Add finding). */
+  acciones?: ReactNode
+  puntos: PuntoRx[]
+  activo: string | null
+  onActivo: (id: string | null) => void
+  onElegir: (id: string) => void
+  marcando: boolean
+  onMarcar: (x: number, y: number) => void
+  /** Centrar y ampliar este punto; `vez` cambia en cada pedido para repetir el mismo. */
+  enfoque: { id: string; vez: number } | null
+}) {
+  const [caja, setCaja] = useState<HTMLDivElement | null>(null)
+  const [tam, setTam] = useState({ w: 0, h: 0 })
+  const [vista, setVista] = useState<Vista>({ z: 1, x: 0, y: 0 })
+  const arrastre = useRef<{ x: number; y: number; vx: number; vy: number; movio: boolean } | null>(null)
+
+  useEffect(() => {
+    if (!caja) return
+    const ro = new ResizeObserver(() => setTam({ w: caja.clientWidth, h: caja.clientHeight }))
+    ro.observe(caja)
+    return () => ro.disconnect()
+  }, [caja])
+
+  const limitar = useCallback((z: number, x: number, y: number): Vista => ({
+    z, x: Math.min(0, Math.max(tam.w - tam.w * z, x)), y: Math.min(0, Math.max(tam.h - tam.h * z, y)),
+  }), [tam])
+
+  const zoomEn = useCallback((factor: number, px = tam.w / 2, py = tam.h / 2) => {
+    setVista((v) => {
+      const z = Math.min(ZOOM_MAX, Math.max(1, Number((v.z * factor).toFixed(2))))
+      const k = z / v.z
+      return limitar(z, px - (px - v.x) * k, py - (py - v.y) * k)
+    })
+  }, [limitar, tam])
+
+  useEffect(() => { setVista({ z: 1, x: 0, y: 0 }) }, [placa])
+
+  useEffect(() => {
+    if (!enfoque) return
+    const p = puntos.find((q) => q.id === enfoque.id)
+    if (!p) return
+    setVista((v) => {
+      const z = Math.max(v.z, 2)
+      return limitar(z, tam.w / 2 - (p.x / 100) * tam.w * z, tam.h / 2 - (p.y / 100) * tam.h * z)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enfoque])
+
+  /* La rueda amplía donde está el puntero, como red.dev; hace falta un listener no pasivo para frenar el scroll. */
+  useEffect(() => {
+    if (!caja) return
+    const rueda = (e: WheelEvent) => {
+      e.preventDefault()
+      const r = caja.getBoundingClientRect()
+      zoomEn(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top)
+    }
+    caja.addEventListener('wheel', rueda, { passive: false })
+    return () => caja.removeEventListener('wheel', rueda)
+  }, [caja, zoomEn])
+
+  const bajar = (e: EventoPuntero<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-pin]')) return
+    arrastre.current = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, movio: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const mover = (e: EventoPuntero<HTMLDivElement>) => {
+    const a = arrastre.current
+    if (!a) return
+    const dx = e.clientX - a.x
+    const dy = e.clientY - a.y
+    if (Math.abs(dx) + Math.abs(dy) > 4) a.movio = true
+    if (a.movio && vista.z > 1) setVista((v) => limitar(v.z, a.vx + dx, a.vy + dy))
+  }
+  const soltar = (e: EventoPuntero<HTMLDivElement>) => {
+    const a = arrastre.current
+    arrastre.current = null
+    if (!a || a.movio || !marcando) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - r.left - vista.x) / (tam.w * vista.z)) * 100
+    const y = ((e.clientY - r.top - vista.y) / (tam.h * vista.z)) * 100
+    if (x >= 0 && x <= 100 && y >= 0 && y <= 100) onMarcar(Number(x.toFixed(1)), Number(y.toFixed(1)))
+  }
+
   return (
-    <div
-      /* shrink-0: la lista es flex con alto máximo, y sin esto las cards se
-         achicaban hasta recortar Condition y Descriptors. */
-      className={cn(TARJETA_CON_BARRA, 'shrink-0 overflow-hidden p-3')}
-      style={{ borderLeftColor: ACENTO[h.estado] }}
-    >
-      <div className="flex items-center gap-2">
-        <Pill className={cn('shrink-0', PILL[h.estado])}>
-          {h.estado}
-        </Pill>
-        <span className="min-w-0 truncate text-[12px] text-ink-muted">{h.fecha}</span>
-        <span className="ml-auto flex shrink-0 items-center gap-1">
-          <button
-            onClick={onBorrar}
-            aria-label={`Delete finding on ${h.zona}`}
-            className={cn(ICONO_TACHO, 'bg-surface')}
-          >
-            <Trash2 className="size-4" />
-          </button>
-          <button
-            onClick={() => aviso.info('Editing a finding is not available in this release.')}
-            aria-label={`Edit finding on ${h.zona}`}
-            className="flex size-7 items-center justify-center rounded-md bg-surface text-ink transition-colors hover:bg-surface-muted"
-          >
-            <Pencil className="size-3.5" />
-          </button>
-        </span>
+    <div className="flex flex-1 flex-col gap-3">
+    {/* El zoom va en la barra, no sobre la placa: así ningún control tapa un punto (clinical-mode.md, 2026-11-30). */}
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">{encabezado}</div>
+      <div className="flex items-center gap-1" role="group" aria-label="Zoom">
+        <Button variant="secondary" size="md" iconOnly aria-label="Zoom out" disabled={vista.z <= 1} onClick={() => zoomEn(1 / 1.5)}><ZoomOut /></Button>
+        <span className="w-11 text-center text-[12px] font-medium text-ink-muted tabular-nums" aria-live="polite">{Math.round(vista.z * 100)}%</span>
+        <Button variant="secondary" size="md" iconOnly aria-label="Zoom in" disabled={vista.z >= ZOOM_MAX} onClick={() => zoomEn(1.5)}><ZoomIn /></Button>
+        <Button variant="secondary" size="md" iconOnly aria-label="Fit image" disabled={vista.z === 1} onClick={() => setVista({ z: 1, x: 0, y: 0 })}><Maximize /></Button>
       </div>
-      <p className="mt-2 text-[13px] font-bold text-ink uppercase">{h.zona}</p>
-      <p className="mt-1 text-[13px] text-ink">
-        Condition: <span className="text-ink-muted">{h.condicion}</span>
-      </p>
-      <p className="text-[13px] text-ink">
-        Descriptors: <span className="text-ink-muted">{h.descriptores}</span>
-      </p>
+      <div className="ml-auto">{acciones}</div>
+    </div>
+    {/* La placa sobre el lienzo punteado de los charts (LIENZO_CHART), como el odontograma. */}
+    <div className={cn(LIENZO_CHART, 'flex flex-1 flex-col gap-3 rounded-lg p-3 shadow-panel sm:p-5 lg:flex-row lg:items-center')}>
+    {lateral}
+    <div
+      ref={setCaja}
+      onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => { arrastre.current = null }}
+      style={{ aspectRatio: ASPECTO, maxWidth: `calc((100svh - 330px) * ${ASPECTO})` }}
+      className={cn(
+        'relative mx-auto w-full touch-none overflow-hidden rounded-md bg-black shadow-panel select-none',
+        marcando ? 'cursor-crosshair' : vista.z > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
+      )}
+    >
+      <div
+        className="absolute top-0 left-0 h-full w-full origin-top-left"
+        style={{ transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.z})` }}
+      >
+        <Placa id={placa} />
+      </div>
+
+      <TooltipProvider delayDuration={100}>
+        {puntos.map((p) => {
+          const izq = vista.x + (p.x / 100) * tam.w * vista.z
+          const arr = vista.y + (p.y / 100) * tam.h * vista.z
+          if (izq < -12 || arr < -12 || izq > tam.w + 12 || arr > tam.h + 12) return null
+          const f = p.finding
+          return (
+            <Tooltip key={p.id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button" data-pin
+                  aria-label={f ? `Finding ${p.n}: ${f.condition}, ${f.area}` : 'New finding'}
+                  onClick={() => f && onElegir(p.id)}
+                  onMouseEnter={() => onActivo(p.id)} onMouseLeave={() => onActivo(null)}
+                  onFocus={() => onActivo(p.id)} onBlur={() => onActivo(null)}
+                  className="focus-visible:outline-dash-blue absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ left: izq, top: arr }}
+                >
+                  <PinRx punto={p} activo={activo === p.id} />
+                </button>
+              </TooltipTrigger>
+              {f && (
+                <TooltipContent side="top" className="flex flex-col gap-0.5">
+                  <span className="font-semibold">{f.condition.charAt(0).toUpperCase() + f.condition.slice(1)}</span>
+                  <span>{f.area} · {f.status}</span>
+                  <span className="opacity-80">Updated {f.date}</span>
+                </TooltipContent>
+              )}
+            </Tooltip>
+          )
+        })}
+      </TooltipProvider>
+
+      {marcando && (
+        <span className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[12px] font-medium text-white">
+          Click on the image to mark the finding
+        </span>
+      )}
+
+    </div>
+    </div>
     </div>
   )
 }
 
-/* New Condition: drawer de dos pasos (ui/drawer), con el catálogo de procedimientos en el primero. */
-export function NewCondition({ onClose }: { onClose: () => void }) {
-  const [paso, setPaso] = useState(1)
-  const [zona, setZona] = useState<string | null>(ZONAS[0])
-  const [elegido, setElegido] = useState(0)
-  const [q, setQ] = useState('')
-  const [nota, setNota] = useState('')
-
+/** Las placas del estudio; cada una dice cuántos findings tiene marcados. El + suma placas al mismo estudio. */
+export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, vertical }: {
+  estudio: EstudioRx
+  /** En columna al costado de la placa, desde lg. */
+  vertical?: boolean
+  actual: string
+  conteo: (placa: string) => number
+  onElegir: (placa: string) => void
+  onAgregar: () => void
+}) {
   return (
-    <Drawer
-      open onClose={onClose} title="New condition" steps={['Condition', 'Details']} step={paso - 1}
-      footer={(
-        <DrawerActions
-          step={paso - 1} total={2} onNext={() => setPaso(2)} onBack={() => setPaso(1)} onCancel={onClose}
-          onSave={() => { aviso.ok('Finding added to the exam.'); onClose() }}
-        />
-      )}
-    >
-        <div>
-          {/* Rótulos y controles de patients/form, como New Procedure (Drawer → Specs → Fields). */}
-          <FieldLabel>Selected area</FieldLabel>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {zona ? (
-              <Chip removeLabel={`Remove ${zona}`} onRemove={() => setZona(null)}>{zona}</Chip>
-            ) : (
-              <span className="text-[12px] text-ink-muted">Pick an area on the image.</span>
+    <div className={cn('flex gap-2 overflow-x-auto pb-1', vertical && 'lg:max-h-full lg:shrink-0 lg:flex-col lg:self-start lg:overflow-x-visible lg:overflow-y-auto lg:pb-0')} role="listbox" aria-label="Images in this exam">
+      {estudio.placas.map((p, i) => {
+        const n = conteo(p.id)
+        return (
+          <button
+            key={p.id} type="button" role="option" aria-selected={p.id === actual}
+            aria-label={`Image ${i + 1}${n ? `, ${n} finding${n === 1 ? '' : 's'}` : ''}`}
+            onClick={() => onElegir(p.id)}
+            className={cn(
+              'focus-visible:outline-dash-blue relative h-16 w-[88px] shrink-0 overflow-hidden rounded-lg border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+              p.id === actual ? 'border-dash-blue' : 'border-transparent hover:border-line-strong',
             )}
-          </div>
-
-          <div className="my-4 h-px bg-line-soft" />
-
-          {paso === 1 ? (
-            <>
-              <FieldLabel required>Condition</FieldLabel>
-              <div className="mt-2 flex gap-2">
-                <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
-                  <input
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search by code or description"
-                    aria-label="Condition"
-                    className={cn(control(), 'h-9 pr-3 pl-9')}
-                  />
-                </div>
-                <FilterTrigger onClick={() => aviso.info('Filters are not available in this release.')} />
-              </div>
-
-              <button
-                onClick={() => aviso.info('The full catalog is not available in this release.')}
-                className="text-dash-blue mt-4 flex items-center gap-0.5 text-[13px] font-bold hover:underline"
-              >
-                All ›
-              </button>
-
-              <div className="mt-2 flex flex-col gap-2">
-                {PROCEDIMIENTOS_CONDICION
-                  .filter((p) => `${p.codigo} ${p.nombre}`.toLowerCase().includes(q.trim().toLowerCase()))
-                  .map((p, i) => (
-                    <button
-                      key={`${p.codigo}-${i}`}
-                      disabled={p.deshabilitado}
-                      onClick={() => setElegido(i)}
-                      className={cn(
-                        TARJETA_INTERNA, 'flex items-center gap-2 p-3 text-left transition-colors',
-                        p.deshabilitado
-                          ? 'cursor-not-allowed opacity-40'
-                          : elegido === i
-                            ? TARJETA_SELECCIONADA
-                            : 'hover:bg-surface-muted',
-                      )}
-                    >
-                      <span className="min-w-0 flex-1 text-[13px]">
-                        <span className={cn('font-semibold', !p.deshabilitado && elegido === i && 'text-dash-blue')}>
-                          {p.codigo}
-                        </span>{' '}
-                        - {p.nombre}
-                      </span>
-                    </button>
-                  ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <FieldLabel>Descriptors</FieldLabel>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {['Red', 'White', 'Ulcerated', 'Swollen', 'Painful'].map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => aviso.info(`${d} added to the finding.`)}
-                    className="rounded-full border border-line px-3 py-1 text-[12px] font-medium hover:bg-surface-muted"
-                  >
-                    {d}
-                  </button>
-                ))}
-              </div>
-              <TextArea className="mt-4" label="Note" placeholder="Add a note for this finding" value={nota} onChange={setNota} />
-            </>
-          )}
-        </div>
-
-    </Drawer>
+          >
+            <Placa id={p.id} chica />
+            {n > 0 && (
+              <span className="bg-dash-blue absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">{n}</span>
+            )}
+          </button>
+        )
+      })}
+      <button
+        type="button" onClick={onAgregar} aria-label="Add images to this exam"
+        className="focus-visible:outline-dash-blue flex h-16 w-[88px] shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-line-strong text-ink-muted transition-colors hover:border-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <Plus className="size-5" />
+      </button>
+    </div>
   )
 }
 
-export function RadiographyViewer({
-  estudios, actual, onCambiar, onVolver, onSubir,
-}: {
-  estudios: Radiografia[]
-  actual: Radiografia
-  onCambiar: (r: Radiografia) => void
-  onVolver: () => void
-  onSubir: () => void
+/** Los estudios del paciente, para pasar de uno a otro sin volver a la grilla. */
+export function ListaEstudios({ estudios, actual, conteo, onElegir, horizontal }: {
+  estudios: EstudioRx[]
+  /** En fila, con scroll horizontal (la franja de arriba del visor). */
+  horizontal?: boolean
+  actual: string
+  conteo: (estudio: string) => number
+  onElegir: (id: string) => void
 }) {
-  const [zoom, setZoom] = useState(1)
-  const [condicion, setCondicion] = useState(false)
-  const [hallazgos, setHallazgos] = useState(HALLAZGOS)
-
   return (
-    <div className="flex flex-col gap-4 lg:flex-row">
-      <div className="flex flex-col rounded-xl border border-line bg-surface lg:w-[330px] lg:shrink-0">
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
-          <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Findings</p>
-          {/* Los dos botones del componente: el azul apagado para revisar y el
-              azul pleno para el alta. */}
+    <div className={cn('flex gap-1.5', horizontal ? 'overflow-x-auto' : 'flex-col')} role="listbox" aria-label="Radiographic exams">
+      {estudios.map((e) => {
+        const n = conteo(e.id)
+        const on = e.id === actual
+        return (
           <button
-            onClick={() => aviso.info('Review exam is not available in this release.')}
-            className="flex h-8 shrink-0 items-center gap-1 rounded-md bg-info-line-strong px-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-info-line-strong"
+            key={e.id} type="button" role="option" aria-selected={on} onClick={() => onElegir(e.id)}
+            className={cn(
+              'focus-visible:outline-dash-blue flex items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+              horizontal && 'shrink-0 pr-3',
+              on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
+            )}
           >
-            <Plus className="size-3.5" /> Review exam
-          </button>
-          <button
-            onClick={() => setCondicion(true)}
-            className={buttonClasses({ size: 'md' })}
-          >
-            <Plus className="size-3.5" /> No finding
-          </button>
-        </div>
-        <div className="flex max-h-[520px] flex-col gap-3 overflow-y-auto p-4">
-          {hallazgos.map((h) => (
-            <FichaHallazgo
-              key={h.id}
-              h={h}
-              onBorrar={() => {
-                const indice = hallazgos.findIndex((x) => x.id === h.id)
-                setHallazgos((hs) => hs.filter((x) => x.id !== h.id))
-                aviso.warn(`Finding on ${h.zona} was deleted.`, {
-                  label: 'Undo',
-                  onClick: () => setHallazgos((hs) => [...hs.slice(0, indice), h, ...hs.slice(indice)]),
-                })
-              }}
-            />
-          ))}
-        </div>
-        <button
-          onClick={() => aviso.info('The full finding list is not available in this release.')}
-          className="flex items-center gap-1 px-4 pb-4 text-[13px] font-medium text-info-line-strong hover:underline"
-        >
-          All result ({hallazgos.length}) <ChevronDown className="size-3.5" />
-        </button>
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <button
-          onClick={onVolver}
-          className="text-dash-blue flex w-fit items-center gap-1 text-[13px] font-medium hover:underline"
-        >
-          <ChevronLeft className="size-4" /> All images
-        </button>
-
-        {/* El tope de 819 va acá: puesto en el hijo junto a `w-full`, el
-            contenedor con `w-fit` se medía contra un hijo que se medía contra
-            él y los dos colapsaban a 0. */}
-        <div className="relative w-full max-w-[819px] overflow-hidden rounded-xl bg-black">
-          {/* 819x552, la medida del nodo del Figma. El tope va en el **ancho**:
-              topando sólo el alto, en una columna más ancha el marco quedaba en
-              874x552 y la proporción se iba a 1.58 en vez de 1.48. */}
-          <div className="aspect-[819/552] w-full overflow-auto">
-            <div style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
-              <Placa id={actual.id} />
-            </div>
-          </div>
-
-          {/* Redondos y abajo a la derecha, que es donde los pone el frame
-              —no centrados en el alto de la placa—. */}
-          <div className="absolute right-4 bottom-4 flex flex-col gap-3">
-            <button
-              onClick={() => setCondicion(true)}
-              aria-label="Add condition"
-              className={BOTON_ICONO_REDONDO}
-            >
-              <Plus className="size-5" />
-            </button>
-            <button
-              onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
-              aria-label="Zoom out"
-              className={BOTON_ICONO_REDONDO}
-            >
-              <ZoomOut className="size-4" />
-            </button>
-            <button
-              onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
-              aria-label="Zoom in"
-              className={BOTON_ICONO_REDONDO}
-            >
-              <ZoomIn className="size-4" />
-            </button>
-          </div>
-
-          {zoom > 1 && (
-            <span className="absolute bottom-3 left-3 rounded bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">
-              {Math.round(zoom * 100)}%
+            <span className="h-10 w-14 shrink-0 overflow-hidden rounded-md bg-black"><Placa id={e.placas[0]?.id ?? e.id} chica /></span>
+            <span className="flex min-w-0 flex-col">
+              <span className={cn('text-[12px] font-semibold', on ? 'text-dash-blue' : 'text-ink')}>{e.fecha}</span>
+              <span className="truncate text-[11px] text-ink-muted">
+                {e.placas.length} image{e.placas.length === 1 ? '' : 's'} · {n} finding{n === 1 ? '' : 's'}
+              </span>
             </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* Vista de trabajo de un estudio (CON-1659), en lugar de la grilla: estudios a la izquierda, la placa en el centro sobre
+   fondo oscuro y los findings a la derecha. No va en drawer (Julián, 2026-11-30): ver clinical-mode.md. */
+/** Un finding de la placa en la columna, con su número, sincronizado con el punto. */
+export function FilaHallazgo({ punto, activo, accion, onActivo, onEnfocar }: {
+  punto: PuntoRx
+  activo: boolean
+  accion: ReactNode
+  onActivo: (on: boolean) => void
+  onEnfocar: () => void
+}) {
+  const f = punto.finding!
+  /* El número va adentro del encabezado, antes del estado (variante A, Julián 2026-11-30: clinical-mode.md). */
+  const marca = (
+    <button type="button" onClick={onEnfocar} aria-label={`Show finding ${punto.n} on the image`} className="focus-visible:outline-dash-blue shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2">
+      <PinRx punto={punto} activo={activo} enLista className="size-5 text-[10px] shadow-none ring-0" />
+    </button>
+  )
+  return (
+    <div
+      id={`rx-${punto.id}`} onMouseEnter={() => onActivo(true)} onMouseLeave={() => onActivo(false)}
+      className={cn('rounded-lg transition-shadow', activo && 'ring-2 ring-dash-blue/40')}
+    >
+      <FindingCard finding={f} marca={marca} action={accion} />
+    </div>
+  )
+}
+
+export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolver, onAgregarImagenes, reviews, onReview }: {
+  estudios: EstudioRx[]
+  estudio: EstudioRx
+  onCambiarEstudio: (id: string) => void
+  onVolver: () => void
+  onAgregarImagenes: () => void
+  reviews: ExamReview[]
+  onReview: (nota: string) => void
+}) {
+  const estado = useFindingsPaciente()
+  const { findings, setFindings } = estado
+  const { menu, dialogos } = useGestionFindings(estado)
+
+  const [placa, setPlaca] = useState(estudio.placas[0]?.id ?? '')
+  const [tab, setTab] = useState<ExamPanelTab>('Findings')
+  const [activo, setActivo] = useState<string | null>(null)
+  const [enfoque, setEnfoque] = useState<{ id: string; vez: number } | null>(null)
+  const [marcando, setMarcando] = useState(false)
+  const [pendiente, setPendiente] = useState<{ x: number; y: number } | null>(null)
+  const [revisando, setRevisando] = useState(false)
+  const guardado = useRef(false)
+
+  useEffect(() => {
+    setPlaca(estudio.placas[0]?.id ?? ''); setTab('Findings'); setMarcando(false); setPendiente(null); setActivo(null)
+  }, [estudio])
+
+  const indice = estudio.placas.findIndex((p) => p.id === placa)
+  const deLaPlaca = findings.filter((f) => f.radiografia?.placa === placa)
+  const puntos: PuntoRx[] = deLaPlaca.map((f, i) => ({ id: f.id, n: i + 1, x: f.radiografia!.x, y: f.radiografia!.y, finding: f }))
+  if (pendiente) puntos.push({ id: 'pendiente', n: 0, ...pendiente })
+  const conteo = (id: string) => findings.filter((f) => f.radiografia?.placa === id).length
+  const conteoEstudio = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
+  const [primero, ...resto] = estudio.profesionales
+
+  const elegirPlaca = (id: string) => { setPlaca(id); setMarcando(false) }
+  const enfocar = (id: string) => setEnfoque((e) => ({ id, vez: (e?.vez ?? 0) + 1 }))
+
+  /* Teclado: ←/→ cambian de placa, Escape sale del modo de marcado. Con un drawer abierto (New Condition) no responde. */
+  useEffect(() => {
+    if (pendiente || revisando) return
+    const tecla = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea, [role="menu"], [role="dialog"]')) return
+      if (e.key === 'Escape' && marcando) { e.preventDefault(); setMarcando(false); return }
+      const sig = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      const otra = sig && estudio.placas[indice + sig]
+      if (otra) { e.preventDefault(); elegirPlaca(otra.id) }
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [estudio, indice, marcando, pendiente, revisando])
+
+  function guardarCondicion(d: CondicionDraft) {
+    if (!pendiente) return
+    guardado.current = true
+    const lugar = d.chips.join(', ') || 'Mouth'
+    const nuevo: Finding = {
+      id: `F-${Date.now()}`, area: lugar, condition: d.condicion.nombre, descriptor: textoDescriptores(d.descriptors), date: HOY,
+      status: 'Active', tooth: null, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [],
+      examen: 'Radiographic', kind: 'condition', descriptors: d.descriptors, treatmentArea: { tipo: 'Mouth', valor: lugar },
+      radiografia: { estudio: estudio.id, placa, ...pendiente },
+    }
+    setFindings((f) => [...f, nuevo])
+    aviso.ok(`${d.condicion.nombre} marked on image ${indice + 1}.`)
+  }
+
+  /* La geometría de los otros exámenes (ExamLayout): findings a la izquierda en 300 px y, a la derecha, la fila de
+     acciones y el lienzo con todo el resto (clinical-mode.md, 2026-11-30). */
+  return (
+    <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
+      <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px] lg:self-start')}>
+        <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
+        <div className="flex w-full flex-col gap-3 lg:max-h-[70vh] lg:overflow-y-auto lg:p-1">
+          {tab === 'Review exam' ? (
+            <ReviewList reviews={reviews} />
+          ) : puntos.some((p) => p.finding) ? (
+            puntos.filter((p) => p.finding).map((p) => (
+              <FilaHallazgo
+                key={p.id} punto={p} activo={activo === p.id} accion={menu(p.finding!)}
+                onActivo={(on) => setActivo(on ? p.id : null)} onEnfocar={() => enfocar(p.id)}
+              />
+            ))
+          ) : (
+            <div className="bg-dash-count-bg flex flex-col items-center gap-1 rounded-xl px-4 py-10 text-center">
+              <p className="text-dash-blue text-xs font-medium">No findings on this image.</p>
+              <p className="text-dash-blue text-xs font-medium">Use Add finding to mark one.</p>
+            </div>
           )}
         </div>
+      </aside>
 
-        {/* Tira de miniaturas, con el botón de sumar al final. */}
-        <div className="flex gap-3 overflow-x-auto pb-1">
-          {estudios.slice(0, 8).map((r) => (
-            <button
-              key={r.id}
-              onClick={() => { onCambiar(r); setZoom(1) }}
-              aria-label={`Show ${r.tipo} from ${r.fecha}`}
-              aria-current={r.id === actual.id ? 'true' : undefined}
-              className={cn(
-                'h-[74px] w-[96px] shrink-0 overflow-hidden rounded-lg border-2 transition-colors',
-                r.id === actual.id ? 'border-dash-blue' : 'border-transparent hover:border-line',
-              )}
-            >
-              <Placa id={r.id} chica />
-            </button>
-          ))}
-          <button
-            onClick={onSubir}
-            aria-label="Add image"
-            className="bg-dash-blue hover:bg-dash-blue-hover flex h-[74px] w-[96px] shrink-0 items-center justify-center rounded-lg text-white transition-colors"
-          >
-            <CirclePlus className="size-6" />
-          </button>
-        </div>
+      <div className="order-1 flex min-w-0 flex-1 flex-col gap-3 lg:order-2">
+        <EscenaPlaca
+          placa={placa} puntos={puntos} activo={activo} onActivo={setActivo} enfoque={enfoque}
+          encabezado={(
+            <div className="flex min-w-0 items-center gap-2">
+              <Button variant="secondary" size="md" onClick={onVolver}><ChevronLeft /> All exams</Button>
+              {/* Cambiar de estudio sin volver a la grilla: la lista de estudios en un desplegable. */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="secondary" size="md" aria-label={`Exam from ${estudio.fecha}. Change exam`}>
+                    {estudio.fecha} <span className="text-ink-muted">· Image {indice + 1} of {estudio.placas.length}</span> <ChevronDown />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-[280px] p-2">
+                  <ListaEstudios estudios={estudios} actual={estudio.id} conteo={conteoEstudio} onElegir={onCambiarEstudio} />
+                </PopoverContent>
+              </Popover>
+              <span className="hidden min-w-0 items-center gap-1.5 truncate text-[12px] text-ink-muted xl:flex">
+                <span className="flex shrink-0 -space-x-1">{estudio.profesionales.slice(0, 2).map((p) => <Avatar key={p} initials={p.split(' ').map((x) => x[0]).join('')} size={24} className="ring-2 ring-page-background" />)}</span>
+                {primero}{resto.length > 0 && ` +${resto.length}`}
+              </span>
+            </div>
+          )}
+          acciones={(
+            <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} onClick={() => setMarcando((m) => !m)}>
+              <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
+            </Button>
+          )}
+          lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} />}
+          onElegir={(id) => { setTab('Findings'); setActivo(id); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
+          marcando={marcando}
+          onMarcar={(x, y) => { setMarcando(false); guardado.current = false; setPendiente({ x, y }) }}
+        />
       </div>
 
-      {condicion && <NewCondition onClose={() => setCondicion(false)} />}
+      <NewConditionDrawer
+        open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES['Dental assessment']}
+        onSave={guardarCondicion}
+        onClose={() => { if (!guardado.current) aviso.info('The mark was removed.'); setPendiente(null) }}
+      />
+      <ReviewExamDialog open={revisando} onCancel={() => setRevisando(false)} onConfirm={(nota) => { onReview(nota); setRevisando(false); setTab('Review exam') }} />
+      {dialogos}
     </div>
   )
 }

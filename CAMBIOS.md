@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Radiographic: estudios con placas y visor con puntos ([#265](https://github.com/JulianGerardi/red-dental-studio/pull/265))
+- **Modelo**: la grilla lista estudios (`ESTUDIOS_RX`, una o más placas). Un finding marcado sobre una placa guarda
+  `Finding.radiografia: { estudio, placa, x, y }` (en %). Se van `RADIOGRAFIAS`, `HALLAZGOS`, `ZONAS` y
+  `PROCEDIMIENTOS_CONDICION`.
+- **Visor** (`RadiographyViewer`): vista propia, no drawer, con la geometría de `ExamLayout` (findings a la izquierda,
+  lienzo `LIENZO_CHART` con la placa a la derecha). Puntos numerados con el color del estado, lista sincronizada, zoom
+  con arrastre, cambio de estudio en un popover y Add finding marcando sobre la placa.
+- **Compartido**: hook `useGestionFindings` (menú, Edit, confirmaciones y View full record de cada finding) sacado de
+  `ExamLayout`; `FindingCard` suma la ranura `marca`. Dejan de usarse las cards y el New Condition propios de Radiography.
+
 ### Topbar: el saludo en dos renglones y colapsar desde el logo ([#264](https://github.com/JulianGerardi/red-dental-studio/pull/264))
 - `Saludo`: calendario Lucide en `CAJA_ICONO` de 32; al lado, "Hi! Dentist Sarah" arriba y la fecha abajo
   ("Monday, November 30, 2026"), fijos. Se van los emoji 👋 y 📅 y la animación de escritura: `Saludo` ya no recibe
