@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
+### Clinical Mode: Vitals como red.dev y gráficos rediseñados ([#248](https://github.com/JulianGerardi/red-dental-studio/pull/248))
+- **Datos nuevos** en `src/data/vitales.ts`: rangos, zonas y categorías de Jira (CON-2806, CON-2827 a CON-2830, CON-3188),
+  conversiones lb/kg y ft/in/cm, BMI e historial de ejemplo. Se van de `data/clinical-mode` `VITALES`, `VITAL_COLOR` y
+  `AVISO_PRESION`.
+- **`VitalsPanel`** rehecho: cards vacías al arrancar, `Medidor` con zonas (uno o dos arcos; presión con dos),
+  `CampoVitalInput` con las validaciones de Jira, Anthropometry con Weight / Height / BMI, Note y Save.
+- **`VitalMeasuresFlotante`** (nuevo): el historial flota como View Problem List, con Trend (`TendenciaVital`) y Table.
+- `ExamLayout` suma `acciones` (Vitals muestra sólo Vital measures). Nuevo e2e de Vitals en `clinical-mode.e2e.ts`.
+
 ### Storybook al día, Estimate con StatCard y consentimientos con las plantillas de PDF ([#246](https://github.com/JulianGerardi/red-dental-studio/pull/246))
 - **Storybook:** *Do and don't* en todas las páginas de Components y en Colors, Typography y Radius and shadows; aviso
   *Not used in the app* en las piezas sin uso. Se borró `RoleDrawer`. Lo elegido va con `SELECCIONADO` (nada de borde azul).

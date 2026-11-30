@@ -4905,3 +4905,72 @@ de ejemplo que ya no coincidían. Sin recapturar en Figma (se hace al documentar
 
 Código: `clinical/{hojasConsentimiento.ts,ConsentBlock,ConsentDetail,TreatmentPlanSection}.tsx`, `data/treatment-plan.ts`,
 `pdfs/plantillas.ts`, `tests/treatment-plan.e2e.ts`.
+
+## CON-1575 · CON-1576 · CON-2806 · CON-2827 · CON-2828 · CON-2829 · CON-2830 · CON-3188 · Vitals: el flujo de red.dev y los gráficos rediseñados (2026-11-29)
+
+Pedido de Julián: recorrer Vitals en red.dev, ver si está bien y rediseñar los gráficos. Se recorrió red.dev (valores de
+prueba, sin guardar) y se propuso el rediseño; Julián eligió las cuatro opciones recomendadas.
+
+**Lo que hace red.dev y quedó igual acá**
+
+- Seis cards que arrancan vacías ("--"): Anthropometry (Weight / Height / BMI), Blood pressure, Temperature,
+  Respiration, Heart rate y SpO2, más la card **Note** ("Observations for this vitals session") y **Save** abajo a la
+  derecha, deshabilitado hasta que haya al menos una medición (CON-1575).
+- Las **categorías de Jira** en la pill: presión con los dos valores juntos (Normal, Elevated, Stage 1 HTN, Stage 2 HTN,
+  Crisis), Temperature (Out of range / Normal), Respiration y Heart rate (Dangerously low, Normal, Elevated, High), SpO2
+  (Dangerously low, Low / Warning, Mild desaturation, Normal) y BMI (Underweight … Obesity Class II). Antes salían de
+  porcentajes inventados (Heart rate 25 decía "Dangerously low" con un mínimo de 40).
+- **Rangos y mensajes de Jira**: sólo números ("Only numeric values are allowed.") y dentro del rango, con el mensaje de
+  cada historia ("Temperature must be between 93.0°F and 108.0°F"…); un valor inválido no se aplica.
+- **Anthropometry** (CON-3188): Weight en lb o kg (convierte al cambiar), Height en ft/in (inches 0–11) o cm, y BMI
+  calculado con la fórmula métrica, 2 decimales y sin -/+ (CON-2936). Con 180 lb y 5'9" da 26.58 Overweight, igual que
+  red.dev. Sin datos: "Add weight and height to calculate the BMI."; con datos inválidos, "BMI calculation error".
+- Arriba, sólo **Vital measures** (red.dev no tiene Add Procedure / Add Condition / View Problem List en Vitals):
+  `ExamLayout` suma `acciones`.
+
+**Los gráficos (la propuesta aprobada)**
+
+1. **Medidor con zonas.** La pista se pinta con las zonas clínicas (tono de la zona al 20 %) y lleva marcados los bordes
+   de lo normal (95 · 99.5). El arco del valor y la perilla toman el color de la pill: en red.dev la pill decía Stage 1 HTN
+   en naranja y el arco iba rojo, y Normal iba verde en la pill y azul en el arco. Weight y Height no tienen categoría: azul.
+   Se sigue arrastrando y anda con teclado (cada arco es un `slider`).
+2. **Blood pressure con dos arcos concéntricos**: afuera la sistólica (50–250) y adentro la diastólica (30–150), cada una
+   con su escala y sus zonas. En red.dev iban en un solo arco con dos perillas, aunque las escalas son distintas.
+3. **Vital measures con tendencia** (nuevo, CON-1576): el historial **flota sobre la pantalla como View Problem List**
+   (Julián: "la tabla no abre como drawer, como flotante como en todo el clinical mode"), con *Trend* y *Table*. Trend: una
+   línea por vital con la banda normal sombreada (presión: las líneas de 120 y 80 y la diastólica punteada, con leyenda),
+   cada punto del color de su estado, el último valor al final y el detalle al pasar el mouse. Table: la tabla estándar con
+   el triángulo del color del estado en lo que está fuera de rango, la más reciente arriba. Save suma la medición al
+   historial y el aviso trae "View".
+- Colores: sólo tokens (`dash-ok-fg`, `warn-fg`, `dash-bad-fg`, `dash-blue`, `dash-count-bg`).
+
+**Para el dev**: datos y reglas en `src/data/vitales.ts` (zonas, categorías, conversiones, historial de ejemplo);
+`VitalsPanel` (Medidor, CampoVitalInput) y `VitalMeasuresFlotante` (TendenciaVital). Se van de `data/clinical-mode`
+`VITALES`, `VITAL_COLOR` y `AVISO_PRESION` (el aviso con texto de otra pantalla).
+
+**Anomalías de red.dev**: con valores cargados el Save seguía deshabilitado (no había encuentro iniciado); la tabla del
+historial titula "Action" a la columna de la fecha y muestra "-/-mmHg", "- in", "-bpm" vacíos con la unidad; la pill y el
+arco no coinciden en color.
+
+**No incluido**: los rangos por edad (niño / adulto) de CON-1644 a CON-1648 se reemplazaron en CON-2806; el mensaje de
+percentil para menores de 18 (BMI y presión) queda pendiente porque el paciente de prueba es adulto.
+
+**A validar con usuarios**: si la banda normal en la pista se lee de un vistazo durante la carga, y si dos arcos en
+Blood pressure se entienden sin la leyenda del pie.
+
+### Chequeo final contra red.dev (2026-11-29)
+
+Antes de subir, Julián preguntó si cada flujo, botón y decisión estaba chequeado con red.dev. Se volvió a recorrer:
+
+- **Igualado**: "+" con el campo vacío arranca en el mínimo más un paso (Temperature 93.1) y "−" en el mínimo
+  (Respiration 4); la pill del BMI se ve sólo en la pestaña BMI; lb → kg convierte (180 → 81.6).
+- **Distinto a propósito** (gana Jira, que es la fuente de la lógica):
+  - Un valor fuera de rango en red.dev **se corta solo al máximo sin avisar** (Heart rate 300 → 220): un dato clínico
+    cambiado en silencio. Acá queda el mensaje de la historia y el valor no se toma.
+  - En red.dev el **Save siguió deshabilitado con valores cargados** (sin encuentro iniciado, a confirmar). Acá se habilita
+    con al menos una medición, como pide CON-1575.
+  - Con kg, red.dev sigue diciendo "Range: 0 - 900 lb"; acá dice 0 - 408 kg (CON-3188).
+- **Rediseño aprobado por Julián** (no es copia): medidor con zonas, presión con dos arcos y la tendencia en Vital
+  measures; el historial flota como la Problem List en vez del modal de red.dev.
+- **No verificado**: qué hace red.dev después de guardar (no se guardó nada allá). Acá se limpian las cards y el aviso
+  ofrece "View".
