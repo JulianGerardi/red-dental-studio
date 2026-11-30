@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
+import { TARJETA_INTERNA } from '@/lib/estilos'
+import { buttonClasses } from '@/components/ui/button'
 import { NotebookText } from 'lucide-react'
 import { Drawer } from '@/components/ui/drawer'
 import { Avatar } from '@/components/ui/avatar'
@@ -24,7 +27,7 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
     <>
       <div className="flex w-full flex-col gap-3">
         {reviews.map((r) => (
-          <div key={r.id} className="flex w-full flex-col gap-2.5 rounded-xl border border-line bg-surface p-3">
+          <div key={r.id} className={cn(TARJETA_INTERNA, 'flex w-full flex-col gap-2.5 p-3')}>
             <div className="flex w-full items-start justify-between gap-2">
               <span className="flex flex-col rounded-lg bg-surface-subtle px-2.5 py-1.5">
                 <span className="text-[11px] text-ink-muted">Last reviewed</span>
@@ -32,7 +35,7 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
               </span>
               <button
                 type="button" aria-label={`Read the review from ${r.date}`} onClick={() => setLeyendo(r)}
-                className="flex size-8 items-center justify-center rounded-md border border-line text-ink-muted hover:bg-surface-muted"
+                className={buttonClasses({ variant: 'secondary', size: 'md', iconOnly: true })}
               >
                 <NotebookText className="size-3.5" />
               </button>

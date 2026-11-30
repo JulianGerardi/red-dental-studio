@@ -993,3 +993,40 @@ Playwright en 29 pantallas y conteo en el código; el detalle y lo que quedó co
 Queda para decidir (cambia color): Treatments, *Discarded* de radiografías, colores de empresa del horario de empleados,
 date picker y cards de Settings. **A validar con usuarios:** si el 40 % de deshabilitado se distingue en monitores de
 recepción con poco contraste.
+
+## Auditoría de drawers contra las reglas recientes (2026-11-30)
+
+Julián: *"fijate que todos los drawer de toda la app cumplan con las reglas que fuimos haciendo últimamente en hover,
+colores, etc."* Sin historia de Jira (regla visual). Se recorrieron los 408 pasos de `scripts/figma/flujos/` con
+Playwright y, en cada drawer o diálogo abierto (70 distintos), se pasó el mouse por todo lo clickeable y se midió contra
+las reglas de *Globos y hovers*, *Seleccionado*, *Un solo valor por estado* y los tokens (script en el scratchpad de la
+sesión, `auditar-drawers.mjs`). El hover ya era `surface-muted` en 269 de 341 elementos; lo que no cumplía:
+
+1. **Hovers con opacidad** → gris `surface-muted` o el azul más fuerte: Save notes del caso, `AccionCaso`, los íconos
+   de alcance de New procedure (`ProcedureRow`, ahora `dash-blue-hover` sobre el cuadrado azul).
+2. **Cards con borde dentro de un drawer** → `TARJETA_INTERNA`, y elegidas con `TARJETA_SELECCIONADA` en vez de borde azul:
+   filas de procedimiento y condición (`ProcedureRow`, `ConditionRow`, New condition; se va la sombra arbitraria),
+   hallazgos de la radiografía, perfiles de Insurance defaults, la card abierta de Roles & location, el procedimiento
+   elegido de New procedure (su estado pasa a `Pill`), Assignments y las cards de Exam review (su botón, `secondary`).
+3. **Secciones con caja**: las de los tres drawers del Ledger (`SeccionLedger`) quedan como `DrawerSection`, sin caja ni
+   borde (regla de los pop ups).
+4. **Deshabilitado = 40 %**: el Delete apagado del turno (antes texto gris) y la persona elegida de un buscador.
+5. **Texto base y diálogos con tokens de la app**: `ui/drawer` pinta `text-ink` (heredaba el `foreground` de shadcn) y la
+   bajada de `ui/dialog` usa `ink-muted` (era `muted-foreground`). Mismo valor a ojo (#09090b / #0a0a0a, #71717a / #737373).
+6. **Campos sin hover propio**: el date picker oscurecía el borde al pasar; ningún otro campo lo hace. La ✕ de limpiar un
+   buscador suma el hover gris.
+7. **Drawers sin bajada**: se va *"Customize the schedule you want to see"* de View (Scheduling), cuyo título pasa a 18 bold
+   como `ui/drawer`.
+8. **`LinkTreatmentPlanDrawer`** (desconectado, scheduling.md) estaba armado a mano: pasa a `ModalShell` + `DrawerSection` +
+   `DrawerActions`, cards de opción del sistema y chips con `Pill`.
+9. **Títulos y textos del Figma que ya no se copian** (regla del 20/11): *New medication* y *New past surgery or
+   hospitalization* (los dos decían *New allergy*), *Strength* (era *Strenght*) y el placeholder de Notes de Medication
+   (*Add notes*, era el de un referral). Ver patient-dashboard.md, anomalías 44 a 46.
+
+10. **La lista de un contador no queda encima del drawer** (Clinical Mode): *Add* y el lápiz de Medications, Conditions y
+    Allergy cierran la lista al abrir el drawer (antes quedaba sobre el velo, sin oscurecerse).
+
+**Queda para decidir** (cambia color, ya anotado el 28/11): el date picker usa `primary` y `border-input` de shadcn y sus
+flechas van al 50 % en reposo. El alcance elegido en New procedure sigue con anillo azul: los cuadrados ya son azules y
+`SELECCIONADO` no se distinguiría; hace falta otro dibujo para el no elegido. Los campos deshabilitados siguen en gris
+(fondo `surface-muted`), no al 40 %.

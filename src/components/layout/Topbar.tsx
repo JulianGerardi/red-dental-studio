@@ -57,7 +57,7 @@ export function Topbar({
 
   return (
     <header className="h-16 shrink-0 bg-surface">
-      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4')}>
+      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 md:pl-6 sm:pr-4')}>
       {/* Left Section del Figma: greeting a la izquierda, grupo de controles
           empujado contra su borde derecho (justify-between).
           A medida que baja el ancho van cayendo, de menos a más importante:
@@ -65,15 +65,14 @@ export function Topbar({
           fijo del buscador. */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 xl:gap-6">
       <div className="flex min-w-0 shrink-0 items-center gap-3.5">
-        {/* Botón con borde, no un icono suelto. La flecha invierte su
-            dirección según el estado, con un pulso corto al presionar. */}
+        {/* Sólo en celular abre el menú; desde md colapsar está al pie del Sidebar (header-sidebar.md, 2026-11-30). */}
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
           aria-expanded={expanded}
           className={cn(
-            'flex size-8 items-center justify-center rounded-md border border-line bg-surface',
+            'flex size-8 items-center justify-center rounded-md border border-line bg-surface md:hidden',
             'text-ink-soft transition-all duration-150 hover:bg-surface-muted',
             'active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100',
           )}

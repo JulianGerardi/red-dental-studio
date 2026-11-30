@@ -20,7 +20,9 @@ import {
   EXISTING_GROUPS, PROCEDURES, PROCEDURE_GROUPS, PROCEDURE_STATUSES, SCOPES, TREATMENT_AREAS,
   type Finding, type ProcedureFilter, type ProcedureOption, type ProcedureScope, type ProcedureStatus, type TreatmentArea,
 } from './data'
-import { SELECCIONADO } from '@/lib/estilos'
+import { SELECCIONADO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
+import { cn } from '@/lib/utils'
 
 export type ProcedureDraft = {
   procedure: ProcedureOption
@@ -263,10 +265,10 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-5">
             <div className="flex w-full flex-col items-start gap-1.5">
               <FieldLabel required>Procedure</FieldLabel>
-              <div className="border-dash-blue flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2">
+              <div className={cn(TARJETA_SELECCIONADA, 'flex w-full items-center justify-between gap-2 rounded-md px-3 py-2')}>
                 <span className="min-w-0 text-xs font-semibold text-ink">{procedure?.code} - {procedure?.label}</span>
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <span className="bg-dash-count-bg text-dash-blue rounded-full px-2 py-0.5 text-[11px] font-semibold">{status}</span>
+                  <Pill tone="info" size="sm">{status}</Pill>
                   <TooltipProvider delayDuration={200}>
                     <ConAyuda texto={NOMBRE_ALCANCE[scope]}><span><CajaIcono estado="selected"><ScopeIcon scope={scope} /></CajaIcono></span></ConAyuda>
                   </TooltipProvider>

@@ -238,7 +238,7 @@ export function AccionCaso({
             {...boton}
             disabled={!habilitado}
             className={cn(
-              'flex items-center enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40',
+              'flex items-center rounded-md enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40',
               claseBoton,
             )}
           >
@@ -1031,7 +1031,7 @@ export function VistaCaso({
               <button
                 onClick={() => aviso.ok('Discussion notes saved.')}
                 aria-label="Save notes"
-                className="absolute right-2 bottom-2 text-ink-medium hover:opacity-70"
+                className={cn(ICONO_SUELTO, 'absolute right-1.5 bottom-2.5 text-ink-medium')}
               >
                 <Save className="size-4" />
               </button>

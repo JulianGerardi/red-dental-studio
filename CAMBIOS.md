@@ -5,6 +5,46 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Topbar: el saludo en dos renglones y colapsar desde el logo ([#264](https://github.com/JulianGerardi/red-dental-studio/pull/264))
+- `Saludo`: calendario Lucide en `CAJA_ICONO` de 32; al lado, "Hi! Dentist Sarah" arriba y la fecha abajo
+  ("Monday, November 30, 2026"), fijos. Se van los emoji 👋 y 📅 y la animación de escritura: `Saludo` ya no recibe
+  `animar` ni `fase`, y `SALUDO_TIEMPOS` y los keyframes `saludo-cursor` / `saludo-icono` dejan de existir.
+- `Sidebar` recibe `onToggle`: el logo es el botón de colapsar (al pasar el mouse cambia a `PanelLeftClose` /
+  `PanelLeftOpen`, con tooltip) y el bloque del logo pasa a `px-6` para alinearse con los ítems. En el `Topbar` el botón
+  queda sólo en celular (`md:hidden`), y el Topbar pasa a `md:pl-6` para alinear el saludo con el título.
+
+### Documents del paciente: tabla normalizada, sin ícono y con Format ([#263](https://github.com/JulianGerardi/red-dental-studio/pull/263))
+- `pages/patients/Documents.tsx`: sin el ícono de archivo en Name (las tablas no llevan íconos) y columna nueva **Format**
+  (*PDF*) después de Name. El nombre va con `TextCell`; Signature pasa a 160 px.
+- **Download** como Clinical notes y red.dev: `secondary` con texto, apagado hasta elegir y con la cantidad
+  (*Download (2)*); avisa *Download started*. Se va el toast *Select at least one document to download.*
+- e2e nuevo en `tests/documents.e2e.ts`. Decisiones y comparación con red.dev en `treatments.md` (CON-4143, 2026-11-30).
+
+### Figma: recaptura de Patient record — Overview ([#262](https://github.com/JulianGerardi/red-dental-studio/pull/262))
+- **Figma Flows:** 💊 *Patient record — Overview* recapturada con `main` (19 pantallas): Pending documents con el cuadrado
+  celeste, rótulo gris con `Globo` y la acción primaria, y las cards clínicas con `CAJA_ICONO`. Reconectada a la library.
+  Sin cambios en la app; el detalle, en `design-reference/figma-docs.md`.
+
+### Clinical Mode: la lista del contador se cierra al abrir el drawer ([#261](https://github.com/JulianGerardi/red-dental-studio/pull/261))
+- `ClinicalTopBar`: *Add* y editar desde Medications, Conditions o Allergy cierran la lista antes de abrir el drawer; ya
+  no queda encima del velo.
+
+### Docs: Foundations / Icons en Storybook y Figma ([#260](https://github.com/JulianGerardi/red-dental-studio/pull/260))
+- **Storybook:** página nueva *Foundations / Icons* (`guias/Icons.stories.tsx`): `CAJA_ICONO` (36 / 32 / 20) para el ícono
+  que nombra, `ICONO_SUELTO` / `ICONO_TACHO` para el que hace, reglas y Do / Don't. *Patient Overview* suma el cuadrado en
+  *Parts* y *Specs*. Sin cambios en la app.
+- **Figma Flows** (cambiado en el lugar): cards clínicas de *Patient record — Overview* y contadores de *Clinical Mode*
+  con el cuadrado celeste.
+
+### Drawers alineados a las reglas de hover, selección y tokens ([#259](https://github.com/JulianGerardi/red-dental-studio/pull/259))
+- Auditados los 70 drawers con Playwright (README, *Auditoría de drawers*, 2026-11-30). Cards dentro de un drawer con
+  `TARJETA_INTERNA` y elegidas con `TARJETA_SELECCIONADA` (ProcedureRow, ConditionRow, New condition, radiografía,
+  Insurance defaults, Roles & location, Assignments, Exam review); sin hovers con opacidad.
+- `ui/drawer` pinta `text-ink`; `ui/dialog` (bajada) usa `ink-muted`; el date picker ya no cambia el borde al pasar.
+- `SeccionLedger` sin caja (como `DrawerSection`); el Delete apagado del turno al 40 %; View de Scheduling sin bajada.
+- `LinkTreatmentPlanDrawer` pasa a `ModalShell` + `DrawerSection` + `DrawerActions` (sigue desconectado).
+- Clinical items: *New medication*, *New past surgery or hospitalization*, *Strength*, Notes con *Add notes*.
+
 ### Pending documents: fechas en columna ([#258](https://github.com/JulianGerardi/red-dental-studio/pull/258))
 - `PendingDocuments`: el hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda de grid),
   así la fecha queda en columna aunque cada fila tenga otra acción. Sin ancho fijo en px.

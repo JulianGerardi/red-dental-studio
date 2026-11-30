@@ -275,3 +275,23 @@ Julián: "tanto en el Storybook como en el prototipo tengamos un favicon de la m
 - `public/favicon.svg` (la marca), `public/favicon-32.png` (respaldo para navegadores sin favicon SVG) y `public/apple-touch-icon.png` (180px, sin esquinas redondeadas: iOS las pone). Los tres salen del mismo SVG.
 - La app los enlaza en `index.html`. Storybook toma `public/` como `staticDirs` (por eso `favicon.svg` es el mismo) y `.storybook/manager-head.html` suma los PNG.
 - **A validar:** si hay un logo oficial de Confidentally (Figma o marca), reemplazar los tres archivos; el título de la pestaña pasó de `red-clone` a `Confidentally` (2026-10-26, a pedido de Julián).
+
+## Colapsar es el logo del Sidebar (2026-11-30)
+
+Julián: el botón de colapsar "lo pondría en otro lugar, en el menú, así no compite con el Hi Dentist". Sale junto con el
+saludo en dos renglones (dashboard.md, misma fecha).
+
+- **Primero al pie del rail** (debajo de Settings). Julián: "queda muy abajo, dificulta la experiencia". De tres
+  opciones para subirlo (primer ítem del menú, el logo como botón, un botón redondo en el borde del rail) eligió **el
+  logo**: al lado de "Confidentally" no entra (el rail de 176 se pasaba ~11px).
+- **El logo es el botón**, en los dos estados (patrón de ChatGPT y Claude): en reposo se ve el logo; al pasar el mouse
+  o con foco de teclado, el cuadrado blanco al 15% y el ícono cambia a `PanelLeftClose` (expandido) o `PanelLeftOpen`
+  (colapsado), con tooltip "Collapse sidebar" abajo o "Expand sidebar" a la derecha.
+- **Alineación** (Julián: "no queda alineado el ícono con la palabra Dashboard"): el bloque del logo pasa de `px-5` a
+  `px-6`; expandido, logo y nombre caen en la columna del ícono y del texto de los ítems (24 y 52px). Colapsado ya
+  coincidían (21px).
+- **En celular sigue en el Topbar** (`md:hidden`): con el panel cerrado no hay rail, y es la única forma de abrir el
+  menú. Con el panel abierto, el logo lo cierra.
+- Sin el botón delante, el Topbar pasa a `md:pl-6`: el saludo arranca en el mismo borde que el título de la pantalla.
+- Reemplaza el **Toggle** del Header de la segunda pasada (2026-08-25) en escritorio.
+- **A validar con usuarios:** que se descubra colapsar sin una pista visible en reposo.
