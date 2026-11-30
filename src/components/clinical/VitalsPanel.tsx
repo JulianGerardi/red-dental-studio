@@ -132,7 +132,7 @@ export function Medidor({ arcos, children }: { arcos: ArcoMedidor[]; children: R
 }
 
 /** El número del medidor: "--" sin valor, como red.dev. */
-function Lectura({ texto, unidad, chica }: { texto: string | null; unidad?: string; chica?: boolean }) {
+export function Lectura({ texto, unidad, chica }: { texto: string | null; unidad?: string; chica?: boolean }) {
   return (
     <span className={cn('leading-none font-bold tracking-tight text-ink tabular-nums', chica ? 'text-[20px]' : 'text-[26px]')}>
       {texto ?? '--'}
@@ -199,7 +199,7 @@ export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, uni
 }
 
 /** La card de cada vital: título, pill de la categoría, medidor, campos y el rango. Sólo los textos de red.dev. */
-function TarjetaVital({ titulo, subtitulo, categoria, tono, medidor, children, pie }: {
+export function TarjetaVital({ titulo, subtitulo, categoria, tono, medidor, children, pie }: {
   titulo: string; subtitulo: string; categoria?: string; tono?: Tono; medidor: ReactNode; children?: ReactNode
   /** El rango, como red.dev; sin rango (BMI) no hay pie. */
   pie?: string

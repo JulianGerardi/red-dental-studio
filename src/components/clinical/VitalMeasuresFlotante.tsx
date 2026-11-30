@@ -24,7 +24,7 @@ export function guardarRegistro(r: Omit<RegistroVital, 'id' | 'fecha' | 'hora'>)
 const simple = (id: string) => SIMPLES.find((s) => s.id === id)!.campo.zonas
 
 /** Un valor de la tabla; fuera de lo normal, con el triángulo del color de su estado (como red.dev). */
-function Valor({ v, unidad, zonas, decimales = 0 }: { v?: number; unidad?: string; zonas?: Zona[]; decimales?: number }) {
+export function Valor({ v, unidad, zonas, decimales = 0 }: { v?: number; unidad?: string; zonas?: Zona[]; decimales?: number }) {
   if (v === undefined) return <span className="text-ink-faint">–</span>
   const z = zonas ? zonaDe(v, zonas) : null
   return (
