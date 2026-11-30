@@ -1,6 +1,6 @@
-import { Fragment, useContext, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, Pencil, MoreVertical, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, MoreVertical, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -27,7 +27,8 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button } from '@/components/ui/button'
@@ -498,6 +499,14 @@ export function Rail({
   onAccion?: (id: string, a: AccionMenu) => void
 }) {
   const [q, setQ] = useState('')
+  /* Las fechas se pliegan con su chevron (son muchas): arranca abierta la del caso elegido. */
+  const fechaElegida = casos.find((c) => c.id === casoId)?.creado
+  const [abiertas, setAbiertas] = useState<string[]>(() => (fechaElegida ? [fechaElegida] : []))
+  const alternar = (f: string) => setAbiertas((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]))
+  /* Al elegir otro caso su fecha se abre; después se puede cerrar como cualquier otra. */
+  useEffect(() => {
+    if (vista === 'caso' && fechaElegida) setAbiertas((xs) => (xs.includes(fechaElegida) ? xs : [...xs, fechaElegida]))
+  }, [casoId, vista, fechaElegida])
   const filtrados = casos.filter((c) => !q.trim() || c.nombre.toLowerCase().includes(q.trim().toLowerCase()))
   const fechas = [...new Set(filtrados.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
   const procedimientos = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed').length
@@ -522,13 +531,25 @@ export function Rail({
         {fechas.map((f) => {
           const delDia = filtrados.filter((c) => c.creado === f)
           const estado = estadoGrupo(casos.filter((c) => c.creado === f))
+          /* Buscando, todo abierto. */
+          const abierta = !!q.trim() || abiertas.includes(f)
           return (
             <Fragment key={f}>
-              <li className="flex items-center gap-2 px-1 pt-2 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
-                <span className="tabular-nums">{f}</span>
-                <Pill tone={TONO_CASO[estado]} size="sm" className="normal-case tracking-normal">{estado}</Pill>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => alternar(f)}
+                  aria-expanded={abierta}
+                  aria-label={`${f}, ${estado}, ${delDia.length} ${delDia.length === 1 ? 'case' : 'cases'}`}
+                  className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue"
+                >
+                  <RowChevron open={abierta} />
+                  <span className="text-[11px] font-semibold tracking-wide text-ink-muted tabular-nums">{f}</span>
+                  <Pill tone={TONO_CASO[estado]} size="sm">{estado}</Pill>
+                  <span className="ml-auto text-[11px] text-ink-muted">{delDia.length} {delDia.length === 1 ? 'case' : 'cases'}</span>
+                </button>
               </li>
-              {delDia.map((c) => {
+              {abierta && delDia.map((c) => {
                 const acciones = [...(ACCIONES_CASO[c.estado] ?? []), ...ACCIONES_TRATAMIENTO[c.estado], ...(ACCIONES_PIE[c.estado] ?? [])]
                 return (
                   <ItemLista
@@ -912,31 +933,32 @@ export function VistaCaso({
             You do not have permission to update treatment plans for this location.
           </Alert>
         )}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={onFavorito}
-            aria-label={`${favorito ? 'Unmark' : 'Mark'} ${caso.nombre} as favourite`}
-            aria-pressed={favorito}
-            className={cn(
-              'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
-              favorito ? cn('border', SELECCIONADO) : 'border border-line bg-surface text-ink hover:bg-surface-muted',
-            )}
-          >
-            <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
-          </button>
-          <span className="min-w-0 text-[17px] font-bold text-ink">{caso.nombre}</span>
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-ink-faint"><Pencil className="size-3.5" /></span>
-          <span className="flex-1" />
-          {/* Plegado, el encabezado conserva lo que se consulta sin abrir: estado y total. */}
-          {colapsado && (
-            <span className="flex shrink-0 items-center gap-3">
-              <Pill tone={TONO_CASO[caso.estado]} className="px-2 py-[2px]">{caso.estado}</Pill>
-              <BotonTotal total={caso.total} onClick={onEstimado} />
-            </span>
-          )}
-          {/* En el orden de la app real: New Alternative Case, lápiz, ojo y Move to. */}
-          <TooltipProvider delayDuration={150}>
-            <span className="ml-auto flex shrink-0 items-center gap-3">
+        {/* Propuesta (2026-11-30): el encabezado de las fichas (EncabezadoFicha, como Lab order y Prescription): nombre y
+            estado, los datos rótulo / valor y las acciones; debajo, categoría y notas de a dos. Ver clinical-mode.md. */}
+        <EncabezadoFicha
+          datosAbajo
+          titulo={caso.nombre}
+          estado={caso.estado}
+          tono={TONO_CASO[caso.estado]}
+          datos={[
+            ['Created on', caso.creado],
+            ['Created by', caso.creadoPor],
+            ['Total amount', (
+              <button type="button" onClick={onEstimado} aria-label={`Total amount ${caso.total}. View estimate details`} className={cn(TABLA_LINK, 'inline-flex items-center gap-0.5 rounded focus-visible:outline-2 focus-visible:outline-dash-blue')}>
+                ${caso.total}<ChevronRight className="size-3.5" aria-hidden />
+              </button>
+            )],
+          ]}
+          acciones={(
+            <TooltipProvider delayDuration={150}>
+              <button
+                onClick={onFavorito}
+                aria-label={`${favorito ? 'Unmark' : 'Mark'} ${caso.nombre} as favourite`}
+                aria-pressed={favorito}
+                className={cn('flex size-8 shrink-0 items-center justify-center rounded-md transition-colors', favorito ? cn('border', SELECCIONADO) : ICONO_SUELTO)}
+              >
+                <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
+              </button>
               {/* Como red.dev: New Alternative Case y Move to piden filas marcadas y un encuentro en curso. */}
               <AyudaSi texto={!conEncuentro ? SIN_ENCUENTRO : 'Select procedures first.'} activo={!(planificando && conEncuentro && seleccion.length > 0)}>
                 <span>
@@ -950,49 +972,36 @@ export function VistaCaso({
                   <Button disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
                 </span>
               </AyudaSi>
-            </span>
-          </TooltipProvider>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button aria-label="Case actions" className={`${ICONO_SUELTO} size-9 shrink-0`}>
-                <MoreVertical className="size-4" />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button aria-label="Case actions" className={`${ICONO_SUELTO} size-8 shrink-0`}>
+                    <MoreVertical className="size-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[210px]">
+                  <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions case</DropdownMenuLabel>
+                  {accionesCaso.length ? accionesCaso.map(itemMenu) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No case actions available</p>}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Treatment actions</DropdownMenuLabel>
+                  {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
+                  {ACCIONES_PIE[caso.estado] && <><DropdownMenuSeparator />{ACCIONES_PIE[caso.estado]!.map(itemMenu)}</>}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <button
+                onClick={() => setColapsado((v) => !v)}
+                aria-expanded={!colapsado}
+                aria-label={colapsado ? 'Expand case' : 'Collapse case'}
+                className={`${ICONO_SUELTO} size-8`}
+              >
+                <ChevronDown className={cn('size-4 transition-transform', colapsado && '-rotate-90')} />
               </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[210px]">
-              <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions case</DropdownMenuLabel>
-              {accionesCaso.length ? accionesCaso.map(itemMenu) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No case actions available</p>}
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Treatment actions</DropdownMenuLabel>
-              {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
-              {ACCIONES_PIE[caso.estado] && <><DropdownMenuSeparator />{ACCIONES_PIE[caso.estado]!.map(itemMenu)}</>}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <button
-            onClick={() => setColapsado((v) => !v)}
-            aria-expanded={!colapsado}
-            aria-label={colapsado ? 'Expand case' : 'Collapse case'}
-            className={`${ICONO_SUELTO} size-9`}
-          >
-            <ChevronDown className={cn('size-4 transition-transform', colapsado && '-rotate-90')} />
-          </button>
-        </div>
+            </TooltipProvider>
+          )}
+        />
 
         {!colapsado && (<>
-        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2">
-          <span className="text-[13px] text-ink">
-            Create on: <span className="text-dash-blue font-medium">{caso.creado}</span>
-          </span>
-          <span className="text-[13px] text-ink">
-            Create by: <span className="text-dash-blue font-medium">{caso.creadoPor}</span>
-          </span>
-          <span className="text-[13px] text-ink">
-            Status: <span className="text-ink-muted">{caso.estado === 'Waiting for consent' ? 'Accepted' : caso.estado}</span>
-          </span>
-        </div>
-
-        {/* Una sola línea: categoría, notas y total. La categoría no necesita el ancho de media card.
-            Es un combo sólo mientras se planea; después queda como texto. */}
-        <div className="mt-4 flex flex-wrap items-start gap-4">
+        {/* Campos de a dos, del mismo ancho: la categoría (combo mientras se planea) y las notas. */}
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {planificando ? (
             <SelectField
               label="Treatment plan category"
@@ -1000,17 +1009,14 @@ export function VistaCaso({
               value={categoria}
               onChange={setCategoria}
               options={CATEGORIAS}
-              className="w-[240px] max-w-full"
             />
           ) : (
-            <div className="w-[240px] max-w-full">
+            <div>
               <span className="block text-xs font-medium text-ink">Treatment plan category</span>
               <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
-              {/* Como red.dev: Preview debajo de la categoría, una vez presentado. */}
-              {conPreview && <Button size="sm" className="mt-1" onClick={() => setPrevia(true)}>Preview</Button>}
             </div>
           )}
-          <div className="min-w-[260px] flex-1">
+          <div className="min-w-0">
             <span className="block text-xs font-medium text-ink">
               Additional discussion notes<span className="text-required">*</span>
             </span>
@@ -1031,12 +1037,14 @@ export function VistaCaso({
               </button>
             </div>
           </div>
-          {/* Sin rótulo propio: baja lo que miden el rótulo y el gap de los campos (16 + 8) para alinear con los controles. */}
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            {planificando && estimacion?.estado === 'desactualizada' && onActualizar && <AvisoEstimacion onActualizar={onActualizar} />}
-            <BotonTotal total={caso.total} onClick={onEstimado} />
-          </div>
         </div>
+        {/* Lo que sigue al plan: Preview (presentado, como red.dev) y el aviso de CON-2529 si cambió algo. */}
+        {(conPreview || (planificando && estimacion?.estado === 'desactualizada' && onActualizar)) && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {conPreview && <Button variant="secondary" onClick={() => setPrevia(true)}><FileText /> Preview</Button>}
+            {planificando && estimacion?.estado === 'desactualizada' && onActualizar && <AvisoEstimacion onActualizar={onActualizar} />}
+          </div>
+        )}
         {previa && (
           <DocumentViewer title={tituloConsentimientoCaso(caso)} backLabel="Back to case" onBack={() => setPrevia(false)} onPdf={() => aviso.info('View PDF is not available in this release.')}>
             <DocumentHtml html={hojaConsentimientoCaso({ ...caso, categoria: categoria || undefined }, [])} title={tituloConsentimientoCaso(caso)} />
@@ -1072,17 +1080,18 @@ export function VistaCaso({
       {/* El turno de la visita va afuera de su tabla, arriba a la derecha; la visita queda como estaba. */}
       {caso.visitas.map((v) => (
         <section key={v.id} aria-label={v.nombre} className="flex flex-col gap-2">
-          {/* Como red.dev: "Visit 1 - $220" y el turno a la derecha, en todos los estados. */}
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[14px] font-semibold text-ink">{v.nombre} - {v.total}</p>
-            <CitaVisita cita={v.cita} />
-          </div>
           <div
             onDragOver={planificando ? sobre(v.id) : undefined}
             onDragLeave={planificando ? () => setSoltando(null) : undefined}
             onDrop={planificando ? soltar(v.id) : undefined}
             className={cn('overflow-hidden rounded-xl border bg-surface transition-colors', soltando === v.id ? 'border-dash-blue ring-dash-blue/30 ring-2' : 'border-line')}
           >
+            {/* La visita encabeza su tabla (como la barra de antes, con los colores del sistema): "Visit 1 - $220" de red.dev
+                y el turno a la derecha (clinical-mode.md, 2026-11-30). */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-row px-4 py-2.5">
+              <h3 className="text-[14px] font-semibold text-ink">{v.nombre} - {v.total}</h3>
+              <CitaVisita cita={v.cita} />
+            </div>
             <TablaProcedimientos
               filas={v.procedimientos}
               iconos

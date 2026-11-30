@@ -5083,3 +5083,20 @@ Julián: "tener el mismo diseño que hicimos en consent, en fee schedule y repli
   caso y las abre sobre ese caso.
 - `ItemLista` suma `etiqueta` (nombre accesible: "caso, estado"), `sinMenu` e `icono` (el marcador del caso).
 - La lógica no cambia: estados, menús, encuentro, consentimientos y Estimate details siguen como la vuelta anterior.
+
+## Treatment plan: fechas plegables, consentimiento como fila de documento y propuesta de la card del caso (2026-11-30)
+
+Pedido de Julián sobre el link de prueba:
+
+- **Fechas del rail plegables** con `RowChevron` (son muchas): cada rótulo (fecha, estado del grupo, cantidad de casos) abre y
+  cierra sus casos; arranca abierta la del caso elegido y, al buscar, se abren todas.
+- **Card del consentimiento del caso**: la barra de color y los íconos verde / ámbar no se usaban así en el resto de la app.
+  Pasa a la fila de documento de `TaskRow` (Dashboard): `TARJETA_PANEL`, caja de ícono celeste (`bg-info-bg`), nombre con
+  su pill (tono de `CONSENT`) y una línea de datos en gris ("Provider: … · Pending   Patient: … · Signed …").
+- **Propuesta de la card del caso**: `EncabezadoFicha` (el encabezado de Lab order y Prescription) con `datosAbajo` (nuevo):
+  nombre y pill de estado, a la derecha favorito, New alternative case, Move to, ⋮ y plegar; debajo los datos rótulo /
+  valor separados por líneas (Created on · Created by · Total amount, que abre Estimate details). Después, campos de a dos:
+  Treatment plan category y Additional discussion notes; Preview y el aviso de CON-2529 en su fila. Sale el lápiz que no
+  editaba y el texto "Status: …" (el estado es la pill, como en las fichas).
+- **Visitas**: "Visit 1 - $468.00" y el turno encabezan su tabla, dentro de la caja (marca cada tabla como la barra azul de
+  antes, con los colores del sistema).

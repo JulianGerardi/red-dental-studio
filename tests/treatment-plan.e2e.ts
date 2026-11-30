@@ -21,14 +21,20 @@ test('en Planning se edita y desde Presented no', async ({ app, screen }) => {
   await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
 
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Periodontists Recommended')
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await expect(planes.getByRole('button', /Periodontist Alternative, Planning/)).toBeVisible()
   // Como red.dev: New alternative case y Move to piden un encuentro en curso.
   await expect(screen.getByRole('button', /New alternative case/)).toBeDisabled()
   await expect(screen.getByRole('button', /Move to/)).toBeDisabled()
   await expect(screen.getByText('Drag procedure here to create new visit')).toBeVisible()
 
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Crown Option')
   await planes.getByRole('button', /Crown Option, Presented/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await expect(screen.getByText('Crown Option').first()).toBeVisible()
   await expect(screen.getByRole('button', /Move to/)).toBeDisabled()
   await expect(screen.getByText('Drag procedure here to create new visit')).toHaveCount(0)
@@ -54,7 +60,10 @@ test('las filas de las visitas se marcan y el menú cambia con el estado', async
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Periodontists Recommended')
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
+  await planes.getByLabel('Search cases').fill('')
 
   await screen.getByRole('checkbox', 'Select all procedures').first().tap()
   await expect(screen.getByText('4 selected')).toBeVisible()
@@ -74,7 +83,10 @@ test('Complete bloqueado mientras se planea o espera el consentimiento; aceptado
   const planes = screen.getByRole('navigation', 'Treatment plans')
 
   // Planning: Complete deshabilitado, sin Start, con Delete; sin columna Consent.
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Periodontists Recommended')
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await expect(screen.getByRole('columnheader', 'Consent')).toHaveCount(0)
   await screen.getByRole('button', /Actions for D0120/).first().tap()
   await expect(screen.getByRole('menuitem', /Complete/)).toHaveAttribute('aria-disabled', 'true')
@@ -82,7 +94,10 @@ test('Complete bloqueado mientras se planea o espera el consentimiento; aceptado
   await screen.getByRole('menuitem', /Delete/).press('Escape')
 
   // Presented: igual que Planning.
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Crown Option')
   await planes.getByRole('button', /Crown Option, Presented/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await expect(screen.getByRole('columnheader', 'Consent')).toHaveCount(0)
   await screen.getByRole('button', /Actions for D0120/).first().tap()
   await expect(screen.getByRole('menuitem', /Complete/)).toHaveAttribute('aria-disabled', 'true')
@@ -90,7 +105,10 @@ test('Complete bloqueado mientras se planea o espera el consentimiento; aceptado
   await screen.getByRole('menuitem', /Delete/).press('Escape')
 
   // Waiting for consent: Start y Complete deshabilitados, sin Delete.
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Restorative Plan')
   await planes.getByRole('button', /Restorative Plan, Waiting for consent/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await screen.getByRole('button', /Actions for D2392/).tap()
   await expect(screen.getByRole('menuitem', /Start/)).toHaveAttribute('aria-disabled', 'true')
   await expect(screen.getByRole('menuitem', /Complete/)).toHaveAttribute('aria-disabled', 'true')
@@ -98,7 +116,10 @@ test('Complete bloqueado mientras se planea o espera el consentimiento; aceptado
   await screen.getByRole('menuitem', /Edit/).press('Escape')
 
   // Aceptado: Complete con el consentimiento sin generar (D2954) lo manda y sigue.
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Endodontic Treatment')
   await planes.getByRole('button', /Endodontic Treatment, Accepted/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await screen.getByRole('button', /Complete D2954/).tap()
   const dialogo = screen.getByRole('dialog', 'Consent required')
   await expect(dialogo.getByText(/This procedure requires a consent document/)).toBeVisible()
@@ -210,7 +231,10 @@ test('las filas del caso y las sueltas se despliegan con su detalle', async ({ a
   await expect(screen.getByRole('button', 'Collapse all')).toBeVisible()
 
   const planes = screen.getByRole('navigation', 'Treatment plans')
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Restorative Plan')
   await planes.getByRole('button', /Restorative Plan, Waiting for consent/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await screen.getByText(/^D2391 Resin-based composite/).tap()
   await expect(screen.getByText('Procedure consent')).toBeVisible()
   await expect(screen.getByRole('button', /^Procedure Consent - D2391/)).toBeVisible()
@@ -236,7 +260,10 @@ test('el aviso del caso pide confirmar y desde Presented la estimación queda bl
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('tab', 'Records').tap()
   const planes = screen.getByRole('navigation', 'Treatment plans')
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Periodontists Recommended')
   await planes.getByRole('button', /Periodontists Recommended, Planning/).tap()
+  await planes.getByLabel('Search cases').fill('')
 
   await screen.getByRole('button', /Ins\. est\. update available/).tap()
   await expect(screen.getByText('Insurance estimate update available')).toBeVisible()
@@ -245,7 +272,10 @@ test('el aviso del caso pide confirmar y desde Presented la estimación queda bl
   await expect(screen.getByRole('button', /Recalculate/)).toBeVisible()
 
   await screen.getByRole('button', 'Back to case').tap()
+  // Las fechas del rail arrancan plegadas: se busca el caso.
+  await planes.getByLabel('Search cases').fill('Crown Option')
   await planes.getByRole('button', /Crown Option, Presented/).tap()
+  await planes.getByLabel('Search cases').fill('')
   await screen.getByRole('button', /Total amount .* View estimate details/).last().tap()
   await expect(screen.getByText('Locked at presentation')).toBeVisible()
   await expect(screen.getByRole('button', /Update estimates|Recalculate/)).toHaveCount(0)
@@ -299,8 +329,12 @@ test('si el consentimiento no se puede mandar, el procedimiento no cambia', asyn
    y de la vista del caso las duplicaba). */
 test('al cambiar de caso queda una sola card de Informed consent', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode?case=c5')
+  await screen.getByLabel('Search cases').fill('Implant Option')
   await screen.getByRole('button', /^Implant Option, /).tap()
+  await screen.getByLabel('Search cases').fill('')
+  await screen.getByLabel('Search cases').fill('Bridge Option')
   await screen.getByRole('button', /^Bridge Option, /).tap()
+  await screen.getByLabel('Search cases').fill('')
   await expect(screen.getByRole('button', 'Informed Consent for Dental Treatment – Bridge Option')).toHaveCount(1)
   await expect(screen.getByRole('button', /Informed Refusal of Dental Treatment/)).toHaveCount(0)
 })

@@ -5,37 +5,27 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useState } from 'react'
-import { Archive, CircleCheck, CircleAlert, History, MoreVertical, PenLine } from 'lucide-react'
+import { Archive, FileSignature, History, MoreVertical, PenLine } from 'lucide-react'
 import { Drawer } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { CONSENTIMIENTO, type Caso, type Firma, type Procedimiento } from '@/data/treatment-plan'
-import { ICONO_SUELTO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_LINK, TABLA_MARCO, TARJETA_CON_BARRA } from '@/lib/estilos'
+import { ICONO_SUELTO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_LINK, TABLA_MARCO, TARJETA_PANEL } from '@/lib/estilos'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Pill } from '@/components/ui/pill'
 
 /* Figma 4122:250449, rediseñado: una sola fila con el documento, su estado y las dos firmas. Ver clinical-mode.md. */
 
 /* Los estados del consentimiento del caso (Requested, Accepted, Discarded, como red.dev) con las piezas del de cada
-   procedimiento: el ícono y el tono de CONSENT (ConsentDetail). La barra toma el color del estado (2026-11-29). */
-const BARRA: Record<string, string> = {
-  Requested: 'var(--color-warn-fg)', Accepted: 'var(--color-dash-ok-fg)', Expired: 'var(--color-dash-bad-fg)', Discarded: 'var(--color-ink-faint)',
-}
+   procedimiento: el tono de CONSENT (ConsentDetail) en la pill (2026-11-29). */
 const estadoConsent = (e: string) => (e === 'Expired' ? 'Rejected' : e) as keyof typeof CONSENT
 
+/* Una firma en la línea de datos, en gris como la de TaskRow: quién y si firmó (el estado lo dice la pill). */
 export function FilaFirma({ f }: { f: Firma }) {
-  const ok = f.estado === 'Signed'
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[13px] whitespace-nowrap">
-      {ok
-        ? <CircleCheck className="size-4 shrink-0 text-dash-ok-fg" aria-hidden />
-        : <CircleAlert className="size-4 shrink-0 text-warn-fg" aria-hidden />}
-      <span className="font-semibold text-ink">{f.rol}</span>
-      <span className="text-ink-muted">{f.nombre}</span>
-      <span className={cn('font-medium', ok ? 'text-dash-ok-fg' : 'text-warn-fg')}>
-        · {ok ? `Signed ${f.fecha}` : 'Pending'}
-      </span>
+    <span className="whitespace-nowrap">
+      <span className="font-medium text-ink-soft">{f.rol}:</span> {f.nombre} · {f.estado === 'Signed' ? `Signed ${f.fecha}` : 'Pending'}
     </span>
   )
 }
@@ -108,7 +98,6 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, historial: hist
   const cerrado = descartado || descartadoAca
   const estado = cerrado ? 'Discarded' : pendientes.length === 0 ? 'Accepted' : CONSENTIMIENTO.estado
   const c = CONSENT[estadoConsent(estado)]
-  const IconoEstado = c.icono
 
   const firmar = (rol: Firma['rol']) => {
     const nuevas = firmas.map((f) => (f.rol === rol ? { ...f, estado: 'Signed' as const, fecha: '05/14/2026' } : f))
@@ -119,23 +108,21 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, historial: hist
   const nombreDe = (rol: Firma['rol']) => firmas.find((f) => f.rol === rol)?.nombre ?? ''
 
   return (
-    <div
-      className={cn(TARJETA_CON_BARRA, 'relative flex flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-4')}
-      style={{ borderLeftColor: BARRA[estado] }}
-    >
-      <span className="flex min-w-0 flex-1 items-center gap-2">
-        <IconoEstado className={cn('size-4 shrink-0', c.clase)} aria-hidden />
-        {/* Como en red.dev, el título abre el documento. */}
-        <button type="button" onClick={() => setAbierto(true)} className="min-w-0 truncate text-left text-[14px] font-bold text-ink hover:text-dash-blue hover:underline">
-          {titulo}
-        </button>
-        <Pill size="sm" tone={c.tono} className="shrink-0">
-          {estado}
-        </Pill>
-        <span className="sr-only">
-          {pendientes.length === 0
-            ? 'All signatures collected'
-            : `${pendientes.length} of ${firmas.length} signatures pending`}
+    /* La fila de documento de la app (TaskRow del Dashboard): caja de ícono celeste, nombre con su pill y una línea de datos
+       en gris; sin barra ni íconos de color propios (clinical-mode.md, 2026-11-30). */
+    <div className={cn(TARJETA_PANEL, 'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3')}>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-blue"><FileSignature className="size-4" aria-hidden /></span>
+      <span className="min-w-0 flex-1 basis-56">
+        <span className="flex flex-wrap items-center gap-2">
+          {/* Como en red.dev, el título abre el documento. */}
+          <button type="button" onClick={() => setAbierto(true)} className="min-w-0 text-left text-[13px] font-semibold text-ink hover:text-dash-blue hover:underline">
+            {titulo}
+          </button>
+          <Pill size="sm" tone={c.tono} className="shrink-0">{estado}</Pill>
+        </span>
+        {/* Primero el provider, como red.dev. */}
+        <span className="mt-0.5 flex flex-wrap gap-x-3 text-[12px] text-ink-muted">
+          {[...firmas].sort((a) => (a.rol === 'Provider' ? -1 : 1)).map((f) => <FilaFirma key={f.rol} f={f} />)}
         </span>
       </span>
 
@@ -163,11 +150,6 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, historial: hist
         </DropdownMenu>
       </span>
 
-      {/* Quién firmó y qué falta, en una fila propia debajo del título (CON-4052, 4ª vuelta). */}
-      <span className="flex basis-full flex-wrap items-center gap-x-5 gap-y-1 pb-1">
-        {/* Primero el provider, como red.dev. */}
-        {[...firmas].sort((a) => (a.rol === 'Provider' ? -1 : 1)).map((f) => <FilaFirma key={f.rol} f={f} />)}
-      </span>
 
       {abierto && (
         <TooltipProvider delayDuration={200}>
