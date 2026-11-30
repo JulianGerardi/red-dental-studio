@@ -1,1 +1,1 @@
-claude/vitals-charts c5342de21be09eb4b9d680f23321b98d52484619
+claude/treatment-plan-red-dev de0847fbd6620fb76e64ac4f0e763a33a478743f
