@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { TARJETA_INTERNA } from '@/lib/estilos'
 import { Chip } from '@/components/ui/chip'
 import { Drawer, DrawerActions, DrawerStep } from '@/components/ui/drawer'
 import { FilterMenu } from '@/components/ui/filter-menu'
@@ -9,7 +9,7 @@ import { SearchInput } from '@/components/ui/search-input'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { FieldLabel } from '@/components/patients/form'
 import { IconoArea, IconoDental, NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
-import { CajaIcono, ConAyuda } from './ProcedureRow'
+import { CAJA_FILA, CajaIcono, ConAyuda } from './ProcedureRow'
 import { DescriptorFields } from './DescriptorFields'
 import { FilaArea } from './DatosHallazgo'
 import { AREAS_CONDICION, ICONO_AREA, motivoCondicion, type AreaCondicion, type Condicion } from './condiciones'
@@ -116,8 +116,8 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                       onClick={() => !motivo && setElegida(c.nombre)}
                       onKeyDown={(e) => { if (!motivo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setElegida(c.nombre) } }}
                       className={cn(
-                        'flex w-full items-start gap-2 rounded-md border px-3 py-[11px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
-                        motivo ? 'cursor-not-allowed border-field-error bg-dash-bad-bg' : on ? `cursor-pointer border-transparent ${TARJETA_SELECCIONADA}` : 'cursor-pointer border-transparent bg-surface shadow-inner-card hover:bg-surface-muted',
+                        TARJETA_INTERNA, 'flex w-full items-start gap-2 p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+                        motivo ? cn('cursor-not-allowed', CAJA_FILA.error) : cn('cursor-pointer', CAJA_FILA[on ? 'selected' : 'default']),
                       )}
                     >
                       <span className="flex min-w-0 flex-1 flex-col gap-1">

@@ -5424,3 +5424,9 @@ Pedido de Julián con captura del panel de Findings y un video de New Condition.
 - **Mouth lleva la boca, no la arcada**: las condiciones de toda la boca (Partial edentulism) mostraban el ícono de arcada.
 - **La cara de Anatomical landmark salía negra** en New Condition (`text-current` heredaba el color del texto): ahora
   blanca, como el resto.
+- **Filas de Existing / Planned (New Procedure) y de New Condition, con el diseño de las cards de la app** (pedido de
+  Julián después de la fecha): card interna sin borde (`TARJETA_INTERNA`), hover gris, elegida con
+  `TARJETA_SELECCIONADA` y el error en rojo suave sin stroke (`CAJA_FILA` en `ProcedureRow`, compartido con New
+  Condition y `ConditionRow`). Como la card de finding: arriba el código con su área en `Pill sm` (info; neutral si está
+  apagada) y los íconos a la derecha, debajo la descripción. Las etiquetas a mano del área y de los alcances del buscador
+  (`OpcionProcedimiento`) pasan a `Pill`. El botón de la fila se anuncia "D0120 - descripción, área" y suma foco visible.

@@ -66,7 +66,7 @@ export function OpcionProcedimiento({ procedure }: { procedure: ProcedureOption 
         <span className="font-medium text-ink">{procedure.label}</span>
       </span>
       <span className="flex flex-wrap gap-1">
-        {alcances.map((s) => <span key={s} className="rounded bg-dash-count-bg px-1.5 py-0.5 text-[11px] font-semibold text-dash-blue">{s}</span>)}
+        {alcances.map((s) => <Pill key={s} tone="info" size="sm">{s}</Pill>)}
       </span>
     </span>
   )
