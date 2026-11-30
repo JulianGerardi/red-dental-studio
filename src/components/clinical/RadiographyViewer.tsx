@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
-import { AvisoEncuentro, SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
+import { MotivoSinEncuentro, SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ICONO_TACHO, LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -451,8 +451,6 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   /* La geometría de los otros exámenes (ExamLayout): findings a la izquierda en 300 px y, a la derecha, la fila de
      acciones y el lienzo con todo el resto (clinical-mode.md, 2026-11-30). */
   return (
-    <div className="flex w-full flex-col gap-4">
-    <AvisoEncuentro que="mark findings or change their status" />
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]')}>
         <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
@@ -500,9 +498,11 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
             </div>
           )}
           acciones={(
-            <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
-              <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
-            </Button>
+            <MotivoSinEncuentro activo={!conEncuentro}>
+              <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
+                <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
+              </Button>
+            </MotivoSinEncuentro>
           )}
           lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} onBorrar={setBorrando} />}
           onElegir={(id) => { setTab('Findings'); setElegido((e) => (e === id ? null : id)); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
@@ -513,7 +513,6 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
           }}
         />
       </div>
-    </div>
 
       <NewConditionDrawer
         open={!!pendiente} area={SIN_SELECCION} ausentes={[]} condiciones={CONDICIONES_RX} elegirArea

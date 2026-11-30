@@ -14,9 +14,8 @@ import { EditableAvatar } from '@/components/ui/editable-avatar'
 import { usePhoto } from '@/lib/usePhoto'
 import { PatientMenuPreview } from './patient-menu-preview'
 import { useNotaPendiente } from '@/lib/notaClinica'
-import { ClinicalNoteDialog, OpcionesEncuentro } from '@/components/clinical/ClinicalTopBar'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { BOTON_ENCUENTRO, setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { BotonEncuentro, ClinicalNoteDialog, avisoEstado } from '@/components/clinical/ClinicalTopBar'
+import { NOMBRE_ESTADO, setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
 import { Pill } from '@/components/ui/pill'
 
 /* Figma 3646:58836 — panel izquierdo del dashboard del paciente. */
@@ -350,7 +349,7 @@ export function PatientSidePanel({
 export { FileText }
 
 /* Pending Signature (red.dev): el encuentro terminó y la Clinical Note quedó sin firmar. Ocupa el lugar del botón de
-   encuentro, pero no es uno de sus estados ni lleva desplegable. Tinte violeta: el ámbar ya es Pending Encounter
+   encuentro, pero no es uno de sus estados ni lleva desplegable. Tinte violeta: el ámbar ya es Resume encounter
    (patient-dashboard.md, 2026-11-10). */
 export function PendingSignatureButton({ soloIcono, className, ...props }: React.ComponentProps<'button'> & { soloIcono?: boolean }) {
   return (
@@ -381,38 +380,19 @@ export function EncounterButton({ basePath = '/patients/john-smith' }: { basePat
   const [estadoCompartido, setEstado] = useEstadoEncuentro()
   const vista = useContext(PatientMenuPreview)
   const estado = vista.encounter ?? estadoCompartido
-  const actual = BOTON_ENCUENTRO[estado]
   const navegar = useNavigate()
   const [nota, setNota] = useState(false)
   const cambiar = (e: EstadoEncuentro, mensaje: string) => { setEstado(e); aviso.ok(mensaje) }
-  /* Complete Encounter cierra el encuentro y ofrece firmar la Clinical Note, como en Clinical Mode. */
-  const completar = () => { cambiar('sinEmpezar', 'Encounter completed.'); setNota(true) }
+  /* Complete Encounter cierra el encuentro (Completed) y ofrece firmar la Clinical Note, como en Clinical Mode. */
+  const completar = () => { cambiar('completado', avisoEstado(NOMBRE_ESTADO.completado)); setNota(true) }
 
   return (
     <div className="relative w-full">
-      <span className={cn('flex w-full items-center rounded-lg text-[13px] font-semibold', actual.clase)}>
-        <button
-          type="button"
-          onClick={() => {
-            if (estado === 'sinEmpezar') { cambiar('enCurso', 'Encounter started.'); navegar(`${basePath}/clinical-mode`) }
-            else if (estado === 'enPausa') cambiar('enCurso', 'Encounter resumed.')
-            else completar()
-          }}
-          className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 py-2', estado === 'sinEmpezar' ? 'rounded-lg' : 'rounded-l-lg', FOCO)}
-        >
-          <actual.Icono className="size-3.5 shrink-0" /> <span className="truncate">{actual.label}</span>
-        </button>
-        {estado !== 'sinEmpezar' && (
-          <DropdownMenu {...(vista.encounterOptions ? { open: true, modal: false } : {})}>
-            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group rounded-r-lg px-2 py-2 opacity-80 hover:opacity-100', FOCO)}>
-              <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[200px]">
-              <OpcionesEncuentro estado={estado} onCambiar={cambiar} onCompletar={completar} />
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </span>
+      {/* El mismo botón que la barra de Clinical Mode (BotonEncuentro), como red.dev. */}
+      <BotonEncuentro
+        estado={estado} onCambiar={cambiar} onCompletar={completar} ancho abierto={vista.encounterOptions}
+        onIniciar={() => navegar(`${basePath}/clinical-mode`)}
+      />
       <ClinicalNoteDialog open={nota} onClose={() => setNota(false)} paciente={basePath.split('/').pop() ?? ''} />
     </div>
   )
