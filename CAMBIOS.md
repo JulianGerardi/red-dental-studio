@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Docs: regla corregida de breadcrumb en Storybook y Figma (#PR)
+- **Storybook:** *Modules / Settings / List and editor* dice que `PanelLista` no lleva título visible y suma *Specs*;
+  *Patterns / Page structure* suma las reglas de pantalla única, lista y editor y la pestaña *Information*.
+- **Figma Flows:** paneles sin título en Consent Templates y Billing & Ledger, y la pestaña *Information* en Employees
+  (cambiado en el lugar, sin recapturar). Sin cambios en la app.
+
 ### Settings: regla corregida de breadcrumb y título ([#252](https://github.com/JulianGerardi/red-dental-studio/pull/252))
 - **`PanelLista`** ya no muestra título: `titulo` queda sólo como nombre accesible (Consents, Fee schedules, Coverage
   tables y el rail de Treatment plan). No agregar un `<h2>` encima de la lista: lo dice la página.
