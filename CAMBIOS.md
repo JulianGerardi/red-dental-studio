@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Figma: recaptura de las páginas con el header nuevo ([#270](https://github.com/JulianGerardi/red-dental-studio/pull/270))
+- **Figma Flows:** las 16 páginas que usan el app shell recapturadas con `main` (56 flujos, 235 pantallas): el saludo en
+  dos renglones, el logo como botón de colapsar y el Topbar alineado. Conectadas a la library (0 instancias locales).
+  Sin cambios en la app.
+- `scripts/figma/flujos/settings-employees.mjs`: *Unsaved changes* usa la pestaña *Information* (antes *Employee*).
+  Detalle en `design-reference/figma-docs.md`.
+
 ### Patients: Recent Patients con 4 cards, igual que Today Appointments ([#269](https://github.com/JulianGerardi/red-dental-studio/pull/269))
 - **`pages/Patients`**: los dos paneles de la barra muestran 4 cards fijas (`ShowMore enCaja`, `limit` 4) con `gap-2`
   entre cards; Recent Patients deja `llenarAlto` (a 1440 px mostraba 3 y un hueco antes de "Show N more").
