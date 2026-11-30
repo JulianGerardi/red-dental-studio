@@ -1,1 +1,1 @@
-claude/documents-tabla bd194aa3fce6086c7d96b881fc5efe1989780b6c
+claude/documents-tabla 192e65fcafb902cf8d16ec307c15b1e2ba3565a2
