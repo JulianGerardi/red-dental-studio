@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Documents del paciente: tabla normalizada, sin ícono y con Format ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Documents del paciente: tabla normalizada, sin ícono y con Format ([#263](https://github.com/JulianGerardi/red-dental-studio/pull/263))
 - `pages/patients/Documents.tsx`: sin el ícono de archivo en Name (las tablas no llevan íconos) y columna nueva **Format**
   (*PDF*) después de Name. El nombre va con `TextCell`; Signature pasa a 160 px.
 - **Download** como Clinical notes y red.dev: `secondary` con texto, apagado hasta elegir y con la cantidad
