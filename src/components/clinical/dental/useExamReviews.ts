@@ -21,7 +21,7 @@ export function useExamReviews(inicial: ExamReview[] = [], hoy = '05/14/2026') {
       setReviews((r) => [{ id: `R-${Date.now()}`, date: hoy, provider: 'Elena Martinez', note: nota }, ...r])
       setDialogOpen(false)
       setTab('Review exam')
-      aviso.ok('Exam reviewed.')
+      aviso.ok('Exam has been successfully reviewed.')
     },
   }
 }

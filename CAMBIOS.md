@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Review Exam y No Finding con la lógica de red.dev; colaboradores y vacío en Radiographic ([#280](https://github.com/JulianGerardi/red-dental-studio/pull/280))
+- **`ExamPanelHeader`** suma `review` y `noFinding` con las reglas y motivos de red.dev: un review por profesional por
+  día (*Reviewed*), sin findings no se revisa; *Mark as No Findings* con confirmación, apagado con condiciones o ya
+  marcado hoy. Reglas en `ExamLayout` (`reglasReview`, `reglasNoFinding`, `noFindingDe`), para todos los exámenes.
+- Review: tope de 250 y aviso "Exam has been successfully reviewed.".
+- **Radiographic**: No Findings del estudio (`Finding.estudioRx`), colaboradores del estudio, vacío "There are no results
+  for this exam". Relevamiento en `design-reference/red-dev/radiographic/`.
+
 ### Microanimaciones: tres velocidades, fondos que se deslizan, estrellas y stepper ([#279](https://github.com/JulianGerardi/red-dental-studio/pull/279))
 - **Tokens de movimiento** en `index.css`: `--duracion-rapida` 80 ms, `--duracion-media` 160 ms, `--duracion-lenta`
   240 ms, salidas un escalón más rápidas (`--duracion-salida-media` 120, `--duracion-salida-lenta` 160) y `ease-fluido`.

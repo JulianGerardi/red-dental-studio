@@ -118,6 +118,8 @@ export type Finding = {
   estimado?: EstimadoProcedimiento
   /** Radiographic: el punto marcado sobre una placa, en % del ancho y del alto de la imagen. */
   radiografia?: { estudio: string; placa: string; x: number; y: number }
+  /** Radiographic: un finding del estudio entero, sin punto (No Findings). */
+  estudioRx?: string
 }
 
 /* El área de tratamiento de un finding o procedimiento (CON-3700): el tipo -Tooth, Range, Quadrant, Arch, Mouth, o la

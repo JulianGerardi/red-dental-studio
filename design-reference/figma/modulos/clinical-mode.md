@@ -5361,3 +5361,26 @@ código (en la ubicación Abril no hay paciente con encuentro para capturarlo) y
   apagados llevan el tooltip "You cannot perform actions without an active encounter." (`MotivoSinEncuentro`); tocar la
   placa lo avisa en un toast y el menú de estados lo dice arriba. Se va `AvisoEncuentro` como aviso (el archivo queda con
   `useConEncuentro`, `SIN_ENCUENTRO_ACCIONES` y `MotivoSinEncuentro`).
+
+### Radiographic: la lógica de red.dev que faltaba (2026-11-30, octava vuelta)
+
+Julián pidió el bloque de textos sólo si está en red.dev y después "avanzá con lo que veas de flujo y lógica que no
+tengamos en nuestra app que sí en red". Leído del código de red.dev:
+
+- **Review Exam** (todos los exámenes, `ExamPanelHeader review`): un review por profesional por día; después el botón dice
+  *Reviewed* y queda apagado con "You have already reviewed this exam."; sin findings en el examen no se puede revisar
+  ("This exam cannot be reviewed because no conditions are registered."). La nota tiene tope de 250 caracteres (con
+  contador) y al guardar avisa "Exam has been successfully reviewed.".
+- **No Finding** (todos los exámenes, `ExamPanelHeader noFinding`): era un botón muerto. Ahora pregunta "Mark as No
+  Findings" / "Are you sure you want to mark this exam as No Findings?" y deja el finding *No Findings* (Mouth). Apagado,
+  con su motivo, si el examen ya tiene condiciones ("…because conditions are already present.") o si ya se marcó hoy
+  ("You have already marked this exam as No Findings."). En Radiographic el finding es del estudio entero
+  (`Finding.estudioRx`) y va arriba de la lista, sin punto. Las reglas miran los findings de ese examen
+  (`reglasReview`, `reglasNoFinding` en `ExamLayout`).
+- **Profesionales del estudio** (CON-1659, "providers que colaboraron"): quien carga un finding, un review, No Findings o
+  placas pasa a figurar en el estudio.
+- **Grilla sin estudios**: "There are no results for this exam" (el vacío de red.dev).
+- **Aviso al guardar un finding** sobre la placa: "The condition has been successfully saved to the exam." (CON-2069).
+- **Textos que no se tocaron** (el md de Julián no se pudo leer: es una sesión compartida): *Select File*/*Continue* de la
+  subida (el diseño queda), mayúsculas del menú de estados (regla de la app, commit d8e1fb8) y el título del diálogo de
+  review.

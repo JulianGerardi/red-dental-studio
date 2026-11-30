@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ICONO_TACHO, LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
-import { HOY, useFindingsPaciente, useGestionFindings } from '@/components/clinical/ExamLayout'
+import { HOY, noFindingDe, reglasNoFinding, reglasReview, useFindingsPaciente, useGestionFindings } from '@/components/clinical/ExamLayout'
 import { FindingCard } from '@/components/clinical/dental/FindingCard'
 import { ExamPanelHeader, type ExamPanelTab } from '@/components/clinical/dental/ExamPanelHeader'
 import { ReviewList, type ExamReview } from '@/components/clinical/dental/ReviewList'
@@ -373,7 +373,7 @@ export function FilaHallazgo({ punto, activo, elegido, accion, onActivo, onEnfoc
   )
 }
 
-export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolver, onAgregarImagenes, onBorrarPlaca, reviews, onReview }: {
+export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolver, onAgregarImagenes, onBorrarPlaca, onColaborar, reviews, onReview }: {
   estudios: EstudioRx[]
   estudio: EstudioRx
   onCambiarEstudio: (id: string) => void
@@ -383,6 +383,8 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   onBorrarPlaca: (placa: string) => void
   reviews: ExamReview[]
   onReview: (nota: string) => void
+  /** Quien carga findings o un review pasa a figurar en el estudio (CON-1659: providers que colaboraron). */
+  onColaborar?: () => void
 }) {
   const estado = useFindingsPaciente()
   const { findings, setFindings } = estado
@@ -411,7 +413,10 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   const puntos: PuntoRx[] = deLaPlaca.map((f, i) => ({ id: f.id, n: i + 1, x: f.radiografia!.x, y: f.radiografia!.y, finding: f }))
   if (pendiente) puntos.push({ id: 'pendiente', n: 0, ...pendiente })
   const conteo = (id: string) => findings.filter((f) => f.radiografia?.placa === id).length
-  const conteoEstudio = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
+  const conteoEstudio = (id: string) => findings.filter((f) => f.radiografia?.estudio === id || f.estudioRx === id).length
+  /* Los findings del estudio (con punto o del estudio entero) para las reglas de Review Exam y No Finding de red.dev. */
+  const delEstudio = findings.filter((f) => f.radiografia?.estudio === estudio.id || f.estudioRx === estudio.id)
+  const generales = delEstudio.filter((f) => f.estudioRx === estudio.id)
   const [primero, ...resto] = estudio.profesionales
 
   const elegirPlaca = (id: string) => { setPlaca(id); setMarcando(false); setElegido(null) }
@@ -445,7 +450,8 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
       radiografia: { estudio: estudio.id, placa, ...pendiente },
     }
     setFindings((f) => [...f, nuevo])
-    aviso.ok(`${d.condicion.nombre} marked on ${lugar.toLowerCase() === 'mouth' ? 'the mouth' : lugar} (image ${indice + 1}).`)
+    onColaborar?.()
+    aviso.ok('The condition has been successfully saved to the exam.')
   }
 
   /* La geometría de los otros exámenes (ExamLayout): findings a la izquierda en 300 px y, a la derecha, la fila de
@@ -453,20 +459,27 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]')}>
-        <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
+        <ExamPanelHeader
+          tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)}
+          review={reglasReview(delEstudio, reviews)}
+          noFinding={reglasNoFinding(delEstudio, () => { setFindings((f) => [noFindingDe('Radiographic', { estudioRx: estudio.id }), ...f]); onColaborar?.() })}
+        />
         {/* Del alto del bloque de la placa, como Dental assessment (findingsAlAlto): la lista scrollea adentro. */}
         <div className="relative w-full lg:min-h-[420px] lg:flex-1">
         <div className="flex w-full flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto lg:p-1">
           {tab === 'Review exam' ? (
             <ReviewList reviews={reviews} />
-          ) : puntos.some((p) => p.finding) ? (
-            puntos.filter((p) => p.finding).map((p) => (
+          ) : puntos.some((p) => p.finding) || generales.length ? (
+            [...generales.map((f) => (
+              /* Del estudio entero, sin punto (No Findings): arriba de los de la placa. */
+              <FindingCard key={f.id} finding={f} action={menu(f, conEncuentro ? undefined : SIN_ENCUENTRO_ACCIONES)} />
+            )), ...puntos.filter((p) => p.finding).map((p) => (
               <FilaHallazgo
                 key={p.id} punto={p} activo={activo === p.id} elegido={elegido === p.id} accion={menu(p.finding!, conEncuentro ? undefined : SIN_ENCUENTRO_ACCIONES)}
                 onActivo={(on) => setActivo(on ? p.id : null)} onElegir={() => setElegido(p.id)}
                 onEnfocar={() => { setElegido(p.id); enfocar(p.id) }}
               />
-            ))
+            ))]
           ) : (
 <EmptyState icon={Stethoscope} title="No findings" detail="No findings on this image. Use Add finding to mark one." className="px-4" />
           )}
@@ -536,7 +549,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
           This action can’t be undone. The image will be permanently removed from the patient’s medical record.
         </ConfirmDialog>
       ))}
-      <ReviewExamDialog open={revisando} onCancel={() => setRevisando(false)} onConfirm={(nota) => { onReview(nota); setRevisando(false); setTab('Review exam') }} />
+      <ReviewExamDialog open={revisando} onCancel={() => setRevisando(false)} onConfirm={(nota) => { onReview(nota); onColaborar?.(); setRevisando(false); setTab('Review exam'); aviso.ok('Exam has been successfully reviewed.') }} />
       {dialogos}
     </div>
   )
