@@ -1117,11 +1117,12 @@ los 440 ms del stepper no demoran a quien avanza rápido.
 10. **Métricas (`StatCard`, `StatStrip`):** al cambiar, el número rueda hasta el valor nuevo (400 ms) y conserva lo de
     alrededor ("$", "%", decimales, comas). Si cambia el formato (un texto), salta directo. Al llegar a la pantalla no
     rueda.
-11. **Entrada de pantalla (`revelar` en `<main>`):** al llegar a una pantalla, sus bloques aparecen de a uno, 60 ms
-    entre sí y hasta 8, sólo con fade: nada se desplaza ni se mueve con el scroll (una app de todos los días se asienta
-    una vez). Cambiar de sub-ruta dentro de la misma pantalla no lo repite.
-12. **Listas (`revelar-items`):** las filas de Notifications y del panel de la campana entran de a una (40 ms, hasta 8).
-    `ui/data-table` hace lo mismo al pasar del skeleton (`loading`) a las filas.
+11. **Entrada de pantalla (`revelar` en `<main>`):** al llegar a una pantalla, sus bloques se asientan juntos, del 40 % al
+    100 % de opacidad en 160 ms, sólo con fade: nada se desplaza ni se mueve con el scroll. Cambiar de sub-ruta dentro de
+    la misma pantalla no lo repite. *(Corregido el mismo día: antes arrancaban en 0 y de a uno, y al navegar quedaba un
+    cuadro en blanco y los bloques aparecían de a uno; Julián lo vio trabado.)*
+12. **Listas (`revelar-items`):** las filas de Notifications y del panel de la campana entran de a una (30 ms, hasta 8,
+    desde el 40 %). `ui/data-table` hace lo mismo al pasar del skeleton (`loading`) a las filas.
 13. Lo que tiene su propia animación de entrada la conserva: `revelar` va en una capa sin especificidad.
 
 **Fase 5 (2026-11-30, mismo día):** lo que faltaba, y el texto del activo.
@@ -1143,3 +1144,14 @@ los 440 ms del stepper no demoran a quien avanza rápido.
     globo rojo de la campana salta cuando sube la cuenta, nunca al cargar.
 18. **Rango de fechas (`MonthCalendar`):** la franja sigue por detrás de los dos extremos hasta su mitad, así el rango se
     lee como una sola banda, y cambia a la velocidad rápida mientras sigue al mouse.
+
+**Fluidez (2026-11-30, mismo día):** Julián vio partes de la app trabadas. Medido cuadro a cuadro (Playwright, CPU normal
+y frenada 4x), lo que se veía trabado era:
+
+19. **El activo que persigue a su ítem:** cuando cambia el tamaño del contenedor (el menú lateral que se abre o se cierra),
+    el fondo azul relanzaba su viaje de 160 ms en cada cuadro y quedaba atrás del ítem. Ahora sólo viaja cuando cambia la
+    selección; si lo que cambió es el tamaño, acompaña cuadro a cuadro (`useIndicador`).
+20. **El cuadro en blanco al navegar:** ver el punto 11.
+21. Lo que no es de las animaciones: abrir Exams en Clinical mode monta el odontograma (unos 11.900 elementos, que suman sus
+    propios estilos al montarse) y frena un instante la pantalla. Ya pasaba antes; si molesta, va aparte.
+
