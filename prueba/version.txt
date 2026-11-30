@@ -1,1 +1,1 @@
-claude/treatment-plan-red-dev 34afeceda7a5452814a723fef386b9a64c038d19
+claude/treatment-plan-red-dev 86ee2dfadb5a0d58b289134084d543d93a4bed89
