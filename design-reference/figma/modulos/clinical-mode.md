@@ -5223,3 +5223,21 @@ chart" y guarda Mouth), banner de encounter, subida con pasos, borrado de placas
 | 106 | Error de guardado en español: **"Error inesperado"** | Subida |
 
 No se replican: son textos del código de red.dev, no del Figma, y la app ya los escribe bien.
+
+### Radiographic: punto elegido, placa a todo el ancho y Review exam como red.dev (2026-11-30, segunda vuelta)
+
+Pedido de Julián sobre lo publicado (#265), con captura marcada.
+
+- **Punto elegido** (CON-1659): tocar un punto de la placa o el número de una card lo deja **elegido**: el detalle (la
+  condición, el área, el estado y la fecha) queda abierto sobre la placa sin tener que dejar el mouse encima, y la card va
+  con borde azul. Tocar la card también la elige. Se suelta con Escape, al tocar la placa fuera de un punto o al cambiar de
+  placa. Pasar el mouse sigue mostrando el detalle como antes.
+- **La placa ocupa todo el lienzo**: se fue el tope de ancho según el alto de la ventana, que dejaba franjas vacías a
+  los costados (marcadas en rojo en la captura). Ahora la vista scrollea un poco a 1440×900, como Extraoral.
+- **El panel de findings mide lo mismo que el bloque de la placa** (en verde en la captura), como Dental assessment
+  (`findingsAlAlto`): la lista scrollea adentro.
+- **Más findings de ejemplo** en la primera placa del 05/14/2026 (siete), para ver la lista llena: dientes 8, 11, 25 y 28,
+  que no usan los e2e.
+- **Review exam vacío como red.dev**: "No reviews" / "No reviews registered for this exam." con `ui/empty-state`, en todos
+  los exámenes (`ReviewList`). Antes decía "This exam hasn't been reviewed yet. / Use Review exam to sign it off.", que
+  venía de Confidentally 2.0, no de red.dev. El vacío de findings del visor usa la misma pieza ("No findings").

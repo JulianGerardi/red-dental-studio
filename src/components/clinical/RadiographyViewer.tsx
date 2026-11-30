@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as EventoPuntero, type ReactNode } from 'react'
-import { ChevronDown, ChevronLeft, Crosshair, Maximize, Plus, ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Crosshair, Maximize, Plus, Stethoscope, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -62,7 +63,7 @@ export function PinRx({ punto, activo, enLista, className }: { punto: PuntoRx; a
 type Vista = { z: number; x: number; y: number }
 
 /** La placa con zoom (botones, rueda) y arrastre para moverse cuando está ampliada. Los puntos no se agrandan con el zoom. */
-export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcando, onMarcar, enfoque, encabezado, acciones, lateral }: {
+export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, onElegir, onSoltar, marcando, onMarcar, enfoque, encabezado, acciones, lateral }: {
   placa: string
   /** Dentro del lienzo, a la izquierda de la placa (las placas del estudio). */
   lateral?: ReactNode
@@ -72,8 +73,12 @@ export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcand
   acciones?: ReactNode
   puntos: PuntoRx[]
   activo: string | null
+  /** El punto elegido con un clic: su detalle queda a la vista sin pasar el mouse. */
+  elegido?: string | null
   onActivo: (id: string | null) => void
   onElegir: (id: string) => void
+  /** Clic en la placa, fuera de un punto y sin estar marcando: suelta el elegido. */
+  onSoltar?: () => void
   marcando: boolean
   onMarcar: (x: number, y: number) => void
   /** Centrar y ampliar este punto; `vez` cambia en cada pedido para repetir el mismo. */
@@ -144,7 +149,8 @@ export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcand
   const soltar = (e: EventoPuntero<HTMLDivElement>) => {
     const a = arrastre.current
     arrastre.current = null
-    if (!a || a.movio || !marcando) return
+    if (!a || a.movio) return
+    if (!marcando) { onSoltar?.(); return }
     const r = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - r.left - vista.x) / (tam.w * vista.z)) * 100
     const y = ((e.clientY - r.top - vista.y) / (tam.h * vista.z)) * 100
@@ -165,14 +171,14 @@ export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcand
       <div className="ml-auto">{acciones}</div>
     </div>
     {/* La placa sobre el lienzo punteado de los charts (LIENZO_CHART), como el odontograma. */}
-    <div className={cn(LIENZO_CHART, 'flex flex-1 flex-col gap-3 rounded-lg p-3 shadow-panel sm:p-5 lg:flex-row lg:items-center')}>
+    <div className={cn(LIENZO_CHART, 'flex flex-1 flex-col gap-3 rounded-lg p-3 shadow-panel sm:p-5 lg:flex-row lg:items-start')}>
     {lateral}
     <div
       ref={setCaja}
       onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => { arrastre.current = null }}
-      style={{ aspectRatio: ASPECTO, maxWidth: `calc((100svh - 330px) * ${ASPECTO})` }}
+      style={{ aspectRatio: ASPECTO }}
       className={cn(
-        'relative mx-auto w-full touch-none overflow-hidden rounded-md bg-black shadow-panel select-none',
+        'relative w-full min-w-0 flex-1 touch-none overflow-hidden rounded-md bg-black shadow-panel select-none',
         marcando ? 'cursor-crosshair' : vista.z > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
       )}
     >
@@ -190,18 +196,18 @@ export function EscenaPlaca({ placa, puntos, activo, onActivo, onElegir, marcand
           if (izq < -12 || arr < -12 || izq > tam.w + 12 || arr > tam.h + 12) return null
           const f = p.finding
           return (
-            <Tooltip key={p.id}>
+            <Tooltip key={p.id} open={!!f && (activo === p.id || elegido === p.id)}>
               <TooltipTrigger asChild>
                 <button
                   type="button" data-pin
-                  aria-label={f ? `Finding ${p.n}: ${f.condition}, ${f.area}` : 'New finding'}
+                  aria-label={f ? `Finding ${p.n}: ${f.condition}, ${f.area}` : 'New finding'} aria-pressed={f ? elegido === p.id : undefined}
                   onClick={() => f && onElegir(p.id)}
                   onMouseEnter={() => onActivo(p.id)} onMouseLeave={() => onActivo(null)}
                   onFocus={() => onActivo(p.id)} onBlur={() => onActivo(null)}
                   className="focus-visible:outline-dash-blue absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ left: izq, top: arr }}
                 >
-                  <PinRx punto={p} activo={activo === p.id} />
+                  <PinRx punto={p} activo={activo === p.id || elegido === p.id} />
                 </button>
               </TooltipTrigger>
               {f && (
@@ -309,9 +315,12 @@ export function ListaEstudios({ estudios, actual, conteo, onElegir, horizontal }
 /* Vista de trabajo de un estudio (CON-1659), en lugar de la grilla: estudios a la izquierda, la placa en el centro sobre
    fondo oscuro y los findings a la derecha. No va en drawer (Julián, 2026-11-30): ver clinical-mode.md. */
 /** Un finding de la placa en la columna, con su número, sincronizado con el punto. */
-export function FilaHallazgo({ punto, activo, accion, onActivo, onEnfocar }: {
+export function FilaHallazgo({ punto, activo, elegido, accion, onActivo, onEnfocar, onElegir }: {
   punto: PuntoRx
   activo: boolean
+  /** Elegido con un clic (acá o en el punto): queda marcado sin pasar el mouse. */
+  elegido: boolean
+  onElegir: () => void
   accion: ReactNode
   onActivo: (on: boolean) => void
   onEnfocar: () => void
@@ -320,13 +329,14 @@ export function FilaHallazgo({ punto, activo, accion, onActivo, onEnfocar }: {
   /* El número va adentro del encabezado, antes del estado (variante A, Julián 2026-11-30: clinical-mode.md). */
   const marca = (
     <button type="button" onClick={onEnfocar} aria-label={`Show finding ${punto.n} on the image`} className="focus-visible:outline-dash-blue shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2">
-      <PinRx punto={punto} activo={activo} enLista className="size-5 text-[10px] shadow-none ring-0" />
+      <PinRx punto={punto} activo={activo || elegido} enLista className="size-5 text-[10px] shadow-none ring-0" />
     </button>
   )
   return (
     <div
       id={`rx-${punto.id}`} onMouseEnter={() => onActivo(true)} onMouseLeave={() => onActivo(false)}
-      className={cn('rounded-lg transition-shadow', activo && 'ring-2 ring-dash-blue/40')}
+      onClick={(e) => { if (!(e.target as HTMLElement).closest('button, [role="menu"]')) onElegir() }}
+      className={cn('cursor-pointer rounded-lg transition-shadow', elegido ? 'ring-2 ring-dash-blue' : activo && 'ring-2 ring-dash-blue/40')}
     >
       <FindingCard finding={f} marca={marca} action={accion} />
     </div>
@@ -349,6 +359,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   const [placa, setPlaca] = useState(estudio.placas[0]?.id ?? '')
   const [tab, setTab] = useState<ExamPanelTab>('Findings')
   const [activo, setActivo] = useState<string | null>(null)
+  const [elegido, setElegido] = useState<string | null>(null)
   const [enfoque, setEnfoque] = useState<{ id: string; vez: number } | null>(null)
   const [marcando, setMarcando] = useState(false)
   const [pendiente, setPendiente] = useState<{ x: number; y: number } | null>(null)
@@ -356,7 +367,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   const guardado = useRef(false)
 
   useEffect(() => {
-    setPlaca(estudio.placas[0]?.id ?? ''); setTab('Findings'); setMarcando(false); setPendiente(null); setActivo(null)
+    setPlaca(estudio.placas[0]?.id ?? ''); setTab('Findings'); setMarcando(false); setPendiente(null); setActivo(null); setElegido(null)
   }, [estudio])
 
   const indice = estudio.placas.findIndex((p) => p.id === placa)
@@ -367,7 +378,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
   const conteoEstudio = (id: string) => findings.filter((f) => f.radiografia?.estudio === id).length
   const [primero, ...resto] = estudio.profesionales
 
-  const elegirPlaca = (id: string) => { setPlaca(id); setMarcando(false) }
+  const elegirPlaca = (id: string) => { setPlaca(id); setMarcando(false); setElegido(null) }
   const enfocar = (id: string) => setEnfoque((e) => ({ id, vez: (e?.vez ?? 0) + 1 }))
 
   /* Teclado: ←/→ cambian de placa, Escape sale del modo de marcado. Con un drawer abierto (New Condition) no responde. */
@@ -375,14 +386,14 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
     if (pendiente || revisando) return
     const tecla = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, [role="menu"], [role="dialog"]')) return
-      if (e.key === 'Escape' && marcando) { e.preventDefault(); setMarcando(false); return }
+      if (e.key === 'Escape' && (marcando || elegido)) { e.preventDefault(); setMarcando(false); setElegido(null); return }
       const sig = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
       const otra = sig && estudio.placas[indice + sig]
       if (otra) { e.preventDefault(); elegirPlaca(otra.id) }
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [estudio, indice, marcando, pendiente, revisando])
+  }, [estudio, indice, marcando, elegido, pendiente, revisando])
 
   function guardarCondicion(d: CondicionDraft) {
     if (!pendiente) return
@@ -402,30 +413,31 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
      acciones y el lienzo con todo el resto (clinical-mode.md, 2026-11-30). */
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
-      <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px] lg:self-start')}>
+      <aside aria-label="Findings" className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]')}>
         <ExamPanelHeader tab={tab} onTabChange={setTab} onNewReview={() => setRevisando(true)} />
-        <div className="flex w-full flex-col gap-3 lg:max-h-[70vh] lg:overflow-y-auto lg:p-1">
+        {/* Del alto del bloque de la placa, como Dental assessment (findingsAlAlto): la lista scrollea adentro. */}
+        <div className="relative w-full lg:min-h-[420px] lg:flex-1">
+        <div className="flex w-full flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto lg:p-1">
           {tab === 'Review exam' ? (
             <ReviewList reviews={reviews} />
           ) : puntos.some((p) => p.finding) ? (
             puntos.filter((p) => p.finding).map((p) => (
               <FilaHallazgo
-                key={p.id} punto={p} activo={activo === p.id} accion={menu(p.finding!)}
-                onActivo={(on) => setActivo(on ? p.id : null)} onEnfocar={() => enfocar(p.id)}
+                key={p.id} punto={p} activo={activo === p.id} elegido={elegido === p.id} accion={menu(p.finding!)}
+                onActivo={(on) => setActivo(on ? p.id : null)} onElegir={() => setElegido(p.id)}
+                onEnfocar={() => { setElegido(p.id); enfocar(p.id) }}
               />
             ))
           ) : (
-            <div className="bg-dash-count-bg flex flex-col items-center gap-1 rounded-xl px-4 py-10 text-center">
-              <p className="text-dash-blue text-xs font-medium">No findings on this image.</p>
-              <p className="text-dash-blue text-xs font-medium">Use Add finding to mark one.</p>
-            </div>
+<EmptyState icon={Stethoscope} title="No findings" detail="No findings on this image. Use Add finding to mark one." className="px-4" />
           )}
+        </div>
         </div>
       </aside>
 
       <div className="order-1 flex min-w-0 flex-1 flex-col gap-3 lg:order-2">
         <EscenaPlaca
-          placa={placa} puntos={puntos} activo={activo} onActivo={setActivo} enfoque={enfoque}
+          placa={placa} puntos={puntos} activo={activo} elegido={elegido} onActivo={setActivo} onSoltar={() => setElegido(null)} enfoque={enfoque}
           encabezado={(
             <div className="flex min-w-0 items-center gap-2">
               <Button variant="secondary" size="md" onClick={onVolver}><ChevronLeft /> All exams</Button>
@@ -452,7 +464,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
             </Button>
           )}
           lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} />}
-          onElegir={(id) => { setTab('Findings'); setActivo(id); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
+          onElegir={(id) => { setTab('Findings'); setElegido(id); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
           marcando={marcando}
           onMarcar={(x, y) => { setMarcando(false); guardado.current = false; setPendiente({ x, y }) }}
         />
