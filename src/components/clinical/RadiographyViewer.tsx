@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as EventoPuntero, type ReactNode } from 'react'
-import { ChevronDown, ChevronLeft, Crosshair, Maximize, Plus, Stethoscope, ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Crosshair, FileText, Maximize, Plus, Stethoscope, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
@@ -34,7 +34,20 @@ export function filtroDe(id: string) {
   return `brightness(${0.86 + (n % 5) * 0.07}) contrast(${1 + (n % 4) * 0.08}) saturate(0)`
 }
 
+/** Las placas subidas en esta sesión, por id: Placa las muestra en lugar de la panorámica de ejemplo. */
+export const PLACAS_SUBIDAS = new Map<string, { src: string; tipo: string }>()
+
 export function Placa({ id, chica }: { id: string; chica?: boolean }) {
+  const subida = PLACAS_SUBIDAS.get(id)
+  if (subida?.tipo === 'application/pdf') {
+    return (
+      <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-muted text-ink-muted">
+        <FileText className={chica ? 'size-5' : 'size-10'} strokeWidth={1.5} />
+        {!chica && <span className="text-[12px] font-medium">PDF document</span>}
+      </span>
+    )
+  }
+  if (subida) return <img src={subida.src} alt="" draggable={false} className="h-full w-full object-contain select-none" />
   return (
     <img
       src={chica ? PANORAMICA_CHICA : PANORAMICA_GRANDE}

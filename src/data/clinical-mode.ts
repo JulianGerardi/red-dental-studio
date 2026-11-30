@@ -263,7 +263,8 @@ export const PROCEDIMIENTOS_ORDEN = ['pr15']
 /* Un estudio radiográfico es un examen con una o más placas, como en red.dev: la grilla lista estudios, no imágenes, y el
    visor muestra las placas de ese estudio. Los hallazgos van marcados con un punto sobre una placa (Finding.radiografia).
    Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
-export type PlacaRx = { id: string }
+/** Una placa; las subidas traen su archivo (data URL, como el base64 de red.dev), nombre y peso. */
+export type PlacaRx = { id: string; src?: string; tipo?: string; nombre?: string; bytes?: number }
 export type EstudioRx = { id: string; fecha: string; profesionales: string[]; placas: PlacaRx[] }
 
 const placas = (estudio: string, n: number): PlacaRx[] => Array.from({ length: n }, (_, i) => ({ id: `${estudio}-p${i + 1}` }))
