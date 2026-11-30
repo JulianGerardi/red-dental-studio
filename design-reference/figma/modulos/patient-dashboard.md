@@ -642,3 +642,13 @@ referencia. Sin historia de Jira: regla visual.
 3. La acción (*Send reminder*, *Request update*, *Upload*…) es siempre el botón primario sm, como *Complete this task*;
    antes era secundario en los que no estaban vencidos.
 4. Sin cambio: la fecha va en rojo sólo si está vencida (*Overdue 5 days*); quién tiene que actuar, debajo.
+
+## Bloques clínicos: ícono en cuadrado celeste (2026-11-30)
+
+Julián: los íconos sueltos de Allergies / Medical conditions / Medication / Past surgery no seguían ninguna regla de la
+app; probar la regla de "cuando tenemos íconos". Sin historia de Jira (regla visual).
+
+- Cada card lleva el ícono en el **cuadrado celeste** (`CAJA_ICONO`, 32 px, ícono de 16), como Pending task y las
+  notificaciones. La card baja su padding vertical (12 → 8) para no crecer más de lo que pide el cuadrado.
+- El ícono de cada bloque sale de `ICONO_CATEGORIA` (`data/clinicalItems.ts`), el mismo que usan los contadores de
+  Clinical Mode.

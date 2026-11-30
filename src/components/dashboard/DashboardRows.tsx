@@ -7,7 +7,7 @@ import { completarTarea, type PendingTask } from './PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
    mismo que cada card del Figma, en una fila. Mismos datos, mismos chips y mismas acciones; cambia sólo cómo se acomodan.
@@ -153,7 +153,7 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
   const fecha = task.kind === 'Clinical note' ? 'Completed' : 'Register'
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg"><Icono className="size-4" /></span>
+      <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
       {/* El nombre pide 14rem: en una columna angosta el vencimiento y el botón bajan a otro renglón en vez de aplastarlo. */}
       <span className="min-w-0 flex-1 basis-56">
         <span className="flex flex-wrap items-center gap-2">

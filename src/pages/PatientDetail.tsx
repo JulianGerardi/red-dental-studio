@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, PersonStanding, Clipboard, Pill as PillIcon, ClipboardList, Activity, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Activity } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Globo } from '@/components/ui/globo'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -8,7 +8,7 @@ import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
-import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 import { aviso } from '@/components/ui/toaster'
 import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
 import { TASK_KINDS, TAREAS_PACIENTE } from '@/components/dashboard/dashboard-data'
@@ -16,7 +16,7 @@ import { creadosDe } from '@/components/clinical/registros'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
 import { ShowMore } from '@/components/ui/show-more'
 import { EditContactModal } from '@/pages/patients/EditContactModal'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, CONTENEDOR_PAGINA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
 import { PatientAppointmentCard, type PatientAppointmentStatus } from '@/components/patients/PatientAppointmentCard'
 import { PendingDocuments } from '@/components/patients/PendingDocuments'
@@ -24,12 +24,7 @@ import { useMedia } from '@/lib/media'
 
 /* Figma 3646:58836 "Patient Dashboard". */
 
-const CLINICAL: { label: Categoria; icon: LucideIcon }[] = [
-  { label: 'Allergies', icon: PersonStanding },
-  { label: 'Medical conditions', icon: Clipboard },
-  { label: 'Medication', icon: PillIcon },
-  { label: 'Past surgery and hospitalization', icon: ClipboardList },
-]
+const CLINICAL: Categoria[] = ['Allergies', 'Medical conditions', 'Medication', 'Past surgery and hospitalization']
 
 
 /* Cuántos se ven en cada bloque antes de "Show N more" (ui/show-more; patient-dashboard.md, 2026-10-12). */
@@ -111,7 +106,8 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
         <div className="min-w-0 flex-1 lg:relative">
         <div className="flex flex-col gap-5 lg:absolute lg:inset-0">
           <div className="grid gap-4 lg:grid-cols-2">
-            {CLINICAL.map(({ label, icon: Icon }) => {
+            {CLINICAL.map((label) => {
+              const Icon = ICONO_CATEGORIA[label]
               const activa = open?.label === label
               return (
                 <Card key={label} className={cn(activa && TARJETA_SELECCIONADA)}>
@@ -124,9 +120,9 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                       setOpen((o) => (o?.label === label ? null : { label, rect }))
                     }}
                     aria-expanded={activa}
-                    className="flex w-full items-center gap-2.5 px-4 py-3"
+                    className="flex w-full items-center gap-2.5 px-4 py-2"
                   >
-                    <Icon className="size-4 shrink-0 text-ink" />
+                    <span className={cn(CAJA_ICONO, 'size-8')}><Icon className="size-4" /></span>
                     <span className="truncate text-[13px] font-semibold text-ink">
                       {label}
                     </span>
