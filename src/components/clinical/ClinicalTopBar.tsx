@@ -354,8 +354,9 @@ export function ClinicalTopBar({
           anchor={flot.rect}
           items={items[CATEGORIA_DE[flot.c.id]]}
           anchoMinimo={ANCHO_LISTA_CLINICA}
-          onAdd={() => setClinico({ cat: CATEGORIA_DE[flot.c.id] })}
-          onEdit={(it) => setClinico({ cat: CATEGORIA_DE[flot.c.id], item: it })}
+          /* La lista se cierra al abrir el drawer: no queda encima del velo (README, Auditoría de drawers). */
+          onAdd={() => { setClinico({ cat: CATEGORIA_DE[flot.c.id] }); setFlot(null) }}
+          onEdit={(it) => { setClinico({ cat: CATEGORIA_DE[flot.c.id], item: it }); setFlot(null) }}
           onDelete={borrarItem(CATEGORIA_DE[flot.c.id])}
           onClose={() => setFlot(null)}
         />
