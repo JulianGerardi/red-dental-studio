@@ -629,3 +629,16 @@ Information, Dental Work Request y Teeth & Surface Specifications con el diagram
 
 Mismo cambio que el Dashboard (ver `dashboard.md`, misma fecha): el ⋮ de cada tarea funciona sin tocar *Start
 encounter* en la ficha. `PendingTaskList` ya no recibe `encuentroAbierto`.
+
+## Pending documents como Pending task (2026-11-30)
+
+Julián: la lista no quedó alineada con Pending task (íconos, colores). Se toma la fila de Pending task (`TaskRow`) como
+referencia. Sin historia de Jira: regla visual.
+
+1. El ícono del documento va en el cuadrado celeste (`info-bg`, ícono `dash-busy-fg`), no del color de lo que falta: el
+   estado ya lo dicen la pill (*Pending signature*, *Expired*…) y la fecha.
+2. El rótulo del grupo (*OVERDUE · 2*) va en gris con el contador azul (`ui/globo`), como *CLINICAL NOTE · 2*; antes,
+   rojo o ámbar con el número sin color.
+3. La acción (*Send reminder*, *Request update*, *Upload*…) es siempre el botón primario sm, como *Complete this task*;
+   antes era secundario en los que no estaban vencidos.
+4. Sin cambio: la fecha va en rojo sólo si está vencida (*Overdue 5 days*); quién tiene que actuar, debajo.

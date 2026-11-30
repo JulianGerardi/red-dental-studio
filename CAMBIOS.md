@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Pending documents: ícono, rótulo y botón como Pending task ([#254](https://github.com/JulianGerardi/red-dental-studio/pull/254))
+- `PendingDocuments`: ícono en el cuadrado celeste de Pending task, rótulo de grupo gris con `Globo` y la acción siempre
+  primaria sm. La fecha sigue en rojo sólo si está vencida.
+
 ### Storybook y Figma: Vitals documentado ([#255](https://github.com/JulianGerardi/red-dental-studio/pull/255))
 - **Storybook**: página nueva *Modules / Clinical / Vitals* (`VitalsPanel.stories.tsx`) con Playground, Parts, States y Specs;
   reemplaza a *VitalsPanel* y *VitalsPanel parts* (se borra `VitalsPanel.parts.stories.tsx`). `Lectura`, `TarjetaVital` y
