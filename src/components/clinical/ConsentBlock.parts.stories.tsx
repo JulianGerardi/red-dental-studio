@@ -20,4 +20,4 @@ export const SignatureRows: Story = {
   ),
 }
 
-export const HistoryPanel: Story = { parameters: { layout: 'fullscreen' }, render: () => <div className="p-6"><PanelHistorial /></div> }
+export const HistoryPanel: Story = { parameters: { layout: 'fullscreen' }, render: () => <PanelHistorial onClose={() => {}} onAbrir={() => {}} /> }

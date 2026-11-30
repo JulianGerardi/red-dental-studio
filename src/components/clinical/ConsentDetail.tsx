@@ -24,7 +24,7 @@ export type Firmante = keyof FirmasConsentimiento
 
 /* Estado del consentimiento de un procedimiento (los seis de CON-4119): ícono y palabra, en el color del estado. Con
    `onAbrir` es un botón que lleva al detalle del consentimiento. Ver clinical-mode.md (2026-11-11). */
-const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
+export const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
   'Not required': { icono: FileMinus2, clase: 'text-ink-faint', tono: 'neutral' },
   'Not generated': { icono: File, clase: 'text-ink-muted', tono: 'neutral' },
   Requested: { icono: FileClock, clase: 'text-warn-fg', tono: 'warning' },

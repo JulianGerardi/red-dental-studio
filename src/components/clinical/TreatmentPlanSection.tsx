@@ -1010,7 +1010,7 @@ export function VistaCaso({
             Create by: <span className="text-dash-blue font-medium">{caso.creadoPor}</span>
           </span>
           <span className="text-[13px] text-ink">
-            Status: <span className="text-ink-muted uppercase">{caso.estado === 'Waiting for consent' ? 'Accepted' : caso.estado}</span>
+            Status: <span className="text-ink-muted">{caso.estado === 'Waiting for consent' ? 'Accepted' : caso.estado}</span>
           </span>
         </div>
 

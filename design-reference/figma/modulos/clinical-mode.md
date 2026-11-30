@@ -5058,3 +5058,15 @@ Se mantienen por el design system: las pills de estado de la tabla (sentence cas
 
 Código: `clinical/{TreatmentPlanSection,ConsentBlock,ConsentDetail,EstimateDetails,accionesProcedimiento,hojasConsentimiento}`,
 `data/{treatment-plan,estimaciones}.ts`, `pdfs/plantillas.ts`, `settings/ConsentDocument.tsx`, `tests/treatment-plan.e2e.ts`.
+
+## CON-4119 · El consentimiento del caso con las piezas de los consentimientos (2026-11-29, tercera vuelta)
+
+Julián: alinear el diseño al de los consentimientos sin perder la lógica; el estado en texto en minúscula como los otros
+datos; Consent history como se aplica ese componente en otros lados.
+
+- **Status** del caso en texto normal ("Status: Presented"), como Create on y Create by.
+- **Card del consentimiento del caso**: el ícono y el tono del estado son los de `CONSENT` (los consentimientos de cada
+  procedimiento: Requested ámbar con el reloj, Accepted verde, Discarded gris); la pill es `Pill tone`, no clases propias.
+- **Consent history** como *View execution history* (EndEncounterDrawer): `ui/drawer` con la tabla del sistema (Version ·
+  Date · Status · Document). La versión vigente lleva *View consent*, que abre el documento; las anteriores, *Replaced*.
+  Reemplaza el popover de la vuelta anterior (el contenido sigue siendo el de red.dev: versión, estado y fecha).
