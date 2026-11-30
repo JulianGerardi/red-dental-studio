@@ -994,6 +994,50 @@ Queda para decidir (cambia color): Treatments, *Discarded* de radiografías, col
 date picker y cards de Settings. **A validar con usuarios:** si el 40 % de deshabilitado se distingue en monitores de
 recepción con poco contraste.
 
+## Regla: menú ⋮ estándar (2026-11-30)
+
+Sin historia de Jira. Julián: *"en una parte está el nombre que dice Actions y las acciones, y en la de abajo no dice
+nombre"*. Había 22 menús ⋮: 9 con título (siete textos —Actions, Options, Consent actions, Actions case, Workflow,
+PHASE, Estimation details— en cuatro estilos) y 13 sin título; tres botones distintos (el suelto, uno con caja y borde en
+las citas del Dashboard y uno más chico y gris en los findings); ítems con y sin ícono, de 13 y 14 px; tres rojos para
+borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. Julián eligió la opción "Siempre
+*Actions*" y normalizar todo lo demás:
+
+- **Todo ⋮ es `ui/row-actions-menu` (`RowActionsMenu`)**: el mismo botón (`ICONO_SUELTO`, 28 px, marcado mientras está
+  abierto), `aria-label` *Actions for {nombre}* y el título **Actions** (12 px, semibold, `text-ink`) que pone la pieza
+  sola; nadie lo escribe a mano. *Options* de las tareas (red.dev) pasa a *Actions*.
+- **Ítems:** siempre con ícono de 16 px en `text-ink-muted` y texto de 13 px (lo fija el menú, no cada ítem). Lo que
+  borra o cancela va con `variant="destructive"`, al final y después de un separador.
+- **Más de un grupo:** cada uno con `RowActionsGroup`, con el mismo estilo que el título (12 px, semibold, negro, sin
+  mayúsculas; tercera vuelta, Julián: *"debe ir en negro y en minúscula como el de Actions"*): *Case* / *Treatment* en el caso,
+  *Phase* / *Procedure* / *General* en el procedimiento de la cita (antes el último se llamaba *Actions*, igual que el
+  título), *Estimation details* en el Ledger.
+- **Sin acciones en ese estado:** `RowActionsEmpty` lo dice (*No case actions available*). El ⋮ de Conditions, que sólo
+  mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
+  del ⋮ en vez de mostrar un botón que no abre nada.
+- **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
+- **Dos bloques: normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
+  otras agruparlas en la parte de Actions"*). Todo lo que no borra ni cierra va primero, en un solo bloque; después de
+  una sola línea, todas las rojas juntas, con *Delete* al final. `porPeligro(lista, esRoja)` de `ui/row-actions-menu`
+  arma los dos bloques en los menús que salen de una lista (procedimientos, Problem list, findings, tareas, caso). En los
+  menús con grupos, el orden vale dentro de cada grupo. El menú de la card del caso en la lista usa el mismo `ItemsCaso`
+  que el encabezado (antes mezclaba *Delete* del caso y del tratamiento sin grupos). *Deactivate* deja de ser rojo en
+  Roles y en los planes de un carrier, como en el resto de Settings: se revierte con *Activate*.
+- **Textos: sólo la acción** (segunda vuelta, Julián: *"debe ser solo el nombre: Edit, Cancel"*). La fila ya dice sobre qué
+  se actúa, así que el ítem no lo repite: *Edit appointment* → **Edit**, *Cancel appointment* → **Cancel**, *Edit / Delete
+  relationship* → **Edit / Delete**, *Remove from case* → **Remove**, *Delete treatment* → **Delete** (bajo el grupo
+  *Treatment*). Abrir o ir al detalle es siempre **View** (antes *Go to appointment*, *Overview*, *View permissions*,
+  *View workflow*, *View clinical note*, *View full record*, *Open in treatment plan*). El objeto queda sólo cuando no es
+  la fila: *View history*, *Apply credit*, *Manage licenses*, *Compare fees*, *Disable clinical practitioner* (al lado
+  de *Disable*), *Generate consent*. Los pasos de estado siguen con su verbo (*Start monitoring*, *Mark as treated*,
+  *Mark as no-show* —antes también *no show*—), y en el procedimiento de la cita *Start*, *Complete* y *Complete at
+  phase N*. *Discarded* del caso pasa a **Discard** y *Inactive / Active* de los planes de un carrier a **Deactivate /
+  Activate**, como el resto. Los botones de las confirmaciones (*Cancel appointment* / *Keep appointment*) no cambian:
+  ahí el objeto evita confundir con el *Cancel* del diálogo. **Anomalía:** CON-4177 lista *Edit appointment, Mark as
+  no-show y Cancel appointment*; en la app quedan *Edit*, *Mark as no-show* y *Cancel*.
+- Se fueron el tooltip *More actions* del ⋮ de procedimientos (ningún otro ⋮ lo tenía) y el *History* del consentimiento
+  pasa a 28 px como el ⋮ de al lado. *Hours* de una Location suma íconos y deja *Cancel appointment* en rojo al final.
+
 ## Auditoría de drawers contra las reglas recientes (2026-11-30)
 
 Julián: *"fijate que todos los drawer de toda la app cumplan con las reglas que fuimos haciendo últimamente en hover,

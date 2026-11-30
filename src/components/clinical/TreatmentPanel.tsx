@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
-import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, MoreVertical, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
+import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { useWorkflows } from '@/components/clinical/WorkflowsContext'
 import { NarrativeEditor } from '@/components/clinical/NarrativeEditor'
@@ -117,18 +117,9 @@ export function WorkflowCard({
           <span className="inline-flex"><CircleCheck className="size-4 text-status-ok" aria-label="Completed" /></span>
         </ConAyuda>
       )}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`Actions for ${wf.nombre}`}
-          className={ICONO_SUELTO}
-        >
-          <MoreVertical className="size-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[180px]">
-          <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Workflow</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={onElegir} className="gap-2 text-[13px]"><Eye className="size-4 text-ink-muted" /> View workflow</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <RowActionsMenu label={wf.nombre}>
+        <DropdownMenuItem onSelect={onElegir}><Eye /> View</DropdownMenuItem>
+      </RowActionsMenu>
     </div>
   )
 }
@@ -218,7 +209,7 @@ const procedimientosDe = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos)
 function MenuProcedimiento({ p, onTreatmentPlan }: { p: Procedimiento; onTreatmentPlan?: () => void }) {
   return (
     <RowActionsMenu label={`${p.codigo} ${p.nombre}`}>
-      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()} className="text-[13px]">Open in treatment plan</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()}><ClipboardList /> View</DropdownMenuItem>
     </RowActionsMenu>
   )
 }
