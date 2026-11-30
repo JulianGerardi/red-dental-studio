@@ -7,6 +7,7 @@ import { completarTarea, type PendingTask } from './PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
+import { Globo } from '@/components/ui/globo'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -172,13 +173,14 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
         </span>
         {/* Sin documento queda el hueco: Complete this Task no se corre de una fila a otra. */}
         {task.pdf === false ? <span className="size-7 shrink-0" aria-hidden /> : (
-          <button
-            type="button" aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
+          <Button
+            variant="secondary" size="sm" iconOnly className="relative"
+            aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
             onClick={() => onAccion?.(task, 'PDF')}
-            className="bg-dash-bad-chip border-dash-bad-fg flex size-7 shrink-0 items-center justify-center rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
           >
-            <FileText className="text-dash-bad-fg size-3.5" />
-          </button>
+            <FileText />
+            <Globo n={1} punto sinTooltip texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
+          </Button>
         )}
         <Button size="sm" className="shrink-0" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
         {/* El hueco del ⋮ queda aunque la tarea no tenga acciones (Clinical note): las fechas no se corren (dashboard.md, 2026-11-24). */}
