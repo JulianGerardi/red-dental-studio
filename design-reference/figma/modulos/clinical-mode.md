@@ -5317,3 +5317,47 @@ cambia lo que hace.
 - Las placas subidas se ven con su imagen (`PLACAS_SUBIDAS`); un PDF, como documento.
 - Normalizado: Cancel pasa a `ui/button` (se ve igual).
 - **Pendiente** de CON-1658: reordenar las placas (drag & drop) y borrar una (CON-1541), que es el bloque siguiente.
+
+### CON-1541 · Radiographic: borrar una placa (2026-11-30, sexta vuelta)
+
+Julián pidió el bloque "borrado de placas" **sólo si está en red.dev**: está (CON-1541 y el código de red.dev). Se arma como
+allá, **sin Undo**: red.dev dice que no se puede deshacer, y la regla de la app (toda eliminación con Undo) queda a un lado
+acá por esa decisión.
+
+- **Tacho** abajo a la derecha de cada miniatura, sólo al pasar el mouse (o con foco de teclado), como red.dev.
+- **Con findings**: "This image cannot be deleted" / "It has associated clinical findings. Please remove all associated
+  conditions before deleting the image.", con una sola salida, *Cancel* (`ConfirmDialog hideCancel`).
+- **Sin findings**: "Do you want to delete this image?" / "This action can’t be undone. The image will be permanently
+  removed from the patient’s medical record.", *Cancel* y *Confirm* en rojo. Al confirmar, "The image has been
+  successfully deleted.".
+- **La última placa** se lleva el estudio: sale de la grilla y se vuelve a ella (red.dev: `removeRadiographicCard`).
+- No pide encuentro: en red.dev depende sólo del permiso de manejar imágenes.
+- Pendiente de CON-1658: reordenar las placas (drag & drop).
+
+### CON-1612 · El botón del encuentro igual a red.dev (2026-11-30, séptima vuelta)
+
+Julián: "es raro que esté el botón en dos lados… y lo que no coincide, que coincida". Se leyó el botón de red.dev en su
+código (en la ubicación Abril no hay paciente con encuentro para capturarlo) y se alineó:
+
+- **Un solo componente** (`BotonEncuentro`, en `ClinicalTopBar.tsx`) para la barra de Clinical Mode y la ficha
+  (`EncounterButton`); antes eran dos copias.
+- **Estados** (`lib/encuentro`): suma *sin encuentro* (`sinEncuentro`) y *completado*.
+  | Estado | Botón | Menú |
+  |---|---|---|
+  | sin encuentro creado, cancelado o con alta | no hay botón | — |
+  | Planned | *Start encounter* (verde) | *Cancel encounter* (pide motivo) |
+  | In progress | *Complete encounter* (verde) | *Pause encounter* · *Discharge patient* |
+  | On hold | *Resume encounter* (ámbar; antes *Pending encounter*) | *Discharge patient* (se fue *Complete*) |
+  | Completed | *Completed* apagado | — |
+- **Cancel encounter**: pregunta con el motivo obligatorio ("Please select the reason for cancelling this encounter."),
+  los 21 de red.dev (`MOTIVOS_CANCELACION`, de su enum).
+- **Avisos** como red.dev: "The encounter has been updated to In progress / On hold / Completed / Discharged / Cancelled."
+- **Al completar**: "Encounter completed" / "The encounter has been completed successfully. Would you like to review and
+  sign the Clinical Note now?" con *Remind me later* / *Review and sign* (antes "Clinical note" y el texto del Figma
+  4540:27072). Firmada la nota, el encuentro pasa a Fulfilled y no hay botón.
+- **El encuentro sale del turno**: desde el Dashboard, un paciente con check-in abre en Planned y uno sin turno, sin
+  encuentro (sin botón). John Smith arranca en Planned para poder probar el flujo.
+- **Sin el aviso de Radiographic**: red.dev no tiene aviso; pone el motivo en cada control. *Add Exam* y *Add finding*
+  apagados llevan el tooltip "You cannot perform actions without an active encounter." (`MotivoSinEncuentro`); tocar la
+  placa lo avisa en un toast y el menú de estados lo dice arriba. Se va `AvisoEncuentro` como aviso (el archivo queda con
+  `useConEncuentro`, `SIN_ENCUENTRO_ACCIONES` y `MotivoSinEncuentro`).

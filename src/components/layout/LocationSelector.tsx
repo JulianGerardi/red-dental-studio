@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapPin, ChevronDown, Search, Check, Star } from 'lucide-react'
+import { MapPin, ChevronDown, Check, Star, Hospital } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
+import { SearchInput } from '@/components/ui/search-input'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
 
@@ -38,9 +39,6 @@ export const LOCATIONS: Location[] = [
   { name: 'Riverside Care', ciudad: 'Austin', timezone: 'America/Chicago', roles: ['Hygienist'] },
 ]
 
-const iniciales = (n: string) =>
-  n.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-
 export function Fila({
   loc, actual, favorita, onElegir, onFavorita, pulso,
 }: {
@@ -63,9 +61,7 @@ export function Fila({
       )}
     >
       <button type="button" onClick={onElegir} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        <span className={cn('text-dash-blue-hover flex size-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold', actual ? 'bg-surface' : 'bg-dash-count-bg')}>
-          {iniciales(loc.name)}
-        </span>
+        <span className={cn(CAJA_ICONO, 'size-8', actual && 'bg-surface')}><Hospital className="size-4" /></span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-[13px] leading-none font-semibold text-ink">
@@ -108,13 +104,16 @@ export function Fila({
   )
 }
 
-export function LocationSelector() {
+export function LocationSelector({ locations = LOCATIONS }: {
+  /** Las sedes a las que tiene acceso el usuario; con una sola no hay menú. */
+  locations?: Location[]
+}) {
   const [open, setOpen] = useState(false)
-  const [actual, setActual] = useState(LOCATIONS[0].name)
-  const [favoritas, setFavoritas] = useState<string[]>([LOCATIONS[0].name])
+  const [actual, setActual] = useState(locations[0].name)
+  const [favoritas, setFavoritas] = useState<string[]>([locations[0].name])
   const [q, setQ] = useState('')
   const ref = useRef<HTMLDivElement>(null)
-  const elegida = LOCATIONS.find((l) => l.name === actual) ?? LOCATIONS[0]
+  const elegida = locations.find((l) => l.name === actual) ?? locations[0]
 
   /* Estado explícito en vez de :focus — un click en un button no siempre
      mueve document.activeElement ni dispara :focus-visible. */
@@ -133,14 +132,14 @@ export function LocationSelector() {
   }, [open])
 
   const { favs, resto } = useMemo(() => {
-    const visibles = LOCATIONS.filter((l) =>
+    const visibles = locations.filter((l) =>
       `${l.name} ${l.ciudad} ${l.timezone}`.toLowerCase().includes(q.trim().toLowerCase()),
     )
     return {
       favs: visibles.filter((l) => favoritas.includes(l.name)),
       resto: visibles.filter((l) => !favoritas.includes(l.name)),
     }
-  }, [q, favoritas])
+  }, [q, favoritas, locations])
 
   const elegir = (loc: Location) => {
     setOpen(false)
@@ -162,6 +161,21 @@ export function LocationSelector() {
 
   const total = favs.length + resto.length
 
+  const identidad = (
+    <>
+      <span className={cn(CAJA_ICONO, 'size-8')}><MapPin className="size-4" /></span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-sm font-medium text-ink">{elegida.name}</span>
+        <span className="text-[13px] text-ink-muted">{elegida.ciudad}</span>
+      </span>
+    </>
+  )
+
+  /* Con una sola sede no hay a dónde cambiar: se muestra, sin flecha ni menú (header-sidebar.md, 2026-11-30). */
+  if (locations.length <= 1) {
+    return <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label={`Location: ${elegida.name}, ${elegida.ciudad}`}>{identidad}</div>
+  }
+
   return (
     <div ref={ref} className="relative shrink-0">
       <button
@@ -169,23 +183,16 @@ export function LocationSelector() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={`Location: ${elegida.name}, ${elegida.ciudad}`}
         className={cn(
-          'flex h-7 items-center gap-2.5 rounded-md border bg-surface py-1 pr-[9px] pl-[7px] transition-colors',
-          /* Abierto, el selector toma borde azul (Figma: border-dash-blue). */
-          open ? 'border-dash-blue' : 'border-line',
+          /* Como el saludo y el perfil: cuadrado celeste y dos renglones, sin caja (header-sidebar.md, 2026-11-30). */
+          '-mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1 text-left whitespace-nowrap transition-colors',
+          'hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue',
+          open && 'bg-surface-muted',
         )}
       >
-        <MapPin className="text-dash-blue size-3.5 shrink-0" />
-        <span className="text-[13px] leading-none whitespace-nowrap">
-          <span className="text-dash-blue">{elegida.name}</span>{' '}
-          <span className="font-medium text-ink">- {elegida.ciudad}</span>
-        </span>
-        <ChevronDown
-          className={cn(
-            'size-3.5 shrink-0 text-ink transition-transform duration-200',
-            open && 'rotate-180',
-          )}
-        />
+        {identidad}
+        <ChevronDown className={cn('size-3.5 shrink-0 text-ink-muted transition-transform duration-200', open && 'rotate-180')} />
       </button>
 
       {open && (
@@ -203,25 +210,18 @@ export function LocationSelector() {
             Select location <Globo n={total} texto={['location', 'locations']} sinTooltip />
           </p>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search..."
-              className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] font-medium shadow-xs placeholder:text-ink-faint focus:outline-none"
-            />
-          </div>
+          <SearchInput size="sm" value={q} onChange={setQ} placeholder="Search..." className="flex-none sm:max-w-none" />
 
-          <div ref={lista} {...hover.handlers} className="relative flex max-h-[416px] flex-col gap-1 overflow-y-auto">
+          {/* Un solo borde izquierdo: título, buscador, rótulos y el contenido de cada fila; el fondo de la fila sale al padding (header-sidebar.md, 2026-11-30). */}
+          <div ref={lista} {...hover.handlers} className="relative -mx-2.5 flex max-h-[416px] flex-col gap-1 overflow-y-auto">
             <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
             {total === 0 && (
-              <p className="px-1 py-6 text-center text-xs text-ink-faint">No locations match “{q}”.</p>
+              <p className="px-2.5 py-6 text-center text-xs text-ink-faint">No locations match “{q}”.</p>
             )}
 
             {favs.length > 0 && (
               <>
-                <p className="px-1 pt-1 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
+                <p className="px-2.5 pt-1 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
                   Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} sinTooltip />
                 </p>
                 {favs.map((loc) => (
@@ -237,7 +237,7 @@ export function LocationSelector() {
             {resto.length > 0 && (
               <>
                 {favs.length > 0 && (
-                  <p className="px-1 pt-2 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
+                  <p className="px-2.5 pt-2 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
                     All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} sinTooltip />
                   </p>
                 )}

@@ -11,7 +11,7 @@ import { RadiographyViewer, Placa, PLACAS_SUBIDAS } from '@/components/clinical/
 import { RadiographyUpload, type ArchivoSubido } from '@/components/clinical/RadiographyUpload'
 import { ExamLayout, HOY, useFindingsPaciente } from '@/components/clinical/ExamLayout'
 import type { ExamReview } from '@/components/clinical/dental/ReviewList'
-import { AvisoEncuentro, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
+import { MotivoSinEncuentro, useConEncuentro } from '@/components/clinical/AvisoEncuentro'
 
 /* Radiographic (CON-1659): la grilla de estudios del paciente, del más nuevo al más viejo. Cada card es un estudio con
    sus placas; al abrirla, el visor va en un drawer encima de la grilla. Ver clinical-mode.md (2026-11-30). */
@@ -105,6 +105,12 @@ export function RadiographyPanel() {
       <RadiographyViewer
         estudios={estudios} estudio={estudio} onCambiarEstudio={setAbierto} onVolver={() => setAbierto(null)}
         onAgregarImagenes={() => { setSubiendo(estudio.id); setAbierto(null) }}
+        onBorrarPlaca={(placa) => {
+          const quedan = estudio.placas.filter((p) => p.id !== placa)
+          /* Sin placas no queda estudio: se va de la grilla y se vuelve a ella, como red.dev. */
+          setEstudios((es) => (quedan.length ? es.map((e) => (e.id === estudio.id ? { ...e, placas: quedan } : e)) : es.filter((e) => e.id !== estudio.id)))
+          if (!quedan.length) setAbierto(null)
+        }}
         reviews={reviews[estudio.id] ?? []}
         onReview={(nota) => setReviews((r) => ({
           ...r, [estudio.id]: [{ id: `R-${Date.now()}`, date: HOY, provider: 'Elena Martinez', note: nota }, ...(r[estudio.id] ?? [])],
@@ -117,13 +123,14 @@ export function RadiographyPanel() {
   const acciones = (
     <>
       <SearchInput className="w-full sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
-      <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
+      <MotivoSinEncuentro activo={!conEncuentro}>
+        <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
+      </MotivoSinEncuentro>
     </>
   )
 
   return (
     <ExamLayout findings={false} extra={acciones}>
-      <AvisoEncuentro que="add exams or mark findings" className="mb-4" />
       {filas.length === 0 ? (
         <div className={TARJETA_PANEL}>
           <EmptyState icon={Search} title="No exams found" detail={`Nothing matches "${q}". Try another date or provider.`} className="py-14" />

@@ -5,6 +5,34 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### CLAUDE.md: red.dev como base de cada decisión, capturas y comparativo antes de programar ([#278](https://github.com/JulianGerardi/red-dental-studio/pull/278))
+- **red.dev** (`red.dev.confidentally.com`) es la base de cada decisión: red dice cómo funciona la app hoy, Jira la regla
+  de negocio y el design system cómo se ve (lo visual no se copia de red). Se recorre solo mirando, sin cambiar datos, y
+  lo relevado va a `design-reference/red-dev/<área>/`.
+- Cada captura de red se le pasa a Julián a medida que se toma, y **antes de programar** va un comparativo por pantalla
+  (red, nuestra app hoy, qué cambia, qué flujo y qué historia de Jira respeta, con qué pieza del design system). No se
+  programa hasta su ok.
+- **Para el dev:** solo reglas de trabajo; no cambian componentes, rutas ni tokens. Las credenciales de red se leen de
+  `RED_DEV_EMAIL` y `RED_DEV_PASSWORD` del environment de la nube y nunca van al repo.
+
+### Encuentro como red.dev y borrado de placas en Radiographic ([#277](https://github.com/JulianGerardi/red-dental-studio/pull/277))
+- **`BotonEncuentro`** (en `ClinicalTopBar.tsx`): un solo botón para la barra y la ficha, con los estados de red.dev. Sin
+  encuentro no hay botón; Planned suma *Cancel encounter* (motivo obligatorio); On hold dice *Resume encounter* y sólo da
+  el alta; Completed queda apagado. `EstadoEncuentro` suma `sinEncuentro` y `completado`.
+- Textos de red.dev en avisos y en el cierre ("Encounter completed"); firmada la nota no queda botón.
+- **Radiographic**: sin el aviso de encuentro; el motivo va en el tooltip de cada control (`MotivoSinEncuentro`).
+- **Borrar una placa** (CON-1541): bloqueado con findings; confirmación sin Undo; la última se lleva el estudio.
+
+### Topbar: sin buscador y el selector de location como el saludo ([#276](https://github.com/JulianGerardi/red-dental-studio/pull/276))
+- **Sin buscador global:** se van `GlobalSearch` (buscaba en una lista fija) y la prop `showCommandHint` del `Topbar`.
+- `LocationSelector` recibe `locations` (por defecto `LOCATIONS`); con una sola sede se muestra sin flecha ni menú. Sigue
+  a la derecha, antes de la campana.
+- `LocationSelector`: el botón pasa a `CAJA_ICONO` con el pin y dos renglones (sede y ciudad), sin caja, como el saludo y
+  el perfil; `aria-label` "Location: <sede>, <ciudad>". En el panel, cada sede con `CAJA_ICONO` + `Hospital` (antes,
+  iniciales).
+- Título, buscador, rótulos y el contenido de cada fila en un solo borde izquierdo (la lista con `-mx-2.5`). El buscador
+  del panel pasa a `SearchInput` `sm`.
+
 ### Docs: Recent patients en Storybook ([#275](https://github.com/JulianGerardi/red-dental-studio/pull/275))
 - **`patients/RecentPatientsPanel`** (nuevo): el panel Recent patients sale de `pages/Patients.tsx` a un componente, sin
   cambios visibles. `PatientCard` suma `menuAbierto` (sólo stories). `SEMILLA` de `patientsStore` pasa a exportarse.

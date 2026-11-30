@@ -19,7 +19,7 @@ const cambiar = (id: string, f: (e: EncuentroHistorial) => EncuentroHistorial) =
 /* El encuentro de hoy entra al historial cuando empieza (el botón de la barra, lib/encuentro) y queda con el estado
    con que se cerró: Completed o Discharged. Antes de empezar no aparece (Planned no se lista). */
 let cerradoHoy = false
-export function cerrarEncuentroHoy(estado: 'Completed' | 'Discharged') {
+export function cerrarEncuentroHoy(estado: 'Completed' | 'Discharged' | 'Cancelled') {
   cerradoHoy = true
   cambiar(ENCUENTRO_HOY, (e) => ({ ...e, estado, nota: 'Unsigned', firmada: undefined, adendas: undefined }))
 }
@@ -29,7 +29,7 @@ export function useHistorial() {
   const [encuentro] = useEstadoEncuentro()
   return useMemo(() => todos.flatMap((e): EncuentroHistorial[] =>
     e.id !== ENCUENTRO_HOY ? [e]
-      : encuentro !== 'sinEmpezar' ? [{ ...e, estado: encuentro === 'enPausa' ? 'On hold' : 'In progress', nota: 'Unsigned', firmada: undefined, adendas: undefined }]
+      : encuentro === 'enCurso' || encuentro === 'enPausa' ? [{ ...e, estado: encuentro === 'enPausa' ? 'On hold' : 'In progress', nota: 'Unsigned', firmada: undefined, adendas: undefined }]
         : cerradoHoy ? [e] : []), [todos, encuentro])
 }
 
