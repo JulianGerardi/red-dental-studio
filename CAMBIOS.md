@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-29
 
-### Clinical Mode: Vitals sin Trend, tabla estándar, stepper y textos de red.dev (#PR)
+### Clinical Mode: Vitals sin Trend, tabla estándar, stepper y textos de red.dev ([#249](https://github.com/JulianGerardi/red-dental-studio/pull/249))
 - **`VitalMeasuresFlotante`**: sólo la tabla, como red.dev; se van `TendenciaVital`, las pestañas Trend/Table y la story
   Trend. Card y pie como la Problem List; columna "Taken at". `HISTORIAL_VITALES` pasa a 14 registros (se ve el paginado).
 - **`CampoVitalInput`**: un solo campo de 36 px con − y + adentro (fantasma, se apagan en el mínimo / máximo).
