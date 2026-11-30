@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Encuentro como red.dev y borrado de placas en Radiographic ([#277](https://github.com/JulianGerardi/red-dental-studio/pull/277))
+- **`BotonEncuentro`** (en `ClinicalTopBar.tsx`): un solo botón para la barra y la ficha, con los estados de red.dev. Sin
+  encuentro no hay botón; Planned suma *Cancel encounter* (motivo obligatorio); On hold dice *Resume encounter* y sólo da
+  el alta; Completed queda apagado. `EstadoEncuentro` suma `sinEncuentro` y `completado`.
+- Textos de red.dev en avisos y en el cierre ("Encounter completed"); firmada la nota no queda botón.
+- **Radiographic**: sin el aviso de encuentro; el motivo va en el tooltip de cada control (`MotivoSinEncuentro`).
+- **Borrar una placa** (CON-1541): bloqueado con findings; confirmación sin Undo; la última se lleva el estudio.
+
 ### Topbar: sin buscador y el selector de location como el saludo ([#276](https://github.com/JulianGerardi/red-dental-studio/pull/276))
 - **Sin buscador global:** se van `GlobalSearch` (buscaba en una lista fija) y la prop `showCommandHint` del `Topbar`.
 - `LocationSelector` recibe `locations` (por defecto `LOCATIONS`); con una sola sede se muestra sin flecha ni menú. Sigue
