@@ -6,6 +6,7 @@ shadcn/ui (Radix), con datos mock en `src/data/` (no hay backend). Lo pide y apr
 - **Respondé siempre en castellano**: mensajes, preguntas y resúmenes. Los textos de la app siguen en inglés.
 - **Carpeta del proyecto: siempre `~/Desktop/Claude/red-clone`.** No trabajar en otras copias
   (`~/Desktop/Claude/red-dental-studio`, ni el viejo `~/red-clone`).
+- **App real (red.dev), la base de cada decisión:** https://red.dev.confidentally.com (ver *red.dev*).
 - App publicada: https://juliangerardi.github.io/red-dental-studio/
 - Mails para el backend (página aparte de la app): https://juliangerardi.github.io/red-dental-studio/emails/
 - PDFs para el backend (página aparte de la app): https://juliangerardi.github.io/red-dental-studio/pdfs/
@@ -25,8 +26,8 @@ Actuá como **product designer senior, diseñador UX/UI y UX researcher**, no s�
 
 - Entendé el problema antes de resolver la pantalla: quién lo usa (recepción, odontólogo, administración), en qué
   momento del flujo y qué tiene que lograr.
-- Investigá antes de decidir: la lógica de red.dev y de Confidentally 2.0 (`dashboard-figma`), el Figma, lo que ya
-  existe en el design system y patrones probados en software de salud y SaaS.
+- Investigá antes de decidir: primero cómo lo resuelve red.dev (ver *red.dev*), después Confidentally 2.0
+  (`dashboard-figma`), el Figma, lo que ya existe en el design system y patrones probados en software de salud y SaaS.
 - Si el pedido trae un problema de UX (inconsistencia, flujo roto, estado que falta, poca accesibilidad), decilo y
   proponé una alternativa con el porqué. Si hay varias salidas razonables, recomendá una.
 - Cubrí todos los estados (vacío, carga, error, deshabilitado, contenido largo) y los tres anchos (celular, tablet,
@@ -41,9 +42,9 @@ Actuá como **product designer senior, diseñador UX/UI y UX researcher**, no s�
 
 Antes de pasarle a Julián cualquier cosa (links, propuestas, resúmenes):
 
-- **Completo y consistente con el sistema actual.** Revisarlo contra el `.md` del módulo, sus historias de Jira, el
-  design system (componentes, variantes, tokens) y los estados y anchos de *Tu rol*. Si algo queda a medias, decirlo;
-  no mandarlo como terminado.
+- **Completo y consistente con el sistema actual.** Revisarlo contra red.dev, el `.md` del módulo, sus historias de
+  Jira, el design system (componentes, variantes, tokens) y los estados y anchos de *Tu rol*. Si algo queda a medias,
+  decirlo; no mandarlo como terminado.
 - **La experiencia del usuario, no sólo alinear con lo que existe.** Pensar quién lo usa y qué tiene que lograr. Si el
   patrón actual lo entorpece, decirlo y proponer una alternativa con el porqué, armada con lo que ya hay en el design
   system; lo que no esté se propone y espera su ok.
@@ -74,6 +75,7 @@ npm run figma:capturar -- patients            # captura un módulo para el Figma
   flujos de cada módulo y la captura).
 - `design-reference/design-system.md` (cómo está armado el Storybook y sus reglas), `design-reference/figma/README.md`
   (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo).
+- `INVENTORY.md` y `design-reference/red-dev/<área>/`: relevamientos de red.dev (rutas, textos tal cual, capturas).
 - Proyecto hermano con la lógica de 2.0: `~/Desktop/Work/dashboard-figma/src/components` (buscá ahí el `*Drawer.tsx`
   equivalente antes de armar uno).
 
@@ -98,13 +100,44 @@ In Treatment).
 - Se lee con el conector de Atlassian (`cloudId`: `confidetally.atlassian.net`). La búsqueda devuelve todo junto y se
   pasa del límite: pedí `fields` acotados y filtrá el archivo guardado con `jq`.
 
+## red.dev
+
+`https://red.dev.confidentally.com` es la app real. **Cada decisión se toma en base a lo que hace red**: qué muestra una
+pantalla, sus campos, flujos, estados, textos y validaciones. Antes de implementar o proponer algo, se recorre en red
+el flujo correspondiente.
+
+- **Qué decide cada fuente:** red, cómo funciona la app hoy; Jira, la regla de negocio; el design system, cómo se ve
+  (*Todo sale del design system*: lo visual no se copia de red). Si red no coincide con Jira o con el Figma, se le
+  muestran las dos versiones a Julián antes de elegir.
+- **Sólo mirar:** se abre todo (drawers, menús, pestañas) y se cancela; nada de guardar, borrar, archivar, enviar ni
+  cambiar datos. Lo que no se puede probar sin cambiar datos se anota como pendiente.
+- **Cada captura se le muestra a Julián** a medida que se toma, adjunta en el chat (no sólo guardada en el repo),
+  numerada y con una línea: qué pantalla es y en qué paso del flujo está.
+- **Comparativo antes de programar.** Recorrido el flujo y antes de tocar código, se le manda un comparativo y **no se
+  programa hasta su ok**. Por cada pantalla o paso, citando las capturas por número:
+  - red (su captura) y nuestra app hoy (captura de la misma pantalla, o "no existe");
+  - qué cambia en nuestra app;
+  - qué flujo respeta: el paso de red y la historia de Jira (`CON-…`);
+  - con qué pieza del design system se arma.
+
+  Al final, lo que no coincide entre red, Jira y el Figma, y las dudas, cada una con una recomendación. Si red no se
+  puede abrir (caído, sin credenciales), se le avisa y no se arma el comparativo con suposiciones.
+- **Lo relevado se guarda** en `design-reference/red-dev/<área>/` (README con rutas, textos tal cual y lo que no se
+  probó, más capturas), como `settings-billing/`, y la decisión que sale de ahí va al `.md` del módulo. Los datos de la
+  app siguen siendo mock (`src/data/`): no se copian personas ni datos de red.
+- **Entrar:** Playwright contra `/login` (campos `email` y `password`); desde la sesión en la nube red responde
+  (probado el 2026-11-30). Las credenciales **nunca** van al repo, a este archivo ni al chat: se leen de las variables
+  `RED_DEV_EMAIL` y `RED_DEV_PASSWORD`, que Julián carga en el environment de la nube; si la sesión no las tiene, se
+  le piden a él.
+
 ## Cómo se trabaja una tanda
 
 La app va primero y el Storybook al final: documentar en Storybook consume mucho crédito, así que no se hace hasta que
 la app esté aprobada y publicada.
 
-1. Leer la historia del módulo en Jira y su `.md`; implementar y mirarlo en el dev server (Browser pane o Playwright en
-   el scratchpad si el pane está oculto).
+1. Recorrer el flujo en red.dev, pasándole a Julián cada captura, y leer la historia del módulo en Jira y su `.md`.
+   **Antes de programar**, mandarle el comparativo de *red.dev* y esperar su ok; recién ahí implementar y mirarlo en el
+   dev server (Browser pane o Playwright en el scratchpad si el pane está oculto).
 2. Dejar anotado, sin que lo pida, la sección con fecha en el `.md` del módulo (clave de Jira, decisiones y anomalías).
    **No** tocar stories ni `design-system.md` en este paso.
 3. Checks: `tsc -b`, `vite build`, e2e. Si un cambio rompe un e2e, se arregla el test o el código, no se saltea.

@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### CLAUDE.md: red.dev como base de cada decisión, capturas y comparativo antes de programar ([#278](https://github.com/JulianGerardi/red-dental-studio/pull/278))
+- **red.dev** (`red.dev.confidentally.com`) es la base de cada decisión: red dice cómo funciona la app hoy, Jira la regla
+  de negocio y el design system cómo se ve (lo visual no se copia de red). Se recorre solo mirando, sin cambiar datos, y
+  lo relevado va a `design-reference/red-dev/<área>/`.
+- Cada captura de red se le pasa a Julián a medida que se toma, y **antes de programar** va un comparativo por pantalla
+  (red, nuestra app hoy, qué cambia, qué flujo y qué historia de Jira respeta, con qué pieza del design system). No se
+  programa hasta su ok.
+- **Para el dev:** solo reglas de trabajo; no cambian componentes, rutas ni tokens. Las credenciales de red se leen de
+  `RED_DEV_EMAIL` y `RED_DEV_PASSWORD` del environment de la nube y nunca van al repo.
+
 ### Encuentro como red.dev y borrado de placas en Radiographic ([#277](https://github.com/JulianGerardi/red-dental-studio/pull/277))
 - **`BotonEncuentro`** (en `ClinicalTopBar.tsx`): un solo botón para la barra y la ficha, con los estados de red.dev. Sin
   encuentro no hay botón; Planned suma *Cancel encounter* (motivo obligatorio); On hold dice *Resume encounter* y sólo da
