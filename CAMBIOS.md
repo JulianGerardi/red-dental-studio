@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Topbar: sin buscador y el selector de location como el saludo
+### Topbar: sin buscador y el selector de location como el saludo ([#276](https://github.com/JulianGerardi/red-dental-studio/pull/276))
 - **Sin buscador global:** se van `GlobalSearch` (buscaba en una lista fija) y la prop `showCommandHint` del `Topbar`.
 - `LocationSelector` recibe `locations` (por defecto `LOCATIONS`); con una sola sede se muestra sin flecha ni menú. Sigue
   a la derecha, antes de la campana.
