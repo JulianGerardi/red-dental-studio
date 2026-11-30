@@ -9,6 +9,10 @@
   ([Jira](https://confidetally.atlassian.net/issues?jql=key%20in%20%28CON-2890%29%20ORDER%20BY%20key%20ASC))
 - Insurance / Billing Profile del provider: ver [billing-profile.md](billing-profile.md) (CON-4003).
 
+## Regla corregida de breadcrumb (2026-11-30)
+
+Sin historia de Jira. La primera pestaña pasa de *Employee* a **Information**, como en Account y Location (README, *Regla corregida*). El avatar queda en la card.
+
 ## Breadcrumb y título iguales (2026-11-27)
 
 Sin historia de Jira. Regla transversal en `../README.md` (*Regla: breadcrumb y título van de la mano*). El H1 de la ficha es **el nombre del empleado** con su pill de estado al lado, en todas las pestañas (antes *Employee information*, o el nombre de la pestaña). La card ya no repite nombre y estado: quedan la foto y *Is clinical practitioner*.

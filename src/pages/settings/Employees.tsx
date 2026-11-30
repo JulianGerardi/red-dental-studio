@@ -163,7 +163,7 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
    Provider Info y Working Hours son de un provider tratante -especialidad,
    licencias, agenda-, no de alguien de mostrador. Antes las cuatro tabs
    estaban siempre, tuviera o no sentido. */
-const TABS_BASE = ['Employee', 'Roles & location'] as const
+const TABS_BASE = ['Information', 'Roles & location'] as const
 const TABS_PROVIDER = ['Provider info', 'Working hours'] as const
 /* Aparece cuando el provider tiene Billing Profile (lo prepara guardar Primary Provider en Yes, CON-4004) y queda aunque
    se deshabilite, en modo lectura (CON-4007). Ver figma/modulos/billing-profile.md. */
@@ -191,7 +191,7 @@ const TONO = {
 export function SettingsEmployeeDetail() {
   const { employeeId } = useParams()
   const empleado = EMPLEADOS.find((e) => e.id === employeeId) ?? EMPLEADOS[0]
-  const [tab, setTab] = useState<Tab>('Employee')
+  const [tab, setTab] = useState<Tab>('Information')
   const [esProvider, setEsProvider] = useState(empleado.esProvider)
   const { perfiles, primarios, guardarPrimario, referencias } = useBillingProfiles()
   const [bloqueo, setBloqueo] = useState<Referencia[]>([])
@@ -235,7 +235,7 @@ export function SettingsEmployeeDetail() {
   const alternarProvider = (v: boolean) => {
     setEsProvider(v)
     if (v) aviso.ok('Provider info and Working hours are now available for this employee.')
-    else if (esTabProvider(tab)) setTab('Employee')
+    else if (esTabProvider(tab)) setTab('Information')
   }
 
   return (
@@ -256,7 +256,7 @@ export function SettingsEmployeeDetail() {
       />
 
       <div className="mt-4 flex flex-col gap-4">
-        {tab === 'Employee' && (
+        {tab === 'Information' && (
           <>
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
