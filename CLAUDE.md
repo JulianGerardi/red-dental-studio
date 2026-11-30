@@ -111,6 +111,17 @@ el flujo correspondiente.
   muestran las dos versiones a Julián antes de elegir.
 - **Sólo mirar:** se abre todo (drawers, menús, pestañas) y se cancela; nada de guardar, borrar, archivar, enviar ni
   cambiar datos. Lo que no se puede probar sin cambiar datos se anota como pendiente.
+- **Cada captura se le muestra a Julián** a medida que se toma, adjunta en el chat (no sólo guardada en el repo),
+  numerada y con una línea: qué pantalla es y en qué paso del flujo está.
+- **Comparativo antes de programar.** Recorrido el flujo y antes de tocar código, se le manda un comparativo y **no se
+  programa hasta su ok**. Por cada pantalla o paso, citando las capturas por número:
+  - red (su captura) y nuestra app hoy (captura de la misma pantalla, o "no existe");
+  - qué cambia en nuestra app;
+  - qué flujo respeta: el paso de red y la historia de Jira (`CON-…`);
+  - con qué pieza del design system se arma.
+
+  Al final, lo que no coincide entre red, Jira y el Figma, y las dudas, cada una con una recomendación. Si red no se
+  puede abrir (caído, sin credenciales), se le avisa y no se arma el comparativo con suposiciones.
 - **Lo relevado se guarda** en `design-reference/red-dev/<área>/` (README con rutas, textos tal cual y lo que no se
   probó, más capturas), como `settings-billing/`, y la decisión que sale de ahí va al `.md` del módulo. Los datos de la
   app siguen siendo mock (`src/data/`): no se copian personas ni datos de red.
@@ -124,8 +135,9 @@ el flujo correspondiente.
 La app va primero y el Storybook al final: documentar en Storybook consume mucho crédito, así que no se hace hasta que
 la app esté aprobada y publicada.
 
-1. Recorrer el flujo en red.dev y leer la historia del módulo en Jira y su `.md`; implementar y mirarlo en el dev
-   server (Browser pane o Playwright en el scratchpad si el pane está oculto).
+1. Recorrer el flujo en red.dev, pasándole a Julián cada captura, y leer la historia del módulo en Jira y su `.md`.
+   **Antes de programar**, mandarle el comparativo de *red.dev* y esperar su ok; recién ahí implementar y mirarlo en el
+   dev server (Browser pane o Playwright en el scratchpad si el pane está oculto).
 2. Dejar anotado, sin que lo pida, la sección con fecha en el `.md` del módulo (clave de Jira, decisiones y anomalías).
    **No** tocar stories ni `design-system.md` en este paso.
 3. Checks: `tsc -b`, `vite build`, e2e. Si un cambio rompe un e2e, se arregla el test o el código, no se saltea.
