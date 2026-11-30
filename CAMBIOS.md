@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Patients: Recent Patients con 4 cards, igual que Today Appointments (#PR)
+### Patients: Recent Patients con 4 cards, igual que Today Appointments ([#269](https://github.com/JulianGerardi/red-dental-studio/pull/269))
 - **`pages/Patients`**: los dos paneles de la barra muestran 4 cards fijas (`ShowMore enCaja`, `limit` 4) con `gap-2`
   entre cards; Recent Patients deja `llenarAlto` (a 1440 px mostraba 3 y un hueco antes de "Show N more").
 - La barra toma como mínimo el alto de la tabla (`lg:min-h-[var(--alto-tabla)]`) y Recent Patients lleva `flex-1` con
