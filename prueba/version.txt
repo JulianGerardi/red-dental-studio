@@ -1,1 +1,1 @@
-claude/vitals-anthropometry df28de6405cd6f3689234eccdc7663675ffaa17d
+claude/breadcrumb-regla-corregida ab87c075e86436c194e2333c776e23143dface21
