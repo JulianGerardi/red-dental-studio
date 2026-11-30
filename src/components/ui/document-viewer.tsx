@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { ArrowLeft, FileText, Info, LoaderCircle } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { ArrowLeft, FileText, LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Alert } from '@/components/ui/alert'
 
 /* El visor de documentos de la app (consentimientos, clinical notes, previews): siempre a pantalla completa, nunca en un
    drawer. Arriba volver (con el destino en el texto), qué documento es, su estado y View PDF; debajo un solo aviso si
    hace falta; la hoja sobre el escritorio gris; y la barra de acción abajo sólo si hay algo para hacer (firmar). Escape
    vuelve. Propuesta A de Julián (2026-11-24): ver design-reference/figma/README.md › Visor de documentos. */
 
-const AVISO = {
-  info: 'bg-info-bg text-dash-blue',
-  neutral: 'border border-line bg-surface-subtle text-ink-muted',
-} as const
 
 export function DocumentViewer({
   title, subtitle, status, backLabel = 'Back', onBack, onPdf, pdfDisabled, notice, noticeTone = 'info', loading, footer, children,
@@ -29,9 +25,9 @@ export function DocumentViewer({
   /** Con esto aparece View PDF a la derecha (en el celular, sólo el ícono). */
   onPdf?: () => void
   pdfDisabled?: boolean
-  /** Una línea debajo de la barra: qué falta o en qué modo está (cambios sin guardar, firma pendiente, ya no se firma). */
-  notice?: ReactNode
-  noticeTone?: keyof typeof AVISO
+  /** Un aviso (ui/alert) debajo de la barra: una línea, o título y detalle. */
+  notice?: string | { title: string; detail?: string }
+  noticeTone?: 'info' | 'neutral'
   /** "Preparing document..." en lugar de la hoja; View PDF espera. */
   loading?: boolean
   /** La barra de abajo: sólo cuando hay algo para hacer. */
@@ -62,9 +58,9 @@ export function DocumentViewer({
             </div>
             {status && <span className="sm:hidden">{status}</span>}
             {notice && (
-              <p role="note" className={cn('flex items-start gap-2 rounded-md px-3 py-2 text-[13px] leading-snug', AVISO[noticeTone])}>
-                <Info className="mt-px size-4 shrink-0" aria-hidden /> <span>{notice}</span>
-              </p>
+              typeof notice === 'string'
+                ? <Alert tone={noticeTone} title={notice} />
+                : <Alert tone={noticeTone} title={notice.title}>{notice.detail}</Alert>
             )}
           </header>
 

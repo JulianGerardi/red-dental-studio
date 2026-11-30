@@ -1,5 +1,7 @@
-import { Calendar, Check, X } from 'lucide-react'
-import { SCOPES, STATUS_STYLE, codigoDiagnostico, type Finding, type ProcedureOption } from './data'
+import { Calendar } from 'lucide-react'
+import { Pill } from '@/components/ui/pill'
+import { TONO_ESTADO } from './DatosHallazgo'
+import { SCOPES, codigoDiagnostico, type Finding, type ProcedureOption } from './data'
 
 /* Cómo se ve un finding, un diagnóstico o una condition en los buscadores (Link to finding / Link to diagnosis, las
    pestañas Findings / Diagnostic de Edit Procedure, la condition de New Condition): el contenido de la card de un
@@ -8,14 +10,10 @@ import { SCOPES, STATUS_STYLE, codigoDiagnostico, type Finding, type ProcedureOp
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 export function OpcionFinding({ finding }: { finding: Pick<Finding, 'condition' | 'area' | 'surfaces' | 'status' | 'date' | 'examen'> }) {
-  const style = STATUS_STYLE[finding.status]
   return (
     <span className="flex min-w-0 flex-col gap-2">
       <span className="flex flex-wrap items-center gap-2">
-        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${style.badge}`}>
-          {style.good ? <Check className="size-2.5" strokeWidth={3} /> : <X className="size-2.5" />}
-          {finding.status}
-        </span>
+        <Pill tone={TONO_ESTADO[finding.status]} size="sm">{finding.status}</Pill>
         <span className="text-dash-blue flex items-center gap-1 text-[11px] font-semibold"><Calendar className="size-2.5" /> {finding.date}</span>
       </span>
       <span className="flex flex-col gap-0.5 pl-1">

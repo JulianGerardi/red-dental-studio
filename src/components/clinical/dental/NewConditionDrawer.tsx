@@ -11,6 +11,7 @@ import { FieldLabel } from '@/components/patients/form'
 import { IconoArea, NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
 import { CajaIcono, ConAyuda } from './ProcedureRow'
 import { DescriptorFields } from './DescriptorFields'
+import { FilaArea } from './DatosHallazgo'
 import { AREAS_CONDICION, ICONO_AREA, motivoCondicion, type AreaCondicion, type Condicion } from './condiciones'
 import type { AreaElegida } from './seleccionChart'
 import type { AreaTratamiento } from './data'
@@ -88,7 +89,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
               <FieldLabel>Selected area</FieldLabel>
               <div className="flex w-full flex-wrap gap-2">
                 {elegirArea
-                  ? chipsVigentes.map((c) => <Chip key={c}>{c}</Chip>)
+                  ? <div className="w-full"><FilaArea area={tratamientoDe(areaRx)} /></div>
                   : chips.length
                   ? chips.map((c) => <Chip key={c} removeLabel={`Remove ${c}`} onRemove={() => setChips((x) => x.filter((y) => y !== c))}>{c}</Chip>)
                   : <span className="text-xs font-medium text-ink-faint">Nothing selected on the chart.</span>}

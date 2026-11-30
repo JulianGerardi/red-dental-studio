@@ -5384,3 +5384,25 @@ tengamos en nuestra app que sí en red". Leído del código de red.dev:
 - **Textos que no se tocaron** (el md de Julián no se pudo leer: es una sesión compartida): *Select File*/*Continue* de la
   subida (el diseño queda), mayúsculas del menú de estados (regla de la app, commit d8e1fb8) y el título del diálogo de
   review.
+
+## Findings, avisos y área elegida, con las piezas del sistema (2026-11-30)
+
+Pedido de Julián sobre Radiographic y los drawers de findings, con capturas. Sin historia de Jira: es normalización
+visual del design system (README, *Seleccionado* y *Globos y hovers*).
+
+- **Estado del finding = `ui/pill`** (`TONO_ESTADO` de `DatosHallazgo`, `size="sm"`), el mismo de Edit Finding y de
+  toda la app. Se va la píldora a mano sin borde con tilde / cruz (`FindingCard`, `OpcionFinding` de los buscadores) y el
+  punto con texto de `LinkedFindingCard`. `STATUS_STYLE` queda sólo con la barra y el punto de la placa (se fue el
+  `bg-[#fef2f2]` suelto).
+- **Card de finding en Radiographic**: elegida con `TARJETA_SELECCIONADA` y hover gris (`surface-muted`), como
+  ConfirmProcedureDialog y el resto de las cards; antes, anillo azul (elegida) y anillo azul tenue (hover).
+  `LinkedDiagnosisCard` pasa de borde azul a `TARJETA_INTERNA` + `TARJETA_SELECCIONADA`.
+- **Avisos = `ui/alert`**: "With nothing selected…" (paso Area), "The review is signed…" (Review exam), el aviso del
+  visor de documentos (`DocumentViewer notice`, ahora texto o `{ title, detail }`; el de firmar un procedimiento lleva
+  título y detalle) y el "required fields" del editor de Consents (`Uncompleted fields`, como Roles y Carriers).
+- **Lo elegido de sólo lectura = fila de dato, no chips** (Julián eligió entre fila, Pill neutral y texto): *Selected
+  surface* de Edit finding es un `FilaDato` con el ícono de superficie en el cuadrado azul (`CuadradoArea`, nuevo export
+  de `DatosHallazgo`) y "None" sin superficies; *Selected area* del paso Condition (Radiographic) es `FilaArea` con el
+  área que se guarda (`tratamientoDe`). Los chips con ✕ (lo elegido en el chart, que se puede sacar) siguen siendo `Chip`.
+- **Mouth se lee "Entire oral cavity"** en el valor del área (Radiographic, No finding), como ya lo hacían los
+  procedimientos: la fila decía "Mouth · Mouth".

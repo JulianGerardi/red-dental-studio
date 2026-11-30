@@ -1,7 +1,9 @@
 import { cn } from '@/lib/utils'
 import { Calendar, Link2, Link2Off } from 'lucide-react'
 import { STATUS_STYLE, type Finding } from './data'
-import { TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
+import { TONO_ESTADO } from './DatosHallazgo'
 
 /* Un hallazgo del examen para vincular al procedimiento: estado y fecha arriba, el nombre del hallazgo y, si tiene,
    sus superficies; link/unlink a la derecha. */
@@ -18,10 +20,7 @@ export function LinkedFindingCard({
     <div className={cn(TARJETA_CON_BARRA, 'flex items-center gap-2 px-3 py-2.5', style.rail, linked && TARJETA_SELECCIONADA)}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className={`flex items-center gap-1 text-[11px] font-semibold ${style.text}`}>
-            <span className={`size-1.5 rounded-full ${style.dot}`} />
-            {finding.status}
-          </span>
+          <Pill tone={TONO_ESTADO[finding.status]} size="sm">{finding.status}</Pill>
           <span className="text-dash-blue flex items-center gap-1 text-[11px] font-semibold">
             <Calendar className="size-2.5" /> {finding.date}
           </span>
@@ -62,7 +61,7 @@ export function LinkedDiagnosisCard({
 }) {
   const nombre = surfaces.length ? `${code} - ${surfaces.join(', ')}` : code
   return (
-    <div className={`flex items-center gap-2 rounded-md border bg-surface px-3 py-2.5 ${linked ? 'border-dash-blue' : 'border-line'}`}>
+    <div className={cn(TARJETA_INTERNA, 'flex items-center gap-2 px-3 py-2.5', linked && TARJETA_SELECCIONADA)}>
       <p className="min-w-0 flex-1 text-[13px] leading-tight font-bold text-ink tabular-nums">
         {code}
         {surfaces.length > 0 && <span className="font-semibold text-ink-medium"> - {surfaces.join(', ')}</span>}

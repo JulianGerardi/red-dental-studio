@@ -186,7 +186,7 @@ export function noFindingDe(examen?: string, extra?: Partial<Finding>): Finding 
   return {
     id: `F-${Date.now()}`, area: 'Mouth', condition: 'No Findings', descriptor: '', date: HOY, status: 'Active', tooth: null,
     provider: PROFESIONAL_SESION, surfaces: [], notes: '', linked: [], diagnoses: [], examen, kind: 'condition',
-    treatmentArea: { tipo: 'Mouth', valor: 'Mouth' }, ...extra,
+    treatmentArea: { tipo: 'Mouth', valor: 'Entire oral cavity' }, ...extra,
   }
 }
 

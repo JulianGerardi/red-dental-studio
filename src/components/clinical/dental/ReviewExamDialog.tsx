@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { CircleAlert } from 'lucide-react'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { TextArea } from '@/components/patients/form'
+import { Alert } from '@/components/ui/alert'
 
 /* Firmar el exam: hace falta una nota antes de poder confirmar. Drawer, como todo lo que se carga encima de una pantalla. */
 export function ReviewExamDialog({
@@ -21,10 +21,7 @@ export function ReviewExamDialog({
       footer={<DrawerActions onCancel={onCancel} onSave={() => onConfirm(nota.trim())} saveLabel="Confirm" saveDisabled={!nota.trim()} />}
     >
       <div className="flex flex-col gap-3 pt-2">
-        <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
-          <CircleAlert className="mt-px size-4 shrink-0 text-ink" aria-hidden />
-          The review is signed with your name and stays in the exam history.
-        </p>
+        <Alert tone="info" title="The review is signed with your name and stays in the exam history." />
         {/* red.dev: hasta 250 caracteres. */}
         <TextArea label="Review" required placeholder="Add review" value={nota} onChange={(v) => setNota(v.slice(0, 250))} hint={`${nota.length}/250`} />
       </div>

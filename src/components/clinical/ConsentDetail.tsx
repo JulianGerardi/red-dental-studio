@@ -115,11 +115,10 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
     ? `${AYUDA_CONSENTIMIENTO[estado]} It can no longer be signed.`
     : pendiente
       ? (
-        <>
-          <b className="block font-semibold">Sign to {pendiente.verbo.toLowerCase()} this procedure</b>
-          Collect both signatures below, then confirm the {pendiente.verbo}. Back leaves the procedure as it was.
-          {pendiente.restantes > 0 && ` ${pendiente.restantes} more consent${pendiente.restantes > 1 ? 's' : ''} to sign after this one.`}
-        </>
+        {
+          title: `Sign to ${pendiente.verbo.toLowerCase()} this procedure`,
+          detail: `Collect both signatures below, then confirm the ${pendiente.verbo}. Back leaves the procedure as it was.${pendiente.restantes > 0 ? ` ${pendiente.restantes} more consent${pendiente.restantes > 1 ? 's' : ''} to sign after this one.` : ''}`,
+        }
       )
       : !pendienteFirma ? `Patient signed ${firmas.Patient}` : undefined
 
