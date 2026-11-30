@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
-### Clinical Mode: la lista del contador se cierra al abrir el drawer (#PR)
+### Clinical Mode: la lista del contador se cierra al abrir el drawer ([#261](https://github.com/JulianGerardi/red-dental-studio/pull/261))
 - `ClinicalTopBar`: *Add* y editar desde Medications, Conditions o Allergy cierran la lista antes de abrir el drawer; ya
   no queda encima del velo.
 
