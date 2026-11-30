@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Radiographic: aviso de encuentro y marcar tocando la placa ([#271](https://github.com/JulianGerardi/red-dental-studio/pull/271))
+- **`AvisoEncuentro`** (nuevo, `clinical/`): sin encuentro en curso, un solo aviso con *Start* / *Resume encounter*;
+  `useConEncuentro` y `SIN_ENCUENTRO_ACCIONES` para apagar lo que red.dev apaga (Add Exam, marcar, menú de estados).
+- **`FindingActionsMenu`** suma `bloqueo`: todo apagado menos View full record, con el motivo arriba del menú.
+- **Visor**: tocar la placa pone el marcador y abre New Condition (`EscenaPlaca marcarConClic`).
+
 ### Figma: recaptura de las páginas con el header nuevo ([#270](https://github.com/JulianGerardi/red-dental-studio/pull/270))
 - **Figma Flows:** las 16 páginas que usan el app shell recapturadas con `main` (56 flujos, 235 pantallas): el saludo en
   dos renglones, el logo como botón de colapsar y el Topbar alineado. Conectadas a la library (0 instancias locales).
