@@ -1,1 +1,1 @@
-claude/menus-kebab-estandar 5f2b4f5f6cd6a7690b9240fd285771761e1eb196
+claude/radiographic-encounter a78ef4069677112eb8bdf71ce876eba183727c68
