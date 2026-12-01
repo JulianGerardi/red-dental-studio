@@ -47,6 +47,7 @@ export const FormsAndDrawers: Story = {
             ['Pie con dos botones del mismo ancho, que nunca se separan.', 'Cancel a la izquierda (secondary), la acción a la derecha (primary). FormFooter no deja que se apilen.'],
             ['El error vive en el campo.', <>Borde rojo y el mensaje debajo, recién después del primer intento de guardar. Campo obligatorio vacío: siempre <i>This field is required.</i> (<C>OBLIGATORIO</C>). Si no pasa la validación, no hay toast.</>],
             ['Salir con cambios pregunta.', 'Cerrar un drawer con datos cargados abre el ConfirmDialog de descartar cambios.'],
+            ['Cards adentro: TARJETA_INTERNA; lo elegido, TARJETA_SELECCIONADA.', <>Resultados, opciones y filas para elegir van en <C>TARJETA_INTERNA</C> con hover gris; lo elegido en <C>TARJETA_SELECCIONADA</C>, sin anillo azul ni hovers con opacidad. El drawer cierra animando la salida (X, Escape, clic afuera) y recién después llama a <C>onClose</C> (#259, #279).</>],
           ]} />
         </div>
       </Seccion>

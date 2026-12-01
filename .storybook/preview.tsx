@@ -21,7 +21,7 @@ const preview: Preview = {
          elemento. Las páginas de Audit, que no tienen controles, lo ocultan. */
       showPanel: true,
       storySort: {
-        order: ['Welcome', 'Foundations', ['Overview', 'Colors', 'Typography', 'Spacing and sizing', 'Radius and shadows', 'Interaction states', 'Icons'], 'Components', ['Overview', 'Actions', 'Forms and input', 'Navigation', 'Messaging', 'Overlays', 'Status indicators', 'Text and data display'], 'Patterns', ['Overview'], 'Content', ['Overview'], 'Modules', ['Overview'], 'Screens', ['Overview'], 'Resources', ['Overview', 'Changelog', 'Audit']],
+        order: ['Welcome', 'Foundations', ['Overview', 'Colors', 'Typography', 'Spacing and sizing', 'Radius and shadows', 'Interaction states', 'Icons', 'Motion'], 'Components', ['Overview', 'Actions', 'Forms and input', 'Navigation', 'Messaging', 'Overlays', 'Status indicators', 'Text and data display'], 'Patterns', ['Overview'], 'Content', ['Overview'], 'Modules', ['Overview'], 'Screens', ['Overview'], 'Resources', ['Overview', 'Changelog', 'Audit']],
       },
     },
   },

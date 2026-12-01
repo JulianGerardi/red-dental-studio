@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Bell, ChevronDown, ClipboardList, MoreVertical, Trash2 } from 'lucide-react'
+import { Bell, Cake, ChevronDown, ClipboardList, MoreVertical, Phone, Trash2 } from 'lucide-react'
 import { buttonClasses } from '@/components/ui/button'
 import { Globo } from '@/components/ui/globo'
 import { Pill } from '@/components/ui/pill'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
-import { CAJA_ICONO, ICONO_SUELTO, ICONO_TACHO, SELECCIONADO, TARJETA_PANEL } from '@/lib/estilos'
+import { CAJA_ICONO, ICONO_DATO, ROTULO_DATO, ICONO_SUELTO, ICONO_TACHO, SELECCIONADO, TARJETA_PANEL } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { C, Guia, Reglas, Seccion, SiNo, Valores, Vivo } from './guia'
 
@@ -46,6 +46,20 @@ function Contador({ titulo, categoria, on = false }: { titulo: string; categoria
   )
 }
 
+
+/* Un dato con ícono, como las cards de Relationships (README, "un dato con ícono", 2026-11-30). */
+function Dato({ Icono, rotulo, valor, mal = false }: { Icono: typeof Phone; rotulo: string; valor: string; mal?: boolean }) {
+  return (
+    <span className="flex items-center gap-2">
+      <Icono className={mal ? 'size-4 shrink-0 text-ink' : ICONO_DATO} />
+      <span className="flex flex-col">
+        <span className={mal ? 'text-[11px] text-ink' : ROTULO_DATO}>{rotulo}</span>
+        <span className={mal ? 'text-[13px] text-ink-muted' : 'text-[13px] text-ink'}>{valor}</span>
+      </span>
+    </span>
+  )
+}
+
 export const Icons: Story = {
   name: 'Icons',
   render: () => (
@@ -59,6 +73,7 @@ export const Icons: Story = {
           ['CAJA_ICONO · size-8', <span className={cn(CAJA_ICONO, 'size-8')}><Bell className="size-4" /></span>, <>32 px, ícono de 16. Una fila de un renglón: el menú de la campana, las cards clínicas del Patient Overview y el saludo del Topbar.</>],
           ['CAJA_ICONO · size-5', <span className={cn(CAJA_ICONO, 'size-5 rounded-[5px]')}><ICONO_CATEGORIA.Medication className="size-3.5" /></span>, <>20 px, ícono de 14, esquina de 5. Dentro de un botón sm (28): los contadores de Clinical Mode. Elegido, <C>bg-white/20</C> y ícono blanco.</>],
           ['ICONO_SUELTO', <span className={ICONO_SUELTO}><MoreVertical className="size-4" /></span>, <>Un ícono que hace algo: el ⋮, el lápiz, el historial. Negro, sin fondo, gris al pasar el mouse.</>],
+          ['ICONO_DATO · ROTULO_DATO', <Dato Icono={Phone} rotulo="Phone" valor="(305) 555-0100" />, <>El ícono de un dato (14 px) y su rótulo (11 px), los dos en <C>ink-muted</C>; el valor en <C>ink</C>. Panel del paciente, Relationships, Insurance, turnos, Treatments.</>],
           ['ICONO_TACHO', <span className={ICONO_TACHO}><Trash2 className="size-4" /></span>, <>Borrar, sólo ícono. Rojo (ver <i>Interaction states</i>).</>],
         ]} />
       </Seccion>
@@ -68,6 +83,7 @@ export const Icons: Story = {
           ['El ícono que nombra va en CAJA_ICONO.', <>Fondo <C>info-bg</C>, ícono <C>dash-busy-fg</C>, <C>rounded-lg</C>. El tamaño lo pone cada uso (36, 32 o 20). No se arma a mano: antes cada pantalla tenía su copia.</>],
           ['El color no dice el estado.', 'El cuadrado es siempre celeste: el estado lo dicen la pill y la fecha (Pending documents dejó los cuadrados verdes, ámbar y rojos el 2026-11-30).'],
           ['Un solo ícono por cosa.', <>Los bloques clínicos usan <C>ICONO_CATEGORIA</C> (<C>data/clinicalItems.ts</C>): el mismo ícono en el Patient Overview y en Clinical Mode.</>],
+          ['Un dato con ícono: ícono y rótulo en gris, el valor en negro.', <><C>ICONO_DATO</C> y <C>ROTULO_DATO</C> de <C>lib/estilos</C>: el dato es lo que se lee, el ícono y el rótulo lo nombran (#289, #292). Fuera de la regla: íconos en caja, de acción, de formulario y de estado.</>],
           ['El ícono que hace algo va suelto.', <><C>ICONO_SUELTO</C> en negro o <C>ICONO_TACHO</C> en rojo, nunca en el cuadrado celeste: el celeste no es un botón.</>],
         ]} />
       </Seccion>
@@ -90,6 +106,13 @@ export const Icons: Story = {
             no={{ texto: 'El cuadrado del color del estado.', ejemplo: <span className="flex size-9 items-center justify-center rounded-lg bg-warn-bg text-warn-fg"><ClipboardList className="size-4" /></span> }}
           />
         </div>
+      </Seccion>
+
+      <Seccion titulo="Un dato con ícono">
+        <SiNo
+          si={{ texto: 'Ícono y rótulo en gris, el valor en negro.', ejemplo: <div className="flex gap-6"><Dato Icono={Cake} rotulo="Date of birth" valor="01/28/1999" /><Dato Icono={Phone} rotulo="Phone" valor="(305) 555-0100" /></div> }}
+          no={{ texto: 'El rótulo en negro y el valor en gris: se lee el nombre del campo antes que el dato.', ejemplo: <div className="flex gap-6"><Dato mal Icono={Cake} rotulo="Date of birth" valor="01/28/1999" /><Dato mal Icono={Phone} rotulo="Phone" valor="(305) 555-0100" /></div> }}
+        />
       </Seccion>
 
       <Seccion titulo="En la app">

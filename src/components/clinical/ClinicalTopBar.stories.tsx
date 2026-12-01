@@ -28,3 +28,6 @@ export const TriagePending: Story = { play: secuencia(pulsar(/^triage: not compl
 
 /* CC completo: las respuestas de Chief Complaint. */
 export const ChiefComplaintCompleted: Story = { play: secuencia(pulsar(/^chief complaint: completed/i), esperar(/reason for visit/i)) }
+
+/* Encuentro Completed: el botón queda disabled, sin menú (red.dev). Ver Modules / Clinical / Encounter button. */
+export const EncounterCompletedDisabled: Story = { args: { encuentro: 'completado' } }

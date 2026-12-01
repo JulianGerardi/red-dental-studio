@@ -272,3 +272,22 @@ pantallas): *Recent Patients* con 4 cards y "Show 6 more", terminando en el bord
 escribir en `.figma-capturas/`: con el server ya estable entró 25/25. `ordenar`, `arreglar` y los motores de la library
 con `use_figma`: 1.987 instancias de la library, 0 locales.
 
+
+2026-12-01 (recaptura de todo lo que cambió desde #255, hasta #306): se recapturaron **18 páginas** con el commit de `main`
+`3b900b3` (76 flujos, 347 pantallas): las 16 del app shell, 🧭 Header & Sidebar y 🦷 Clinical Mode (que no se recapturaba
+entera desde el 29/11). Quedan como estaban 📕 Cover, 🔐 Login, 📧 Email y 📄 PDFs (sin cambios desde su captura).
+- **Flujos corregidos** (la app cambió debajo de ellos): `clinical-mode.mjs` (*Case actions* → ⋮ *Actions for this case*;
+  *Start with consent* firma sólo el paciente, #250; se va `firmaProvider`), `clinical-mode-2.mjs` (*Radiography* rehecho con
+  la lógica de red.dev, 7 pantallas: galería, Add Exam, visor, finding elegido, Add finding, Delete image y sin encuentro),
+  `clinical-mode-3.mjs` (⋮ de una condición activa en bloques; se van *View full record* y *Discard*), `clinical-mode-4.mjs`
+  (el ⋮ del encuentro dice *Edit*), `help.mjs` (sin buscador desde #276) y `settings-locations.mjs` (*No-show*).
+- **Subida:** 6 de 25 lotes respondieron 504 y quedaron a medias, y algunos reintentos dieron 409 (*Upload has already been
+  submitted*) o 500 (*Failed to generate Figma design*) sin haber entrado: se armaron lotes reducidos (`faltan-*.html`, la
+  clase de lo que ya estaba pasa a `fx-skip`) hasta que entraron los 76 flujos. Después, en Clinical Mode y Locations se
+  juntaron los encabezados de cada captura en uno solo (las filas del índice pasan al encabezado de la página y se
+  renumeran) y se reordenaron las secciones en el orden de los flujos.
+- Billing (5 textos) y Ledger (16) trajeron Liberation Mono: pasaron a Roboto Mono antes de ordenar.
+- `ordenar`, `arreglar` y los motores de la library con `use_figma` (el Desktop Bridge no estaba abierto). Los motores se
+  corrieron con un ejecutor que guarda en qué paso quedó cada página (`figma.root.getSharedPluginData('rds.run', 'etapas')`) y
+  se vuelve a llamar hasta terminar; `rebindRun` de Clinical Mode necesitó cuatro vueltas. Verificado: 0 instancias locales.
+- Las capturas de Clinical Mode no muestran la entrada animada (`EntradaClinica`): la captura corre con movimiento reducido.

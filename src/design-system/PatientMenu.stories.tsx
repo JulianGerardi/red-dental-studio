@@ -183,8 +183,8 @@ const PARTES: [string, string, string][] = [
   ['Collapse button', 'Colapsa a 60px o expande a 218px. Se recuerda al cambiar de sección. Sólo en pantallas de 1024px o más.', 'Cambia a "expand".'],
   ['Photo', 'Iniciales en azul hasta que se sube una foto; al tocarla se cambia.', 'Baja a 36px, con un punto verde por el estado.'],
   ['Name · status · age', 'Quién es el paciente. El estado es la misma pill verde de las tablas.', 'Se leen en el tooltip del punto verde.'],
-  ['Encounter', 'Start Encounter (verde) arranca la atención; Pending Encounter (ámbar) la deja en espera. El chevron cambia entre los dos.', 'No se muestra.'],
-  ['Clinical Mode', 'Abre la ficha clínica a pantalla completa (odontograma, exámenes).', 'Ícono de ojo con tooltip.'],
+  ['Encounter', 'El botón del encuentro de red.dev (BotonEncuentro): Start (verde), Complete, Resume (ámbar) o Completed (apagado); el chevron da las otras opciones del estado. Sin encuentro, no hay botón (#277).', 'No se muestra.'],
+  ['Clinical Mode', 'Abre la ficha clínica a pantalla completa (odontograma, exámenes). Botón tonal; con el mouse encima corre el degradado azul estilo IA (degradado-ia, #293).', 'Ícono de ojo con tooltip, con el mismo degradado.'],
   ['Sections', 'Las seis partes de la ficha. La actual va en azul; cada una abre su pantalla.', 'Sólo íconos, con el nombre en un tooltip.'],
   ['General · Contact', 'Datos del paciente. El lápiz edita: General abre la ficha del paciente, Contact un modal.', 'Ícono de ficha: al pasar el mouse abre una tarjeta con los dos bloques.'],
 ]
@@ -242,7 +242,10 @@ export const States: Story = {
             <Estado titulo="Keyboard focus" nota="Anillo azul al llegar con Tab." ancho={218}>
               <Forzar selector='a[href$="/ledger"]' estado="focus-visible"><Menu preview={EXPANDIDO} /></Forzar>
             </Estado>
-            <Estado titulo="Pending encounter" nota="Ámbar con pausa: la atención quedó en espera." ancho={218}>
+            <Estado titulo="Hover on Clinical Mode" nota="El degradado azul corre de lado a lado (quieto con reducir movimiento)." ancho={218}>
+              <Forzar selector='a[href$="/clinical-mode"]' estado="hover"><Menu preview={EXPANDIDO} /></Forzar>
+            </Estado>
+            <Estado titulo="Encounter on hold" nota="Resume encounter, en ámbar: la atención quedó en espera." ancho={218}>
               <Menu preview={{ collapsed: false, encounter: 'enPausa' }} />
             </Estado>
             <Estado titulo="Encounter options" nota="El chevron abre los dos estados; el actual en azul." ancho={218}>
@@ -346,8 +349,8 @@ const Colores = () => (
       <tr><td className="font-semibold">Active section</td><td><Token nombre="dash-blue" /> · text <Token nombre="white" /></td></tr>
       <tr><td className="font-semibold">Hover</td><td><Token nombre="surface-muted" /></td></tr>
       <tr><td className="font-semibold">Start encounter</td><td><Token nombre="green" /></td></tr>
-      <tr><td className="font-semibold">Pending encounter</td><td><Token nombre="amber" /> · text <Token nombre="[#7a4a00]" /></td></tr>
-      <tr><td className="font-semibold">Clinical Mode</td><td><Token nombre="[#eef5ff]" /> · text <Token nombre="dash-blue" /></td></tr>
+      <tr><td className="font-semibold">Resume encounter</td><td><Token nombre="amber" /> · text <Token nombre="amber-fg" /></td></tr>
+      <tr><td className="font-semibold">Clinical Mode</td><td>Button tonal · hover degradado-ia (<Token nombre="info-bg" /> · <Token nombre="info-strong-bg" /> · <Token nombre="dash-blue" />)</td></tr>
       <tr><td className="font-semibold">Photo</td><td><Token nombre="dash-blue-hover" /></td></tr>
       <tr><td className="font-semibold">Status</td><td><Token nombre="dash-ok-bg" /> · <Token nombre="dash-ok-fg" /> · dot <Token nombre="green" /></td></tr>
     </Tabla>

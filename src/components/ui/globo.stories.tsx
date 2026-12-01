@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Bell, ListFilter } from 'lucide-react'
+import { Bell, FileText, ListFilter } from 'lucide-react'
+import { Button } from './button'
 import { Globo } from './globo'
 import { Bloque, ConRotulo, Lienzo, Muestras, Tabla, Token } from '@/design-system/kit'
 
@@ -18,11 +19,12 @@ const meta = {
       },
     },
   },
-  args: { n: 4, texto: ['item', 'items'], invertido: false, sinTooltip: false, aviso: false },
+  args: { n: 4, texto: ['item', 'items'], invertido: false, sinTooltip: false, aviso: false, punto: false },
   argTypes: {
     n: { control: 'number', description: 'Lo que se cuenta. En cero no se dibuja; arriba de 99, "99+".' },
     invertido: { control: 'boolean', description: 'Sobre un fondo azul: punto y número en blanco.' },
     aviso: { control: 'boolean', description: 'El globo rojo de la campana.' },
+    punto: { control: 'boolean', description: 'El rojo de la campana sin número: algo pendiente en un botón de ícono (#257).' },
     sinTooltip: { control: 'boolean', description: 'Dentro de un botón: sin tooltip, sólo el texto para el lector.' },
     valor: { control: 'text', description: 'Lo que se ve en vez del número, para una proporción ("7/9").' },
     texto: { table: { disable: true } },
@@ -48,6 +50,7 @@ export const States: Story = {
           <ConRotulo rotulo="Over 99"><span className="text-[13px] font-semibold text-ink">Patients <Globo n={140} texto={['patient', 'patients']} /></span></ConRotulo>
           <ConRotulo rotulo="Ratio"><span className="text-[12px] font-semibold text-ink">Scheduling <Globo n={12} valor="3/12" sinTooltip texto={['permission', 'permissions']} /></span></ConRotulo>
           <ConRotulo rotulo="Inverted"><span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-dash-blue px-3 text-[13px] font-medium text-white"><ListFilter className="size-4" />Filter <Globo n={2} invertido sinTooltip texto={['filter applied', 'filters applied']} /></span></ConRotulo>
+          <ConRotulo rotulo="Dot (punto)"><span className="relative inline-flex"><Button size="sm" variant="secondary" iconOnly aria-label="Open document"><FileText /></Button><Globo n={1} punto sinTooltip className="absolute -top-0.5 -right-0.5" texto={['pending document', 'pending documents']} /></span></ConRotulo>
           <ConRotulo rotulo="Bell (aviso)"><span className="relative inline-flex p-1 text-ink-soft"><Bell className="size-5" /><Globo n={8} aviso sinTooltip className="absolute -top-0.5 -right-0.5" texto={['unread notification', 'unread notifications']} /></span></ConRotulo>
         </Muestras>
       </Bloque>
@@ -63,6 +66,7 @@ export const Specs: Story = {
         <Tabla encabezado={['Case', 'Dot', 'Number', 'Fill']} minimo={560}>
           <tr><td className="font-semibold">Default</td><td><Token nombre="ink-faint" /></td><td><Token nombre="dash-blue" /></td><td>—</td></tr>
           <tr><td className="font-semibold">Inverted</td><td>white 70%</td><td>white</td><td>—</td></tr>
+          <tr><td className="font-semibold">Dot (punto)</td><td>8px</td><td>—</td><td><Token nombre="dash-bad-fg" /></td></tr>
           <tr><td className="font-semibold">Bell (aviso)</td><td>—</td><td>white</td><td><Token nombre="dash-bad-fg" /></td></tr>
         </Tabla>
       </Bloque>

@@ -19,7 +19,7 @@ const BOCA = (
   </>
 )
 
-function Cuadrante() {
+export function Cuadrante() {
   const id = useId()
   return (
     <>

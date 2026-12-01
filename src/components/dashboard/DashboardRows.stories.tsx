@@ -70,15 +70,15 @@ export const Parts: Story = {
         <Caja ancho={400}><li><AppointmentRow appt={TURNO} onSelect={() => {}} onEdit={() => {}} /></li></Caja>
         <Caja ancho={1000}><li><AppointmentRow appt={TURNO} onSelect={() => {}} onEdit={() => {}} /></li></Caja>
         <TablaPartes partes={[
-          ['Time box', 'La caja gris de la card (dash-field) con el reloj y la hora en 12px Semibold tabular, del alto de la fila: ancla la fila y es la columna por la que se lee una agenda. Ancha, en una línea.', 'appt.time'],
+          ['Time box', 'La hora en el cuadrado celeste de Pending tasks (CAJA_ICONO), con el reloj encima y la hora en 12px Semibold tabular, del alto de la fila: es la columna por la que se lee una agenda. Ancha, en una línea de 72px (2026-12-01).', 'CAJA_ICONO · appt.time'],
           ['Initials', 'Las iniciales en el cuadrado azul de la card, a 28px.', 'appt.initials'],
           ['Row', 'Tocar la fila abre la ficha rápida flotando al lado (2026-10-19), como la card; el botón, el kebab y los links de adentro no la abren. Hover gris.', 'onSelect · data-appt-row'],
           ['Name', 'Botón: abre la misma ficha y es el camino con teclado (aria-expanded).', 'NombreTurno'],
           ['Check in', 'La pill verde de la card.', 'StatusPill'],
           ['Provider · Operatory', 'Los dos campos grises de la card. Angosta, en un renglón; ancha, cada uno en su columna. Con ocultarOperatorio, sólo el provider: ver States.', 'appt.provider · appt.operatory'],
-          ['TR · CC', 'Los chips de la card, a 24px de alto.', 'ChipsTurno'],
+          ['CC · TR', 'La pill de Clinical mode, en su orden (CC · TR): hecho, verde lleno con tilde; pendiente, rojo suave con cruz. sm en la fila, md en la card (#297).', 'ChipsTurno · ClinicalBadge'],
           ['Check In / Check Out / Cancel', 'El botón del pie de la card, en sm: el mismo texto, la flecha y el mismo aviso. El color dice la acción: success, primary o destructive (ACCION_TURNO).', 'Button · accionTurno'],
-          ['Menu', 'El kebab de la card con Edit appointment.', 'MenuCard'],
+          ['Menu', 'El ⋮ con los bloques de toda botonera: Edit appointment · Edit patient │ Check in │ No-show · Cancel. Avatar, ⋮ y botón sobresalen de sus renglones (-my-*) para no empujar la fila ni montarse entre sí (#300).', 'MenuCard · RowActionsItems'],
         ]} />
         <div className="flex items-center gap-4">
           <NombreTurno appt={TURNO} onSelect={() => {}} />
@@ -89,11 +89,11 @@ export const Parts: Story = {
         <Caja ancho={400}><li><TaskRow task={TAREA} /></li></Caja>
         <Caja ancho={1100}><li><TaskRow task={TAREA} /></li></Caja>
         <TablaPartes partes={[
-          ['Icon', 'El ícono del tipo (nota clínica, laboratorio, receta, derivación) en un cuadrado celeste de 36px.', 'task.kind'],
+          ['Icon', 'El ícono del tipo (nota clínica, laboratorio, receta, derivación) en el cuadrado celeste de 36px (CAJA_ICONO).', 'task.kind · CAJA_ICONO'],
           ['Kind · Requested · Expired date', 'El tipo en 13px Semibold y dos pills al lado: el estado (azul) y Expired date (ámbar).', 'task.kind · task.state · Pill'],
           ['Patient · Register', 'Una línea gris: el paciente y la fecha en que se registró.', 'task.person · task.register'],
           ['Expiration date', 'A la derecha, la fecha en rojo y su rótulo debajo.', 'task.expiration'],
-          ['Document', 'El botón rojo del documento.', 'Open document'],
+          ['Document', 'El PDF en un Button secondary sm iconOnly con el punto rojo de la campana (Globo punto, #257); se fue el cuadrado rojo hecho a mano.', 'Button · Globo punto'],
           ['Complete this task', 'El botón en sm: el mismo texto y el mismo aviso.', 'Button · completarTarea'],
         ]} />
       </Bloque>
@@ -112,16 +112,16 @@ export const States: Story = {
         <Muestra titulo="Selected" nota="Con la ficha rápida abierta desde la fila: fondo celeste.">
           <Caja><li><AppointmentRow appt={TURNO} activa onSelect={() => {}} /></li></Caja>
         </Muestra>
-        <Muestra titulo="Narrow (340px)" nota="El botón baja a su propio renglón para no cortar provider y operatorio; un nombre largo se corta con elipsis y se lee entero al pasar el mouse.">
+        <Muestra titulo="Narrow (340px)" nota="Dos renglones del alto de su texto, centrados contra la hora: nombre con CC · TR y ⋮; provider y sala con el botón. Un nombre largo se corta con elipsis y se lee entero al pasar el mouse.">
           <Caja ancho={340}><li><AppointmentRow appt={TURNO} /></li><li><TaskRow task={TAREA} /></li></Caja>
         </Muestra>
-        <Muestra titulo="Column (290px)" nota="La columna del Dashboard desde 1280px (son tres, con Pending Task abajo): el nombre queda entero porque TR y CC bajan junto a Check In, el botón sube a ese mismo renglón y el provider va último, en el suyo (2026-10-19; el botón arriba, 2026-10-25).">
+        <Muestra titulo="Under 320px (@xs, 290px)" nota="CC y TR bajan a un tercer renglón con el botón: si no, no dejaban ver el nombre (#305).">
           <Caja ancho={290}><li><AppointmentRow appt={TURNO} onSelect={() => {}} /></li><li><AppointmentRow appt={CHECK_IN} onSelect={() => {}} /></li></Caja>
         </Muestra>
-        <Muestra titulo="Menu expanded (381px)" nota="Con el menú lateral expandido, a 1519px, la lista de Appointments mide 381px: 3px por debajo del corte de 384px (@sm). Antes la fila saltaba de 86 a 139px porque el provider ocupaba el renglón del medio y el botón quedaba solo en un cuarto; ahora son tres renglones parejos (109px). Julián, 2026-10-25.">
+        <Muestra titulo="Menu expanded (381px)" nota="Con el menú lateral expandido la lista mide 381px: los mismos dos renglones, con gap de 12px para que el fondo del ⋮ en hover no se monte sobre el botón (#300).">
           <Caja ancho={381}><li><AppointmentRow appt={TURNO} /></li><li><AppointmentRow appt={CHECK_IN} /></li></Caja>
         </Muestra>
-        <Muestra titulo="Menu collapsed (408px)" nota="El mismo dashboard con el menú colapsado: dos renglones (86px), con TR y CC junto al nombre y el botón en el renglón del provider.">
+        <Muestra titulo="Menu collapsed (408px)" nota="El mismo dashboard con el menú colapsado: igual, con más lugar para el nombre.">
           <Caja ancho={408}><li><AppointmentRow appt={TURNO} /></li><li><AppointmentRow appt={CHECK_IN} /></li></Caja>
         </Muestra>
         <Muestra titulo="Operatory hidden" nota="Con ocultarOperatorio: la Waiting Room del Dashboard, filtrada por una sala, ya decía la sala en el chip del título (hoy la Waiting Room tiene su propio Filter y no la usa); repetirla en cada fila era ruido (Julián, 2026-10-19).">
@@ -163,8 +163,9 @@ export const Specs: Story = {
       </Bloque>
       <Bloque titulo="Colors" nota="Los mismos tokens que la card de turno y la de tarea (src/index.css).">
         <Tabla encabezado={['Part', 'Fill', 'Text']} minimo={560}>
-          <tr><td className="font-semibold">TR chip</td><td><Token nombre="green-soft" /></td><td><Token nombre="dash-ok-fg" /></td></tr>
-          <tr><td className="font-semibold">CC chip</td><td><Token nombre="dash-bad-chip" /></td><td><Token nombre="field-error" /></td></tr>
+          <tr><td className="font-semibold">Time box</td><td><Token nombre="info-bg" /></td><td><Token nombre="dash-busy-fg" /></td></tr>
+          <tr><td className="font-semibold">TR done</td><td><Token nombre="green" /></td><td><Token nombre="white" /></td></tr>
+          <tr><td className="font-semibold">CC pending</td><td><Token nombre="status-bad-muted" /></td><td><Token nombre="status-bad-strong" /></td></tr>
           <tr><td className="font-semibold">Check in</td><td><Token nombre="dash-ok-fg" /></td><td><Token nombre="white" /></td></tr>
           <tr><td className="font-semibold">Check out</td><td><Token nombre="dash-blue" /></td><td><Token nombre="white" /></td></tr>
           <tr><td className="font-semibold">Cancel</td><td><Token nombre="dash-bad-fg" /></td><td><Token nombre="white" /></td></tr>

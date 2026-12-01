@@ -4,11 +4,6 @@ import { clic, pasos, escribir, texto, llenar } from './_util.mjs'
 const CM = '/patients/patient-0001/clinical-mode'
 const registro = (nombre) => pasos(clic('Records', 'tab'), clic(typeof nombre === 'string' ? new RegExp(`^${nombre}$`, 'i') : nombre, 'button'))
 const examen = (nombre, nota) => ({ nombre, ruta: CM, hacer: clic(nombre), alto: 'fijo', nota })
-const firmaProvider = pasos(
-  clic(/Provider Signature/),
-  (p) => p.getByRole('dialog', { name: 'Provider Signature' }).getByLabel('Email').fill('perez@clinic.com'),
-  llenar('Enter password', 'secret'),
-)
 
 export default {
   pagina: '🦷 Clinical Mode',
@@ -94,7 +89,7 @@ export default {
       pantallas: [
         { nombre: 'Treatment Plan', ruta: CM, hacer: registro('Treatment Plan'), alto: 'fijo', nota: 'A la izquierda, los planes por fecha y estado; a la derecha, el caso abierto con sus visitas y procedimientos.' },
         { nombre: 'Case · Planning', ruta: `${CM}?case=c1`, alto: 'fijo', nota: 'En Planning el caso se edita: procedimientos, visitas y notas.' },
-        { nombre: 'Case actions', hacer: clic('Case actions'), alto: 'fijo', nota: 'Case actions cambia con el estado del caso (presentar, aceptar, cancelar…).' },
+        { nombre: 'Case actions', hacer: clic('Actions for this case'), alto: 'fijo', nota: 'El ⋮ del caso cambia con su estado, en los bloques de toda botonera: acceso, avanzar, cerrar y borrar; subtítulos Case y Treatment sólo si los dos tienen acciones.' },
         { nombre: 'Procedure actions', ruta: `${CM}?case=c1`, hacer: clic(/Actions for D4341/), alto: 'fijo', nota: 'El ⋮ de un procedimiento. Complete queda bloqueado mientras el caso se planea o espera el consentimiento.' },
         { nombre: 'Delete procedure', hacer: clic(/Delete/, 'menuitem'), alto: 'fijo', nota: 'Delete from Tx lo saca del caso y lo deja en Unassigned Items.' },
         { nombre: 'Estimate details', ruta: `${CM}?case=c5`, hacer: clic(/View estimate details/), alto: 'fijo', nota: 'El Total amount abre Estimate details: lo que paga el seguro y lo que paga el paciente.' },
@@ -105,12 +100,12 @@ export default {
       nombre: 'Treatment Plan — Start with consent',
       rol: 'Odontólogo · Paciente',
       jira: ['CON-4119', 'CON-2905', 'CON-2911', 'CON-2866'],
-      resumen: 'Start pide el consentimiento firmado: Sign now lleva al documento, firma el provider y el procedimiento queda In progress.',
+      resumen: 'Start pide el consentimiento firmado: Sign now lleva al documento, firma el paciente y el procedimiento queda In progress.',
       pantallas: [
         { nombre: 'Start', ruta: `${CM}?case=c5`, hacer: pasos(clic(/Actions for D2950/), clic(/Start/, 'menuitem')), alto: 'fijo', nota: 'Start con la firma pendiente pregunta: Sign now, Send consent and sign later o Continue without signed consent.' },
-        { nombre: 'Procedure Consent', hacer: clic('Sign now'), alto: 'fijo', nota: 'Sign now abre el consentimiento del procedimiento. El paciente ya firmó: falta el provider.' },
-        { nombre: 'Provider Signature', hacer: firmaProvider, alto: 'fijo', nota: 'El provider firma en el portal seguro con su email y contraseña.' },
-        { nombre: 'Consent signed', hacer: clic(/^Sign$/), alto: 'fijo', nota: 'Con las dos firmas el consentimiento queda aceptado (CON-2927).' },
+        { nombre: 'Procedure Consent', hacer: clic('Sign now'), alto: 'fijo', nota: 'Sign now abre el consentimiento del procedimiento, con la plantilla de PDF. Lo firma sólo el paciente (#250).' },
+        { nombre: 'Patient Signature', hacer: clic(/Patient signature/), alto: 'fijo', nota: 'El paciente adopta una firma prediseñada (o la dibuja) con sus iniciales.' },
+        { nombre: 'Consent signed', hacer: clic(/Adopt and sign/), alto: 'fijo', nota: 'Firmado por el paciente, el consentimiento queda aceptado y Start pide confirmar.' },
         { nombre: 'Procedure started', hacer: clic('Confirm Start'), alto: 'fijo', nota: 'Confirm Start deja el procedimiento In progress y la columna Consent en Accepted.' },
       ],
     },
@@ -118,7 +113,7 @@ export default {
       nombre: 'Treatment Plan — Patient signs consent',
       rol: 'Paciente · Odontólogo',
       jira: ['CON-4119', 'CON-2910', 'CON-2913', 'CON-2860'],
-      resumen: 'Desde la columna Consent: el paciente marca las afirmaciones, adopta su firma y después firma el provider.',
+      resumen: 'Desde la columna Consent: el paciente marca las afirmaciones y adopta su firma; el consentimiento del procedimiento no lleva la del provider.',
       pantallas: [
         { nombre: 'Consent · Requested', ruta: `${CM}?case=c3`, hacer: clic(/Open consent for D2391: Requested/), alto: 'fijo', nota: 'La columna Consent abre el documento. Patient Signature está apagado hasta marcar las afirmaciones.' },
         {
@@ -126,7 +121,7 @@ export default {
           hacer: async (p) => { const c = p.getByRole('checkbox'); for (let i = 0; i < await c.count(); i += 1) await c.nth(i).click(); await p.getByRole('button', { name: /Patient signature/i }).click() },
           alto: 'fijo', nota: 'El paciente adopta una firma prediseñada (o la dibuja) con sus iniciales.',
         },
-        { nombre: 'Patient signed', hacer: clic(/Adopt and Sign/), alto: 'fijo', nota: 'Firmado el paciente, queda pendiente el provider.' },
+        { nombre: 'Patient signed', hacer: clic(/Adopt and Sign/), alto: 'fijo', nota: 'Firmado por el paciente, el consentimiento queda Accepted.' },
         { nombre: 'Consent · Rejected', ruta: `${CM}?case=c5`, hacer: clic(/Open consent for D2750: Rejected/), alto: 'fijo', nota: 'Un consentimiento rechazado: Sign now pide uno nuevo, que queda Requested.' },
         { nombre: 'Consent history', ruta: `${CM}?case=c5`, hacer: clic('Consent history'), alto: 'fijo', nota: 'Consent history lista los consentimientos de cada procedimiento del caso.' },
       ],

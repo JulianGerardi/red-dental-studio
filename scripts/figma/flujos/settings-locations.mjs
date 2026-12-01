@@ -49,7 +49,7 @@ export default {
         { nombre: 'Other days selected', hacer: pasos(clic('00:00 hs'), clic('09:00 hs'), clic('00:00 hs'), clic('14:00 hs'), clic(/^Monday$/), clic(/^Tuesday$/)), alto: 'fijo', nota: '09:00 a 14:00 y Monday y Tuesday elegidos además. Los días adicionales pueden estar Open o Closed.' },
         { nombre: 'Replace working hours?', hacer: clic(/^Save/), alto: 'fijo', nota: 'Monday y Tuesday están Open con otro horario: Save pregunta antes. Nombra sólo esos días, en el orden de la tabla. Cancel vuelve al panel sin guardar.' },
         { nombre: 'Affected appointments', hacer: clic('Confirm'), alto: 'fijo', nota: 'Confirm sigue con los turnos: dos quedan fuera de las horas nuevas (Proposed y Booked). Todavía no se guardó nada.' },
-        { nombre: 'Manage one appointment', hacer: pasos(clic(/Actions for appointment for John Smith/), clic('Mark as No Show', 'menuitem')), alto: 'fijo', nota: 'Por cita: Edit appointment, Cancel appointment o Mark as No Show. Se guarda en el momento y la cita resuelta sale de la lista: Appointments (1).' },
+        { nombre: 'Manage one appointment', hacer: pasos(clic(/Actions for appointment for John Smith/), clic(/^No-show/, 'menuitem')), alto: 'fijo', nota: 'Por cita, como toda botonera: Edit │ No-show · Cancel (rojos, Cancel último). Se guarda en el momento y la cita resuelta sale de la lista: Appointments (1).' },
         { nombre: 'Hours saved', hacer: clic('Confirm'), nota: 'Confirm guarda las horas en los tres días y pasa la cita que quedaba a Waiting List: "Hours saved for 3 days. 1 appointment was moved to the waiting list."' },
       ],
     },

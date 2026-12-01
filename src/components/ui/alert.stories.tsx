@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ALERT_TONES, Alert, type AlertTone } from './alert'
+import { Button } from './button'
 import { Bloque, Lienzo, Muestra, SpecsMedidas, Tabla, TablaPartes, Token } from '@/design-system/kit'
 import { tokensDe } from '@/design-system/medir'
 
@@ -25,6 +26,8 @@ const meta = {
           'El aviso de la app (`@/components/ui/alert`): un mensaje dentro de la pantalla, con ícono, título y texto, en los colores de los estados. Por ejemplo, *Limited access to this treatment case* en Treatment Plan o *Guarantor not assigned* en el detalle del turno. Para algo que pasó y se va solo, el toast (`aviso`).',
           '',
           '**Es el único aviso de la app.** No se arman franjas con barra a la izquierda (`border-l-[3px]`) para un mensaje: desde el 2026-11-18 los avisos de Guardian, New Hours, Assign Role, Vitals y el detalle del turno usan `Alert`, y `Section notice` dejó de existir. Las tarjetas con barra de color (turnos, findings) no son avisos.',
+          '',
+          '**Aparece quieto** (#304): ni la caja ni el ícono se animan ni se sacuden; se lee enseguida. Con acción (`action`), el botón va a la derecha y baja a otro renglón si no entra (#295).',
           '',
           '**Probalo:** en *Playground* cambiá tono, título y texto desde *Controls*.',
         ].join('\n'),
@@ -87,6 +90,12 @@ export const States: Story = {
           </Muestra>
           <Muestra titulo="Narrow" nota="En la card del detalle del turno (300px): sólo título." ancho={300}>
             <Alert tone="warning" title="Guarantor not assigned" />
+          </Muestra>
+          <Muestra titulo="With action" nota="El botón a la derecha, centrado contra el texto." ancho={520}>
+            <Alert tone="warning" title="Guarantor not assigned" action={<Button size="sm" variant="secondary">Assign</Button>}>The ledger needs a guarantor to post payments.</Alert>
+          </Muestra>
+          <Muestra titulo="With action, narrow" nota="Si no entra, el botón baja a otro renglón (#295)." ancho={300}>
+            <Alert tone="warning" title="Guarantor not assigned" action={<Button size="sm" variant="secondary">Assign</Button>}>The ledger needs a guarantor to post payments.</Alert>
           </Muestra>
           <Muestra titulo="Long content" nota="El texto largo baja de línea; el ícono queda arriba, alineado al título." ancho={300}>
             <Alert tone="warning" title="Attention needed">
