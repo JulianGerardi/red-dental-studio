@@ -10,8 +10,8 @@ import { ResalteDeMenu } from "@/lib/movimiento"
    Por qué así:
    - Un solo menú para toda la app: antes cada tabla tenía el suyo, con su
      propio clic afuera y su propio Escape.
-   - En un ⋮, el orden y el rojo los pone RowActionsItems (README, "menú ⋮ en
-     cuatro grupos").
+   - En un ⋮, el orden y el rojo los pone RowActionsItems (README, "botoneras
+     por entidad y estado").
    - Flechas, Enter y Escape funcionan con el teclado; el menú se ubica solo
      donde entra (arriba si abajo no hay lugar).
    - Casillas y radios adentro para filtros y opciones que no cierran el menú

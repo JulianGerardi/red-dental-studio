@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { buttonClasses } from '@/components/ui/button'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
-import { registroDeHallazgo, useVerRegistro } from '@/components/clinical/RecordDetail'
 import { ExamPanelHeader, MOTIVO_NO_FINDING_CON_CONDICIONES, MOTIVO_NO_FINDING_YA_MARCADO, MOTIVO_REVIEW_SIN_CONDICIONES, MOTIVO_REVIEW_YA_HECHO } from './dental/ExamPanelHeader'
 import { ReviewList, type ExamReview } from './dental/ReviewList'
 import { ReviewExamDialog } from './dental/ReviewExamDialog'
@@ -96,8 +95,6 @@ export function useFindingsPaciente() {
 export function useGestionFindings({ findings, setFindings }: Pick<EstadoFindings, 'findings' | 'setFindings'>) {
   const [editing, setEditing] = useState<Finding | null>(null)
   const [confirming, setConfirming] = useState<{ action: Exclude<FindingAction, 'edit'>; finding: Finding } | null>(null)
-  /* View full record de cada finding: el drawer de la Problem List, sin salir del examen. */
-  const { ver, drawer } = useVerRegistro()
 
   function applyConfirm(treatedIds: string[]) {
     if (!confirming) return
@@ -129,7 +126,7 @@ export function useGestionFindings({ findings, setFindings }: Pick<EstadoFinding
     : []
 
   const menu = (f: Finding, bloqueo?: string) => (
-    <FindingActionsMenu finding={f} bloqueo={bloqueo} onVer={() => ver(registroDeHallazgo(f))} onEdit={() => setEditing(f)} onAction={(action) => setConfirming({ action, finding: f })} />
+    <FindingActionsMenu finding={f} bloqueo={bloqueo} onEdit={() => setEditing(f)} onAction={(action) => setConfirming({ action, finding: f })} />
   )
 
   const dialogos = (
@@ -147,7 +144,6 @@ export function useGestionFindings({ findings, setFindings }: Pick<EstadoFinding
         onCancel={() => setConfirming(null)}
         onConfirm={applyConfirm}
       />
-      {drawer}
     </>
   )
 

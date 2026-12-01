@@ -118,10 +118,9 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
       {!sinMenu && <RowActionsMenu label={nombre} abierto={abierto} className="-my-0.5">
         {acciones ?? <>
         <RowActionsItems items={[
-          { label: activo ? 'Deactivate' : 'Activate', icon: activo ? PowerOff : Power, onSelect: onAlternar, disabled: !!bloqueado },
-          { label: 'Delete', icon: Trash2, onSelect: onBorrar, disabled: !!bloqueado },
+          { label: activo ? 'Deactivate' : 'Activate', icon: activo ? PowerOff : Power, onSelect: onAlternar, motivo: bloqueado || undefined },
+          { label: 'Delete', icon: Trash2, onSelect: onBorrar, motivo: bloqueado || undefined },
         ]} />
-        {bloqueado && <p className="max-w-[220px] px-1.5 pt-1 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueado}</p>}
         </>}
       </RowActionsMenu>}
     </li>

@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Pencil, Trash2, Plus, MapPin } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { Button } from '@/components/ui/button'
 import { NewLocationDrawer } from '@/components/settings/NewLocationDrawer'
 import { DataTable, TextCell } from '@/components/ui/data-table'
@@ -75,15 +75,10 @@ export function SettingsLocations({ nuevo = false }: { nuevo?: boolean }) {
             ? { icon: MapPin, title: 'No locations yet', detail: 'Add your first location to start assigning employees and rooms.' }
             : { icon: MapPin, title: 'No locations found', detail: 'Try a different name or address.' }}
           rowActions={(l) => (
-            <>
-              <DropdownMenuItem onSelect={() => navigate(`/settings/locations/${l.id}`)}>
-                <Pencil className="size-4 shrink-0" /> Edit
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => borrar(l)}>
-                <Trash2 className="size-4 shrink-0" /> Delete
-              </DropdownMenuItem>
-            </>
+            <RowActionsItems items={[
+              { label: 'Edit', icon: Pencil, onSelect: () => navigate(`/settings/locations/${l.id}`) },
+              { label: 'Delete', icon: Trash2, onSelect: () => borrar(l) },
+            ]} />
           )}
         />
       </div>

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarDays, Clock, Activity, ShieldQuestionMark, Pencil, UserX, CalendarX } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { CalendarDays, Clock, Activity, ShieldQuestionMark, Pencil, UserX, CalendarX, UserPen, LogIn, LogOut } from 'lucide-react'
 import { Panel } from '@/components/dashboard/primitives'
 import { Globo } from '@/components/ui/globo'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { PageTitle } from '@/components/ui/page-title'
 import { StatStrip, type Stat } from '@/components/dashboard/StatStrip'
-import type { AccionMenu, Appointment } from '@/components/dashboard/AppointmentCard'
+import { accionTurno, type AccionMenu, type Appointment } from '@/components/dashboard/AppointmentCard'
+import { slug } from '@/data/patientsStore'
 import { CancelAppointmentDialog, NoShowDialog } from '@/components/dashboard/AppointmentStatusDialogs'
 import { PatientDetailsPopover } from '@/components/dashboard/PatientDetailsPopover'
 import { DateNav } from '@/components/ui/date-nav'
@@ -118,6 +119,7 @@ const ENCOUNTER: Record<EtapaEspera, string> = { 'Checked in': 'Planned', 'On ho
 
 export default function Dashboard() {
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const cargado = params.get('day') === 'busy'
 
   const [date, setDate] = useState(DEFAULT_DATE)
@@ -263,18 +265,24 @@ export default function Dashboard() {
     setCerrando(null)
   }
 
-  /* El kebab de una cita Booked (CON-4177): Edit appointment, Mark as no-show sólo si ya pasó la hora y Cancel al final.
-     Check In tiene su botón. */
+  /* El ⋮ de una cita (README, "botoneras por entidad y estado", 2026-12-01): Edit appointment · Edit patient, el paso que
+     sigue y No-show · Cancel. Booked: Check in, No-show (gris hasta que pasa la hora) y Cancel. */
+  const editarPaciente = (a: Appointment): AccionMenu => ({ label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(a.name)}/edit`) })
   const accionesReservada = (a: Appointment): AccionMenu[] => [
-    { label: 'Edit', icon: Pencil, onSelect: () => editar(a, { clave: claveFecha(date), panel: 'appointments', index: dia.appointments.indexOf(a) }) },
-    ...(puedeNoShow(a, date) ? [{ label: 'Mark as no-show', icon: UserX, onSelect: () => setCerrando({ tipo: 'noshow', turno: a }) }] : []),
+    { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(a, { clave: claveFecha(date), panel: 'appointments', index: dia.appointments.indexOf(a) }) },
+    editarPaciente(a),
+    { label: 'Check in', icon: LogIn, onSelect: () => { accionTurno({ ...a, accion: 'Check in' }); hacerCheckIn(a) } },
+    { label: 'No-show', icon: UserX, onSelect: () => setCerrando({ tipo: 'noshow', turno: a }), motivo: puedeNoShow(a, date) ? undefined : 'Available once the appointment time has passed.' },
     { label: 'Cancel', icon: CalendarX, onSelect: () => setCerrando({ tipo: 'cancel', turno: a }) },
   ]
-  /* En la Waiting Room: Edit appointment siempre (lo que deja editar depende de la etapa) y Cancel sólo en Checked in,
-     con el encounter Planned (CON-1670). Check Out tiene su botón. */
+  /* En la Waiting Room: Cancel sólo en Checked in, con el encounter Planned (CON-1670); Check out desde que el encuentro
+     arrancó (On hold, Ready to check out). */
   const accionesEspera = (p: EnEspera): AccionMenu[] => [
-    { label: 'Edit', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
-    ...(p.etapa === 'Checked in' ? [{ label: 'Cancel', icon: CalendarX, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }] : []),
+    { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
+    editarPaciente(p),
+    ...(p.etapa === 'Checked in'
+      ? [{ label: 'Cancel', icon: CalendarX, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }]
+      : [{ label: 'Check out', icon: LogOut, onSelect: () => { accionTurno({ ...p, accion: 'Check out' }); hacerCheckOut(p) } }]),
   ]
 
   /* Lo que dice la ficha rápida de la visita: el estado del encounter (una cita Booked todavía no tiene) y Start

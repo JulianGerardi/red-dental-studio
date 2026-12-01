@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CircleCheck, CircleX, ClipboardList, Download, Eye, Lock } from 'lucide-react'
+import { CircleCheck, CircleX, ClipboardList, Download, Lock, Pencil } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
@@ -148,7 +148,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
         rowKey={(e) => e.id}
         rowLabel={rotulo}
         /* A la nota se entra sólo desde el ⋮ (Julián, 2026-11-28). Sin permiso para leerla, no hay nada que abrir ni bajar. */
-        rowActions={(e) => <DropdownMenuItem onSelect={() => abrir(e.id)}><Eye /> View</DropdownMenuItem>}
+        rowActions={(e) => <DropdownMenuItem onSelect={() => abrir(e.id)}><Pencil /> Edit</DropdownMenuItem>}
         isRowDisabled={(e) => !seAbre(e)}
         selectable
         selected={elegidos}

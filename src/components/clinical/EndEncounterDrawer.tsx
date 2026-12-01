@@ -7,8 +7,7 @@ import { Drawer } from '@/components/ui/drawer'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { ListGroup } from '@/components/ui/list-group'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { RowActionsGroup, RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ResumenConsentimiento } from '@/components/clinical/ConsentRequiredDialog'
@@ -85,8 +84,8 @@ function lineaFase(p: ProcedimientoCita) {
   return `Next: phase ${Math.min(siguienteFase(p), p.fases)} of ${p.fases}`
 }
 
-/** Las opciones del ⋮ por secciones (CON-4156): las generales arriba (acceso, README "menú ⋮ en cuatro grupos"), la fase y
-    el procedimiento. Lo que no corresponde al estado no aparece; en un estado final quedan Edit y el historial. */
+/** El ⋮ del procedimiento (CON-4156), con los bloques de la guía de botoneras (README, 2026-12-01): Edit y el historial;
+    la fase que toca, Complete y Refer; Discard o Discontinue. En un estado final quedan Edit y el historial. */
 export function MenuProcedimientoCita({ p, onDialogo }: { p: ProcedimientoCita; onDialogo: (d: Dialogo) => void }) {
   const a = accionPrincipal(p)
   const abierto = !esFinal(p)
@@ -94,33 +93,16 @@ export function MenuProcedimientoCita({ p, onDialogo }: { p: ProcedimientoCita; 
     label: ACCION[accion].label, icon: ACCION[accion].icono, onSelect: () => onDialogo({ tipo: 'estado', p, accion }),
   }))
   return (
-    <>
-      <RowActionsGroup>General</RowActionsGroup>
-      <RowActionsItems items={[
-        { label: 'Edit', icon: ACCION.edit.icono, onSelect: () => onDialogo({ tipo: 'editar', p }) },
-        { label: 'View history', icon: History, onSelect: () => onDialogo({ tipo: 'historial', p }) },
-      ]} />
-      {abierto && a && a.tipo !== 'completar' && (
-        <>
-          <DropdownMenuSeparator />
-          <RowActionsGroup>Phase</RowActionsGroup>
-          <DropdownMenuItem onSelect={() => ejecutar(p)}>
-            {a.tipo === 'start' ? <Play /> : <CircleCheck />} {a.tipo === 'start' ? 'Start' : a.label}
-          </DropdownMenuItem>
-        </>
-      )}
-      {abierto && (
-        <>
-          <DropdownMenuSeparator />
-          <RowActionsGroup>Procedure</RowActionsGroup>
-          <RowActionsItems items={[{
-            label: registrosHoy(p).length && p.fases > 1 ? `Complete at phase ${faseDeCierre(p)}` : 'Complete',
-            icon: CircleCheck,
-            onSelect: () => (esAnticipado(p) ? onDialogo({ tipo: 'anticipado', p }) : ejecutar(p)),
-          }, ...estados]} />
-        </>
-      )}
-    </>
+    <RowActionsItems items={[
+      { label: 'Edit', icon: ACCION.edit.icono, onSelect: () => onDialogo({ tipo: 'editar', p }) },
+      { label: 'View history', icon: History, onSelect: () => onDialogo({ tipo: 'historial', p }) },
+      ...(abierto && a && a.tipo !== 'completar' ? [{ label: a.tipo === 'start' ? 'Start' : a.label, icon: a.tipo === 'start' ? Play : CircleCheck, onSelect: () => ejecutar(p) }] : []),
+      ...(abierto ? [{
+        label: registrosHoy(p).length && p.fases > 1 ? `Complete at phase ${faseDeCierre(p)}` : 'Complete',
+        icon: CircleCheck,
+        onSelect: () => (esAnticipado(p) ? onDialogo({ tipo: 'anticipado', p }) : ejecutar(p)),
+      }, ...estados] : []),
+    ]} />
   )
 }
 
