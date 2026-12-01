@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
-### Menús ⋮ alineados a la guía de botoneras por entidad y estado ([#NUM](https://github.com/JulianGerardi/red-dental-studio/pull/NUM))
+### Menús ⋮ alineados a la guía de botoneras por entidad y estado ([#303](https://github.com/JulianGerardi/red-dental-studio/pull/303))
 - Reemplaza los cuatro grupos de #301. Bloques: acceso (Edit siempre primero, sin *View*; Duplicate, Enable/Disable
   clinical practitioner) │ avanzar (normal; Deactivate, Suspend y Archive ya no son rojos) │ cerrar (rojo, Cancel
   último) │ borrar (Remove normal, Delete rojo). Cada bloque tras su línea; sin acciones, *No actions available*.
