@@ -1,1 +1,1 @@
-claude/responsive-todas dbc4f7d12ff5146dea5e60db4e38a9823cb470c4
+claude/tablet 79158299146d1104d4b1a43dc4a02ab3040c362a
