@@ -1337,25 +1337,28 @@ aprobó la recomendación. Sin historia de Jira (regla visual).
 **A validar con usuarios:** en el panel del paciente, si recepción busca los datos por el rótulo (antes en negro) o por
 el valor; con el valor en negro se lee primero el dato.
 
-## Regla: el Filter, lejos del buscador y en un lugar fijo (2026-12-01)
+## Regla: el Filter, siempre a la izquierda con el buscador (2026-12-01)
 
-Sin historia de Jira: pedido de Julián. En varias barras el botón **Filter** quedaba pegado al buscador, a la izquierda,
-y se confundía con otro botón del buscador (en Settings, al lado de **Search**). Desde ahora:
+Sin historia de Jira: pedido de Julián, después de comparar cómo lo resuelven otros sistemas. Las dos escuelas son el
+Filter a la izquierda junto al buscador (PatternFly, GitLab, Genesys, Basis) o a la derecha con las herramientas y la
+acción principal (Carbon, Siteimprove, varias EHR). Todas coinciden en que buscar y filtrar son un mismo grupo, separado
+de las acciones, y ninguna cambia el Filter de lado según la pantalla. Se eligió la primera:
 
-1. **Con buscador: el buscador a la izquierda y el Filter en la otra punta**, junto con las demás herramientas de la
-   lista (Columns, la acción principal), en ese orden: Filter, Columns, acción. Con `FilterMenu className="ml-auto"` en
-   las barras sueltas; `ui/data-table` lo hace solo con su `filter`.
-2. **Sin buscador: el Filter abre la barra a la izquierda** (`toolbarStart`, `align="start"`), lejos de la acción
-   principal de la derecha (New lab order, Download), para que no se lea como parte de ese botón (Julián, 2026-12-01).
-   `ui/data-table` lo hace solo: su `filter` va a la izquierda si no hay `search`. Si la barra tiene fecha
-   (`ui/date-nav`), primero el Filter y después la fecha.
-3. **Buscador que ocupa todo el ancho** (drawers, listas de Settings › Billing): el Filter queda pegado a su borde
-   derecho, que ya es la punta de la barra. No cambia.
-4. **Barra entera a la derecha** (Problem list, encabezados de panel del Dashboard y de Workflows): buscador primero y
-   Filter al final (Julián, 2026-10-06). No cambia.
+1. **El Filter va a la izquierda, pegado al buscador** (`SettingsSearch` + `FilterMenu`, o el `filter` de
+   `ui/data-table`). **Sin buscador, abre la barra** (`toolbarStart`, `align="start"`).
+2. **Si la barra tiene fecha** (`ui/date-nav`), primero el Filter y después la fecha (Patient summary, Scheduling).
+3. **La acción principal y las demás herramientas van en la otra punta** (New lab order, Download, Columns, Day / Week /
+   Month), lejos del Filter.
+4. **Buscador que ocupa todo el ancho** (drawers, listas de Settings › Billing): el Filter queda pegado a su borde
+   derecho, que sigue siendo "al lado del buscador". No cambia.
+5. **Encabezados de card o panel** (Dashboard, Workflows) y **Problem list**: el título o las pestañas ocupan la
+   izquierda y el grupo buscador + Filter va a la derecha, juntos. No cambia.
 
-Cambian a la derecha: Settings › Roles, Accounts, Ledger (Adjustment types y Payment methods) y Contracted with del
-billing profile. Quedan a la izquierda, sin buscador: Clinical Mode › Records (Patient summary, Lab order, Prescription,
-Referral).
+Cambia: Scheduling (el Filter pasa de la derecha, junto a Day / Week / Month, a la izquierda, antes de la fecha; su
+panel se abre alineado al borde izquierdo). El resto ya cumplía.
 
-**A validar con usuarios:** si con el Filter lejos del buscador se sigue encontrando rápido en pantallas anchas (1440 px+).
+**Pendiente:** en las barras con `SettingsSearch` el Filter queda al lado del botón **Search**, que no busca (la lista
+se filtra al escribir) y fue lo que confundió. Se sacó el 2026-09-09 y volvió el 2026-09-12 por pedido de Julián
+(`modulos/settings-accounts.md`): queda hasta que él decida.
+
+**A validar con usuarios:** si en Scheduling el Filter se encuentra a la izquierda, lejos de Day / Week / Month.

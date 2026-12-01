@@ -874,3 +874,9 @@ En el día de la demo (`FECHA_ANCLA`), todo el bloque queda activo (borde y text
 el Dashboard. Detalle en `dashboard.md` (2026-11-26).
 
 **Detalle del turno (2026-11-28):** pasa a `ui/ficha-turno`, la misma card que la ficha rápida del Dashboard: el color del estado en la barra del costado en vez del borde de arriba. Ver el README.
+
+## El Filter pasa a la izquierda (2026-12-01)
+
+Sin historia de Jira: regla transversal del Filter (README, *Regla: el Filter, siempre a la izquierda con el
+buscador*). La barra queda Filter + ‹ Today › y el período a la izquierda, y Day / Week / Month + Status legend en la otra
+punta. El panel de View se abre alineado al borde izquierdo del botón.

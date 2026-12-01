@@ -299,7 +299,7 @@ export function ViewFiltersPanel({
 
 /* El filtro de la barra de Scheduling con su panel: el botón es el Filter de la app (ícono, "Filter" y cuántos aplicados),
    el panel sigue siendo el de View, con Save (scheduling.md, 2026-11-20). Se despliega debajo, alineado a su borde
-   derecho y sin fondo oscuro; el popover (Radix) lo corre para que entre en pantalla y cierra con Escape o un clic afuera. */
+   izquierdo y sin fondo oscuro; el popover (Radix) lo corre para que entre en pantalla y cierra con Escape o un clic afuera. */
 export function ViewMenu({ valor, onGuardar }: { valor: VistaCalendario; onGuardar: (v: VistaCalendario) => void }) {
   const [abierto, setAbierto] = useState(false)
   return (
@@ -309,7 +309,7 @@ export function ViewMenu({ valor, onGuardar }: { valor: VistaCalendario; onGuard
         <FilterTrigger label="Filter calendar" />
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        align="start"
         sideOffset={6}
         collisionPadding={12}
         aria-label="View"

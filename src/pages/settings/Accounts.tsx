@@ -103,7 +103,6 @@ export function SettingsAccounts() {
       >
         <SettingsSearch value={q} onChange={setQ} placeholder="Search accounts" onSearch={() => setQ((v) => v.trim())} />
         <FilterMenu
-          className="ml-auto"
           label="Filter by status"
           groups={[{
             type: 'single', title: 'Status', defaultValue: 'All', value: filtro, onChange: (v) => setFiltro(v as typeof filtro),

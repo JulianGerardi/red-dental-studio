@@ -99,7 +99,6 @@ export function SettingsLedgerOptions() {
         <SettingsSearch value={q} onChange={setQ} placeholder={tab === 'Adjustment types' ? 'Search adjustment types' : 'Search payment methods'} />
         {tab === 'Adjustment types' ? (
           <FilterMenu
-            className="ml-auto"
             label="Filter adjustment types"
             groups={[
               {
@@ -114,7 +113,6 @@ export function SettingsLedgerOptions() {
           />
         ) : (
           <FilterMenu
-            className="ml-auto"
             label="Filter payment methods"
             groups={[{
               type: 'single', title: 'Method type', defaultValue: 'All', value: tipoMetodo, onChange: setTipoMetodo,

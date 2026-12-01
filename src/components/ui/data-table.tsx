@@ -210,8 +210,6 @@ export function DataTable<T>({
     <div className={cn('flex flex-col gap-3', llenar && 'lg:min-h-0 lg:flex-1')}>
       {hayBarra && (
         <div className={cn('flex flex-wrap items-center gap-2', inactiva && 'pointer-events-none opacity-40')} aria-disabled={inactiva || undefined}>
-          {/* Sin buscador, el Filter abre la barra a la izquierda; con buscador, va a la derecha (README, 2026-12-01). */}
-          {filter && !search && <FilterMenu label={filter.label} options={filter.options} value={filtro} onChange={(v) => { setFiltro(v); reiniciar() }} align="start" />}
           {toolbarStart}
           {search && (
             <div className="relative w-[260px] max-w-full">
@@ -226,6 +224,7 @@ export function DataTable<T>({
               />
             </div>
           )}
+          {filter && <FilterMenu label={filter.label} options={filter.options} value={filtro} onChange={(v) => { setFiltro(v); reiniciar() }} />}
           {rowDetail && visibles.length > 0 && (
             <BotonExpandirTodo
               todasAbiertas={todasAbiertas}
@@ -235,7 +234,6 @@ export function DataTable<T>({
             />
           )}
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            {filter && search && <FilterMenu label={filter.label} options={filter.options} value={filtro} onChange={(v) => { setFiltro(v); reiniciar() }} />}
             {columnPicker && (
               <ColumnPicker
                 columnas={columns.map((c) => ({ id: c.key, label: c.header, bloqueada: c.locked }))}

@@ -82,7 +82,6 @@ export function SettingsRoles() {
       >
         <SettingsSearch value={q} onChange={setQ} placeholder="Search roles" />
         <FilterMenu
-          className="ml-auto"
           groups={[
             { title: 'Status', value: estados, onChange: setEstados, options: ['Active', 'Inactive'].map((e) => ({ value: e, count: roles.filter((r) => r.activo === (e === 'Active')).length })) },
             { title: 'Type', value: tipos, onChange: setTipos, options: ['System role', 'Custom role'].map((e) => ({ value: e, count: roles.filter((r) => r.sistema === (e === 'System role')).length })) },
