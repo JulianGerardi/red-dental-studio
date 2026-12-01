@@ -1328,3 +1328,17 @@ renglón, pegados al nombre (7 px), y el bloque se centra contra la caja de la h
 (nombre con CC/TR y el menú; datos con la acción): se probó una columna a la derecha con el menú y la acción, pero
 tomaba el ancho de lo más ancho y cortaba el nombre en celular y el operatorio en escritorio. En anchos chicos los
 datos se siguen cortando como antes (medido contra lo publicado en 820 y 390).
+
+### Fila del turno: hora en el cuadrado celeste (2026-12-01, segunda vuelta)
+
+Julián, sobre lo anterior: seguía con más aire abajo que arriba (el nombre a 4 px del borde de la caja de la hora, los
+datos a 10 px) y "no queda en caja con el horario". Pidió alinearlo con una pieza de la app y el azul de los íconos.
+Se mostraron tres propuestas sobre la misma base: **A** hora en `CAJA_ICONO` (el cuadrado celeste de Pending tasks y
+los bloques clínicos), **B** card con barra del color de la acción y la hora sin caja, **C** hora en gris junto al
+nombre (como `ui/fecha`). Eligió **A**.
+
+- **Base**: cada renglón mide lo que su texto (20 y 18 px); el avatar, el menú y el botón sobresalen dentro del padding
+  de la card (`-my-*`), así el nombre y los datos van juntos y el bloque queda centrado contra la hora, con el mismo aire
+  arriba y abajo. Cada renglón conserva su ancho. Una sola línea con todas las acciones se descartó: en columnas de
+  ~375 px las acciones bajaban a un tercer renglón.
+- La hora de la versión ancha (`@4xl`, una línea) pasa también a `CAJA_ICONO` (era `bg-dash-field` gris).
