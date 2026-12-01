@@ -1,1 +1,1 @@
-claude/animar-turno cf9288cd2386c82a40de8f77dad6465169f93115
+claude/animar-turno 695f1e74ed64e01cb1266243e35d15bf374ac2d3
