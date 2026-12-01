@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### CC y TR del turno con la pill de Clinical mode ([#297](https://github.com/JulianGerardi/red-dental-studio/pull/297))
+- **`ClinicalBadge`** en las filas de la Waiting room (`ChipsTurno`, `sm`) y en `AppointmentCard` (`md`), en el orden
+  del header de Clinical mode (CC · TR): hecho, verde lleno con tilde; pendiente, rojo suave con cruz. Se van los chips
+  a mano. Para CC / TR en cualquier pantalla, usar `ClinicalBadge`.
+
 ### Tablet: Dashboard, Billing, Patients y Treatments de a dos columnas ([#296](https://github.com/JulianGerardi/red-dental-studio/pull/296))
 - Dashboard desde `md`: Appointments y Waiting room de a dos, Rooms a lo ancho debajo con las salas de a dos
   (`OperatoryList` con `@container`). Desde 1280 no cambia.

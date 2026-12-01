@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Check, X, Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays, type LucideIcon,
+  Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays, type LucideIcon,
 } from 'lucide-react'
 import { InnerCard, StatusPill } from './primitives'
 import { cn } from '@/lib/utils'
@@ -11,6 +11,7 @@ import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { slug } from '@/data/patientsStore'
 import { ICONO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 export type Appointment = {
   name: string
@@ -119,12 +120,8 @@ export function AppointmentCard({
         </Paciente>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="flex h-8 items-center gap-1 rounded-lg bg-green-soft px-2 text-[13px] text-ink">
-            TR <Check className="text-dash-ok-fg size-4" strokeWidth={2.5} />
-          </span>
-          <span className="flex h-8 items-center gap-1 rounded-lg bg-dash-bad-chip px-2 text-[13px] text-ink">
-            CC <X className="size-4 text-field-error" strokeWidth={2.5} />
-          </span>
+          <ClinicalBadge tipo="CC" resultado="no" estado="inactive" size="md" />
+          <ClinicalBadge tipo="TR" resultado="ok" estado="active" size="md" />
           <MenuCard nombre={appt.name} onEdit={onEdit && (() => onEdit(appt))} />
         </div>
       </div>
