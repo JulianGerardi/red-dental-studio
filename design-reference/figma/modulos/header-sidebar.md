@@ -354,3 +354,13 @@ D: en el Sidebar) Julián eligió primero la A y después la **B**:
 - **Con una sola sede** (`locations` con un elemento) se muestra igual pero sin flecha ni menú: no hay a dónde cambiar.
   Hoy la app siempre tiene cinco; la regla de quién ve qué sedes no está en Jira (a validar).
 
+
+## Menú en celular como ui.shadcn.com (2026-11-30)
+
+CON-2933. Pedido de Julián con un video del menú de ui.shadcn.com en celular.
+
+1. **El botón del header** deja el cuadrado con borde y el ícono de panel: ahora son dos líneas con "Menu" al lado, y
+   al abrir las líneas se cruzan en una X (`Topbar`, 220 ms). `aria-label` *Open menu* / *Close menu*.
+2. **El panel abre debajo del header** (`top-16`), y el fondo oscuro también: el botón queda a la vista para cerrar.
+   Antes el panel tapaba el header entero y el único botón visible era el logo, que al tocarlo mostraba el ícono de
+   colapsar (en táctil el hover queda pegado). En celular el bloque del logo no se muestra; desde `md` todo sigue igual.

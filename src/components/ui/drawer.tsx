@@ -62,13 +62,13 @@ export function Drawer({
 }) {
   const conPasos = !!steps && steps.length > 1
   /* Casi todos se montan con `{abierto && <XDrawer />}`: para que la X, Escape o el clic afuera lo vean salir, primero se
-     cierra acá y onClose llega cuando terminó la salida (160 ms, --duracion-salida-lenta). */
+     cierra acá y onClose llega cuando terminó la salida (220 ms, --duracion-salida-lenta). */
   const [saliendo, setSaliendo] = React.useState(false)
   React.useEffect(() => { if (!open) setSaliendo(false) }, [open])
   const salir = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
     setSaliendo(true)
-    window.setTimeout(onClose, 160)
+    window.setTimeout(onClose, 220)
   }
   const anterior = React.useRef(step)
   const sentido: 1 | -1 = step < anterior.current ? -1 : 1

@@ -22,8 +22,9 @@ export function Alert({ tone = 'info', title, children, className, action }: {
 }) {
   const t = ALERT_TONES[tone]
   return (
-    <div role="status" className={cn('flex items-start gap-3 rounded-lg border px-4 py-3', t.caja, className)}>
-      <t.icono className={cn('mt-0.5 size-4 shrink-0', t.color)} aria-hidden />
+    /* Entra subiendo y el ícono llama la atención según el tono (README de figma, movimiento). */
+    <div role="status" data-tono={tone} className={cn('aviso flex items-start gap-3 rounded-lg border px-4 py-3', t.caja, className)}>
+      <t.icono className={cn('icono-alerta mt-0.5 size-4 shrink-0', t.color)} aria-hidden />
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className={cn('text-[13px] font-semibold', t.color)}>{title}</p>
         {children && <p className="text-[13px] leading-relaxed text-ink">{children}</p>}

@@ -24,9 +24,8 @@ export default defineConfig({
          tres (no jsPDF/html2canvas enteros, para no mover más de lo
          necesario). Specifiers exactos, tal como los escribe el loader de
          la librería (ver loader-BN_gLe6T.js). */
-      { find: './notoArabic-En58EmGw.js', replacement: fuentesPdfStub },
-      { find: './notoSC-G1i3iX-D.js', replacement: fuentesPdfStub },
-      { find: './roboto-Bywi16HJ.js', replacement: fuentesPdfStub },
+      /* El hash del nombre cambia con cada instalación de la librería: se toma cualquiera. */
+      { find: /^\.\/(notoArabic|notoSC|notoJP|notoKR|roboto)-[\w-]+\.js$/, replacement: fuentesPdfStub },
     ],
   },
   build: {

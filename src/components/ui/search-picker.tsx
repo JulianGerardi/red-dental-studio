@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link2, Link2Off, Plus, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useEntrantes } from '@/lib/movimiento'
 import { TARJETA_INTERNA } from '@/lib/estilos'
 import { control } from '@/components/patients/form'
 
@@ -45,6 +46,8 @@ export function SearchPicker<T>({
   const q = query.trim().toLowerCase()
   const elegidos = new Set(selected.map(getId))
   const resultados = q ? items.filter((i) => !elegidos.has(getId(i)) && getText(i).toLowerCase().includes(q)) : []
+  /* Al abrirse y al afinar la búsqueda, lo que aparece sube de a uno (lib/movimiento). */
+  const entra = useEntrantes(resultados.map(getId))
   const IconoAccion = accion === 'vincular' ? Link2 : Plus
 
   useEffect(() => {
@@ -84,7 +87,7 @@ export function SearchPicker<T>({
           <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 flex max-h-80 w-full flex-col gap-2 overflow-y-auto rounded-lg border border-line bg-surface-subtle p-2 shadow-lg">
             {resultados.map((item) => (
               <button
-                key={getId(item)} type="button" onClick={() => elegir(item)}
+                key={getId(item)} {...entra(getId(item))} type="button" onClick={() => elegir(item)}
                 className={cn(TARJETA_INTERNA, 'group flex w-full items-center gap-2 p-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
               >
                 <span className="min-w-0 flex-1">{renderOption(item)}</span>

@@ -119,7 +119,8 @@ function DropdownMenuCheckboxItem({
         className="pointer-events-none absolute right-2 flex items-center justify-center"
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
-        <DropdownMenuPrimitive.ItemIndicator>
+        {/* El tilde salta al elegir la opción (filtros, columnas). */}
+        <DropdownMenuPrimitive.ItemIndicator className="motion-safe:animate-[paso-check_var(--duracion-media)_var(--ease-fluido)]">
           <CheckIcon
           />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -162,7 +163,8 @@ function DropdownMenuRadioItem({
         className="pointer-events-none absolute right-2 flex items-center justify-center"
         data-slot="dropdown-menu-radio-item-indicator"
       >
-        <DropdownMenuPrimitive.ItemIndicator>
+        {/* El tilde salta al elegir la opción (filtros, columnas). */}
+        <DropdownMenuPrimitive.ItemIndicator className="motion-safe:animate-[paso-check_var(--duracion-media)_var(--ease-fluido)]">
           <CheckIcon
           />
         </DropdownMenuPrimitive.ItemIndicator>

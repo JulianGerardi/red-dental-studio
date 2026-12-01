@@ -17,7 +17,7 @@ const POSICION = { inicio: 'left-0', centro: 'left-1/2 -translate-x-1/2', fin: '
 export type AlineacionRotulo = keyof typeof POSICION
 
 /* Al avanzar: el tilde salta (0 ms), la regla se llena (120 ms) y el paso nuevo se enciende cuando ella llega (440 ms). */
-const LLEGADA = 440
+const LLEGADA = 600
 
 export function Insignia({ estado, numero, label = 'Step', alinear = 'centro', sentido = 0 }: {
   estado: 'active' | 'complete' | 'pending'; numero: number; label?: string; alinear?: AlineacionRotulo
@@ -49,7 +49,7 @@ export function Conector({ lleno }: { lleno: boolean }) {
       <span aria-hidden className="h-[15px]" />
       <div className="flex h-6 w-full items-center">
         <div className="relative h-0.5 w-full overflow-hidden rounded-full bg-line-strong">
-          <div className={`absolute inset-y-0 left-0 rounded-full bg-dash-ok-fg transition-[width] ease-fluido motion-reduce:transition-none ${lleno ? 'w-full delay-120 duration-320' : 'w-0 duration-(--duracion-media)'}`} />
+          <div className={`absolute inset-y-0 left-0 rounded-full bg-dash-ok-fg transition-[width] ease-fluido motion-reduce:transition-none ${lleno ? 'w-full delay-160 duration-440' : 'w-0 duration-(--duracion-media)'}`} />
         </div>
       </div>
     </div>

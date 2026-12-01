@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react'
 import type { Notificacion } from '@/data/notificaciones'
+import { cn } from '@/lib/utils'
 
 /* Banner de tareas pendientes, arriba de la página. Muestra una por vez con flechas ‹ › y el contador; queda hasta que
    se descarta. Colapsable con la flecha (Julián, 2026-10-19): se achica a una tira con el total, para no perderlo de
@@ -18,10 +19,14 @@ export function NotificationBanner({
   onOcultar: (id: string) => void
 }) {
   const [colapsado, setColapsado] = useState(false)
+  /* Hacia dónde se pasó con ‹ ›: el aviso nuevo entra desde ese lado (README de figma, movimiento). */
+  const [sentido, setSentido] = useState<1 | -1 | 0>(0)
   if (items.length === 0) return null
   const actual = items[cursor]
   const Icono = actual.icon
-  const mover = (paso: number) => onCursor((cursor + paso + items.length) % items.length)
+  const mover = (paso: number) => { setSentido(paso > 0 ? 1 : -1); onCursor((cursor + paso + items.length) % items.length) }
+  const entra = sentido === 1 ? 'motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]'
+    : sentido === -1 ? 'motion-safe:animate-[paso-vuelve_var(--duracion-lenta)_var(--ease-fluido)]' : ''
 
   if (colapsado) {
     return (
@@ -40,9 +45,9 @@ export function NotificationBanner({
   const contenido = (
     <>
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-attn-fg">
-        <Icono className="size-3.5" />
+        <Icono key={actual.id} className="icono-alerta size-3.5" />
       </span>
-      <span className="min-w-0">
+      <span key={actual.id} className={cn('min-w-0', entra)}>
         <span className="block truncate text-[13px] font-semibold text-attn-fg">{actual.titulo}</span>
         <span className="hidden truncate text-[12px] text-ink-medium sm:block">{actual.detalle}</span>
       </span>

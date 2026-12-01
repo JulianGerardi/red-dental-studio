@@ -188,7 +188,8 @@ export function OpcionesEncuentro({ estado, onCambiar, onCancelar }: {
   const alta = () => { cerrarEncuentroHoy('Discharged'); onCambiar('sinEncuentro', avisoEstado('Discharged')) }
   if (estado === 'sinEmpezar') {
     return (
-      <DropdownMenuItem className="text-field-error focus:bg-dash-bad-bg focus:text-field-error" onSelect={() => onCancelar?.()}>
+      /* Variante destructive: resaltado, el ícono seguía la regla general de los ítems y se ponía negro (Julián, 2026-11-30). */
+      <DropdownMenuItem variant="destructive" className="!text-field-error *:[svg]:!text-field-error" onSelect={() => onCancelar?.()}>
         <XCircle /> Cancel encounter
       </DropdownMenuItem>
     )
@@ -227,7 +228,7 @@ export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, anch
   const conMenu = estado !== 'completado'
   return (
     <>
-      <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold', ancho ? 'w-full' : 'max-md:w-full', boton.clase)}>
+      <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold', ancho ? 'w-full' : 'max-md:w-full', estado === 'sinEmpezar' && 'anillo-iniciar', boton.clase)}>
         <button
           type="button" disabled={estado === 'completado'}
           onClick={() => {
