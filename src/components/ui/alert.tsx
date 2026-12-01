@@ -22,9 +22,9 @@ export function Alert({ tone = 'info', title, children, className, action }: {
 }) {
   const t = ALERT_TONES[tone]
   return (
-    /* Entra subiendo y el ícono llama la atención según el tono (README de figma, movimiento). */
-    <div role="status" data-tono={tone} className={cn('aviso flex flex-wrap items-start gap-x-3 gap-y-2 rounded-lg border px-4 py-3', t.caja, className)}>
-      <t.icono className={cn('icono-alerta mt-0.5 size-4 shrink-0', t.color)} aria-hidden />
+    /* Sin animación: aparece quieta (README de figma, movimiento, 2026-12-01). */
+    <div role="status" data-tono={tone} className={cn('flex flex-wrap items-start gap-x-3 gap-y-2 rounded-lg border px-4 py-3', t.caja, className)}>
+      <t.icono className={cn('mt-0.5 size-4 shrink-0', t.color)} aria-hidden />
       {/* Con poco ancho la acción baja a otro renglón en vez de aplastar el texto (README, Responsive, 2026-12-01). */}
       <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
         <p className={cn('text-[13px] font-semibold', t.color)}>{title}</p>
