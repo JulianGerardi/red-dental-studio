@@ -393,6 +393,18 @@ Lo que salió:
   palabra por renglón. Ahora la acción baja a otro renglón cuando no entra.
 - **Pie de Consents:** Preview, Cancel y Save vuelven a entrar en un renglón en celular (antes ocupaba dos).
 
+**Tablet (2026-12-01).** Las 31 rutas a 820 (iPad vertical), 1024 y 1180 (iPad horizontal); ninguna se desborda. Lo
+que no aprovechaba el ancho:
+
+- **Dashboard:** de 768 a 1023 iba todo en una columna con cards de punta a punta, y de 1024 a 1279 Rooms quedaba sola
+  en media fila. Desde `md` Appointments y Waiting room van de a dos y Rooms a lo ancho debajo, con las salas de a dos
+  cuando el panel pasa de 36rem (`@container`). Desde 1280, las tres columnas de siempre.
+- **Billing:** Find Patient y Today, que debajo de `lg` van bajo la tabla, se ponen de a dos en tablet.
+- **Patients:** Today appointments y Recent patients, de a dos debajo de la tabla en tablet.
+- **Treatments del paciente:** dos columnas de cards desde `md` (antes una por fila a todo el ancho).
+- Al girar el iPad la ficha del paciente se reacomoda bien (690 → 218px el panel). Ojo al capturar: la captura de página
+  completa de Playwright cambia el tamaño de la ventana y el panel queda ancho en la imagen; se capturó con ventana alta.
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso

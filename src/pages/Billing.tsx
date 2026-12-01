@@ -469,7 +469,8 @@ export default function Billing({ inicial }: {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* En tablet, Find Patient y Today de a dos debajo de la tabla (README, Responsive, 2026-12-01). */}
+        <div className="flex min-w-0 flex-col gap-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start">
           <div ref={refBuscar} className="shrink-0">
             <BuscarPaciente
               filas={pacientesQueEntran}
