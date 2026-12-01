@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Tablet: ⋮ fijo en tablas y columnas secundarias ocultas ([#305](https://github.com/JulianGerardi/red-dental-studio/pull/305))
+- `ui/data-table`: si la tabla no entra, el ⋮ queda fijo a la derecha (sólo cuando desborda). Nueva prop de columna
+  `hideOnTablet`: oculta debajo de 1024px; Columns la vuelve a mostrar. Billing y el Ledger del paciente arrancan con sus
+  secundarias ocultas en tablet desde el estado de la pantalla.
+- `AppointmentRow`: con menos de 320px (`@xs`), CC/TR bajan a un tercer renglón con el estado.
+- `StatStrip` ya no se sale a 768; `LedgerAllocationTable` lleva el pie de totales al ancho visible.
+
 ### Alertas sin animación ([#304](https://github.com/JulianGerardi/red-dental-studio/pull/304))
 - `ui/alert` aparece quieto: se van `.aviso`, `.icono-alerta` y el keyframe `sacudir` de `index.css`. El banner de
   avisos, los toasts y el tilde de los steppers siguen como estaban.
