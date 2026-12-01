@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Menús ⋮ alineados a la guía de botoneras por entidad y estado ([#NUM](https://github.com/JulianGerardi/red-dental-studio/pull/NUM))
+- Reemplaza los cuatro grupos de #301. Bloques: acceso (Edit siempre primero, sin *View*; Duplicate, Enable/Disable
+  clinical practitioner) │ avanzar (normal; Deactivate, Suspend y Archive ya no son rojos) │ cerrar (rojo, Cancel
+  último) │ borrar (Remove normal, Delete rojo). Cada bloque tras su línea; sin acciones, *No actions available*.
+- `ui/row-actions-menu`: `bloqueDe` reemplaza a `grupoDe`; `ItemMenu.motivo` deja el ítem gris con tooltip
+  (`ItemBloqueado`). Todos los ⋮ pasan por `RowActionsItems`, también los de tareas, procedimientos y Settings.
+- Condition: una sola definición en `clinical/accionesCondicion.ts` (Problem list y examen); etiquetas sin "Mark as".
+  Procedure: *Remove from visit* nuevo y *Remove from case*. Sale *Generate consent* del caso y *Expire* de Prescription.
+- Dashboard: Booked con *Edit appointment · Edit patient │ Check in │ No-show · Cancel* (No-show gris antes de la hora).
+  Regla completa por entidad en `design-reference/figma/README.md`.
+
 ### Periodontal entra entero en escritorio ([#302](https://github.com/JulianGerardi/red-dental-studio/pull/302))
 - `odontogram-theme.css`: el `min-width: 900px` de `.perio-fullgrid-arch` (#295) va en `@media (max-width: 1023px)`. En
   escritorio la grilla vuelve a mostrar los 16 dientes; en celular y tablet sigue scrolleando de costado.
