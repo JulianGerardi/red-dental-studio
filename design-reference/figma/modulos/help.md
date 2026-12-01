@@ -358,3 +358,8 @@ Julián: con la card de Patients abierta, todo quedaba muy abajo y la pestaña d
 66px = las dos pestañas como alto sin paneles), siempre dentro de la ventana: el crecimiento se reparte arriba y abajo.
 En 1440×900 con Patients abierto: Patients 249-281, Confibot 637-669 (antes 814-846); con Confibot abierto las pestañas
 quedan en 145-211 y la hoja en 213-773.
+
+## Confibot sale del menú (2026-12-01)
+
+Pedido de Julián. El ítem *Confibot* del Sidebar se va: el chat se abre sólo desde su pestaña del borde derecho, que
+sigue igual (abre y cierra, `data-confibot-toggle`). El e2e de Confibot comprueba que el menú ya no lo tiene.

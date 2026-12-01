@@ -228,7 +228,7 @@ export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, anch
   const conMenu = estado !== 'completado'
   return (
     <>
-      <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold', ancho ? 'w-full' : 'max-md:w-full', estado === 'sinEmpezar' && 'anillo-iniciar', boton.clase)}>
+      <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold', ancho ? 'w-full' : 'max-md:w-full', estado === 'sinEmpezar' && 'anillo', boton.clase)}>
         <button
           type="button" disabled={estado === 'completado'}
           onClick={() => {
@@ -353,8 +353,9 @@ export function ClinicalTopBar({
         aria-label={`${nombre}: ${listo(k) ? 'completed' : 'not completed'}`}
         title={`${nombre} · ${listo(k) ? 'Completed' : 'Not completed'}`}
         className={cn(
-          'shrink-0 rounded-full transition-all outline-none [outline-style:solid] outline-[2px] outline-offset-[2px] outline-transparent enabled:hover:opacity-90',
-          on && (listo(k) ? 'outline-green' : 'outline-required'),
+          'anillo shrink-0 rounded-full',
+          listo(k) ? '[--anillo:var(--color-green)]' : '[--anillo:var(--color-required)]',
+          on && (listo(k) ? 'outline-offset-2 outline-green' : 'outline-offset-2 outline-required'),
         )}
       >
         {/* El badge del design system 2.0 en tamaño md: al del export (22 de alto) el tilde casi no se distinguía. */}

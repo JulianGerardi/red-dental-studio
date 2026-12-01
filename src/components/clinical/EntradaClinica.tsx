@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 
 /* Entrada a Clinical mode (Dots): una grilla de puntos donde dos manchas de luz azul se mueven y agrandan los puntos que pasan por debajo (la
-   referencia que pasó Julián), con el texto arriba y el porcentaje abajo; se ve una vez y se desmonta. Canvas: ~2.700 puntos por cuadro. Ver README de
+   referencia que pasó Julián), con el texto y el porcentaje al centro; se ve la primera vez de la sesión y se desmonta. Canvas: ~2.700 puntos por cuadro. Ver README de
    figma, movimiento. */
 const PASO = 22
 const ANIMA = 2400
-const DURACION = 2900
+const DURACION = 3100
+const VISTA = 'entrada-clinica-vista'
 export function EntradaClinica() {
-  const [activa, setActiva] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // Sólo la primera vez de la sesión (README de figma, movimiento, punto 29).
+  const [activa, setActiva] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem(VISTA))
   const lienzo = useRef<HTMLCanvasElement>(null)
   const porcentaje = useRef<HTMLSpanElement>(null)
   const [segundo, setSegundo] = useState(false)
   useEffect(() => {
     if (!activa) return
+    sessionStorage.setItem(VISTA, '1')
     const fin = setTimeout(() => setActiva(false), DURACION)
     const c = lienzo.current
     const ctx = c?.getContext('2d')
@@ -66,8 +69,10 @@ export function EntradaClinica() {
   return (
     <div aria-hidden className="entrada-puntos bg-page-background">
       <canvas ref={lienzo} className="absolute inset-0 size-full" />
-      <span key={segundo ? 2 : 1} className="creando">{segundo ? 'Loading the dental chart' : 'Preparing Clinical mode'}</span>
-      <span ref={porcentaje} className="porcentaje">0 %</span>
+      <div className="centro">
+        <span key={segundo ? 2 : 1} className="creando">{segundo ? 'Loading the dental chart' : 'Preparing Clinical mode'}</span>
+        <span ref={porcentaje} className="porcentaje">0 %</span>
+      </div>
     </div>
   )
 }

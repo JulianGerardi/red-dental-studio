@@ -28,6 +28,12 @@ export type AccionTurno = 'Check in' | 'Check out' | 'Cancel'
 
 /* El color dice la acción, para no confundirlas en una lista larga (Julián, 2026-10-13): Check In verde, Check Out
    azul, Cancel rojo. Son variantes de ui/button. Ver design-reference/figma/modulos/dashboard.md. */
+/* Color del trazo con el mouse encima (`anillo`, README de figma, movimiento), el del fondo de cada acción. */
+export const ANILLO_TURNO: Record<AccionTurno, string> = {
+  'Check in': '[--anillo:var(--color-dash-ok-fg)]',
+  'Check out': '[--anillo:var(--color-dash-blue)]',
+  Cancel: '[--anillo:var(--color-dash-bad-fg)]',
+}
 export const ACCION_TURNO: Record<AccionTurno, ButtonVariant> = {
   'Check in': 'success',
   'Check out': 'primary',
@@ -143,7 +149,7 @@ export function AppointmentCard({
           accionTurno(appt)
         }}
         className={cn(
-          BUTTON_VARIANTS[ACCION_TURNO[accion]],
+          BUTTON_VARIANTS[ACCION_TURNO[accion]], 'anillo', ANILLO_TURNO[accion],
           'flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
         )}
       >

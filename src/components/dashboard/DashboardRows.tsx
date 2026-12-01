@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowRight, Check, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, TriangleAlert, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { ACCION_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
+import { ACCION_TURNO, ANILLO_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
 import { completarTarea, type PendingTask } from './PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
@@ -70,7 +70,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
   const accion = appt.accion ?? 'Check out'
   const iniciales = <Avatar initials={appt.initials} size={28} />
   const fin = estado ?? (
-    <Button size="sm" variant={ACCION_TURNO[accion]} className="shrink-0" onClick={(e) => { e.stopPropagation(); accionTurno(appt); onAccion?.(appt) }}>{accion} <ArrowRight /></Button>
+    <Button size="sm" variant={ACCION_TURNO[accion]} className={cn('anillo shrink-0', ANILLO_TURNO[accion])} onClick={(e) => { e.stopPropagation(); accionTurno(appt); onAccion?.(appt) }}>{accion} <ArrowRight /></Button>
   )
   const menu = <MenuCard nombre={appt.name} onEdit={onEdit && (() => onEdit(appt))} acciones={acciones} />
   const donde = ocultarOperatorio ? appt.provider : `${appt.provider} · ${appt.operatory}`

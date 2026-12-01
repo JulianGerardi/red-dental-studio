@@ -3,6 +3,15 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-01
+
+### Entrada a Clinical una vez por sesión, `anillo` y Confibot fuera del menú ([#291](https://github.com/JulianGerardi/red-dental-studio/pull/291))
+- **`EntradaClinica`** se ve sólo la primera vez de la sesión (`sessionStorage`), con el mensaje y el porcentaje al centro.
+- **Clase `anillo`** (`index.css`, `@layer components`): con el mouse encima, el trazo del foco en el color de `--anillo`.
+  En Start encounter, CC/TR y las acciones del turno (`ANILLO_TURNO` en `dashboard/AppointmentCard`); esos botones ya
+  no mueven la flecha.
+- **Confibot** sale del Sidebar: se abre desde su pestaña del borde derecho.
+
 ## 2026-11-30
 
 ### Microanimaciones: cierres, ritmo, entrada a Clinical y menú en celular ([#290](https://github.com/JulianGerardi/red-dental-studio/pull/290))
