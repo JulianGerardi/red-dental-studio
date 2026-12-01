@@ -420,6 +420,17 @@ que no aprovechaba el ancho:
 - **Drawers del Ledger** (Patient payment, Credit / Charge adjustment): los totales quedaban dentro del mínimo de 940px de
   la tabla y se veían cortados; el pie va afuera, al ancho que se ve.
 
+**Celular, segunda vuelta (2026-12-01).** 131 pantallas a 375 y 430:
+
+- **Dental chart** (Clinical Mode › Dental assessment): la cabecera no envolvía; el título quedaba en una columna de 60px
+  y los íconos de superficie se salían de la card. Debajo de `sm` pasa a dos renglones (`odontogram-theme.css`).
+- **Forgot password:** el panel de color quedaba en celular y dejaba el formulario en dos tercios; como Login, sólo desde
+  `lg`.
+- **Tablas en celular** (`ui/data-table`, debajo de `sm`): cada fila es un ítem de lista, sin scroll de costado. Arriba
+  la primera columna (con la casilla, el chevron o la manija si los hay) y el ⋮; abajo el resto de las columnas visibles,
+  rotuladas con su encabezado. Las `hideOnTablet` siguen ocultas. Las tablas propias (Ledger del paciente, Unassigned de
+  Records, Ledger transactions de los drawers) siguen con scroll.
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso
