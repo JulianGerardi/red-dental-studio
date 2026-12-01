@@ -855,3 +855,16 @@
 .odonto-embed[data-vista='perio'] .perio-overlay-body {
   min-height: 0;
 }
+
+/* En celular la cabecera del Dental chart aplastaba el título y los íconos de superficie se salían de la card: pasa a dos
+   renglones (README, Responsive, 2026-12-01). */
+@media (max-width: 639px) {
+  .odonto-embed .chart-header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .odonto-embed .chart-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
