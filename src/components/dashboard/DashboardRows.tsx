@@ -91,7 +91,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
             <Clock className="size-3.5" />
             <span className="text-[12px] font-semibold tabular-nums">{appt.time}</span>
           </span>
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-1">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 py-0.5">
             <div className="flex h-5 min-w-0 items-center gap-2">
               <span className="-my-1 shrink-0">{iniciales}</span>
               <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="min-w-0 shrink" />

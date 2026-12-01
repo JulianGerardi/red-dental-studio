@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Fila del turno: el ⋮ ya no pisa el botón de la acción ([#300](https://github.com/JulianGerardi/red-dental-studio/pull/300))
+- `AppointmentRow` angosta: `gap-3` entre renglones (antes `gap-2`) y `py-0.5` en el bloque. El ⋮ y el botón sobresalen
+  de sus renglones con `-my-*`; con menos de 9 px de gap, el fondo del ⋮ en hover se monta sobre el botón.
+
 ### Fila del turno: hora en el cuadrado celeste ([#298](https://github.com/JulianGerardi/red-dental-studio/pull/298))
 - `AppointmentRow` (Appointments y Waiting room): la hora va en `CAJA_ICONO` (el cuadrado celeste de Pending tasks) con
   el reloj, también en la versión de una línea (`@4xl`). Nombre y datos van en dos renglones del alto de su texto,
