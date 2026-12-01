@@ -263,9 +263,9 @@ export default function Insurance() {
                   {/* El orden lo calcula el sistema (ordenSiguiente): sólo se muestra. Antes había, además, un select con el
                       mismo rótulo (anomalías 62 y 63); red.dev ya no lo tiene. */}
                   <div className="mt-4 flex items-center gap-2.5 rounded-md bg-info-bg px-3 py-2">
-                    <CreditCard className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+                    <CreditCard className={ICONO_DATO} />
                     <span className="leading-tight">
-                      <span className="block text-[11px] text-ink-faint">Coordination order</span>
+                      <span className={`block ${ROTULO_DATO}`}>Coordination order</span>
                       <span className="block text-[13px] text-ink">{orden}</span>
                     </span>
                   </div>

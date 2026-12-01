@@ -1242,6 +1242,11 @@ aprobó la recomendación. Sin historia de Jira (regla visual).
 3. **No entra:** los íconos en caja (`CAJA_ICONO`, el cuadrado gris de `DatosHallazgo`, las `StatCard` del estimado),
    los de acción (`ICONO_SUELTO`, el botón de la cita de una visita), los de un campo de formulario (el sobre del Login),
    los que dicen un estado con su color (*Credentials expired*, *Reviewed*) y los que van sobre la radiografía.
+   Tercera pasada (barrido de todas las rutas con Playwright, 2026-12-01): la card de Patients (email: de 12 a 14 px,
+   en negro), *Coordination order* de Insurance y las filas de *Manage subscription* (`FilaLectura`: ícono de 16 a 14,
+   rótulo de `ink-faint` a `ink-muted`) y los íconos de `Assignments` de los fee schedules (de `ink-faint` a `ink-muted`).
+   Quedan afuera el documento de consentimiento (`ConsentDocument`, es el documento que se firma, con su propio
+   formato), la cuenta al pie de Account y la ayuda *Drag column edges* de las tablas.
 4. **Fecha de un registro al lado de su título, todo en gris:** la `Fecha` de findings (elegida por Julián,
    clinical-mode.md 2026-11-30) y la fecha y el tipo de un workflow. Es metadato del registro, no un dato de la card.
 
