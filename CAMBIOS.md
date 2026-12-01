@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Fila del turno: hora en el cuadrado celeste ([#298](https://github.com/JulianGerardi/red-dental-studio/pull/298))
+- `AppointmentRow` (Appointments y Waiting room): la hora va en `CAJA_ICONO` (el cuadrado celeste de Pending tasks) con
+  el reloj, también en la versión de una línea (`@4xl`). Nombre y datos van en dos renglones del alto de su texto,
+  centrados contra la hora; avatar, menú y botón usan márgenes negativos para no empujar la fila.
+- Detalle en `design-reference/figma/modulos/dashboard.md` (2026-12-01).
+
 ### Clinical Mode vuelve a 36px en la ficha del paciente ([#299](https://github.com/JulianGerardi/red-dental-studio/pull/299))
 - El reparto de ancho entre Start encounter y Clinical Mode (#294) queda sólo en tablet (`sm:max-lg:`): en escritorio
   achicaba Clinical Mode a 20px de alto.

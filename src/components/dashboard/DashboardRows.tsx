@@ -8,7 +8,7 @@ import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
-import { CAJA_ICONO, ICONO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -84,31 +84,29 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
         })}
         className={cn('rounded-lg p-2.5 transition-colors', onSelect && 'cursor-pointer hover:bg-surface-muted', activa && TARJETA_SELECCIONADA)}
       >
-        {/* La hora en la caja gris de la card (reloj y hora), del alto de la fila (Julián, 2026-10-13). */}
+        {/* La hora en el cuadrado celeste (CAJA_ICONO, como Pending tasks). Cada renglón mide lo que su texto; avatar, menú y
+            botón sobresalen dentro del padding: nombre y datos juntos y centrados contra la hora (dashboard.md, 2026-12-01). */}
         <div className="flex items-stretch gap-2.5 @4xl:hidden">
-          <span className="bg-dash-field flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg py-2">
-            <Clock className={ICONO_DATO} />
-            <span className="text-[12px] font-semibold text-ink tabular-nums">{appt.time}</span>
+          <span className={cn(CAJA_ICONO, 'w-12 flex-col gap-0.5 py-1.5')}>
+            <Clock className="size-3.5" />
+            <span className="text-[12px] font-semibold tabular-nums">{appt.time}</span>
           </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="flex min-h-7 items-center gap-2">
-              {iniciales}
-              <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="flex-1" />
-              {chips && <ChipsTurno />}
-              {menu}
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-1">
+            <div className="flex h-5 min-w-0 items-center gap-2">
+              <span className="-my-1 shrink-0">{iniciales}</span>
+              <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="min-w-0 shrink" />
+              <span className="ml-auto flex shrink-0 items-center gap-1">{chips && <ChipsTurno />}<span className="-my-1">{menu}</span></span>
             </div>
-            {/* Provider y sala a la izquierda, la acción o el estado a la derecha; si no entran, el final baja. El final
-                reserva el alto del botón: una fila con pill mide lo mismo que una con Check in (dashboard.md, 2026-11-27). */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="min-w-[120px] flex-1 truncate text-[12px] text-ink-muted" title={donde}>{donde}</span>
-              <span className="ml-auto flex min-h-7 shrink-0 items-center">{fin}</span>
+            <div className="flex h-[18px] min-w-0 items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-[12px] text-ink-muted" title={donde}>{donde}</span>
+              <span className="-my-[5px] flex shrink-0 items-center">{fin}</span>
             </div>
           </div>
         </div>
 
         <div className="hidden items-center gap-4 @4xl:flex">
-          <span className="bg-dash-field flex h-8 w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold text-ink tabular-nums">
-            <Clock className={ICONO_DATO} />{appt.time}
+          <span className={cn(CAJA_ICONO, 'h-8 w-[72px] gap-1.5 text-[12px] font-semibold tabular-nums')}>
+            <Clock className="size-3.5" />{appt.time}
           </span>
           {iniciales}
           <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="w-52 shrink-0" />
