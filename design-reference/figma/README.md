@@ -1200,3 +1200,47 @@ y frenada 4x), lo que se veía trabado era:
     danger), salta el tilde (success) o da un saltito (info, neutral). **Banner de avisos:** el ícono se sacude y, al pasar
     con ‹ ›, el aviso nuevo entra desde el lado hacia el que se pasó.
 
+
+## Lo elegido en un buscador, con la regla *Seleccionado* (2026-11-30)
+
+Julián: en Edit procedure (pestañas Findings y Diagnostic) el hover de las cards elegidas iba de otra manera. Sin
+historia de Jira (regla visual).
+
+1. **`ui/search-picker`**: lo vinculado o elegido iba en card blanca con anillo azul (el dibujo que la regla
+   *Seleccionado* reemplazó) y sin cambio con el mouse. Ahora es `TARJETA_SELECCIONADA`, como en el resto de las cards.
+   Vale para todos sus usos: Edit procedure, New procedure, New condition (Radiographic), Lab order, Referral e Insurance
+   defaults.
+2. **La persona elegida** (`PersonSearchField` de `form.tsx`: guardián, relaciones, seguros) y la de *Link existing
+   person* (New employee) tenían borde azul (y la segunda, celeste con borde): pasan a `TARJETA_SELECCIONADA`. Con error,
+   la primera conserva el borde rojo sobre blanco.
+3. **El botón de sacar o desvincular** que está sobre lo elegido tiene hover blanco (`surface`): está sobre un fondo de
+   color (*Globos y hovers*, punto 2). Sobre la card con error, sigue el gris.
+
+## Regla: un dato con ícono, un solo dibujo (2026-11-30)
+
+Julián preguntó si las cards de Relationships estaban alineadas en el color de los íconos. Medido en la app publicada,
+cada pantalla usaba otro gris para el ícono de un dato (Date of birth, Phone, Carrier, la hora…): negro con rótulo negro
+y valor gris en el panel del paciente, `ink-muted` en Relationships, `ink-muted` con rótulo `ink-faint` en Insurance,
+`ink-faint` en la ficha del turno, `ink-medium` en las filas y cards de turnos, azul en el pie de Treatments. Julián
+aprobó la recomendación. Sin historia de Jira (regla visual).
+
+1. **Ícono y rótulo en el mismo gris, el valor en negro.** `ICONO_DATO` (`size-3.5`, `ink-muted`) y `ROTULO_DATO`
+   (11 px, `ink-muted`) en `lib/estilos`; el valor en `ink`. El dato es lo que se lee; el rótulo y el ícono lo nombran.
+   La referencia son las cards de Relationships.
+2. **Pasaron a la regla:** el panel del paciente (General y Contact: el rótulo deja de ir en negro y el valor pasa a
+   negro, 13 px), Insurance → *Select a subscription* (`FilaDato`: ícono de 16 a 14 y rótulo de `ink-faint` a
+   `ink-muted`), `FichaFila` de la ficha del turno, la hora de las filas del Dashboard (`DashboardRows`), la card grande
+   de turno (`AppointmentCard`: provider, sala y hora, con el texto en negro), el horario de Appointment details,
+   `TarjetaTurno` (de 12 a 14 px; cuándo y dónde, en negro) y el pie de los planes de Treatments (*Created on*, *Total amount*: de azul a gris).
+   En una segunda pasada, Dashboard y Clinical Mode: el popover del paciente (*Reason for visit* y las filas de
+   `FichaFila` con valor: rótulo gris y valor negro, antes al revés), el provider de los turnos de una sala
+   (`OperatoryCard`), la card compacta de turno, el pie de los planes de Clinical Mode (`TreatmentPlanList`, de azul a
+   gris) y el tipo y la fecha de los workflows de Treatment (de 12 a 14 px).
+3. **No entra:** los íconos en caja (`CAJA_ICONO`, el cuadrado gris de `DatosHallazgo`, las `StatCard` del estimado),
+   los de acción (`ICONO_SUELTO`, el botón de la cita de una visita), los de un campo de formulario (el sobre del Login),
+   los que dicen un estado con su color (*Credentials expired*, *Reviewed*) y los que van sobre la radiografía.
+4. **Fecha de un registro al lado de su título, todo en gris:** la `Fecha` de findings (elegida por Julián,
+   clinical-mode.md 2026-11-30) y la fecha y el tipo de un workflow. Es metadato del registro, no un dato de la card.
+
+**A validar con usuarios:** en el panel del paciente, si recepción busca los datos por el rótulo (antes en negro) o por
+el valor; con el valor en negro se lee primero el dato.

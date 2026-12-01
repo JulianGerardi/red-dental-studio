@@ -15,11 +15,12 @@ const TARJETA = `${TARJETA_CON_BARRA} flex items-center gap-1.5 border-l-dash-bl
 export function FilaDato({ icono, rotulo, children }: { icono: ReactNode; rotulo: string; children?: ReactNode }) {
   return (
     <div className={TARJETA}>
-      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+      {/* El rótulo no se corta; el valor largo baja de línea adentro de la card (clinical-mode.md, 2026-11-30). */}
+      <span className="flex shrink-0 items-center gap-1.5">
         {icono}
-        <span className="text-xs font-semibold text-ink">{rotulo}</span>
+        <span className="whitespace-nowrap text-xs font-semibold text-ink">{rotulo}</span>
       </span>
-      {children !== undefined && <span className="shrink-0 text-right text-xs text-ink">{children}</span>}
+      {children !== undefined && <span className="min-w-0 flex-1 break-words text-right text-xs text-ink">{children}</span>}
     </div>
   )
 }

@@ -137,3 +137,16 @@ Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ve
 
 Pedido de Julián con el HTML de tablas estandarizadas v2: el nombre de la fila lleva a la ficha (link azul, como Patients
 y Carriers) y el ⋮ → *Edit* sigue. Corrige el punto 1 del 2026-11-18.
+
+## Link existing person con el buscador de personas de la app (2026-11-30)
+
+Julián: la persona elegida en *New employee* (Elena Martinez) se veía distinta de la de los demás buscadores (Jessica
+Miller, el guardián de New patient). Sin historia de Jira (regla visual: "toda persona que se busca va igual",
+patients.md, 2026-11-11).
+
+- `LinkExistingPerson` estaba armado a mano: resultados con borde y DOB en texto, y la elegida con el nombre en
+  mayúsculas y DOB y email en una línea. Ahora es `PersonSearchField` (`patients/form.tsx`): resultados y elegida con
+  `PersonaFila` (avatar, nombre, DOB y email como chips) y la elegida en `TARJETA_SELECCIONADA`, que reemplaza al input
+  con su ✕. Mismas props: New employee no cambia.
+- Se va el botón *Reset selection*: la ✕ de la card y la del input hacen lo mismo, como en el resto de los buscadores.
+- Sin resultados, "No provider matches that search.".

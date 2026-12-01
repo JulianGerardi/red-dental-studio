@@ -4,7 +4,7 @@ import { Pill } from '@/components/ui/pill'
 import { TONO_CASO } from '@/components/clinical/TreatmentPlanSection'
 import { PLANES, type Plan } from '@/data/clinical-mode'
 import { Avatar } from '@/components/ui/avatar'
-import { TARJETA_INTERNA } from '@/lib/estilos'
+import { ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
 
 /* Cards de Treatment Plan del Overview, con el diseño de la card de Treatment Plan de la ficha del paciente
    (`pages/patients/Treatments`, Figma 3768:803852; Julián, 2026-11-25): profesional y estado arriba; en la franja gris
@@ -18,7 +18,7 @@ export function Dato({ label, valor, icono: Icono, className }: { label: string;
     <span className={cn('block min-w-0 leading-tight', className)}>
       <span className="block text-[11px] whitespace-nowrap text-ink-muted">{label}</span>
       <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-ink tabular-nums">
-        {Icono && <Icono className="size-3.5 shrink-0 text-dash-blue" aria-hidden />} {valor}
+        {Icono && <Icono className={ICONO_DATO} aria-hidden />} {valor}
       </span>
     </span>
   )

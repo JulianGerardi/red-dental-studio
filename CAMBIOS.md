@@ -5,6 +5,29 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Un dato con ícono: ícono y rótulo en gris, valor en negro ([#289](https://github.com/JulianGerardi/red-dental-studio/pull/289))
+- Nuevas **`ICONO_DATO`** (`size-3.5`, `ink-muted`) y **`ROTULO_DATO`** (11 px, `ink-muted`) en `lib/estilos`; el valor
+  va en `ink`. Aplicadas en el panel del paciente, Insurance, Relationships, turnos (filas, cards, salas, `TarjetaTurno`,
+  ficha y popover), Treatments y Clinical Mode (planes y workflows).
+- `FichaFila` con `valor`: rótulo en gris y valor en negro (antes al revés). Fuera de la regla: íconos en caja, de
+  acción, de formulario y de estado. Regla en `design-reference/figma/README.md` (2026-11-30).
+
+### New employee: Link existing person con el buscador de personas ([#288](https://github.com/JulianGerardi/red-dental-studio/pull/288))
+- **`LinkExistingPerson`** pasa a `PersonSearchField`: resultados y persona elegida con `PersonaFila` (DOB y email como
+  chips), la elegida en `TARJETA_SELECCIONADA` con su ✕, igual que el guardián de New patient. Mismas props.
+- Se va *Reset selection* (repetía la ✕). Toda persona que se busca va con `PersonSearchField` + `chipsPersona`.
+
+### Lo elegido en buscadores con `TARJETA_SELECCIONADA` ([#287](https://github.com/JulianGerardi/red-dental-studio/pull/287))
+- **`ui/search-picker`** (Edit procedure Findings y Diagnostic, New procedure, Radiographic, Lab order, Referral,
+  Insurance defaults): lo vinculado deja el anillo azul y va con `TARJETA_SELECCIONADA`.
+- **Persona elegida** (`PersonSearchField`) y **Link existing person** (New employee): de borde azul a
+  `TARJETA_SELECCIONADA`. El botón de sacar o desvincular sobre lo elegido, hover blanco (`surface`).
+
+### Edit finding: Selected surface en fila con separador ([#286](https://github.com/JulianGerardi/red-dental-studio/pull/286))
+- **Bug:** con varias superficies, el rótulo se partía y la lista se salía de la card. `FilaDato` ahora no corta el
+  rótulo y el valor largo baja de línea adentro (vale para todas las filas de dato).
+- **Selected surface:** una al lado de la otra, separadas por una línea (`border-line`), en el orden de la rueda.
+
 ### Microanimaciones: el activo acompaña al menú lateral y la pantalla entra sin cuadro en blanco ([#285](https://github.com/JulianGerardi/red-dental-studio/pull/285))
 - **`useIndicador`**: sólo viaja cuando cambia la selección; si cambia el tamaño del contenedor (menú lateral que se abre),
   acompaña cuadro a cuadro en vez de perseguir al ítem.

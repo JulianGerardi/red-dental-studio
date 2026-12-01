@@ -1,6 +1,6 @@
 import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
-import { TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
+import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
@@ -102,10 +102,10 @@ export function InfoBlock({
       <dl className="mt-3 flex flex-col gap-3">
         {items.map(({ icon: Icon, label, value }) => (
           <div key={label}>
-            <dt className="flex items-center gap-2 text-xs font-medium text-ink">
-              <Icon className="size-3.5 shrink-0" /> {label}
+            <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}>
+              <Icon className={ICONO_DATO} /> {label}
             </dt>
-            <dd className="mt-0.5 text-[11px] text-ink-muted">{value}</dd>
+            <dd className="mt-0.5 text-[13px] text-ink">{value}</dd>
           </div>
         ))}
       </dl>

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { PageTitle } from '@/components/ui/page-title'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill } from '@/components/ui/pill'
 
@@ -80,13 +80,13 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
         <span className="leading-tight">
           <span className="block text-[11px] text-ink-muted">Created on</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-            <Calendar className="size-3.5 text-dash-blue" /> {plan.createdOn}
+            <Calendar className={ICONO_DATO} /> {plan.createdOn}
           </span>
         </span>
         <span className="leading-tight">
           <span className="block text-[11px] text-ink-muted">Total amount</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-            <DollarSign className="size-3.5 text-dash-blue" /> {plan.total}
+            <DollarSign className={ICONO_DATO} /> {plan.total}
           </span>
         </span>
       </footer>

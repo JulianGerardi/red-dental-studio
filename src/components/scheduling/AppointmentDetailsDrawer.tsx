@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import { useEffect, useId, useRef, useState } from 'react'
-import { BOTON_BORRAR } from '@/lib/estilos'
+import { BOTON_BORRAR, ICONO_DATO } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
 import { slug } from '@/data/patientsStore'
 import {
@@ -184,7 +184,7 @@ export function AppointmentDetailsDrawer({
         {/* Inicio y fin al tamaño de las filas, con la duración al costado y la
             fecha abajo: ver "Detalle del turno: inicio y fin" en scheduling.md. */}
         <div className="flex items-start gap-2.5 rounded-lg bg-surface-muted px-3 py-2">
-          <Clock className="mt-px size-4 shrink-0 text-ink-medium" />
+          <Clock className={`mt-0.5 ${ICONO_DATO}`} />
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="text-[13px] font-semibold whitespace-nowrap text-ink">

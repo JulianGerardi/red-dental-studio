@@ -8,7 +8,7 @@ import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
-import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, ICONO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
    mismo que cada card del Figma, en una fila. Mismos datos, mismos chips y mismas acciones; cambia sólo cómo se acomodan.
@@ -90,7 +90,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
         {/* La hora en la caja gris de la card (reloj y hora), del alto de la fila (Julián, 2026-10-13). */}
         <div className="flex items-stretch gap-2.5 @4xl:hidden">
           <span className="bg-dash-field flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg py-2">
-            <Clock className="size-3.5 text-ink-medium" />
+            <Clock className={ICONO_DATO} />
             <span className="text-[12px] font-semibold text-ink tabular-nums">{appt.time}</span>
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -111,7 +111,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
 
         <div className="hidden items-center gap-4 @4xl:flex">
           <span className="bg-dash-field flex h-8 w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold text-ink tabular-nums">
-            <Clock className="size-3.5 text-ink-medium" />{appt.time}
+            <Clock className={ICONO_DATO} />{appt.time}
           </span>
           {iniciales}
           <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="w-52 shrink-0" />

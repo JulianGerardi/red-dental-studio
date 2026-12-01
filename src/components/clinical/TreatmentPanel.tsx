@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
 import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -108,9 +108,9 @@ export function WorkflowCard({
       <button type="button" onClick={onElegir} aria-pressed={seleccionado} className="min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
           <span className="truncate text-[13px] font-medium">{wf.nombre}</span>
-          <span className={cn('flex shrink-0 items-center gap-1 text-[11px]', suave)}><IconoWorkflow className="size-3" aria-hidden />{wf.categoria}</span>
+          <span className={cn('flex shrink-0 items-center gap-1 text-[11px]', suave)}><IconoWorkflow className={ICONO_DATO} aria-hidden />{wf.categoria}</span>
         </span>
-        <span className={cn('mt-0.5 flex items-center gap-1 text-[11px]', suave)}><CalendarDays className="size-3" aria-hidden />{wf.fecha}</span>
+        <span className={cn('mt-0.5 flex items-center gap-1 text-[11px]', suave)}><CalendarDays className={ICONO_DATO} aria-hidden />{wf.fecha}</span>
       </button>
       {completo && (
         <ConAyuda texto="Completed">

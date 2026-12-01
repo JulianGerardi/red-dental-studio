@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ICONO_DATO } from '@/lib/estilos'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Avatar } from '@/components/ui/avatar'
@@ -55,11 +56,11 @@ export function TarjetaTurno({
         <Pill tone={tono} className="shrink-0">{etiqueta}</Pill>
       </div>
       <p className="mt-1 truncate text-[11px] text-ink-muted" title={motivo}>{motivo}</p>
-      <p className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-muted">
-        <Clock className="size-3 shrink-0" /> {cuando}
+      <p className="mt-1 flex items-center gap-1.5 text-[11px] text-ink">
+        <Clock className={ICONO_DATO} /> {cuando}
       </p>
-      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-muted">
-        <MapPin className="size-3 shrink-0" /> <span className="truncate">{lugar}</span>
+      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink">
+        <MapPin className={ICONO_DATO} /> <span className="truncate">{lugar}</span>
       </p>
       {acciones && <div className="mt-2 flex items-center justify-end gap-2">{acciones}</div>}
     </InnerCard>
