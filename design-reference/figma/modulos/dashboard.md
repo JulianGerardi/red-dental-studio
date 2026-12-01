@@ -1319,3 +1319,12 @@ Pedido de Julián: en la Waiting room, CC y TR no se veían como en el header de
 `AppointmentCard` usan `ClinicalBadge`, en el orden del header (CC · TR): hecho, verde lleno con tilde; pendiente, rojo
 suave con cruz. `sm` (22 px) en las filas y `md` (28 px) en la card grande. Los datos de ejemplo no cambian (TR hecho, CC
 pendiente).
+
+## Fila del turno sin el hueco entre el nombre y los datos (2026-12-01)
+
+Pedido de Julián con captura (Appointments y Waiting room): entre el nombre y "Dr. … · Operatory" quedaba un hueco de
+16 px, porque cada renglón reservaba el alto del botón (28 px) y centraba su texto. Ahora los datos van arriba de su
+renglón, pegados al nombre (7 px), y el bloque se centra contra la caja de la hora. Cada renglón conserva su ancho
+(nombre con CC/TR y el menú; datos con la acción): se probó una columna a la derecha con el menú y la acción, pero
+tomaba el ancho de lo más ancho y cortaba el nombre en celular y el operatorio en escritorio. En anchos chicos los
+datos se siguen cortando como antes (medido contra lo publicado en 820 y 390).

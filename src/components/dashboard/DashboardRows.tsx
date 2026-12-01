@@ -90,16 +90,17 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
             <Clock className={ICONO_DATO} />
             <span className="text-[12px] font-semibold text-ink tabular-nums">{appt.time}</span>
           </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {/* Dos renglones, cada uno con su ancho: nombre con CC/TR y el menú; datos con la acción. Los datos van arriba de su
+              renglón, pegados al nombre: antes cada renglón centraba su texto en el alto del botón y quedaba un hueco
+              (dashboard.md, 2026-12-01). */}
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
             <div className="flex min-h-7 items-center gap-2">
               {iniciales}
               <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="flex-1" />
               {chips && <ChipsTurno />}
               {menu}
             </div>
-            {/* Provider y sala a la izquierda, la acción o el estado a la derecha; si no entran, el final baja. El final
-                reserva el alto del botón: una fila con pill mide lo mismo que una con Check in (dashboard.md, 2026-11-27). */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <div className="flex flex-wrap items-start gap-x-2 gap-y-1.5">
               <span className="min-w-[120px] flex-1 truncate text-[12px] text-ink-muted" title={donde}>{donde}</span>
               <span className="ml-auto flex min-h-7 shrink-0 items-center">{fin}</span>
             </div>
