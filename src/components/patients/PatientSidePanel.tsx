@@ -224,7 +224,7 @@ export function PatientSidePanel({
         </div>
       </div>
 
-      <div className={cn('aparecer mt-3 flex flex-col gap-2 sm:flex-row lg:flex-col', colapsado && 'lg:hidden')}>
+      <div className={cn('aparecer mt-3 flex flex-col gap-2 sm:flex-row sm:*:min-w-0 sm:*:flex-1 lg:flex-col', colapsado && 'lg:hidden')}>
         {notaPendiente ? <PendingSignatureButton onClick={() => setFirmar(true)} /> : <EncounterButton basePath={basePath} />}
         <Link
           to={`${basePath}/clinical-mode`}
