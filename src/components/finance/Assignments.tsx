@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Building2, MapPin, Stethoscope, Trash2, UserRound, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_TACHO, TARJETA_INTERNA } from '@/lib/estilos'
+import { ICONO_DATO, ICONO_TACHO, TARJETA_INTERNA } from '@/lib/estilos'
 import { ModalShell } from '@/components/patients/form'
 import { Button } from '@/components/ui/button'
 import { DrawerSection } from '@/components/ui/drawer'
@@ -91,7 +91,7 @@ export function AssignmentsCount({ asignaciones, onVer }: { asignaciones: Asigna
             const Icono = ICONO[t]
             return (
               <div key={t} className="flex items-center gap-2">
-                <Icono className="size-3.5 shrink-0 text-ink-faint" />
+                <Icono className={ICONO_DATO} />
                 <dt className="flex-1 text-ink-muted">{t}</dt>
                 <dd className={cn('tabular-nums', asignaciones[t].length ? 'font-semibold text-ink' : 'text-ink-faint')}>{asignaciones[t].length}</dd>
               </div>
@@ -127,7 +127,7 @@ export function AssignmentsDrawer({ arancel, asignaciones, onClose }: { arancel:
                   <ul className="flex flex-col gap-2">
                     {asignaciones[t].map((x) => (
                       <li key={x.id} className="flex items-start gap-2.5">
-                        <Icono className="mt-0.5 size-4 shrink-0 text-ink-faint" />
+                        <Icono className={cn('mt-[3px]', ICONO_DATO)} />
                         <span className="flex min-w-0 flex-col">
                           {x.to
                             ? <Link to={x.to} onClick={onClose} className="truncate text-[13px] font-medium text-dash-blue hover:underline">{x.nombre}</Link>

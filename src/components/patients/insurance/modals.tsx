@@ -1,4 +1,5 @@
 import { DrawerActions, DrawerStep } from '@/components/ui/drawer'
+import { ICONO_DATO, ROTULO_DATO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Pencil, ShieldHalf, Hospital, AArrowUp, Plus } from 'lucide-react'
@@ -184,9 +185,9 @@ export function NewSubscriptionModal({
 export function FilaLectura({ icon: Icon, label, value }: { icon: typeof ShieldHalf; label: string; value: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <Icon className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+      <Icon className={ICONO_DATO} />
       <span className="leading-tight">
-        <span className="block text-[11px] text-ink-faint">{label}</span>
+        <span className={`block ${ROTULO_DATO}`}>{label}</span>
         <span className="block text-[13px] text-ink">{value}</span>
       </span>
     </div>

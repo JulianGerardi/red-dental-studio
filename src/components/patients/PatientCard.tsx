@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { TARJETA_INTERNA } from '@/lib/estilos'
+import { ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
 import { Mail, Pencil } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -37,8 +37,8 @@ export function PatientCard({
           </Link>
           <Pill tone={STATUS_TONO[row.status]} size="sm" className="shrink-0">{row.status}</Pill>
         </span>
-        <span className="flex items-center gap-1 text-[11px] text-ink-muted">
-          <Mail className="size-3 shrink-0" />
+        <span className="flex items-center gap-1 text-[11px] text-ink">
+          <Mail className={ICONO_DATO} />
           <span className="truncate">{row.email}</span>
         </span>
       </span>

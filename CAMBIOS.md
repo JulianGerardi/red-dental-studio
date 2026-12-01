@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Datos con ícono: barrido de lo que quedaba ([#292](https://github.com/JulianGerardi/red-dental-studio/pull/292))
+- Pasan a `ICONO_DATO` / `ROTULO_DATO`: el email de las cards de Patients (en negro), *Coordination order* y
+  `FilaLectura` de *Manage subscription* en Insurance, y los íconos de `Assignments` de los fee schedules.
+- Fuera de la regla: `ConsentDocument`, la cuenta al pie de Account, *Drag column edges* e íconos de estado.
+
 ### Entrada a Clinical una vez por sesión, `anillo` y Confibot fuera del menú ([#291](https://github.com/JulianGerardi/red-dental-studio/pull/291))
 - **`EntradaClinica`** se ve sólo la primera vez de la sesión (`sessionStorage`), con el mensaje y el porcentaje al centro.
 - **Clase `anillo`** (`index.css`, `@layer components`): con el mouse encima, el trazo del foco en el color de `--anillo`.
