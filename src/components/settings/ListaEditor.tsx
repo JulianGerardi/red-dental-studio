@@ -159,7 +159,7 @@ export function PieEditor({ izquierda, onCancelar, onGuardar, guardarDeshabilita
     <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 rounded-b-lg border-t border-line bg-surface px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5">
       {izquierda && <div className="mr-auto">{izquierda}</div>}
       {/* En celular los tres no entran: el secundario va arriba a lo ancho y Cancel queda junto a la principal (README, Responsive, 2026-12-01). */}
-      <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:flex-nowrap">
+      <div className="flex min-w-0 flex-1 flex-wrap gap-3 sm:flex-none sm:flex-nowrap">
         {secundario && <div className="w-full *:w-full sm:order-2 sm:w-auto">{secundario}</div>}
         <Button variant="secondary" className="flex-1 px-3 sm:order-1 sm:flex-none sm:px-6" onClick={onCancelar}>Cancel</Button>
         <Button className="flex-1 px-3 sm:order-3 sm:flex-none sm:px-6" disabled={guardarDeshabilitado} onClick={onGuardar}>{etiquetaGuardar}</Button>

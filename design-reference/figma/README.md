@@ -381,6 +381,18 @@ Pedido de Julián: recorrer pantalla por pantalla en celular y tablet y reacomod
 **A validar con usuarios:** si recepción encuentra las pestañas flotantes en su nuevo lugar en el celular; si el scroll
 de costado del odontograma se descubre sin una pista.
 
+**Segunda vuelta, toda la app (2026-12-01).** Un recorrido automático entró a cada ruta (también los detalles de
+Locations, Employees, Roles, Fee schedules, Carriers e Insurance plans, Coverage tables y la Clinical Note), a cada
+pestaña, a cada drawer y menú que abre un botón (New…, Filter, Columns, pagos del Ledger) y a cada pestaña de Clinical
+Mode, a 375 y 768: 268 estados, con detección de controles fuera de su card, recortados o pisados, y revisión visual.
+Lo que salió:
+
+- **Periodontal (Clinical Mode):** las 16 columnas de dientes en `fr` quedaban de ~7px en celular y se pisaban en
+  tablet. La grilla tiene un mínimo de 900px y scrollea de costado, con el rótulo de la fila fijo.
+- **`ui/alert` con acción** (Create new version del fee schedule): en angosto el botón aplastaba el texto a una
+  palabra por renglón. Ahora la acción baja a otro renglón cuando no entra.
+- **Pie de Consents:** Preview, Cancel y Save vuelven a entrar en un renglón en celular (antes ocupaba dos).
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso
