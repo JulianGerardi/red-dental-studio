@@ -224,7 +224,6 @@ export function DataTable<T>({
               />
             </div>
           )}
-          {filter && <FilterMenu label={filter.label} options={filter.options} value={filtro} onChange={(v) => { setFiltro(v); reiniciar() }} />}
           {rowDetail && visibles.length > 0 && (
             <BotonExpandirTodo
               todasAbiertas={todasAbiertas}
@@ -234,6 +233,8 @@ export function DataTable<T>({
             />
           )}
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            {/* El Filter va a la derecha, lejos del buscador (README, 2026-12-01). */}
+            {filter && <FilterMenu label={filter.label} options={filter.options} value={filtro} onChange={(v) => { setFiltro(v); reiniciar() }} />}
             {columnPicker && (
               <ColumnPicker
                 columnas={columns.map((c) => ({ id: c.key, label: c.header, bloqueada: c.locked }))}

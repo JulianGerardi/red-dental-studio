@@ -281,6 +281,7 @@ export function ContractedWith({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <SettingsSearch value={q} onChange={setQ} placeholder="Search carriers" />
             <FilterMenu
+              className="ml-auto"
               label="Filter carriers"
               groups={[{
                 title: 'Contracted status',

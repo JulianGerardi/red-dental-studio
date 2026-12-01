@@ -82,7 +82,7 @@ export function FilterOptionLabel({ o, reservar }: { o: Exclude<FilterOption, st
 }
 
 export function FilterMenu({
-  label = 'Filter', options, value, onChange, groups, search, result, size = 'md', align = 'end', tour, disabled,
+  label = 'Filter', options, value, onChange, groups, search, result, size = 'md', align = 'end', tour, disabled, className,
 }: {
   /** Nombre para lectores de pantalla y título del menú. */
   label?: string
@@ -100,6 +100,8 @@ export function FilterMenu({
   /** Ancla del tour de ayuda. */
   tour?: string
   disabled?: boolean
+  /** Para correrlo a la derecha de su barra (`ml-auto`): el Filter va siempre a la derecha (README, 2026-12-01). */
+  className?: string
 }) {
   const grupos: FilterGroup[] = groups ?? [{ type: 'multiple', options: options ?? [], value: value ?? [], onChange: onChange ?? (() => {}) }]
   const aplicados =
@@ -112,7 +114,7 @@ export function FilterMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
-        <FilterTrigger count={aplicados} size={size} label={label} data-tour={tour} />
+        <FilterTrigger count={aplicados} size={size} label={label} data-tour={tour} className={className} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-[248px]">
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
