@@ -1,1 +1,1 @@
-claude/alertas-sin-animacion 8365618adc03e8e03876842048e4c0e90b0a9b9c
+claude/alertas-sin-animacion be4b6d9035a2a6d73eb410f4a3423fa65177d7e6
