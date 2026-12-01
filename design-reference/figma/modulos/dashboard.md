@@ -1342,3 +1342,6 @@ nombre (como `ui/fecha`). Eligió **A**.
   arriba y abajo. Cada renglón conserva su ancho. Una sola línea con todas las acciones se descartó: en columnas de
   ~375 px las acciones bajaban a un tercer renglón.
 - La hora de la versión ancha (`@4xl`, una línea) pasa también a `CAJA_ICONO` (era `bg-dash-field` gris).
+- **Arreglo (2026-12-01, Julián):** con el mouse sobre el ⋮, su fondo (28 px) pisaba 1 px el botón de la acción, que
+  también sobresale. Entre renglones va `gap-3` (antes `gap-2`) y el bloque `py-0.5`: quedan 3 px entre el ⋮ y el botón
+  y el bloque sigue centrado contra la hora.
