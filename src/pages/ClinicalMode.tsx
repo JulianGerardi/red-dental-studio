@@ -23,6 +23,7 @@ import { RadiographyPanel } from '@/components/clinical/RadiographyPanel'
 import { TreatmentPlanSection } from '@/components/clinical/TreatmentPlanSection'
 import { TreatmentPanel } from '@/components/clinical/TreatmentPanel'
 import { WorkflowsProvider } from '@/components/clinical/WorkflowsContext'
+import { EntradaClinica } from '@/components/clinical/EntradaClinica'
 import { ExamFindingsProvider, ExamLayout } from '@/components/clinical/ExamLayout'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 import { PATIENTS } from '@/data/mock'
@@ -159,8 +160,9 @@ export default function ClinicalMode() {
        funciona igual en este take-over sin shell-. */
     <WorkflowsProvider onAbrir={() => irA('Treatment')}>
     <NavegacionClinica.Provider value={ir}>
-    <div className="bg-page-background min-h-svh p-4 sm:p-[30px] lg:px-12">
-      <div className="mx-auto w-full max-w-[1440px]">
+    <div className="fondo-clinico bg-page-background min-h-svh p-4 sm:p-[30px] lg:px-12">
+      <EntradaClinica />
+      <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
       <h1 className="sr-only">Clinical Mode · {nombrePaciente ?? 'John Smith'}</h1>
       {/* Barra y botonera en una sola card, como la opción A (clinical-mode.md, 2026-11-28). */}

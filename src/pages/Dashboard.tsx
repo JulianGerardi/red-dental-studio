@@ -353,7 +353,8 @@ export default function Dashboard() {
       {/* Tres columnas con un tope por panel y "Show N more", que abre el resto con scroll adentro: el total va en el
           título y no hace falta recorrer la lista para saber si hay más (comparativa del 2026-11-19; antes, desde 1280px,
           scroll interno sin tope). */}
-      <div className="mt-4 grid gap-4 lg:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3">
+      {/* En tablet, Appointments y Waiting room de a dos y Rooms a lo ancho debajo (README, Responsive, 2026-12-01). */}
+      <div className="mt-4 grid gap-4 md:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3">
         <Panel
           title={<>Appointments <Globo n={turnos.length} texto={['appointment to check in', 'appointments to check in']} /></>}
           controls={
@@ -427,7 +428,7 @@ export default function Dashboard() {
           )}
         </Panel>
 
-        <Panel title={<>Rooms <Globo n={dia.rooms.length} texto={['room', 'rooms']} /></>}>
+        <Panel title={<>Rooms <Globo n={dia.rooms.length} texto={['room', 'rooms']} /></>} className="md:max-[1279px]:col-span-2">
           <OperatoryList rooms={dia.rooms} turnos={dia.appointments} dia={dia} onSelect={(a, el) => pick(a, el)} />
         </Panel>
       </div>
@@ -498,6 +499,7 @@ export default function Dashboard() {
 
       {selected && (
         <PatientDetailsPopover
+          key={`${selected.id ?? selected.appt.name}-${selected.rect.top}`}
           {...estadoVisita(selected.appt)}
           name={selected.appt.name}
           initials={selected.appt.initials}

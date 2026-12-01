@@ -685,6 +685,12 @@
   border-radius: 8px;
 }
 
+/* Las columnas en `fr` se aplastaban en celular y tablet (16 dientes en ~110px): con un mínimo de ~48px por diente la
+   grilla scrollea de costado, con el rótulo de la fila fijo (README, Responsive, 2026-12-01). */
+.odonto-embed .perio-tabs-cuerpo .perio-fullgrid-arch {
+  min-width: 900px;
+}
+
 /* El scroll de la grilla -~330 celdas por arcada- queda adentro del panel en
    vez de estirar toda la pantalla. La librería ya trae los encabezados de
    diente con `position: sticky; top: 0` esperando justo esto: sin un
@@ -766,6 +772,8 @@
    vista: acá no se toca nada. La pieza de la última condición (`.es-ultima`)
    va como la elegida del frame: borde azul y el número en una pastilla
    azul. Ver clinical-mode.md (2026-10-18). */
+/* Upper/Lower arch (≤600px) acá no filtra -se ven las dos arcadas y la grilla scrollea de costado- y quedaba cortado (README, Responsive, 2026-12-01). */
+.odonto-embed.odonto-resumen .odon-arch-toggle,
 .odonto-embed.odonto-resumen .chart-hint,
 .odonto-embed.odonto-resumen .chart-mode-toggle,
 .odonto-embed.odonto-resumen .proposed-legend,

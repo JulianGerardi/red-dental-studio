@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Power, PowerOff, Search, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,21 @@ import { TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 export const GRILLA_LISTA_EDITOR = 'mt-5 grid grid-cols-1 items-start gap-5 @3xl:grid-cols-[340px_minmax(0,1fr)]'
 /* La card del editor: el pie (PieEditor) cuenta con este padding. */
 export const TARJETA_EDITOR = cn(TARJETA_PANEL, 'flex min-w-0 flex-col gap-4 p-4 sm:p-5')
+/* "Nada elegido" sólo con las dos columnas: apilado, abajo de la lista, decía "from the list on the left" (README, Responsive, 2026-12-01). */
+export const TARJETA_EDITOR_VACIO = cn(TARJETA_EDITOR, 'hidden @3xl:flex')
+
+/** Va en la grilla. Apilado (celular), al elegir otro ítem baja hasta el editor: si no, el cambio queda fuera de la pantalla. */
+export function useEditorALaVista(id: string | undefined) {
+  const ref = useRef<HTMLDivElement>(null)
+  const previo = useRef(id)
+  useEffect(() => {
+    if (id === previo.current) return
+    previo.current = id
+    const el = ref.current?.lastElementChild
+    if (el && id && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [id])
+  return ref
+}
 
 /* El panel de la izquierda: título, buscador (con Filter al lado si hay), pestañas si hay y la lista. */
 /* Sin título visible: lo dice la página (README, 2026-11-30); queda como nombre accesible. */
@@ -143,10 +158,11 @@ export function PieEditor({ izquierda, onCancelar, onGuardar, guardarDeshabilita
   return (
     <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 rounded-b-lg border-t border-line bg-surface px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5">
       {izquierda && <div className="mr-auto">{izquierda}</div>}
-      <div className="flex gap-3">
-        <Button variant="secondary" className="px-6" onClick={onCancelar}>Cancel</Button>
-        {secundario}
-        <Button className="px-6" disabled={guardarDeshabilitado} onClick={onGuardar}>{etiquetaGuardar}</Button>
+      {/* En celular los tres no entran: el secundario va arriba a lo ancho y Cancel queda junto a la principal (README, Responsive, 2026-12-01). */}
+      <div className="flex min-w-0 flex-1 flex-wrap gap-3 sm:flex-none sm:flex-nowrap">
+        {secundario && <div className="w-full *:w-full sm:order-2 sm:w-auto">{secundario}</div>}
+        <Button variant="secondary" className="flex-1 px-3 sm:order-1 sm:flex-none sm:px-6" onClick={onCancelar}>Cancel</Button>
+        <Button className="flex-1 px-3 sm:order-3 sm:flex-none sm:px-6" disabled={guardarDeshabilitado} onClick={onGuardar}>{etiquetaGuardar}</Button>
       </div>
     </div>
   )

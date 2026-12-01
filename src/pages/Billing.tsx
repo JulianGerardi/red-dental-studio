@@ -353,7 +353,7 @@ export function AccionesPaciente({ onAccion }: {
   onExportar?: () => void
 }) {
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', ENTRADA)}>
+    <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', ENTRADA)}>
       <Button size="md" onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
       <Button size="md" onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
       <Button size="md" onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
@@ -469,7 +469,8 @@ export default function Billing({ inicial }: {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* En tablet, Find Patient y Today de a dos debajo de la tabla (README, Responsive, 2026-12-01). */}
+        <div className="flex min-w-0 flex-col gap-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start">
           <div ref={refBuscar} className="shrink-0">
             <BuscarPaciente
               filas={pacientesQueEntran}

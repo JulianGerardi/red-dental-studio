@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { ArrowRight, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { ACCION_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
+import { ACCION_TURNO, ANILLO_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
 import { completarTarea, type PendingTask } from './PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
-import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, ICONO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -67,7 +67,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
   const accion = appt.accion ?? 'Check out'
   const iniciales = <Avatar initials={appt.initials} size={28} />
   const fin = estado ?? (
-    <Button size="sm" variant={ACCION_TURNO[accion]} className="shrink-0" onClick={(e) => { e.stopPropagation(); accionTurno(appt); onAccion?.(appt) }}>{accion} <ArrowRight /></Button>
+    <Button size="sm" variant={ACCION_TURNO[accion]} className={cn('anillo shrink-0', ANILLO_TURNO[accion])} onClick={(e) => { e.stopPropagation(); accionTurno(appt); onAccion?.(appt) }}>{accion} <ArrowRight /></Button>
   )
   const menu = <MenuCard nombre={appt.name} onEdit={onEdit && (() => onEdit(appt))} acciones={acciones} />
   const donde = ocultarOperatorio ? appt.provider : `${appt.provider} · ${appt.operatory}`
@@ -87,7 +87,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
         {/* La hora en la caja gris de la card (reloj y hora), del alto de la fila (Julián, 2026-10-13). */}
         <div className="flex items-stretch gap-2.5 @4xl:hidden">
           <span className="bg-dash-field flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg py-2">
-            <Clock className="size-3.5 text-ink-medium" />
+            <Clock className={ICONO_DATO} />
             <span className="text-[12px] font-semibold text-ink tabular-nums">{appt.time}</span>
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -108,7 +108,7 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
 
         <div className="hidden items-center gap-4 @4xl:flex">
           <span className="bg-dash-field flex h-8 w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold text-ink tabular-nums">
-            <Clock className="size-3.5 text-ink-medium" />{appt.time}
+            <Clock className={ICONO_DATO} />{appt.time}
           </span>
           {iniciales}
           <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="w-52 shrink-0" />
@@ -163,8 +163,9 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
           {task.person}{task.provider ? ` · ${task.provider}` : ''} · {fecha} {task.register}
         </span>
       </span>
-      <span className="ml-auto flex shrink-0 items-center gap-3">
-        <span className="flex flex-col items-end gap-0.5 text-right">
+      {/* En celular el vencimiento, el PDF y el ⋮ van en un renglón y Complete this task abajo a lo ancho, como PendingTaskCard (README, Responsive, 2026-12-01). */}
+      <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:shrink-0">
+        <span className="mr-auto flex flex-col gap-0.5 sm:mr-0 sm:items-end sm:text-right">
           <span className="text-dash-bad-fg text-[12px] font-semibold tabular-nums">{task.expiration}</span>
           <span className="text-[11px] text-ink-muted">Expiration date</span>
         </span>
@@ -179,7 +180,7 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
             <Globo n={1} punto sinTooltip texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
           </Button>
         )}
-        <Button size="sm" className="shrink-0" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
+        <Button size="sm" className="order-last w-full shrink-0 sm:order-none sm:w-auto" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
         {/* El hueco del ⋮ queda aunque la tarea no tenga acciones (Clinical note): las fechas no se corren (dashboard.md, 2026-11-24). */}
         {onAccion && <span className="flex size-7 shrink-0 items-center justify-center"><MenuTarea task={task} onAccion={onAccion} /></span>}
       </span>

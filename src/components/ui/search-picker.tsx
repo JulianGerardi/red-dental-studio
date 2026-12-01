@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link2, Link2Off, Plus, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_INTERNA } from '@/lib/estilos'
+import { useEntrantes } from '@/lib/movimiento'
+import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { control } from '@/components/patients/form'
 
 /* Buscador independiente (Julián, 2026-10-24, sobre grabaciones de red.dev): no muestra nada mientras no se escribe; al
    escribir, los resultados flotan en un desplegable pegado al input, encima de lo que haya debajo (la lista del catálogo
    en New Procedure), y la ✕ del input limpia la búsqueda. Cada resultado es una card con el estilo de la app; al pasar el
-   mouse aparece la acción (vincular, agregar). Lo elegido queda debajo, en una card azul con su botón para sacarlo; con
+   mouse aparece la acción (vincular, agregar). Lo elegido queda debajo, en `TARJETA_SELECCIONADA` con su botón para sacarlo; con
    `multiple` se suman varios (lo que vincula un procedimiento), sin eso elegir reemplaza (la condition de New Condition).
    Sin `selected` a la vista (`ocultarElegidos`), sólo busca y avisa por `onSelect`. Ver
    design-reference/figma/modulos/clinical-mode.md (2026-10-24). */
@@ -45,6 +46,8 @@ export function SearchPicker<T>({
   const q = query.trim().toLowerCase()
   const elegidos = new Set(selected.map(getId))
   const resultados = q ? items.filter((i) => !elegidos.has(getId(i)) && getText(i).toLowerCase().includes(q)) : []
+  /* Al abrirse y al afinar la búsqueda, lo que aparece sube de a uno (lib/movimiento). */
+  const entra = useEntrantes(resultados.map(getId))
   const IconoAccion = accion === 'vincular' ? Link2 : Plus
 
   useEffect(() => {
@@ -84,7 +87,7 @@ export function SearchPicker<T>({
           <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 flex max-h-80 w-full flex-col gap-2 overflow-y-auto rounded-lg border border-line bg-surface-subtle p-2 shadow-lg">
             {resultados.map((item) => (
               <button
-                key={getId(item)} type="button" onClick={() => elegir(item)}
+                key={getId(item)} {...entra(getId(item))} type="button" onClick={() => elegir(item)}
                 className={cn(TARJETA_INTERNA, 'group flex w-full items-center gap-2 p-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
               >
                 <span className="min-w-0 flex-1">{renderOption(item)}</span>
@@ -100,12 +103,12 @@ export function SearchPicker<T>({
         <div className="flex flex-col gap-2">
           {tituloElegidos && <p className="text-xs font-medium text-ink">{tituloElegidos}</p>}
           {selected.map((item) => (
-            <div key={getId(item)} className={cn(TARJETA_INTERNA, 'flex items-center gap-2 p-3 ring-1 ring-dash-blue')}>
+            <div key={getId(item)} className={cn('flex items-center gap-2 rounded-lg p-3', TARJETA_SELECCIONADA)}>
               <span className="min-w-0 flex-1">{(renderSelected ?? renderOption)(item)}</span>
               {onRemove && !disabled && (
                 <button
                   type="button" aria-label={`Remove ${getText(item)}`} title={accion === 'vincular' ? 'Unlink' : 'Remove'} onClick={() => onRemove(item)}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-dash-blue transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-dash-blue"
                 >
                   {accion === 'vincular' ? <Link2Off className="size-4" /> : <X className="size-4" />}
                 </button>

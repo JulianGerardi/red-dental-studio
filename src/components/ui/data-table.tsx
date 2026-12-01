@@ -10,7 +10,7 @@ import { ColumnPicker } from '@/components/patients/ledger/ColumnPicker'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
 import { ManijaResize, useAnchoColumnas, useAnchoVisible } from '@/components/patients/ledger/useAnchoColumnas'
 import { cn } from '@/lib/utils'
-import { Deslizador, useHoverFluido } from '@/lib/movimiento'
+import { Deslizador, useHoverFluido, useEntrantes } from '@/lib/movimiento'
 import { Avatar } from '@/components/ui/avatar'
 import { InfoTip } from '@/components/ui/info-tip'
 import { TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
@@ -169,6 +169,8 @@ export function DataTable<T>({
   const desde = filtradas.length === 0 ? 0 : (actual - 1) * pageSize + 1
   const hasta = desde === 0 ? 0 : desde + visibles.length - 1
 
+  /* Lo que aparece al buscar, filtrar o cambiar de página sube de a uno (no al reordenar). */
+  const entra = useEntrantes(visibles.map(rowKey), !reorder)
   const bloqueada = (r: T) => !!isRowDisabled?.(r)
   const ids = visibles.filter((r) => !bloqueada(r)).map(rowKey)
   const inactiva = disabled || loading || !!error
@@ -321,6 +323,7 @@ export function DataTable<T>({
               return (
                 <div
                   key={id}
+                  {...entra(id)}
                   className="border-t border-line-row"
                   onDragOver={reorder ? (e) => e.preventDefault() : undefined}
                   onDrop={reorder ? () => {

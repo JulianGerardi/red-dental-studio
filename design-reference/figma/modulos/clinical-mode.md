@@ -5430,3 +5430,26 @@ Pedido de Julián con captura del panel de Findings y un video de New Condition.
   Condition y `ConditionRow`). Como la card de finding: arriba el código con su área en `Pill sm` (info; neutral si está
   apagada) y los íconos a la derecha, debajo la descripción. Las etiquetas a mano del área y de los alcances del buscador
   (`OpcionProcedimiento`) pasan a `Pill`. El botón de la fila se anuncia "D0120 - descripción, área" y suma foco visible.
+
+## Selected surface: una por línea, sin desbordar la card (2026-11-30)
+
+Bug que marcó Julián con una grabación: con varias superficies elegidas en Edit finding, el rótulo *Selected surface* se
+partía en dos líneas y el valor (todas juntas, separadas por coma) se salía de la card. Sin historia de Jira.
+
+- **Causa:** en `FilaDato` el valor tenía `shrink-0` y el rótulo se encogía. Ahora es al revés: el rótulo no se corta
+  (`shrink-0`, `whitespace-nowrap`) y el valor ocupa el resto y baja de línea adentro de la card. Arregla también
+  cualquier otra fila con un valor largo (Insurance, Edit procedure).
+- **Lista:** las superficies van una al lado de la otra ("DB - Disto-buccal | L - Lingual"), separadas por una línea
+  (`border-line`), y bajan de renglón si no entran; la línea del final de cada renglón queda recortada. Julián descartó
+  una por línea: con muchas, la card quedaba muy larga. Van en el orden de la rueda (MB, B, DB, O, ML, L, DL, y después
+  M, D, I, F), no en el orden en que se hizo clic.
+
+## Entrada a Clinical mode y Start encounter (2026-11-30)
+
+Pedido de Julián (microanimaciones). Detalle en el README de figma, sección de movimiento, puntos 29 y 30.
+
+1. **Al entrar**, una grilla de puntos con manchas de luz azul, *Preparing Clinical mode* / *Loading the dental chart*
+   y un porcentaje (`EntradaClinica`, 2,9 s). Eligió esta entre tres (brillo en el contorno y skeleton). Anomalía: el
+   porcentaje sigue el tiempo de la animación, no una carga real.
+2. **Start encounter**, con el mouse encima, muestra el trazo del foco de la card del turno (2 px, separado 2 px) en
+   verde. Sólo Start; Resume, Complete y Completed no se animan.

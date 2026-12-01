@@ -8,8 +8,9 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { useAnclaje } from '@/lib/anclaje'
-import { TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
+import { origenFicha, useAnclaje } from '@/lib/anclaje'
+import { useSalida } from '@/lib/movimiento'
+import { ICONO_DATO, TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { FICHA_ACCION, FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
@@ -75,11 +76,13 @@ export function PatientDetailsPopover({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  /* La X, Escape y el clic afuera la ven volver hacia su card; los links que llevan a otra pantalla cierran de una. */
+  const { saliendo, salir } = useSalida(onClose)
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && salir()
     const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+      if (ref.current && !ref.current.contains(e.target as Node)) salir()
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('mousedown', onDown)
@@ -87,7 +90,7 @@ export function PatientDetailsPopover({
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('mousedown', onDown)
     }
-  }, [onClose])
+  }, [salir])
 
   /* El panel se corre hacia arriba lo justo para entrar entero: antes, con la
      card abajo de todo, había que scrollear para leerlo. */
@@ -101,8 +104,13 @@ export function PatientDetailsPopover({
       ref={ref}
       role="dialog"
       aria-label={`Details for ${name}`}
-      style={{ left, top, width: ancho }}
-      className={cn(FICHA_TURNO, BARRA_TONOS[tono], 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute z-50')}
+      style={{ left, top, width: ancho, ...origenFicha(anchor, left, top, ancho) }}
+      className={cn(
+        FICHA_TURNO, BARRA_TONOS[tono], 'absolute z-50',
+        saliendo
+          ? 'pointer-events-none motion-safe:animate-[ficha-out_var(--duracion-salida-media)_ease-in_forwards]'
+          : 'motion-safe:animate-[ficha-in_var(--duracion-lenta)_var(--ease-fluido)]',
+      )}
     >
       <FichaCabecera
         iniciales={initials}
@@ -120,18 +128,18 @@ export function PatientDetailsPopover({
             </Link>
           </>
         )}
-        onClose={onClose}
+        onClose={salir}
       />
 
-      <div className="flex max-h-[min(70vh,560px)] flex-col gap-3 overflow-y-auto px-4 pb-4">
+      <div className="desplegar flex max-h-[min(70vh,560px)] flex-col gap-3 overflow-y-auto px-4 pb-4">
         <div className={cn(TARJETA_INTERNA, 'overflow-hidden')}>
           {/* El motivo envuelve en vez de cortarse: con "Reason" escrito completo
               no entra en una línea, y truncarlo era justo lo que había que
               arreglar acá. */}
           <div className="flex items-start gap-2 border-b border-surface-muted px-3 py-2.5">
-            <ClipboardList className="mt-px size-4 shrink-0 text-ink" strokeWidth={1.8} />
-            <span className="shrink-0 text-[13px] font-semibold text-ink">Reason for visit</span>
-            <span className="ml-auto min-w-0 text-right text-[11px] leading-[1.4] text-ink-faint">
+            <ClipboardList className={cn('mt-[3px]', ICONO_DATO)} />
+            <span className="shrink-0 text-[13px] text-ink-muted">Reason for visit</span>
+            <span className="ml-auto min-w-0 text-right text-[13px] leading-[1.4] text-ink">
               Routine dental check-up appointment
             </span>
           </div>
@@ -185,7 +193,7 @@ export function PatientDetailsPopover({
 
         {/* Start encounter sólo con el encounter Planned (CON-4179); abajo y a lo ancho, como Check in en Scheduling. */}
         {iniciar && (
-          <Button variant="success" className="w-full">
+          <Button variant="success" className="anillo w-full">
             <Play /> Start encounter <ChevronDown />
           </Button>
         )}

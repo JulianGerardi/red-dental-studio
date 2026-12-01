@@ -147,11 +147,11 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   primero y las tareas abajo, con el mismo diseño (Julián, 2026-10-19). Las dos llenan el alto que
                   deja el menú -alto fijo, no se acomoda al total: no salta al cambiar de tab (Julián, 2026-10-29)- y
                   scrollean adentro pasado ese alto (patient-dashboard.md, 2026-10-25). */}
-              <Card className="flex min-h-0 flex-1 flex-col p-5">
-                <PendingDocuments />
+              <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
+                <PendingDocuments enCaja={enColumna} />
               </Card>
 
-              <Card className="flex min-h-0 flex-1 flex-col p-5">
+              <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
                 {/* Pestañas a la derecha del título, como en el Dashboard (patient-dashboard.md, 2026-11-24). */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[15px] font-bold text-ink">Pending task</h2>
@@ -168,7 +168,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   {tareas.length === 0 ? (
                     <EmptyState icon={Activity} title="Nothing pending" detail="No pending tasks of this type." className="py-8" />
                   ) : (
-                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} enCaja llenarAlto cargarAlScroll onAccion={accionesTarea.hacer} />
+                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} enCaja={enColumna} llenarAlto={enColumna} cargarAlScroll={enColumna} onAccion={accionesTarea.hacer} />
                   )}
                   {accionesTarea.dialogo}
                 </div>

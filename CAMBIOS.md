@@ -3,7 +3,83 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-01
+
+### Tablet: Dashboard, Billing, Patients y Treatments de a dos columnas ([#296](https://github.com/JulianGerardi/red-dental-studio/pull/296))
+- Dashboard desde `md`: Appointments y Waiting room de a dos, Rooms a lo ancho debajo con las salas de a dos
+  (`OperatoryList` con `@container`). Desde 1280 no cambia.
+- En tablet, de a dos debajo de la tabla: Find Patient | Today (Billing) y Today appointments | Recent patients
+  (Patients). Treatments del paciente en dos columnas desde `md`.
+
+### Celular y tablet: segunda vuelta por toda la app ([#295](https://github.com/JulianGerardi/red-dental-studio/pull/295))
+- Periodontal de Clinical Mode con ancho mínimo y scroll de costado (se aplastaba en celular y tablet).
+- `ui/alert` con acción: el botón baja a otro renglón si no entra. Pie de Consents en un renglón en celular.
+- Recorrido de 268 estados a 375 y 768; detalle en `design-reference/figma/README.md` › Responsive.
+
+### Celular y tablet: reacomodo pantalla por pantalla ([#294](https://github.com/JulianGerardi/red-dental-studio/pull/294))
+- En celular: pestañas flotantes más abajo, filas de Pending task con *Complete this task* a lo ancho, `StatCard` en
+  fila compacta, acciones del Ledger y Billing a lo ancho, cards de Settings y Roles con el ícono al costado.
+- `ListaEditor`: `TARJETA_EDITOR_VACIO` y `useEditorALaVista(id)`; `PieEditor` con tres botones apila el secundario.
+- `PendingDocuments` acepta `enCaja`; en el Patient Dashboard el alto fijo con scroll queda sólo desde `lg`.
+- Detalle en `design-reference/figma/README.md` › Responsive (2026-12-01).
+
+### Microanimaciones: degradado en Clinical Mode ([#293](https://github.com/JulianGerardi/red-dental-studio/pull/293))
+- Clinical Mode (menú del paciente, abierto y colapsado): con el mouse encima, el fondo corre en un degradado azul
+  estilo IA. Clase `degradado-ia` en `index.css`, sólo con tokens `info-*` y `dash-blue`. Quieto con movimiento reducido.
+- El ícono del banner de avisos ya no se sacude (`NotificationBanner` sin `icono-alerta`); `ui/alert` sigue igual.
+
+### Datos con ícono: barrido de lo que quedaba ([#292](https://github.com/JulianGerardi/red-dental-studio/pull/292))
+- Pasan a `ICONO_DATO` / `ROTULO_DATO`: el email de las cards de Patients (en negro), *Coordination order* y
+  `FilaLectura` de *Manage subscription* en Insurance, y los íconos de `Assignments` de los fee schedules.
+- Fuera de la regla: `ConsentDocument`, la cuenta al pie de Account, *Drag column edges* e íconos de estado.
+
+### Entrada a Clinical una vez por sesión, `anillo` y Confibot fuera del menú ([#291](https://github.com/JulianGerardi/red-dental-studio/pull/291))
+- **`EntradaClinica`** se ve sólo la primera vez de la sesión (`sessionStorage`), con el mensaje y el porcentaje al centro.
+- **Clase `anillo`** (`index.css`, `@layer components`): con el mouse encima, el trazo del foco en el color de `--anillo`.
+  En Start encounter, CC/TR y las acciones del turno (`ANILLO_TURNO` en `dashboard/AppointmentCard`); esos botones ya
+  no mueven la flecha.
+- **Confibot** sale del Sidebar: se abre desde su pestaña del borde derecho.
+
 ## 2026-11-30
+
+### Microanimaciones: cierres, ritmo, entrada a Clinical y menú en celular ([#290](https://github.com/JulianGerardi/red-dental-studio/pull/290))
+- **Tokens más lentos:** `--duracion-rapida/media/lenta` 120/220/320 ms (salidas 160/220). Cruces que giran, drawer y
+  ficha del turno que entran y salen desde su origen (`useSalida`, `origenFicha`), resultados y filtros que entran de a
+  uno (`useEntrantes`), alertas y banner animados, menú del paciente que anima el ancho.
+- **Entrada a Clinical mode** (`clinical/EntradaClinica`): grilla de puntos en canvas, 2,9 s, y se desmonta. **Start
+  encounter** muestra el trazo del foco en verde con el mouse encima; *Cancel encounter* con `variant="destructive"`.
+- **Celular:** el botón del header es "Menu" con dos líneas que pasan a X y el panel abre debajo del header.
+- **Odontograma:** plugin `vite.dientes.ts` (sin `<style>` por diente), registrado en las dos configs de Vite. Reglas
+  en `design-reference/figma/README.md`, movimiento.
+
+### Un dato con ícono: ícono y rótulo en gris, valor en negro ([#289](https://github.com/JulianGerardi/red-dental-studio/pull/289))
+- Nuevas **`ICONO_DATO`** (`size-3.5`, `ink-muted`) y **`ROTULO_DATO`** (11 px, `ink-muted`) en `lib/estilos`; el valor
+  va en `ink`. Aplicadas en el panel del paciente, Insurance, Relationships, turnos (filas, cards, salas, `TarjetaTurno`,
+  ficha y popover), Treatments y Clinical Mode (planes y workflows).
+- `FichaFila` con `valor`: rótulo en gris y valor en negro (antes al revés). Fuera de la regla: íconos en caja, de
+  acción, de formulario y de estado. Regla en `design-reference/figma/README.md` (2026-11-30).
+
+### New employee: Link existing person con el buscador de personas ([#288](https://github.com/JulianGerardi/red-dental-studio/pull/288))
+- **`LinkExistingPerson`** pasa a `PersonSearchField`: resultados y persona elegida con `PersonaFila` (DOB y email como
+  chips), la elegida en `TARJETA_SELECCIONADA` con su ✕, igual que el guardián de New patient. Mismas props.
+- Se va *Reset selection* (repetía la ✕). Toda persona que se busca va con `PersonSearchField` + `chipsPersona`.
+
+### Lo elegido en buscadores con `TARJETA_SELECCIONADA` ([#287](https://github.com/JulianGerardi/red-dental-studio/pull/287))
+- **`ui/search-picker`** (Edit procedure Findings y Diagnostic, New procedure, Radiographic, Lab order, Referral,
+  Insurance defaults): lo vinculado deja el anillo azul y va con `TARJETA_SELECCIONADA`.
+- **Persona elegida** (`PersonSearchField`) y **Link existing person** (New employee): de borde azul a
+  `TARJETA_SELECCIONADA`. El botón de sacar o desvincular sobre lo elegido, hover blanco (`surface`).
+
+### Edit finding: Selected surface en fila con separador ([#286](https://github.com/JulianGerardi/red-dental-studio/pull/286))
+- **Bug:** con varias superficies, el rótulo se partía y la lista se salía de la card. `FilaDato` ahora no corta el
+  rótulo y el valor largo baja de línea adentro (vale para todas las filas de dato).
+- **Selected surface:** una al lado de la otra, separadas por una línea (`border-line`), en el orden de la rueda.
+
+### Microanimaciones: el activo acompaña al menú lateral y la pantalla entra sin cuadro en blanco ([#285](https://github.com/JulianGerardi/red-dental-studio/pull/285))
+- **`useIndicador`**: sólo viaja cuando cambia la selección; si cambia el tamaño del contenedor (menú lateral que se abre),
+  acompaña cuadro a cuadro en vez de perseguir al ítem.
+- **`revelar`**: los bloques de la pantalla se asientan juntos desde el 40 % (sin cuadro en blanco al navegar); las listas,
+  a 30 ms entre filas. Regla en `design-reference/figma/README.md` (2026-11-30, puntos 11, 12 y 19 a 21).
 
 ### Fecha junto a la pill, iconografía dental y filas de Existing / Planned ([#284](https://github.com/JulianGerardi/red-dental-studio/pull/284))
 - **`ui/fecha`** (nuevo): `<Fecha fecha="05/14/2026" />`, gris con calendario, al lado de la pill de findings y de las

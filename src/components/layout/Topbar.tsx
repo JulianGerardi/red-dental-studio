@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import {
-  PanelLeftOpen, PanelLeftClose, BellDot, ChevronDown,
+  BellDot, ChevronDown,
   CircleUserRound, CreditCard, CircleHelp, Info, LogOut, EyeOff, ArrowRight, CheckCheck, Moon, Sun,
 } from 'lucide-react'
 import { LocationSelector } from './LocationSelector'
@@ -40,8 +40,6 @@ export function Topbar({
   onAbrirNotificacion?: (id: string) => void
   onMarcarTodasLeidas?: () => void
 }) {
-  const ToggleIcon = expanded ? PanelLeftClose : PanelLeftOpen
-
   return (
     <header className="h-16 shrink-0 bg-surface sm:pr-6">
       {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
@@ -50,19 +48,20 @@ export function Topbar({
           Al bajar el ancho cae primero el saludo y después la location. */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 xl:gap-6">
       <div className="flex min-w-0 shrink-0 items-center gap-3.5">
-        {/* Sólo en celular abre el menú; desde md colapsar está al pie del Sidebar (header-sidebar.md, 2026-11-30). */}
+        {/* Sólo en celular abre el menú; desde md colapsar está al pie del Sidebar (header-sidebar.md, 2026-11-30).
+            Como el menú de ui.shadcn.com en celular: dos líneas que se cruzan en una X, con "Menu" al lado. */}
         <button
           type="button"
           onClick={onToggleSidebar}
-          aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          aria-label={expanded ? 'Close menu' : 'Open menu'}
           aria-expanded={expanded}
-          className={cn(
-            'flex size-8 items-center justify-center rounded-md border border-line bg-surface md:hidden',
-            'text-ink-soft transition-all duration-150 hover:bg-surface-muted',
-            'active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100',
-          )}
+          className="-ml-1.5 flex h-8 items-center gap-2 rounded-md px-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface-muted md:hidden"
         >
-          <ToggleIcon className="size-[18px] transition-transform duration-200" />
+          <span aria-hidden className="relative block size-4">
+            <span className={cn('absolute left-0.5 block h-[1.5px] w-3 rounded-full bg-current transition-all duration-(--duracion-media) ease-fluido', expanded ? 'top-[7px] rotate-45' : 'top-[5px]')} />
+            <span className={cn('absolute left-0.5 block h-[1.5px] w-3 rounded-full bg-current transition-all duration-(--duracion-media) ease-fluido', expanded ? 'top-[7px] -rotate-45' : 'top-[9.5px]')} />
+          </span>
+          Menu
         </button>
 
         <Saludo className="hidden lg:flex" />

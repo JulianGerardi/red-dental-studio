@@ -4,6 +4,7 @@ import { Globo } from '@/components/ui/globo'
 import type { Appointment } from './AppointmentCard'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
+import { ICONO_DATO } from '@/lib/estilos'
 import type { ResumenSala } from './dashboard-data'
 
 /* No bookings: hoy no tiene turnos, no que esté fuera de servicio (eso es Unavailable). Ver dashboard.md, 2026-11-19. */
@@ -124,7 +125,7 @@ export function LineaDelDia({ room, turnos, onSelect }: {
                   {hecho ? 'Complete' : enCurso ? 'In progress' : 'Upcoming'}
                 </span>
               </span>
-              <span className="text-ink-muted flex items-center gap-1 truncate text-[11px]"><User className="size-3 shrink-0" />{t.provider}</span>
+              <span className="flex items-center gap-1 truncate text-[11px] text-ink"><User className={ICONO_DATO} />{t.provider}</span>
             </span>
           </>
         )

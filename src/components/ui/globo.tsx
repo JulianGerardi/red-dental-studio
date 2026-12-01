@@ -22,13 +22,13 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, punto, cl
   punto?: boolean
   className?: string
 }) {
-  /* El globo rojo salta cuando sube la cuenta (llegó algo o se marcó sin leer); al cargar no. */
+  /* Salta cuando sube la cuenta (llegó algo, se aplicó un filtro, se marcó sin leer); al cargar no. */
   const previo = useRef(n)
   const [saltos, setSaltos] = useState(0)
   useEffect(() => {
-    if (aviso && n > previo.current) setSaltos((s) => s + 1)
+    if (n > previo.current) setSaltos((s) => s + 1)
     previo.current = n
-  }, [n, aviso])
+  }, [n])
   if (n <= 0 && valor === undefined) return null
   const nombre = n === 1 ? texto[0] : texto[1]
   const detalle = `${valor ?? n} ${nombre}`
@@ -54,7 +54,10 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, punto, cl
       {contenido}
     </span>
   ) : (
-    <span data-slot="globo" className={cn('inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap tabular-nums', className)}>
+    <span
+      key={saltos} data-slot="globo"
+      className={cn('inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap tabular-nums', saltos > 0 && 'motion-safe:animate-[salto_var(--duracion-lenta)_var(--ease-fluido)]', className)}
+    >
       <span aria-hidden className={invertido ? 'text-white/70' : 'text-ink-faint'}>·</span>
       <span className={cn('font-semibold', invertido ? 'text-white' : 'text-dash-blue')}>{contenido}</span>
     </span>

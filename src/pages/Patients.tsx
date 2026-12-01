@@ -116,7 +116,7 @@ export default function Patients() {
 
         {/* Mismo Panel que usa el Dashboard. Sin overflow-hidden acá: recortaba la sombra del panel (patients.md,
             2026-10-10); el scroll va adentro de cada panel, en ShowMore. */}
-        <div className="flex w-full flex-col gap-4 lg:min-h-[var(--alto-tabla,auto)] lg:w-[336px] lg:shrink-0">
+        <div className="flex w-full flex-col gap-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start lg:min-h-[var(--alto-tabla,auto)] lg:w-[336px] lg:shrink-0">
           <Panel title={<>Today appointments <Globo n={TURNOS_PATIENTS.length} texto={['appointment today', 'appointments today']} /></>} bodyClassName="gap-2 pt-0" className="shrink-0 [&>header]:min-h-10">
             {buscador(buscarTurno, setBuscarTurno, "Search today's appointments")}
             {turnosFiltrados.length === 0 ? (

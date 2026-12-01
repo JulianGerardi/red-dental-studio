@@ -1,6 +1,6 @@
 import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
-import { TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
+import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
@@ -102,10 +102,10 @@ export function InfoBlock({
       <dl className="mt-3 flex flex-col gap-3">
         {items.map(({ icon: Icon, label, value }) => (
           <div key={label}>
-            <dt className="flex items-center gap-2 text-xs font-medium text-ink">
-              <Icon className="size-3.5 shrink-0" /> {label}
+            <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}>
+              <Icon className={ICONO_DATO} /> {label}
             </dt>
-            <dd className="mt-0.5 text-[11px] text-ink-muted">{value}</dd>
+            <dd className="mt-0.5 text-[13px] text-ink">{value}</dd>
           </div>
         ))}
       </dl>
@@ -178,7 +178,9 @@ export function PatientSidePanel({
     <TooltipProvider delayDuration={150}>
     {/* lg:self-stretch: en columna baja hasta el final de la pantalla del paciente, sin hueco debajo (patient-dashboard.md,
         2026-10-13). */}
-    <aside className={cn(TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    {/* Al colapsar o expandir, el ancho se anima y lo que aparece entra con fade cuando el panel ya se abrió (`aparecer`,
+        index.css): un elemento que deja de estar oculto vuelve a correr su animación. */}
+    <aside className={cn(TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
         onClick={() => setColapsado((v) => !v)}
@@ -213,7 +215,7 @@ export function PatientSidePanel({
             />
           ))}
         </div>
-        <div className={cn('flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
+        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
           <p className="truncate text-lg font-bold text-ink">{name}</p>
           <Pill tone="success">
             Active
@@ -222,12 +224,12 @@ export function PatientSidePanel({
         </div>
       </div>
 
-      <div className={cn('mt-3 flex flex-col gap-2 sm:flex-row lg:flex-col', colapsado && 'lg:hidden')}>
+      <div className={cn('aparecer mt-3 flex flex-col gap-2 sm:flex-row sm:*:min-w-0 sm:*:flex-1 lg:flex-col', colapsado && 'lg:hidden')}>
         {notaPendiente ? <PendingSignatureButton onClick={() => setFirmar(true)} /> : <EncounterButton basePath={basePath} />}
         <Link
           to={`${basePath}/clinical-mode`}
           data-tour="pat-clinical-mode"
-          className={buttonClasses({ variant: 'tonal', className: 'w-full' })}
+          className={buttonClasses({ variant: 'tonal', className: 'degradado-ia w-full' })}
         >
           <Eye className="size-3.5" /> Clinical Mode
         </Link>
@@ -237,14 +239,14 @@ export function PatientSidePanel({
           disponibles como íconos: son contenido del panel, no adorno que se
           pueda esconder. General/Contact se leen desde un popover. */}
       {colapsado && (
-        <div className="mt-2 hidden flex-col items-center gap-1 lg:flex">
+        <div className="aparecer mt-2 hidden flex-col items-center gap-1 lg:flex">
           {/* Un pendiente no se pierde al colapsar: queda como ícono, igual que Clinical Mode. */}
           {notaPendiente && conTooltip('Pending signature', <PendingSignatureButton soloIcono onClick={() => setFirmar(true)} />)}
           {conTooltip('Clinical Mode', (
             <Link
               to={`${basePath}/clinical-mode`}
               aria-label="Clinical Mode"
-              className={buttonClasses({ variant: 'tonal', iconOnly: true })}
+              className={buttonClasses({ variant: 'tonal', iconOnly: true, className: 'degradado-ia' })}
             >
               <Eye className="size-4" />
             </Link>
@@ -302,7 +304,7 @@ export function PatientSidePanel({
           const contenido = (
             <>
               <Icon className={cn('size-4 shrink-0 lg:size-3.5', colapsado && 'lg:size-4')} />
-              <span className={cn(colapsado && 'lg:hidden')}>{key}</span>
+              <span className={cn('aparecer', colapsado && 'lg:hidden')}>{key}</span>
             </>
           )
           /* Colapsado el label va oculto por CSS, así que sin aria-label el
@@ -334,7 +336,7 @@ export function PatientSidePanel({
         Patient information
         <ChevronDown aria-hidden className={cn('size-4 text-ink-muted transition-transform', datosAbiertos && 'rotate-180')} />
       </button>
-      <div id="datos-paciente" className={cn('gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datosAbiertos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
+      <div id="datos-paciente" className={cn('aparecer gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datosAbiertos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
         <InfoBlock title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
         <InfoBlock title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
       </div>

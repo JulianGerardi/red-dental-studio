@@ -28,13 +28,15 @@ export function StatCard({ label, value, info, icon: Icon, interna, enFila, fila
     <div className={cn(
       'min-w-0 p-4', interna ? TARJETA_INTERNA : TARJETA_PANEL,
       enFila && 'row-span-2 grid grid-rows-subgrid gap-y-0',
+      /* En celular, la misma fila compacta de `filaSiNoEntra`: apiladas, cada card entera ocupaba 100px (README, Responsive, 2026-12-01). */
+      'max-sm:row-span-1 max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:px-3 max-sm:py-2.5',
       /* Las clases van enteras (Tailwind no lee las armadas con variables). */
       filaSiNoEntra && '[@container_hoy_(max-height:339px)]:flex [@container_hoy_(max-height:339px)]:flex-1 [@container_hoy_(max-height:339px)]:items-center [@container_hoy_(max-height:339px)]:gap-3 [@container_hoy_(max-height:339px)]:px-3 [@container_hoy_(max-height:339px)]:py-2',
       className,
     )}>
-      <div className={cn('flex min-h-9 items-center gap-2.5 self-start', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:min-w-0 [@container_hoy_(max-height:339px)]:flex-1 [@container_hoy_(max-height:339px)]:self-center')}>
+      <div className={cn('flex min-h-9 items-center gap-2.5 self-start max-sm:min-w-0 max-sm:flex-1 max-sm:self-center', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:min-w-0 [@container_hoy_(max-height:339px)]:flex-1 [@container_hoy_(max-height:339px)]:self-center')}>
         {Icon && (
-          <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-blue', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:size-8')}>
+          <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-blue max-sm:size-8', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:size-8')}>
             <Icon className="size-[18px]" aria-hidden />
           </span>
         )}
@@ -42,7 +44,7 @@ export function StatCard({ label, value, info, icon: Icon, interna, enFila, fila
         {info && <InfoTip title={label}>{info}</InfoTip>}
       </div>
       <p className={cn(
-        'mt-2 text-xl font-bold [overflow-wrap:break-word] text-dash-blue tabular-nums',
+        'mt-2 text-xl font-bold [overflow-wrap:break-word] text-dash-blue tabular-nums max-sm:mt-0 max-sm:shrink-0 max-sm:text-base max-sm:whitespace-nowrap',
         filaSiNoEntra && '[@container_hoy_(max-height:339px)]:mt-0 [@container_hoy_(max-height:339px)]:shrink-0 [@container_hoy_(max-height:339px)]:text-base [@container_hoy_(max-height:339px)]:whitespace-nowrap',
       )}><NumeroAnimado valor={value} /></p>
     </div>

@@ -17,7 +17,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { aviso } from '@/components/ui/toaster'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR } from '@/components/settings/ListaEditor'
+import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR, TARJETA_EDITOR_VACIO, useEditorALaVista } from '@/components/settings/ListaEditor'
 import { AssignmentsTab, cuantasAsignaciones } from '@/components/finance/Assignments'
 import { CompareFeesDrawer } from '@/components/finance/CompareFeesDrawer'
 import { MoneyInput } from '@/components/finance/fields'
@@ -319,7 +319,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
   /* Current fee: lo que rige hoy, al lado de lo que se está cargando. */
   const referencia = (modo === 'newver' || modo === 'draft' || modo === 'scheduled') && activa ? activa.precios : undefined
   /* Sin casillas y con New fee como texto que se edita al tocarlo, como red.dev (settings-billing.md, 2026-11-25). */
-  const columnas = cn('grid items-center gap-3', referencia ? 'grid-cols-[64px_1fr_96px_120px]' : 'grid-cols-[64px_1fr_120px]')
+  const columnas = cn('grid items-center gap-3', referencia ? 'grid-cols-[52px_1fr_72px_88px] sm:grid-cols-[64px_1fr_96px_120px]' : 'grid-cols-[52px_1fr_88px] sm:grid-cols-[64px_1fr_120px]')
   const filas = PROCEDIMIENTOS.filter((p) => `${p.code} ${p.label}`.toLowerCase().includes(q.trim().toLowerCase()))
 
   const pie = !edita || pestana === 'Assignments' ? null
@@ -498,6 +498,7 @@ export function SettingsFeeSchedules() {
   const acciones = useAccionesArancel()
   const [comparar, setComparar] = useState<Arancel | null>(null)
   const elegido = aranceles.find((a) => a.id === feeId)
+  const verEditor = useEditorALaVista(feeId)
 
   const pasa = (a: Arancel) => (estado === 'All' ? true : estado === SIN_FILTRO ? a.estado !== 'Archived' : a.estado === estado)
   const visibles = aranceles
@@ -510,7 +511,7 @@ export function SettingsFeeSchedules() {
   return (
     <div className={cn('@container', PADDING_PAGINA)}>
       <BillingHeader accion={<Button size="md" onClick={() => navigate(`${LISTA_ARANCELES}/new`)}><Plus /> New fee schedule</Button>} />
-      <div className={GRILLA_LISTA_EDITOR}>
+      <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
         <PanelLista
           titulo="Fee schedules" q={q} onQ={setQ} placeholder="Search fee schedules" vacio={visibles.length === 0}
           filtro={(
@@ -547,7 +548,7 @@ export function SettingsFeeSchedules() {
         {elegido
           ? <FeeScheduleEditor key={elegido.id} arancel={elegido} />
           : (
-            <div className={TARJETA_EDITOR}>
+            <div className={TARJETA_EDITOR_VACIO}>
               <EmptyState icon={ReceiptText} title="No fee schedule selected" detail="Select a fee schedule from the list on the left or create one with New fee schedule." className="py-16" />
             </div>
           )}

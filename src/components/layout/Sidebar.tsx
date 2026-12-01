@@ -2,11 +2,10 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   GalleryVerticalEnd, House, Users, CalendarRange, CreditCard,
-  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, Bot, PanelRightClose, PanelLeftClose, PanelLeftOpen,
+  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftClose, PanelLeftOpen,
   ChevronRight, ChevronDown, type LucideIcon,
 } from 'lucide-react'
 import { SETTINGS_NAV } from '@/data/settings-nav'
-import { useHelp } from '@/components/help/HelpProvider'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
@@ -66,7 +65,6 @@ export function Sidebar({
   /** Colapsar / expandir desde el bloque del logo. */
   onToggle?: () => void
 }) {
-  const { confibotAbierto, toggleConfibot } = useHelp()
   const { pathname } = useLocation()
   const vista = useContext(NavigationPreview)
 
@@ -105,7 +103,7 @@ export function Sidebar({
       {expanded && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 md:hidden"
           aria-hidden
         />
       )}
@@ -114,10 +112,11 @@ export function Sidebar({
         className={cn(
           /* El scroll va sólo en mobile: en desktop un overflow acá recorta el
              menú flotante de Settings, que se sale del ancho del rail. */
-          'flex h-svh flex-col bg-surface transition-[width,transform] duration-200',
+          'flex flex-col bg-surface transition-[width,transform] duration-200 max-md:h-[calc(100svh-4rem)] md:h-svh',
           'max-md:overflow-y-auto md:overflow-visible',
-          /* Mobile: panel fijo que entra desde la izquierda. Sigue en 234: tapa el contenido en vez de correrlo. */
-          'fixed top-0 left-0 z-50 w-[234px]',
+          /* Mobile: panel fijo que entra desde la izquierda, debajo del header (su botón Menu pasa a X, como ui.shadcn.com).
+             Sigue en 234: tapa el contenido en vez de correrlo. */
+          'fixed top-16 left-0 z-50 w-[234px] md:top-0',
           expanded ? 'translate-x-0' : '-translate-x-full',
           /* Desde md vuelve a ser una columna del layout. El z-index explicito
              no es decorativo: `position: sticky` arma su propio contexto de
@@ -136,7 +135,7 @@ export function Sidebar({
           El logo es el botón de colapsar (header-sidebar.md, 2026-11-30). */}
       <div
         className={cn(
-          'bg-dash-blue-hover flex h-16 shrink-0 items-center gap-3 px-6 text-white',
+          'bg-dash-blue-hover flex h-16 shrink-0 items-center gap-3 px-6 text-white max-md:hidden',
           expanded ? '' : 'md:justify-center md:px-0',
         )}
       >
@@ -177,7 +176,7 @@ export function Sidebar({
         )}
       >
         <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted" />
-        <Deslizador estado={indicador} velocidad="media" className="rounded-md bg-dash-blue" />
+        <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue" />
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <ConTooltip key={to} label={label} mostrar={!expanded} abierto={vista.tooltip === label}>
             <NavLink to={to} end={end} aria-label={label} data-fluido className={itemFluido(activa(to, end))}>
@@ -186,22 +185,7 @@ export function Sidebar({
             </NavLink>
           </ConTooltip>
         ))}
-        {/* No es una ruta: abre y cierra la misma hoja de chat que el botón flotante de
-            Confibot. Activo muestra el ícono de colapsar, así se lee que otro clic la cierra (help.md, 2026-10-27). */}
-        <ConTooltip label={confibotAbierto ? 'Hide Confibot' : 'Confibot'} mostrar={!expanded}>
-          <button
-            type="button"
-            aria-label="Confibot"
-            aria-pressed={confibotAbierto}
-            data-confibot-toggle
-            data-fluido
-            onClick={toggleConfibot}
-            className={cn(itemFluido(confibotAbierto), confibotAbierto && 'bg-dash-blue')}
-          >
-            {confibotAbierto ? <PanelRightClose className="size-4 shrink-0" /> : <Bot className="size-4 shrink-0" />}
-            <span className={cn(expanded ? '' : 'md:hidden')}>Confibot</span>
-          </button>
-        </ConTooltip>
+        {/* Confibot salió del menú: se abre desde su pestaña del borde derecho (help.md, 2026-12-01). */}
       </nav>
 
       {/* Settings va al pie del rail, en el mismo lugar colapsado y expandido:

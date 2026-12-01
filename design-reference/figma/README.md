@@ -351,6 +351,60 @@ Decisiones que valen la pena anotar:
   para que el nombre no se recortara, pero rompía la lectura de la card: la
   fila de acciones es parte de su identidad. El nombre se recorta con elipsis.
 
+### Revisión de celular y tablet (2026-12-01)
+
+Pedido de Julián: recorrer pantalla por pantalla en celular y tablet y reacomodar. Relevado con Playwright a 375×812 y
+768×1024 sobre 31 rutas: desborde de documento **0 en todas**, antes y después. Lo que sí estaba mal, y cómo quedó:
+
+- **Pestañas flotantes (Patients, Confibot) en celular:** a media altura tapaban los primeros kebabs y Filter de cada
+  card. Su lugar por defecto pasa a ~194px del pie, por encima de la franja de FAB y pies fijos (Cancel/Save). Si el
+  usuario las arrastró, se respeta su lugar. Desde `sm` no cambia.
+- **Filas de Pending task:** el ⋮ quedaba afuera de la card. En celular, vencimiento, PDF y ⋮ van en un renglón y
+  *Complete this task* abajo a lo ancho (como `PendingTaskCard`).
+- **Ficha del paciente en tablet:** *Clinical Mode* se salía de la card (los dos botones en fila con `w-full`); ahora
+  se reparten el ancho.
+- **Pending documents / Pending task del Patient Dashboard:** debajo de `lg` las dos cards se igualaban en alto (flex-1
+  sin alto del que tirar) y quedaba un hueco de cientos de px. El alto fijo con scroll adentro queda sólo en columna
+  (`lg`); debajo, "Show N more" como Appointments.
+- **Settings → Billing (Fee schedules, Coverage tables) y Consents:** apilado, el "nada elegido" decía *from the list
+  on the left* debajo de la lista: sólo se ve con dos columnas. Al elegir un ítem en celular, la página baja al editor.
+- **Pie del editor (`PieEditor`) con tres botones:** en celular no entraban (*Cancel* cortado). *Save as draft* va
+  arriba a lo ancho y Cancel queda junto a la principal (la regla de abajo se respeta). La tabla de New fee schedule
+  angosta Code y Fee para que la descripción no quede de a una palabra por renglón.
+- **Métricas (`StatCard`) en celular:** apiladas, cada card medía 100px. Usan la fila compacta que ya tenía
+  `filaSiNoEntra` (ícono, rótulo, ⓘ y valor a la derecha): Billing y el Ledger.
+- **Acciones del Ledger y de Billing en celular:** los tres botones quedaban con anchos dispares; van a lo ancho.
+- **Portada de Settings y Roles en celular:** ícono al costado del título en vez de arriba (la portada medía ~1.700px).
+- **Odontograma del Overview de Clinical Mode:** la librería muestra *Upper/Lower arch* desde 600px para abajo, pero
+  acá no filtra (se ven las dos arcadas, con scroll de costado) y quedaba cortado: se oculta.
+
+**A validar con usuarios:** si recepción encuentra las pestañas flotantes en su nuevo lugar en el celular; si el scroll
+de costado del odontograma se descubre sin una pista.
+
+**Segunda vuelta, toda la app (2026-12-01).** Un recorrido automático entró a cada ruta (también los detalles de
+Locations, Employees, Roles, Fee schedules, Carriers e Insurance plans, Coverage tables y la Clinical Note), a cada
+pestaña, a cada drawer y menú que abre un botón (New…, Filter, Columns, pagos del Ledger) y a cada pestaña de Clinical
+Mode, a 375 y 768: 268 estados, con detección de controles fuera de su card, recortados o pisados, y revisión visual.
+Lo que salió:
+
+- **Periodontal (Clinical Mode):** las 16 columnas de dientes en `fr` quedaban de ~7px en celular y se pisaban en
+  tablet. La grilla tiene un mínimo de 900px y scrollea de costado, con el rótulo de la fila fijo.
+- **`ui/alert` con acción** (Create new version del fee schedule): en angosto el botón aplastaba el texto a una
+  palabra por renglón. Ahora la acción baja a otro renglón cuando no entra.
+- **Pie de Consents:** Preview, Cancel y Save vuelven a entrar en un renglón en celular (antes ocupaba dos).
+
+**Tablet (2026-12-01).** Las 31 rutas a 820 (iPad vertical), 1024 y 1180 (iPad horizontal); ninguna se desborda. Lo
+que no aprovechaba el ancho:
+
+- **Dashboard:** de 768 a 1023 iba todo en una columna con cards de punta a punta, y de 1024 a 1279 Rooms quedaba sola
+  en media fila. Desde `md` Appointments y Waiting room van de a dos y Rooms a lo ancho debajo, con las salas de a dos
+  cuando el panel pasa de 36rem (`@container`). Desde 1280, las tres columnas de siempre.
+- **Billing:** Find Patient y Today, que debajo de `lg` van bajo la tabla, se ponen de a dos en tablet.
+- **Patients:** Today appointments y Recent patients, de a dos debajo de la tabla en tablet.
+- **Treatments del paciente:** dos columnas de cards desde `md` (antes una por fila a todo el ancho).
+- Al girar el iPad la ficha del paciente se reacomoda bien (690 → 218px el panel). Ojo al capturar: la captura de página
+  completa de Playwright cambia el tamaño de la ventana y el panel queda ancho en la imagen; se capturó con ventana alta.
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso
@@ -1081,10 +1135,11 @@ Julián pidió microanimaciones "que le den vida a la app", con fluidfunctionali
 (Sidebar y Tabs), lo aprobó y pidió sumar las estrellas y los steppers. Sin historia de Jira: es una regla visual del
 design system.
 
-1. **Tres velocidades y una curva, en `index.css`:** `--duracion-rapida` 80 ms (hover, tooltips), `--duracion-media`
-   160 ms (menús, popovers, pestañas, paneles flotantes chicos), `--duracion-lenta` 240 ms (drawers, hojas, pasos) y
-   `ease-fluido`. **Salir es un escalón más rápido que entrar:** `--duracion-salida-media` 120 ms y
-   `--duracion-salida-lenta` 160 ms. Las ~20 animaciones sueltas de entrada (100 a 260 ms, cuatro curvas) se pasaron a
+1. **Tres velocidades y una curva, en `index.css`:** `--duracion-rapida` 120 ms (hover, tooltips), `--duracion-media`
+   220 ms (menús, popovers, pestañas, paneles flotantes chicos), `--duracion-lenta` 320 ms (drawers, hojas, pasos, el
+   activo de tabs y menú lateral) y `ease-fluido`. **Salir es un escalón más rápido que entrar:**
+   `--duracion-salida-media` 160 ms y `--duracion-salida-lenta` 220 ms. *(Subidas el 2026-11-30 desde 80/160/240: a
+   Julián las animaciones le resultaban rápidas.)* Las ~20 animaciones sueltas de entrada (100 a 260 ms, cuatro curvas) se pasaron a
    estos tokens. Quedan con su tiempo las coreografías propias: tours, Login, Confibot, `session-live`, `col-hint`,
    `paciente-entra`.
 2. **Fondo que se desliza (`lib/movimiento`):** en una lista, el hover es un solo fondo que viaja de un ítem a otro en vez
@@ -1117,11 +1172,12 @@ los 440 ms del stepper no demoran a quien avanza rápido.
 10. **Métricas (`StatCard`, `StatStrip`):** al cambiar, el número rueda hasta el valor nuevo (400 ms) y conserva lo de
     alrededor ("$", "%", decimales, comas). Si cambia el formato (un texto), salta directo. Al llegar a la pantalla no
     rueda.
-11. **Entrada de pantalla (`revelar` en `<main>`):** al llegar a una pantalla, sus bloques aparecen de a uno, 60 ms
-    entre sí y hasta 8, sólo con fade: nada se desplaza ni se mueve con el scroll (una app de todos los días se asienta
-    una vez). Cambiar de sub-ruta dentro de la misma pantalla no lo repite.
-12. **Listas (`revelar-items`):** las filas de Notifications y del panel de la campana entran de a una (40 ms, hasta 8).
-    `ui/data-table` hace lo mismo al pasar del skeleton (`loading`) a las filas.
+11. **Entrada de pantalla (`revelar` en `<main>`):** al llegar a una pantalla, sus bloques se asientan juntos, del 40 % al
+    100 % de opacidad en 160 ms, sólo con fade: nada se desplaza ni se mueve con el scroll. Cambiar de sub-ruta dentro de
+    la misma pantalla no lo repite. *(Corregido el mismo día: antes arrancaban en 0 y de a uno, y al navegar quedaba un
+    cuadro en blanco y los bloques aparecían de a uno; Julián lo vio trabado.)*
+12. **Listas (`revelar-items`):** las filas de Notifications y del panel de la campana entran de a una (30 ms, hasta 8,
+    desde el 40 %). `ui/data-table` hace lo mismo al pasar del skeleton (`loading`) a las filas.
 13. Lo que tiene su propia animación de entrada la conserva: `revelar` va en una capa sin especificidad.
 
 **Fase 5 (2026-11-30, mismo día):** lo que faltaba, y el texto del activo.
@@ -1143,3 +1199,114 @@ los 440 ms del stepper no demoran a quien avanza rápido.
     globo rojo de la campana salta cuando sube la cuenta, nunca al cargar.
 18. **Rango de fechas (`MonthCalendar`):** la franja sigue por detrás de los dos extremos hasta su mitad, así el rango se
     lee como una sola banda, y cambia a la velocidad rápida mientras sigue al mouse.
+
+**Fluidez (2026-11-30, mismo día):** Julián vio partes de la app trabadas. Medido cuadro a cuadro (Playwright, CPU normal
+y frenada 4x), lo que se veía trabado era:
+
+19. **El activo que persigue a su ítem:** cuando cambia el tamaño del contenedor (el menú lateral que se abre o se cierra),
+    el fondo azul relanzaba su viaje de 160 ms en cada cuadro y quedaba atrás del ítem. Ahora sólo viaja cuando cambia la
+    selección; si lo que cambió es el tamaño, acompaña cuadro a cuadro (`useIndicador`).
+20. **El cuadro en blanco al navegar:** ver el punto 11.
+21. **Clinical mode al abrir Exams** (Julián lo seguía viendo trabado): dos causas, ninguna de las animaciones.
+    - Cada diente de `react-advanced-odontogram` traía su propio `<style>`, y cada uno que entra hace recalcular los estilos
+      de toda la página. `vite.dientes.ts` los saca al armar la app y la regla (`[data-active="0"]`) vive una sola vez en
+      `odontogram-scoped.css`.
+    - `CarasLinguales` volvía a clonar los 12 dientes linguales en cada cambio de clase del odontograma, cuadro a cuadro
+      mientras cargaba. Ahora sólo los clona si cambió su SVG o la librería avisó un cambio; si no, sólo acompaña la
+      selección.
+    - Con la CPU frenada 4x: de unas 12 tareas largas de ~120 ms seguidas a 3, de 40 a 76 ms.
+
+**Cierres y despliegues (2026-11-30, mismo día):**
+
+22. **Las cruces de cerrar** giran un cuarto de vuelta con el mouse encima y se achican al apretar (toda `.lucide-x` dentro
+    de un botón o link, en `index.css`).
+23. **Drawer:** entra desde el borde derecho entero (240 ms) y sale hacia él (160 ms); sus secciones suben de a una detrás
+    del panel (`desplegar`, 40 ms entre sí). Cada paso conserva su propia entrada.
+24. **La ficha del turno** (Dashboard y Scheduling): crece desde el borde de la card que la abrió, a la altura de su centro
+    (`origenFicha` en `lib/anclaje`), con el contenido subiendo detrás, y la X, Escape o el clic afuera la hacen volver
+    hacia la card (`useSalida` en `lib/movimiento`). En celular, la hoja baja al cerrarse. Tocar otra card con una abierta
+    abre la nueva; los links que llevan a otra pantalla cierran de una.
+
+**Ritmo y momentos (2026-11-30, mismo día):** a Julián las animaciones le resultaban rápidas.
+
+25. **Más lentas en general:** los tokens del punto 1 subieron ~40 % y los tiempos que dependen de ellos (cierre del
+    drawer, `useSalida`, la regla verde del stepper) los acompañan. La cruz gira en 320 ms y el activo de tabs, botoneras y
+    menú lateral viaja en 320 ms (`velocidad="lenta"`).
+26. **Resultados de búsqueda y filtros (`useEntrantes`):** en `ui/data-table` y `ui/search-picker`, lo que aparece al
+    buscar, filtrar o cambiar de página sube de a uno (35 ms entre sí); lo que ya se veía no se mueve. Al montar no anima.
+27. **Filtros:** el tilde de la opción salta al elegirla (`ui/dropdown-menu`), el botón pasa a azul con fade y el contador
+    salta cuando sube (`ui/globo`, ahora en todos los contadores, no sólo la campana).
+28. **Botones con flecha →:** la flecha avanza y vuelve mientras el mouse está encima, salvo los que llevan `anillo`
+    (punto 30). El reloj de la card del turno no se anima.
+29. **Entrada a Clinical mode** (`EntradaClinica`, con el video de referencia que pasó Julián, en blanco y azul; se
+    probaron también un brillo en el contorno y un skeleton, y eligió este). **Sólo la primera vez de la sesión**
+    (`sessionStorage`); las siguientes, el contenido sube sin demora. Una grilla de puntos grises en canvas donde dos
+    manchas de luz se mueven y agrandan y pintan de `dash-blue` los puntos que pasan por debajo. En el centro brilla
+    *Preparing Clinical mode* y después *Loading the dental chart*, con el porcentaje debajo (va con el tiempo de la
+    animación, no con una carga real). A los 2,4 s se funde, el contenido sube y la capa se desmonta. Con movimiento
+    reducido no aparece. Sin colores nuevos.
+30. **`anillo`, el trazo del foco con el mouse encima:** el de la card del turno (2 px, separado 2 px), en el color del
+    botón (`--anillo`, verde si no se dice). Lo llevan Start encounter (ficha del turno y barra de Clinical mode; Resume,
+    Complete y Completed no), los badges CC y TR de Clinical mode (verde o rojo según estén completos) y las acciones del
+    turno: Check in, Check out y Cancel en cards y filas del Dashboard (`ANILLO_TURNO`) y Check in en la ficha de
+    Scheduling. Va en `@layer components` para que el foco con teclado le gane. *Cancel encounter* usa la variante
+    `destructive` del menú.
+31. **Menú del Patient dashboard:** al colapsar o expandir, el ancho se anima (320 ms) y lo que aparece entra con fade
+    cuando el panel ya se abrió (`aparecer`).
+32. **Alertas (`ui/alert`):** la caja sube al aparecer y el ícono llama la atención según el tono: se sacude (warning,
+    danger), salta el tilde (success) o da un saltito (info, neutral). **Banner de avisos:** el ícono queda quieto
+    (Julián, 2026-12-01; antes se sacudía) y, al pasar con ‹ ›, el aviso nuevo entra desde el lado hacia el que se pasó.
+33. **Clinical Mode (`degradado-ia`, 2026-12-01):** con el mouse encima, el fondo del botón tonal del menú del paciente
+    (abierto y colapsado) es un degradado que corre, estilo IA, en los azules del mismo botón (`info-bg`,
+    `info-strong-bg`, `info-line` y un toque de `dash-blue`): el más fuerte es `info-line`, para que el texto azul no
+    baje de 4,5:1. Sin colores nuevos; con movimiento reducido queda quieto.
+
+
+## Lo elegido en un buscador, con la regla *Seleccionado* (2026-11-30)
+
+Julián: en Edit procedure (pestañas Findings y Diagnostic) el hover de las cards elegidas iba de otra manera. Sin
+historia de Jira (regla visual).
+
+1. **`ui/search-picker`**: lo vinculado o elegido iba en card blanca con anillo azul (el dibujo que la regla
+   *Seleccionado* reemplazó) y sin cambio con el mouse. Ahora es `TARJETA_SELECCIONADA`, como en el resto de las cards.
+   Vale para todos sus usos: Edit procedure, New procedure, New condition (Radiographic), Lab order, Referral e Insurance
+   defaults.
+2. **La persona elegida** (`PersonSearchField` de `form.tsx`: guardián, relaciones, seguros) y la de *Link existing
+   person* (New employee) tenían borde azul (y la segunda, celeste con borde): pasan a `TARJETA_SELECCIONADA`. Con error,
+   la primera conserva el borde rojo sobre blanco.
+3. **El botón de sacar o desvincular** que está sobre lo elegido tiene hover blanco (`surface`): está sobre un fondo de
+   color (*Globos y hovers*, punto 2). Sobre la card con error, sigue el gris.
+
+## Regla: un dato con ícono, un solo dibujo (2026-11-30)
+
+Julián preguntó si las cards de Relationships estaban alineadas en el color de los íconos. Medido en la app publicada,
+cada pantalla usaba otro gris para el ícono de un dato (Date of birth, Phone, Carrier, la hora…): negro con rótulo negro
+y valor gris en el panel del paciente, `ink-muted` en Relationships, `ink-muted` con rótulo `ink-faint` en Insurance,
+`ink-faint` en la ficha del turno, `ink-medium` en las filas y cards de turnos, azul en el pie de Treatments. Julián
+aprobó la recomendación. Sin historia de Jira (regla visual).
+
+1. **Ícono y rótulo en el mismo gris, el valor en negro.** `ICONO_DATO` (`size-3.5`, `ink-muted`) y `ROTULO_DATO`
+   (11 px, `ink-muted`) en `lib/estilos`; el valor en `ink`. El dato es lo que se lee; el rótulo y el ícono lo nombran.
+   La referencia son las cards de Relationships.
+2. **Pasaron a la regla:** el panel del paciente (General y Contact: el rótulo deja de ir en negro y el valor pasa a
+   negro, 13 px), Insurance → *Select a subscription* (`FilaDato`: ícono de 16 a 14 y rótulo de `ink-faint` a
+   `ink-muted`), `FichaFila` de la ficha del turno, la hora de las filas del Dashboard (`DashboardRows`), la card grande
+   de turno (`AppointmentCard`: provider, sala y hora, con el texto en negro), el horario de Appointment details,
+   `TarjetaTurno` (de 12 a 14 px; cuándo y dónde, en negro) y el pie de los planes de Treatments (*Created on*, *Total amount*: de azul a gris).
+   En una segunda pasada, Dashboard y Clinical Mode: el popover del paciente (*Reason for visit* y las filas de
+   `FichaFila` con valor: rótulo gris y valor negro, antes al revés), el provider de los turnos de una sala
+   (`OperatoryCard`), la card compacta de turno, el pie de los planes de Clinical Mode (`TreatmentPlanList`, de azul a
+   gris) y el tipo y la fecha de los workflows de Treatment (de 12 a 14 px).
+3. **No entra:** los íconos en caja (`CAJA_ICONO`, el cuadrado gris de `DatosHallazgo`, las `StatCard` del estimado),
+   los de acción (`ICONO_SUELTO`, el botón de la cita de una visita), los de un campo de formulario (el sobre del Login),
+   los que dicen un estado con su color (*Credentials expired*, *Reviewed*) y los que van sobre la radiografía.
+   Tercera pasada (barrido de todas las rutas con Playwright, 2026-12-01): la card de Patients (email: de 12 a 14 px,
+   en negro), *Coordination order* de Insurance y las filas de *Manage subscription* (`FilaLectura`: ícono de 16 a 14,
+   rótulo de `ink-faint` a `ink-muted`) y los íconos de `Assignments` de los fee schedules (de `ink-faint` a `ink-muted`).
+   Quedan afuera el documento de consentimiento (`ConsentDocument`, es el documento que se firma, con su propio
+   formato), la cuenta al pie de Account y la ayuda *Drag column edges* de las tablas.
+4. **Fecha de un registro al lado de su título, todo en gris:** la `Fecha` de findings (elegida por Julián,
+   clinical-mode.md 2026-11-30) y la fecha y el tipo de un workflow. Es metadato del registro, no un dato de la card.
+
+**A validar con usuarios:** en el panel del paciente, si recepción busca los datos por el rótulo (antes en negro) o por
+el valor; con el valor en negro se lee primero el dato.

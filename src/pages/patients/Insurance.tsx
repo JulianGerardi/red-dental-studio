@@ -18,7 +18,7 @@ import {
   type PlanPaciente, type RelacionPlan, type Suscripcion,
 } from '@/data/insurance'
 import { aviso } from '@/components/ui/toaster'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL, TABLA_LINK, BOTON_BORRAR } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, TABLA_LINK, BOTON_BORRAR } from '@/lib/estilos'
 import { OBLIGATORIO } from '@/lib/validacion'
 import { Switch as SwitchUI } from '@/components/ui/switch'
 
@@ -70,9 +70,9 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
 export function FilaDato({ icon: Icon, label, value, loading }: { icon: typeof ShieldHalf; label: string; value: string; loading?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <Icon className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+      <Icon className={ICONO_DATO} />
       <span className="min-w-0 leading-tight">
-        <span className="block text-[11px] text-ink-faint">{label}</span>
+        <span className={`block ${ROTULO_DATO}`}>{label}</span>
         {loading
           ? <span aria-hidden className="mt-1 block h-3 w-24 animate-pulse rounded bg-surface-muted" />
           : <span className="block truncate text-[13px] text-ink">{value}</span>}
@@ -263,9 +263,9 @@ export default function Insurance() {
                   {/* El orden lo calcula el sistema (ordenSiguiente): sólo se muestra. Antes había, además, un select con el
                       mismo rótulo (anomalías 62 y 63); red.dev ya no lo tiene. */}
                   <div className="mt-4 flex items-center gap-2.5 rounded-md bg-info-bg px-3 py-2">
-                    <CreditCard className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+                    <CreditCard className={ICONO_DATO} />
                     <span className="leading-tight">
-                      <span className="block text-[11px] text-ink-faint">Coordination order</span>
+                      <span className={`block ${ROTULO_DATO}`}>Coordination order</span>
                       <span className="block text-[13px] text-ink">{orden}</span>
                     </span>
                   </div>

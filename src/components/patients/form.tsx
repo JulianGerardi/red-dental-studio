@@ -632,7 +632,7 @@ export function PersonSearchField({
       <FieldLabel required={required}>{label}</FieldLabel>
       {elegida ? (
         <div className="relative">
-          <div className={cn('flex items-center gap-3 rounded-lg border bg-surface p-3 pr-11', error ? 'border-field-error' : 'border-dash-blue', disabled && 'opacity-40')}>
+          <div className={cn('flex items-center gap-3 rounded-lg p-3 pr-11', error ? 'border border-field-error bg-surface' : TARJETA_SELECCIONADA, disabled && 'opacity-40')}>
             <PersonaFila nombre={nombreDe(value)} subtitulo={subtitulo?.(value)} chips={chips?.(value)} />
           </div>
           {!disabled && (
@@ -640,7 +640,7 @@ export function PersonSearchField({
               type="button"
               aria-label={`Remove ${label}`}
               onClick={() => { onChange?.(''); setActiva(0); setAbierto(false); requestAnimationFrame(() => inputRef.current?.focus()) }}
-              className="absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue"
+              className={cn('absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue', error ? 'hover:bg-surface-muted' : 'hover:bg-surface')}
             >
               <X className="size-4" />
             </button>

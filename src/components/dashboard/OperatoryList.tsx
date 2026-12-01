@@ -18,13 +18,16 @@ export function OperatoryList({ rooms, turnos, dia, onSelect }: {
   const alternar = (name: string) => setAbiertas((a) => (a.includes(name) ? a.filter((x) => x !== name) : [...a, name]))
   if (rooms.length === 0) return null
   return (
-    <div role="group" aria-label="Rooms" className="flex flex-col gap-2.5">
-      {rooms.map((r) => (
-        <OperatoryCard
-          key={r.name} room={r} turnos={turnos.filter((t) => t.operatory === r.name)} resumen={dia && resumenSala(r, dia)}
-          abierta={abiertas.includes(r.name)} onToggle={() => alternar(r.name)} onSelect={onSelect}
-        />
-      ))}
+    // Con el panel a lo ancho (tablet), las salas de a dos (README, Responsive, 2026-12-01).
+    <div className="@container">
+      <div role="group" aria-label="Rooms" className="grid gap-2.5 @xl:grid-cols-2 @xl:items-start">
+        {rooms.map((r) => (
+          <OperatoryCard
+            key={r.name} room={r} turnos={turnos.filter((t) => t.operatory === r.name)} resumen={dia && resumenSala(r, dia)}
+            abierta={abiertas.includes(r.name)} onToggle={() => alternar(r.name)} onSelect={onSelect}
+          />
+        ))}
+      </div>
     </div>
   )
 }

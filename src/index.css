@@ -260,11 +260,11 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   /* Movimiento: tres velocidades y una curva; el cierre va un escalón más rápido (propuesta de microanimaciones). */
-  --duracion-rapida: 80ms;
-  --duracion-media: 160ms;
-  --duracion-lenta: 240ms;
-  --duracion-salida-media: 120ms;
-  --duracion-salida-lenta: 160ms;
+  --duracion-rapida: 120ms;
+  --duracion-media: 220ms;
+  --duracion-lenta: 320ms;
+  --duracion-salida-media: 160ms;
+  --duracion-salida-lenta: 220ms;
   --ease-fluido: cubic-bezier(0.22, 1, 0.36, 1);
 
   --color-dash-blue: #1d56bc;
@@ -588,6 +588,26 @@ body { font-family: var(--font-sans); }
   to   { transform: translateX(0);    opacity: 1; }
 }
 
+/* Ficha del turno: crece desde la card que la abrió y vuelve hacia ella (lib/anclaje, origenFicha). */
+@keyframes ficha-in {
+  from { opacity: 0; transform: translateX(var(--ficha-dx, 0)) scale(.92); }
+}
+@keyframes ficha-out {
+  to { opacity: 0; transform: translateX(var(--ficha-dx, 0)) scale(.95); }
+}
+@keyframes sheet-out {
+  to { transform: translateY(100%); }
+}
+/* Drawer: entra desde el borde derecho entero y sale hacia él; el contenido sube de a bloques detrás del panel. */
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+}
+@keyframes drawer-out {
+  to { transform: translateX(100%); }
+}
+@keyframes subir {
+  from { opacity: 0; transform: translateY(6px); }
+}
 @keyframes panel-out {
   from { transform: translateX(0);    opacity: 1; }
   to   { transform: translateX(24px); opacity: 0; }
@@ -689,7 +709,7 @@ body { font-family: var(--font-sans); }
 }
 /* Entrada de pantalla y de listas: sólo fade, sin desplazar (app de uso diario: se asienta una vez). */
 @keyframes revelar {
-  from { opacity: 0; }
+  from { opacity: .4; }
 }
 /* Scheduling: el turno nuevo o movido se asienta en su lugar con un anillo azul que se abre (TurnoCalendario). */
 @keyframes turno-llega {
@@ -699,6 +719,12 @@ body { font-family: var(--font-sans); }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-recien] { animation: turno-llega 520ms var(--ease-fluido); }
+}
+@keyframes vuelta {
+  to { transform: rotate(360deg); }
+}
+@keyframes avanzar {
+  50% { transform: translateX(3px); }
 }
 /* Globo de la campana cuando sube la cuenta. */
 @keyframes salto {
@@ -721,8 +747,43 @@ body { font-family: var(--font-sans); }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(button, a):hover > .lucide-sparkles { animation: chispa 520ms var(--ease-fluido); }
+  /* Las cruces de cerrar giran un cuarto de vuelta con el mouse encima y se achican al apretar. */
+  .lucide-x { transition: transform var(--duracion-lenta) var(--ease-fluido); }
+  :is(button, a):hover > .lucide-x { transform: rotate(90deg); }
+  :is(button, a):active > .lucide-x { transform: rotate(90deg) scale(.8); transition-duration: var(--duracion-rapida); }
   :is(button, a):hover .lucide-star { transform: rotate(-14deg) scale(1.1); }
   .lucide-star { transition: transform var(--duracion-rapida) var(--ease-fluido); }
+  /* Botones con flecha →: avanza y vuelve mientras el mouse está encima (los de `anillo` no). */
+  :is(button:not(:disabled):not(.anillo), a):hover > .lucide-arrow-right { animation: avanzar 900ms var(--ease-fluido) infinite; }
+}
+/* Start encounter, CC/TR y las acciones del turno (Check in, Check out, Cancel): con el mouse encima aparece el trazo
+   del foco de la card del turno (2 px, separado 2 px) en el color del botón (`--anillo`, verde si no se dice). En
+   components: el foco con teclado (utilities) le gana. */
+@layer components {
+  .anillo { outline: 2px solid transparent; outline-offset: 0; }
+  .anillo:not(:disabled):hover { outline-color: color-mix(in srgb, var(--anillo, var(--color-green)) 55%, transparent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anillo { transition: outline-color var(--duracion-media) var(--ease-fluido), outline-offset var(--duracion-media) var(--ease-fluido), background-color var(--duracion-rapida); }
+  }
+}
+
+/* Clinical Mode: con el mouse encima, el fondo es un degradado que corre en los azules del botón tonal (README de
+   figma, 33). */
+@keyframes degradado-corre {
+  to { background-position: -200% 0; }
+}
+.degradado-ia { position: relative; isolation: isolate; overflow: hidden; }
+.degradado-ia::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
+  background: linear-gradient(110deg, var(--color-info-bg) 0%, var(--color-info-strong-bg) 20%,
+    var(--color-info-line) 35%, var(--color-info-strong-bg) 50%,
+    var(--color-info-bg) 65%, color-mix(in srgb, var(--color-dash-blue) 14%, var(--color-info-bg)) 82%, var(--color-info-bg) 100%);
+  background-size: 200% 100%;
+}
+.degradado-ia:hover::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .degradado-ia::before { transition: opacity var(--duracion-media) var(--ease-fluido); }
+  .degradado-ia:hover::before { animation: degradado-corre 2400ms linear infinite; }
 }
 
 /* Help: apunta al control real de la pantalla. Corre una vez al llegar. */
@@ -851,25 +912,91 @@ body { font-family: var(--font-sans); }
   }
 }
 
-/* Entrada escalonada: los bloques de cada pantalla (hijos de la página, en <main class="revelar">) y las filas de una
-   lista (`revelar-items`) aparecen de a uno, 60 / 40 ms entre sí, hasta 8. Sin especificidad y en una capa, para que la
-   animación propia de una pieza gane. */
+/* Entrada: los bloques de cada pantalla (hijos de la página, en <main class="revelar">) se asientan juntos, y las filas de
+   una lista (`revelar-items`) con 30 ms entre sí, hasta 8. Arrancan al 40 %, no en blanco: un cuadro vacío al navegar y
+   los bloques apareciendo de a uno se veían trabados (Julián, 2026-11-30). Sin especificidad y en una capa, para que la
+   animación propia de cada pieza gane. */
 @layer components {
   :where(.revelar > * > :nth-child(-n+8)), :where(.revelar-items > :nth-child(-n+8)) {
     animation: revelar var(--duracion-media) var(--ease-fluido) backwards;
   }
-  :where(.revelar > * > :nth-child(2)) { animation-delay: 60ms; }
-  :where(.revelar > * > :nth-child(3)) { animation-delay: 120ms; }
-  :where(.revelar > * > :nth-child(4)) { animation-delay: 180ms; }
-  :where(.revelar > * > :nth-child(5)) { animation-delay: 240ms; }
-  :where(.revelar > * > :nth-child(6)) { animation-delay: 300ms; }
-  :where(.revelar > * > :nth-child(7)) { animation-delay: 360ms; }
-  :where(.revelar > * > :nth-child(8)) { animation-delay: 420ms; }
-  :where(.revelar-items > :nth-child(2)) { animation-delay: 40ms; }
-  :where(.revelar-items > :nth-child(3)) { animation-delay: 80ms; }
-  :where(.revelar-items > :nth-child(4)) { animation-delay: 120ms; }
-  :where(.revelar-items > :nth-child(5)) { animation-delay: 160ms; }
-  :where(.revelar-items > :nth-child(6)) { animation-delay: 200ms; }
-  :where(.revelar-items > :nth-child(7)) { animation-delay: 240ms; }
-  :where(.revelar-items > :nth-child(8)) { animation-delay: 280ms; }
+  :where(.revelar-items > :nth-child(2)) { animation-delay: 30ms; }
+  :where(.revelar-items > :nth-child(3)) { animation-delay: 60ms; }
+  :where(.revelar-items > :nth-child(4)) { animation-delay: 90ms; }
+  :where(.revelar-items > :nth-child(5)) { animation-delay: 120ms; }
+  :where(.revelar-items > :nth-child(6)) { animation-delay: 150ms; }
+  :where(.revelar-items > :nth-child(7)) { animation-delay: 180ms; }
+  :where(.revelar-items > :nth-child(8)) { animation-delay: 210ms; }
 }
+/* Alertas (ui/alert y el banner de avisos): la caja sube y el ícono se sacude si avisa de algo (warning, danger, el
+   banner), salta el tilde si salió bien y da un saltito si informa. Una vez al aparecer. */
+@keyframes sacudir {
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(11deg); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(3deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aviso { animation: subir var(--duracion-lenta) var(--ease-fluido) backwards; }
+  .icono-alerta { animation: sacudir 700ms var(--ease-fluido) 200ms backwards; transform-origin: 50% 20%; }
+  .aviso[data-tono="success"] .icono-alerta { animation: paso-check var(--duracion-lenta) var(--ease-fluido) 150ms backwards; transform-origin: center; }
+  .aviso:is([data-tono="info"], [data-tono="neutral"]) .icono-alerta { animation: salto var(--duracion-lenta) var(--ease-fluido) 150ms backwards; transform-origin: center; }
+}
+/* Lo que aparece cuando un panel se expande (menú del paciente): entra con fade cuando el ancho ya creció. */
+@keyframes aparecer {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aparecer { animation: aparecer var(--duracion-media) var(--ease-fluido) 140ms backwards; }
+}
+/* Resultados nuevos de una búsqueda o un filtro (useEntrantes): suben de a uno, 35 ms entre sí. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-entra] { animation: subir var(--duracion-lenta) var(--ease-fluido) backwards; }
+  [data-entra="1"] { animation-delay: 35ms; } [data-entra="2"] { animation-delay: 70ms; }
+  [data-entra="3"] { animation-delay: 105ms; } [data-entra="4"] { animation-delay: 140ms; }
+  [data-entra="5"] { animation-delay: 175ms; } [data-entra="6"] { animation-delay: 210ms; }
+  [data-entra="7"] { animation-delay: 245ms; } [data-entra="8"] { animation-delay: 280ms; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    :where(.desplegar > :nth-child(-n+6)) { animation: subir var(--duracion-lenta) var(--ease-fluido) 80ms backwards; }
+    :where(.desplegar > :nth-child(2)) { animation-delay: 120ms; }
+    :where(.desplegar > :nth-child(3)) { animation-delay: 160ms; }
+    :where(.desplegar > :nth-child(4)) { animation-delay: 200ms; }
+    :where(.desplegar > :nth-child(5)) { animation-delay: 240ms; }
+    :where(.desplegar > :nth-child(6)) { animation-delay: 280ms; }
+  }
+}
+
+@keyframes entrar-clinico {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+}
+/* Entrada a Clinical mode: grilla de puntos en canvas con manchas de luz azul que se mueven (EntradaClinica); el texto
+   brilla en el centro y el porcentaje sube debajo. Al terminar se funde y el contenido sube. */
+.entrada-puntos { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.entrada-puntos > .centro {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.entrada-puntos .creando {
+  font-size: 20px; font-weight: 600; white-space: nowrap;
+  color: transparent; background: linear-gradient(90deg, var(--color-ink-faint) 30%, var(--color-dash-blue) 50%, var(--color-ink-faint) 70%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+}
+.entrada-puntos .porcentaje {
+  border-radius: 9999px; padding: 6px 14px; font-size: 14px; font-variant-numeric: tabular-nums;
+  background: var(--color-surface); color: var(--color-ink-soft); box-shadow: var(--shadow-panel);
+}
+@keyframes texto-brilla {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@keyframes se-va {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entrada-puntos { animation: se-va 450ms var(--ease-fluido) 2400ms forwards; }
+  .entrada-puntos .creando { animation: texto-brilla 1400ms linear infinite, aparecer var(--duracion-media) ease-out backwards; }
+  .fondo-clinico > .contenido-clinico { animation: entrar-clinico var(--duracion-lenta) var(--ease-fluido) backwards; }
+  .fondo-clinico:has(> .entrada-puntos) > .contenido-clinico { animation: entrar-clinico 700ms var(--ease-fluido) 2350ms backwards; }
+}
+

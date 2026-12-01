@@ -7,7 +7,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { cn } from '@/lib/utils'
 import { Pill } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR } from '@/components/settings/ListaEditor'
+import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR, useEditorALaVista } from '@/components/settings/ListaEditor'
 import { SelectField } from '@/components/patients/form'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentDocument, textoPlano } from '@/components/settings/ConsentDocument'
@@ -526,6 +526,7 @@ export function SettingsConsents() {
     (t) => (coincideFiltro(t, filtro) || fijados.includes(t.id)) && t.titulo.toLowerCase().includes(q.trim().toLowerCase()),
   )
   const actual = templates.find((t) => t.id === actualId)
+  const verEditor = useEditorALaVista(actualId ?? undefined)
 
   /* CON-3719: desactivar pide confirmación con los procedimientos afectados. CON-3725: activar no puede dejar un
      procedimiento con dos templates activos. Los System no se tocan (consents.md, 2026-11-24). */
@@ -608,7 +609,7 @@ export function SettingsConsents() {
         accion={<Button size="md" onClick={nuevoTemplate}><Plus /> New template</Button>}
       />
 
-      <div className={GRILLA_LISTA_EDITOR}>
+      <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
         <ListaTemplates
           templates={visibles}
           elegidoId={actualId}
