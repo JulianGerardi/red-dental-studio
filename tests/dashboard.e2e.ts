@@ -137,11 +137,11 @@ test('Appointments se filtra por Provider y Room combinados', async ({ app, scre
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(2)
 })
 
-/* El kebab de una cita Booked: Mark as no-show sólo si ya pasó la hora (CON-1828); Cancel pide motivo (CON-1827). */
+/* El kebab de una cita Booked: No-show gris hasta que pasa la hora (CON-1828); Cancel pide motivo (CON-1827). */
 test('Booked: No show sólo con la hora pasada y Cancel con motivo', async ({ app, screen }) => {
   await app.open('/')
   await screen.getByRole('button', 'Actions for Sophia Collins').first().tap()
-  await expect(screen.getByRole('menuitem', /Mark as no-show/)).toHaveCount(0)
+  await expect(screen.getByRole('menuitem', 'No-show')).toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('menuitem', /^Cancel$/).tap()
   await expect(screen.getByRole('button', 'Cancel appointment')).toBeDisabled()
   await screen.getByText('Select a reason').tap()
@@ -151,7 +151,7 @@ test('Booked: No show sólo con la hora pasada y Cancel con motivo', async ({ ap
   await expect(screen.getByRole('heading', 'Appointments 8 appointments to check in')).toBeVisible()
 
   await screen.getByRole('button', 'Actions for Noah James').first().tap()
-  await screen.getByRole('menuitem', /Mark as no-show/).tap()
+  await screen.getByRole('menuitem', 'No-show').tap()
   await screen.getByRole('button', 'Mark as no show').tap()
   await expect(screen.getByText('The appointment status has been updated to No show.')).toBeVisible()
   await expect(screen.getByRole('heading', 'Appointments 7 appointments to check in')).toBeVisible()
@@ -166,7 +166,8 @@ test('Waiting room: el menú y Edit appointment según la etapa', async ({ app, 
 
   await screen.getByRole('button', 'Actions for Henry Richardson').first().tap()
   await expect(screen.getByRole('menuitem', /^Cancel$/)).toHaveCount(0)
-  await screen.getByRole('menuitem', /^Edit$/).tap()
+  await expect(screen.getByRole('menuitem', 'Check out')).toBeVisible()
+  await screen.getByRole('menuitem', 'Edit appointment').tap()
   await expect(screen.getByText('This visit is on hold')).toBeVisible()
   await expect(screen.getByRole('tab', 'Schedule')).toHaveAttribute('aria-selected', 'true')
 })
@@ -196,11 +197,13 @@ test('Checked in: Start encounter en la ficha y Waiting desde el check-in', asyn
 })
 
 /* Con citas en el día pero ninguna que coincida, el vacío lo dice (CON-4176, CON-4178); el menú no lleva Edit patient. */
-test('Filtros sin resultados y menú de Booked sin Edit patient', async ({ app, screen }) => {
+/* La guía de botoneras (README, 2026-12-01) vuelve a sumar Edit patient y Check in al ⋮ de Booked (CON-4177 no los tenía). */
+test('Filtros sin resultados y menú de Booked con Edit patient', async ({ app, screen }) => {
   await app.open('/')
   await screen.getByRole('button', 'Actions for Noah James').first().tap()
-  await expect(screen.getByRole('menuitem', /Edit patient/)).toHaveCount(0)
-  await screen.getByRole('menuitem', /^Edit$/).press('Escape')
+  await expect(screen.getByRole('menuitem', 'Edit patient')).toBeVisible()
+  await expect(screen.getByRole('menuitem', 'Check in')).toBeVisible()
+  await screen.getByRole('menuitem', 'Edit appointment').press('Escape')
 
   await screen.getByRole('button', /Filter appointments/).tap()
   await screen.getByRole('menuitemcheckbox', /Dr\. Emily Chen/).tap()

@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { PADDING_PAGINA, ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Trash2, FileText, Pencil, Ban, UserMinus, Plus, TriangleAlert } from 'lucide-react'
+import { Trash2, FileText, Pencil, Ban, UserMinus, UserPlus, Pause, RotateCcw, Plus, TriangleAlert } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { EditableAvatar } from '@/components/ui/editable-avatar'
 import { aviso } from '@/components/ui/toaster'
@@ -78,10 +78,10 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
     })
   }
 
-  /* Deshabilita el perfil clínico, no borra a la persona ni sus roles (CON-3542). */
-  const quitarRolProvider = (e: Empleado) => {
-    setFilas((p) => p.map((x) => (x.id === e.id ? { ...x, esProvider: false } : x)))
-    aviso.ok(`${e.nombre} is no longer a clinical practitioner.`)
+  /* Deshabilita o habilita el perfil clínico, no borra a la persona ni sus roles (CON-3542). */
+  const alternarProvider = (e: Empleado) => {
+    setFilas((p) => p.map((x) => (x.id === e.id ? { ...x, esProvider: !e.esProvider } : x)))
+    aviso.ok(e.esProvider ? `${e.nombre} is no longer a clinical practitioner.` : `${e.nombre} is now a clinical practitioner.`)
   }
 
   return (
@@ -115,13 +115,17 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
             ? { title: 'No employees yet', detail: 'Add the people who work at your practice.' }
             : { title: 'No employees found', detail: 'Try a different name or email.' }}
           rowActions={(e) => (
-            /* Suspend, Terminate y Disable necesitan estados de cuenta que el sistema todavía no tiene. */
+            /* README, "botoneras", 2026-12-01. Suspend, Reactivate y Terminate necesitan estados de cuenta que el sistema
+               todavía no tiene: Inactive hace de Suspended. */
             <RowActionsItems items={[
               { label: 'Edit', icon: Pencil, onSelect: () => navigate(`/settings/team/${e.id}`) },
-              ...(['Suspend', 'Terminate', 'Disable'] as const).map((accion) => ({
-                label: accion, icon: Ban, onSelect: () => aviso.info(`${accion} is not available in this release.`),
+              e.esProvider
+                ? { label: 'Disable clinical practitioner', icon: UserMinus, onSelect: () => alternarProvider(e) }
+                : { label: 'Enable clinical practitioner', icon: UserPlus, onSelect: () => alternarProvider(e) },
+              ...(e.estado === 'Active' ? [{ label: 'Suspend', icon: Pause }] : [{ label: 'Reactivate', icon: RotateCcw }]).map((a) => ({
+                ...a, onSelect: () => aviso.info(`${a.label} is not available in this release.`),
               })),
-              { label: 'Disable clinical practitioner', icon: UserMinus, onSelect: () => quitarRolProvider(e) },
+              { label: 'Terminate', icon: Ban, onSelect: () => aviso.info('Terminate is not available in this release.') },
               { label: 'Delete', icon: Trash2, onSelect: () => borrar(e) },
             ]} />
           )}

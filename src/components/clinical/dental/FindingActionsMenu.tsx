@@ -1,45 +1,24 @@
-import {
-  Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, Pencil, Play, ShieldX, Trash2, UserRoundX,
-} from 'lucide-react'
 import { RowActionsItems, RowActionsMenu, type ItemMenu } from '@/components/ui/row-actions-menu'
-import { ACTIONS, type FindingAction } from './actions'
+import { ACCION_CONDICION, accionesCondicion } from '../accionesCondicion'
+import type { FindingAction } from './actions'
 import type { Finding } from './data'
 
-type Fila = { action: Exclude<FindingAction, 'edit'>; Icon: typeof Activity }
-
-const FILAS: Fila[] = [
-  { action: 'monitor', Icon: Activity },
-  { action: 'treat', Icon: Play },
-  { action: 'treated', Icon: CheckCheck },
-  { action: 'externally-treated', Icon: CheckCheck },
-  { action: 'no-treatment', Icon: CircleOff },
-  { action: 'patient-declined', Icon: UserRoundX },
-  { action: 'clinic-declined', Icon: ShieldX },
-  { action: 'discard', Icon: ArchiveX },
-]
-
+/** El ⋮ de un finding del examen: el de la condición (accionesCondicion). */
 export function FindingActionsMenu({
-  finding, onEdit, onAction, onVer, bloqueo,
+  finding, onEdit, onAction, bloqueo, conCompletado,
 }: {
   finding: Finding
   /** Por qué no se puede cambiar nada (sin encuentro en curso): apaga las acciones y lo dice arriba del menú. */
   bloqueo?: string
   onEdit: () => void
   onAction: (action: Exclude<FindingAction, 'edit'>) => void
-  /** View full record: el drawer de la Problem List con lo vinculado al finding. Ver clinical-mode.md (2026-10-13). */
-  onVer?: () => void
+  /** Si tiene un procedimiento vinculado Completed; sin él, Treated queda gris con su motivo. */
+  conCompletado?: boolean
 }) {
-  /* El tratamiento sólo puede arrancar sobre algo todavía abierto. */
-  const puedeTratar = finding.status === 'Active' || finding.status === 'Monitoring'
-
-  const items: ItemMenu[] = [
-    ...(onVer ? [{ label: 'View', icon: Maximize2, onSelect: onVer }] : []),
-    { label: 'Edit', icon: Pencil, onSelect: onEdit, disabled: !!bloqueo },
-    ...FILAS.map(({ action, Icon }) => ({
-      label: ACTIONS[action].label, icon: Icon, onSelect: () => onAction(action), disabled: !!bloqueo || (action === 'treat' && !puedeTratar),
-    })),
-    { label: 'Delete', icon: Trash2, onSelect: () => onAction('delete'), disabled: !!bloqueo },
-  ]
+  const items: ItemMenu[] = accionesCondicion(finding.status, conCompletado).map(({ accion, motivo }) => ({
+    label: ACCION_CONDICION[accion].label, icon: ACCION_CONDICION[accion].icono, motivo,
+    onSelect: accion === 'edit' ? onEdit : () => onAction(accion), disabled: accion !== 'edit' && !!bloqueo,
+  }))
 
   return (
     <RowActionsMenu label={finding.area}>

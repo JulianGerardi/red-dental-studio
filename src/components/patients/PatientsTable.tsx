@@ -1,5 +1,4 @@
-import { Eye, Pencil, Users } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Pencil, Users } from 'lucide-react'
 import { clavePacienteFoto, fotoGuardada } from '@/lib/usePhoto'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -48,7 +47,6 @@ export function PatientsTable({
   rows: PatientRow[]
   onRowAction?: (row: PatientRow) => void
 }) {
-  const navigate = useNavigate()
   return (
     <DataTable
       columns={COLUMNAS}
@@ -58,14 +56,9 @@ export function PatientsTable({
       pageSize={POR_PAGINA}
       empty={{ icon: Users, title: 'No patients found', detail: 'Try a different name or last name.' }}
       rowActions={(r) => (
-        <>
-          <DropdownMenuItem onSelect={() => navigate(`/patients/${r.id}`)}>
-            <Eye className="size-4 shrink-0" /> View
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => onRowAction?.(r)}>
-            <Pencil className="size-4 shrink-0" /> Edit
-          </DropdownMenuItem>
-        </>
+        <DropdownMenuItem onSelect={() => onRowAction?.(r)}>
+          <Pencil className="size-4 shrink-0" /> Edit
+        </DropdownMenuItem>
       )}
     />
   )

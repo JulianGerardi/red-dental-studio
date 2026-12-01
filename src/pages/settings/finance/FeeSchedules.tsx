@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { Archive, ArchiveRestore, ChevronDown, Copy, GitCompareArrows, Plus, Power, ReceiptText, Search, SearchX, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, Copy, GitCompareArrows, Pencil, Plus, Power, ReceiptText, Search, SearchX, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { BillingHeader } from '@/components/finance/BillingHeader'
@@ -16,7 +16,8 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { aviso } from '@/components/ui/toaster'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { RowActionsItems, type ItemMenu } from '@/components/ui/row-actions-menu'
 import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR, TARJETA_EDITOR_VACIO, useEditorALaVista } from '@/components/settings/ListaEditor'
 import { AssignmentsTab, cuantasAsignaciones } from '@/components/finance/Assignments'
 import { CompareFeesDrawer } from '@/components/finance/CompareFeesDrawer'
@@ -64,19 +65,14 @@ export function useAccionesArancel() {
     return true
   }
 
-  const items = (a: Arancel) => (
-    <>
-      {a.estado === 'Active' && (
-        <DropdownMenuItem onSelect={() => { if (!frenado(a)) pasar(a, 'Inactive', 'Fee Schedule deactivate successfully.') }}><Power className="size-4 shrink-0" /> Deactivate</DropdownMenuItem>
-      )}
-      {a.estado === 'Inactive' && (
-        <DropdownMenuItem onSelect={() => pasar(a, 'Active', 'Fee Schedule activated successfully.')}><Power className="size-4 shrink-0" /> Activate</DropdownMenuItem>
-      )}
-      {a.estado === 'Archived'
-        ? <DropdownMenuItem onSelect={() => setPedido({ tipo: 'restaurar', a })}><ArchiveRestore className="size-4 shrink-0" /> Restore</DropdownMenuItem>
-        : <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => { if (!frenado(a)) setPedido({ tipo: 'archivar', a }) }}><Archive className="size-4 shrink-0" /> Archive</DropdownMenuItem></>}
-    </>
-  )
+  /* README, "botoneras", 2026-12-01: Activate o Deactivate y Archive o Unarchive, en color normal (Archive se revierte). */
+  const items = (a: Arancel): ItemMenu[] => [
+    ...(a.estado === 'Active' ? [{ label: 'Deactivate', icon: Power, onSelect: () => { if (!frenado(a)) pasar(a, 'Inactive', 'Fee Schedule deactivate successfully.') } }] : []),
+    ...(a.estado === 'Inactive' ? [{ label: 'Activate', icon: Power, onSelect: () => pasar(a, 'Active', 'Fee Schedule activated successfully.') }] : []),
+    a.estado === 'Archived'
+      ? { label: 'Unarchive', icon: ArchiveRestore, onSelect: () => setPedido({ tipo: 'restaurar', a }) }
+      : { label: 'Archive', icon: Archive, onSelect: () => { if (!frenado(a)) setPedido({ tipo: 'archivar', a }) } },
+  ]
 
   const cerrar = () => setPedido(null)
   const dialogo = pedido && (pedido.tipo === 'archivar' ? (
@@ -534,13 +530,12 @@ export function SettingsFeeSchedules() {
               elegido={a.id === feeId} to={rutaArancel(a.id)}
               extra={a.porDefecto && <Pill tone="info" size="sm">Default</Pill>}
               acciones={(
-                <>
-                  {/* Compare fees no está en el prototipo: lo pidió Julián antes (2026-10-09) y se mantiene. */}
-                  {a.versiones.length > 0 && (
-                    <DropdownMenuItem onSelect={() => setComparar(a)}><GitCompareArrows className="size-4 shrink-0" /> Compare fees</DropdownMenuItem>
-                  )}
-                  {acciones.items(a)}
-                </>
+                /* Compare fees no está en el prototipo: lo pidió Julián antes (2026-10-09) y va con Edit, no cambia el estado. */
+                <RowActionsItems items={[
+                  { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaArancel(a.id)) },
+                  ...(a.versiones.length > 0 ? [{ label: 'Compare fees', icon: GitCompareArrows, onSelect: () => setComparar(a) }] : []),
+                  ...acciones.items(a),
+                ]} />
               )}
             />
           ))}

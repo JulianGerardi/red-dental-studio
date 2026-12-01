@@ -17,4 +17,4 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const MarkAsTreated: Story = {}
-export const Discard: Story = { args: { action: 'discard' } }
+export const ClinicDeclined: Story = { args: { action: 'clinic-declined' } }

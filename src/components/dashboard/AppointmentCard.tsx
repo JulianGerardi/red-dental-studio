@@ -1,6 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
-  Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays,
+  Pencil, User, DoorClosed, Clock, ArrowRight,
 } from 'lucide-react'
 import { InnerCard, StatusPill } from './primitives'
 import { cn } from '@/lib/utils'
@@ -176,7 +176,6 @@ export function AppointmentCardCompacta({
   /** Sólo para las stories: deja el menú del kebab abierto. */
   menuAbierto?: boolean
 }) {
-  const navigate = useNavigate()
   return (
     <InnerCard className="flex items-center gap-2.5 p-2.5">
       <Avatar initials={appt.initials} />
@@ -195,9 +194,6 @@ export function AppointmentCardCompacta({
       <RowActionsMenu label={appt.name} className="shrink-0" abierto={menuAbierto}>
         <DropdownMenuItem onSelect={() => onEdit?.(appt)}>
           <Pencil className="size-4 shrink-0" /> Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate('/scheduling')}>
-          <CalendarDays className="size-4 shrink-0" /> View
         </DropdownMenuItem>
       </RowActionsMenu>
     </InnerCard>
@@ -218,9 +214,9 @@ export type AccionMenu = ItemMenu
 
 /* El kebab de la card y de la fila. Sin `acciones`, sólo "Edit appointment" (abre el mismo drawer con los datos de la
    card). Con `acciones`, las que tocan según el estado de la cita; nunca Check In ni Check Out, que tienen su botón
-   (dashboard.md, 2026-11-19). Agrupadas como todo ⋮ (README, "menú ⋮ en cuatro grupos"). */
+   (dashboard.md, 2026-11-19). Agrupadas como todo ⋮ (README, "botoneras por entidad y estado"). */
 export function MenuCard({ nombre, onEdit, acciones }: { nombre: string; onEdit?: () => void; acciones?: AccionMenu[] }) {
-  const lista = acciones ?? (onEdit ? [{ label: 'Edit', icon: Pencil, onSelect: onEdit }] : [])
+  const lista = acciones ?? (onEdit ? [{ label: 'Edit appointment', icon: Pencil, onSelect: onEdit }] : [])
   /* Sin acciones no hay ⋮, pero se guarda su lugar para que las filas sigan alineadas. */
   if (!lista.length) return <span aria-hidden className="size-7 shrink-0" />
   return (

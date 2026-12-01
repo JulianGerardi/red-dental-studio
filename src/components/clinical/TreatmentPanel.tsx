@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
-import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
+import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, Pencil, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -118,7 +118,7 @@ export function WorkflowCard({
         </ConAyuda>
       )}
       <RowActionsMenu label={wf.nombre}>
-        <DropdownMenuItem onSelect={onElegir}><Eye /> View</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onElegir}><Pencil /> Edit</DropdownMenuItem>
       </RowActionsMenu>
     </div>
   )
@@ -209,7 +209,7 @@ const procedimientosDe = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos)
 function MenuProcedimiento({ p, onTreatmentPlan }: { p: Procedimiento; onTreatmentPlan?: () => void }) {
   return (
     <RowActionsMenu label={`${p.codigo} ${p.nombre}`}>
-      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()}><ClipboardList /> View</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()}><Pencil /> Edit</DropdownMenuItem>
     </RowActionsMenu>
   )
 }
