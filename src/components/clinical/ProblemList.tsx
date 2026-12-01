@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  Ban, Check, CheckCheck, CircleSlash, Eye, Info, Pencil, Play, RotateCcw, Search, Trash2, UserX, XCircle, type LucideIcon,
+  Info, Pencil, Search, type LucideIcon,
 } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { Tabs } from '@/components/ui/tabs'
@@ -9,6 +9,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { RowActionsItems } from '@/components/ui/row-actions-menu'
+import { ACCION_CONDICION, accionesCondicion } from '@/components/clinical/accionesCondicion'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawer'
 import type { Finding } from '@/components/clinical/dental/data'
@@ -36,28 +37,9 @@ type Pestana = 'Problem list' | 'Procedures'
 
 type Accion<E extends string> = { label: string; icono: LucideIcon; a?: E; borrar?: boolean }
 
-const EDITAR = { label: 'Edit', icono: Pencil } as const
-const ROLLBACK = { label: 'Rollback', icono: RotateCcw } as const
-const BORRAR = { label: 'Delete', icono: Trash2, borrar: true } as const
-
-/* Las de Active son las de red.dev; las demás, inferidas: lo abierto ofrece los pasos que faltan y lo cerrado, Rollback. */
-const ABIERTO_PROBLEMA: Accion<EstadoProblema>[] = [
-  { label: 'Start monitoring', icono: Eye, a: 'Monitoring' },
-  { label: 'Start treatment', icono: Play, a: 'In treatment' },
-  { label: 'Mark as treated', icono: Check, a: 'Treated' },
-  { label: 'Mark as externally treated', icono: CheckCheck, a: 'Externally treated' },
-  { label: 'Mark as no treat. needed', icono: CircleSlash, a: 'No treatment needed' },
-  { label: 'Mark as patient declined', icono: UserX, a: 'Patient declined' },
-  { label: 'Mark as clinic declined', icono: Ban, a: 'Clinic declined' },
-  { label: 'Discard', icono: XCircle, a: 'Discarded' },
-]
-export function accionesProblema(e: EstadoProblema): Accion<EstadoProblema>[][] {
-  if (e === 'Active' || e === 'Monitoring' || e === 'In treatment') {
-    const ya = e === 'Monitoring' ? ['Monitoring'] : e === 'In treatment' ? ['Monitoring', 'In treatment'] : []
-    return [[EDITAR], ABIERTO_PROBLEMA.filter((x) => !ya.includes(x.a!)), [BORRAR]]
-  }
-  return [[EDITAR], [{ ...ROLLBACK, a: 'Active' }], [BORRAR]]
-}
+/* Las de una condición salen de accionesCondicion, las mismas del examen. Treated pide un procedimiento vinculado Completed. */
+const conCompletado = (id: string, procs: ProcedimientoPaciente[]) =>
+  Object.entries(VINCULOS_PROCEDIMIENTO).some(([pr, v]) => v.problemas?.includes(id) && procs.some((x) => x.id === pr && x.estado === 'Completed'))
 /* Las de Procedures salen de accionesProcedimiento (CON-4052), las mismas de Treatment Plan. */
 
 /* La nota de la fila: el ícono violeta con el texto en tooltip, o un guion si no hay. */
@@ -168,8 +150,12 @@ export function ProblemList({ procedimientoInicial }: {
     if (texto) aviso.info(texto)
   }
 
-  function menu<E extends string>(grupos: Accion<E>[][], elegir: (a: Accion<E>) => void) {
-    return <RowActionsItems items={grupos.flat().map((a) => ({ label: a.label, icon: a.icono, onSelect: () => elegir(a) }))} />
+  function menuCondicion(r: Problema) {
+    return <RowActionsItems items={accionesCondicion(r.estado, conCompletado(r.id, procedimientos)).map(({ accion, motivo }) => {
+      const { label, icono, a } = ACCION_CONDICION[accion]
+      const elegir = () => (accion === 'edit' ? setEditando({ fila: r, finding: findingDeProblema(r) }) : aplicar(setProblemas, problemas, r, r.condicion, { label, icono, a, borrar: accion === 'delete' }))
+      return { label, icon: icono, motivo, onSelect: elegir }
+    })} />
   }
 
   /* Un link del detalle a un registro de la otra pestaña: cambia de pestaña, deja el filtro donde se ve y lo abre. */
@@ -249,7 +235,7 @@ export function ProblemList({ procedimientoInicial }: {
           <DataTable
             key="problemas"
             columns={colsProblema} rows={filasProblema} rowKey={(r) => r.id} rowLabel={(r) => r.condicion}
-            rowActions={(r) => menu(accionesProblema(r.estado), (a) => (a === EDITAR ? setEditando({ fila: r, finding: findingDeProblema(r) }) : aplicar(setProblemas, problemas, r, r.condicion, a)))}
+            rowActions={(r) => menuCondicion(r)}
             rowDetail={(r) => <DetalleRegistro registro={{ tipo: 'problema', r }} contexto={contexto} />}
             defaultExpanded={enfoque ? [enfoque] : undefined}
             density="compact"

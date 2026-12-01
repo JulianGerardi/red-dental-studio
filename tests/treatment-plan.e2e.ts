@@ -213,7 +213,7 @@ test('el historial del consentimiento lista sus versiones', async ({ app, screen
 test('Remove from case lo deja en Unassigned', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode?case=c1')
   await screen.getByRole('button', /Actions for D4341/).tap()
-  await screen.getByRole('menuitem', /^Remove$/).tap()
+  await screen.getByRole('menuitem', 'Remove from case').tap()
   const dialogo = screen.getByRole('dialog', 'Remove from case')
   await expect(dialogo.getByText(/so it will be removed from this case and return to Unassigned/)).toBeVisible()
   await dialogo.getByRole('button', 'Confirm').tap()

@@ -15,12 +15,11 @@ const ESTADOS: FindingStatus[] = ['Active', 'Monitoring', 'In treatment', 'Treat
 type Args = { status: FindingStatus; verRegistro: boolean }
 
 /* El menú con el trigger a la vista; las stories con play lo abren. */
-function Menu({ status, verRegistro }: Args) {
+function Menu({ status }: Args) {
   return (
     <div className="flex h-[440px] w-64 justify-end">
       <FindingActionsMenu
         finding={{ ...FINDING, status }}
-        onVer={verRegistro ? () => aviso.info('Opens the full record drawer.') : undefined}
         onEdit={() => aviso.info('Opens Edit Finding.')}
         onAction={(a) => aviso.info(`Asks to confirm: ${a}.`)}
       />

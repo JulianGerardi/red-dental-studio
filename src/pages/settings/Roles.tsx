@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Copy, Eye, Pencil, Plus, Power, ShieldCheck, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Plus, Power, ShieldCheck, Trash2 } from 'lucide-react'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { RoleCard } from '@/components/settings/RoleCard'
@@ -10,7 +10,6 @@ import { FormFooter, TextArea, TextField } from '@/components/patients/form'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
@@ -101,10 +100,10 @@ export function SettingsRoles() {
               <RoleCard
                 rol={r} to={rutaRol(r.id)}
                 acciones={r.sistema ? (
-                  <>
-                    <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Eye className="size-4 shrink-0" /> View</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
-                  </>
+                  <RowActionsItems items={[
+                    { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaRol(r.id)) },
+                    { label: 'Duplicate', icon: Copy, onSelect: () => navigate(rutaDuplicar(r.id)) },
+                  ]} />
                 ) : (
                   <RowActionsItems items={[
                     { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaRol(r.id)) },

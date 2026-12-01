@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -190,49 +190,45 @@ const ESTADO_TRAS: Partial<Record<ClaveDialogo, EstadoCaso>> = {
 }
 
 /* El menú del caso, como en la app real: grupos Case y Treatment (antes "Actions case" y "Actions treatment"; README, menú ⋮
-   estándar y en cuatro grupos). Ver clinical-mode.md. */
-type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment' | 'consent'; icono: LucideIcon }
+   estándar y botoneras). Ver clinical-mode.md. */
+type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment'; icono: LucideIcon }
 const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff }
 const CANCELAR: AccionMenu = { label: 'Cancel', clave: 'cancel', icono: Ban }
-const CONSENTIMIENTO: AccionMenu = { label: 'Generate consent', clave: 'consent', icono: FilePen }
 /* Antes de aceptar el plan no hay consentimiento ni turno (Julián, 2026-10-06): en Planning, Pending y Presented no se
    muestran el bloque de consentimiento, la columna Consent ni el turno de cada visita. */
 export const SIN_CONSENTIMIENTO_NI_TURNO: EstadoCaso[] = ['Planning', 'Pending', 'Presented']
 
-/* Como red.dev (2026-11-29): Planning presenta directo (sin Finish planning); Accept y "Discarded" (así dice red.dev) son
-   acciones del caso; Delete Treatment va al pie en Planning. */
+/* Como la guía de botoneras (README, 2026-12-01): Case con Accept · Discard en Presented y Delete en Planning; Treatment
+   con Present en Planning, Expire de Presented a In progress, Cancel de Planning a In progress y Delete en Planning. */
 const PRESENTAR: AccionMenu = { label: 'Present', clave: 'present', icono: Presentation }
-const ACCIONES_CASO: Partial<Record<EstadoCaso, AccionMenu[]>> = {
-  Planning: [{ label: 'Delete', clave: 'delete', icono: Trash2 }],
-  Presented: [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX }],
-}
-const ACCIONES_PIE: Partial<Record<EstadoCaso, AccionMenu[]>> = {
-  Planning: [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2 }],
-}
-/** El ⋮ del caso, igual en su card de la lista y en su encabezado: grupos Case y Treatment, las rojas al final. */
+const PLANEANDO: EstadoCaso[] = ['Planning', 'Pending']
+const ABIERTO: EstadoCaso[] = [...PLANEANDO, 'Presented', 'Waiting for consent', 'Accepted', 'In progress']
+const accionesCaso = (e: EstadoCaso): AccionMenu[] => [
+  ...(e === 'Presented' ? [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX }] as AccionMenu[] : []),
+  ...(e === 'Planning' ? [{ label: 'Delete', clave: 'delete', icono: Trash2 } as AccionMenu] : []),
+]
+const accionesTratamiento = (e: EstadoCaso): AccionMenu[] => [
+  ...(PLANEANDO.includes(e) ? [PRESENTAR] : []),
+  ...(ABIERTO.includes(e) && !PLANEANDO.includes(e) ? [EXPIRAR] : []),
+  ...(ABIERTO.includes(e) ? [CANCELAR] : []),
+  ...(e === 'Planning' ? [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2 } as AccionMenu] : []),
+]
+/** El ⋮ del caso, igual en su card de la lista y en su encabezado: con acciones de las dos entidades, una sección Case y
+    otra Treatment; con una sola, sin encabezado; sin ninguna, "No actions available". */
 function ItemsCaso({ estado, onElegir }: { estado: EstadoCaso; onElegir: (a: AccionMenu) => void }) {
   const items = (l: AccionMenu[]) => l.map((a) => ({ label: a.label, icon: a.icono, onSelect: () => onElegir(a) }))
-  const caso = ACCIONES_CASO[estado] ?? []
-  const tratamiento = [...ACCIONES_TRATAMIENTO[estado], ...(ACCIONES_PIE[estado] ?? [])]
-  if (!caso.length && !tratamiento.length) return <RowActionsEmpty>No actions available</RowActionsEmpty>
+  const caso = accionesCaso(estado)
+  const tratamiento = accionesTratamiento(estado)
+  if (!caso.length || !tratamiento.length) return <RowActionsItems items={items([...caso, ...tratamiento])} />
   return (
     <>
       <RowActionsGroup>Case</RowActionsGroup>
-      {caso.length ? <RowActionsItems items={items(caso)} /> : <RowActionsEmpty>No case actions available</RowActionsEmpty>}
-      {tratamiento.length > 0 && <><DropdownMenuSeparator /><RowActionsGroup>Treatment</RowActionsGroup><RowActionsItems items={items(tratamiento)} /></>}
+      <RowActionsItems items={items(caso)} />
+      <DropdownMenuSeparator />
+      <RowActionsGroup>Treatment</RowActionsGroup>
+      <RowActionsItems items={items(tratamiento)} />
     </>
   )
-}
-const ACCIONES_TRATAMIENTO: Record<EstadoCaso, AccionMenu[]> = {
-  Planning: [PRESENTAR, EXPIRAR, CANCELAR],
-  Pending: [PRESENTAR, EXPIRAR, CANCELAR],
-  Presented: [EXPIRAR, CANCELAR],
-  'Waiting for consent': [EXPIRAR, CANCELAR],
-  Accepted: [CONSENTIMIENTO, EXPIRAR, CANCELAR],
-  'In progress': [CONSENTIMIENTO, EXPIRAR, CANCELAR],
-  Discarded: [CONSENTIMIENTO],
-  Cancelled: [],
-  Expired: [],
 }
 
 /* Ícono de acción del encabezado del caso. Fuera de su estado no se esconde:
@@ -435,7 +431,7 @@ export function DialogoCompletar({ onClose, onConfirm }: {
                 <Pill tone="success" size="sm">{c.estado}</Pill>
                 <Fecha fecha={c.fecha} />
                 <RowActionsMenu label={c.zona} className="ml-auto">
-                  <RowActionsEmpty>No condition actions available</RowActionsEmpty>
+                  <RowActionsEmpty>No actions available</RowActionsEmpty>
                 </RowActionsMenu>
               </div>
               <p className="mt-2 text-[13px] font-bold text-ink">{c.zona}</p>
@@ -901,8 +897,7 @@ export function VistaCaso({
   /* Cada tabla marca y desmarca sólo sus filas: las de las otras visitas quedan como estaban. */
   const marcarEn = (ids: string[]) => (nuevos: string[]) => setSeleccion((sel) => [...new Set([...sel.filter((x) => !ids.includes(x)), ...nuevos])])
   const elegir = (a: AccionMenu) => {
-    if (a.clave === 'consent') aviso.ok('Consent generated and sent to the patient for signature.')
-    else onDialogo(a.clave)
+    onDialogo(a.clave)
   }
 
   const soltar = (destino: string | null) => (e: React.DragEvent) => {
@@ -1322,6 +1317,17 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
     aviso.ok(alcance === 'caso' ? `${p.codigo} removed from the case and moved to Unassigned.` : `${p.codigo} deleted.`)
   }
 
+  /* Remove from visit: sale de la primera visita que lo tiene; si no queda en otra, vuelve a Unassigned. */
+  const quitarDeVisita = (p: Procedimiento) => {
+    const i = caso.visitas.findIndex((v) => v.procedimientos.some((x) => x.id === p.id))
+    const visitas = caso.visitas.map((v, j) => (j === i ? { ...v, procedimientos: v.procedimientos.filter((x) => x.id !== p.id) } : v))
+    if (visitas.some((v) => v.procedimientos.some((x) => x.id === p.id))) {
+      cambiarCaso({ visitas: visitas.filter((v) => v.procedimientos.length > 0) })
+      aviso.ok(`${p.codigo} removed from the visit.`)
+    } else borrarDesdeMenu(p, 'caso', false)
+    setMenu(null)
+  }
+
   /* Firmar desde el detalle del consentimiento (después, sin repetir el cambio clínico). Con las dos firmas queda Accepted. */
   const firmar = (id: string, rol: Firmante, rubrica: Rubrica) => {
     const p = buscar(id)
@@ -1402,8 +1408,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         onCaso={(id) => { setCasoId(id); setVista('caso') }}
         onAccion={(id, a) => {
           setCasoId(id); setVista('caso')
-          if (a.clave === 'consent') aviso.ok('Consent generated and sent to the patient for signature.')
-          else setDialogo(a.clave)
+          setDialogo(a.clave)
         }}
       />
 
@@ -1508,6 +1513,10 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
               onClose={cerrar} onSave={(patch) => guardarEdicion(p, patch)}
             />
           )
+        }
+        if (a === 'remove-visit') {
+          const visita = caso.visitas.find((v) => v.procedimientos.some((x) => x.id === p.id))?.nombre ?? 'this visit'
+          return <Dialogo titulo="Remove from visit" texto={[`This procedure will be removed from ${visita}. If it is not in another visit of this case, it returns to Unassigned. It stays in the patient's clinical record.`]} onClose={cerrar} onConfirm={() => quitarDeVisita(p)} />
         }
         if (a === 'remove') {
           const visita = caso.visitas.find((v) => v.procedimientos.some((x) => x.id === p.id))?.nombre ?? 'this visit'
