@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Storybook y Figma al día con #256 a #306 ([#308](https://github.com/JulianGerardi/red-dental-studio/pull/308))
+- Storybook: nuevas *Foundations / Motion*, *Date*, *Encounter button* y *Radiographic* (reemplaza las dos de
+  RadiographyViewer); menú ⋮, ExamPanelHeader, ScopeIcons, LinkExistingPerson y PendingDocuments con la estructura de
+  Buttons; el resto de lo publicado en esas tandas, actualizado. No cambia la app.
+- Exports nuevos sólo para documentar: `ItemsCaso`, `ConMotivo` y `Cuadrante`.
+- Figma: *Screens & Flows* recapturado (18 páginas) y en el *Design System* Button Tonal, Topbar, Clinical badge,
+  Appointment row, Task row, Menu y Date. Detalle en `design-system.md`, `figma-docs.md` y `figma-design-system.md`.
+
 ### Celular: tablas como lista ([#307](https://github.com/JulianGerardi/red-dental-studio/pull/307))
 - `ui/data-table`: debajo de 640px cada fila es un ítem: primera columna y ⋮ arriba, el resto con su encabezado como
   rótulo debajo. Sin scroll de costado ni ⋮ fijo. Las tablas propias (Ledger del paciente, Records › Unassigned, Ledger
