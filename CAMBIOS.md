@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Un dato con ícono: ícono y rótulo en gris, valor en negro ([#289](https://github.com/JulianGerardi/red-dental-studio/pull/289))
+- Nuevas **`ICONO_DATO`** (`size-3.5`, `ink-muted`) y **`ROTULO_DATO`** (11 px, `ink-muted`) en `lib/estilos`; el valor
+  va en `ink`. Aplicadas en el panel del paciente, Insurance, Relationships, turnos (filas, cards, salas, `TarjetaTurno`,
+  ficha y popover), Treatments y Clinical Mode (planes y workflows).
+- `FichaFila` con `valor`: rótulo en gris y valor en negro (antes al revés). Fuera de la regla: íconos en caja, de
+  acción, de formulario y de estado. Regla en `design-reference/figma/README.md` (2026-11-30).
+
 ### New employee: Link existing person con el buscador de personas ([#288](https://github.com/JulianGerardi/red-dental-studio/pull/288))
 - **`LinkExistingPerson`** pasa a `PersonSearchField`: resultados y persona elegida con `PersonaFila` (DOB y email como
   chips), la elegida en `TARJETA_SELECCIONADA` con su ✕, igual que el guardián de New patient. Mismas props.

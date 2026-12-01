@@ -10,7 +10,7 @@ import { aviso } from '@/components/ui/toaster'
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { slug } from '@/data/patientsStore'
-import { TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 export type Appointment = {
   name: string
@@ -127,11 +127,11 @@ export function AppointmentCard({
           de los dos apilados. */}
       <div className="flex items-stretch gap-2">
         <div className="flex min-w-px flex-1 flex-col gap-2">
-          <Field icon={<User className="size-4 shrink-0" />} text={appt.provider} />
-          <Field icon={<DoorClosed className="size-4 shrink-0" />} text={appt.operatory} />
+          <Field icon={<User className={ICONO_DATO} />} text={appt.provider} />
+          <Field icon={<DoorClosed className={ICONO_DATO} />} text={appt.operatory} />
         </div>
         <div className="bg-dash-field flex w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg">
-          <Clock className="size-4 text-ink-medium" />
+          <Clock className={ICONO_DATO} />
           <span className="text-[13px] font-medium text-ink">{appt.time}</span>
         </div>
       </div>
@@ -184,8 +184,8 @@ export function AppointmentCardCompacta({
         >
           {appt.name}
         </Link>
-        <span className="flex items-center gap-1 text-[11px] text-ink-muted">
-          <Clock className="size-3 shrink-0" />
+        <span className="flex items-center gap-1 text-[11px] text-ink">
+          <Clock className={ICONO_DATO} />
           <span className="truncate">{appt.time} · {appt.provider}</span>
         </span>
       </span>
@@ -203,7 +203,7 @@ export function AppointmentCardCompacta({
 
 export function Field({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <span className="bg-dash-field flex h-10 items-center gap-2 rounded-lg px-3 text-[13px] text-ink-medium">
+    <span className="bg-dash-field flex h-10 items-center gap-2 rounded-lg px-3 text-[13px] text-ink">
       {icon}
       <span className="truncate">{text}</span>
     </span>
