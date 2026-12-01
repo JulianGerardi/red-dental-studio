@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-11-30
 
+### Microanimaciones: cierres, ritmo, entrada a Clinical y menú en celular ([#290](https://github.com/JulianGerardi/red-dental-studio/pull/290))
+- **Tokens más lentos:** `--duracion-rapida/media/lenta` 120/220/320 ms (salidas 160/220). Cruces que giran, drawer y
+  ficha del turno que entran y salen desde su origen (`useSalida`, `origenFicha`), resultados y filtros que entran de a
+  uno (`useEntrantes`), alertas y banner animados, menú del paciente que anima el ancho.
+- **Entrada a Clinical mode** (`clinical/EntradaClinica`): grilla de puntos en canvas, 2,9 s, y se desmonta. **Start
+  encounter** muestra el trazo del foco en verde con el mouse encima; *Cancel encounter* con `variant="destructive"`.
+- **Celular:** el botón del header es "Menu" con dos líneas que pasan a X y el panel abre debajo del header.
+- **Odontograma:** plugin `vite.dientes.ts` (sin `<style>` por diente), registrado en las dos configs de Vite. Reglas
+  en `design-reference/figma/README.md`, movimiento.
+
 ### Un dato con ícono: ícono y rótulo en gris, valor en negro ([#289](https://github.com/JulianGerardi/red-dental-studio/pull/289))
 - Nuevas **`ICONO_DATO`** (`size-3.5`, `ink-muted`) y **`ROTULO_DATO`** (11 px, `ink-muted`) en `lib/estilos`; el valor
   va en `ink`. Aplicadas en el panel del paciente, Insurance, Relationships, turnos (filas, cards, salas, `TarjetaTurno`,

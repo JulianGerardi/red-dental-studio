@@ -281,6 +281,7 @@ export default function Scheduling() {
 
       {detail && (
         <AppointmentDetailsDrawer
+          key={`${detail.rect.left}-${detail.rect.top}`}
           patient={detail.ev.patient}
           estado={detail.ev.state}
           inicio={detail.ev.start}

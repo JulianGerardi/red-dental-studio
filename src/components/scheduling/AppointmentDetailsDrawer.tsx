@@ -7,7 +7,8 @@ import {
   ChevronDown, Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
 } from 'lucide-react'
 import { BLOCK_STYLE, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
-import { useAnclaje } from '@/lib/anclaje'
+import { origenFicha, useAnclaje } from '@/lib/anclaje'
+import { useSalida } from '@/lib/movimiento'
 import { useEsChico } from '@/lib/media'
 import { aviso } from '@/components/ui/toaster'
 import { Alert } from '@/components/ui/alert'
@@ -88,6 +89,8 @@ export function AppointmentDetailsDrawer({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const chico = useEsChico()
+  /* La X, Escape y el clic afuera la ven volver hacia su bloque (o bajar, en hoja); borrar y editar cierran de una. */
+  const { saliendo, salir } = useSalida(onClose, chico ? 220 : 160)
   const { left, top, ancho } = useAnclaje(ref, anchor, W)
   const [confirmando, setConfirmando] = useState(false)
   const idBloqueo = useId()
@@ -98,9 +101,9 @@ export function AppointmentDetailsDrawer({
     /* Con la pregunta de borrar abierta, Escape y el click afuera son de la pregunta. */
     if (confirmando) return
 
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && salir()
     const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+      if (ref.current && !ref.current.contains(e.target as Node)) salir()
     }
     /* La posición se calcula una vez contra el bloque que la abrió. Si la
        ventana cambia de ancho —rotar el teléfono, mover el borde— esas
@@ -122,7 +125,7 @@ export function AppointmentDetailsDrawer({
       document.removeEventListener('mousedown', onDown)
       window.removeEventListener('resize', onResize)
     }
-  }, [onClose, confirmando])
+  }, [onClose, salir, confirmando])
 
   const initials = patient.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   const s = BLOCK_STYLE[estado] ?? BLOCK_STYLE.Booked
@@ -135,12 +138,16 @@ export function AppointmentDetailsDrawer({
       role="dialog"
       aria-label={`Appointment details for ${patient}`}
       /* La barra del costado lleva el color del estado (ui/ficha-turno); las coordenadas sólo existen anclada a su bloque. */
-      style={chico ? { borderLeftColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar }}
+      style={chico ? { borderLeftColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar, ...origenFicha(anchor, left, top, ancho) }}
       className={cn(
         FICHA_TURNO,
         chico
-          ? 'motion-safe:animate-[sheet-in_var(--duracion-lenta)_var(--ease-fluido)] fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
-          : 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute z-50',
+          ? 'fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          : 'absolute z-50',
+        saliendo && 'pointer-events-none',
+        chico
+          ? saliendo ? 'motion-safe:animate-[sheet-out_var(--duracion-salida-lenta)_ease-in_forwards]' : 'motion-safe:animate-[sheet-in_var(--duracion-lenta)_var(--ease-fluido)]'
+          : saliendo ? 'motion-safe:animate-[ficha-out_var(--duracion-salida-media)_ease-in_forwards]' : 'motion-safe:animate-[ficha-in_var(--duracion-lenta)_var(--ease-fluido)]',
       )}
     >
       {chico && (
@@ -171,9 +178,9 @@ export function AppointmentDetailsDrawer({
               </Tooltip>
             </TooltipProvider>
         )}
-        onClose={onClose}
+        onClose={salir}
       />
-      <div className="flex flex-col gap-3 px-4 pb-4">
+      <div className="desplegar flex flex-col gap-3 px-4 pb-4">
         {/* Inicio y fin al tamaño de las filas, con la duración al costado y la
             fecha abajo: ver "Detalle del turno: inicio y fin" en scheduling.md. */}
         <div className="flex items-start gap-2.5 rounded-lg bg-surface-muted px-3 py-2">
@@ -242,7 +249,7 @@ export function AppointmentDetailsDrawer({
       {/* En hoja inferior hace falta el velo: la card ya no está pegada a su
           bloque, así que el usuario necesita ver qué queda atrás y poder salir
           tocando afuera. */}
-      {chico && <div className="fixed inset-0 z-40 bg-black/30" aria-hidden onClick={onClose} />}
+      {chico && <div className={cn('fixed inset-0 z-40 bg-black/30 transition-opacity duration-(--duracion-salida-lenta)', saliendo && 'opacity-0')} aria-hidden onClick={salir} />}
       {cuerpo}
       {confirmando && (
         <ConfirmDialog

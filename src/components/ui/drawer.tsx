@@ -62,13 +62,13 @@ export function Drawer({
 }) {
   const conPasos = !!steps && steps.length > 1
   /* Casi todos se montan con `{abierto && <XDrawer />}`: para que la X, Escape o el clic afuera lo vean salir, primero se
-     cierra acá y onClose llega cuando terminó la salida (160 ms, --duracion-salida-lenta). */
+     cierra acá y onClose llega cuando terminó la salida (220 ms, --duracion-salida-lenta). */
   const [saliendo, setSaliendo] = React.useState(false)
   React.useEffect(() => { if (!open) setSaliendo(false) }, [open])
   const salir = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
     setSaliendo(true)
-    window.setTimeout(onClose, 160)
+    window.setTimeout(onClose, 220)
   }
   const anterior = React.useRef(step)
   const sentido: 1 | -1 = step < anterior.current ? -1 : 1
@@ -101,7 +101,7 @@ export function Drawer({
     <DialogPrimitive.Root open={open && !saliendo} onOpenChange={(v) => !v && !saliendo && salir()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-open:duration-(--duracion-lenta) data-closed:animate-out data-closed:fade-out-0 data-closed:duration-(--duracion-salida-lenta)" />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[panel-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[panel-out_var(--duracion-salida-lenta)_ease-in_forwards]">
+        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
           {aside && (
             <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}
@@ -125,7 +125,8 @@ export function Drawer({
             <Sentido.Provider value={sentido}>
             <EnDrawer.Provider value>
               <div ref={setScroll} onScroll={medir} className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-                <div ref={setContenido}>
+                {/* Las secciones suben de a una detrás del panel (`desplegar`, index.css). */}
+                <div ref={setContenido} className="desplegar">
                   {children}
                   {aside && <div className="mt-6 lg:hidden">{aside}</div>}
                 </div>

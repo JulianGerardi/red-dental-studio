@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react'
 
 /* Los popovers anclados se dibujaban a la altura de la card. Si la card estaba
    abajo de todo, el panel quedaba fuera de la pantalla y había que scrollear
@@ -38,4 +38,15 @@ export function useAnclaje(
   const left = Math.max(margen, Math.min(bruto, window.innerWidth - ancho - margen)) + window.scrollX
 
   return { left, top, ancho }
+}
+
+/* La ficha se despliega desde el borde de la card que la abrió, a la altura de su centro, y vuelve hacia ella al cerrarse
+   (`ficha-in` / `ficha-out` en index.css). Coordenadas de documento, como las de useAnclaje. */
+export function origenFicha(anchor: DOMRect, left: number, top: number, ancho: number): CSSProperties {
+  const izq = anchor.left + window.scrollX
+  const der = anchor.right + window.scrollX
+  const y = Math.max(0, Math.round(anchor.top + window.scrollY + anchor.height / 2 - top))
+  if (left >= der - 1) return { transformOrigin: `0 ${y}px`, ['--ficha-dx' as string]: '-12px' }
+  if (left + ancho <= izq + 1) return { transformOrigin: `100% ${y}px`, ['--ficha-dx' as string]: '12px' }
+  return { transformOrigin: '50% 0', ['--ficha-dx' as string]: '0px' }
 }

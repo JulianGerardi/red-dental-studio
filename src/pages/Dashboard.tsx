@@ -498,6 +498,7 @@ export default function Dashboard() {
 
       {selected && (
         <PatientDetailsPopover
+          key={`${selected.id ?? selected.appt.name}-${selected.rect.top}`}
           {...estadoVisita(selected.appt)}
           name={selected.appt.name}
           initials={selected.appt.initials}

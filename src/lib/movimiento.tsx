@@ -81,8 +81,8 @@ export function useHoverFluido(ref: RefObject<HTMLElement | null>, selector: str
 /** El fondo que se mueve. Va primero adentro de un contenedor `relative`; los ítems, con `relative` para quedar arriba. */
 export function Deslizador({ estado, velocidad = 'rapida', className, radio }: {
   estado: Deslizable
-  /** rapida: hover · media: el activo de tabs y navegación. */
-  velocidad?: 'rapida' | 'media'
+  /** rapida: hover · lenta: el activo de tabs y del menú lateral, que viaja más lejos. */
+  velocidad?: 'rapida' | 'media' | 'lenta'
   className?: string
   /** El radio del ítem que cubre, si no es el de la clase. */
   radio?: string
@@ -96,7 +96,7 @@ export function Deslizador({ estado, velocidad = 'rapida', className, radio }: {
         'pointer-events-none absolute top-0 left-0 ease-fluido',
         estado.viaja ? 'transition-[transform,width,height,opacity]' : 'transition-opacity',
         'motion-reduce:transition-opacity',
-        velocidad === 'media' ? 'duration-(--duracion-media)' : 'duration-(--duracion-rapida)',
+        velocidad === 'lenta' ? 'duration-(--duracion-lenta)' : velocidad === 'media' ? 'duration-(--duracion-media)' : 'duration-(--duracion-rapida)',
         className,
       )}
       style={{ transform: `translate(${x}px, ${y}px)`, width: w, height: h, opacity: estado.visible ? 1 : 0, borderRadius: radio }}
@@ -150,7 +150,7 @@ export function CapaActiva({ todos, activa, clave, etiquetas, className }: {
       ref={capa}
       aria-hidden
       className={cn(
-        'pointer-events-none absolute top-0 left-0 ease-fluido duration-(--duracion-media)',
+        'pointer-events-none absolute top-0 left-0 ease-fluido duration-(--duracion-lenta)',
         indicador.viaja ? 'transition-[clip-path,opacity,background-color]' : 'transition-[opacity,background-color]',
         'motion-reduce:transition-opacity',
         className,
@@ -241,3 +241,38 @@ export function NumeroAnimado({ valor }: { valor: string }) {
   }, [valor])
   return <>{mostrado}</>
 }
+
+/** Para lo que se monta con `{abierto && <X />}`: `salir()` deja ver la salida (`saliendo`) y llama a `onClose` cuando
+    termina. Con reducir movimiento cierra al instante. */
+export function useSalida(onClose: () => void, ms = 160) {
+  const [saliendo, setSaliendo] = useState(false)
+  const reloj = useRef(0)
+  useEffect(() => () => clearTimeout(reloj.current), [])
+  const salir = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    setSaliendo(true)
+    clearTimeout(reloj.current)
+    reloj.current = window.setTimeout(onClose, ms)
+  }, [onClose, ms])
+  return { saliendo, salir }
+}
+
+/** Resultados que aparecen (buscar, filtrar, cambiar de página): sólo los que no estaban suben de a uno; los que ya se
+    veían no se mueven. Devuelve las props para el elemento de cada uno. Al montar no anima (la pantalla ya entra). */
+export function useEntrantes(ids: string[], activo = true) {
+  const previos = useRef<Set<string> | null>(null)
+  const recientes = useRef(new Map<string, { i: number; t: number }>())
+  const ahora = performance.now()
+  if (activo && previos.current) {
+    let n = 0
+    for (const id of ids) if (!previos.current.has(id) && !recientes.current.has(id)) recientes.current.set(id, { i: n++, t: ahora })
+  }
+  useEffect(() => { previos.current = new Set(ids) })
+  return (id: string): { 'data-entra'?: string } => {
+    const r = recientes.current.get(id)
+    if (!r) return {}
+    if (ahora - r.t > 900) { recientes.current.delete(id); return {} }
+    return { 'data-entra': String(Math.min(r.i, 8)) }
+  }
+}
+

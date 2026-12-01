@@ -1081,10 +1081,11 @@ Julián pidió microanimaciones "que le den vida a la app", con fluidfunctionali
 (Sidebar y Tabs), lo aprobó y pidió sumar las estrellas y los steppers. Sin historia de Jira: es una regla visual del
 design system.
 
-1. **Tres velocidades y una curva, en `index.css`:** `--duracion-rapida` 80 ms (hover, tooltips), `--duracion-media`
-   160 ms (menús, popovers, pestañas, paneles flotantes chicos), `--duracion-lenta` 240 ms (drawers, hojas, pasos) y
-   `ease-fluido`. **Salir es un escalón más rápido que entrar:** `--duracion-salida-media` 120 ms y
-   `--duracion-salida-lenta` 160 ms. Las ~20 animaciones sueltas de entrada (100 a 260 ms, cuatro curvas) se pasaron a
+1. **Tres velocidades y una curva, en `index.css`:** `--duracion-rapida` 120 ms (hover, tooltips), `--duracion-media`
+   220 ms (menús, popovers, pestañas, paneles flotantes chicos), `--duracion-lenta` 320 ms (drawers, hojas, pasos, el
+   activo de tabs y menú lateral) y `ease-fluido`. **Salir es un escalón más rápido que entrar:**
+   `--duracion-salida-media` 160 ms y `--duracion-salida-lenta` 220 ms. *(Subidas el 2026-11-30 desde 80/160/240: a
+   Julián las animaciones le resultaban rápidas.)* Las ~20 animaciones sueltas de entrada (100 a 260 ms, cuatro curvas) se pasaron a
    estos tokens. Quedan con su tiempo las coreografías propias: tours, Login, Confibot, `session-live`, `col-hint`,
    `paciente-entra`.
 2. **Fondo que se desliza (`lib/movimiento`):** en una lista, el hover es un solo fondo que viaja de un ítem a otro en vez
@@ -1152,8 +1153,52 @@ y frenada 4x), lo que se veía trabado era:
     el fondo azul relanzaba su viaje de 160 ms en cada cuadro y quedaba atrás del ítem. Ahora sólo viaja cuando cambia la
     selección; si lo que cambió es el tamaño, acompaña cuadro a cuadro (`useIndicador`).
 20. **El cuadro en blanco al navegar:** ver el punto 11.
-21. Lo que no es de las animaciones: abrir Exams en Clinical mode monta el odontograma (unos 11.900 elementos, que suman sus
-    propios estilos al montarse) y frena un instante la pantalla. Ya pasaba antes; si molesta, va aparte.
+21. **Clinical mode al abrir Exams** (Julián lo seguía viendo trabado): dos causas, ninguna de las animaciones.
+    - Cada diente de `react-advanced-odontogram` traía su propio `<style>`, y cada uno que entra hace recalcular los estilos
+      de toda la página. `vite.dientes.ts` los saca al armar la app y la regla (`[data-active="0"]`) vive una sola vez en
+      `odontogram-scoped.css`.
+    - `CarasLinguales` volvía a clonar los 12 dientes linguales en cada cambio de clase del odontograma, cuadro a cuadro
+      mientras cargaba. Ahora sólo los clona si cambió su SVG o la librería avisó un cambio; si no, sólo acompaña la
+      selección.
+    - Con la CPU frenada 4x: de unas 12 tareas largas de ~120 ms seguidas a 3, de 40 a 76 ms.
+
+**Cierres y despliegues (2026-11-30, mismo día):**
+
+22. **Las cruces de cerrar** giran un cuarto de vuelta con el mouse encima y se achican al apretar (toda `.lucide-x` dentro
+    de un botón o link, en `index.css`).
+23. **Drawer:** entra desde el borde derecho entero (240 ms) y sale hacia él (160 ms); sus secciones suben de a una detrás
+    del panel (`desplegar`, 40 ms entre sí). Cada paso conserva su propia entrada.
+24. **La ficha del turno** (Dashboard y Scheduling): crece desde el borde de la card que la abrió, a la altura de su centro
+    (`origenFicha` en `lib/anclaje`), con el contenido subiendo detrás, y la X, Escape o el clic afuera la hacen volver
+    hacia la card (`useSalida` en `lib/movimiento`). En celular, la hoja baja al cerrarse. Tocar otra card con una abierta
+    abre la nueva; los links que llevan a otra pantalla cierran de una.
+
+**Ritmo y momentos (2026-11-30, mismo día):** a Julián las animaciones le resultaban rápidas.
+
+25. **Más lentas en general:** los tokens del punto 1 subieron ~40 % y los tiempos que dependen de ellos (cierre del
+    drawer, `useSalida`, la regla verde del stepper) los acompañan. La cruz gira en 320 ms y el activo de tabs, botoneras y
+    menú lateral viaja en 320 ms (`velocidad="lenta"`).
+26. **Resultados de búsqueda y filtros (`useEntrantes`):** en `ui/data-table` y `ui/search-picker`, lo que aparece al
+    buscar, filtrar o cambiar de página sube de a uno (35 ms entre sí); lo que ya se veía no se mueve. Al montar no anima.
+27. **Filtros:** el tilde de la opción salta al elegirla (`ui/dropdown-menu`), el botón pasa a azul con fade y el contador
+    salta cuando sube (`ui/globo`, ahora en todos los contadores, no sólo la campana).
+28. **El turno:** en Check in la flecha avanza y vuelve mientras el mouse está encima. El reloj de la card ya no se
+    anima (Julián, 2026-11-30).
+29. **Entrada a Clinical mode** (`EntradaClinica`, con el video de referencia que pasó Julián, en blanco y azul; se
+    probaron también un brillo en el contorno y un skeleton, y eligió este). Una grilla de puntos grises en canvas donde
+    dos manchas de luz se mueven y agrandan y pintan de `dash-blue` los puntos que pasan por debajo. Arriba a la
+    izquierda brilla *Preparing Clinical mode* y después *Loading the dental chart*; abajo a la derecha el porcentaje sube
+    a 100 % (va con el tiempo de la animación, no con una carga real). A los 2,4 s se funde, el contenido sube y la capa
+    se desmonta (2,9 s). Con movimiento reducido no aparece. Sin colores nuevos.
+30. **Botón del encuentro:** sólo en Start encounter (ficha del turno y barra de Clinical mode), con el mouse encima
+    aparece el trazo del foco de la card del turno (2 px, separado 2 px) en el verde del botón (`anillo-iniciar`);
+    Resume, Complete y Completed no se animan. *Cancel encounter*
+    pasa a la variante `destructive` del menú: resaltado, el ícono se ponía negro por la regla general de los ítems.
+31. **Menú del Patient dashboard:** al colapsar o expandir, el ancho se anima (320 ms) y lo que aparece entra con fade
+    cuando el panel ya se abrió (`aparecer`).
+32. **Alertas (`ui/alert`):** la caja sube al aparecer y el ícono llama la atención según el tono: se sacude (warning,
+    danger), salta el tilde (success) o da un saltito (info, neutral). **Banner de avisos:** el ícono se sacude y, al pasar
+    con ‹ ›, el aviso nuevo entra desde el lado hacia el que se pasó.
 
 
 ## Lo elegido en un buscador, con la regla *Seleccionado* (2026-11-30)

@@ -5443,3 +5443,13 @@ partía en dos líneas y el valor (todas juntas, separadas por coma) se salía d
   (`border-line`), y bajan de renglón si no entran; la línea del final de cada renglón queda recortada. Julián descartó
   una por línea: con muchas, la card quedaba muy larga. Van en el orden de la rueda (MB, B, DB, O, ML, L, DL, y después
   M, D, I, F), no en el orden en que se hizo clic.
+
+## Entrada a Clinical mode y Start encounter (2026-11-30)
+
+Pedido de Julián (microanimaciones). Detalle en el README de figma, sección de movimiento, puntos 29 y 30.
+
+1. **Al entrar**, una grilla de puntos con manchas de luz azul, *Preparing Clinical mode* / *Loading the dental chart*
+   y un porcentaje (`EntradaClinica`, 2,9 s). Eligió esta entre tres (brillo en el contorno y skeleton). Anomalía: el
+   porcentaje sigue el tiempo de la animación, no una carga real.
+2. **Start encounter**, con el mouse encima, muestra el trazo del foco de la card del turno (2 px, separado 2 px) en
+   verde. Sólo Start; Resume, Complete y Completed no se animan.

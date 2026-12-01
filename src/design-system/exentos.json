@@ -40,5 +40,6 @@
   "pages/settings/finance/FeeSchedules.tsx#MenuVersion": "El ⋮ de la versión de un fee schedule (Draft, Scheduled, Active, Expired), interno. Se ve en Screens / Settings fee schedules.",
   "pages/settings/finance/FeeSchedules.tsx#ResultadoFecha": "El aviso de qué pasa con Available from (Starts today / Starts on …), interno. Se ve en Screens / Settings edit fee schedule.",
   "components/clinical/EndEncounterDrawer.tsx#NotaEncuentro": "La nota del encuentro de una fase, interna del drawer. Se ve en Modules / Clinical / End encounter (Execution history).",
-  "components/clinical/TreatmentPlanSection.tsx#AyudaSi": "Envoltorio del tooltip que dice por qué un botón está apagado (sin encuentro, sin filas marcadas). Se ve en el encabezado del caso y de Unassigned."
+  "components/clinical/TreatmentPlanSection.tsx#AyudaSi": "Envoltorio del tooltip que dice por qué un botón está apagado (sin encuentro, sin filas marcadas). Se ve en el encabezado del caso y de Unassigned.",
+  "components/clinical/EntradaClinica.tsx": "Animación de entrada a Clinical mode: se ve una vez y se desmonta. Se ve en Screens / Clinical mode al entrar."
 }
