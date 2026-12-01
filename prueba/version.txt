@@ -1,1 +1,1 @@
-claude/botoneras-guia 53894db1ca29620321837602d8c27a640749eee3
+claude/filtros-derecha c208b0951deb91c86ba127fcb9c551ca899e9390
