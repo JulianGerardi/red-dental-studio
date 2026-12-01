@@ -2,7 +2,7 @@ import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { cn } from '@/lib/utils'
 import { PADDING_PAGINA, ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Trash2, FileText, Pencil, Ban, UserMinus, Plus, TriangleAlert } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { EditableAvatar } from '@/components/ui/editable-avatar'
@@ -17,7 +17,7 @@ import {
 import { RolesLocation } from '@/components/settings/RolesLocation'
 import { NewHoursModal } from '@/components/settings/NewHoursModal'
 import { Pill } from '@/components/ui/pill'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { NewEmployeeDrawer } from '@/components/settings/NewEmployeeDrawer'
 import { DataTable, PersonCell, TextCell } from '@/components/ui/data-table'
@@ -115,32 +115,15 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
             ? { title: 'No employees yet', detail: 'Add the people who work at your practice.' }
             : { title: 'No employees found', detail: 'Try a different name or email.' }}
           rowActions={(e) => (
-            <>
-              <DropdownMenuItem asChild>
-                <Link to={`/settings/team/${e.id}`}>
-                  <Pencil className="size-4 shrink-0" /> Edit
-                </Link>
-              </DropdownMenuItem>
-              {/* "Delete Employee" borra la fila de verdad. Las otras tres son
-                  del mismo peso en el frame —mismo ícono de "prohibido"— pero
-                  necesitarían estados de cuenta que el sistema todavía no tiene. */}
-              <DropdownMenuSeparator />
-              {(['Suspend', 'Terminate', 'Disable'] as const).map((accion) => (
-                <DropdownMenuItem
-                  key={accion}
-                  variant="destructive"
-                  onSelect={() => aviso.info(`${accion} is not available in this release.`)}
-                >
-                  <Ban className="size-4 shrink-0" /> {accion}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuItem variant="destructive" onSelect={() => quitarRolProvider(e)}>
-                <UserMinus className="size-4 shrink-0" /> Disable clinical practitioner
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={() => borrar(e)}>
-                <Trash2 className="size-4 shrink-0" /> Delete
-              </DropdownMenuItem>
-            </>
+            /* Suspend, Terminate y Disable necesitan estados de cuenta que el sistema todavía no tiene. */
+            <RowActionsItems items={[
+              { label: 'Edit', icon: Pencil, onSelect: () => navigate(`/settings/team/${e.id}`) },
+              ...(['Suspend', 'Terminate', 'Disable'] as const).map((accion) => ({
+                label: accion, icon: Ban, onSelect: () => aviso.info(`${accion} is not available in this release.`),
+              })),
+              { label: 'Disable clinical practitioner', icon: UserMinus, onSelect: () => quitarRolProvider(e) },
+              { label: 'Delete', icon: Trash2, onSelect: () => borrar(e) },
+            ]} />
           )}
         />
       </div>

@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Patrón común de Coverage tables y Consent templates: lista a la izquierda y editor a la derecha, en dos cards. Ver
@@ -118,13 +117,10 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
       )}
       {!sinMenu && <RowActionsMenu label={nombre} abierto={abierto} className="-my-0.5">
         {acciones ?? <>
-        <DropdownMenuItem disabled={!!bloqueado} onSelect={onAlternar}>
-          {activo ? <PowerOff className="size-4 shrink-0" /> : <Power className="size-4 shrink-0" />} {activo ? 'Deactivate' : 'Activate'}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" disabled={!!bloqueado} onSelect={onBorrar}>
-          <Trash2 className="size-4 shrink-0" /> Delete
-        </DropdownMenuItem>
+        <RowActionsItems items={[
+          { label: activo ? 'Deactivate' : 'Activate', icon: activo ? PowerOff : Power, onSelect: onAlternar, disabled: !!bloqueado },
+          { label: 'Delete', icon: Trash2, onSelect: onBorrar, disabled: !!bloqueado },
+        ]} />
         {bloqueado && <p className="max-w-[220px] px-1.5 pt-1 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueado}</p>}
         </>}
       </RowActionsMenu>}

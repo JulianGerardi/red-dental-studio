@@ -2,7 +2,7 @@ import { Fragment, useId, useState } from 'react'
 import { CircleCheck, CircleSlash, Pencil, Play, Send, Trash2, XCircle, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { porPeligro } from '@/components/ui/row-actions-menu'
+import { esRoja, porGrupo } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PillTone } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -81,17 +81,17 @@ export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; on
   const id = useId()
   return (
     <>
-      {porPeligro(grupos.flat(), (x) => !!ACCION[x.accion].peligro).map((g, i) => (
+      {porGrupo(grupos.flat(), (x) => ACCION[x.accion].label).map((g, i) => (
         <Fragment key={i}>
           {i > 0 && <DropdownMenuSeparator />}
           {g.map(({ accion, bloqueada, motivo }) => {
-            const { label, icono: Icono, peligro } = ACCION[accion]
+            const { label, icono: Icono } = ACCION[accion]
             const item = (
               <DropdownMenuItem
                 key={accion}
                 aria-disabled={bloqueada || undefined}
                 aria-describedby={bloqueada ? `${id}-bloqueo` : undefined}
-                variant={peligro && !bloqueada ? 'destructive' : 'default'}
+                variant={esRoja(label) && !bloqueada ? 'destructive' : 'default'}
                 onSelect={(e) => (bloqueada ? e.preventDefault() : onElegir(accion))}
                 className={cn(bloqueada && 'cursor-not-allowed text-ink-faint focus:bg-surface-subtle focus:text-ink-faint')}
               >

@@ -8,8 +8,7 @@ import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { porPeligro } from '@/components/ui/row-actions-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawer'
 import type { Finding } from '@/components/clinical/dental/data'
@@ -35,11 +34,11 @@ import {
 
 type Pestana = 'Problem list' | 'Procedures'
 
-type Accion<E extends string> = { label: string; icono: LucideIcon; a?: E; peligro?: boolean; borrar?: boolean }
+type Accion<E extends string> = { label: string; icono: LucideIcon; a?: E; borrar?: boolean }
 
 const EDITAR = { label: 'Edit', icono: Pencil } as const
 const ROLLBACK = { label: 'Rollback', icono: RotateCcw } as const
-const BORRAR = { label: 'Delete', icono: Trash2, peligro: true, borrar: true } as const
+const BORRAR = { label: 'Delete', icono: Trash2, borrar: true } as const
 
 /* Las de Active son las de red.dev; las demás, inferidas: lo abierto ofrece los pasos que faltan y lo cerrado, Rollback. */
 const ABIERTO_PROBLEMA: Accion<EstadoProblema>[] = [
@@ -47,10 +46,10 @@ const ABIERTO_PROBLEMA: Accion<EstadoProblema>[] = [
   { label: 'Start treatment', icono: Play, a: 'In treatment' },
   { label: 'Mark as treated', icono: Check, a: 'Treated' },
   { label: 'Mark as externally treated', icono: CheckCheck, a: 'Externally treated' },
-  { label: 'Mark as no treat. needed', icono: CircleSlash, a: 'No treatment needed', peligro: true },
-  { label: 'Mark as patient declined', icono: UserX, a: 'Patient declined', peligro: true },
-  { label: 'Mark as clinic declined', icono: Ban, a: 'Clinic declined', peligro: true },
-  { label: 'Discard', icono: XCircle, a: 'Discarded', peligro: true },
+  { label: 'Mark as no treat. needed', icono: CircleSlash, a: 'No treatment needed' },
+  { label: 'Mark as patient declined', icono: UserX, a: 'Patient declined' },
+  { label: 'Mark as clinic declined', icono: Ban, a: 'Clinic declined' },
+  { label: 'Discard', icono: XCircle, a: 'Discarded' },
 ]
 export function accionesProblema(e: EstadoProblema): Accion<EstadoProblema>[][] {
   if (e === 'Active' || e === 'Monitoring' || e === 'In treatment') {
@@ -170,20 +169,7 @@ export function ProblemList({ procedimientoInicial }: {
   }
 
   function menu<E extends string>(grupos: Accion<E>[][], elegir: (a: Accion<E>) => void) {
-    return (
-      <>
-        {porPeligro(grupos.flat(), (a) => !!a.peligro).map((g, i) => (
-          <div key={i}>
-            {i > 0 && <DropdownMenuSeparator />}
-            {g.map((a) => (
-              <DropdownMenuItem key={a.label} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => elegir(a)}>
-                <a.icono /> {a.label}
-              </DropdownMenuItem>
-            ))}
-          </div>
-        ))}
-      </>
-    )
+    return <RowActionsItems items={grupos.flat().map((a) => ({ label: a.label, icon: a.icono, onSelect: () => elegir(a) }))} />
   }
 
   /* Un link del detalle a un registro de la otra pestaña: cambia de pestaña, deja el filtro donde se ve y lo abre. */

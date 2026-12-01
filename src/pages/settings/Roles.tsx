@@ -10,7 +10,8 @@ import { FormFooter, TextArea, TextField } from '@/components/patients/form'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
@@ -105,15 +106,14 @@ export function SettingsRoles() {
                     <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
                   </>
                 ) : (
-                  <>
-                    <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Pencil className="size-4 shrink-0" /> Edit</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
-                    {r.activo
-                      ? <DropdownMenuItem onSelect={() => setPregunta({ tipo: 'desactivar', rol: r })}><Power className="size-4 shrink-0" /> Deactivate</DropdownMenuItem>
-                      : <DropdownMenuItem onSelect={() => setPregunta({ tipo: 'activar', rol: r })}><Power className="size-4 shrink-0" /> Activate</DropdownMenuItem>}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onSelect={() => setPregunta({ tipo: 'borrar', rol: r })}><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
-                  </>
+                  <RowActionsItems items={[
+                    { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaRol(r.id)) },
+                    { label: 'Duplicate', icon: Copy, onSelect: () => navigate(rutaDuplicar(r.id)) },
+                    r.activo
+                      ? { label: 'Deactivate', icon: Power, onSelect: () => setPregunta({ tipo: 'desactivar', rol: r }) }
+                      : { label: 'Activate', icon: Power, onSelect: () => setPregunta({ tipo: 'activar', rol: r }) },
+                    { label: 'Delete', icon: Trash2, onSelect: () => setPregunta({ tipo: 'borrar', rol: r }) },
+                  ]} />
                 )}
               />
             </li>

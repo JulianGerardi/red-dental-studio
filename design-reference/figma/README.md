@@ -1070,7 +1070,7 @@ borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. J
   mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
   del ⋮ en vez de mostrar un botón que no abre nada.
 - **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
-- **Dos bloques: normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
+- **~~Dos bloques~~ → cuatro grupos desde el 2026-12-01 (ver abajo).** Antes: **normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
   otras agruparlas en la parte de Actions"*). Todo lo que no borra ni cierra va primero, en un solo bloque; después de
   una sola línea, todas las rojas juntas, con *Delete* al final. `porPeligro(lista, esRoja)` de `ui/row-actions-menu`
   arma los dos bloques en los menús que salen de una lista (procedimientos, Problem list, findings, tareas, caso). En los
@@ -1091,6 +1091,32 @@ borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. J
   no-show y Cancel appointment*; en la app quedan *Edit*, *Mark as no-show* y *Cancel*.
 - Se fueron el tooltip *More actions* del ⋮ de procedimientos (ningún otro ⋮ lo tenía) y el *History* del consentimiento
   pasa a 28 px como el ⋮ de al lado. *Hours* de una Location suma íconos y deja *Cancel appointment* en rojo al final.
+
+## Regla: menú ⋮ en cuatro grupos (2026-12-01)
+
+Sin historia de Jira. Julián pasó la estructura (*"Cambios en los elipsis cuando despliega las opciones sería así"*),
+apoyada en Carbon, PatternFly y NN/g: las acciones se ordenan por lo que pasa con el registro, no por su carga
+emocional, y nunca A–Z. Reemplaza los "dos bloques" de la regla anterior:
+
+| Grupo | Qué incluye | Estilo |
+|---|---|---|
+| 1. Acceso | *View*, *Edit* (y *View history*) | Normal, arriba |
+| 2. Avanzar | Lo que lleva el flujo adelante: *Start*, *Complete*, *Refer*, *Activate*, *Accept*, *Present*, *Duplicate*… En orden de flujo; al final, sin rojo, los que registran un resultado: *Mark as no-show*, *Mark as no treat. needed*, *Mark as patient/clinic declined* | Normal, en el mismo bloque que Acceso |
+| 3. Cerrar sin borrar | Termina o revierte el flujo y el registro queda: *Cancel*, *Discard*, *Discontinue*, *Reject*, *Expire*, *Suspend*, *Terminate*, *Deactivate*, *Disable* | Rojo, tras una línea |
+| 4. Borrar | *Delete*, *Remove* | Rojo, al final, tras otra línea |
+
+- **El grupo sale del verbo**, en un solo lugar: `grupoDe(label)` de `ui/row-actions-menu`. `porGrupo(lista, label)`
+  arma los bloques y `RowActionsItems` los dibuja con sus líneas y su rojo; ningún menú pone `variant="destructive"` ni
+  separadores a mano. Un verbo nuevo que cierre o borre se suma a la regex de esa pieza.
+- **Cambios contra la regla anterior:** *Mark as no treat. needed / patient declined / clinic declined* dejan de ser
+  rojos (Problem list y findings) y van después de las que avanzan. *Deactivate* vuelve a rojo (grupo 3, como
+  *Suspend*) en Roles, planes de un carrier y las listas de Settings. *Delete* queda solo tras su línea en Employees
+  (había cinco rojos seguidos), tareas, Problem list, findings, procedimientos y el caso.
+- **Menús con grupos con nombre** (caso: *Case* / *Treatment*; procedimiento de la cita: *General* / *Phase* /
+  *Procedure*): la regla vale dentro de cada grupo. En el de la cita, *General* (Edit, View history) pasa arriba: es el
+  acceso.
+- *Rollback* (Problem list, lo cerrado vuelve a Active) queda normal: reabre, no cierra.
+- La confirmación sigue siendo obligatoria en lo permanente: el rojo no la reemplaza (PatternFly).
 
 ## Auditoría de drawers contra las reglas recientes (2026-11-30)
 

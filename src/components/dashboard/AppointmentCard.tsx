@@ -1,11 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays, type LucideIcon,
+  Pencil, User, DoorClosed, Clock, ArrowRight, CalendarDays,
 } from 'lucide-react'
 import { InnerCard, StatusPill } from './primitives'
 import { cn } from '@/lib/utils'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { RowActionsItems, RowActionsMenu, type ItemMenu } from '@/components/ui/row-actions-menu'
 import { aviso } from '@/components/ui/toaster'
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
@@ -214,34 +214,19 @@ export function Field({ icon, text }: { icon: React.ReactNode; text: string }) {
 }
 
 
-export type AccionMenu = {
-  label: string
-  icon: LucideIcon
-  onSelect: () => void
-  /** Cancel appointment: rojo y separado de las de edición, para no tocarlo por error. */
-  destructiva?: boolean
-}
+export type AccionMenu = ItemMenu
 
 /* El kebab de la card y de la fila. Sin `acciones`, sólo "Edit appointment" (abre el mismo drawer con los datos de la
    card). Con `acciones`, las que tocan según el estado de la cita; nunca Check In ni Check Out, que tienen su botón
-   (dashboard.md, 2026-11-19). Las destructivas van al final, después de un separador. */
+   (dashboard.md, 2026-11-19). Agrupadas como todo ⋮ (README, "menú ⋮ en cuatro grupos"). */
 export function MenuCard({ nombre, onEdit, acciones }: { nombre: string; onEdit?: () => void; acciones?: AccionMenu[] }) {
   const lista = acciones ?? (onEdit ? [{ label: 'Edit', icon: Pencil, onSelect: onEdit }] : [])
-  const normales = lista.filter((x) => !x.destructiva)
-  const destructivas = lista.filter((x) => x.destructiva)
-  const item = (x: AccionMenu) => (
-    <DropdownMenuItem key={x.label} variant={x.destructiva ? 'destructive' : 'default'} onSelect={x.onSelect}>
-      <x.icon /> {x.label}
-    </DropdownMenuItem>
-  )
   /* Sin acciones no hay ⋮, pero se guarda su lugar para que las filas sigan alineadas. */
   if (!lista.length) return <span aria-hidden className="size-7 shrink-0" />
   return (
     <div onClick={(e) => e.stopPropagation()}>
       <RowActionsMenu label={nombre}>
-        {normales.map(item)}
-        {normales.length > 0 && destructivas.length > 0 && <DropdownMenuSeparator />}
-        {destructivas.map(item)}
+        <RowActionsItems items={lista} />
       </RowActionsMenu>
     </div>
   )

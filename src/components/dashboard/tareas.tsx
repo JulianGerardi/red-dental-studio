@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Ban, CheckCheck, CircleX, Clock, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { RowActionsMenu, esRoja, grupoDe, porGrupo } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import type { PillTone } from '@/components/ui/pill'
@@ -58,7 +58,6 @@ const ICONO: Record<AccionTarea, LucideIcon> = {
   Edit: Pencil, Request: Send, Activate: Power, Deliver: PackageCheck, Delay: Clock, Finish: CheckCheck, Expire: TimerOff, Reject: CircleX, Cancel: Ban, Delete: Trash2,
 }
 const ETIQUETA: Partial<Record<AccionTarea, string>> = { Finish: 'Complete' }
-const DESTRUCTIVA: AccionTarea[] = ['Expire', 'Reject', 'Cancel', 'Delete']
 
 /* ── Estado de las tareas, fuera de React como el del encuentro (lib/encuentro): un cambio hecho en el Dashboard se ve
    en Clinical Mode y al revés. ── */
@@ -213,7 +212,7 @@ export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMen
     const Icono = ICONO[a]
     const opcion = (
       <DropdownMenuItem
-        key={a} aria-disabled={!!motivo || undefined} variant={DESTRUCTIVA.includes(a) ? 'destructive' : 'default'}
+        key={a} aria-disabled={!!motivo || undefined} variant={esRoja(ETIQUETA[a] ?? a) ? 'destructive' : 'default'}
         onSelect={(e) => { if (motivo) { e.preventDefault(); return } onAccion(task, a) }}
         className={cn(motivo && 'cursor-not-allowed opacity-40')}
       >
@@ -230,14 +229,16 @@ export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMen
   }
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
   const editApagado = editarApagado && !acciones.includes('Edit') && !sin.includes('Edit')
-  const normales = acciones.filter((a) => !DESTRUCTIVA.includes(a))
-  const rojas = acciones.filter((a) => DESTRUCTIVA.includes(a))
+  const bloques = porGrupo(acciones, (a) => ETIQUETA[a] ?? a)
   return (
     <TooltipProvider delayDuration={100}>
       {editApagado && item('Edit', `This ${nombreTarea(task).toLowerCase()} can only be edited while Pending.`)}
-      {normales.map((a) => item(a))}
-      {(editApagado || normales.length > 0) && rojas.length > 0 && <DropdownMenuSeparator />}
-      {rojas.map((a) => item(a))}
+      {bloques.map((g, i) => (
+        <Fragment key={i}>
+          {(i > 0 || (editApagado && grupoDe(ETIQUETA[g[0]] ?? g[0]) >= 2)) && <DropdownMenuSeparator />}
+          {g.map((a) => item(a))}
+        </Fragment>
+      ))}
     </TooltipProvider>
   )
 }
