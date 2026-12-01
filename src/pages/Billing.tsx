@@ -178,6 +178,9 @@ export function PacienteElegido({ paciente, onCerrar }: { paciente: PacienteBill
 /* Recent Billing Activity. Sin paciente: toda la clínica, con las pestañas del tipo y filas que eligen al paciente. Con uno:
    su nombre en el título, Patient / Guarantor View y sólo sus movimientos, sin saldos ni columna Balance (son de la cuenta de todas las locations); cada fila se despliega
    con el detalle del Ledger según el tipo (billing.md y ledger.md, 2026-10-14). */
+/** Secundarias en tablet: código, tipo, provider y saldo de la transacción. */
+const OCULTAS_TABLET = ['codigo', 'tipo', 'provider', 'pendiente']
+
 export function ActividadReciente({
   filas, sinActividad, filtro, onFiltro, paciente, vista, onVista, onElegir, className, abierta,
 }: {
@@ -201,7 +204,9 @@ export function ActividadReciente({
   /* View full record y la referencia de una aplicación abren la transacción en el registro de sólo lectura del Ledger. */
   const [enModal, setEnModal] = useState<(Movimiento & { saldo: number }) | null>(null)
   /* Columns va en el encabezado, al lado de las pestañas del tipo, como red.dev: la tabla recibe las ocultas de afuera. */
-  const [ocultas, setOcultas] = useState<string[]>([])
+  /* En tablet arrancan ocultas las secundarias, para que entren Amount y Status; Columns las vuelve a mostrar (README,
+     Responsive, 2026-12-01). */
+  const [ocultas, setOcultas] = useState<string[]>(() => (window.matchMedia('(max-width: 1023px)').matches ? OCULTAS_TABLET : []))
   const columnas = columnasDe(!!paciente && vista === 'Patient view')
   const elegibles = columnas.filter((c) => !c.locked)
   const ver = (x: Movimiento) => setEnModal(filas.find((f) => f.id === x.id) ?? ACTIVIDAD_RECIENTE.find((f) => f.id === x.id) ?? null)

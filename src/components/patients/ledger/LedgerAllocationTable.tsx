@@ -78,22 +78,22 @@ export function LedgerAllocationTable({
               )
             })
           )}
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-row bg-surface-subtle px-4 py-3">
-            <span className="text-[12px] font-semibold text-ink-muted">
-              Showing {cargando ? '…' : cargos.length} open {cargos.length === 1 ? 'transaction' : 'transactions'}
-            </span>
-            <dl className="w-fit overflow-hidden rounded-md border border-line bg-surface text-[13px]">
-              <div className="flex items-center">
-                <dt className="w-40 bg-surface-alt px-3 py-2 text-right font-medium whitespace-nowrap text-ink-soft">Amount not applied</dt>
-                <dd className="w-24 px-3 py-2 text-right font-semibold tabular-nums text-ink">{moneda(noAplicado)}</dd>
-              </div>
-              <div className="flex items-center border-t border-line">
-                <dt className="w-40 bg-surface-alt px-3 py-2 text-right font-medium whitespace-nowrap text-ink-soft">Amount applied</dt>
-                <dd className="w-24 px-3 py-2 text-right font-semibold tabular-nums text-dash-blue">{moneda(aplicadoTotal)}</dd>
-              </div>
-            </dl>
-          </div>
+        </div>
+        {/* El pie queda fuera del mínimo de 940px: en tablet los totales se veían cortados al borde (README, Responsive, 2026-12-01). */}
+        <div className="sticky left-0 flex flex-wrap items-center justify-between gap-3 border-t border-line-row bg-surface-subtle px-4 py-3">
+          <span className="text-[12px] font-semibold text-ink-muted">
+            Showing {cargando ? '…' : cargos.length} open {cargos.length === 1 ? 'transaction' : 'transactions'}
+          </span>
+          <dl className="w-fit overflow-hidden rounded-md border border-line bg-surface text-[13px]">
+            <div className="flex items-center">
+              <dt className="w-40 bg-surface-alt px-3 py-2 text-right font-medium whitespace-nowrap text-ink-soft">Amount not applied</dt>
+              <dd className="w-24 px-3 py-2 text-right font-semibold tabular-nums text-ink">{moneda(noAplicado)}</dd>
+            </div>
+            <div className="flex items-center border-t border-line">
+              <dt className="w-40 bg-surface-alt px-3 py-2 text-right font-medium whitespace-nowrap text-ink-soft">Amount applied</dt>
+              <dd className="w-24 px-3 py-2 text-right font-semibold tabular-nums text-dash-blue">{moneda(aplicadoTotal)}</dd>
+            </div>
+          </dl>
         </div>
       </div>
       {error && <p role="alert" className="text-[12px] font-medium text-field-error">{error}</p>}
