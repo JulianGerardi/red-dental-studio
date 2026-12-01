@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Celular: tablas como lista ([#307](https://github.com/JulianGerardi/red-dental-studio/pull/307))
+- `ui/data-table`: debajo de 640px cada fila es un ítem: primera columna y ⋮ arriba, el resto con su encabezado como
+  rótulo debajo. Sin scroll de costado ni ⋮ fijo. Las tablas propias (Ledger del paciente, Records › Unassigned, Ledger
+  transactions de los drawers) siguen scrolleando.
+- Dental chart: la cabecera pasa a dos renglones en celular. Forgot password oculta el panel debajo de 1024px, como Login.
+
 ### Tablet: ⋮ fijo en tablas y columnas secundarias ocultas ([#305](https://github.com/JulianGerardi/red-dental-studio/pull/305))
 - `ui/data-table`: si la tabla no entra, el ⋮ queda fijo a la derecha (sólo cuando desborda). Nueva prop de columna
   `hideOnTablet`: oculta debajo de 1024px; Columns la vuelve a mostrar. Billing y el Ledger del paciente arrancan con sus
