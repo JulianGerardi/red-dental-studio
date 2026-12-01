@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Alertas sin animación ([#304](https://github.com/JulianGerardi/red-dental-studio/pull/304))
+- `ui/alert` aparece quieto: se van `.aviso`, `.icono-alerta` y el keyframe `sacudir` de `index.css`. El banner de
+  avisos, los toasts y el tilde de los steppers siguen como estaban.
+
 ### Periodontal entra entero en escritorio ([#302](https://github.com/JulianGerardi/red-dental-studio/pull/302))
 - `odontogram-theme.css`: el `min-width: 900px` de `.perio-fullgrid-arch` (#295) va en `@media (max-width: 1023px)`. En
   escritorio la grilla vuelve a mostrar los 16 dientes; en celular y tablet sigue scrolleando de costado.
