@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Menú ⋮ en cuatro grupos ([#301](https://github.com/JulianGerardi/red-dental-studio/pull/301))
+- Orden de todo ⋮: acceso (View, Edit) y avanzar arriba, con los resultados (*Mark as … declined*, *no-show*) al
+  final y sin rojo; tras una línea, en rojo, lo que cierra sin borrar (Cancel, Discard, Expire, Suspend, Deactivate…);
+  tras otra línea, en rojo, Delete / Remove.
+- `ui/row-actions-menu`: `grupoDe`, `porGrupo` y **`RowActionsItems`** (pone líneas y rojo); se va `porPeligro`. Un ⋮
+  nuevo no pone `variant="destructive"` ni separadores a mano. Regla en `design-reference/figma/README.md`.
+
 ### Fila del turno: el ⋮ ya no pisa el botón de la acción ([#300](https://github.com/JulianGerardi/red-dental-studio/pull/300))
 - `AppointmentRow` angosta: `gap-3` entre renglones (antes `gap-2`) y `py-0.5` en el bloque. El ⋮ y el botón sobresalen
   de sus renglones con `-my-*`; con menos de 9 px de gap, el fondo del ⋮ en hover se monta sobre el botón.
