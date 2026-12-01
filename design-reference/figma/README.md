@@ -405,6 +405,21 @@ que no aprovechaba el ancho:
 - Al girar el iPad la ficha del paciente se reacomoda bien (690 → 218px el panel). Ojo al capturar: la captura de página
   completa de Playwright cambia el tamaño de la ventana y el panel queda ancho en la imagen; se capturó con ventana alta.
 
+**Tablet, segunda vuelta (2026-12-01).** 133 pantallas a 768, 820 y 1180, midiendo el scroll de cada tabla:
+
+- **Tablas:** scrolleaban de costado y escondían lo último (Status, Amount, el ⋮). Ahora, en `ui/data-table`, si la tabla
+  no entra el ⋮ queda fijo a la derecha con una línea que lo separa (sólo cuando desborda: en escritorio, si entra, no
+  cambia nada). Y cada columna puede llevar `hideOnTablet`: debajo de 1024 arranca oculta y Columns la vuelve a mostrar.
+  Secundarias: Date of birth (Patients, Employees), Email (Employees), Relation y los dos períodos (Insurance), License y
+  Created at (Account), Direction e Impact (Settings › Ledger). Billing y el Ledger del paciente manejan Columns desde
+  afuera: ahí las secundarias (CDT code, Type, Provider, Trans. bal.; en el Ledger, Patient / account en lugar de
+  Trans. bal.) arrancan ocultas en tablet desde el estado de la pantalla.
+- **Fila del turno:** con la fila de menos de 320px (`@xs`), CC/TR dejaban el nombre en "Zo…". Bajan a un tercer
+  renglón junto al estado o la acción; el nombre se ve completo. De 320px para arriba, como antes.
+- **Contadores del Dashboard:** a 768 *Open encounters* se salía 12px; en tablet achican padding y separación.
+- **Drawers del Ledger** (Patient payment, Credit / Charge adjustment): los totales quedaban dentro del mínimo de 940px de
+  la tabla y se veían cortados; el pie va afuera, al ancho que se ve.
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso

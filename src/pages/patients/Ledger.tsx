@@ -51,6 +51,8 @@ const ANCHO_BASE: Record<ColLedger, number> = {
   fecha: 84, codigo: 64, paciente: 120, tipo: 132, desc: 180, provider: 120, monto: 88, pendiente: 88, saldo: 96, credito: 136,
 }
 const OCULTAS_DE_ENTRADA: ColLedger[] = ['credito']
+/* En tablet arrancan ocultas también las secundarias, para que entren Amount y los saldos (README, Responsive, 2026-12-01). */
+const OCULTAS_TABLET: ColLedger[] = [...OCULTAS_DE_ENTRADA, 'codigo', 'paciente', 'tipo', 'provider']
 
 /* Piso de cada columna: hasta acá pueden encoger para que la tabla entre
    entera cuando el menú lateral y el panel del paciente están abiertos, en
@@ -208,7 +210,7 @@ export default function Ledger() {
   const [pagina, setPagina] = useState(1)
   const [tamPagina, setTamPagina] = useState(10)
   const [expandidas, setExpandidas] = useState<string[]>([])
-  const [ocultas, setOcultas] = useState<ColLedger[]>(OCULTAS_DE_ENTRADA)
+  const [ocultas, setOcultas] = useState<ColLedger[]>(() => (window.matchMedia('(max-width: 1023px)').matches ? OCULTAS_TABLET : OCULTAS_DE_ENTRADA))
   const alternarCol = (id: ColLedger) =>
     setOcultas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const [enModal, setEnModal] = useState<Fila | null>(null)

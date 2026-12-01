@@ -51,9 +51,9 @@ const COLUMNAS: DataTableColumn<PlanPaciente>[] = [
   { key: 'plan', header: 'Plan', width: 124, cell: (p) => <TextCell>{p.plan}</TextCell> },
   /* Link, como en la app real (Julián, 2026-11-20): lleva a Relationships, donde están las personas del paciente. */
   { key: 'subscriber', header: 'Subscriber', width: 128, cell: (p) => <Link to="../relationships" relative="path" onClick={(e) => e.stopPropagation()} className={TABLA_LINK}>{p.subscriber}</Link> },
-  { key: 'relation', header: 'Relation', width: 92, cell: (p) => <Pill tone={RELACION_TONO[p.relacion]}>{p.relacion}</Pill> },
-  { key: 'coverage', header: 'Coverage period', width: 148, headerInfo: 'The dates during which this insurance coverage is active for the patient.', cell: (p) => <span className="leading-tight">{p.cobertura}</span> },
-  { key: 'priority', header: 'Priority period', width: 150, headerInfo: 'The dates during which this plan has held its current coordination priority.', cell: (p) => <span className="flex flex-col gap-0.5 leading-tight">{p.prioridad.map((t) => <span key={t}>{t}</span>)}</span> },
+  { key: 'relation', header: 'Relation', width: 92, hideOnTablet: true, cell: (p) => <Pill tone={RELACION_TONO[p.relacion]}>{p.relacion}</Pill> },
+  { key: 'coverage', header: 'Coverage period', width: 148, hideOnTablet: true, headerInfo: 'The dates during which this insurance coverage is active for the patient.', cell: (p) => <span className="leading-tight">{p.cobertura}</span> },
+  { key: 'priority', header: 'Priority period', width: 150, hideOnTablet: true, headerInfo: 'The dates during which this plan has held its current coordination priority.', cell: (p) => <span className="flex flex-col gap-0.5 leading-tight">{p.prioridad.map((t) => <span key={t}>{t}</span>)}</span> },
   { key: 'status', header: 'Status', width: 92, cell: (p) => <Pill tone={ESTADO_TONO[p.estado]}>{p.estado}</Pill> },
 ]
 
