@@ -154,10 +154,13 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
         selected={elegidos}
         onSelectedChange={setElegidos}
         toolbarStart={(
-          <DateNav value={mes} onChange={setMes} onClear={() => setMes(null)} periodo="month" vacio="All dates" marked={encuentros.map((e) => new Date(e.fecha))} label="Filter encounters by date" />
+          <>
+            <FilterMenu label="Filter encounters" groups={grupos} align="start" />
+            <DateNav value={mes} onChange={setMes} onClear={() => setMes(null)} periodo="month" vacio="All dates" marked={encuentros.map((e) => new Date(e.fecha))} label="Filter encounters by date" />
+          </>
         )}
         /* Como red.dev: apagado hasta elegir alguna nota; el pie dice cuántas van elegidas. */
-        actions={<><FilterMenu label="Filter encounters" groups={grupos} /><Button variant="secondary" size="md" disabled={!elegidos.length} onClick={bajar}><Download /> Download{elegidos.length > 0 && ` (${elegidos.length})`}</Button></>}
+        actions={<Button variant="secondary" size="md" disabled={!elegidos.length} onClick={bajar}><Download /> Download{elegidos.length > 0 && ` (${elegidos.length})`}</Button>}
         pageSize={10}
         empty={encuentros.length === 0
           ? { icon: ClipboardList, title: 'No encounters yet', detail: "This patient's encounters and their clinical notes will show up here." }

@@ -1337,24 +1337,25 @@ aprobó la recomendación. Sin historia de Jira (regla visual).
 **A validar con usuarios:** en el panel del paciente, si recepción busca los datos por el rótulo (antes en negro) o por
 el valor; con el valor en negro se lee primero el dato.
 
-## Regla: el Filter va siempre a la derecha (2026-12-01)
+## Regla: el Filter, lejos del buscador y en un lugar fijo (2026-12-01)
 
 Sin historia de Jira: pedido de Julián. En varias barras el botón **Filter** quedaba pegado al buscador, a la izquierda,
 y se confundía con otro botón del buscador (en Settings, al lado de **Search**). Desde ahora:
 
-1. **El buscador a la izquierda, el Filter en la otra punta de la barra**, junto con las demás herramientas de la lista
-   (Columns, la acción principal), en ese orden: Filter, Columns, acción. Con `FilterMenu className="ml-auto"` en las
-   barras sueltas; en `ui/data-table` el `filter` ya va en el grupo de la derecha y, si el filtro es propio, se pasa en
-   `actions` antes del botón.
-2. **La fecha (`ui/date-nav`) y las pestañas quedan a la izquierda**: son qué período o qué lista se ve, no un filtro
-   del menú (Dashboard, Scheduling, Patient summary).
+1. **Con buscador: el buscador a la izquierda y el Filter en la otra punta**, junto con las demás herramientas de la
+   lista (Columns, la acción principal), en ese orden: Filter, Columns, acción. Con `FilterMenu className="ml-auto"` en
+   las barras sueltas; `ui/data-table` lo hace solo con su `filter`.
+2. **Sin buscador: el Filter abre la barra a la izquierda** (`toolbarStart`, `align="start"`), lejos de la acción
+   principal de la derecha (New lab order, Download), para que no se lea como parte de ese botón (Julián, 2026-12-01).
+   `ui/data-table` lo hace solo: su `filter` va a la izquierda si no hay `search`. Si la barra tiene fecha
+   (`ui/date-nav`), primero el Filter y después la fecha.
 3. **Buscador que ocupa todo el ancho** (drawers, listas de Settings › Billing): el Filter queda pegado a su borde
    derecho, que ya es la punta de la barra. No cambia.
-4. **Barra entera a la derecha** (Problem list, encabezados de panel): buscador primero y Filter al final (Julián,
-   2026-10-06). No cambia.
+4. **Barra entera a la derecha** (Problem list, encabezados de panel del Dashboard y de Workflows): buscador primero y
+   Filter al final (Julián, 2026-10-06). No cambia.
 
-Cambian: Settings › Roles, Accounts, Ledger (Adjustment types y Payment methods), Contracted with del billing profile, y
-en Clinical Mode › Records, Patient summary, Lab order, Prescription y Referral (el Filter pasa de la izquierda a la
-derecha, antes de Download o del New…).
+Cambian a la derecha: Settings › Roles, Accounts, Ledger (Adjustment types y Payment methods) y Contracted with del
+billing profile. Quedan a la izquierda, sin buscador: Clinical Mode › Records (Patient summary, Lab order, Prescription,
+Referral).
 
 **A validar con usuarios:** si con el Filter lejos del buscador se sigue encontrando rápido en pantallas anchas (1440 px+).
