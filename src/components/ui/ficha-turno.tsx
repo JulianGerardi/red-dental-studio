@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ICONO_DATO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 
 /* La ficha flotante de un turno: el detalle de Scheduling y la ficha rápida del Dashboard (turnos y salas) son la misma
@@ -48,13 +49,13 @@ export function FichaCabecera({ iniciales, nombre, to, onIr, detalle, estado, ac
   )
 }
 
-/** Una fila de dato: ícono gris, el texto y, si hay, el valor a la derecha. */
+/** Una fila de dato: ícono gris y el texto; con valor, el texto es el rótulo (gris) y el valor va en negro (README, 2026-11-30). */
 export function FichaFila({ icono: Icono, children, valor }: { icono: LucideIcon; children: ReactNode; valor?: ReactNode }) {
   return (
     <span className="flex items-center gap-2.5">
-      <Icono className="size-4 shrink-0 text-ink-faint" />
-      <span className={cn('min-w-0 truncate text-[13px] text-ink', !valor && 'flex-1')}>{children}</span>
-      {valor && <span className="ml-auto shrink-0 text-[13px] text-ink-muted">{valor}</span>}
+      <Icono className={ICONO_DATO} />
+      <span className={cn('min-w-0 truncate text-[13px]', valor ? 'text-ink-muted' : 'flex-1 text-ink')}>{children}</span>
+      {valor && <span className="ml-auto shrink-0 text-[13px] text-ink">{valor}</span>}
     </span>
   )
 }

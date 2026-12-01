@@ -24,6 +24,10 @@ export const CAJA_ICONO = 'flex shrink-0 items-center justify-center rounded-lg 
 export const ICONO_SUELTO =
   `${AREA_TOQUE} flex size-7 shrink-0 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted`
 
+/* Un dato con ícono (Date of birth, Phone, Carrier…): ícono y rótulo en el mismo gris, el valor en negro (README, 2026-11-30). */
+export const ICONO_DATO = 'size-3.5 shrink-0 text-ink-muted'
+export const ROTULO_DATO = 'text-[11px] text-ink-muted'
+
 /* El tacho, con un solo formato en toda la app (README, "el tacho va en rojo", 2026-11-27): rojo en reposo y fondo rojo
    claro al pasar el mouse. ICONO_TACHO es el de sólo ícono (una fila, un ítem), con Trash2 de 16 px; BOTON_BORRAR va
    sobre un `ui/button` secondary o ghost con texto (Remove, Delete, Discard draft). */

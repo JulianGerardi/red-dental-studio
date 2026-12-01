@@ -9,7 +9,7 @@ import {
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useAnclaje } from '@/lib/anclaje'
-import { TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
+import { ICONO_DATO, TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { FICHA_ACCION, FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
@@ -129,9 +129,9 @@ export function PatientDetailsPopover({
               no entra en una línea, y truncarlo era justo lo que había que
               arreglar acá. */}
           <div className="flex items-start gap-2 border-b border-surface-muted px-3 py-2.5">
-            <ClipboardList className="mt-px size-4 shrink-0 text-ink" strokeWidth={1.8} />
-            <span className="shrink-0 text-[13px] font-semibold text-ink">Reason for visit</span>
-            <span className="ml-auto min-w-0 text-right text-[11px] leading-[1.4] text-ink-faint">
+            <ClipboardList className={cn('mt-[3px]', ICONO_DATO)} />
+            <span className="shrink-0 text-[13px] text-ink-muted">Reason for visit</span>
+            <span className="ml-auto min-w-0 text-right text-[13px] leading-[1.4] text-ink">
               Routine dental check-up appointment
             </span>
           </div>

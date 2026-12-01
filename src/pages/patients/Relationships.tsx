@@ -12,7 +12,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
@@ -118,8 +118,8 @@ export function PersonaCard({
         <dl className="flex flex-wrap gap-x-10 gap-y-3">
           {p.campos.map(({ icon: Icon, label, value }) => (
             <div key={label} className="min-w-0">
-              <dt className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-                <Icon className="size-3.5 shrink-0" /> {label}
+              <dt className={cn(ROTULO_DATO, 'flex items-center gap-1.5')}>
+                <Icon className={ICONO_DATO} /> {label}
               </dt>
               <dd className="mt-0.5 text-[13px] text-ink">{value}</dd>
             </div>
