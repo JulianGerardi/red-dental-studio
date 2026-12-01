@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Celular y tablet: segunda vuelta por toda la app ([#295](https://github.com/JulianGerardi/red-dental-studio/pull/295))
+- Periodontal de Clinical Mode con ancho mínimo y scroll de costado (se aplastaba en celular y tablet).
+- `ui/alert` con acción: el botón baja a otro renglón si no entra. Pie de Consents en un renglón en celular.
+- Recorrido de 268 estados a 375 y 768; detalle en `design-reference/figma/README.md` › Responsive.
+
 ### Celular y tablet: reacomodo pantalla por pantalla ([#294](https://github.com/JulianGerardi/red-dental-studio/pull/294))
 - En celular: pestañas flotantes más abajo, filas de Pending task con *Complete this task* a lo ancho, `StatCard` en
   fila compacta, acciones del Ledger y Billing a lo ancho, cards de Settings y Roles con el ícono al costado.
