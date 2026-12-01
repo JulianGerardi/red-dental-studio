@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Celular: tablas como lista ([#307](https://github.com/JulianGerardi/red-dental-studio/pull/307))
+- `ui/data-table`: debajo de 640px cada fila es un ítem: primera columna y ⋮ arriba, el resto con su encabezado como
+  rótulo debajo. Sin scroll de costado ni ⋮ fijo. Las tablas propias (Ledger del paciente, Records › Unassigned, Ledger
+  transactions de los drawers) siguen scrolleando.
+- Dental chart: la cabecera pasa a dos renglones en celular. Forgot password oculta el panel debajo de 1024px, como Login.
+
 ### Filter siempre a la izquierda, con el buscador ([#306](https://github.com/JulianGerardi/red-dental-studio/pull/306))
 - Regla: el Filter va pegado al buscador o, sin buscador, abriendo la barra (`toolbarStart`, `align="start"`); las
   acciones en la otra punta. Con fecha (`ui/date-nav`), primero el Filter. Excepciones y comparativa en

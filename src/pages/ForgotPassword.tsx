@@ -6,7 +6,8 @@ import { Field } from '@/components/ui/field'
 export default function ForgotPassword() {
   return (
     <div className="flex min-h-screen">
-      <div className="relative w-2/5 overflow-hidden">
+      {/* El panel de color sólo en escritorio, como Login: en celular dejaba el formulario en dos tercios (README, Responsive, 2026-12-01). */}
+      <div className="relative hidden w-2/5 overflow-hidden lg:block">
         <div className="auth-mesh absolute inset-0" />
       </div>
 
