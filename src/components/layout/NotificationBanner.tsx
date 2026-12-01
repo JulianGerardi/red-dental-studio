@@ -45,7 +45,7 @@ export function NotificationBanner({
   const contenido = (
     <>
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-attn-fg">
-        <Icono key={actual.id} className="icono-alerta size-3.5" />
+        <Icono className="size-3.5" />
       </span>
       <span key={actual.id} className={cn('min-w-0', entra)}>
         <span className="block truncate text-[13px] font-semibold text-attn-fg">{actual.titulo}</span>
