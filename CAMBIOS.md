@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Alertas sin animación ([#304](https://github.com/JulianGerardi/red-dental-studio/pull/304))
+- `ui/alert` aparece quieto: se van `.aviso`, `.icono-alerta` y el keyframe `sacudir` de `index.css`. El banner de
+  avisos, los toasts y el tilde de los steppers siguen como estaban.
+
 ### Menús ⋮ alineados a la guía de botoneras por entidad y estado ([#303](https://github.com/JulianGerardi/red-dental-studio/pull/303))
 - Reemplaza los cuatro grupos de #301. Bloques: acceso (Edit siempre primero, sin *View*; Duplicate, Enable/Disable
   clinical practitioner) │ avanzar (normal; Deactivate, Suspend y Archive ya no son rojos) │ cerrar (rojo, Cancel

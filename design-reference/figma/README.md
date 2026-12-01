@@ -1305,8 +1305,9 @@ y frenada 4x), lo que se veía trabado era:
     `destructive` del menú.
 31. **Menú del Patient dashboard:** al colapsar o expandir, el ancho se anima (320 ms) y lo que aparece entra con fade
     cuando el panel ya se abrió (`aparecer`).
-32. **Alertas (`ui/alert`):** la caja sube al aparecer y el ícono llama la atención según el tono: se sacude (warning,
-    danger), salta el tilde (success) o da un saltito (info, neutral). **Banner de avisos:** el ícono queda quieto
+32. **Alertas (`ui/alert`): sin animación** (Julián, 2026-12-01, a partir de la de Periodontal): ni la caja sube ni el
+    ícono se mueve; aparecen quietas en todas las pantallas. Antes la caja subía y el ícono se sacudía, saltaba o daba un
+    saltito según el tono. **Banner de avisos:** el ícono queda quieto
     (Julián, 2026-12-01; antes se sacudía) y, al pasar con ‹ ›, el aviso nuevo entra desde el lado hacia el que se pasó.
 33. **Clinical Mode (`degradado-ia`, 2026-12-01):** con el mouse encima, el fondo del botón tonal del menú del paciente
     (abierto y colapsado) es un degradado que corre, estilo IA, en los azules del mismo botón (`info-bg`,
