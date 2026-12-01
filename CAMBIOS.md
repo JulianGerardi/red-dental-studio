@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Tablet: Dashboard, Billing, Patients y Treatments de a dos columnas ([#296](https://github.com/JulianGerardi/red-dental-studio/pull/296))
+- Dashboard desde `md`: Appointments y Waiting room de a dos, Rooms a lo ancho debajo con las salas de a dos
+  (`OperatoryList` con `@container`). Desde 1280 no cambia.
+- En tablet, de a dos debajo de la tabla: Find Patient | Today (Billing) y Today appointments | Recent patients
+  (Patients). Treatments del paciente en dos columnas desde `md`.
+
 ### Celular y tablet: segunda vuelta por toda la app ([#295](https://github.com/JulianGerardi/red-dental-studio/pull/295))
 - Periodontal de Clinical Mode con ancho mínimo y scroll de costado (se aplastaba en celular y tablet).
 - `ui/alert` con acción: el botón baja a otro renglón si no entra. Pie de Consents en un renglón en celular.

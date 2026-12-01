@@ -128,7 +128,7 @@ export default function Treatments() {
             /* Todos los planes a la vista; desde lg la lista llena el alto que deja el menú y scrollea adentro
                (patient-dashboard.md, 2026-10-25). El absolute saca la lista del cálculo del alto de la fila: lo manda el menú. */
             <div className="mt-4 lg:relative lg:min-h-[320px] lg:flex-1">
-              <div tabIndex={0} aria-label="Treatment plans" role="region" className="-m-1 grid gap-5 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue lg:absolute lg:inset-0 lg:m-0 lg:grid-cols-2 lg:auto-rows-max lg:content-start lg:p-1">
+              <div tabIndex={0} aria-label="Treatment plans" role="region" className="-m-1 grid gap-5 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:grid-cols-2 lg:absolute lg:inset-0 lg:m-0 lg:grid-cols-2 lg:auto-rows-max lg:content-start lg:p-1">
                 {PLANS.map((p, i) => <TreatmentCard key={i} plan={p} />)}
                 <div aria-hidden className="pointer-events-none sticky bottom-0 -mt-10 hidden h-10 bg-gradient-to-t from-page-background to-transparent lg:col-span-2 lg:block" />
               </div>
