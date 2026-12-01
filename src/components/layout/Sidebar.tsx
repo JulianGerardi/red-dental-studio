@@ -2,11 +2,10 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   GalleryVerticalEnd, House, Users, CalendarRange, CreditCard,
-  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, Bot, PanelRightClose, PanelLeftClose, PanelLeftOpen,
+  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftClose, PanelLeftOpen,
   ChevronRight, ChevronDown, type LucideIcon,
 } from 'lucide-react'
 import { SETTINGS_NAV } from '@/data/settings-nav'
-import { useHelp } from '@/components/help/HelpProvider'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
@@ -66,7 +65,6 @@ export function Sidebar({
   /** Colapsar / expandir desde el bloque del logo. */
   onToggle?: () => void
 }) {
-  const { confibotAbierto, toggleConfibot } = useHelp()
   const { pathname } = useLocation()
   const vista = useContext(NavigationPreview)
 
@@ -187,22 +185,7 @@ export function Sidebar({
             </NavLink>
           </ConTooltip>
         ))}
-        {/* No es una ruta: abre y cierra la misma hoja de chat que el botón flotante de
-            Confibot. Activo muestra el ícono de colapsar, así se lee que otro clic la cierra (help.md, 2026-10-27). */}
-        <ConTooltip label={confibotAbierto ? 'Hide Confibot' : 'Confibot'} mostrar={!expanded}>
-          <button
-            type="button"
-            aria-label="Confibot"
-            aria-pressed={confibotAbierto}
-            data-confibot-toggle
-            data-fluido
-            onClick={toggleConfibot}
-            className={cn(itemFluido(confibotAbierto), confibotAbierto && 'bg-dash-blue')}
-          >
-            {confibotAbierto ? <PanelRightClose className="size-4 shrink-0" /> : <Bot className="size-4 shrink-0" />}
-            <span className={cn(expanded ? '' : 'md:hidden')}>Confibot</span>
-          </button>
-        </ConTooltip>
+        {/* Confibot salió del menú: se abre desde su pestaña del borde derecho (help.md, 2026-12-01). */}
       </nav>
 
       {/* Settings va al pie del rail, en el mismo lugar colapsado y expandido:

@@ -112,7 +112,6 @@ const Fondo = ({ children }: { children: ReactNode }) => (
 const PARTES: [string, string, string][] = [
   ['Logo', 'Bloque azul oscuro con el nombre, del alto de la barra de arriba (64px). El logo es el botón de colapsar: al pasar el mouse muestra el ícono de colapsar y el tooltip "Collapse sidebar" abajo.', 'Sólo el logo; al pasar el mouse, el ícono de expandir y "Expand sidebar" a la derecha.'],
   ['Items', 'Dashboard, Patients, Scheduling, Billing, Message, Contacts, Documents, Reports y Help: cada uno abre su pantalla. El de la pantalla actual va en azul.', 'Sólo íconos de 32×32, con el nombre en un tooltip.'],
-  ['Confibot', 'No es una pantalla: abre y cierra la misma hoja de chat que el botón flotante de abajo a la derecha, y es el camino que queda con ese botón recogido. Queda en azul mientras está abierta.', 'Ícono con tooltip.'],
   ['Settings', 'Al pie, en el mismo lugar abierto o cerrado. Al pasar el mouse muestra sus secciones; Billing despliega con su flecha Fee Schedules, Carriers y Coverage Table, que viven sólo acá.', 'El ícono, sin tooltip: el menú ya sale ahí mismo.'],
 ]
 

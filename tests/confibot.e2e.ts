@@ -16,13 +16,8 @@ test('La pestaña de Confibot abre el chat, y la pestaña se queda y lo cierra',
   await expect(screen.getByText('Here to explain the app')).toHaveCount(0)
   await expect(pestana).toBeVisible()
 
-  /* El botón del sidebar también abre y cierra (sin cruz en la hoja desde md). */
-  const delSidebar = screen.getByRole('button', 'Confibot')
-  await delSidebar.tap()
-  await expect(screen.getByText('Here to explain the app')).toBeVisible()
-  await expect(screen.getByRole('button', 'Close Confibot')).not.toBeVisible()
-  await delSidebar.tap()
-  await expect(screen.getByText('Here to explain the app')).toHaveCount(0)
+  /* Sin botón en el menú: sólo la pestaña la abre (help.md, 2026-12-01). */
+  await expect(screen.getByRole('button', /^Confibot$/)).toHaveCount(0)
 
   await app.open('/patients')
   await expect(screen.getByRole('button', 'Open Confibot')).toBeVisible()

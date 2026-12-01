@@ -1182,18 +1182,21 @@ y frenada 4x), lo que se veía trabado era:
     buscar, filtrar o cambiar de página sube de a uno (35 ms entre sí); lo que ya se veía no se mueve. Al montar no anima.
 27. **Filtros:** el tilde de la opción salta al elegirla (`ui/dropdown-menu`), el botón pasa a azul con fade y el contador
     salta cuando sube (`ui/globo`, ahora en todos los contadores, no sólo la campana).
-28. **El turno:** en Check in la flecha avanza y vuelve mientras el mouse está encima. El reloj de la card ya no se
-    anima (Julián, 2026-11-30).
+28. **Botones con flecha →:** la flecha avanza y vuelve mientras el mouse está encima, salvo los que llevan `anillo`
+    (punto 30). El reloj de la card del turno no se anima.
 29. **Entrada a Clinical mode** (`EntradaClinica`, con el video de referencia que pasó Julián, en blanco y azul; se
-    probaron también un brillo en el contorno y un skeleton, y eligió este). Una grilla de puntos grises en canvas donde
-    dos manchas de luz se mueven y agrandan y pintan de `dash-blue` los puntos que pasan por debajo. Arriba a la
-    izquierda brilla *Preparing Clinical mode* y después *Loading the dental chart*; abajo a la derecha el porcentaje sube
-    a 100 % (va con el tiempo de la animación, no con una carga real). A los 2,4 s se funde, el contenido sube y la capa
-    se desmonta (2,9 s). Con movimiento reducido no aparece. Sin colores nuevos.
-30. **Botón del encuentro:** sólo en Start encounter (ficha del turno y barra de Clinical mode), con el mouse encima
-    aparece el trazo del foco de la card del turno (2 px, separado 2 px) en el verde del botón (`anillo-iniciar`);
-    Resume, Complete y Completed no se animan. *Cancel encounter*
-    pasa a la variante `destructive` del menú: resaltado, el ícono se ponía negro por la regla general de los ítems.
+    probaron también un brillo en el contorno y un skeleton, y eligió este). **Sólo la primera vez de la sesión**
+    (`sessionStorage`); las siguientes, el contenido sube sin demora. Una grilla de puntos grises en canvas donde dos
+    manchas de luz se mueven y agrandan y pintan de `dash-blue` los puntos que pasan por debajo. En el centro brilla
+    *Preparing Clinical mode* y después *Loading the dental chart*, con el porcentaje debajo (va con el tiempo de la
+    animación, no con una carga real). A los 2,4 s se funde, el contenido sube y la capa se desmonta. Con movimiento
+    reducido no aparece. Sin colores nuevos.
+30. **`anillo`, el trazo del foco con el mouse encima:** el de la card del turno (2 px, separado 2 px), en el color del
+    botón (`--anillo`, verde si no se dice). Lo llevan Start encounter (ficha del turno y barra de Clinical mode; Resume,
+    Complete y Completed no), los badges CC y TR de Clinical mode (verde o rojo según estén completos) y las acciones del
+    turno: Check in, Check out y Cancel en cards y filas del Dashboard (`ANILLO_TURNO`) y Check in en la ficha de
+    Scheduling. Va en `@layer components` para que el foco con teclado le gane. *Cancel encounter* usa la variante
+    `destructive` del menú.
 31. **Menú del Patient dashboard:** al colapsar o expandir, el ancho se anima (320 ms) y lo que aparece entra con fade
     cuando el panel ya se abrió (`aparecer`).
 32. **Alertas (`ui/alert`):** la caja sube al aparecer y el ícono llama la atención según el tono: se sacude (warning,

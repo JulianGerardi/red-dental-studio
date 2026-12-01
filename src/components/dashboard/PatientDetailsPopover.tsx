@@ -193,7 +193,7 @@ export function PatientDetailsPopover({
 
         {/* Start encounter sólo con el encounter Planned (CON-4179); abajo y a lo ancho, como Check in en Scheduling. */}
         {iniciar && (
-          <Button variant="success" className="anillo-iniciar w-full">
+          <Button variant="success" className="anillo w-full">
             <Play /> Start encounter <ChevronDown />
           </Button>
         )}

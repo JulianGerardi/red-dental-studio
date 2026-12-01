@@ -236,7 +236,7 @@ export function AppointmentDetailsDrawer({
               <span id={idBloqueo} className="sr-only">{BLOQUEO_BORRAR}</span>
             </TooltipProvider>
           ))}
-          <Button onClick={() => aviso.ok(`${patient} has been checked in.`)}>
+          <Button className="anillo [--anillo:var(--color-dash-blue)]" onClick={() => aviso.ok(`${patient} has been checked in.`)}>
             Check in <ChevronDown />
           </Button>
         </div>

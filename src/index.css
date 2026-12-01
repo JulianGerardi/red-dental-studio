@@ -753,12 +753,18 @@ body { font-family: var(--font-sans); }
   :is(button, a):active > .lucide-x { transform: rotate(90deg) scale(.8); transition-duration: var(--duracion-rapida); }
   :is(button, a):hover .lucide-star { transform: rotate(-14deg) scale(1.1); }
   .lucide-star { transition: transform var(--duracion-rapida) var(--ease-fluido); }
-  /* Check in →: la flecha avanza y vuelve mientras el mouse está encima. */
-  :is(button:not(:disabled), a):hover > .lucide-arrow-right { animation: avanzar 900ms var(--ease-fluido) infinite; }
-  /* Start encounter (ficha del turno y barra de Clinical mode): con el mouse encima aparece el trazo del foco de la card
-     del turno (2 px, separado 2 px), en el verde del botón. Sólo Start. */
-  .anillo-iniciar { outline: 2px solid transparent; outline-offset: 0; transition: outline-color var(--duracion-media) var(--ease-fluido), outline-offset var(--duracion-media) var(--ease-fluido); }
-  .anillo-iniciar:hover { outline-color: color-mix(in srgb, var(--color-green) 55%, transparent); outline-offset: 2px; }
+  /* Botones con flecha →: avanza y vuelve mientras el mouse está encima (los de `anillo` no). */
+  :is(button:not(:disabled):not(.anillo), a):hover > .lucide-arrow-right { animation: avanzar 900ms var(--ease-fluido) infinite; }
+}
+/* Start encounter, CC/TR y las acciones del turno (Check in, Check out, Cancel): con el mouse encima aparece el trazo
+   del foco de la card del turno (2 px, separado 2 px) en el color del botón (`--anillo`, verde si no se dice). En
+   components: el foco con teclado (utilities) le gana. */
+@layer components {
+  .anillo { outline: 2px solid transparent; outline-offset: 0; }
+  .anillo:not(:disabled):hover { outline-color: color-mix(in srgb, var(--anillo, var(--color-green)) 55%, transparent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anillo { transition: outline-color var(--duracion-media) var(--ease-fluido), outline-offset var(--duracion-media) var(--ease-fluido), background-color var(--duracion-rapida); }
+  }
 }
 
 /* Help: apunta al control real de la pantalla. Corre una vez al llegar. */
@@ -947,15 +953,18 @@ body { font-family: var(--font-sans); }
   from { opacity: 0; transform: translateY(10px) scale(.99); }
 }
 /* Entrada a Clinical mode: grilla de puntos en canvas con manchas de luz azul que se mueven (EntradaClinica); el texto
-   brilla arriba a la izquierda y el porcentaje sube abajo a la derecha. Al terminar se funde y el contenido sube. */
+   brilla en el centro y el porcentaje sube debajo. Al terminar se funde y el contenido sube. */
 .entrada-puntos { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
-.entrada-puntos > .creando {
-  position: absolute; left: 48px; top: 40px; font-size: 18px; font-weight: 500; white-space: nowrap;
+.entrada-puntos > .centro {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.entrada-puntos .creando {
+  font-size: 20px; font-weight: 600; white-space: nowrap;
   color: transparent; background: linear-gradient(90deg, var(--color-ink-faint) 30%, var(--color-dash-blue) 50%, var(--color-ink-faint) 70%) 0 0 / 300% 100%;
   -webkit-background-clip: text; background-clip: text;
 }
-.entrada-puntos > .porcentaje {
-  position: absolute; right: 48px; bottom: 40px; border-radius: 9999px; padding: 6px 14px; font-size: 14px; font-variant-numeric: tabular-nums;
+.entrada-puntos .porcentaje {
+  border-radius: 9999px; padding: 6px 14px; font-size: 14px; font-variant-numeric: tabular-nums;
   background: var(--color-surface); color: var(--color-ink-soft); box-shadow: var(--shadow-panel);
 }
 @keyframes texto-brilla {
@@ -967,7 +976,8 @@ body { font-family: var(--font-sans); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .entrada-puntos { animation: se-va 450ms var(--ease-fluido) 2400ms forwards; }
-  .entrada-puntos > .creando { animation: texto-brilla 1400ms linear infinite, aparecer var(--duracion-media) ease-out backwards; }
-  .fondo-clinico > .contenido-clinico { animation: entrar-clinico 700ms var(--ease-fluido) 2350ms backwards; }
+  .entrada-puntos .creando { animation: texto-brilla 1400ms linear infinite, aparecer var(--duracion-media) ease-out backwards; }
+  .fondo-clinico > .contenido-clinico { animation: entrar-clinico var(--duracion-lenta) var(--ease-fluido) backwards; }
+  .fondo-clinico:has(> .entrada-puntos) > .contenido-clinico { animation: entrar-clinico 700ms var(--ease-fluido) 2350ms backwards; }
 }
 
