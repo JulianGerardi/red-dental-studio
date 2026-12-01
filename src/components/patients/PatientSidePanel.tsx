@@ -229,7 +229,7 @@ export function PatientSidePanel({
         <Link
           to={`${basePath}/clinical-mode`}
           data-tour="pat-clinical-mode"
-          className={buttonClasses({ variant: 'tonal', className: 'w-full' })}
+          className={buttonClasses({ variant: 'tonal', className: 'degradado-ia w-full' })}
         >
           <Eye className="size-3.5" /> Clinical Mode
         </Link>
@@ -246,7 +246,7 @@ export function PatientSidePanel({
             <Link
               to={`${basePath}/clinical-mode`}
               aria-label="Clinical Mode"
-              className={buttonClasses({ variant: 'tonal', iconOnly: true })}
+              className={buttonClasses({ variant: 'tonal', iconOnly: true, className: 'degradado-ia' })}
             >
               <Eye className="size-4" />
             </Link>
