@@ -166,8 +166,9 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
           {task.person}{task.provider ? ` · ${task.provider}` : ''} · {fecha} {task.register}
         </span>
       </span>
-      <span className="ml-auto flex shrink-0 items-center gap-3">
-        <span className="flex flex-col items-end gap-0.5 text-right">
+      {/* En celular el vencimiento, el PDF y el ⋮ van en un renglón y Complete this task abajo a lo ancho, como PendingTaskCard (README, Responsive, 2026-12-01). */}
+      <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:shrink-0">
+        <span className="mr-auto flex flex-col gap-0.5 sm:mr-0 sm:items-end sm:text-right">
           <span className="text-dash-bad-fg text-[12px] font-semibold tabular-nums">{task.expiration}</span>
           <span className="text-[11px] text-ink-muted">Expiration date</span>
         </span>
@@ -182,7 +183,7 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
             <Globo n={1} punto sinTooltip texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
           </Button>
         )}
-        <Button size="sm" className="shrink-0" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
+        <Button size="sm" className="order-last w-full shrink-0 sm:order-none sm:w-auto" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
         {/* El hueco del ⋮ queda aunque la tarea no tenga acciones (Clinical note): las fechas no se corren (dashboard.md, 2026-11-24). */}
         {onAccion && <span className="flex size-7 shrink-0 items-center justify-center"><MenuTarea task={task} onAccion={onAccion} /></span>}
       </span>

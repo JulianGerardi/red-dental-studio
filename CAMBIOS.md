@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Celular y tablet: reacomodo pantalla por pantalla ([#294](https://github.com/JulianGerardi/red-dental-studio/pull/294))
+- En celular: pestañas flotantes más abajo, filas de Pending task con *Complete this task* a lo ancho, `StatCard` en
+  fila compacta, acciones del Ledger y Billing a lo ancho, cards de Settings y Roles con el ícono al costado.
+- `ListaEditor`: `TARJETA_EDITOR_VACIO` y `useEditorALaVista(id)`; `PieEditor` con tres botones apila el secundario.
+- `PendingDocuments` acepta `enCaja`; en el Patient Dashboard el alto fijo con scroll queda sólo desde `lg`.
+- Detalle en `design-reference/figma/README.md` › Responsive (2026-12-01).
+
 ### Microanimaciones: degradado en Clinical Mode ([#293](https://github.com/JulianGerardi/red-dental-studio/pull/293))
 - Clinical Mode (menú del paciente, abierto y colapsado): con el mouse encima, el fondo corre en un degradado azul
   estilo IA. Clase `degradado-ia` en `index.css`, sólo con tokens `info-*` y `dash-blue`. Quieto con movimiento reducido.

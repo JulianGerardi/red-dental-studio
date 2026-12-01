@@ -353,7 +353,7 @@ export function AccionesPaciente({ onAccion }: {
   onExportar?: () => void
 }) {
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', ENTRADA)}>
+    <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', ENTRADA)}>
       <Button size="md" onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
       <Button size="md" onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
       <Button size="md" onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>

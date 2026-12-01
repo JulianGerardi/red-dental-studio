@@ -351,6 +351,36 @@ Decisiones que valen la pena anotar:
   para que el nombre no se recortara, pero rompía la lectura de la card: la
   fila de acciones es parte de su identidad. El nombre se recorta con elipsis.
 
+### Revisión de celular y tablet (2026-12-01)
+
+Pedido de Julián: recorrer pantalla por pantalla en celular y tablet y reacomodar. Relevado con Playwright a 375×812 y
+768×1024 sobre 31 rutas: desborde de documento **0 en todas**, antes y después. Lo que sí estaba mal, y cómo quedó:
+
+- **Pestañas flotantes (Patients, Confibot) en celular:** a media altura tapaban los primeros kebabs y Filter de cada
+  card. Su lugar por defecto pasa a ~194px del pie, por encima de la franja de FAB y pies fijos (Cancel/Save). Si el
+  usuario las arrastró, se respeta su lugar. Desde `sm` no cambia.
+- **Filas de Pending task:** el ⋮ quedaba afuera de la card. En celular, vencimiento, PDF y ⋮ van en un renglón y
+  *Complete this task* abajo a lo ancho (como `PendingTaskCard`).
+- **Ficha del paciente en tablet:** *Clinical Mode* se salía de la card (los dos botones en fila con `w-full`); ahora
+  se reparten el ancho.
+- **Pending documents / Pending task del Patient Dashboard:** debajo de `lg` las dos cards se igualaban en alto (flex-1
+  sin alto del que tirar) y quedaba un hueco de cientos de px. El alto fijo con scroll adentro queda sólo en columna
+  (`lg`); debajo, "Show N more" como Appointments.
+- **Settings → Billing (Fee schedules, Coverage tables) y Consents:** apilado, el "nada elegido" decía *from the list
+  on the left* debajo de la lista: sólo se ve con dos columnas. Al elegir un ítem en celular, la página baja al editor.
+- **Pie del editor (`PieEditor`) con tres botones:** en celular no entraban (*Cancel* cortado). *Save as draft* va
+  arriba a lo ancho y Cancel queda junto a la principal (la regla de abajo se respeta). La tabla de New fee schedule
+  angosta Code y Fee para que la descripción no quede de a una palabra por renglón.
+- **Métricas (`StatCard`) en celular:** apiladas, cada card medía 100px. Usan la fila compacta que ya tenía
+  `filaSiNoEntra` (ícono, rótulo, ⓘ y valor a la derecha): Billing y el Ledger.
+- **Acciones del Ledger y de Billing en celular:** los tres botones quedaban con anchos dispares; van a lo ancho.
+- **Portada de Settings y Roles en celular:** ícono al costado del título en vez de arriba (la portada medía ~1.700px).
+- **Odontograma del Overview de Clinical Mode:** la librería muestra *Upper/Lower arch* desde 600px para abajo, pero
+  acá no filtra (se ven las dos arcadas, con scroll de costado) y quedaba cortado: se oculta.
+
+**A validar con usuarios:** si recepción encuentra las pestañas flotantes en su nuevo lugar en el celular; si el scroll
+de costado del odontograma se descubre sin una pista.
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso
