@@ -1,1 +1,1 @@
-claude/microanimaciones-degradado 184071eabfe7a55c04baaa6baeeced2ae5dc373c
+claude/responsive-mobile c51ab044f9d2c77e73664fc9cd09cebf77ea9dfb
