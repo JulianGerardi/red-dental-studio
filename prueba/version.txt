@@ -1,1 +1,1 @@
-claude/responsive-mobile c51ab044f9d2c77e73664fc9cd09cebf77ea9dfb
+claude/responsive-mobile 5bd29975d39cf5fd120b109992453c7833cbda68
