@@ -12,6 +12,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `PendingDocuments` acepta `enCaja`; en el Patient Dashboard el alto fijo con scroll queda sólo desde `lg`.
 - Detalle en `design-reference/figma/README.md` › Responsive (2026-12-01).
 
+### Microanimaciones: degradado en Clinical Mode ([#293](https://github.com/JulianGerardi/red-dental-studio/pull/293))
+- Clinical Mode (menú del paciente, abierto y colapsado): con el mouse encima, el fondo corre en un degradado azul
+  estilo IA. Clase `degradado-ia` en `index.css`, sólo con tokens `info-*` y `dash-blue`. Quieto con movimiento reducido.
+- El ícono del banner de avisos ya no se sacude (`NotificationBanner` sin `icono-alerta`); `ui/alert` sigue igual.
+
 ### Datos con ícono: barrido de lo que quedaba ([#292](https://github.com/JulianGerardi/red-dental-studio/pull/292))
 - Pasan a `ICONO_DATO` / `ROTULO_DATO`: el email de las cards de Patients (en negro), *Coordination order* y
   `FilaLectura` de *Manage subscription* en Insurance, y los íconos de `Assignments` de los fee schedules.
