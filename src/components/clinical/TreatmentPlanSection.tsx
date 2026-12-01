@@ -36,8 +36,8 @@ import { Alert } from '@/components/ui/alert'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsEmpty, RowActionsGroup, RowActionsMenu, porPeligro } from '@/components/ui/row-actions-menu'
+import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsEmpty, RowActionsGroup, RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
@@ -189,11 +189,11 @@ const ESTADO_TRAS: Partial<Record<ClaveDialogo, EstadoCaso>> = {
   finish: 'Pending', present: 'Presented', accept: 'Waiting for consent', discard: 'Discarded', expire: 'Expired', cancel: 'Cancelled',
 }
 
-/* El menú del caso, como en la app real: grupos Case y Treatment (antes "Actions case" y "Actions treatment"; README, menú ⋮ estándar). Lo que cierra o borra
-   va en rojo. Ver clinical-mode.md. */
-type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment' | 'consent'; icono: LucideIcon; peligro?: boolean }
-const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff, peligro: true }
-const CANCELAR: AccionMenu = { label: 'Cancel', clave: 'cancel', icono: Ban, peligro: true }
+/* El menú del caso, como en la app real: grupos Case y Treatment (antes "Actions case" y "Actions treatment"; README, menú ⋮
+   estándar y en cuatro grupos). Ver clinical-mode.md. */
+type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment' | 'consent'; icono: LucideIcon }
+const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff }
+const CANCELAR: AccionMenu = { label: 'Cancel', clave: 'cancel', icono: Ban }
 const CONSENTIMIENTO: AccionMenu = { label: 'Generate consent', clave: 'consent', icono: FilePen }
 /* Antes de aceptar el plan no hay consentimiento ni turno (Julián, 2026-10-06): en Planning, Pending y Presented no se
    muestran el bloque de consentimiento, la columna Consent ni el turno de cada visita. */
@@ -203,27 +203,23 @@ export const SIN_CONSENTIMIENTO_NI_TURNO: EstadoCaso[] = ['Planning', 'Pending',
    acciones del caso; Delete Treatment va al pie en Planning. */
 const PRESENTAR: AccionMenu = { label: 'Present', clave: 'present', icono: Presentation }
 const ACCIONES_CASO: Partial<Record<EstadoCaso, AccionMenu[]>> = {
-  Planning: [{ label: 'Delete', clave: 'delete', icono: Trash2, peligro: true }],
-  Presented: [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX, peligro: true }],
+  Planning: [{ label: 'Delete', clave: 'delete', icono: Trash2 }],
+  Presented: [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX }],
 }
 const ACCIONES_PIE: Partial<Record<EstadoCaso, AccionMenu[]>> = {
-  Planning: [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2, peligro: true }],
+  Planning: [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2 }],
 }
 /** El ⋮ del caso, igual en su card de la lista y en su encabezado: grupos Case y Treatment, las rojas al final. */
 function ItemsCaso({ estado, onElegir }: { estado: EstadoCaso; onElegir: (a: AccionMenu) => void }) {
-  const item = (a: AccionMenu) => (
-    <DropdownMenuItem key={a.clave} variant={a.peligro ? 'destructive' : 'default'} onSelect={() => onElegir(a)}>
-      <a.icono /> {a.label}
-    </DropdownMenuItem>
-  )
-  const caso = porPeligro(ACCIONES_CASO[estado] ?? [], (a) => !!a.peligro).flat()
-  const tratamiento = porPeligro([...ACCIONES_TRATAMIENTO[estado], ...(ACCIONES_PIE[estado] ?? [])], (a) => !!a.peligro).flat()
+  const items = (l: AccionMenu[]) => l.map((a) => ({ label: a.label, icon: a.icono, onSelect: () => onElegir(a) }))
+  const caso = ACCIONES_CASO[estado] ?? []
+  const tratamiento = [...ACCIONES_TRATAMIENTO[estado], ...(ACCIONES_PIE[estado] ?? [])]
   if (!caso.length && !tratamiento.length) return <RowActionsEmpty>No actions available</RowActionsEmpty>
   return (
     <>
       <RowActionsGroup>Case</RowActionsGroup>
-      {caso.length ? caso.map(item) : <RowActionsEmpty>No case actions available</RowActionsEmpty>}
-      {tratamiento.length > 0 && <><DropdownMenuSeparator /><RowActionsGroup>Treatment</RowActionsGroup>{tratamiento.map(item)}</>}
+      {caso.length ? <RowActionsItems items={items(caso)} /> : <RowActionsEmpty>No case actions available</RowActionsEmpty>}
+      {tratamiento.length > 0 && <><DropdownMenuSeparator /><RowActionsGroup>Treatment</RowActionsGroup><RowActionsItems items={items(tratamiento)} /></>}
     </>
   )
 }

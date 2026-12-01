@@ -1,8 +1,7 @@
 import {
   Activity, ArchiveX, CheckCheck, CircleOff, Maximize2, Pencil, Play, ShieldX, Trash2, UserRoundX,
 } from 'lucide-react'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu, porPeligro } from '@/components/ui/row-actions-menu'
+import { RowActionsItems, RowActionsMenu, type ItemMenu } from '@/components/ui/row-actions-menu'
 import { ACTIONS, type FindingAction } from './actions'
 import type { Finding } from './data'
 
@@ -33,34 +32,19 @@ export function FindingActionsMenu({
   /* El tratamiento sólo puede arrancar sobre algo todavía abierto. */
   const puedeTratar = finding.status === 'Active' || finding.status === 'Monitoring'
 
-  const fila = ({ action, Icon }: Fila) => (
-    <DropdownMenuItem
-      key={action} disabled={!!bloqueo || (action === 'treat' && !puedeTratar)}
-      variant={ACTIONS[action].destructive ? 'destructive' : 'default'}
-      onSelect={() => onAction(action)}
-    >
-      <Icon /> {ACTIONS[action].label}
-    </DropdownMenuItem>
-  )
-  const [normales, rojas] = porPeligro(FILAS, (f) => !!ACTIONS[f.action].destructive)
+  const items: ItemMenu[] = [
+    ...(onVer ? [{ label: 'View', icon: Maximize2, onSelect: onVer }] : []),
+    { label: 'Edit', icon: Pencil, onSelect: onEdit, disabled: !!bloqueo },
+    ...FILAS.map(({ action, Icon }) => ({
+      label: ACTIONS[action].label, icon: Icon, onSelect: () => onAction(action), disabled: !!bloqueo || (action === 'treat' && !puedeTratar),
+    })),
+    { label: 'Delete', icon: Trash2, onSelect: () => onAction('delete'), disabled: !!bloqueo },
+  ]
 
   return (
     <RowActionsMenu label={finding.area}>
       {bloqueo && <p className="max-w-[240px] px-1.5 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueo}</p>}
-      {onVer && (
-        <DropdownMenuItem onSelect={onVer}>
-          <Maximize2 /> View
-        </DropdownMenuItem>
-      )}
-      <DropdownMenuItem disabled={!!bloqueo} onSelect={onEdit}>
-        <Pencil /> Edit
-      </DropdownMenuItem>
-      {normales.map(fila)}
-      <DropdownMenuSeparator />
-      {rojas.map(fila)}
-      <DropdownMenuItem variant="destructive" disabled={!!bloqueo} onSelect={() => onAction('delete')}>
-        <Trash2 /> Delete
-      </DropdownMenuItem>
+      <RowActionsItems items={items} />
     </RowActionsMenu>
   )
 }

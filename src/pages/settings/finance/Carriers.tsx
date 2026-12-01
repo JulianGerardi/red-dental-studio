@@ -12,6 +12,7 @@ import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { CarrierDrawer } from '@/components/finance/CarrierDrawer'
 import { PlanDrawer } from '@/components/finance/PlanDrawer'
@@ -200,20 +201,18 @@ export function CarrierPlans({ carrier }: { carrier: Aseguradora }) {
         onRowClick={(p) => navigate(rutaPlan(carrier.id, p.id))}
         empty={q ? { icon: ShieldCheck, title: `No plans match “${q}”.` } : { icon: ShieldCheck, title: 'No insurance plans yet', detail: 'Add the plans and employer groups your patients have with this carrier.' }}
         rowActions={(p) => (
-          <>
-            <DropdownMenuItem onSelect={() => navigate(rutaPlan(carrier.id, p.id))}><Pencil className="size-4 shrink-0" /> Edit</DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => {
+          <RowActionsItems items={[
+            { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaPlan(carrier.id, p.id)) },
+            {
+              label: p.estado === 'Active' ? 'Deactivate' : 'Activate', icon: Power,
+              onSelect: () => {
                 const estado = p.estado === 'Active' ? 'Inactive' : 'Active'
                 guardar('planes', { ...p, estado })
                 aviso.ok(`${p.nombre} is now ${estado.toLowerCase()}.`, { label: 'Undo', onClick: () => guardar('planes', p) })
-              }}
-            >
-              <Power className="size-4 shrink-0" /> {p.estado === 'Active' ? 'Deactivate' : 'Activate'}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => borrar.plan(p)}><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
-          </>
+              },
+            },
+            { label: 'Delete', icon: Trash2, onSelect: () => borrar.plan(p) },
+          ]} />
         )}
       />
     </div>
