@@ -15,15 +15,13 @@ export default {
       nombre: 'Dental Assessment — Tooth & Findings',
       rol: 'Odontólogo',
       jira: ['CON-2083', 'CON-2067'],
-      resumen: 'Qué se sabe del diente y qué se puede hacer con un hallazgo: ver, editar, tratar, descartar o borrar.',
+      resumen: 'Qué se sabe del diente y qué se puede hacer con un hallazgo: editar, avanzar, cerrarlo con un resultado o borrar.',
       pantallas: [
         { nombre: 'Dental assessment', ruta: CM, hacer: DA, alto: 'fijo', nota: 'Odontograma con el panel de hallazgos (Findings / Review exam), la selección de dientes y las acciones Add Procedure y Add Condition.' },
         { nombre: 'Tooth information', hacer: clic(/Tooth information/), alto: 'fijo', nota: 'La información del diente elegido: caries, obturaciones, endodoncias, diagnósticos, desgaste, estado periodontal.' },
-        { nombre: 'Finding menu', ruta: CM, hacer: pasos(DA, clic(/^Actions for Tooth 3$/)), alto: 'fijo', nota: 'El ⋮ de un hallazgo: View full record, Edit, Start Monitoring / Treatment, Mark as…, Discard y Delete.' },
-        { nombre: 'View full record', hacer: clic('View full record', 'menuitem'), alto: 'fijo', nota: 'El registro completo del hallazgo con su historia.' },
+        { nombre: 'Finding menu', ruta: CM, hacer: pasos(DA, clic(/^Actions for Tooth 20$/)), alto: 'fijo', nota: 'El ⋮ de una condición activa, en bloques: Edit │ Monitor · Refer · Clinic declined │ Treated · Treated externally · No treatment needed · Patient declined │ Delete. Treated queda gris si no hay un procedimiento Completed.' },
         { nombre: 'Edit Finding', ruta: CM, hacer: pasos(DA, clic(/^Actions for Tooth 3$/), clic(/^Edit$/, 'menuitem')), alto: 'fijo', nota: 'Edit Finding: descriptors, fecha, examen, provider, diente y superficies.' },
-        { nombre: 'Discard finding', ruta: CM, hacer: pasos(DA, clic(/^Actions for Tooth 3$/), clic(/^Discard$/, 'menuitem')), alto: 'fijo', nota: 'Discard pide confirmar: el hallazgo queda en el historial como Discarded.' },
-        { nombre: 'Delete finding', ruta: CM, hacer: pasos(DA, clic(/^Actions for Tooth 3$/), clic(/^Delete$/, 'menuitem')), alto: 'fijo', nota: 'Delete lo borra del todo (a diferencia de Discard).' },
+        { nombre: 'Delete finding', ruta: CM, hacer: pasos(DA, clic(/^Actions for Tooth 3$/), clic(/^Delete$/, 'menuitem')), alto: 'fijo', nota: 'Un hallazgo descartado sólo ofrece Edit y Delete; Delete pide confirmar y lo borra del todo.' },
       ],
     },
     {

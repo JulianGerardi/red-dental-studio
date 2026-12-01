@@ -34,7 +34,7 @@ const meta = {
       story: { inline: false, iframeHeight: 640 },
       description: {
         component: [
-          'El asistente que explica la app. **Flota abajo a la derecha** en todas las pantallas del shell (no en Login ni en Clinical Mode): un botón redondo con el degradé azul que, con el mouse o el foco encima, se estira y dice *Confibot*. Abre una hoja de chat que contesta llevando a la pantalla donde vive lo que se pregunta. También se abre desde *Confibot* en el menú lateral.',
+          'El asistente que explica la app. **Flota abajo a la derecha** en todas las pantallas del shell (no en Login ni en Clinical Mode): un botón redondo con el degradé azul que, con el mouse o el foco encima, se estira y dice *Confibot*. Abre una hoja de chat que contesta llevando a la pantalla donde vive lo que se pregunta. Desde #291 ya no está en el menú lateral: se abre sólo desde su pestaña del borde derecho.',
           '',
           '**Convive con otros flotantes:** si la pantalla tiene su propio botón en esa esquina (Appointment requests en Scheduling), Confibot se apila 12px arriba en vez de taparlo. Se puede **recoger** con la flechita: queda una pestaña al pie que lo trae de vuelta, y se recuerda entre visitas.',
           '',

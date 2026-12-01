@@ -19,7 +19,9 @@ const meta = {
         component: [
           'La fila para elegir un procedimiento en New Procedure / New Condition (Figma *Design system · 2.0*, 535:2822): el código, la descripción, su área y un botón por alcance (diente, superficie, cuadrante, arcada) con los íconos del design system. La condición o diagnóstico (535:2307) va con `ConditionRow`.',
           '',
-          '**Estados:** *default*, *selected* (borde azul), *inactive* (gris azulado), *error* (rojo) y *disabled* (apagada, no se elige).',
+          '**Desde #284:** `TARJETA_INTERNA` + `CAJA_FILA[estado]`, sin borde ni stroke rojo; el código y el área van en `Pill` arriba y la descripción debajo. Lo mismo en Existing / Planned de New Procedure, New Condition y `ConditionRow`; el ícono del área es la iconografía dental de `IconoDental`.',
+          '',
+          '**Estados:** *default* (hover gris), *selected* (`TARJETA_SELECCIONADA`, sin anillo azul), *inactive* (gris azulado), *error* (fondo rojo suave) y *disabled* (apagada, no se elige).',
           '',
           '**Probalo:** en *Playground* cambiá el estado desde *Controls* y elegí un alcance.',
         ].join('\n'),

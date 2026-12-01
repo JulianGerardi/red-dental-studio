@@ -35,9 +35,9 @@ const COLUMNAS: Record<string, DataTableColumn<Paciente>> = {
   Name: { key: 'name', header: 'Full name', width: 220, locked: true, cell: (p) => <PersonCell name={p.nombre} initials={p.iniciales} /> },
   Email: { key: 'email', header: 'Email', cell: (p) => <TextCell>{p.email}</TextCell> },
   Birthday: { key: 'birthday', header: 'Birthday', width: 120, cell: (p) => p.nacimiento },
-  Provider: { key: 'provider', header: 'Provider', width: 150, cell: (p) => <TextCell>{p.provider}</TextCell> },
+  Provider: { key: 'provider', header: 'Provider', width: 150, hideOnTablet: true, cell: (p) => <TextCell>{p.provider}</TextCell> },
   Status: { key: 'status', header: 'Status', width: 110, cell: (p) => <Pill tone={TONO[p.estado]}>{p.estado}</Pill> },
-  'Last visit': { key: 'visit', header: 'Last visit', width: 120, cell: (p) => p.visita },
+  'Last visit': { key: 'visit', header: 'Last visit', width: 120, hideOnTablet: true, cell: (p) => p.visita },
   Balance: { key: 'balance', header: 'Balance', width: 110, align: 'right', cell: (p) => <AmountCell value={p.saldo} /> },
 }
 const NOMBRES_COLUMNAS = Object.keys(COLUMNAS)
@@ -295,6 +295,12 @@ export const States: Story = {
       <Bloque titulo="Compact" nota="44px por fila, para listas largas dentro de un panel.">
         <Armada {...BASE} rows={4} density="compact" />
       </Bloque>
+      <Bloque titulo="Doesn't fit: fixed ⋮" nota="Si la tabla es más ancha que su caja, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea (#305). Sólo cuando desborda; si entra, va en su columna como siempre.">
+        <div className="w-[560px] max-w-full"><Armada {...BASE} rows={4} rowActions /></div>
+      </Bloque>
+      <Bloque titulo="Tablet: secondary columns hidden" nota="hideOnTablet en la columna: debajo de 1024 px arranca oculta y Columns la vuelve a mostrar. Acá, Provider y Last visit (mirá On each device, 768). Billing y el Ledger del paciente arrancan así.">
+        <Armada {...BASE} rows={3} columnPicker />
+      </Bloque>
       <Bloque titulo="Expanded row" nota="defaultExpanded: la fila arranca desplegada y la tabla abre en su página (Clinical Mode lo usa al saltar de una pestaña a la otra). Con una fila abierta aparecen Collapse all y Expand all.">
         <ConDetalleAbierto />
       </Bloque>
@@ -355,7 +361,8 @@ export const Specs: Story = {
           <li>Amounts align right with tabular numbers; text that does not fit ends in “…” and shows in full on hover.</li>
           <li>A row that unfolds a detail always starts with the chevron (<code>RowChevron</code>), in every table: DataTable, Ledger, Ledger Transactions of a payment and Treatment Plan. A row that navigates or opens a drawer does not carry it.</li>
           <li>If the columns do not fit, the table scrolls inside its box: the page never scrolls sideways. An open row detail stays in the visible part while the table scrolls.</li>
-          <li>Above the table, never inside it: search and filter on the left; Columns and the main action on the right.</li>
+          <li>Above the table, never inside it: the Filter goes on the left, next to the search; without a search it opens the bar (<code>toolbarStart</code>, <code>align="start"</code>). Columns and the main action on the right (#306).</li>
+          <li>On tablet (under 1024px) secondary columns start hidden (<code>hideOnTablet</code>) and the ⋮ stays fixed on the right when the table does not fit (#305).</li>
           <li>Filter options can carry the count and the color dot of their pill (<code>FilterOption</code>), as in Lab Order.</li>
           <li>Turn on Columns and resizable columns when the table has more columns than fit; search and filter when it has more rows than one page.</li>
         </ul>

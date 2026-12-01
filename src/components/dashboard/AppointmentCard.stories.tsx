@@ -17,3 +17,6 @@ export const Default: Story = {}
 export const Selected: Story = { args: { activa: true } }
 export const Cancel: Story = { args: { appt: { name: 'Sarah Stone', initials: 'SS', provider: 'Dr. Emily Chen', operatory: 'Operatory 1', time: '11:30', accion: 'Cancel' } } }
 export const Compact: Story = { args: { compact: true } }
+
+/* Sin acciones (empty) no hay ⋮: queda su lugar vacío para que las cards sigan alineadas (MenuCard). */
+export const EmptyMenu: Story = { args: { onEdit: undefined } }

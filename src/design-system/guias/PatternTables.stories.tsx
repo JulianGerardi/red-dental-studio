@@ -55,11 +55,18 @@ export const Tables: Story = {
           ['⋮ sólo como última columna.', 'Las acciones de una fila van en RowActionsMenu, sin clic en la fila cuando la ficha se abre desde el menú.'],
           ['Pie único.', <>&quot;Showing 1 to 10 of 339 results&quot;, Rows per page (10 / 25 / 50) y el paginador sólo con más de una página (<C>PieTabla</C>). Toda tabla arranca en 10 filas.</>],
           ['Fechas MM/DD/YYYY.', 'Created date en las tablas clínicas, Trans. date en Ledger y Billing.'],
+          ['El Filter, a la izquierda con el buscador.', <>Pegado al buscador o, sin buscador, abriendo la barra (<C>toolbarStart</C>, <C>align="start"</C>); con fecha (<C>ui/date-nav</C>), primero el Filter. La acción principal y Columns, en la otra punta (#306). En barras con <C>SettingsSearch</C>: campo, Search y Filter.</>],
+          ['En tablet, lo secundario se oculta.', <>Debajo de 1024 px las columnas con <C>hideOnTablet</C> arrancan ocultas (Columns las vuelve a mostrar) y, si la tabla no entra, el ⋮ queda fijo a la derecha (#305).</>],
           ['Sin reflow a cards en el celular.', 'Las tablas scrollean de costado con un ancho mínimo; la primera columna queda fija.'],
         ]} />
       </Seccion>
 
       <Seccion titulo="Do / Don't">
+        <SiNo
+          si={{ texto: 'Buscar y filtrar juntos, a la izquierda; la acción en la otra punta.', ejemplo: <div className="flex w-[340px] items-center gap-2"><span className="flex h-8 flex-1 items-center rounded-md border border-line bg-surface px-3 text-[13px] text-ink-faint shadow-xs">Search patients</span><Button size="md" variant="secondary">Filter</Button><span className="flex-1" /><Button size="md">New</Button></div> }}
+          no={{ texto: 'El Filter lejos del buscador, junto a la acción.', ejemplo: <div className="flex w-[340px] items-center gap-2"><span className="flex h-8 flex-1 items-center rounded-md border border-line bg-surface px-3 text-[13px] text-ink-faint shadow-xs">Search patients</span><span className="flex-1" /><Button size="md" variant="secondary">Filter</Button><Button size="md">New</Button></div> }}
+        />
+        <div className="mt-4" />
         <SiNo
           si={{ texto: 'El importe alineado a la derecha, con cifras del mismo ancho.', ejemplo: <div className="flex w-[180px] flex-col gap-1 text-right text-[13px] tabular-nums"><span>$1,270.00</span><span>$45.50</span><span>$0.00</span></div> }}
           no={{ texto: 'Importes a la izquierda: no se pueden comparar.', ejemplo: <div className="flex w-[180px] flex-col gap-1 text-[13px]"><span>$1,270.00</span><span>$45.50</span><span>$0.00</span></div> }}

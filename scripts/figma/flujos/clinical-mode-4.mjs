@@ -50,8 +50,8 @@ export default {
       resumen: 'Los encuentros del paciente y su nota clínica: se firma con el encuentro Completed o Fulfilled; firmada, suma Add addendum.',
       pantallas: [
         { nombre: 'Patient summary', ruta: CM, hacer: registro('Patient summary'), alto: 'fijo', nota: 'Fecha, provider, procedimientos (el primero y +N), Exams, Ref, Lab y Prescription (tilde o raya) y la nota con su firma.' },
-        { nombre: 'Encounter actions', hacer: clic(/^Actions for/, 'button', 0), alto: 'fijo', nota: 'El ⋮ de cada encuentro: View clinical note.' },
-        { nombre: 'Clinical note', hacer: opcion('View clinical note'), alto: 'fijo', nota: 'La plantilla Clinical note de src/pdfs completada con los eventos del encuentro, en el visor de documentos. Sin salir de la pestaña (?note=).' },
+        { nombre: 'Encounter actions', hacer: clic(/^Actions for/, 'button', 0), alto: 'fijo', nota: 'El ⋮ de cada encuentro: Edit abre la nota clínica (sin View, como toda botonera).' },
+        { nombre: 'Clinical note', hacer: opcion('Edit'), alto: 'fijo', nota: 'La plantilla Clinical note de src/pdfs completada con los eventos del encuentro, en el visor de documentos. Sin salir de la pestaña (?note=).' },
       ],
     },
   ],

@@ -15,7 +15,7 @@ export const MOTIVO_REVIEW_SIN_CONDICIONES = 'This exam cannot be reviewed becau
 export const MOTIVO_REVIEW_YA_HECHO = 'You have already reviewed this exam.'
 
 /** Un botón apagado con el motivo en un tooltip (el span recibe el hover: un botón apagado no dispara eventos). */
-function ConMotivo({ motivo, children }: { motivo?: string; children: ReactElement }) {
+export function ConMotivo({ motivo, children }: { motivo?: string; children: ReactElement }) {
   if (!motivo) return children
   return (
     <TooltipProvider delayDuration={150}>

@@ -4,8 +4,10 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { CASOS } from '@/data/treatment-plan'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 import {
-  Dialogo, DialogoBorrarCaso, DialogoCompletar, DialogoMover, DialogoNuevoGrupo, OpcionRadio, Rail, VistaCaso, EstadoConsentimiento, AccionCaso, CitaVisita, AvisoEstimacion, EstadoEstimacion, DialogoCierreBloqueado, BotonTotal,
+  Dialogo, DialogoBorrarCaso, DialogoCompletar, DialogoMover, DialogoNuevoGrupo, OpcionRadio, Rail, VistaCaso, EstadoConsentimiento, AccionCaso, CitaVisita, AvisoEstimacion, EstadoEstimacion, DialogoCierreBloqueado, BotonTotal, ItemsCaso,
 } from './TreatmentPlanSection'
+import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import type { EstadoCaso } from '@/data/treatment-plan'
 
 const meta = {
   title: 'Modules/Clinical/TreatmentPlanSection parts',
@@ -122,3 +124,14 @@ export const EstimateStatus: Story = {
     </div>
   ),
 }
+
+/* El ⋮ del caso (README, botoneras por entidad y estado): subtítulos Case y Treatment sólo si los dos tienen acciones. */
+const menuCaso = (estado: EstadoCaso) => (
+  <div className="flex h-72 flex-col items-start gap-1">
+    <span className="text-[12px] font-semibold text-ink">{estado}</span>
+    <RowActionsMenu label={`Case in ${estado}`} abierto><ItemsCaso estado={estado} onElegir={() => {}} /></RowActionsMenu>
+  </div>
+)
+export const CaseMenuPlanning: Story = { render: () => menuCaso('Planning') }
+export const CaseMenuPresented: Story = { render: () => menuCaso('Presented') }
+export const CaseMenuAccepted: Story = { render: () => menuCaso('Accepted') }

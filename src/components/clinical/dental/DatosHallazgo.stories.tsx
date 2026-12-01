@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Bloque, Lienzo, TablaPartes } from '@/design-system/kit'
-import { FilaArea, FilaDato, FilaNombre, IconoExamen, IconoFecha, IconoProveedor } from './DatosHallazgo'
+import { CuadradoArea, FilaArea, FilaDato, FilaNombre, IconoExamen, IconoFecha, IconoProveedor } from './DatosHallazgo'
 import type { TipoArea } from './data'
 
 const TIPOS_AREA: TipoArea[] = ['Tooth', 'Range', 'Quadrant', 'Arch', 'Mouth', 'Intraoral', 'Extraoral']
@@ -57,10 +57,13 @@ export const TreatmentAreas: Story = {
       <Bloque titulo="Parts">
         <TablaPartes partes={[
           ['Name row', 'El nombre del finding y su estado en una pill.', 'FilaNombre'],
-          ['Area row', 'El área de tratamiento: ícono del tipo, tipo y valor.', 'FilaArea'],
-          ['Data row', 'Un dato con su ícono y su rótulo.', 'FilaDato'],
+          ['Area row', 'El área de tratamiento: ícono del tipo en el cuadrado azul, tipo y valor. Lo elegido de sólo lectura va como fila, no como Chip (#281).', 'FilaArea · CuadradoArea'],
+          ['Data row', 'Un dato con su ícono y su rótulo. El rótulo no se corta; el valor largo baja de línea adentro (#286). Varias superficies van una al lado de la otra, separadas por una línea.', 'FilaDato'],
           ['Icons', 'Fecha, provider y examen, en un cuadrado gris.', 'IconoFecha · IconoProveedor · IconoExamen'],
         ]} />
+      </Bloque>
+      <Bloque titulo="Area square" nota="El cuadrado azul de 22 px con el ícono del tipo de área, en blanco.">
+        <CuadradoArea><span className="size-2 rounded-full bg-white" /></CuadradoArea>
       </Bloque>
       <Bloque titulo="Treatment areas">
         <div className="flex flex-col gap-3">

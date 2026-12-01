@@ -175,6 +175,16 @@ export const PIEZAS: Pieza[] = [
     ),
   },
   {
+    titulo: 'Motion', seccion: 'Foundations', que: 'Tres velocidades, una curva y el fondo que viaja entre ítems.',
+    muestra: (
+      <div className="flex w-full flex-col gap-2">
+        <span className="h-2.5 w-1/4 rounded bg-dash-blue/40" />
+        <span className="h-2.5 w-1/2 rounded bg-dash-blue/70" />
+        <span className="h-2.5 w-3/4 rounded bg-dash-blue" />
+      </div>
+    ),
+  },
+  {
     titulo: 'Switch', seccion: 'Components', que: 'Prender o apagar una opción, con efecto inmediato.',
     muestra: (
       <div className="flex flex-col gap-3 text-[13px] text-ink">

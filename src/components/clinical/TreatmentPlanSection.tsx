@@ -215,7 +215,7 @@ const accionesTratamiento = (e: EstadoCaso): AccionMenu[] => [
 ]
 /** El ⋮ del caso, igual en su card de la lista y en su encabezado: con acciones de las dos entidades, una sección Case y
     otra Treatment; con una sola, sin encabezado; sin ninguna, "No actions available". */
-function ItemsCaso({ estado, onElegir }: { estado: EstadoCaso; onElegir: (a: AccionMenu) => void }) {
+export function ItemsCaso({ estado, onElegir }: { estado: EstadoCaso; onElegir: (a: AccionMenu) => void }) {
   const items = (l: AccionMenu[]) => l.map((a) => ({ label: a.label, icon: a.icono, onSelect: () => onElegir(a) }))
   const caso = accionesCaso(estado)
   const tratamiento = accionesTratamiento(estado)

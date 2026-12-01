@@ -1524,3 +1524,38 @@ módulo sólo tiene CON-2858 (Add Guardian) y los epics generales.
   `PatientCard` suma `menuAbierto`, sólo para la story del ⋮ abierto (como `RowActionsMenu.abierto`).
 - *Components / Cards* dibuja `PatientCard` directo y apunta a la página nueva; *Show more* corrige el límite de Recent
   patients (4 fijas, `alPie`; decía "medido, llenarAlto").
+
+## Storybook al día con #256 a #306 (2026-12-01)
+
+Julián: "subí todo lo nuevo a storybook y actualizá todo en figma". Se documentó lo publicado desde la última tanda (#255,
+Vitals) hasta #306. `ds:check` estaba en rojo en `main` (15 funciones sin story, 6 componentes con estados sin mostrar):
+queda en verde (659 de 659 funciones, 121 de 121 componentes con estados).
+
+- **Páginas nuevas, con la estructura de Buttons** (Playground, Parts, States, Specs):
+  - *Foundations / Motion* (`guias/Motion.stories.tsx`): los cinco tokens de duración y `ease-fluido` (cada barra corre al
+    tocarla), las piezas de `lib/movimiento` e `index.css` (`Deslizador`, `CapaActiva`, `ResalteDeMenu`, `NumeroAnimado`,
+    `useSalida`, `useEntrantes`, `revelar`, `anillo`, `degradado-ia`), feedback de estado vivo (casilla, switch, stepper,
+    chispas), reglas (qué no se anima, reducir movimiento) y Do / Don't. Suma *Motion* al orden de Foundations.
+  - *Components / Text and data display / Date* (`ui/fecha`, #284).
+  - *Modules / Clinical / Encounter button* (`BotonEncuentro` + `MotivoSinEncuentro`, #277): los cuatro estados de red.dev,
+    los menús, el ancho completo de la ficha y el tooltip del control apagado sin encuentro.
+  - *Modules / Clinical / Radiographic*: reemplaza a *RadiographyViewer* y *RadiographyViewer parts* (se borra
+    `RadiographyViewer.parts.stories.tsx`). Visor en iframe con el estado del encuentro como control; partes (card del estudio,
+    `ListaEstudios`, `EscenaPlaca`, `PinRx`, `TiraPlacas`, `FilaHallazgo`, `AreaRadiografia`) y sus estados.
+- **Rehechas con la estructura de Buttons:** *RowActionsMenu* (las botoneras por entidad y estado de #303: Playground por
+  entidad, bloques, ítem bloqueado, vacío, grupos y la tabla de `bloqueDe` leída del código), *ExamPanelHeader* (No finding y
+  Review Exam con los motivos de red.dev, #280), *ScopeIcon* (iconografía dental de #284, exporta `Cuadrante`),
+  *LinkExistingPerson* (`PersonSearchField`, #288) y *PendingDocuments* (pestañas por urgencia, `CAJA_ICONO`, fechas en
+  columna, `enCaja`; #254, #258, #294).
+- **Actualizadas:** *Dashboard rows* (hora en `CAJA_ICONO`, `ClinicalBadge`, ⋮ que no pisa el botón, tercer renglón debajo de
+  320 px; #297, #298, #300, #305), *Tables* (⋮ fijo cuando la tabla no entra, `hideOnTablet`; #305) y *Patterns / Tables*
+  (el Filter a la izquierda con el buscador, con Do / Don't; #306), *Foundations / Icons* (un dato con ícono:
+  `ICONO_DATO` / `ROTULO_DATO`, #289, #292), *Alert* (aparece quieto, #304; con acción, #295), *Counts* (`Globo punto`,
+  #257), *Patient menu* (Encounter de red.dev, hover de Clinical Mode con `degradado-ia`), *Confibot* (fuera del menú
+  lateral, #291), *ClinicalBadge* (también en los turnos), *ProcedureRow*, *DatosHallazgo* (`CuadradoArea`, `FilaDato`),
+  *SearchPicker* (`TARJETA_SELECCIONADA`), *Patterns / Forms and drawers* (cards adentro de un drawer y su cierre animado),
+  *TreatmentPlanSection parts* (el ⋮ del caso con `ItemsCaso`, ahora exportado).
+- **Estados que faltaban:** *ClinicalTopBar* (Completed, apagado), *RadiographyPanel* (Add Exam apagado sin encuentro),
+  *AppointmentCard* (sin acciones, sin ⋮). `ConMotivo` (ExamPanelHeader) y `Cuadrante` (ScopeIcons) pasan a exportarse sólo
+  para documentarlos.
+- **Verificación:** las 26 páginas tocadas abiertas en el Storybook con Playwright: ninguna con error.
