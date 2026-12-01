@@ -1311,3 +1311,11 @@ como una alerta al lado del vencimiento en rojo.
 3. Anomalía: en red.dev el ícono va en rojo; acá el rojo queda en el punto y el vencimiento.
 
 **A validar con usuarios:** si el punto se entiende como "hay un documento para revisar" y no como "algo salió mal".
+
+## CC y TR del turno con la pill de Clinical mode (2026-12-01)
+
+Pedido de Julián: en la Waiting room, CC y TR no se veían como en el header de Clinical mode. Eran chips a mano
+(cuadrados, fondo suave e ícono de color, en orden TR · CC). Ahora `ChipsTurno` (filas de la Waiting room) y
+`AppointmentCard` usan `ClinicalBadge`, en el orden del header (CC · TR): hecho, verde lleno con tilde; pendiente, rojo
+suave con cruz. `sm` (22 px) en las filas y `md` (28 px) en la card grande. Los datos de ejemplo no cambian (TR hecho, CC
+pendiente).

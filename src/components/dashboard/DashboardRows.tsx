@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, Check, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, TriangleAlert, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ACCION_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
@@ -9,21 +9,18 @@ import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
    mismo que cada card del Figma, en una fila. Mismos datos, mismos chips y mismas acciones; cambia sólo cómo se acomodan.
    Con @container la fila se adapta al ancho de su lista: en renglones en angosto, en columnas cuando entra. */
 
-/* Los chips TR y CC de la card de turno (AppointmentCard), a 24px de alto. */
-export function ChipsTurno({ className }: { className?: string }) {
+/* CC y TR de un turno con ClinicalBadge, el mismo dibujo y orden que el header de Clinical mode (dashboard.md, 2026-12-01). */
+export function ChipsTurno({ className, size = 'sm' }: { className?: string; size?: 'sm' | 'md' }) {
   return (
     <span className={cn('flex shrink-0 items-center gap-1', className)}>
-      <span className="flex h-6 items-center gap-0.5 rounded-md bg-green-soft px-1.5 text-[11px] text-ink">
-        TR <Check className="text-dash-ok-fg size-3.5" strokeWidth={2.5} />
-      </span>
-      <span className="flex h-6 items-center gap-0.5 rounded-md bg-dash-bad-chip px-1.5 text-[11px] text-ink">
-        CC <X className="size-3.5 text-field-error" strokeWidth={2.5} />
-      </span>
+      <ClinicalBadge tipo="CC" resultado="no" estado="inactive" size={size} />
+      <ClinicalBadge tipo="TR" resultado="ok" estado="active" size={size} />
     </span>
   )
 }
