@@ -1,12 +1,9 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Ban, CheckCheck, CircleX, Clock, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu, esRoja, grupoDe, porGrupo } from '@/components/ui/row-actions-menu'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
+import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import type { PillTone } from '@/components/ui/pill'
 import type { PendingTask } from './PendingTaskCard'
 import { abrirDocumento, abrirHoja, documentoTarea } from './documentoTarea'
@@ -38,14 +35,16 @@ export const TONO_ESTADO: Record<string, PillTone> = {
    abierta. Prescription (CON-2357): Pending → Active, que se puede dar por vencida (Expire) y se cancela en Pending o Active (CON-2355). Referral (CON-2324):
    Pending → Requested → Completed / Rejected. Un estado final no tiene acciones. El orden es el del ⋮ de red.dev
    (recorrido del 2026-11-28). Ver clinical-mode.md (2026-11-27 y 2026-11-28). */
+/* Con la guía de botoneras (README, 2026-12-01): Edit siempre primero (fuera de Pending abre la ficha de sólo lectura),
+   Delivered antes que Delayed y sin Expire en Prescription (lo pone el sistema). */
 const MAQUINA: Record<string, Record<string, AccionTarea[]>> = {
-  'Lab orders': { Pending: ['Edit', 'Request', 'Cancel', 'Delete'], Requested: ['Reject', 'Deliver', 'Delay', 'Cancel'], Delayed: ['Reject', 'Deliver', 'Cancel'] },
-  Prescriptions: { Pending: ['Edit', 'Activate', 'Cancel', 'Delete'], Active: ['Cancel', 'Expire'] },
-  Referrals: { Pending: ['Edit', 'Request', 'Cancel', 'Delete'], Requested: ['Finish', 'Reject', 'Cancel'] },
+  'Lab orders': { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Deliver', 'Delay', 'Reject', 'Cancel'], Delayed: ['Deliver', 'Reject', 'Cancel'] },
+  Prescriptions: { Pending: ['Activate', 'Cancel', 'Delete'], Active: ['Cancel'] },
+  Referrals: { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Finish', 'Reject', 'Cancel'] },
 }
-export const accionesDe = (t: PendingTask): AccionTarea[] => MAQUINA[t.kind]?.[t.state] ?? []
+export const accionesDe = (t: PendingTask): AccionTarea[] => (MAQUINA[t.kind] ? ['Edit', ...(MAQUINA[t.kind][t.state] ?? [])] : [])
 /** El registro todavía se puede editar: sólo en Pending (CON-2218, CON-2354, CON-2323). */
-export const esEditable = (t: PendingTask) => accionesDe(t).includes('Edit')
+export const esEditable = (t: PendingTask) => !!MAQUINA[t.kind] && t.state === 'Pending'
 
 /* A qué estado lleva cada acción y si el registro sigue siendo una tarea pendiente (CON-2643). */
 const DESTINO: Partial<Record<AccionTarea, string>> = {
@@ -57,7 +56,7 @@ const PENDIENTES: Record<string, string[]> = { 'Lab orders': ['Pending', 'Reques
 const ICONO: Record<AccionTarea, LucideIcon> = {
   Edit: Pencil, Request: Send, Activate: Power, Deliver: PackageCheck, Delay: Clock, Finish: CheckCheck, Expire: TimerOff, Reject: CircleX, Cancel: Ban, Delete: Trash2,
 }
-const ETIQUETA: Partial<Record<AccionTarea, string>> = { Finish: 'Complete' }
+const ETIQUETA: Partial<Record<AccionTarea, string>> = { Finish: 'Complete', Deliver: 'Delivered', Delay: 'Delayed' }
 
 /* ── Estado de las tareas, fuera de React como el del encuentro (lib/encuentro): un cambio hecho en el Dashboard se ve
    en Clinical Mode y al revés. ── */
@@ -203,53 +202,20 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
 }
 
 /* Las acciones de un registro según su estado, como ítems de menú: las usan el ⋮ de Pending Task, el de la ficha y el
-   de las tablas de Clinical Mode. Ninguna pide un encuentro abierto (dashboard.md, 2026-11-27). `editarApagado` (las
-   tablas de Clinical Mode): fuera de Pending, *Edit* sigue primero pero apagado y dice por qué (clinical-mode.md, 2026-11-28). */
-type PropsMenu = { task: PendingTask; onAccion: (t: PendingTask, a: AccionUI) => void; sin?: AccionTarea[]; editarApagado?: boolean }
+   de las tablas de Clinical Mode. Ninguna pide un encuentro abierto (dashboard.md, 2026-11-27). */
+type PropsMenu = { task: PendingTask; onAccion: (t: PendingTask, a: AccionUI) => void; sin?: AccionTarea[] }
 
-export function ItemsTarea({ task, onAccion, sin = [], editarApagado }: PropsMenu) {
-  const item = (a: AccionTarea, motivo?: string) => {
-    const Icono = ICONO[a]
-    const opcion = (
-      <DropdownMenuItem
-        key={a} aria-disabled={!!motivo || undefined} variant={esRoja(ETIQUETA[a] ?? a) ? 'destructive' : 'default'}
-        onSelect={(e) => { if (motivo) { e.preventDefault(); return } onAccion(task, a) }}
-        className={cn(motivo && 'cursor-not-allowed opacity-40')}
-      >
-        <Icono /> {ETIQUETA[a] ?? a}
-      </DropdownMenuItem>
-    )
-    if (!motivo) return opcion
-    return (
-      <Tooltip key={a}>
-        <TooltipTrigger asChild>{opcion}</TooltipTrigger>
-        <TooltipContent side="top" className="max-w-[240px] text-center">{motivo}</TooltipContent>
-      </Tooltip>
-    )
-  }
+export function ItemsTarea({ task, onAccion, sin = [] }: PropsMenu) {
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
-  const editApagado = editarApagado && !acciones.includes('Edit') && !sin.includes('Edit')
-  const bloques = porGrupo(acciones, (a) => ETIQUETA[a] ?? a)
-  return (
-    <TooltipProvider delayDuration={100}>
-      {editApagado && item('Edit', `This ${nombreTarea(task).toLowerCase()} can only be edited while Pending.`)}
-      {bloques.map((g, i) => (
-        <Fragment key={i}>
-          {(i > 0 || (editApagado && grupoDe(ETIQUETA[g[0]] ?? g[0]) >= 2)) && <DropdownMenuSeparator />}
-          {g.map((a) => item(a))}
-        </Fragment>
-      ))}
-    </TooltipProvider>
-  )
+  return <RowActionsItems items={acciones.map((a) => ({ label: ETIQUETA[a] ?? a, icon: ICONO[a], onSelect: () => onAccion(task, a) }))} />
 }
 
-/** El ⋮ de la tarea: las acciones de su estado (antes *Options*, como red.dev; ahora *Actions*, README 2026-11-30). Un estado final no tiene menú, salvo con
- *  `editarApagado`. */
-export function MenuTarea({ task, onAccion, sin = [], editarApagado }: PropsMenu) {
-  if (!accionesDe(task).some((a) => !sin.includes(a)) && !(editarApagado && !sin.includes('Edit'))) return null
+/** El ⋮ de un registro: no se dibuja si no tiene acciones. */
+export function MenuTarea({ task, onAccion, sin = [] }: PropsMenu) {
+  if (!accionesDe(task).some((a) => !sin.includes(a))) return null
   return (
     <RowActionsMenu label={`${nombreTarea(task)} for ${task.person}`}>
-      <ItemsTarea task={task} onAccion={onAccion} sin={sin} editarApagado={editarApagado} />
+      <ItemsTarea task={task} onAccion={onAccion} sin={sin} />
     </RowActionsMenu>
   )
 }

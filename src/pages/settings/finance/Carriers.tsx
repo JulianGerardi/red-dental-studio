@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { CarrierDrawer } from '@/components/finance/CarrierDrawer'
@@ -83,11 +82,10 @@ export function SettingsCarriers({ nuevo = false }: { nuevo?: boolean }) {
           onRowClick={(c) => navigate(rutaCarrier(c.id))}
           empty={q ? { icon: Landmark, title: `No carriers match “${q}”.`, detail: 'Search by carrier name or payer ID.' } : { icon: Landmark, title: 'No carriers yet', detail: 'Add the insurance companies you send claims to.' }}
           rowActions={(c) => (
-            <>
-              <DropdownMenuItem onSelect={() => navigate(rutaCarrier(c.id))}><Pencil className="size-4 shrink-0" /> Edit</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => borrar.carrier(c)}><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
-            </>
+            <RowActionsItems items={[
+              { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaCarrier(c.id)) },
+              { label: 'Delete', icon: Trash2, onSelect: () => borrar.carrier(c) },
+            ]} />
           )}
         />
       </div>

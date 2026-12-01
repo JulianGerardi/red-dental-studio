@@ -44,7 +44,7 @@ export function PatientCard({
       </span>
       <RowActionsMenu label={row.name} className="shrink-0" abierto={menuAbierto}>
         <DropdownMenuItem onSelect={() => onEdit(row)}>
-          <Pencil className="size-4 shrink-0" /> Edit
+          <Pencil className="size-4 shrink-0" /> Edit patient
         </DropdownMenuItem>
       </RowActionsMenu>
     </article>

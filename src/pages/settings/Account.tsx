@@ -56,8 +56,8 @@ const COLUMNAS_HISTORIAL: DataTableColumn<FilaHistorial>[] = [
   { key: 'plan', header: 'Plan', cell: (h) => <TextCell strong>{h.plan}</TextCell> },
   { key: 'estado', header: 'Status', cell: (h) => <Pill tone={ESTADO_TONO[h.estado]}>{h.estado}</Pill> },
   { key: 'vence', header: 'Expired on', cell: (h) => <span className="tabular-nums">{h.vence}</span> },
-  { key: 'licencias', header: 'License', cell: (h) => <span className="tabular-nums">{h.licencias}</span> },
-  { key: 'creado', header: 'Created at', cell: (h) => <span className="tabular-nums">{h.creado}</span> },
+  { key: 'licencias', header: 'License', hideOnTablet: true, cell: (h) => <span className="tabular-nums">{h.licencias}</span> },
+  { key: 'creado', header: 'Created at', hideOnTablet: true, cell: (h) => <span className="tabular-nums">{h.creado}</span> },
 ]
 
 const iniciales = (nombre: string) => nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase()

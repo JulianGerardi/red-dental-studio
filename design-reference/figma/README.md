@@ -405,6 +405,21 @@ que no aprovechaba el ancho:
 - Al girar el iPad la ficha del paciente se reacomoda bien (690 → 218px el panel). Ojo al capturar: la captura de página
   completa de Playwright cambia el tamaño de la ventana y el panel queda ancho en la imagen; se capturó con ventana alta.
 
+**Tablet, segunda vuelta (2026-12-01).** 133 pantallas a 768, 820 y 1180, midiendo el scroll de cada tabla:
+
+- **Tablas:** scrolleaban de costado y escondían lo último (Status, Amount, el ⋮). Ahora, en `ui/data-table`, si la tabla
+  no entra el ⋮ queda fijo a la derecha con una línea que lo separa (sólo cuando desborda: en escritorio, si entra, no
+  cambia nada). Y cada columna puede llevar `hideOnTablet`: debajo de 1024 arranca oculta y Columns la vuelve a mostrar.
+  Secundarias: Date of birth (Patients, Employees), Email (Employees), Relation y los dos períodos (Insurance), License y
+  Created at (Account), Direction e Impact (Settings › Ledger). Billing y el Ledger del paciente manejan Columns desde
+  afuera: ahí las secundarias (CDT code, Type, Provider, Trans. bal.; en el Ledger, Patient / account en lugar de
+  Trans. bal.) arrancan ocultas en tablet desde el estado de la pantalla.
+- **Fila del turno:** con la fila de menos de 320px (`@xs`), CC/TR dejaban el nombre en "Zo…". Bajan a un tercer
+  renglón junto al estado o la acción; el nombre se ve completo. De 320px para arriba, como antes.
+- **Contadores del Dashboard:** a 768 *Open encounters* se salía 12px; en tablet achican padding y separación.
+- **Drawers del Ledger** (Patient payment, Credit / Charge adjustment): los totales quedaban dentro del mínimo de 940px de
+  la tabla y se veían cortados; el pie va afuera, al ancho que se ve.
+
 ## Regla: Cancel y Save van siempre juntos
 
 El par **nunca se separa ni se apila**, en ninguna pantalla ni ancho. Por eso
@@ -1070,7 +1085,7 @@ borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. J
   mostraba un aviso, ahora abre el menú con *No condition actions available*. Las citas sin acciones guardan el lugar
   del ⋮ en vez de mostrar un botón que no abre nada.
 - **Ancho:** mínimo 200 px y hasta 280, según el texto más largo.
-- **~~Dos bloques~~ → cuatro grupos desde el 2026-12-01 (ver abajo).** Antes: **normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
+- **~~Dos bloques~~ → botoneras por entidad y estado desde el 2026-12-01 (ver abajo).** Antes: **normales arriba, rojas abajo** (tercera vuelta, Julián: *"juntar las acciones en rojo en un lado y las
   otras agruparlas en la parte de Actions"*). Todo lo que no borra ni cierra va primero, en un solo bloque; después de
   una sola línea, todas las rojas juntas, con *Delete* al final. `porPeligro(lista, esRoja)` de `ui/row-actions-menu`
   arma los dos bloques en los menús que salen de una lista (procedimientos, Problem list, findings, tareas, caso). En los
@@ -1092,31 +1107,57 @@ borrar (`destructive`, `dash-bad-fg`, `field-error`) y anchos de 180 a 248 px. J
 - Se fueron el tooltip *More actions* del ⋮ de procedimientos (ningún otro ⋮ lo tenía) y el *History* del consentimiento
   pasa a 28 px como el ⋮ de al lado. *Hours* de una Location suma íconos y deja *Cancel appointment* en rojo al final.
 
-## Regla: menú ⋮ en cuatro grupos (2026-12-01)
+## Regla: botoneras por entidad y estado (2026-12-01, segunda vuelta)
 
-Sin historia de Jira. Julián pasó la estructura (*"Cambios en los elipsis cuando despliega las opciones sería así"*),
-apoyada en Carbon, PatternFly y NN/g: las acciones se ordenan por lo que pasa con el registro, no por su carga
-emocional, y nunca A–Z. Reemplaza los "dos bloques" de la regla anterior:
+Sin historia de Jira. Julián pasó la *Guía de botoneras de acciones (menú ⋮)* y su prototipo HTML
+(*Botoneras de acciones por entidad y estado*) y pidió alinear todo a eso. Reemplaza la de "cuatro grupos" de la
+mañana (abajo, tachada).
 
-| Grupo | Qué incluye | Estilo |
+| Bloque | Qué contiene | Estilo |
 |---|---|---|
-| 1. Acceso | *View*, *Edit* (y *View history*) | Normal, arriba |
-| 2. Avanzar | Lo que lleva el flujo adelante: *Start*, *Complete*, *Refer*, *Activate*, *Accept*, *Present*, *Duplicate*… En orden de flujo; al final, sin rojo, los que registran un resultado: *Mark as no-show*, *Mark as no treat. needed*, *Mark as patient/clinic declined* | Normal, en el mismo bloque que Acceso |
-| 3. Cerrar sin borrar | Termina o revierte el flujo y el registro queda: *Cancel*, *Discard*, *Discontinue*, *Reject*, *Expire*, *Suspend*, *Terminate*, *Deactivate*, *Disable* | Rojo, tras una línea |
-| 4. Borrar | *Delete*, *Remove* | Rojo, al final, tras otra línea |
+| 1. Acceso | *Edit* (siempre primero y habilitado; no existe *View*), *Duplicate*, *Enable/Disable clinical practitioner*, *Compare fees*, *Manage licenses*, *View history* | Normal |
+| 2. Avanzar | Pasos del flujo en su orden y resultados reversibles: *Start*, *Complete*, *Refer*, *Request*, *Check in*, *Check out*, *Present*, *Accept*, *Activate*, *Deactivate*, *Suspend*, *Reactivate*, *Archive*, *Unarchive*, *Delivered*, *Delayed* | Normal |
+| 2b. (sólo Condition) | Los resultados que cierran la condición: *Treated*, *Treated externally*, *No treatment needed*, *Patient declined* | Normal, tras su línea |
+| 3. Cerrar | Estado terminal negativo: *Discard*, *Discontinue*, *Expire*, *Reject*, *No-show*, *Terminate*, *Cancel* (siempre último) | Rojo |
+| 4. Borrar | *Remove from visit*, *Remove from case* (normal: desvincula) y *Delete* (rojo, último) | — |
 
-- **El grupo sale del verbo**, en un solo lugar: `grupoDe(label)` de `ui/row-actions-menu`. `porGrupo(lista, label)`
-  arma los bloques y `RowActionsItems` los dibuja con sus líneas y su rojo; ningún menú pone `variant="destructive"` ni
-  separadores a mano. Un verbo nuevo que cierre o borre se suma a la regex de esa pieza.
-- **Cambios contra la regla anterior:** *Mark as no treat. needed / patient declined / clinic declined* dejan de ser
-  rojos (Problem list y findings) y van después de las que avanzan. *Deactivate* vuelve a rojo (grupo 3, como
-  *Suspend*) en Roles, planes de un carrier y las listas de Settings. *Delete* queda solo tras su línea en Employees
-  (había cinco rojos seguidos), tareas, Problem list, findings, procedimientos y el caso.
-- **Menús con grupos con nombre** (caso: *Case* / *Treatment*; procedimiento de la cita: *General* / *Phase* /
-  *Procedure*): la regla vale dentro de cada grupo. En el de la cita, *General* (Edit, View history) pasa arriba: es el
-  acceso.
-- *Rollback* (Problem list, lo cerrado vuelve a Active) queda normal: reabre, no cierra.
-- La confirmación sigue siendo obligatoria en lo permanente: el rojo no la reemplaza (PatternFly).
+- **Un bloque sin acciones no se dibuja**; cada bloque va tras una línea (ahora también Acceso). Sin ninguna acción:
+  *No actions available* en cursiva. Todo sale de `RowActionsItems` (`ui/row-actions-menu`): `bloqueDe(label)` decide
+  el bloque, `esRoja` el rojo y `porGrupo` el orden; ningún menú pone separadores ni `variant="destructive"` a mano.
+- **Gris con tooltip** sólo si el estado es el correcto pero falta una condición (`motivo` del ítem): *Treated* sin un
+  procedimiento vinculado Completed, *No-show* antes de la hora del turno, *Start/Complete* con el plan sin aceptar,
+  *Deactivate/Delete* de una lista bloqueada.
+- **Hover:** gris azulado (`accent`) en los normales y rosado (`dash-bad-bg`) en los rojos; en reposo, sin fondo.
+- **Etiquetas:** sin "Mark as"; resultado sin verbo = nombre del estado (*Treated*, *No-show*, *Delivered*).
+
+Por entidad (lo que cambió en la app):
+
+- **Procedure** (Problem list, Treatment plan, Unassigned): Delete sólo en Planned; *Remove* pasa a *Remove from visit*
+  y *Remove from case*, sólo con el caso en Planning (antes en Pending también, gris con motivo). *Remove from visit*
+  es nuevo: saca el procedimiento de esa visita y, si no queda en otra, vuelve a Unassigned. En End encounter el menú
+  pierde los encabezados General / Phase / Procedure (es una sola entidad).
+- **Treatment / Case:** sale *Generate consent* (la guía: los consentimientos son automáticos). *Expire* ya no aparece
+  en Planning ni Pending. Encabezados *Case* y *Treatment* sólo si las dos secciones tienen acciones.
+- **Condition** (Problem list y examen, una sola definición en `clinical/accionesCondicion.ts`): *Edit │ Reactivate ·
+  Monitor · Refer · Clinic declined │ Treated · Treated externally · No treatment needed · Patient declined │ Delete*.
+  Salen *Start treatment* (In treatment lo pone el sistema), *Discard*, *Rollback* (ahora *Reactivate*) y *View* del
+  examen. Ninguno rojo salvo Delete.
+- **Appointment** (Dashboard): *Edit appointment · Edit patient │ Check in │ No-show · Cancel* en Booked; en la Waiting
+  Room *Edit appointment · Edit patient │ Check out* (o *Cancel* en Checked in, CON-1670). Sale *View* de la card de
+  Patients. Settings › Hours: *Mark as no-show* → *No-show*.
+- **Employee:** *Edit · Disable/Enable clinical practitioner │ Suspend o Reactivate │ Terminate │ Delete*; sale el
+  *Disable* genérico. Suspend / Reactivate / Terminate siguen sin estado de cuenta detrás (aviso).
+- **Lab order / Referral / Prescription:** *Edit* siempre (fuera de Pending abre la ficha de sólo lectura; antes, gris
+  o *View*); *Deliver/Delay* → *Delivered/Delayed*; sin *Expire* en Prescription.
+- **Fee schedule:** suma *Edit*; *Archive* deja de ser rojo; *Restore* → *Unarchive*.
+- **Role, Insurance plan, listas de Settings:** *Deactivate* vuelve a normal. Rol de sistema: *View* → *Edit*.
+- **Account:** *Suspend* normal. **Patients:** sale *View* (el nombre ya lleva a la ficha); *Recent patients* dice
+  *Edit patient*. **Treatment panel, notas clínicas:** *View* → *Edit*.
+
+### ~~Regla: menú ⋮ en cuatro grupos (2026-12-01)~~
+
+Reemplazada por la de arriba. Ponía *View* en Acceso sin línea con Avanzar, y en rojo *Suspend*, *Deactivate*,
+*Disable* y *Remove*.
 
 ## Auditoría de drawers contra las reglas recientes (2026-11-30)
 
@@ -1279,8 +1320,9 @@ y frenada 4x), lo que se veía trabado era:
     `destructive` del menú.
 31. **Menú del Patient dashboard:** al colapsar o expandir, el ancho se anima (320 ms) y lo que aparece entra con fade
     cuando el panel ya se abrió (`aparecer`).
-32. **Alertas (`ui/alert`):** la caja sube al aparecer y el ícono llama la atención según el tono: se sacude (warning,
-    danger), salta el tilde (success) o da un saltito (info, neutral). **Banner de avisos:** el ícono queda quieto
+32. **Alertas (`ui/alert`): sin animación** (Julián, 2026-12-01, a partir de la de Periodontal): ni la caja sube ni el
+    ícono se mueve; aparecen quietas en todas las pantallas. Antes la caja subía y el ícono se sacudía, saltaba o daba un
+    saltito según el tono. **Banner de avisos:** el ícono queda quieto
     (Julián, 2026-12-01; antes se sacudía) y, al pasar con ‹ ›, el aviso nuevo entra desde el lado hacia el que se pasó.
 33. **Clinical Mode (`degradado-ia`, 2026-12-01):** con el mouse encima, el fondo del botón tonal del menú del paciente
     (abierto y colapsado) es un degradado que corre, estilo IA, en los azules del mismo botón (`info-bg`,

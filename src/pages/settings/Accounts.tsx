@@ -1,13 +1,13 @@
 import { PADDING_PAGINA } from '@/lib/estilos'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Building2, Pencil, KeyRound, Ban } from 'lucide-react'
+import { Plus, Building2, Pencil, KeyRound, Pause } from 'lucide-react'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { aviso } from '@/components/ui/toaster'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { NewAccountDrawer } from '@/components/settings/NewAccountDrawer'
@@ -121,18 +121,11 @@ export function SettingsAccounts() {
              diseño y el contenido se replica tal cual. */
           empty={{ icon: Building2, title: 'No accounts', detail: 'Nothing matches the current search or filter.' }}
           rowActions={(c) => (
-            <>
-              <DropdownMenuItem onSelect={() => navigate(`/settings/accounts/${c.id}`)}>
-                <Pencil className="size-4 shrink-0" /> Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setLicencias(c)}>
-                <KeyRound className="size-4 shrink-0" /> Manage licenses
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => aviso.warn(`${c.nombre} suspended.`)}>
-                <Ban className="size-4 shrink-0" /> Suspend
-              </DropdownMenuItem>
-            </>
+            <RowActionsItems items={[
+              { label: 'Edit', icon: Pencil, onSelect: () => navigate(`/settings/accounts/${c.id}`) },
+              { label: 'Manage licenses', icon: KeyRound, onSelect: () => setLicencias(c) },
+              { label: 'Suspend', icon: Pause, onSelect: () => aviso.warn(`${c.nombre} suspended.`) },
+            ]} />
           )}
         />
       </div>

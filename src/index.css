@@ -928,20 +928,7 @@ body { font-family: var(--font-sans); }
   :where(.revelar-items > :nth-child(7)) { animation-delay: 180ms; }
   :where(.revelar-items > :nth-child(8)) { animation-delay: 210ms; }
 }
-/* Alertas (ui/alert y el banner de avisos): la caja sube y el ícono se sacude si avisa de algo (warning, danger, el
-   banner), salta el tilde si salió bien y da un saltito si informa. Una vez al aparecer. */
-@keyframes sacudir {
-  20% { transform: rotate(-14deg); }
-  40% { transform: rotate(11deg); }
-  60% { transform: rotate(-7deg); }
-  80% { transform: rotate(3deg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .aviso { animation: subir var(--duracion-lenta) var(--ease-fluido) backwards; }
-  .icono-alerta { animation: sacudir 700ms var(--ease-fluido) 200ms backwards; transform-origin: 50% 20%; }
-  .aviso[data-tono="success"] .icono-alerta { animation: paso-check var(--duracion-lenta) var(--ease-fluido) 150ms backwards; transform-origin: center; }
-  .aviso:is([data-tono="info"], [data-tono="neutral"]) .icono-alerta { animation: salto var(--duracion-lenta) var(--ease-fluido) 150ms backwards; transform-origin: center; }
-}
+/* Alertas (ui/alert): sin animación, aparecen quietas (Julián, 2026-12-01; README de figma, movimiento). */
 /* Lo que aparece cuando un panel se expande (menú del paciente): entra con fade cuando el ancho ya creció. */
 @keyframes aparecer {
   from { opacity: 0; }

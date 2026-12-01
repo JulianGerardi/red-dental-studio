@@ -133,8 +133,8 @@ export function SettingsLedgerOptions() {
               { key: 'tipo', header: 'Name', cell: (a) => <TextCell>{a.tipo}</TextCell> },
               { key: 'descripcion', header: 'Description', cell: (a) => <TextCell>{a.descripcion}</TextCell> },
               { key: 'categoria', header: 'Category', width: 120, cell: (a) => a.categoria },
-              { key: 'direccion', header: 'Direction', width: 120, cell: (a) => a.direccion },
-              { key: 'impacto', header: 'Impact', width: 120, cell: (a) => a.impacto },
+              { key: 'direccion', header: 'Direction', width: 120, hideOnTablet: true, cell: (a) => a.direccion },
+              { key: 'impacto', header: 'Impact', width: 120, hideOnTablet: true, cell: (a) => a.impacto },
               { key: 'enabled', header: 'Enabled', width: 80, cell: (a) => <Switch on={!apagados.includes(a.id)} onChange={() => alternar(a.id)} label={`Enable ${a.tipo}`} /> },
             ]}
             rows={filas as Ajuste[]}

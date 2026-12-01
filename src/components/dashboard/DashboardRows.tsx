@@ -95,12 +95,19 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
             <div className="flex h-5 min-w-0 items-center gap-2">
               <span className="-my-1 shrink-0">{iniciales}</span>
               <NombreTurno appt={appt} id={id} activa={activa} onSelect={onSelect} className="min-w-0 shrink" />
-              <span className="ml-auto flex shrink-0 items-center gap-1">{chips && <ChipsTurno />}<span className="-my-1">{menu}</span></span>
+              <span className="ml-auto flex shrink-0 items-center gap-1">{chips && <ChipsTurno className="hidden @xs:flex" />}<span className="-my-1">{menu}</span></span>
             </div>
             <div className="flex h-[18px] min-w-0 items-center gap-2">
               <span className="min-w-0 flex-1 truncate text-[12px] text-ink-muted" title={donde}>{donde}</span>
-              <span className="-my-[5px] flex shrink-0 items-center">{fin}</span>
+              <span className={cn('-my-[5px] flex shrink-0 items-center', chips && 'hidden @xs:flex')}>{fin}</span>
             </div>
+            {/* Debajo de 320px CC/TR no dejaban ver el nombre ("Zo…"): bajan a un tercer renglón con el estado (README, Responsive, 2026-12-01). */}
+            {chips && (
+              <div className="flex h-[18px] min-w-0 items-center justify-between gap-2 @xs:hidden">
+                <ChipsTurno className="-my-[2px]" />
+                <span className="-my-[5px] flex shrink-0 items-center">{fin}</span>
+              </div>
+            )}
           </div>
         </div>
 

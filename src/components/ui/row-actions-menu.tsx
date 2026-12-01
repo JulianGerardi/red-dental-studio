@@ -1,15 +1,17 @@
 import { Fragment, type ReactNode } from 'react'
 import { MoreVertical, type LucideIcon } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ICONO_SUELTO } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 
 /* El ⋮ de acciones, igual en toda la app: mismo botón, título "Actions", ítems de 13 px con ícono gris de 16 px y ancho
-   mínimo de 200 px (README, "menú ⋮ estándar", 2026-11-30, y "en cuatro grupos", 2026-12-01). */
+   mínimo de 200 px; hover gris azulado y, en los rojos, rosado (README, "menú ⋮ estándar" y "botoneras", 2026-12-01). */
 
 const ITEMS =
   '[&_[data-slot=dropdown-menu-item]]:gap-2 [&_[data-slot=dropdown-menu-item]]:text-[13px] ' +
-  '[&_[data-slot=dropdown-menu-item]_svg]:size-4 [&_[data-slot=dropdown-menu-item]:not([data-variant=destructive],[aria-disabled=true])_svg]:text-ink-muted'
+  '[&_[data-slot=dropdown-menu-item]_svg]:size-4 [&_[data-slot=dropdown-menu-item]:not([data-variant=destructive],[aria-disabled=true])_svg]:text-ink-muted ' +
+  '[&_[data-slot=dropdown-menu-item]:not([aria-disabled=true])]:focus:bg-accent [&_[data-slot=dropdown-menu-item][data-variant=destructive]]:focus:bg-dash-bad-bg'
 
 export function RowActionsMenu({
   label, className, abierto, onOpenChange, children,
@@ -46,33 +48,52 @@ export function RowActionsEmpty({ children }: { children: ReactNode }) {
   return <p className="px-1.5 pb-1.5 text-[12px] text-ink-muted italic">{children}</p>
 }
 
-/* Los cuatro grupos del ⋮ por el verbo (README, "menú ⋮ en cuatro grupos", 2026-12-01): 0 acceso, 1 avanzar (los
-   resultados al final, sin rojo), 2 cerrar sin borrar y 3 borrar, los dos en rojo y cada uno tras su línea. */
-const ACCESO = /^(View|Edit)\b/
-const RESULTADO = /^Mark as (no-show|no treat|patient declined|clinic declined)/
-const CIERRA = /^(Cancel|Discard|Discontinue|Reject|Expire|Suspend|Terminate|Deactivate|Disable)\b/
-const BORRA = /^(Delete|Remove)\b/
+/* Los bloques del ⋮ por la etiqueta (README, "botoneras por entidad y estado", 2026-12-01): acceso, avanzar (en Condition,
+   los resultados que la cierran van en un segundo bloque), cerrar (rojo, Cancel último) y borrar (Remove antes que Delete). */
+const ACCESO = /^(Edit|Duplicate|Compare fees|Manage licenses|Enable clinical|Disable clinical|View history)\b/
+const RESULTADO = /^(Treated|Treated externally|No treatment needed|Patient declined)$/
+const CIERRA = /^(Discard|Discontinue|Expire|Reject|No-show|Terminate|Cancel)\b/
+const BORRA = /^(Remove|Delete)\b/
 
-export function grupoDe(label: string): 0 | 1 | 2 | 3 {
-  return BORRA.test(label) ? 3 : CIERRA.test(label) ? 2 : ACCESO.test(label) ? 0 : 1
+export function bloqueDe(label: string): 0 | 1 | 2 | 3 | 4 {
+  return BORRA.test(label) ? 4 : CIERRA.test(label) ? 3 : ACCESO.test(label) ? 0 : RESULTADO.test(label) ? 2 : 1
 }
-export const esRoja = (label: string) => grupoDe(label) >= 2
+/** Rojo: cerrar en un estado terminal negativo, y Delete. Remove sólo desvincula. */
+export const esRoja = (label: string) => bloqueDe(label) === 3 || /^Delete\b/.test(label)
 
-/** Las acciones en bloques separados por una línea: acceso y avanzar juntos (los resultados al final), cerrar, borrar. */
+/** Las acciones en sus bloques, cada uno tras una línea; dentro de cada bloque, el orden en que llegan. */
 export function porGrupo<T>(lista: T[], label: (x: T) => string): T[][] {
-  const peso = (x: T) => (RESULTADO.test(label(x)) ? 1.5 : grupoDe(label(x)))
-  const ordenada = [...lista].sort((a, b) => peso(a) - peso(b))
-  return [1, 2, 3].map((b) => ordenada.filter((x) => Math.max(grupoDe(label(x)), 1) === b)).filter((g) => g.length > 0)
+  const peso = (x: T) => bloqueDe(label(x)) * 10 + (/^(Cancel|Delete)\b/.test(label(x)) ? 1 : 0)
+  const ordenada = lista.map((x, i) => ({ x, i })).sort((a, b) => peso(a.x) - peso(b.x) || a.i - b.i).map((o) => o.x)
+  return [0, 1, 2, 3, 4].map((b) => ordenada.filter((x) => bloqueDe(label(x)) === b)).filter((g) => g.length > 0)
 }
 
-export type ItemMenu = { label: string; icon: LucideIcon; onSelect?: () => void; disabled?: boolean }
+/** `motivo`: válida en el estado pero le falta una condición; queda gris y el tooltip dice cuál. */
+export type ItemMenu = { label: string; icon: LucideIcon; onSelect?: () => void; disabled?: boolean; motivo?: string }
 
-/** Los ítems de un ⋮ simple, ya agrupados, con sus líneas y el rojo que les toca. */
+/** Un ítem que se puede enfocar para leer su tooltip, pero no hace nada. */
+export function ItemBloqueado({ label, icon: Icono, motivo }: { label: string; icon: LucideIcon; motivo: string }) {
+  return (
+    <TooltipProvider delayDuration={100}>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <DropdownMenuItem aria-disabled onSelect={(e) => e.preventDefault()} className="cursor-not-allowed text-ink-faint focus:bg-transparent focus:text-ink-faint">
+          <Icono className="text-ink-faint" /> {label}
+        </DropdownMenuItem>
+      </TooltipTrigger>
+      <TooltipContent side="left" className="max-w-[260px] bg-tooltip leading-snug text-white">{motivo}</TooltipContent>
+    </Tooltip>
+    </TooltipProvider>
+  )
+}
+
+/** Los ítems de un ⋮ simple, ya agrupados, con sus líneas y el rojo que les toca. Vacío: "No actions available". */
 export function RowActionsItems({ items }: { items: ItemMenu[] }) {
+  if (!items.length) return <RowActionsEmpty>No actions available</RowActionsEmpty>
   return porGrupo(items, (x) => x.label).map((g, i) => (
     <Fragment key={i}>
       {i > 0 && <DropdownMenuSeparator />}
-      {g.map((x) => (
+      {g.map((x) => x.motivo ? <ItemBloqueado key={x.label} label={x.label} icon={x.icon} motivo={x.motivo} /> : (
         <DropdownMenuItem key={x.label} variant={esRoja(x.label) ? 'destructive' : 'default'} disabled={x.disabled} onSelect={x.onSelect}>
           <x.icon /> {x.label}
         </DropdownMenuItem>

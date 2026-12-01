@@ -1,9 +1,6 @@
-import { Fragment, useId, useState } from 'react'
-import { CircleCheck, CircleSlash, Pencil, Play, Send, Trash2, XCircle, type LucideIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { esRoja, porGrupo } from '@/components/ui/row-actions-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useState } from 'react'
+import { CalendarMinus, CircleCheck, CircleSlash, FolderMinus, Pencil, Play, Send, Trash2, XCircle, type LucideIcon } from 'lucide-react'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import type { PillTone } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
@@ -21,14 +18,13 @@ export const TONO_PROCEDIMIENTO: Record<EstadoProcedimiento, PillTone> = {
   'In progress': 'info', Pending: 'warning', Planned: 'success', Completed: 'neutral', Discontinued: 'warning', Discarded: 'danger', Referred: 'purple',
 }
 
-export type AccionProcedimiento = 'edit' | 'start' | 'complete' | 'refer' | 'discard' | 'discontinue' | 'delete' | 'remove'
+export type AccionProcedimiento = 'edit' | 'start' | 'complete' | 'refer' | 'discard' | 'discontinue' | 'delete' | 'remove-visit' | 'remove'
 
 /** sin-plan: suelto · planificando: Planning, Pending o Presented · esperando-consentimiento: Waiting for consent ·
     ejecutable: Accepted o In progress · cerrado: caso descartado, o plan cancelado o vencido. */
 export type ContextoPlan = 'sin-plan' | 'planificando' | 'esperando-consentimiento' | 'ejecutable' | 'cerrado'
 
 export const BLOQUEO_EJECUCION = 'This procedure cannot be started or completed until its treatment case is accepted and its treatment plan is accepted or in progress.'
-export const QUITAR_ACEPTADO = 'Procedures cannot be removed from an accepted treatment case.'
 export const SIN_ENCUENTRO = 'You cannot create a new case without an encounter in progress.'
 
 export function contextoDeCaso(estado?: EstadoCaso): ContextoPlan {
@@ -52,22 +48,22 @@ export const ACCION: Record<AccionProcedimiento, { label: string; icono: LucideI
   discard: { label: 'Discard', icono: XCircle, a: 'Discarded', peligro: true },
   discontinue: { label: 'Discontinue', icono: CircleSlash, a: 'Discontinued', peligro: true },
   delete: { label: 'Delete', icono: Trash2, peligro: true },
-  remove: { label: 'Remove', icono: Trash2, peligro: true },
+  'remove-visit': { label: 'Remove from visit', icono: CalendarMinus },
+  remove: { label: 'Remove from case', icono: FolderMinus },
 }
 
 export type ItemAccion = { accion: AccionProcedimiento; bloqueada?: boolean; motivo?: string }
 
-/** Los grupos del menú, separados por una línea. Start no sale de Planned (no existe esa transición) y Delete sólo de
-    Planned; Pending lo pone la aceptación del caso, no hay acción para eso. Los estados finales sólo se editan. */
-/** `enCaso`: la tabla del caso suma Remove from case mientras se planea, como red.dev (clinical-mode.md, 2026-11-29). */
+/** Las acciones válidas en el estado (README, "botoneras", 2026-12-01): Start en Pending; Complete en Planned, Pending e In
+    progress; Refer y Discard en Planned y Pending; Discontinue en In progress; Delete y los dos Remove sólo en Planned, los
+    Remove además con el caso en Planning. Start y Complete bloqueados por el plan quedan grises con su motivo. */
 export function accionesDe(estado: Procedimiento['estado'], contexto: ContextoPlan, enCaso = false): ItemAccion[][] {
   const editar: ItemAccion[] = [{ accion: 'edit' }]
   if (contexto === 'cerrado') return [editar]
   const bloqueada = contexto === 'planificando' || contexto === 'esperando-consentimiento'
-  /* Como red.dev: en el caso, Remove from case; aceptado, apagado con su motivo. */
-  const quitar: ItemAccion[] = enCaso ? [{ accion: 'remove', bloqueada: contexto !== 'planificando', motivo: QUITAR_ACEPTADO }] : []
-  if (estado === 'Planned') return [editar, [{ accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }, { accion: 'delete' }, ...quitar]]
-  if (estado === 'Pending') return [editar, [{ accion: 'start', bloqueada }, { accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }, ...quitar]]
+  const quitar: ItemAccion[] = enCaso && contexto === 'planificando' ? [{ accion: 'remove-visit' }, { accion: 'remove' }] : []
+  if (estado === 'Planned') return [editar, [{ accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }, ...quitar, { accion: 'delete' }]]
+  if (estado === 'Pending') return [editar, [{ accion: 'start', bloqueada }, { accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }]]
   if (estado === 'In progress') return [editar, [{ accion: 'complete' }, { accion: 'discontinue' }]]
   return [editar]
 }
@@ -78,38 +74,10 @@ export const completarDe = (grupos: ItemAccion[][]) => grupos.flat().find((i) =>
 /** Los ítems del menú ⋮ (van dentro de un DropdownMenuContent). Lo bloqueado se puede enfocar para leer el tooltip,
     pero no hace nada. */
 export function ItemsAcciones({ grupos, onElegir }: { grupos: ItemAccion[][]; onElegir: (a: AccionProcedimiento) => void }) {
-  const id = useId()
   return (
-    <>
-      {porGrupo(grupos.flat(), (x) => ACCION[x.accion].label).map((g, i) => (
-        <Fragment key={i}>
-          {i > 0 && <DropdownMenuSeparator />}
-          {g.map(({ accion, bloqueada, motivo }) => {
-            const { label, icono: Icono } = ACCION[accion]
-            const item = (
-              <DropdownMenuItem
-                key={accion}
-                aria-disabled={bloqueada || undefined}
-                aria-describedby={bloqueada ? `${id}-bloqueo` : undefined}
-                variant={esRoja(label) && !bloqueada ? 'destructive' : 'default'}
-                onSelect={(e) => (bloqueada ? e.preventDefault() : onElegir(accion))}
-                className={cn(bloqueada && 'cursor-not-allowed text-ink-faint focus:bg-surface-subtle focus:text-ink-faint')}
-              >
-                <Icono className={cn(bloqueada && 'text-ink-faint')} /> {label}
-              </DropdownMenuItem>
-            )
-            if (!bloqueada) return item
-            return (
-              <Tooltip key={accion}>
-                <TooltipTrigger asChild>{item}</TooltipTrigger>
-                <TooltipContent side="left" className="max-w-[260px] bg-tooltip leading-snug text-white">{motivo ?? BLOQUEO_EJECUCION}</TooltipContent>
-              </Tooltip>
-            )
-          })}
-        </Fragment>
-      ))}
-      {grupos.flat().some((i) => i.bloqueada) && <span id={`${id}-bloqueo`} className="sr-only">{BLOQUEO_EJECUCION}</span>}
-    </>
+    <RowActionsItems items={grupos.flat().map(({ accion, bloqueada, motivo }) => ({
+      label: ACCION[accion].label, icon: ACCION[accion].icono, onSelect: () => onElegir(accion), motivo: bloqueada ? motivo ?? BLOQUEO_EJECUCION : undefined,
+    }))} />
   )
 }
 

@@ -89,7 +89,7 @@ test('Turnos fuera de las horas nuevas: se resuelven antes y Confirm pasa el res
   const aviso = screen.getByRole('dialog', 'Affected appointments')
   await expect(aviso.getByText('Appointments (2)', { exact: true })).toBeVisible()
   await screen.getByRole('button', 'Actions for appointment for John Smith').tap()
-  await screen.getByRole('menuitem', 'Mark as no-show').tap()
+  await screen.getByRole('menuitem', 'No-show').tap()
   /* La cita resuelta sale de la lista y el contador baja (CON-4167). */
   await expect(aviso.getByText('Appointments (1)', { exact: true })).toBeVisible()
   await expect(aviso.getByText('John Smith')).toHaveCount(0)

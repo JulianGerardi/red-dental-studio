@@ -257,19 +257,6 @@ test('Procedures: Edit abre Edit procedure, guarda la nota y Refer pide confirma
   await expect(screen.getByText(/D2954 moved to Referred\./)).toBeVisible()
 })
 
-/* Parado en un examen, el menú de un finding abre lo mismo que la Problem list; un link cambia el drawer al registro. */
-test('el menú de un finding del examen abre su registro', async ({ app, screen }) => {
-  await app.open('/patients/patient-0001/clinical-mode')
-  await screen.getByRole('button', 'Dental assessment').tap()
-  await screen.getByRole('button', /^Actions for Tooth 3$/).tap()
-  await screen.getByRole('menuitem', 'View').tap()
-
-  const drawer = screen.getByRole('dialog', /Chronic enamel dental caries/)
-  await expect(drawer.getByText('Source exam')).toBeVisible()
-  await drawer.getByRole('button', /^D2391 · Resin-based composite/).tap()
-  await expect(screen.getByRole('dialog', /D2391 · Resin-based composite/)).toBeVisible()
-})
-
 /* Extraoral: el gráfico de regiones reemplaza el odontograma. Add condition abre el drawer propio (por región, no por
    diente), con lo ya elegido en el gráfico. */
 test('Extraoral: elegir regiones en el gráfico y cargar una condition', async ({ app, screen }) => {

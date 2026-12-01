@@ -14,6 +14,7 @@ import { Deslizador, useHoverFluido, useEntrantes } from '@/lib/movimiento'
 import { Avatar } from '@/components/ui/avatar'
 import { InfoTip } from '@/components/ui/info-tip'
 import { TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
+import { useMedia } from '@/lib/media'
 
 /* Tabla estándar de la app: la misma anatomía que Patients, Team, Accounts y
    Documents -caja con borde, encabezado gris, filas con divisor, pie con
@@ -37,10 +38,14 @@ export type DataTableColumn<T> = {
   hidden?: boolean
   /** Explicación de la columna: suma el ⓘ (InfoTip) al lado del encabezado. */
   headerInfo?: string
+  /** Secundaria: oculta debajo de 1024px para que entren Status y el ⋮; con Columns se vuelve a mostrar. */
+  hideOnTablet?: boolean
 }
 
 /* Alto mínimo: una celda con dos líneas agranda la fila en vez de cortarse. */
 const ALTO_FILA = { regular: 'min-h-14 py-2', compact: 'min-h-11 py-1.5' } as const
+/* El ⋮ fijo tapa también el padding vertical de la fila. */
+const FIJO_ALTO = { regular: '-my-2 self-stretch', compact: '-my-1.5 self-stretch' } as const
 const ALINEAR = { left: 'justify-start text-left', center: 'justify-center text-center', right: 'justify-end text-right' } as const
 
 /* Ancho mínimo de la columna que se estira. */
@@ -127,9 +132,24 @@ export function DataTable<T>({
   const [q, setQ] = useState('')
   const [filtro, setFiltro] = useState<string[]>([])
   const [ocultasPropias, setOcultas] = useState<string[]>(() => columns.filter((c) => c.hidden && !c.locked).map((c) => c.key))
-  const ocultas = hiddenColumns ?? ocultasPropias
+  /* En tablet las columnas secundarias arrancan ocultas; las que se vuelven a prender desde Columns quedan (README,
+     Responsive, 2026-12-01). */
+  const tablet = useMedia('(max-width: 1023px)')
+  const [reMostradas, setReMostradas] = useState<string[]>([])
+  const forzadas = tablet ? columns.filter((c) => c.hideOnTablet && !c.locked && !reMostradas.includes(c.key)).map((c) => c.key) : []
+  const ocultas = [...new Set([...(hiddenColumns ?? ocultasPropias), ...forzadas])]
+  const [anchoVista, setAnchoVista] = useState(0)
   const [abiertas, setAbiertas] = useState<string[]>(defaultExpanded ?? [])
   const refVisible = useAnchoVisible<HTMLDivElement>()
+  useEffect(() => {
+    const el = refVisible.current
+    if (!el) return
+    const medir = () => setAnchoVista(el.clientWidth)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [refVisible])
   const arrastrada = useRef<T | null>(null)
   /* El hover de las filas que se abren es un fondo que se desliza; no en las que se reordenan (cambian de lugar). */
   const cuerpo = useRef<HTMLDivElement>(null)
@@ -200,6 +220,9 @@ export function DataTable<T>({
   const extras = (selectable ? 16 : 0) + (rowActions ? 56 : 0) + (rowDetail ? 16 : 0) + (reorder ? 20 : 0)
   const huecos = visiblesCols.length - 1 + (selectable ? 1 : 0) + (rowActions ? 1 : 0) + (rowDetail ? 1 : 0) + (reorder ? 1 : 0)
   const minimo = visiblesCols.reduce((a, c) => a + (manual(c) ?? c.width ?? MIN_FLEX), 0) + extras + huecos * GAP + PADDING
+  /* Si la tabla no entra, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea. */
+  const desborda = anchoVista > 0 && minimo > anchoVista + 1
+  const fijo = desborda && '-mr-4 sticky right-0 z-[1] w-[72px] border-l border-line-row pr-4'
 
   const idsAbribles = rowDetail ? ids : []
   const todasAbiertas = idsAbribles.length > 0 && idsAbribles.every((id) => abiertas.includes(id))
@@ -238,8 +261,8 @@ export function DataTable<T>({
               <ColumnPicker
                 columnas={columns.map((c) => ({ id: c.key, label: c.header, bloqueada: c.locked }))}
                 ocultas={ocultas}
-                onToggle={(id) => setOcultas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))}
-                onReset={() => setOcultas([])}
+                onToggle={(id) => forzadas.includes(id) ? setReMostradas((p) => [...p, id]) : setOcultas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))}
+                onReset={() => { setOcultas([]); setReMostradas(columns.map((c) => c.key)) }}
               />
             )}
             {actions}
@@ -268,7 +291,7 @@ export function DataTable<T>({
               </div>
             ))}
             {relleno}
-            {rowActions && <div role="columnheader" className="w-14 shrink-0 text-right">Actions</div>}
+            {rowActions && <div role="columnheader" className={cn('w-14 shrink-0 text-right', fijo && cn(fijo, 'flex items-center justify-end self-stretch rounded-tr-[7px] bg-surface-alt'))}>Actions</div>}
           </div>
 
           {loading ? (
@@ -284,7 +307,7 @@ export function DataTable<T>({
                   </div>
                 ))}
                 {relleno}
-                {rowActions && <span className="w-14 shrink-0" />}
+                {rowActions && <span className={cn('w-14 shrink-0', fijo && cn(fijo, FIJO_ALTO[density], 'bg-surface'))} />}
               </div>
             ))
           ) : error ? (
@@ -373,7 +396,11 @@ export function DataTable<T>({
                     {visiblesCols.map((c) => <div key={c.key} role="cell" inert={off || undefined} className={celda(c)} style={ancho(c)}>{c.cell(r)}</div>)}
                     {relleno}
                     {rowActions && (
-                      <div className="flex w-14 shrink-0 justify-end" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className={cn('flex w-14 shrink-0 justify-end', fijo && cn(fijo, FIJO_ALTO[density], 'items-center bg-surface',
+                          elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'group-hover/fila:bg-surface-muted group-focus-visible/fila:bg-surface-muted'))}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {off ? <span className="w-8" aria-hidden /> : <RowActionsMenu label={nombre(r)}>{rowActions(r)}</RowActionsMenu>}
                       </div>
                     )}
