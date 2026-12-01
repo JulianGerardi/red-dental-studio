@@ -1,1 +1,1 @@
-claude/filtros-derecha c3149f9eb354f675971a8cf531af97e754a7b050
+claude/alertas-sin-animacion 9bff57bf937fcd8b73c7a0c0a8db7abc24ebcb9a
