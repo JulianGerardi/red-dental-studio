@@ -1357,8 +1357,7 @@ de las acciones, y ninguna cambia el Filter de lado según la pantalla. Se eligi
 Cambia: Scheduling (el Filter pasa de la derecha, junto a Day / Week / Month, a la izquierda, antes de la fecha; su
 panel se abre alineado al borde izquierdo). El resto ya cumplía.
 
-**Pendiente:** en las barras con `SettingsSearch` el Filter queda al lado del botón **Search**, que no busca (la lista
-se filtra al escribir) y fue lo que confundió. Se sacó el 2026-09-09 y volvió el 2026-09-12 por pedido de Julián
-(`modulos/settings-accounts.md`): queda hasta que él decida.
+**El botón Search se queda** (Julián, 2026-12-01): en las barras con `SettingsSearch` el orden es campo, Search y
+Filter. Se había sacado el 2026-09-09 y volvió el 2026-09-12 (`modulos/settings-accounts.md`); no se vuelve a proponer.
 
 **A validar con usuarios:** si en Scheduling el Filter se encuentra a la izquierda, lejos de Day / Week / Month.
