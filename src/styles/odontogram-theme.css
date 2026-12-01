@@ -686,9 +686,11 @@
 }
 
 /* Las columnas en `fr` se aplastaban en celular y tablet (16 dientes en ~110px): con un mínimo de ~48px por diente la
-   grilla scrollea de costado, con el rótulo de la fila fijo (README, Responsive, 2026-12-01). */
-.odonto-embed .perio-tabs-cuerpo .perio-fullgrid-arch {
-  min-width: 900px;
+   grilla scrollea de costado, con el rótulo de la fila fijo. Sólo debajo de lg: en escritorio entran los 16 (README, Responsive, 2026-12-01). */
+@media (max-width: 1023px) {
+  .odonto-embed .perio-tabs-cuerpo .perio-fullgrid-arch {
+    min-width: 900px;
+  }
 }
 
 /* El scroll de la grilla -~330 celdas por arcada- queda adentro del panel en

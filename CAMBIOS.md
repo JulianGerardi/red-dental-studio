@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Periodontal entra entero en escritorio ([#302](https://github.com/JulianGerardi/red-dental-studio/pull/302))
+- `odontogram-theme.css`: el `min-width: 900px` de `.perio-fullgrid-arch` (#295) va en `@media (max-width: 1023px)`. En
+  escritorio la grilla vuelve a mostrar los 16 dientes; en celular y tablet sigue scrolleando de costado.
+
 ### Menú ⋮ en cuatro grupos ([#301](https://github.com/JulianGerardi/red-dental-studio/pull/301))
 - Orden de todo ⋮: acceso (View, Edit) y avanzar arriba, con los resultados (*Mark as … declined*, *no-show*) al
   final y sin rojo; tras una línea, en rojo, lo que cierra sin borrar (Cancel, Discard, Expire, Suspend, Deactivate…);
