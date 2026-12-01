@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Clinical Mode vuelve a 36px en la ficha del paciente ([#299](https://github.com/JulianGerardi/red-dental-studio/pull/299))
+- El reparto de ancho entre Start encounter y Clinical Mode (#294) queda sólo en tablet (`sm:max-lg:`): en escritorio
+  achicaba Clinical Mode a 20px de alto.
+
 ### CC y TR del turno con la pill de Clinical mode ([#297](https://github.com/JulianGerardi/red-dental-studio/pull/297))
 - **`ClinicalBadge`** en las filas de la Waiting room (`ChipsTurno`, `sm`) y en `AppointmentCard` (`md`), en el orden
   del header de Clinical mode (CC · TR): hecho, verde lleno con tilde; pendiente, rojo suave con cruz. Se van los chips
