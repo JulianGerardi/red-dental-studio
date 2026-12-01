@@ -1,1 +1,1 @@
-claude/filtros-derecha 8f84960f0d5bfe4368b3bc28e9e33d069cfe5fe4
+claude/docs-al-dia c0bea2948672ab5d31cfaa996a610b4f1c96cc75
