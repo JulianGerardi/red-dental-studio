@@ -1,1 +1,1 @@
-claude/tablet-resto 50d82bbd35b7b047637a5085a2b5e78b648fd5ea
+claude/filtros-derecha 4ec424f9b9cb0511f3556fe24666ab90e9ea433d
