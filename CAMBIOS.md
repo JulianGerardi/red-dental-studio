@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Celular y tablet: reacomodo pantalla por pantalla ([#294](https://github.com/JulianGerardi/red-dental-studio/pull/294))
+- En celular: pestañas flotantes más abajo, filas de Pending task con *Complete this task* a lo ancho, `StatCard` en
+  fila compacta, acciones del Ledger y Billing a lo ancho, cards de Settings y Roles con el ícono al costado.
+- `ListaEditor`: `TARJETA_EDITOR_VACIO` y `useEditorALaVista(id)`; `PieEditor` con tres botones apila el secundario.
+- `PendingDocuments` acepta `enCaja`; en el Patient Dashboard el alto fijo con scroll queda sólo desde `lg`.
+- Detalle en `design-reference/figma/README.md` › Responsive (2026-12-01).
+
 ### Datos con ícono: barrido de lo que quedaba ([#292](https://github.com/JulianGerardi/red-dental-studio/pull/292))
 - Pasan a `ICONO_DATO` / `ROTULO_DATO`: el email de las cards de Patients (en negro), *Coordination order* y
   `FilaLectura` de *Manage subscription* en Insurance, y los íconos de `Assignments` de los fee schedules.
