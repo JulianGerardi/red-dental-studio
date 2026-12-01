@@ -1,1 +1,1 @@
-claude/fila-turno 6d2f4107a4e5ff9e5ac500b0e91136576ab7bbb1
+claude/clinical-mode-alto ef9effa338899a1d70425e1c3d300d59b8ba026f
