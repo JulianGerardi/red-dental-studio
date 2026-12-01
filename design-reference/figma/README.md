@@ -1378,3 +1378,28 @@ aprobó la recomendación. Sin historia de Jira (regla visual).
 
 **A validar con usuarios:** en el panel del paciente, si recepción busca los datos por el rótulo (antes en negro) o por
 el valor; con el valor en negro se lee primero el dato.
+
+## Regla: el Filter, siempre a la izquierda con el buscador (2026-12-01)
+
+Sin historia de Jira: pedido de Julián, después de comparar cómo lo resuelven otros sistemas. Las dos escuelas son el
+Filter a la izquierda junto al buscador (PatternFly, GitLab, Genesys, Basis) o a la derecha con las herramientas y la
+acción principal (Carbon, Siteimprove, varias EHR). Todas coinciden en que buscar y filtrar son un mismo grupo, separado
+de las acciones, y ninguna cambia el Filter de lado según la pantalla. Se eligió la primera:
+
+1. **El Filter va a la izquierda, pegado al buscador** (`SettingsSearch` + `FilterMenu`, o el `filter` de
+   `ui/data-table`). **Sin buscador, abre la barra** (`toolbarStart`, `align="start"`).
+2. **Si la barra tiene fecha** (`ui/date-nav`), primero el Filter y después la fecha (Patient summary, Scheduling).
+3. **La acción principal y las demás herramientas van en la otra punta** (New lab order, Download, Columns, Day / Week /
+   Month), lejos del Filter.
+4. **Buscador que ocupa todo el ancho** (drawers, listas de Settings › Billing): el Filter queda pegado a su borde
+   derecho, que sigue siendo "al lado del buscador". No cambia.
+5. **Encabezados de card o panel** (Dashboard, Workflows) y **Problem list**: el título o las pestañas ocupan la
+   izquierda y el grupo buscador + Filter va a la derecha, juntos. No cambia.
+
+Cambia: Scheduling (el Filter pasa de la derecha, junto a Day / Week / Month, a la izquierda, antes de la fecha; su
+panel se abre alineado al borde izquierdo). El resto ya cumplía.
+
+**El botón Search se queda** (Julián, 2026-12-01): en las barras con `SettingsSearch` el orden es campo, Search y
+Filter. Se había sacado el 2026-09-09 y volvió el 2026-09-12 (`modulos/settings-accounts.md`); no se vuelve a proponer.
+
+**A validar con usuarios:** si en Scheduling el Filter se encuentra a la izquierda, lejos de Day / Week / Month.

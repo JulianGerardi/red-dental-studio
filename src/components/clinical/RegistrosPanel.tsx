@@ -176,7 +176,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
         rows={visibles}
         rowKey={(r) => r.id}
         rowLabel={c.rotulo}
-        toolbarStart={<FilterMenu label={`Filter ${c.plural}`} groups={grupos} />}
+        toolbarStart={<FilterMenu label={`Filter ${c.plural}`} groups={grupos} align="start" />}
         actions={nuevo}
         rowActions={(r) => (
           /* A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28): Edit siempre, fuera de Pending en sólo lectura (README, botoneras). */

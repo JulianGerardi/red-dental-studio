@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Filter siempre a la izquierda, con el buscador ([#306](https://github.com/JulianGerardi/red-dental-studio/pull/306))
+- Regla: el Filter va pegado al buscador o, sin buscador, abriendo la barra (`toolbarStart`, `align="start"`); las
+  acciones en la otra punta. Con fecha (`ui/date-nav`), primero el Filter. Excepciones y comparativa en
+  `design-reference/figma/README.md`.
+- Scheduling: el Filter pasa a la izquierda, antes de la fecha, y su panel se abre a la izquierda. Records (Lab order,
+  Prescription, Referral): el menú del Filter abre hacia la derecha. El botón Search de `SettingsSearch` se queda.
+
 ### Tablet: ⋮ fijo en tablas y columnas secundarias ocultas ([#305](https://github.com/JulianGerardi/red-dental-studio/pull/305))
 - `ui/data-table`: si la tabla no entra, el ⋮ queda fijo a la derecha (sólo cuando desborda). Nueva prop de columna
   `hideOnTablet`: oculta debajo de 1024px; Columns la vuelve a mostrar. Billing y el Ledger del paciente arrancan con sus
