@@ -1575,3 +1575,19 @@ Julián: "documentá en Storybook" la regla de #306 (el Filter a la izquierda co
   `DateNav` a la izquierda, `Tabs` y `StatusLegend` en la otra punta), el panel se alinea al borde izquierdo y el `play`
   busca *Filter calendar* (buscaba *View*, que ya no existe). *Specs › Behavior* suma la regla.
 - Figma: *Screens & Flows* ya se recapturó con `3b900b3` (el merge de #306) en #308; nada que cambiar.
+
+## Switches en dos formas y tablas en el celular (2026-12-02)
+
+Julián: "documentá en Storybook" lo de #310 (switches; regla en `design-reference/figma/README.md`, "Switches") y #311
+(las tablas vuelven al scroll de costado en el celular).
+
+- *Components / Forms and input / Switch*: pasa a la estructura de Buttons. La descripción suma **Dónde va** (formulario:
+  rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde de la fila, sin Yes / No; tabla: columna al
+  final). Playground con el control `forma` (form / inline / row); Parts, States (Off, On, Disabled, Invalid) y Specs con
+  **Placement** (las tres formas con `Toggle`), el Don't de "[switch] Yes Is clinical practitioner" y las medidas leídas.
+  Se van las stories sueltas Default e Invalid (Invalid queda en States).
+- *Modules / Settings / Card and Toggle*: Playground con `inline`; Parts, States (forma de formulario e inline) y Specs con
+  Placement y `SpecsMedidas`.
+- *Patterns / Tables*: la regla del celular decía "la primera columna queda fija"; lo fijo es el ⋮. Suma la regla del
+  switch en tablas, la sección **En el celular** (la tabla estándar a 340 px, en vivo) y un Do / Don't (scroll de costado
+  vs. lista de #307).

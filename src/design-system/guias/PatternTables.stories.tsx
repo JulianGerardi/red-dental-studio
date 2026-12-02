@@ -57,14 +57,35 @@ export const Tables: Story = {
           ['Fechas MM/DD/YYYY.', 'Created date en las tablas clínicas, Trans. date en Ledger y Billing.'],
           ['El Filter, a la izquierda con el buscador.', <>Pegado al buscador o, sin buscador, abriendo la barra (<C>toolbarStart</C>, <C>align="start"</C>); con fecha (<C>ui/date-nav</C>), primero el Filter. La acción principal y Columns, en la otra punta (#306). En barras con <C>SettingsSearch</C>: campo, Search y Filter.</>],
           ['En tablet, lo secundario se oculta.', <>Debajo de 1024 px las columnas con <C>hideOnTablet</C> arrancan ocultas (Columns las vuelve a mostrar) y, si la tabla no entra, el ⋮ queda fijo a la derecha (#305).</>],
-          ['Sin reflow a cards en el celular.', 'Las tablas scrollean de costado con un ancho mínimo; la primera columna queda fija.'],
+          ['Sin reflow a cards en el celular.', 'Las tablas scrollean de costado con su ancho mínimo y el ⋮ queda fijo a la derecha. La lista de una fila por ítem de #307 se volvió atrás (#311).'],
+          ['El switch, en su columna al final.', <>Antes del ⋮ y sin <em>Yes / No</em>, con <C>aria-label</C>. Excepciones: Working hours y Predeterminations (#310).</>],
         ]} />
+      </Seccion>
+
+      <Seccion titulo="En el celular">
+        <Vivo>
+          <div className="w-[340px] max-w-full">
+            <DataTable
+              columns={COLUMNAS}
+              rows={FILAS}
+              rowKey={(f) => f.id}
+              rowLabel={(f) => f.nombre}
+              rowActions={(f) => <RowActionsMenu label={`Options for ${f.nombre}`}><DropdownMenuItem>Edit</DropdownMenuItem></RowActionsMenu>}
+            />
+          </div>
+        </Vivo>
+        <p className="mt-3 max-w-[72ch] text-[13px] leading-relaxed text-ink-muted">A 340 px la tabla no entra: se desliza de costado y el ⋮ queda fijo, separado por una línea. Igual en Patients, Team y el resto de las tablas estándar (#311).</p>
       </Seccion>
 
       <Seccion titulo="Do / Don't">
         <SiNo
           si={{ texto: 'Buscar y filtrar juntos, a la izquierda; la acción en la otra punta.', ejemplo: <div className="flex w-[340px] items-center gap-2"><span className="flex h-8 flex-1 items-center rounded-md border border-line bg-surface px-3 text-[13px] text-ink-faint shadow-xs">Search patients</span><Button size="md" variant="secondary">Filter</Button><span className="flex-1" /><Button size="md">New</Button></div> }}
           no={{ texto: 'El Filter lejos del buscador, junto a la acción.', ejemplo: <div className="flex w-[340px] items-center gap-2"><span className="flex h-8 flex-1 items-center rounded-md border border-line bg-surface px-3 text-[13px] text-ink-faint shadow-xs">Search patients</span><span className="flex-1" /><Button size="md" variant="secondary">Filter</Button><Button size="md">New</Button></div> }}
+        />
+        <div className="mt-4" />
+        <SiNo
+          si={{ texto: 'En el celular, la misma tabla: scroll de costado y el ⋮ fijo.', ejemplo: <div className="flex w-[220px] overflow-hidden rounded-md border border-line-row text-[12px]"><div className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">{[['Name', 'Date of birth', 'Status'], ['Sarah Stone', '03/14/1988', 'Active'], ['John Smith', '11/02/1975', 'Active']].map((f, i) => <div key={f[0]} className={i ? 'grid grid-cols-[84px_78px_60px] px-2 py-1.5' : 'grid grid-cols-[84px_78px_60px] border-b border-line-row bg-surface-alt px-2 py-1.5 text-ink-muted'}>{f.map((c) => <span key={c}>{c}</span>)}</div>)}</div><div className="flex w-8 shrink-0 flex-col items-center border-l border-line-row"><span className="w-full border-b border-line-row bg-surface-alt py-1.5">&nbsp;</span><span className="py-1.5">⋮</span><span className="py-1.5">⋮</span></div></div> }}
+          no={{ texto: 'Cada fila como un ítem de lista con rótulos (#307, vuelto atrás en #311).', ejemplo: <div className="flex w-[200px] flex-col gap-2 text-[12px]"><div className="rounded-md border border-line-row p-2"><b>Sarah Stone</b><br /><span className="text-ink-muted">Date of birth</span> 03/14/1988</div><div className="rounded-md border border-line-row p-2"><b>John Smith</b><br /><span className="text-ink-muted">Date of birth</span> 11/02/1975</div></div> }}
         />
         <div className="mt-4" />
         <SiNo
