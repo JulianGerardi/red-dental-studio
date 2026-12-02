@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Power, PowerOff, Search, Trash2 } from 'lucide-react'
+import { Pencil, Power, PowerOff, Search, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -68,7 +68,7 @@ const pillEstado = (activo: boolean, estado?: EstadoLista) =>
 
 /* Un ítem de la lista: nombre y ⋮ en la primera línea, estado y datos secundarios debajo. Se abre con `to` (ruta) u
    `onElegir`. El menú: Activate o Deactivate y, después de una línea, Delete en rojo; `acciones` lo reemplaza. */
-export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra, onAlternar, onBorrar, acciones, bloqueado, abierto, etiqueta, sinMenu, icono }: {
+export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra, onAlternar, onBorrar, onEditar, acciones, bloqueado, abierto, etiqueta, sinMenu, icono }: {
   nombre: string
   activo: boolean
   /** La pill cuando no es Active / Inactive: los estados de un fee schedule. */
@@ -80,6 +80,8 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
   extra?: ReactNode
   onAlternar?: () => void
   onBorrar?: () => void
+  /** Edit primero en el ⋮ (guía de botoneras); Consents no lo lleva: la plantilla se edita al elegirla. */
+  onEditar?: () => void
   /** Los ítems del ⋮ en lugar de Activate / Delete (Fee schedules: Inactive y Archive). */
   acciones?: ReactNode
   /** El motivo por el que no se puede activar, desactivar ni borrar (un template System): las acciones quedan deshabilitadas. */
@@ -118,6 +120,7 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
       {!sinMenu && <RowActionsMenu label={nombre} abierto={abierto} className="-my-0.5">
         {acciones ?? <>
         <RowActionsItems items={[
+          ...(onEditar ? [{ label: 'Edit', icon: Pencil, onSelect: onEditar }] : []),
           { label: activo ? 'Deactivate' : 'Activate', icon: activo ? PowerOff : Power, onSelect: onAlternar, motivo: bloqueado || undefined },
           { label: 'Delete', icon: Trash2, onSelect: onBorrar, motivo: bloqueado || undefined },
         ]} />
