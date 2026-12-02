@@ -190,8 +190,8 @@ export function AppointmentCardCompacta({
           <span className="truncate">{appt.time} · {appt.provider}</span>
         </span>
       </span>
-      {/* Como red.dev: "Appointment" arriba, Edit patient y Edit appointment (patients.md, 2026-12-02, segunda vuelta). */}
-      <RowActionsMenu label={appt.name} titulo="Appointment" className="shrink-0" abierto={menuAbierto}>
+      {/* El orden de red.dev con el ⋮ estándar (patients.md, 2026-12-02, segunda vuelta). */}
+      <RowActionsMenu label={appt.name} className="shrink-0" abierto={menuAbierto}>
         <RowActionsItems items={[
           { label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(appt.name)}/edit`) },
           { label: 'Edit appointment', icon: Pencil, onSelect: () => onEdit?.(appt) },

@@ -680,13 +680,15 @@ después, igual que en el Dashboard. Anomalía: red.dev los pone al revés (secc
 Julián: "fijate en today appointment cómo está en red la distribución cuando pongo en el elipsis, y fijate también
 recent patient". Eligió dejar los dos igual que red, por encima de la guía de botoneras (sección anterior).
 
-1. **Today Appointments:** el menú se titula *Appointment* (no *Actions*), con una línea abajo, y va *Edit patient* y
-   después *Edit appointment*. `RowActionsMenu` suma `titulo`: con él, el rótulo es el de la entidad y lleva la línea.
+1. **Today Appointments:** *Edit patient* y después *Edit appointment*. Red titula el menú *Appointment* con una línea
+   abajo; acá, segunda indicación de Julián ("aplicar nuestra lógica de los elipsis, colores, hover"), queda el ⋮
+   estándar: título *Actions* sin línea, ítems de 13 px con ícono gris de 16 px y hover gris.
 2. **Recent patients:** *Overview* (va a la ficha) · *Edit patient* │ *Deactivate patient*, éste sólo con el paciente
    Active (en un Inactive red muestra sólo Overview y Edit; no hay *Activate*). Desactivar pasa el paciente a Inactive en
    la tabla y en la card, con toast y Undo (`setStatus` en `patientsStore`). *Overview* entra al bloque de acceso.
 3. Anomalías: la guía saca *View/Overview* de Patients y pone *Edit appointment* primero; acá manda red, por pedido de
-   Julián. En red *Deactivate patient* va en rojo; acá en el color normal, como dice la guía para *Deactivate*. Red usa
+   Julián, pero el aspecto es el del ⋮ estándar. En red *Deactivate patient* va en rojo; acá en el color normal, como
+   dice la guía para *Deactivate* (el rojo queda para cerrar y borrar). Red usa
    el lápiz en las dos opciones del turno; acá *Edit patient* lleva el ícono de persona.
 
 **A validar con usuarios:** si recepción busca *Deactivate* desde Recent patients o lo espera también en la tabla, que hoy

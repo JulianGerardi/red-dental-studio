@@ -14,11 +14,9 @@ const ITEMS =
   '[&_[data-slot=dropdown-menu-item]:not([aria-disabled=true])]:focus:bg-accent [&_[data-slot=dropdown-menu-item][data-variant=destructive]]:focus:bg-dash-bad-bg'
 
 export function RowActionsMenu({
-  label, titulo, className, abierto, onOpenChange, children,
+  label, className, abierto, onOpenChange, children,
 }: {
   label: string
-  /** El nombre de la entidad en vez de "Actions", con una línea abajo (Today appointments: "Appointment", como red.dev). */
-  titulo?: string
   className?: string
   /** Sólo para las stories: deja el menú abierto y sin bloquear la página. */
   abierto?: boolean
@@ -33,8 +31,7 @@ export function RowActionsMenu({
         <MoreVertical className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={cn('w-max max-w-[280px] min-w-[200px]', ITEMS)}>
-        <DropdownMenuLabel className="text-[12px] font-semibold text-ink">{titulo ?? 'Actions'}</DropdownMenuLabel>
-        {titulo && <DropdownMenuSeparator />}
+        <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
