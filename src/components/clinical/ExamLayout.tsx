@@ -311,7 +311,8 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
           {/* Dental assessment y Periodontal: la lista llega hasta el final del examen y scrollea adentro. El resto, 70vh y
               el panel termina con la lista (clinical-mode.md, 2026-11-28). */}
           <div className={cn('relative w-full', alAlto && 'lg:min-h-[420px] lg:flex-1')}>
-          <div className={cn('flex w-full flex-col gap-3 lg:overflow-y-auto', alAlto ? 'lg:absolute lg:inset-0' : 'lg:max-h-[70vh]')}>
+          {/* relative: los sr-only (absolute) de las cards quedan dentro del scroll y no estiran la página. */}
+          <div className={cn('relative flex w-full flex-col gap-3 lg:overflow-y-auto', alAlto ? 'lg:absolute lg:inset-0' : 'lg:max-h-[70vh]')}>
             {reviewState.tab === 'Findings' ? (
               soloDelExamen && !delExamen.length ? (
                 <EmptyState icon={Activity} title="No findings" detail="No findings registered for this exam." className="py-8" />
