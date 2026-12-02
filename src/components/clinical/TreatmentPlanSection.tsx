@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarX2, Clock, User, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -27,9 +27,13 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { ICONO_DATO, ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { FieldLabel, SelectField, control } from '@/components/patients/form'
+import { PartesFecha, fechaTriggerClasses } from '@/components/ui/date-picker'
+import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { BLOCK_STYLE } from '@/components/scheduling/calendar-data'
+import { slug } from '@/data/patientsStore'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -833,33 +837,46 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
 }
 
 /* El turno de la visita (como "No appointment" en la app real): sin turno, avisa que el encuentro no tiene uno activo;
-   con turno, muestra la fecha y abre el detalle. */
-export function CitaVisita({ cita }: { cita?: Cita }) {
-  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-xs transition-colors hover:bg-surface-muted'
+   con turno, muestra la fecha y abre el detalle. Con la forma del selector de fecha del Dashboard (clinical-mode.md, 2026-12-02). */
+/** "Wednesday, September 2, 2026": la fecha del turno como en la ficha de Scheduling. */
+const fechaLarga = (mdy: string) => new Date(mdy).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+
+export function CitaVisita({ cita, paciente = 'John Smith' }: { cita?: Cita; paciente?: string }) {
+  const [abierto, setAbierto] = useState(false)
   if (!cita) {
     return (
-      <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(boton, 'text-ink-medium')}>
-        <CalendarX2 className="size-3.5" /> No appointment
+      <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(fechaTriggerClasses('toolbar'), 'shrink-0 text-ink-muted')}>
+        <PartesFecha texto="No appointment" icono={CalendarX2} sinFlecha />
       </button>
     )
   }
   return (
-    <Popover>
+    <Popover open={abierto} onOpenChange={setAbierto}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`Appointment on ${cita.fecha} at ${cita.hora}`} className={cn(boton, 'text-dash-blue')}>
-          <CalendarCheck2 className="size-3.5" /> {cita.fecha} · {cita.hora}
+        <button type="button" aria-label={`Appointment on ${cita.fecha} at ${cita.hora}`} className={cn(fechaTriggerClasses('toolbar'), 'shrink-0')}>
+          <PartesFecha texto={`${cita.fecha} · ${cita.hora}`} abierto={abierto} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[240px] gap-2 p-3">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-semibold text-ink">Appointment</span>
-          <Pill tone="info" size="sm">Booked</Pill>
-        </span>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
-          <dt className="text-ink-muted">Date</dt><dd className="text-ink">{cita.fecha}</dd>
-          <dt className="text-ink-muted">Time</dt><dd className="text-ink">{cita.hora}</dd>
-          <dt className="text-ink-muted">Provider</dt><dd className="text-ink">{cita.proveedor}</dd>
-        </dl>
+      {/* La ficha de turno de Scheduling (ui/ficha-turno): paciente, estado con el color del calendario, hora y fecha, y el
+          profesional. Sin Edit ni ✕: se abre y se cierra desde la fecha (clinical-mode.md, 2026-12-02). */}
+      <PopoverContent align="end" style={{ borderLeftColor: BLOCK_STYLE.Booked.bar }} className={cn(FICHA_TURNO, 'w-[336px] gap-0 p-0 ring-0')}>
+        <FichaCabecera
+          iniciales={paciente.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+          nombre={paciente}
+          to={`/patients/${slug(paciente)}`}
+          detalle="34 yrs"
+          estado={<Pill className="shrink-0" style={{ backgroundColor: BLOCK_STYLE.Booked.bg, borderColor: BLOCK_STYLE.Booked.fg, color: BLOCK_STYLE.Booked.fg }}>Booked</Pill>}
+        />
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          <div className="flex items-start gap-2.5 rounded-lg bg-surface-muted px-3 py-2">
+            <Clock className={`mt-0.5 ${ICONO_DATO}`} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold whitespace-nowrap text-ink">{cita.hora}</span>
+              <span className="mt-0.5 block text-[11px] text-ink-medium">{fechaLarga(cita.fecha)}</span>
+            </span>
+          </div>
+          <FichaFila icono={User}>{cita.proveedor}</FichaFila>
+        </div>
       </PopoverContent>
     </Popover>
   )

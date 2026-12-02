@@ -11,6 +11,19 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   diente cargado y pago. Las barras de abajo se llenan con el slide y se pueden clickear.
 - Salen `PanelAgenda`, `PanelLedger`, `PanelOdontograma` y la `Fila` del login (no eran piezas de la app).
 - `ui/toaster` exporta `TarjetaAviso`, el dibujo del toast sin sonner. `aviso` lo sigue usando igual. Detalle en `login.md`.
+### Fichas de turno: la de la visita igual a la de Scheduling, sin ✕ y con los accesos del Patient dashboard ([#332](https://github.com/JulianGerardi/red-dental-studio/pull/332))
+- `FichaCabecera` ya no dibuja la ✕ (sale la prop `onClose`): las fichas de Scheduling y Dashboard se cierran con Escape o
+  tocando afuera. Con sólo el nombre, la cabecera lo centra con el avatar.
+- Treatment plan: el desplegable del turno de la visita es la ficha de Scheduling (paciente, estado con `BLOCK_STYLE`, hora
+  y fecha, profesional), sin Edit ni ✕. `CitaVisita` suma la prop `paciente`.
+- Pop up del paciente del Dashboard: los accesos pasan de íconos sueltos a dos botones como en `PatientSidePanel`
+  (*Patient file* secundario y *Clinical Mode* tonal con `degradado-ia`).
+
+### Fechas con la forma del selector del Dashboard y el turno de la visita como ficha de turno ([#331](https://github.com/JulianGerardi/red-dental-studio/pull/331))
+- `DatePicker` (todas las fechas de formulario) y el `DateField` vacío: calendario azul, texto y ⌄ al final, como `DateNav`
+  (`PartesFecha` en `ui/date-picker`). Notifications ya usa el `DateNav` (#329, #330).
+- Treatment plan: el turno de cada visita usa `fechaTriggerClasses('toolbar')` + `PartesFecha` ("No appointment" sin ⌄, con
+  `CalendarX2`), y su desplegable es la ficha de turno (`FICHA_TURNO`, `BARRA_TONOS`, `FichaFila`), sin ✕.
 
 ### Notifications: rango en el calendario del filtro de fecha ([#330](https://github.com/JulianGerardi/red-dental-studio/pull/330))
 - `DateNav` suma `rango` y `hasta`: dos clics en el calendario arman un rango y `onChange(desde, hasta?)` lo devuelve.

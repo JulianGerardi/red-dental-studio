@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { formatMDY } from '@/lib/fecha'
@@ -43,6 +43,24 @@ export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
     ? 'h-8 focus:outline-none focus-visible:border-dash-blue'
     : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
 )
+
+/** Las partes del campo de fecha, como el selector del Dashboard (DateNav): calendario azul, la fecha y ⌄ al final.
+    Lo usan DatePicker, el DateField vacío de los formularios y el turno de cada visita de Treatment plan (dashboard.md / clinical-mode.md, 2026-12-02). */
+export function PartesFecha({ texto, abierto, seleccionado, icono: Icono = Calendar, sinFlecha }: {
+  texto: ReactNode; abierto?: boolean; seleccionado?: boolean
+  /** Otro calendario (CalendarX2 en "No appointment"). */
+  icono?: LucideIcon
+  /** Sin ⌄: el botón no abre nada. */
+  sinFlecha?: boolean
+}) {
+  return (
+    <>
+      <Icono aria-hidden className={seleccionado ? 'text-white' : 'text-dash-blue'} />
+      <span className="min-w-0 flex-1 truncate text-left">{texto}</span>
+      {!sinFlecha && <ChevronDown aria-hidden className={cn('size-3.5! transition-transform', seleccionado ? 'text-white' : 'text-ink-muted', abierto && 'rotate-180')} />}
+    </>
+  )
+}
 
 /** El popover del calendario: el de Radix, a 12px del borde de la pantalla. */
 export const POPOVER_FECHA = 'w-auto max-w-[calc(100vw-24px)] p-3'
@@ -225,8 +243,7 @@ export function DatePicker({
             className,
           )}
         >
-          <Calendar aria-hidden />
-          {value ? (variant === 'toolbar' ? formatLargo(value) : formatMDY(value)) : placeholder}
+          <PartesFecha texto={value ? (variant === 'toolbar' ? formatLargo(value) : formatMDY(value)) : placeholder} abierto={open} />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" collisionPadding={12} aria-label="Select date" className={POPOVER_FECHA}>

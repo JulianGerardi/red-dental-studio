@@ -5629,3 +5629,21 @@ se recomendaron.
   `absolute`, así que tomaba como referencia el contenedor de afuera, escapaba del recorte y estiraba el documento hasta
   ~3300 px. Dental assessment y Periodontal no lo tenían porque ahí la lista ya es `absolute`.
 - Arreglo: `relative` en la lista (`ExamLayout`). Cubre también ROS, Physical y los exámenes en construcción.
+
+## Treatment plan: el turno de la visita con la forma del selector de fecha (2026-12-02)
+
+- Julián: el botón del turno de cada visita ("09/02/2026 · 10:00 AM" / "No appointment") no estaba alineado. Era un botón a
+  mano (h-7, 12 px, texto azul o gris). Pasa a `fechaTriggerClasses('toolbar')` + `PartesFecha`, como el selector de fecha
+  del Dashboard: 32 px, 13 px, calendario azul y texto oscuro; con turno lleva ⌄ (abre el detalle) y "No appointment"
+  va sin flecha, con `CalendarX2`, porque sólo avisa. Ver también "Campo de fecha" en `figma/README.md`.
+- El desplegable del turno (Julián: "que se alinee a lo que usamos en appointment") pasa a la ficha de turno de la app
+  (`ui/ficha-turno`, la de Scheduling y el Dashboard): card flotante con la barra del estado (`BARRA_TONOS.info`, Booked),
+  cabecera con *Appointment* y la pill, y filas `FichaFila` (Date, Time, Provider) con ícono, rótulo y valor. Mismos
+  datos que antes; sin avatar ni acciones, que la visita no tiene. Sin ✕ (Julián): se abre y se cierra desde el campo
+  de la fecha, o tocando afuera.
+- Segunda vuelta (Julián: "la card no está igualada a la de appointment"): la ficha de la visita es ahora la de Scheduling
+  entera, sin Edit ni ✕: `FichaCabecera` con el paciente (avatar, nombre que lleva a su ficha, edad), el estado con el color
+  del calendario (`BLOCK_STYLE.Booked`, también en la barra), el bloque gris con la hora y la fecha larga, y la fila del
+  profesional (`FichaFila`, ícono `User`). 336 px, como la de Scheduling. Sin fin ni duración: la visita no los tiene.
+- **La ficha de turno pierde la ✕** (Julián: redundante) en Scheduling y el Dashboard: `FichaCabecera` ya no la dibuja.
+  Se cierra con Escape, tocando afuera (o el velo en el celular) o desde lo que la abrió.

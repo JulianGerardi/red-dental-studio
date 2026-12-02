@@ -89,7 +89,7 @@ export function AppointmentDetailsDrawer({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const chico = useEsChico()
-  /* La X, Escape y el clic afuera la ven volver hacia su bloque (o bajar, en hoja); borrar y editar cierran de una. */
+  /* Escape y el clic afuera la ven volver hacia su bloque (o bajar, en hoja); borrar y editar cierran de una. */
   const { saliendo, salir } = useSalida(onClose, chico ? 220 : 160)
   const { left, top, ancho } = useAnclaje(ref, anchor, W)
   const [confirmando, setConfirmando] = useState(false)
@@ -178,7 +178,6 @@ export function AppointmentDetailsDrawer({
               </Tooltip>
             </TooltipProvider>
         )}
-        onClose={salir}
       />
       <div className="desplegar flex flex-col gap-3 px-4 pb-4">
         {/* Inicio y fin al tamaño de las filas, con la duración al costado y la
