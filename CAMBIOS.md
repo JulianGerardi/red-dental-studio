@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Treatment Plan: la fecha muestra la decisión del caso ([#PRNUM](https://github.com/JulianGerardi/red-dental-studio/pull/PRNUM))
+### Treatment Plan: la fecha muestra la decisión del caso ([#317](https://github.com/JulianGerardi/red-dental-studio/pull/317))
 - Rail de Treatment Plan: la pastilla de cada fecha (el caso) ya no repite el estado del treatment group; dice
   **Accepted**, **Discarded** o **Pending decision**, como el enum `ACCEPTED | DISCARDED | UNKNOWN` de red.dev (UNKNOWN
   se escribe Pending decision). Las cards siguen con su propio estado.
