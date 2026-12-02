@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Edit en los ⋮ que faltaban, según la guía de botoneras
+### Edit en los ⋮ que faltaban, según la guía de botoneras ([#320](https://github.com/JulianGerardi/red-dental-studio/pull/320))
 - Settings › Coverage tables: el ⋮ arranca con *Edit* (abre la tabla). `settings/ListaEditor` › `ItemLista` suma
   `onEditar`; Consents no lo usa (excepción de la guía).
 - Patients › Today Appointments: *Edit appointment* primero y *Edit patient* después (la fila es una cita).
