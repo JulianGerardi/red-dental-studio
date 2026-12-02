@@ -887,28 +887,26 @@ body { font-family: var(--font-sans); }
   to   { transform: scaleY(1); }
 }
 
-/* Panel del login: cada fila de los widgets (turnos, ledger, hallazgos)
-   entra con un fundido + un deslizamiento chico, escalonada por fila, para
-   que el widget se sienta vivo y no una foto fija. Se repite en loop
-   mientras el slide está en pantalla. Ver design-reference/figma/modulos/login.md. */
-@keyframes login-fila {
-  0%   { opacity: 0; transform: translateY(6px); }
-  14%  { opacity: 1; transform: translateY(0); }
-  86%  { opacity: 1; transform: translateY(0); }
-  100% { opacity: 1; transform: translateY(0); }
+/* Login (login.md): el aviso entra rápido, se queda y sale antes del siguiente slide (la duración la pone RITMO); el
+   brillo del fondo se mueve muy lento y las barras se llenan con el slide. */
+@keyframes login-aviso-ciclo {
+  0%   { opacity: 0; transform: translateY(12px); animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+  9%   { opacity: 1; transform: none; }
+  91%  { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateY(6px); }
 }
-
-/* Mismo espíritu que login-fila, pero para las piezas del mini-odontograma:
-   crecen desde abajo en vez de entrar desde un costado. */
-@keyframes login-diente {
-  0%   { opacity: 0.35; transform: scaleY(0.8); }
-  18%  { opacity: 1; transform: scaleY(1); }
-  100% { opacity: 1; transform: scaleY(1); }
+@keyframes login-deriva-lenta {
+  from { translate: 0 0; }
+  to   { translate: 24px -18px; }
+}
+@keyframes login-barra {
+  from { width: 0; }
+  to   { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [class*="tour-"], [style*="tour-"], [style*="coach-spotlight"],
-  [style*="col-hint"], [class*="col-grip-in"], [class*="login-fila"], [class*="login-diente"], [class*="confibot-sheen"] {
+  [style*="col-hint"], [class*="col-grip-in"], [class*="login-barra"], [class*="login-aviso-ciclo"], [class*="login-deriva-lenta"], [class*="confibot-sheen"] {
     animation: none !important;
   }
 }

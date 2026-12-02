@@ -24,6 +24,8 @@ Adjustment (+)" abriendo un modal titulado "New Credit (+) Adjustment", ver
 
 ## El panel de la izquierda muestra la app, no un campo liso
 
+> Historia: estas vitrinas salieron el 2026-12-02. Lo vigente está en *Decisión final*, al pie.
+
 Pedido de Julián: el mismo tipo de login que el del proyecto hermano
 -que usa el panel para mostrar pantallas reales animadas- pero con la
 estética de acá. Se toma el azul del Figma
@@ -54,3 +56,52 @@ cuadro. Los puntos de abajo son botones de verdad, se puede saltar de slide.
   ficción que el resto del prototipo.
 - Abajo de `lg` el panel se esconde y queda sólo el formulario, centrado
   (medido: 327px de ancho a 375 de viewport, sin desborde).
+
+## Video: tres direcciones (2026-12-02)
+
+Julián vio que las vitrinas del panel azul no son componentes de la app (`Fila` es una imitación hecha para el login) y
+pidió investigar antes de aplicar. Relevamiento: 38 logins y 30 portadas de producto; casi ningún login muestra el
+producto, y los que mejor lo animan (Stripe Billing, Linear, Oryx, NexHealth, Jane, Dub) comparten cinco reglas: un
+marco y no tarjetas sueltas, un evento por vez, componentes reales sin agrandar, entradas cortas y datos con nombre y
+número. Salieron tres prototipos, todos con piezas reales. Se eligen con `/login?video=<id>` (selector abajo a la
+derecha); sin el parámetro queda el actual. Código en `src/pages/LoginVideo.tsx`.
+
+1. **A · Día y aviso** (`aviso`): el Dashboard quieto (`StatStrip` + `AppointmentRow` en un `Panel`), con la parte de
+   abajo esfumada, y en cada slide entra un solo aviso (`TarjetaAviso`, el dibujo de `ui/toaster`).
+2. **B · Un paciente** (`paciente`): un panel que sigue a John Smith: `WaitingRoomList`, `OdontogramaLectura` con la
+   pieza 19 y `DetalleMovimiento` de su corona (m6), en fundido.
+3. **C · Piezas** (`piezas`): cuatro piezas reales flotando (`StatCard`, `AppointmentRow`, `OdontogramaLectura`,
+   `StatCard` del saldo); en cada slide una cambia de estado y pasa adelante.
+
+En los tres, el orden de los slides pasa a día → diente → cobro (la historia de una visita) y los puntos se vuelven
+barras que se llenan con el tiempo del slide, como en Dub. `TarjetaAviso` se separó de `aviso` en `ui/toaster` para que
+el login muestre el mismo toast sin sonner. Con `prefers-reduced-motion` no corre nada nuevo.
+
+### A: ritmo y fondos (2026-12-02)
+
+Julián eligió seguir con A: más rápido y con menos azul, como el costado pastel del login de monday.com, sin salir de
+la línea de la app.
+
+- **Ritmo:** cada slide dura 3,8s (antes 5,2s). El texto cambia en 300ms (antes 700ms) y el aviso hace un ciclo por
+  slide (`login-aviso-ciclo`): entra en ~340ms, se queda y sale en los últimos ~340ms, así nunca se corta de golpe.
+- **Fondos** (`?video=aviso&fondo=<id>`), sólo con tokens existentes, sin colores nuevos:
+  - `azul`: el degradé del Figma, como hasta ahora.
+  - `nube`: `page-background` con tres manchas esfumadas que se mueven muy lento: `info-line` arriba a la derecha,
+    `dash-ok-fg` al 15% abajo a la izquierda y `purple-fg` al 12% a la derecha. Es la más cercana a monday.
+  - `celeste`: degradé de `info-subtle` a `info-strong-bg` con un brillo de `dash-blue-glow` detrás del Dashboard.
+  - `lienzo`: `page-background` con la grilla de puntos de los charts (`line-strong`) esfumada hacia los bordes.
+- En los claros el título va en `ink` con la segunda línea en `dash-blue`, la bajada en `ink-muted`, las barras en
+  `dash-blue` y el Dashboard pierde la sombra oscura (sombra azul suave y borde `line-soft`).
+
+## Decisión final (2026-12-02)
+
+Julián eligió **A con fondo `celeste`** y pidió que en desktop el Dashboard no quede tan grande.
+
+- Queda una sola versión: sin `?video` ni `?fondo`. Salen `LoginVideo.tsx` (B, C y los otros fondos), las vitrinas
+  viejas (`PanelAgenda`, `PanelLedger`, `PanelOdontograma`, `Fila`) y sus keyframes.
+- `DiaEnVivo` (en `Login.tsx`) arma el Dashboard a su ancho real, 600px, y lo achica con `scale`: 0,62 en `lg`, 0,78
+  en `xl` y 0,82 en `2xl` (372, 468 y 492px). Con `max-w` la tira de métricas no entraba y cortaba *Open encounters*;
+  con escala entra entera y se lee como una captura del producto. Muestra 4 turnos.
+- El aviso va pegado al borde esfumado del Dashboard (`top: calc(50% + …)` por breakpoint), centrado, a tamaño real.
+- `TarjetaAviso` tiene su story en *Toast → Tarjeta*; el panel, en *Screens/Parts/Login* (Parts y un story por slide).
+

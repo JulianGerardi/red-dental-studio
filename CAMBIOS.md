@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Login: el panel muestra el Dashboard de la app con un aviso por slide ([#333](https://github.com/JulianGerardi/red-dental-studio/pull/333))
+- El panel de la izquierda pasa a celeste (`info-subtle` → `info-strong-bg`) y muestra el Dashboard real (`StatStrip` +
+  `Panel` con `AppointmentRow`) a 600px, achicado con `scale` según el ancho. Cada 3,8s entra un aviso: check in,
+  diente cargado y pago. Las barras de abajo se llenan con el slide y se pueden clickear.
+- Salen `PanelAgenda`, `PanelLedger`, `PanelOdontograma` y la `Fila` del login (no eran piezas de la app).
+- `ui/toaster` exporta `TarjetaAviso`, el dibujo del toast sin sonner. `aviso` lo sigue usando igual. Detalle en `login.md`.
 ### Fichas de turno: la de la visita igual a la de Scheduling, sin ✕ y con los accesos del Patient dashboard ([#332](https://github.com/JulianGerardi/red-dental-studio/pull/332))
 - `FichaCabecera` ya no dibuja la ✕ (sale la prop `onClose`): las fichas de Scheduling y Dashboard se cierran con Escape o
   tocando afuera. Con sólo el nombre, la cabecera lo centra con el avatar.

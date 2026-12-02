@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { PanelAgenda, PanelLedger, PanelOdontograma } from './Login'
+import { DiaEnVivo } from './Login'
 import { Dispositivos } from '@/design-system/Dispositivos'
 import { Bloque, Lienzo, Tabla, TablaPartes, Token } from '@/design-system/kit'
 
@@ -18,7 +18,7 @@ const meta = {
           '**Login y Forgot password**, las dos pantallas de entrada: el formulario a la derecha y, en escritorio, un panel de color a la izquierda.',
           '',
           '- **El panel sólo desde `lg` (1024px).** En celular y tablet se va y el formulario ocupa todo el ancho, centrado. Forgot password lo tenía siempre y dejaba el formulario en dos tercios del celular; desde #307 va como Login.',
-          '- **Login:** panel azul con los tres widgets que rotan (agenda, ledger, odontograma). **Forgot password:** el fondo `auth-mesh`, sin widgets.',
+          '- **Login:** panel celeste con el Dashboard de la app quieto (Stat strip + Appointments) y un aviso que cambia cada 3,8s: check in, diente cargado, pago. **Forgot password:** el fondo `auth-mesh`, sin dashboard.',
           '- El mismo título (26px Bold), la marca redonda de la clínica y el pie en las dos.',
           '',
           '**Probalo:** en *Playground* elegí la pantalla desde *Controls* y pasá por Phone, Tablet y Desktop.',
@@ -41,17 +41,15 @@ export const Parts: Story = {
   render: () => (
     <Lienzo>
       <TablaPartes partes={[
-        ['Side panel', 'Color de la marca a la izquierda. Login: el pitch y un widget que rota. Forgot password: sólo el fondo. Oculto debajo de 1024px.', 'Login · ForgotPassword (hidden lg:flex / lg:block)'],
+        ['Side panel', 'Color de la marca a la izquierda. Login: el pitch, el Dashboard y el aviso que rota. Forgot password: sólo el fondo. Oculto debajo de 1024px.', 'Login · ForgotPassword (hidden lg:flex / lg:block)'],
         ['Brand mark', 'La marca de la clínica, redonda: no es una persona, no va con Avatar.', '—'],
         ['Title and help', '26px Bold y la bajada gris.', '—'],
         ['Form', 'Field y el botón primario a todo el ancho de la columna (448px como mucho).', 'ui/field · ui/button'],
         ['Footer', 'Back to login (Forgot password) y el copyright.', '—'],
       ]} />
-      <Bloque titulo="Login widgets" nota="Los tres widgets animados del panel de Login, de a uno por slide.">
+      <Bloque titulo="Login panel" nota="El Dashboard quieto (500px como mucho) y el aviso de cada slide: check in, diente cargado, pago.">
         <div className="flex flex-wrap items-start gap-6">
-          <div className="w-[360px]"><PanelAgenda /></div>
-          <div className="w-[360px]"><PanelLedger /></div>
-          <div className="w-[360px]"><PanelOdontograma /></div>
+          {[0, 1, 2].map((n) => <Vitrina key={n} slide={n} />)}
         </div>
       </Bloque>
     </Lienzo>
@@ -65,17 +63,22 @@ export const States: Story = {
       <Bloque titulo="Forgot password" nota="Phone y Tablet: sin panel, el formulario centrado a todo el ancho. Desktop: el panel a la izquierda (40%).">
         <Dispositivos storyId={HISTORIAS['Forgot password']} alto={760} />
       </Bloque>
-      <Bloque titulo="Login" nota="La misma regla: el panel azul con los widgets sólo en Desktop (46%).">
+      <Bloque titulo="Login" nota="La misma regla: el panel celeste con el Dashboard sólo en Desktop (46%).">
         <Dispositivos storyId={HISTORIAS.Login} alto={760} />
       </Bloque>
     </Lienzo>
   ),
 }
 
-/* Los widgets solos, como estaban: los usa el panel de Login. */
-export const AgendaWidget: Story = { parameters: sinControles, render: () => <div className="w-[360px]"><PanelAgenda /></div> }
-export const LedgerWidget: Story = { parameters: sinControles, render: () => <div className="w-[360px]"><PanelLedger /></div> }
-export const OdontogramWidget: Story = { parameters: sinControles, render: () => <div className="w-[360px]"><PanelOdontograma /></div> }
+/* El panel solo, un slide por historia (login.md, "Decisión final"). */
+const Vitrina = ({ slide }: { slide: number }) => (
+  <div className="flex h-[520px] w-[560px] bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] p-8">
+    <DiaEnVivo slide={slide} />
+  </div>
+)
+export const CheckIn: Story = { parameters: sinControles, render: () => <Vitrina slide={0} /> }
+export const ToothCharted: Story = { parameters: sinControles, render: () => <Vitrina slide={1} /> }
+export const PaymentPosted: Story = { parameters: sinControles, render: () => <Vitrina slide={2} /> }
 
 export const Specs: Story = {
   parameters: sinControles,
@@ -85,12 +88,14 @@ export const Specs: Story = {
         <Tabla encabezado={['Item', 'Value']} minimo={480}>
           <tr><td className="font-semibold">Side panel</td><td>Desde 1024px (lg). Login 46%, Forgot password 40%; alto de pantalla.</td></tr>
           <tr><td className="font-semibold">Form column</td><td>El resto del ancho; contenido de 448px como mucho, centrado. Padding 32×48.</td></tr>
+          <tr><td className="font-semibold">Login dashboard</td><td>500px como mucho, centrado; 4 turnos; aviso cada 3,8s.</td></tr>
           <tr><td className="font-semibold">Brand mark</td><td>60×60, redonda.</td></tr>
           <tr><td className="font-semibold">Title</td><td>26px Bold, leading tight.</td></tr>
         </Tabla>
       </Bloque>
       <Bloque titulo="Colors">
         <Tabla encabezado={['Part', 'Token']} minimo={360}>
+          <tr><td className="font-semibold">Login panel</td><td><Token nombre="info-subtle" /> → <Token nombre="info-strong-bg" /></td></tr>
           <tr><td className="font-semibold">Brand mark</td><td><Token nombre="dash-blue" /></td></tr>
           <tr><td className="font-semibold">Title</td><td><Token nombre="ink" /></td></tr>
           <tr><td className="font-semibold">Help · Back to login</td><td><Token nombre="ink-muted" /></td></tr>
