@@ -1,1 +1,1 @@
-claude/puntos-finos 81b9a6c123cd01e14c5cab9e23141390298694e2
+claude/puntos-finos 2fbbf3a7a43b627907bc7b01d31bb028528c1cc5
