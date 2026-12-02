@@ -1,1 +1,1 @@
-claude/docs-307 48f7c41544b9a333b041cd2b3df8a3ca3f0a2d92
+claude/switches-tablas-storybook ba0250090a554a076f5e3fa5db15a38bbfbb9873
