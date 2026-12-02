@@ -1319,6 +1319,19 @@ Pedido de Julián: los documentos de Pending task no abrían. El renombrado de *
 y el visor no encontraba ninguna página. Vuelve a `/Pages`. De paso, el mismo renombrado había cambiado el rótulo
 *Pages* del control de paginación del Builder y la story `ManyPages` de *Pagination*: vuelven a su nombre.
 
+**Contraste con red.dev (2026-12-02, Claude in Chrome):**
+1. *Lab Order*: el botón *View Lab Order document* abre una pestaña *Exporting document...* y después un PDF de dos
+   páginas: membrete con provider, Lab Order ID, Patient Phone, Email y Expiration Date a la derecha; Patient
+   Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications y
+   Special Instructions. La hoja nuestra (`src/pdfs`) tiene las mismas secciones (Special Instructions sólo si hay).
+   Diferencia que queda: la nuestra es la hoja HTML, no un PDF. El título de la pestaña decía *<paciente> — <paciente>*;
+   ahora es *<tipo> — <paciente>* (`armarHoja`).
+2. *Clinical Note*: en red.dev el ícono rojo de la tarjeta es un `<span>` decorativo (no abre nada); el PDF sale de
+   *Complete this Task → View PDF*. Acá es un botón que abre el PDF (decisión del 2026-11-30): anomalía.
+3. *Prescription* y *Referral*: en red.dev ninguna tarjeta muestra documento (las recetas están todas en Pending y las
+   tres Referrals en Requested no tienen botón). Acá sale el PDF con la receta Active y la Referral Requested, según el
+   código de red.dev (`documentId` sólo en Requested). A validar con el dev si la tarjeta de red.dev debería mostrarlo.
+
 ## CC y TR del turno con la pill de Clinical mode (2026-12-01)
 
 Pedido de Julián: en la Waiting room, CC y TR no se veían como en el header de Clinical mode. Eran chips a mano

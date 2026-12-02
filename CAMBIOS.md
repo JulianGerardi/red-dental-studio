@@ -9,6 +9,8 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `pdfDeDocumento` (`dashboard/documentoTarea.ts`): el catálogo vuelve a apuntar a `/Pages` (un renombrado del Storybook lo
   había cambiado a `/Screens` y el PDF salía sin páginas). Afecta la fila de Pending task y *View PDF* de la Clinical Note.
 - De paso: rótulo *Pages* del control de paginación del Builder y story `ManyPages` de *Pagination*.
+- Las hojas de `src/pdfs` (Lab order, Prescription, Referral…) titulan la pestaña *<tipo> — <paciente>* (decía el
+  paciente dos veces).
 
 ### Storybook y Figma: switches (#310) y tablas en el celular (#311) ([#314](https://github.com/JulianGerardi/red-dental-studio/pull/314))
 - *Components / Switch* y *Modules / Settings / Card and Toggle* con la estructura de Buttons: "Dónde va" (formulario:
