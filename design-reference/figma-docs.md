@@ -302,3 +302,14 @@ Employees › *Employee detail*: *Is clinical practitioner* y después el switch
 provider* (5 pantallas) y el de *Warn when the selected provider is not contracted* (4) pierde el *Yes / No*. El *Design
 System* de Figma sólo tiene el `Switch` sin rótulo: no cambia. Las tablas en el celular (#311) no se ven acá (se documenta a
 1512).
+
+2026-12-02 (recaptura de 🔔 Notifications, después de #329 y #330): la página entera con la `DateNav` como filtro de
+fecha (1 flujo, 8 pantallas): *Date filter* (calendario abierto), *Range start* (primer clic, *Now pick the end date.*),
+*Range* (del 20 al 26 de noviembre, 4 notificaciones) y *Today*; salen *Last 7 days* y el `DateFilter`. El rango se
+calcula relativo a hoy (`haceDias(12)` a `haceDias(6)`, días con contenido). `ordenar`, `arreglar` (la copia de `rds.ds`)
+y los motores de la library con `use_figma`: 124 instancias de la library, 0 locales.
+- **`CapaActiva` de `ui/tabs`:** en la app es una capa azul recortada con `clip-path` a la pestaña elegida (para que se
+  deslice); el importador no entiende el recorte y la pinta sobre toda la lista, así que todas las pestañas se ven azules.
+  En Notifications se corrigió en el lugar: la pestaña elegida toma el relleno y los textos blancos de la capa y la capa se
+  borra. **Pasa en las otras páginas con pestañas** (🩺 Dashboard tiene 12): queda para corregir en la serialización
+  (`scripts/figma/serializar.mjs`) o en el lugar, página por página.
