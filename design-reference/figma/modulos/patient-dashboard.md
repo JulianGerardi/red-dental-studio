@@ -676,3 +676,7 @@ visual).
 2. **Ahora:** la miga (`miga-paciente`) y el menú (`panel-paciente`) quedan quietos y sólo entra el contenido de la
    sección (`revelar`, del 40 % al 100 %). `aparecer` corre sólo después de colapsar o expandir el panel
    (`data-alterno`), que es para lo que estaba.
+3. **El activo se desliza como en el menú principal** (Julián, 2026-12-02: "la misma animación que en el menú"): desde
+   `lg`, el fondo azul del ítem activo y el gris del hover son `Deslizador` (`lib/movimiento`), como en `Sidebar`. Como el
+   panel se vuelve a montar con cada sección, `useIndicador` recibe `memoria: 'menu-paciente'`: arranca en el ítem de la
+   sección anterior y viaja al nuevo (320 ms). En celular la tira horizontal sigue igual.

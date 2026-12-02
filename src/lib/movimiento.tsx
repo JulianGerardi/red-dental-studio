@@ -25,22 +25,30 @@ function siguiente(prev: Deslizable, caja: Caja | null, viajar = true): Deslizab
   return { caja, visible: true, viaja: prev.visible && viajar }
 }
 
-/** Sigue al ítem activo (`selector`, ej. `[aria-selected="true"]`); `clave` es lo que cambia la selección. */
-export function useIndicador(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown) {
-  const [estado, setEstado] = useState<Deslizable>(OCULTO)
+const memorias = new Map<string, Caja>()
+
+/** Sigue al ítem activo (`selector`, ej. `[aria-selected="true"]`); `clave` es lo que cambia la selección. Con `memoria`,
+    un menú que se vuelve a montar al navegar (el del paciente) arranca donde quedó y viaja al ítem nuevo. */
+export function useIndicador(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown, memoria?: string) {
+  const [estado, setEstado] = useState<Deslizable>(() => {
+    const caja = memoria && memorias.get(memoria)
+    return caja ? { caja, visible: true, viaja: false } : OCULTO
+  })
   useLayoutEffect(() => {
     const cont = ref.current
     if (!cont) return
     const actualizar = (viajar: boolean) => {
       const el = cont.querySelector<HTMLElement>(selector)
-      setEstado((p) => siguiente(p, el ? medir(cont, el) : null, viajar))
+      const caja = el ? medir(cont, el) : null
+      if (memoria) { if (caja) memorias.set(memoria, caja); else memorias.delete(memoria) }
+      setEstado((p) => siguiente(p, caja, viajar))
     }
     actualizar(true)
     const ro = new ResizeObserver(() => actualizar(false))
     ro.observe(cont)
     for (const hijo of cont.children) ro.observe(hijo)
     return () => ro.disconnect()
-  }, [ref, selector, clave])
+  }, [ref, selector, clave, memoria])
   return estado
 }
 
