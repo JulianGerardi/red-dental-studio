@@ -937,6 +937,8 @@ export function VistaCaso({
                 ${caso.total}<ChevronRight className="size-3.5" aria-hidden />
               </button>
             )],
+            /* Fuera de Planning la categoría es un dato más de la fila. Ver clinical-mode.md (2026-12-02). */
+            ...(!planificando ? [['Treatment plan category', categoria || '—'] as [string, string]] : []),
           ]}
           acciones={(
             <TooltipProvider delayDuration={150}>
@@ -977,9 +979,9 @@ export function VistaCaso({
         />
 
         {!colapsado && (<>
-        {/* Campos de a dos, del mismo ancho: la categoría (combo mientras se planea) y las notas. */}
+        {/* Campos de a dos, del mismo ancho: la categoría (combo, sólo en Planning) y las notas. */}
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {planificando ? (
+          {planificando && (
             <SelectField
               label="Treatment plan category"
               required
@@ -987,11 +989,6 @@ export function VistaCaso({
               onChange={setCategoria}
               options={CATEGORIAS}
             />
-          ) : (
-            <div>
-              <span className="block text-xs font-medium text-ink">Treatment plan category</span>
-              <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
-            </div>
           )}
           <div className="min-w-0">
             <span className="block text-xs font-medium text-ink">
