@@ -1,0 +1,25 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-DeHZSEgm.js";import{i as n,n as r,r as i}from"./ClinicalNote-CUbi2Oti.js";import{U as a,W as o}from"./tareas-BHNSJ4Ru.js";import{_ as s,c}from"./dashboard-data-z7QgplNh.js";import{Hn as l,Wn as u}from"./iframe-CJWoPXLr.js";import{f as d,i as f,t as p,u as m}from"./kit-Di92TvVK.js";import{i as h,n as g,r as _,t as v}from"./PatientSummaryPanel-B1ye9ZgK.js";var y,b,x,S,C,w,T,E,D,O,k,A;function j(){return(j=e((()=>{d(),u(),s(),o(),n(),h(),g(),y=t(),b={title:`Modules/Clinical/Patient summary`,parameters:{layout:`padded`,docs:{story:{inline:!1,iframeHeight:760},jira:[`CON-2727`,`CON-2728`,`CON-2730`,`CON-2731`],description:{component:[`La pestaña **Patient summary** de Clinical Mode (antes *Planned*): la tabla de encuentros del paciente con fecha, provider, los procedimientos (el primero y "+N"), Exams, Ref, Lab y Prescription (tilde o raya), la nota y su estado de firma, y el ⋮ con *View clinical note*.`,``,"La nota abre en `ui/document-viewer` sin salir de la pestaña (`?note=<id>`) y es la plantilla *Clinical note* de `src/pdfs` completada con los eventos del encuentro. Se firma con el encuentro Completed o Fulfilled (pide usuario y contraseña otra vez, `FirmarDialog`); firmar pasa Completed a Fulfilled. Una nota firmada suma *Add addendum*. Download baja el archivo que genera el backend.",``,`**Probalo:** en *Playground* elegí encuentros, abrí la nota desde el ⋮, firmala y sumale un addendum.`].join(`
+`)}}}},x=()=>{},S=l.find(e=>(e.estado===`Completed`||e.estado===`Fulfilled`)&&!e.firmada)??l[0],C=c.find(e=>e.kind===`Clinical note`)??c[0],w={render:()=>(0,y.jsx)(v,{})},T={render:()=>(0,y.jsx)(f,{children:(0,y.jsx)(p,{titulo:`Parts`,children:(0,y.jsx)(m,{partes:[[`Tabla de encuentros`,`Tabla estándar: Date, Provider, Procedures (+N despliega la lista), Exams, Ref, Lab, Prescription y Clinical note.`,`PatientSummaryPanel`],[`Celdas`,`El primer procedimiento y "+N"; tilde o raya; la nota con Signed / Unsigned.`,`ProcedimientosCelda · Hecho · NotaCelda`],[`Nota`,`El visor con la plantilla Clinical note completada, Sign y Add addendum.`,`PatientSummaryNote · DocumentViewer`],[`Firma`,`Login to sign: usuario y contraseña; con addendum, el texto y el login juntos.`,`FirmarDialog`],[`Documento de una tarea`,`La nota de Pending Task como hoja armada (/patients/:id/clinical-note/:noteId).`,`VistaDocumento`]]})})})},E={name:`Clinical note (unsigned)`,parameters:{layout:`fullscreen`},render:()=>(0,y.jsx)(_,{encuentro:S,paciente:`John Smith`,onBack:x})},D={name:`Sign dialog`,render:()=>(0,y.jsx)(r,{onCancel:x,onFirmar:x})},O={name:`Add addendum dialog`,render:()=>(0,y.jsx)(r,{addendum:!0,onCancel:x,onFirmar:x})},k={name:`Task clinical note (sheet)`,render:()=>(0,y.jsx)(`div`,{className:`max-w-[860px]`,children:(0,y.jsx)(i,{doc:a(C)})})},A=[`Playground`,`Parts`,`Note`,`SignDialog`,`AddendumDialog`,`TaskNote`],w.parameters={...w.parameters,docs:{...w.parameters?.docs,source:{originalSource:`{
+  render: () => <PatientSummaryPanel />
+}`,...w.parameters?.docs?.source}}},T.parameters={...T.parameters,docs:{...T.parameters?.docs,source:{originalSource:`{
+  render: () => <Lienzo>
+      <Bloque titulo="Parts">
+        <TablaPartes partes={[['Tabla de encuentros', 'Tabla estándar: Date, Provider, Procedures (+N despliega la lista), Exams, Ref, Lab, Prescription y Clinical note.', 'PatientSummaryPanel'], ['Celdas', 'El primer procedimiento y "+N"; tilde o raya; la nota con Signed / Unsigned.', 'ProcedimientosCelda · Hecho · NotaCelda'], ['Nota', 'El visor con la plantilla Clinical note completada, Sign y Add addendum.', 'PatientSummaryNote · DocumentViewer'], ['Firma', 'Login to sign: usuario y contraseña; con addendum, el texto y el login juntos.', 'FirmarDialog'], ['Documento de una tarea', 'La nota de Pending Task como hoja armada (/patients/:id/clinical-note/:noteId).', 'VistaDocumento']]} />
+      </Bloque>
+    </Lienzo>
+}`,...T.parameters?.docs?.source}}},E.parameters={...E.parameters,docs:{...E.parameters?.docs,source:{originalSource:`{
+  name: 'Clinical note (unsigned)',
+  parameters: {
+    layout: 'fullscreen'
+  },
+  render: () => <PatientSummaryNote encuentro={sinFirmar} paciente="John Smith" onBack={nada} />
+}`,...E.parameters?.docs?.source}}},D.parameters={...D.parameters,docs:{...D.parameters?.docs,source:{originalSource:`{
+  name: 'Sign dialog',
+  render: () => <FirmarDialog onCancel={nada} onFirmar={nada} />
+}`,...D.parameters?.docs?.source}}},O.parameters={...O.parameters,docs:{...O.parameters?.docs,source:{originalSource:`{
+  name: 'Add addendum dialog',
+  render: () => <FirmarDialog addendum onCancel={nada} onFirmar={nada} />
+}`,...O.parameters?.docs?.source}}},k.parameters={...k.parameters,docs:{...k.parameters?.docs,source:{originalSource:`{
+  name: 'Task clinical note (sheet)',
+  render: () => <div className="max-w-[860px]"><VistaDocumento doc={documentoTarea(nota)} /></div>
+}`,...k.parameters?.docs?.source}}}})))()}j();export{O as AddendumDialog,E as Note,T as Parts,w as Playground,D as SignDialog,k as TaskNote,A as __namedExportsOrder,b as default};
