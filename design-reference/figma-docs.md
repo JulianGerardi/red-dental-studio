@@ -302,3 +302,26 @@ Employees › *Employee detail*: *Is clinical practitioner* y después el switch
 provider* (5 pantallas) y el de *Warn when the selected provider is not contracted* (4) pierde el *Yes / No*. El *Design
 System* de Figma sólo tiene el `Switch` sin rótulo: no cambia. Las tablas en el celular (#311) no se ven acá (se documenta a
 1512).
+
+### Recorte de `CapaActiva` (2026-12-02)
+
+`CapaActiva` (`lib/movimiento`, la usan `ui/tabs` y `ClinicalToolbar`) es una capa azul del ancho de toda la lista,
+recortada con `clip-path: inset()` a la pestaña elegida para que se deslice. El importador no entiende el recorte y la
+pintaba entera: todas las pestañas salían azules.
+
+- **En la captura:** `serializar.mjs` pasa todo `clip-path: inset(<px>)` a una caja del tamaño del recorte, con su radio y
+  `overflow: hidden`, y corre los hijos lo mismo. En Figma queda la capa `CapaActiva` del tamaño de la pestaña elegida,
+  con *Clip content* y el texto blanco de esa pestaña adentro. Los `inset()` con `%` (`sr-only`) no se tocan. Probado
+  importando Notifications en una página aparte: cada lista muestra sólo la elegida en azul, sin arreglo a mano.
+- **En las páginas ya capturadas** se corrigió en el lugar, con el mismo resultado: 445 capas en 13 páginas (🦷 Clinical
+  Mode 254, 💊 Overview 50, ⚙️ Locations 32, ⚙️ Billing & Ledger 21, 📅 Scheduling 20, 💳 Billing 15, 🩺 Dashboard 12,
+  ⚙️ Employees 10, 🧭 Header & Sidebar 9, 💵 Ledger 8, ✍️ Consent Templates 6, 🔗 Relationships 4, ⚙️ Accounts 4). Cada
+  módulo se recapturó con el serializador nuevo para saber qué pestaña estaba elegida en cada pantalla (flujo →
+  `Step NN · …` → orden de la capa), y la capa se achicó a esa pestaña (la hermana `Tab - …` con la misma x y ancho),
+  con *Clip content* y radio 6. Página por página con `page.loadAsync()`, nunca `loadAllPagesAsync`.
+- Casos aparte: las capas que en la app están transparentes (lista sin pestaña elegida) no llegan a Figma y corren el
+  orden, así que se ignoran al contar; la del *Gallery* de Clinical Mode sí llegó y quedó con opacidad 0. Las tres
+  pantallas que no salieron en la recaptura (*Workflow selected*, *Generate Narrative*, *Clinical note*) usan la pestaña
+  de las otras pantallas de su flujo, que es la misma. Las listas de una sola pestaña (*Medications*) ya se veían bien.
+- 🔔 Notifications se había corregido antes de otra forma: la pestaña elegida tomó el relleno y los textos de la capa, y
+  la capa se borró. Se ve igual. La próxima recaptura la deja como las demás.
