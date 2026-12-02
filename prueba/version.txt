@@ -1,1 +1,1 @@
-claude/pending-task-pdf f476a7b212fd255ecdab2011e1de3cd18efa1354
+claude/pending-task-pdf 4f14a020fd290f299f9df1d844cd80b56fd07a90
