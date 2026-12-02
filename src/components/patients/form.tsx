@@ -2,10 +2,10 @@ import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { buttonClasses } from '@/components/ui/button'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Drawer, DrawerSection, useEnDrawer, type DrawerSize } from '@/components/ui/drawer'
-import { ChevronDown, Calendar, Check, Search, X } from 'lucide-react'
+import { ChevronDown, Check, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Chip, type ChipTone } from '@/components/ui/chip'
-import { DatePicker, formatMDY } from '@/components/ui/date-picker'
+import { DatePicker, PartesFecha, formatMDY } from '@/components/ui/date-picker'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { OPCIONES_CODIGO, paisDe } from '@/data/paises'
@@ -301,13 +301,12 @@ export function DateField({
             onClick={() => setValue(new Date(1990, 0, 1))}
             aria-invalid={!!error || undefined}
             className={cn(
-              'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-faint',
+              'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-faint [&_svg]:size-4 [&_svg]:shrink-0',
               'shadow-xs focus:outline-none',
               error ? 'border-field-error' : 'focus:border-dash-blue border-line',
             )}
           >
-            <Calendar className="size-4 shrink-0" />
-            {placeholder}
+            <PartesFecha texto={placeholder} />
           </button>
         </div>
       )}

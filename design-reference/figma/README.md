@@ -1433,3 +1433,10 @@ Cambian cuatro lugares: *Show plan history* (Insurance del paciente) e *Is clini
 pasan a rótulo y switch; *Warn when the selected provider is not contracted* (Insurance defaults) y *Use this location as
 a billing provider* (Billing profile) pierden el Yes / No. Roles › Locations, Permissions y el Dark mode del menú ya
 estaban así.
+
+## Campo de fecha con la forma del selector del Dashboard (2026-12-02)
+
+Julián: el campo de fecha (ícono gris pegado al texto) tenía que tener el estilo del selector del Dashboard, adaptado a
+su función. Las fechas de formulario (`DatePicker`) y el `DateField` vacío de los formularios usan ahora las partes de `DateNav` (`PartesFecha`): calendario en azul, el texto y
+⌄ al final, que gira al abrir. Conservan su tamaño y su estado (h-9, borde azul al abrir). El filtro de fecha de Notifications
+(`DateFilter`) queda como estaba: lo trabaja otra rama. Sin ‹ Today ›: eso es navegación de una pantalla, no un campo.

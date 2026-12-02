@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarX2, CalendarDays, Clock, UserRound, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -30,6 +30,9 @@ import {
 import { ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { FieldLabel, SelectField, control } from '@/components/patients/form'
+import { PartesFecha, fechaTriggerClasses } from '@/components/ui/date-picker'
+import { FICHA_TURNO, FichaFila } from '@/components/ui/ficha-turno'
+import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -833,33 +836,36 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
 }
 
 /* El turno de la visita (como "No appointment" en la app real): sin turno, avisa que el encuentro no tiene uno activo;
-   con turno, muestra la fecha y abre el detalle. */
+   con turno, muestra la fecha y abre el detalle. Con la forma del selector de fecha del Dashboard (clinical-mode.md, 2026-12-02). */
 export function CitaVisita({ cita }: { cita?: Cita }) {
-  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-xs transition-colors hover:bg-surface-muted'
+  const [abierto, setAbierto] = useState(false)
   if (!cita) {
     return (
-      <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(boton, 'text-ink-medium')}>
-        <CalendarX2 className="size-3.5" /> No appointment
+      <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(fechaTriggerClasses('toolbar'), 'shrink-0 text-ink-muted')}>
+        <PartesFecha texto="No appointment" icono={CalendarX2} sinFlecha />
       </button>
     )
   }
   return (
-    <Popover>
+    <Popover open={abierto} onOpenChange={setAbierto}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`Appointment on ${cita.fecha} at ${cita.hora}`} className={cn(boton, 'text-dash-blue')}>
-          <CalendarCheck2 className="size-3.5" /> {cita.fecha} · {cita.hora}
+        <button type="button" aria-label={`Appointment on ${cita.fecha} at ${cita.hora}`} className={cn(fechaTriggerClasses('toolbar'), 'shrink-0')}>
+          <PartesFecha texto={`${cita.fecha} · ${cita.hora}`} abierto={abierto} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[240px] gap-2 p-3">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-semibold text-ink">Appointment</span>
-          <Pill tone="info" size="sm">Booked</Pill>
-        </span>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
-          <dt className="text-ink-muted">Date</dt><dd className="text-ink">{cita.fecha}</dd>
-          <dt className="text-ink-muted">Time</dt><dd className="text-ink">{cita.hora}</dd>
-          <dt className="text-ink-muted">Provider</dt><dd className="text-ink">{cita.proveedor}</dd>
-        </dl>
+      {/* La ficha del turno de la app (ui/ficha-turno, como Scheduling y el Dashboard), con los datos de la visita. */}
+      <PopoverContent align="end" className={cn(FICHA_TURNO, BARRA_TONOS.info, 'w-[280px] gap-0 p-0 ring-0')}>
+        <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-3">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] leading-tight font-bold text-ink">Appointment</span>
+            <span className="mt-1.5 flex"><Pill tone="info">Booked</Pill></span>
+          </span>
+        </div>
+        <div className="flex flex-col gap-2 px-4 pb-4">
+          <FichaFila icono={CalendarDays} valor={cita.fecha}>Date</FichaFila>
+          <FichaFila icono={Clock} valor={cita.hora}>Time</FichaFila>
+          <FichaFila icono={UserRound} valor={cita.proveedor}>Provider</FichaFila>
+        </div>
       </PopoverContent>
     </Popover>
   )
