@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { userEvent, within } from 'storybook/test'
 import { TreatmentPlanSection } from './TreatmentPlanSection'
-import { esperar, pulsar, secuencia } from '@/design-system/play'
+import { esperar, pulsar, pulsarRol, secuencia } from '@/design-system/play'
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 
 const meta = {
@@ -45,7 +45,7 @@ export const States: Story = {
           <tr><td className="font-semibold">Pending</td><td>Preview</td><td>—</td><td>—</td></tr>
           <tr><td className="font-semibold">Presented</td><td>—</td><td>—</td><td>—</td></tr>
           <tr><td className="font-semibold">Waiting for consent</td><td>—</td><td>Bloque y columna Consent</td><td>Turno de cada visita</td></tr>
-          <tr><td className="font-semibold">Accepted</td><td>Generate consent</td><td>Bloque y columna Consent</td><td>Turno de cada visita</td></tr>
+          <tr><td className="font-semibold">Accepted</td><td>— (el consentimiento se genera solo)</td><td>Bloque y columna Consent</td><td>Turno de cada visita</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>
@@ -64,7 +64,7 @@ export const RowOpen: Story = {
 
 /* Filas elegidas: "Select all procedures" tilda todas y las acciones en lote
    quedan a la vista. */
-export const RowsSelected: Story = { play: pulsar(/select all procedures/i) }
+export const RowsSelected: Story = { play: pulsarRol('checkbox', /select all procedures/i) }
 
 /* Estado de error: "New alternative case" abre el diálogo de mover; Save sin
    elegir el caso de destino marca el campo como obligatorio. */

@@ -482,12 +482,18 @@ export function DialogoBorrarCaso({ nombre, plan, onConfirm, onClose }: { nombre
 
 /* ── Rail de estados ──────────────────────────────────────────────── */
 
-/* El estado de un grupo (una fecha): el de sus casos vivos; si todos se descartaron, Discarded. */
-export const estadoGrupo = (casos: Caso[]): EstadoCaso => casos.find((c) => c.estado !== 'Discarded')?.estado ?? 'Discarded'
+/* La decisión del caso (una fecha), aparte del estado de cada treatment group: red.dev ACCEPTED | DISCARDED | UNKNOWN,
+   y UNKNOWN se escribe Pending decision. Ver clinical-mode.md (2026-12-02). */
+export type DecisionCaso = 'Accepted' | 'Discarded' | 'Pending decision'
+export const TONO_DECISION: Record<DecisionCaso, PillTone> = { Accepted: 'success', Discarded: 'danger', 'Pending decision': 'neutral' }
+export const estadoGrupo = (casos: Caso[]): DecisionCaso =>
+  casos.some((c) => c.aceptado || c.estado === 'Accepted' || c.estado === 'In progress') ? 'Accepted'
+    : casos.every((c) => c.estado === 'Discarded' || c.estado === 'Cancelled' || c.estado === 'Expired') ? 'Discarded'
+      : 'Pending decision'
 
 
 /* Como en la app real (red.dev): arriba Unassigned Items y debajo los planes agrupados por fecha de creación, la más
-   nueva primero. Cada fecha lleva el estado del grupo y se despliega con sus casos (las alternativas). Ver
+   nueva primero. Cada fecha lleva la decisión del caso y se despliega con sus casos (las alternativas). Ver
    clinical-mode.md. */
 export function Rail({
   casos, vista, casoId, onUnassigned, onCaso, sueltos = 0, onAccion,
@@ -549,7 +555,7 @@ export function Rail({
                 >
                   <RowChevron open={abierta} />
                   <span className="text-[11px] font-semibold tracking-wide text-ink-muted tabular-nums">{f}</span>
-                  <Pill tone={TONO_CASO[estado]} size="sm">{estado}</Pill>
+                  <Pill tone={TONO_DECISION[estado]} size="sm">{estado}</Pill>
                   <span className="ml-auto text-[11px] text-ink-muted">{delDia.length} {delDia.length === 1 ? 'case' : 'cases'}</span>
                 </button>
               </li>

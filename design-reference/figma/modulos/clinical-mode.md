@@ -5454,6 +5454,32 @@ Pedido de Julián (microanimaciones). Detalle en el README de figma, sección de
 2. **Start encounter**, con el mouse encima, muestra el trazo del foco de la card del turno (2 px, separado 2 px) en
    verde. Sólo Start; Resume, Complete y Completed no se animan.
 
+## Treatment Plan: decisión del caso en la fecha (2026-12-02)
+
+Pedido de Julián. En el rail, cada fecha es el **caso** y lo de adentro son los **treatment groups**. Son dos estados
+distintos: el del treatment group (Planning, Pending, Presented, Waiting for consent, Accepted, In progress, Discarded,
+Cancelled, Expired) va en cada card; el del caso va en la pastilla de la fecha. En red.dev el caso tiene su propio enum,
+`ACCEPTED | DISCARDED | UNKNOWN` (visto en el chunk público de Next, 2026-12-02). **UNKNOWN se escribe "Pending
+decision"** (a Julián no le gusta Unknown).
+
+- **Accepted** (`success`): algún treatment group se aceptó (`aceptado`, o Accepted / In progress). Waiting for consent ya
+  cuenta como aceptado.
+- **Discarded** (`danger`): todos cerrados (Discarded, Cancelled o Expired) sin haberse aceptado.
+- **Pending decision** (`neutral`): lo demás (Planning, Pending, Presented).
+
+La derivación es nuestra: red.dev guarda el valor en el backend y no se ve cómo lo calcula. En el detalle de un registro
+(RecordDetail) la decisión sale como texto, "Case decision: …", sólo cuando no repite el estado del treatment group.
+
+## Acciones del ⋮: mismo nombre, mismo ícono (2026-12-02)
+
+Comentarios de Julián sobre el ⋮ del caso:
+
+- **Discard lleva siempre el círculo con cruz** (`CircleX`): el del consentimiento del caso (`ConsentBlock`) tenía la
+  caja de archivo y el del plan y los procedimientos, el círculo. **Regla:** una acción con el mismo nombre usa el mismo
+  ícono en todos los menús.
+- **Patient Summary: la nota clínica se ve, no se edita.** El ⋮ de cada encuentro dice *View* con el ojo (decía *Edit*
+  con el lápiz); abre la misma nota que antes.
+
 ## CON-1404 · CON-1406 · CON-1412 · CON-1452 · CON-2295 · CON-2305 · CON-2497 · CON-2810 · CON-2996 · CON-1836 · ROS, Physical y Treatment completos (2026-12-02)
 
 Relevado en red.dev con un encuentro abierto (paciente de prueba *Aa harta Test*); capturas y textos en

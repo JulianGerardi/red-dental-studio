@@ -77,8 +77,8 @@ export function ItemBloqueado({ label, icon: Icono, motivo }: { label: string; i
     <TooltipProvider delayDuration={100}>
     <Tooltip>
       <TooltipTrigger asChild>
-        <DropdownMenuItem aria-disabled onSelect={(e) => e.preventDefault()} className="cursor-not-allowed text-ink-faint focus:bg-transparent focus:text-ink-faint">
-          <Icono className="text-ink-faint" /> {label}
+        <DropdownMenuItem aria-disabled onSelect={(e) => e.preventDefault()} className="cursor-not-allowed gap-2 text-[13px] text-ink-faint focus:bg-transparent! focus:text-ink-faint! focus:**:text-ink-faint!">
+          <Icono className="size-4 text-ink-faint!" /> {label}
         </DropdownMenuItem>
       </TooltipTrigger>
       <TooltipContent side="left" className="max-w-[260px] bg-tooltip leading-snug text-white">{motivo}</TooltipContent>

@@ -73,7 +73,7 @@ export const ConsentStatus: Story = {
 /* El caso plegado: el encabezado conserva el estado y el total, y la categoría, las notas y las fechas se esconden. */
 export const CaseViewCollapsed: Story = {
   render: () => <VistaCaso caso={CASOS[0]} favorito={false} onFavorito={() => {}} onDialogo={() => {}} onMover={() => {}} onCompletar={() => {}} />,
-  play: secuencia(pulsar(/collapse case/i), esperar(/^total:/i)),
+  play: secuencia(pulsar(/collapse case/i), esperar(/^Total amount$/)),
 }
 
 /* Ícono de acción del encabezado del caso: habilitado en su estado; fuera de él, deshabilitado con el tooltip que dice cuándo se usa. */

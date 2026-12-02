@@ -294,3 +294,11 @@ entera desde el 29/11). Quedan como estaban 📕 Cover, 🔐 Login, 📧 Email y
 
 2026-12-02 (#307): sin cambios en el archivo. Lo que quedó de #307 (cabecera del Dental chart en dos renglones, Forgot
 password sin panel) es de celular y tablet; a 1512 px las pantallas son las mismas. Esos anchos están en el Storybook.
+
+2026-12-02 (switches en dos formas, #310): en vez de recapturar, se cambió en el lugar con el Desktop Bridge (21 pantallas).
+🛡️ Patient record — Insurance: en las 11 *Label - Switch* el switch pasa después de *Show plan history*. ⚙️ Settings —
+Employees › *Employee detail*: *Is clinical practitioner* y después el switch, sin el *Yes* (el switch se llama
+`Switch - Switch · Is clinical practitioner`). ⚙️ Settings — Locations: el `Toggle` de *Use this location as a billing
+provider* (5 pantallas) y el de *Warn when the selected provider is not contracted* (4) pierde el *Yes / No*. El *Design
+System* de Figma sólo tiene el `Switch` sin rótulo: no cambia. Las tablas en el celular (#311) no se ven acá (se documenta a
+1512).

@@ -51,7 +51,7 @@ const meta = {
         component: [
           'El detalle que se despliega en cada fila de la tabla del Overview de Clinical Mode (**Problem List** y **Procedures**), con el mismo desplegable del Ledger: el chevron, clic en la fila, y *Expand all / Collapse all* desde que hay una abierta (`rowDetail` de Components / Text and data display / Tables).',
           '',
-          '**Qué muestra:** lo que cuelga del registro, en una **lista sin cards**: una fila debajo de la otra, el título a la izquierda y los datos a la derecha, cada dato en una línea. Van por importancia (Julián, 2026-10-13). Un procedimiento: *Treatment* (el caso, su grupo, la visita con su turno, las otras visitas y los casos históricos), *Procedure consent*, *Findings / diagnoses*, *Referral* y *Lab order*. Lo del cobro (*Clinic location*, *Financial details*, *Applied transactions*) no va acá: está en el detalle de la fila del Ledger y de Billing (2026-10-14). Un problema: *Procedures*, *Treatment*, *Referral*, *Lab order* (con el procedimiento relacionado) y *Source exam*. Lo que no entra en el resumen se pliega detrás de "N more…". Las piezas de la lista son *Components / Text and data display / DetailList*. **Pills:** una por dato, chicas y en minúscula inicial como en toda la app; el estado del grupo va como texto y sólo cuando no es el del caso.',
+          '**Qué muestra:** lo que cuelga del registro, en una **lista sin cards**: una fila debajo de la otra, el título a la izquierda y los datos a la derecha, cada dato en una línea. Van por importancia (Julián, 2026-10-13). Un procedimiento: *Treatment* (el caso, su grupo, la visita con su turno, las otras visitas y los casos históricos), *Procedure consent*, *Findings / diagnoses*, *Referral* y *Lab order*. Lo del cobro (*Clinic location*, *Financial details*, *Applied transactions*) no va acá: está en el detalle de la fila del Ledger y de Billing (2026-10-14). Un problema: *Procedures*, *Treatment*, *Referral*, *Lab order* (con el procedimiento relacionado) y *Source exam*. Lo que no entra en el resumen se pliega detrás de "N more…". Las piezas de la lista son *Components / Text and data display / DetailList*. **Pills:** una por dato, chicas y en minúscula inicial como en toda la app; la decisión del caso (Accepted, Discarded o Pending decision) va como texto y sólo cuando no repite el estado.',
           '',
           '**También fuera de la tabla** (2026-10-13): en cada fila de **Treatment Plan** (Unassigned y las visitas de un caso; `registroDePlan`: el caso que se está viendo y lo del procedimiento del paciente que es) y en el menú de cada finding de un **examen** (*View full record*; `registroDeHallazgo`: los datos del finding y lo de su fila de la Problem List). Ahí un hallazgo o procedimiento vinculado se abre en el mismo drawer (`useVerRegistro`), sin salir de la pantalla.',
           '',
@@ -186,7 +186,7 @@ export const MoreOpen: Story = {
   play: async (c) => {
     const canvas = within(c.canvasElement)
     await userEvent.click(await canvas.findByRole('button', { name: /1 more visit/ }))
-    await esperar(/May 4, 2026/)(c)
+    await esperar(/05\/04\/2026/)(c)
     await esperar(/K08\.9/)(c)
   },
 }

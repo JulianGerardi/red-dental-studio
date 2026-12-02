@@ -41,7 +41,7 @@ export const Parts: Story = {
       <Bloque titulo="Parts">
         <TablaPartes partes={[
           ['Fila', 'Código, nombre, diente y la fase en una línea; el ⋮ a la derecha.', 'FilaProcedimientoCita'],
-          ['⋮', 'Execute, Edit, Execution history, Refer, Discard, Discontinue según el estado.', 'MenuProcedimientoCita'],
+          ['⋮', 'Botonera de Procedure, sin encabezados (README, 2026-12-01): Edit · View history │ Start o la fase, Complete (o Complete at phase N), Refer │ Discard o Discontinue (rojos), según el estado.', 'MenuProcedimientoCita · RowActionsItems'],
           ['Preguntas', 'Ejecutar antes de tiempo y los cambios de estado.', 'DialogosProcedimientoCita'],
           ['Historial', 'Las fases en orden, cada una con su encuentro.', 'HistorialEjecucion'],
           ['Título de ficha', 'Volver, nombre y estado; a la derecha quién y cuándo y las acciones (también en Lab order, Prescription y Referral).', 'EncabezadoFicha'],

@@ -21,6 +21,48 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - Detalle y decisiones: `design-reference/figma/modulos/clinical-mode.md` (2026-12-02); relevamiento en
   `design-reference/red-dev/clinical-ros-physical-treatment/`.
 
+### Discard con el mismo ícono en todos los ⋮ y la nota clínica se ve (*View*), no se edita ([#319](https://github.com/JulianGerardi/red-dental-studio/pull/319))
+- `clinical/ConsentBlock`: *Discard* del consentimiento pasa de `Archive` a `CircleX`, como el del plan y los
+  procedimientos.
+- `clinical/PatientSummaryPanel`: el ⋮ de cada encuentro dice *View* con `Eye` (decía *Edit* con `Pencil`); hace lo mismo.
+
+### Patients: Edit patient y Edit appointment en el ⋮ de Today Appointments ([#318](https://github.com/JulianGerardi/red-dental-studio/pull/318))
+- `AppointmentCardCompacta`: el ⋮ pasa de *Edit* a **Edit patient** (va a `/patients/:id/edit`) y **Edit appointment**
+  (el modal del turno), como en red.dev. Usa `RowActionsItems`.
+
+### Treatment Plan: la fecha muestra la decisión del caso ([#317](https://github.com/JulianGerardi/red-dental-studio/pull/317))
+- Rail de Treatment Plan: la pastilla de cada fecha (el caso) ya no repite el estado del treatment group; dice
+  **Accepted**, **Discarded** o **Pending decision**, como el enum `ACCEPTED | DISCARDED | UNKNOWN` de red.dev (UNKNOWN
+  se escribe Pending decision). Las cards siguen con su propio estado.
+- `estadoGrupo` (`clinical/TreatmentPlanSection.tsx`) devuelve `DecisionCaso`, con su tono en `TONO_DECISION`.
+  RecordDetail lo muestra como texto, *Case decision: …*.
+
+### Los PDF de Pending task vuelven a abrir ([#316](https://github.com/JulianGerardi/red-dental-studio/pull/316))
+- `pdfDeDocumento` (`dashboard/documentoTarea.ts`): el catálogo vuelve a apuntar a `/Pages` (un renombrado del Storybook lo
+  había cambiado a `/Screens` y el PDF salía sin páginas). Afecta la fila de Pending task y *View PDF* de la Clinical Note.
+- De paso: rótulo *Pages* del control de paginación del Builder y story `ManyPages` de *Pagination*.
+- Las hojas de `src/pdfs` (Lab order, Prescription, Referral…) titulan la pestaña *<tipo> — <paciente>* (decía el
+  paciente dos veces).
+
+### Storybook: menús ⋮ al día con la guía de botoneras, ítem gris sin ícono negro ([#315](https://github.com/JulianGerardi/red-dental-studio/pull/315))
+- Storybook: *FindingActionsMenu* rehecha con la botonera de Condition; *ExamLayout*, *HoursAppointmentsDialog*,
+  *LabOrderPanel*, *ProblemList*, *End encounter*, *TreatmentPlanSection* y *Waiting room* sin *View full record*,
+  "Mark as", *Generate consent* ni *Options*. Se arreglan `play` rotos de antes (ExamLayout, TreatmentPlanSection,
+  RecordDetail).
+- App, `ui/row-actions-menu`: el ítem gris con tooltip (`ItemBloqueado`) ya no pinta el ícono negro al pasar el mouse,
+  no lleva el resalte de hover y tiene el espaciado de los demás. `ResalteDeMenu` saltea los ítems `aria-disabled`.
+
+### Storybook y Figma: switches (#310) y tablas en el celular (#311) ([#314](https://github.com/JulianGerardi/red-dental-studio/pull/314))
+- *Components / Switch* y *Modules / Settings / Card and Toggle* con la estructura de Buttons: "Dónde va" (formulario:
+  rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde; tabla: columna al final) y *Specs ›
+  Placement*. Se van las stories sueltas Default e Invalid del Switch (Invalid queda en States).
+- *Patterns / Tables*: en el celular queda fijo el ⋮ (decía la primera columna), regla del switch en tablas, sección *En
+  el celular* y Do / Don't. Figma *Screens & Flows*: 21 pantallas con los switches nuevos. No cambia la app.
+
+### Entrada a Clinical: puntos más finos ([#312](https://github.com/JulianGerardi/red-dental-studio/pull/312))
+- `EntradaClinica`: los puntos miden 1,2 px y llegan a 3,6 px con la luz, separados cada 16 px (opción B; antes 2 px,
+  hasta 6,8 px, cada 22 px). Las medidas están en `PASO`, `BASE` y `EXTRA`.
+
 ### Storybook: el celular de #307 ([#313](https://github.com/JulianGerardi/red-dental-studio/pull/313))
 - *DentalAssessmentExam* con la estructura de Buttons: la cabecera del Dental chart en dos renglones debajo de 640px, en
   Phone / Tablet / Desktop. *Screens / Parts / Login* cubre Login y Forgot password (panel sólo desde 1024px). *Tables*:

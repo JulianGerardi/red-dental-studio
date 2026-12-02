@@ -21,9 +21,9 @@ const meta = {
         component: [
           '**Waiting room** del Dashboard, alineada con Appointments: las visitas agrupadas por etapa (*Checked in*, *On hold*, *Ready to check out*) con el rótulo de cada una y su contador (`· n`), los minutos de espera en una pill y *Check out* en la última etapa. Vacía de verdad o vaciada por el filtro, con su `EmptyState` (CON-4178).',
           '',
-          '**El ⋮ de una tarea** (`MenuTarea` / `ItemsTarea`): *Options* y las acciones de su estado, iguales en el Dashboard, el Patient Dashboard y Clinical Mode; funciona siempre, sin encuentro abierto. Un estado final no tiene menú.',
+          '**El ⋮ de una tarea** (`MenuTarea` / `ItemsTarea`): *Edit* primero (fuera de Pending abre la ficha de sólo lectura) y las acciones de su estado en los bloques de toda botonera (README, 2026-12-01), iguales en el Dashboard, el Patient Dashboard y Clinical Mode; funciona siempre, sin encuentro abierto. Un estado final no tiene menú.',
           '',
-          '**Cancel** y **No show** de un turno (CON-1827, CON-1828): Cancel pide el motivo; No show sólo en Booked y no libera el lugar.',
+          '**Cancel** y **No-show** de un turno (CON-1827, CON-1828): Cancel pide el motivo; No show sólo en Booked y no libera el lugar.',
           '',
           '**Probalo:** en *Playground* cambiá cuántas filas se ven antes de *Show N more* y la hora del día.',
         ].join('\n'),
@@ -57,7 +57,7 @@ export const Parts: Story = {
           ['Rótulo de etapa', 'Checked in · 3: el nombre y el contador azul.', 'ListGroup · Globo'],
           ['Fila', 'Hora, paciente (abre la ficha rápida), provider y sala; la espera en una pill.', 'DashboardRows'],
           ['Check out', 'Sólo en Ready to check out.', 'Button success'],
-          ['⋮ de tarea', 'Options y las acciones del estado; los que no se pueden, apagados con el motivo.', 'MenuTarea · ItemsTarea'],
+          ['⋮ de tarea', 'Edit │ las acciones del estado │ Reject · Cancel en rojo │ Delete.', 'MenuTarea · ItemsTarea'],
         ]} />
       </Bloque>
       <Bloque titulo="Task menu">

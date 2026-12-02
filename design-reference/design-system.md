@@ -1590,3 +1590,49 @@ Julián: "documentá #307 en Storybook y Figma". De #307 quedan dos cambios: la 
 - *Tables*: en celular la tabla scrollea de costado con el ⋮ fijo; no se arma como lista (#307 → #311).
 - Figma: nada que cambiar. *Screens & Flows* documenta escritorio (1512 px) y los dos cambios son de celular y tablet; en el
   Design System no hay componente afectado.
+
+## Switches en dos formas y tablas en el celular (2026-12-02)
+
+Julián: "documentá en Storybook" lo de #310 (switches; regla en `design-reference/figma/README.md`, "Switches") y #311
+(las tablas vuelven al scroll de costado en el celular).
+
+- *Components / Forms and input / Switch*: pasa a la estructura de Buttons. La descripción suma **Dónde va** (formulario:
+  rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde de la fila, sin Yes / No; tabla: columna al
+  final). Playground con el control `forma` (form / inline / row); Parts, States (Off, On, Disabled, Invalid) y Specs con
+  **Placement** (las tres formas con `Toggle`), el Don't de "[switch] Yes Is clinical practitioner" y las medidas leídas.
+  Se van las stories sueltas Default e Invalid (Invalid queda en States).
+- *Modules / Settings / Card and Toggle*: Playground con `inline`; Parts, States (forma de formulario e inline) y Specs con
+  Placement y `SpecsMedidas`.
+- *Patterns / Tables*: la regla del celular decía "la primera columna queda fija"; lo fijo es el ⋮. Suma la regla del
+  switch en tablas, la sección **En el celular** (la tabla estándar a 340 px, en vivo) y un Do / Don't (scroll de costado
+  vs. lista de #307).
+
+## Botoneras ⋮: las stories que quedaban con los menús viejos (2026-12-02, #303)
+
+*RowActionsMenu* y *Dashboard rows* ya se rehicieron en #308. Quedaban páginas que mostraban o probaban los menús de antes
+de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
+
+- *Modules / Clinical / Dental / FindingActionsMenu*: rehecha con la botonera de Condition (`accionesCondicion`):
+  Playground con estado, *Completed procedure* y *Without encounter*; Parts por bloque; States y una story por cada uno
+  (Open, Monitoring, In treatment, Treated blocked con el tooltip, Closed, Disabled without encounter); Specs con los bloques y el
+  rojo sólo en Delete. Se fueron *View full record*, "Mark As" y *Start Treatment*.
+- *Modules / Clinical / ExamLayout*: sale *Finding record open* (abría *View full record* desde el ⋮, que ya no existe) y
+  su bloque de Specs; entra *Finding menu open*. La descripción dice que el registro completo se abre desde View Problem
+  List.
+- *Modules / Settings / HoursAppointmentsDialog*: *Edit │ No-show · Cancel*; los `play` buscaban *Mark as No Show* y
+  *Cancel appointment*.
+- *Modules / Clinical / LabOrderPanel*: el ⋮ es la botonera de Lab order (Edit │ Request… │ Reject · Cancel │ Delete);
+  *Row menu* y *Canceled* buscaban *Cancel order* en una fila de James Cartes, que ya no existen: abren la primera orden
+  de Olivos Laboratory (Pending) y *Canceled* confirma antes del aviso. Sale *No results* (el panel ya no tiene buscador)
+  y *Filter* busca *Filter lab orders*; el pie filtrado dice "Showing 1 to 2 of 2 results" (sin "filtered from").
+- *Problem list* (`RowMenu` esperaba *Start monitoring*), *End encounter* (el ⋮ sin encabezados), *TreatmentPlanSection*
+  (sin *Generate consent*) y *Waiting room* (el ⋮ de tarea empieza en *Edit*, ya no *Options*): textos y `play` al día.
+- `play` rotos de antes, encontrados al recorrer estas páginas: *ExamLayout* (*View Problem List* con mayúsculas; la fila
+  abierta ya no dice *View full record*, se espera *Source exam*), *TreatmentPlanSection* (*Rows selected*: la casilla es
+  `role="checkbox"`), *TreatmentPlanSection parts* (*Case view collapsed*: "Total amount" sin dos puntos) y *RecordDetail*
+  (*More open*: la fecha va como 05/04/2026). Queda uno: *TreatmentPlanSection › Move dialog with error* (New alternative
+  case ahora crea el caso directo y pide filas marcadas y encuentro en curso; el diálogo de mover ya no muestra el error).
+- **Ítem gris con tooltip (`ItemBloqueado`), corregido en la app:** con el mouse encima el ícono se pintaba negro (el
+  `focus:**:` del ítem le daba color a los trazos, que usan `currentColor`), el resalte animado (`ResalteDeMenu`) se
+  posaba sobre él y, como el `TooltipTrigger` le cambia el `data-slot`, perdía el espaciado y la letra de los demás ítems.
+  Ahora queda gris entero, sin fondo al pasar y alineado (*FindingActionsMenu › Treated blocked*).
