@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Treatment plan: el favorito del caso en amarillo (#PR)
+### Treatment plan: el favorito del caso en amarillo ([#325](https://github.com/JulianGerardi/red-dental-studio/pull/325))
 - El botón de favorito del encabezado del caso, marcado, pasa del azul de `SELECCIONADO` al amarillo de la marca del caso
   en la lista (tokens `warning`: fondo, hover, active y borde). Sin marcar no cambia. Detalle en `clinical-mode.md`.
 
