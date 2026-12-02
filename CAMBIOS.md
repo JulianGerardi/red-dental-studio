@@ -10,6 +10,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   procedimientos.
 - `clinical/PatientSummaryPanel`: el ⋮ de cada encuentro dice *View* con `Eye` (decía *Edit* con `Pencil`); hace lo mismo.
 
+### Patients: Edit patient y Edit appointment en el ⋮ de Today Appointments ([#318](https://github.com/JulianGerardi/red-dental-studio/pull/318))
+- `AppointmentCardCompacta`: el ⋮ pasa de *Edit* a **Edit patient** (va a `/patients/:id/edit`) y **Edit appointment**
+  (el modal del turno), como en red.dev. Usa `RowActionsItems`.
+
+### Treatment Plan: la fecha muestra la decisión del caso ([#317](https://github.com/JulianGerardi/red-dental-studio/pull/317))
+- Rail de Treatment Plan: la pastilla de cada fecha (el caso) ya no repite el estado del treatment group; dice
+  **Accepted**, **Discarded** o **Pending decision**, como el enum `ACCEPTED | DISCARDED | UNKNOWN` de red.dev (UNKNOWN
+  se escribe Pending decision). Las cards siguen con su propio estado.
+- `estadoGrupo` (`clinical/TreatmentPlanSection.tsx`) devuelve `DecisionCaso`, con su tono en `TONO_DECISION`.
+  RecordDetail lo muestra como texto, *Case decision: …*.
+
 ### Los PDF de Pending task vuelven a abrir ([#316](https://github.com/JulianGerardi/red-dental-studio/pull/316))
 - `pdfDeDocumento` (`dashboard/documentoTarea.ts`): el catálogo vuelve a apuntar a `/Pages` (un renombrado del Storybook lo
   había cambiado a `/Screens` y el PDF salía sin páginas). Afecta la fila de Pending task y *View PDF* de la Clinical Note.

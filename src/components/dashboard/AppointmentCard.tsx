@@ -1,10 +1,9 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
-  Pencil, User, DoorClosed, Clock, ArrowRight,
+  Pencil, User, UserPen, DoorClosed, Clock, ArrowRight,
 } from 'lucide-react'
 import { InnerCard, StatusPill } from './primitives'
 import { cn } from '@/lib/utils'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { RowActionsItems, RowActionsMenu, type ItemMenu } from '@/components/ui/row-actions-menu'
 import { aviso } from '@/components/ui/toaster'
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
@@ -165,9 +164,8 @@ export function accionTurno(appt: Appointment) {
 }
 
 /* Una fila, no una card de dos pisos: avatar, nombre-link a la ficha del paciente (como el resto de la app:
-   PatientsTable, PatientCard) y hora/provider abajo en gris, y el kebab de las tablas (RowActionsMenu) con Edit y
-   Go to appointment -antes era una flecha suelta a Scheduling-. El id sale de `slug(appt.name)`: el turno no trae
-   el id del paciente, y da el mismo id que patientsStore para los que están en la lista (patients.md, 2026-10-19). */
+   PatientsTable, PatientCard) y hora/provider abajo en gris, y el kebab con Edit patient y Edit appointment, como en
+   red.dev (patients.md, 2026-12-02). El id sale de `slug(appt.name)` (patients.md, 2026-10-19). */
 export function AppointmentCardCompacta({
   appt, onEdit, menuAbierto,
 }: {
@@ -176,6 +174,7 @@ export function AppointmentCardCompacta({
   /** Sólo para las stories: deja el menú del kebab abierto. */
   menuAbierto?: boolean
 }) {
+  const navigate = useNavigate()
   return (
     <InnerCard className="flex items-center gap-2.5 p-2.5">
       <Avatar initials={appt.initials} />
@@ -192,9 +191,10 @@ export function AppointmentCardCompacta({
         </span>
       </span>
       <RowActionsMenu label={appt.name} className="shrink-0" abierto={menuAbierto}>
-        <DropdownMenuItem onSelect={() => onEdit?.(appt)}>
-          <Pencil className="size-4 shrink-0" /> Edit
-        </DropdownMenuItem>
+        <RowActionsItems items={[
+          { label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(appt.name)}/edit`) },
+          { label: 'Edit appointment', icon: Pencil, onSelect: () => onEdit?.(appt) },
+        ]} />
       </RowActionsMenu>
     </InnerCard>
   )
