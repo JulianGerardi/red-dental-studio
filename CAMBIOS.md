@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Storybook: el Filter a la izquierda en sus piezas ([#309](https://github.com/JulianGerardi/red-dental-studio/pull/309))
+- *Components / Filter*: "Dónde va", control `align` y *Specs › Placement* con las tres barras (con buscador, sin buscador,
+  con fecha). *Modules / Scheduling / ViewFiltersPanel*: la barra real de Scheduling, panel alineado a la izquierda.
+- Para un Filter nuevo en una barra: a la izquierda con `align="start"` (sin buscador, en `toolbarStart`); `align="end"`
+  sólo en el encabezado de una card o panel. No cambia la app.
+
 ### Storybook y Figma al día con #256 a #306 ([#308](https://github.com/JulianGerardi/red-dental-studio/pull/308))
 - Storybook: nuevas *Foundations / Motion*, *Date*, *Encounter button* y *Radiographic* (reemplaza las dos de
   RadiographyViewer); menú ⋮, ExamPanelHeader, ScopeIcons, LinkExistingPerson y PendingDocuments con la estructura de
