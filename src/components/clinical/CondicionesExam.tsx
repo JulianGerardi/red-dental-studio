@@ -8,7 +8,8 @@ import { ConMotivo } from './dental/ExamPanelHeader'
 import { ExamLayout, HOY, PROFESIONAL_SESION, esDelExamen, useFindingsPaciente } from './ExamLayout'
 import type { Finding, FindingStatus } from './dental/data'
 import { useEstadoEncuentro } from '@/lib/encuentro'
-import { CAMPO_TEXTO_LARGO, CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, TARJETA_PANEL } from '@/lib/estilos'
+import { control } from '@/components/patients/form'
+import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, TARJETA_PANEL } from '@/lib/estilos'
 import { CATEGORIAS_EXAMEN, MAX_DESCRIPCION, type ExamenCondiciones } from '@/data/examenesCondiciones'
 
 /* ROS y Physical, el mismo formulario de red.dev: categorías, cada condición Negative / Positive con su descripción, los
@@ -148,7 +149,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
                         placeholder={`Add description (Max. ${MAX_DESCRIPCION} characters)`}
                         onChange={(e) => responder(c, { nota: e.target.value })}
                         onBlur={(e) => { if (e.target.value.trim() && !r.resultado) responder(c, { resultado: 'Positive' }) }}
-                        className={cn(CAMPO_TEXTO_LARGO, 'h-9 min-h-9')}
+                        className={cn(control(), 'h-9 min-h-9 resize-y px-3 py-2 leading-[18px]')}
                       />
                     </div>
                   </div>

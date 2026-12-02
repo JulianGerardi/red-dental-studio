@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Treatment, ROS / Physical y Treatment plan: los campos de los formularios ([#328](https://github.com/JulianGerardi/red-dental-studio/pull/328))
+- La fecha de Treatment pasa al `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment); el número a
+  `TextField` (`hideLabel`, `numero`); el texto largo de Treatment y la descripción de ROS / Physical a `control()` de
+  `patients/form`. Todos a 13 px y h-9. Sale `CAMPO_TEXTO_LARGO` de `lib/estilos`: usar `control()`.
+- Treatment plan, caso abierto: *Additional discussion notes* con `FieldLabel` + `control()` (estaba a mano).
+
 ### Patient dashboard: menú que se desliza y cambio de sección sin parpadeo ([#326](https://github.com/JulianGerardi/red-dental-studio/pull/326))
 - Al cambiar de sección, el menú del paciente y la miga quedan quietos y solo entra el contenido (`revelar` deja fuera
   `.miga-paciente` y `.panel-paciente`; `.aparecer` solo con `[data-alterno]`, tras colapsar o expandir).

@@ -29,7 +29,7 @@ import {
 } from '@/data/treatment-plan'
 import { ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
-import { SelectField } from '@/components/patients/form'
+import { FieldLabel, SelectField, control } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -1006,17 +1006,16 @@ export function VistaCaso({
               options={CATEGORIAS}
             />
           )}
-          <div className="min-w-0">
-            <span className="block text-xs font-medium text-ink">
-              Additional discussion notes<span className="text-required">*</span>
-            </span>
-            <div className="relative mt-2">
+          {/* El rótulo y el campo de los formularios (FieldLabel + control, como TextArea); el guardar va adentro. */}
+          <label className="flex min-w-0 flex-col gap-2">
+            <FieldLabel required>Additional discussion notes</FieldLabel>
+            <div className="relative">
               <textarea
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
                 rows={2}
                 placeholder="Include patient history, previous treatments, and specific questions for the specialist..."
-                className="focus:border-dash-blue w-full resize-none rounded-md border border-line p-3 pr-10 text-[13px] placeholder:text-ink-faint focus:outline-none"
+                className={cn(control(), 'block resize-none py-2 pr-10 pl-3')}
               />
               <button
                 onClick={() => aviso.ok('Discussion notes saved.')}
@@ -1026,7 +1025,7 @@ export function VistaCaso({
                 <Save className="size-4" />
               </button>
             </div>
-          </div>
+          </label>
         </div>
         {/* Lo que sigue al plan: Preview (presentado, como red.dev) y el aviso de CON-2529 si cambió algo. */}
         {(conPreview || (planificando && estimacion?.estado === 'desactualizada' && onActualizar)) && (
