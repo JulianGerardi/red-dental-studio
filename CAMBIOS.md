@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Fechas con la forma del selector del Dashboard y el turno de la visita como ficha de turno (#PR)
+### Fechas con la forma del selector del Dashboard y el turno de la visita como ficha de turno ([#331](https://github.com/JulianGerardi/red-dental-studio/pull/331))
 - `DatePicker` (todas las fechas de formulario) y el `DateField` vacío: calendario azul, texto y ⌄ al final, como `DateNav`
   (`PartesFecha` en `ui/date-picker`). Notifications ya usa el `DateNav` (#329, #330).
 - Treatment plan: el turno de cada visita usa `fechaTriggerClasses('toolbar')` + `PartesFecha` ("No appointment" sin ⌄, con
