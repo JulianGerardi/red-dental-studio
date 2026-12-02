@@ -1,1 +1,1 @@
-claude/input-fecha 096865202973982d33b553bdfecb9c91a839e979
+claude/scroll-findings-region 77f0b84a2738807997405cc0e8a915bf0e4b1659
