@@ -258,3 +258,13 @@ Parte de la regla de globos y hovers ([README](../README.md), 2026-11-28). Sin h
 5. *Mark all as read* del panel es `ui/button` link (subrayado al pasar el mouse) y el ojo de la fila va en negro.
 
 **Actualización (2026-11-28, contadores):** el globo de la campana pasa a rojo (`Globo aviso`); los demás contadores son punto y número azul. Ver [README](../README.md), *Contadores con punto y número*.
+
+## El filtro de fecha, igual que *Mark all as read* (2026-12-02)
+
+Julián: el campo de fecha estaba alineado (centrado con las pestañas, mismo borde derecho que *Mark all as read* y la
+lista), pero tenía sombra y 8 px entre ícono y texto, y el botón de arriba no tiene sombra y usa 6 px. Sin historia de Jira.
+
+1. La variante `toolbar` de `fechaTriggerClasses` (`ui/date-picker.tsx`) queda como `Button` secondary md: sin sombra,
+   `gap-1.5` y `active:bg-line`. Hoy sólo la usa el `DateFilter`; el Dashboard usa `DateNav`.
+2. La variante `field` (formularios) sigue con sombra y `gap-2`, como los inputs al lado de los que va.
+3. Con fechas elegidas (azul), al apretar usa `dash-blue-active`, como el botón primario.
