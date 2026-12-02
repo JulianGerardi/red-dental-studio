@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Storybook: menús ⋮ al día con la guía de botoneras, ítem gris sin ícono negro ([#315](https://github.com/JulianGerardi/red-dental-studio/pull/315))
+- Storybook: *FindingActionsMenu* rehecha con la botonera de Condition; *ExamLayout*, *HoursAppointmentsDialog*,
+  *LabOrderPanel*, *ProblemList*, *End encounter*, *TreatmentPlanSection* y *Waiting room* sin *View full record*,
+  "Mark as", *Generate consent* ni *Options*. Se arreglan `play` rotos de antes (ExamLayout, TreatmentPlanSection,
+  RecordDetail).
+- App, `ui/row-actions-menu`: el ítem gris con tooltip (`ItemBloqueado`) ya no pinta el ícono negro al pasar el mouse,
+  no lleva el resalte de hover y tiene el espaciado de los demás. `ResalteDeMenu` saltea los ítems `aria-disabled`.
+
 ### Tablas en celular: vuelve el scroll de costado ([#311](https://github.com/JulianGerardi/red-dental-studio/pull/311))
 - `ui/data-table` deja de mostrar cada fila como ítem de lista debajo de 640px (#307): la tabla vuelve a scrollear de
   costado con su ancho mínimo y el ⋮ fijo a la derecha. Dental chart y Forgot password de #307 quedan como están.
