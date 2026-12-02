@@ -135,9 +135,6 @@ export function DataTable<T>({
   /* En tablet las columnas secundarias arrancan ocultas; las que se vuelven a prender desde Columns quedan (README,
      Responsive, 2026-12-01). */
   const tablet = useMedia('(max-width: 1023px)')
-  /* En celular cada fila es un ítem de lista: la primera columna arriba con el ⋮, el resto rotulado abajo (README,
-     Responsive, 2026-12-01). */
-  const celular = useMedia('(max-width: 639px)')
   const [reMostradas, setReMostradas] = useState<string[]>([])
   const forzadas = tablet ? columns.filter((c) => c.hideOnTablet && !c.locked && !reMostradas.includes(c.key)).map((c) => c.key) : []
   const ocultas = [...new Set([...(hiddenColumns ?? ocultasPropias), ...forzadas])]
@@ -224,7 +221,7 @@ export function DataTable<T>({
   const huecos = visiblesCols.length - 1 + (selectable ? 1 : 0) + (rowActions ? 1 : 0) + (rowDetail ? 1 : 0) + (reorder ? 1 : 0)
   const minimo = visiblesCols.reduce((a, c) => a + (manual(c) ?? c.width ?? MIN_FLEX), 0) + extras + huecos * GAP + PADDING
   /* Si la tabla no entra, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea. */
-  const desborda = !celular && anchoVista > 0 && minimo > anchoVista + 1
+  const desborda = anchoVista > 0 && minimo > anchoVista + 1
   const fijo = desborda && '-mr-4 sticky right-0 z-[1] w-[72px] border-l border-line-row pr-4'
 
   const idsAbribles = rowDetail ? ids : []
@@ -280,16 +277,8 @@ export function DataTable<T>({
         aria-disabled={disabled || undefined}
         className={cn('overflow-x-auto rounded-lg border border-line-row bg-surface', llenar && 'lg:flex lg:flex-1 lg:flex-col', disabled && 'pointer-events-none select-none opacity-60')}
       >
-        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: celular ? undefined : minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <Deslizador estado={hover.estado} className="bg-surface-muted" />
-          {celular ? (
-            selectable && (
-              <div role="row" data-tabla-header className={cn('flex h-11 gap-3', TABLA_ENCABEZADO)}>
-                <Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} />
-                <span>Select all</span>
-              </div>
-            )
-          ) : (
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
             {reorder && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
@@ -304,7 +293,6 @@ export function DataTable<T>({
             {relleno}
             {rowActions && <div role="columnheader" className={cn('w-14 shrink-0 text-right', fijo && cn(fijo, 'flex items-center justify-end self-stretch rounded-tr-[7px] bg-surface-alt'))}>Actions</div>}
           </div>
-          )}
 
           {loading ? (
             /* Filas grises con la forma de la tabla: se sabe qué va a venir. */
@@ -354,80 +342,6 @@ export function DataTable<T>({
               const mover = (paso: number) => {
                 const destino = filtradas[indice + paso]
                 if (reorder && destino && (reorder.canMove?.(destino) ?? true)) reorder.onReorder(r, destino)
-              }
-              if (celular) {
-                const [titulo, ...resto] = visiblesCols
-                return (
-                  <div
-                    key={id}
-                    {...entra(id)}
-                    className="border-t border-line-row"
-                    onDragOver={reorder ? (e) => e.preventDefault() : undefined}
-                    onDrop={reorder ? () => {
-                      const origen = arrastrada.current
-                      arrastrada.current = null
-                      if (origen && origen !== r && (reorder.canMove?.(r) ?? true)) reorder.onReorder(origen, r)
-                    } : undefined}
-                  >
-                    <div
-                      role="row"
-                      aria-selected={selectable ? elegida : undefined}
-                      aria-disabled={off || undefined}
-                      aria-expanded={rowDetail ? abierta : undefined}
-                      tabIndex={alHacerClic ? 0 : undefined}
-                      onClick={alHacerClic}
-                      onKeyDown={alHacerClic ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alHacerClic() } } : undefined}
-                      className={cn(
-                        'relative flex flex-col gap-2 px-4 py-3 transition-colors focus-visible:outline-none focus-visible:bg-surface-muted',
-                        TABLA_TEXTO,
-                        off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'cursor-pointer',
-                      )}
-                    >
-                      <div className="flex min-h-8 items-center gap-3">
-                        {reorder && (movible ? (
-                          <button
-                            type="button"
-                            draggable
-                            onDragStart={() => { arrastrada.current = r }}
-                            onClick={(e) => e.stopPropagation()}
-                            onKeyDown={(e) => {
-                              if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); mover(e.key === 'ArrowUp' ? -1 : 1) }
-                            }}
-                            aria-label={`Reorder ${nombre(r)}. Drag, or use the up and down arrows.`}
-                            className="flex w-5 shrink-0 cursor-grab justify-center rounded text-ink-faint hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-dash-blue active:cursor-grabbing"
-                          >
-                            <GripVertical className="size-4" />
-                          </button>
-                        ) : <span className="w-5 shrink-0" aria-hidden />)}
-                        {rowDetail && <RowChevron open={abierta} />}
-                        {selectable && (
-                          <span onClick={(e) => e.stopPropagation()} className="flex">
-                            <Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} />
-                          </span>
-                        )}
-                        {titulo && <div role="cell" inert={off || undefined} className="flex min-w-0 flex-1 items-center">{titulo.cell(r)}</div>}
-                        {rowActions && (
-                          <div className="flex shrink-0 justify-end" onClick={(e) => e.stopPropagation()}>
-                            {off ? <span className="w-8" aria-hidden /> : <RowActionsMenu label={nombre(r)}>{rowActions(r)}</RowActionsMenu>}
-                          </div>
-                        )}
-                      </div>
-                      {resto.length > 0 && (
-                        <dl className={cn('grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5', (rowDetail || selectable || reorder) && 'pl-7')}>
-                          {resto.map((c) => (
-                            <div key={c.key} role="cell" inert={off || undefined} className="contents">
-                              <dt className="text-[11px] font-semibold text-ink-muted">{c.header}</dt>
-                              <dd className="flex min-w-0 items-center">{c.cell(r)}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
-                    </div>
-                    {rowDetail && abierta && (
-                      <div className="border-t border-line-soft bg-surface-subtle px-4 py-3 text-[13px] text-ink-soft">{rowDetail(r)}</div>
-                    )}
-                  </div>
-                )
               }
               return (
                 <div
