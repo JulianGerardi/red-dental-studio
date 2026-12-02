@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Login: una pantalla de la app por slide ([#335](https://github.com/JulianGerardi/red-dental-studio/pull/335))
+- Cada slide muestra su pantalla, en fundido: Dashboard (check in), odontograma (`ArcadaAnatomica` con la pieza 19 y
+  el `DetalleMovimiento` de la corona) y Ledger (`StatStrip apilada` y el detalle del pago con tarjeta). El aviso
+  confirma lo que pasa en cada una.
+- Cards de Appointments animadas: entran en cascada; en cada ronda la de arriba hace check in y se va, y la lista sube.
+  El aviso nombra a ese paciente.
+- El texto, la pantalla y las barras van juntos y centrados (28px entre la bajada y la pantalla); el aviso se achica
+  con `scale` (252–295px). Keyframes nuevos `login-fila-*` y `login-check-in`, apagados con reduced motion.
+
 ### Login: el panel muestra el Dashboard de la app con un aviso por slide ([#333](https://github.com/JulianGerardi/red-dental-studio/pull/333))
 - El panel de la izquierda pasa a celeste (`info-subtle` → `info-strong-bg`) y muestra el Dashboard real (`StatStrip` +
   `Panel` con `AppointmentRow`) a 600px, achicado con `scale` según el ancho. Cada 3,8s entra un aviso: check in,
