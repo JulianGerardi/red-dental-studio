@@ -258,3 +258,33 @@ Parte de la regla de globos y hovers ([README](../README.md), 2026-11-28). Sin h
 5. *Mark all as read* del panel es `ui/button` link (subrayado al pasar el mouse) y el ojo de la fila va en negro.
 
 **Actualización (2026-11-28, contadores):** el globo de la campana pasa a rojo (`Globo aviso`); los demás contadores son punto y número azul. Ver [README](../README.md), *Contadores con punto y número*.
+
+## El filtro de fecha es la `DateNav` del Dashboard y Scheduling (2026-12-02)
+
+Julián: el campo de fecha estaba alineado, pero era otra pieza (`DateFilter`, con sombra y 8 px de gap). Pidió usar el
+mismo componente de fecha del Dashboard y Scheduling para que quede homologado en toda la app. Sin historia de Jira.
+
+1. **`DateNav` por día** (`‹ Today ›` + el día con su calendario), en el modo filtro que ya usa la ficha del paciente:
+   sin día elegido dice *All dates* y muestra todo; con uno elegido aparece la ✕ (*Clear date*). En hoy, el bloque se
+   pinta de azul como en el Dashboard.
+2. **Sale el rango y los atajos** del 2026-10-12 (*Last 7 days*, *Last 30 days*, dos clics para un rango): la `DateNav`
+   filtra un día por vez. Las flechas pasan de a un día.
+3. El día acota todo lo de abajo, como antes: números de las pestañas, la lista y *Mark all as read*.
+4. **Vacío con día:** *No notifications on this day* / *No unread notifications on this day*, y *Clear date*.
+5. `DateFilter` (`ui/date-filter.tsx`) queda sin uso en la app; sigue en el Storybook hasta documentar.
+
+**Para validar con usuarios:** si recepción extraña ver "la última semana" de una vez. Si pasa, la salida es sumar
+`periodo="week"` a la `DateNav` de esta pantalla, no volver a otra pieza.
+
+
+**Actualización (2026-12-02, rango):** Julián: con el calendario abierto tiene que poder elegirse un rango, como antes.
+La `DateNav` suma `rango` (sólo Notifications; Dashboard y Scheduling no cambian):
+
+1. **Dos clics:** el primero filtra ese día y el calendario queda abierto con *Now pick the end date.*; el segundo cierra
+   el rango y el calendario (en cualquier orden). Mientras se elige, la franja se ve hasta el día bajo el mouse. Abajo
+   dice *Pick a day, or two days for a range.* Son los textos del `DateFilter`.
+2. **El campo** dice el rango ("Nov 20 – 26, 2026"); la ✕ pasa a *Clear dates*.
+3. **Las flechas corren el rango entero** sin cambiar su largo (*Previous 7 days* / *Next 7 days*); con un día, de a un día.
+4. **Today** vuelve a un solo día, hoy, y pinta el bloque de azul. Con rango el bloque no va azul.
+5. **Vacío:** vuelve a *No notifications on these dates* / *No unread notifications on these dates* y *Clear dates*.
+6. Sin atajos (*Last 7 days*…): no se pidieron. Los días que vienen se pueden elegir, como en la `DateNav` del Dashboard.

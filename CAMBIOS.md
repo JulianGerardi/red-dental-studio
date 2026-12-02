@@ -11,6 +11,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - Treatment plan: el turno de cada visita usa `fechaTriggerClasses('toolbar')` + `PartesFecha` ("No appointment" sin ⌄, con
   `CalendarX2`), y su desplegable es la ficha de turno (`FICHA_TURNO`, `BARRA_TONOS`, `FichaFila`), sin ✕.
 
+### Notifications: rango en el calendario del filtro de fecha ([#330](https://github.com/JulianGerardi/red-dental-studio/pull/330))
+- `DateNav` suma `rango` y `hasta`: dos clics en el calendario arman un rango y `onChange(desde, hasta?)` lo devuelve.
+  Sin `rango` no cambia (Dashboard y Scheduling). Las flechas corren el rango entero; Today vuelve a un día.
+- Notifications lo usa: campo "Nov 20 – 26, 2026", *Clear dates* y el vacío *No notifications on these dates*.
+
+### Notifications: el filtro de fecha es la `DateNav` del Dashboard ([#329](https://github.com/JulianGerardi/red-dental-studio/pull/329))
+- La fila de pestañas usa `DateNav` (`‹ Today ›` + día con calendario), la misma pieza de Dashboard y Scheduling, en modo
+  filtro (`vacio="All dates"` + `onClear`). Filtra un día; salen el rango y los atajos (*Last 7 days*…).
+- Vacío: *No notifications on this day* y *Clear date*. `DateFilter` queda sin uso en la app: no usarlo en pantallas
+  nuevas; para filtrar por fecha, `DateNav`.
+
 ### Clinical Mode: Extraoral e Intraoral sin scroll de más ([#327](https://github.com/JulianGerardi/red-dental-studio/pull/327))
 - La lista de findings de `ExamLayout` (la de 70vh) pasa a `relative`: los `sr-only` de las `FindingCard` quedaban fuera
   del recorte y estiraban la página con una franja blanca. Regla: un contenedor con `overflow` que tenga hijos

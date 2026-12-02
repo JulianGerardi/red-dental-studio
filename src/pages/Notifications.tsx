@@ -5,7 +5,8 @@ import { PageTitle } from '@/components/ui/page-title'
 import { Tabs } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { DateFilter, inRange, type DateRange } from '@/components/ui/date-filter'
+import { DateNav } from '@/components/ui/date-nav'
+import { inRange, type DateRange } from '@/components/ui/date-filter'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { aviso } from '@/components/ui/toaster'
 import { CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_SUELTO } from '@/lib/estilos'
@@ -30,7 +31,7 @@ export const VACIO: Record<Vista, { icon: LucideIcon; title: string; detail: str
   Unread: { icon: CheckCheck, title: 'No unread notifications', detail: 'You’ve read everything. New ones will show up here.' },
 }
 
-/* Con fechas elegidas y nada en ellas: lo dice y ofrece sacar el filtro (notifications.md, 2026-10-12). */
+/* Con fechas elegidas y nada en ellas: lo dice y ofrece sacar el filtro (notifications.md, 2026-12-02). */
 export const VACIO_FECHAS: Record<Vista, string> = {
   Inbox: 'No notifications on these dates',
   Unread: 'No unread notifications on these dates',
@@ -134,7 +135,7 @@ export default function Notifications() {
         </Button>
       </div>
 
-      {/* Pestañas y fecha en la misma fila: las dos cambian qué se ve. En el celular la fecha baja. */}
+      {/* Pestañas y fecha en la misma fila; la fecha es la DateNav del Dashboard y Scheduling (notifications.md, 2026-12-02). */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <Tabs
           aria-label="Filter notifications"
@@ -142,7 +143,7 @@ export default function Notifications() {
           value={vista}
           onChange={setVista}
         />
-        <DateFilter value={fechas} onChange={setFechas} marked={diasConNotis} label="Filter notifications by date" />
+        <DateNav rango value={fechas?.from ?? null} hasta={fechas?.to} onChange={(from, to) => setFechas({ from, to: to ?? from })} onClear={() => setFechas(null)} vacio="All dates" marked={diasConNotis} label="Filter notifications by date" />
       </div>
 
       <section aria-label={`${vista} notifications`} className="mt-4 overflow-hidden rounded-lg bg-surface shadow-panel">
