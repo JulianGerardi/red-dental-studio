@@ -1320,7 +1320,8 @@ y frenada 4x), lo que se veía trabado era:
     manchas de luz se mueven y agrandan y pintan de `dash-blue` los puntos que pasan por debajo. En el centro brilla
     *Preparing Clinical mode* y después *Loading the dental chart*, con el porcentaje debajo (va con el tiempo de la
     animación, no con una carga real). A los 2,4 s se funde, el contenido sube y la capa se desmonta. Con movimiento
-    reducido no aparece. Sin colores nuevos.
+    reducido no aparece. Sin colores nuevos. **Puntos finos (Julián, 2026-12-02, opción B de cuatro):** punto de
+    1,2 px que con la luz llega a 3,6 px, separados 16 px (antes 2 px, hasta 6,8 px, cada 22 px).
 30. **`anillo`, el trazo del foco con el mouse encima:** el de la card del turno (2 px, separado 2 px), en el color del
     botón (`--anillo`, verde si no se dice). Lo llevan Start encounter (ficha del turno y barra de Clinical mode; Resume,
     Complete y Completed no), los badges CC y TR de Clinical mode (verde o rojo según estén completos) y las acciones del
