@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { Plus, Stethoscope, type LucideIcon } from 'lucide-react'
+import { Activity, Plus, Stethoscope, type LucideIcon } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { cn } from '@/lib/utils'
+import { TARJETA_PANEL } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { buttonClasses } from '@/components/ui/button'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
@@ -53,6 +55,11 @@ const INITIAL_FINDINGS: Finding[] = [
   { id: 'F-20', area: 'Tooth 11', condition: 'periapical lesion', descriptor: '', date: HOY, status: 'In treatment', tooth: 11, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p1', x: 67, y: 60 } },
   { id: 'F-21', area: 'Tooth 28', condition: 'retained root fragment', descriptor: '', date: HOY, status: 'Active', tooth: 28, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p1', x: 34, y: 82 } },
   { id: 'F-22', area: 'Tooth 25', condition: 'subgingival calculus', descriptor: '', date: HOY, status: 'Discarded', tooth: 25, provider: 'Daniel Anderson', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p1', x: 53, y: 86 } },
+  /* ROS y Physical, los mismos de la Problem List (p3, p4, p13): sin lugar, Headache en los dos exámenes (CON-2295). */
+  { id: 'F-ROS-1', area: '', condition: 'Abnormal weight gain', descriptor: '', date: '08/20/2026', status: 'Active', tooth: null, provider: 'Perez Martinez', surfaces: [], notes: 'Gained 6 kg in three months; refer to physician.', linked: [], diagnoses: [], examen: 'ROS', kind: 'condition' },
+  { id: 'F-ROS-2', area: '', condition: 'Diplopia', descriptor: '', date: '08/20/2026', status: 'Discarded', tooth: null, provider: 'Perez Martinez', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'ROS', kind: 'condition' },
+  { id: 'F-PHY-1', area: '', condition: 'Generally unwell', descriptor: '', date: '08/20/2026', status: 'Active', tooth: null, provider: 'Perez Martinez', surfaces: [], notes: 'Reports fatigue for the last week; no fever.', linked: [], diagnoses: [], examen: 'Physical', kind: 'condition' },
+  { id: 'F-RP-1', area: '', condition: 'Headache', descriptor: '', date: '08/20/2026', status: 'Active', tooth: null, provider: 'Perez Martinez', surfaces: [], notes: 'Tension headaches in the afternoon.\nTender temporal muscles on palpation.', linked: [], diagnoses: [], examen: 'ROS, Physical', kind: 'condition' },
   { id: 'F-17', area: 'Tooth 19', condition: 'interproximal caries', descriptor: '', date: HOY, status: 'In treatment', tooth: 19, provider: 'Elena Martinez', surfaces: ['M'], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx1', placa: 'rx1-p2', x: 86, y: 75 } },
   { id: 'F-18', area: 'Tooth 12', condition: 'horizontal bone loss', descriptor: '', date: '12/05/2025', status: 'Treated', tooth: 12, provider: 'Emily Chen', surfaces: [], notes: '', linked: [], diagnoses: [], examen: 'Radiographic', kind: 'condition', radiografia: { estudio: 'rx3', placa: 'rx3-p1', x: 80, y: 58 } },
 ]
@@ -161,7 +168,9 @@ export const useFindingsEstado = () => useContext(FindingsCtx)
 export type RegionesElegidas = { elegidas: string[]; quitar: (region: string) => void; limpiar: () => void; tipo: 'Extraoral' | 'Intraoral' }
 
 /* Las reglas de red.dev para Review Exam y No Finding, sobre los findings del examen (clinical-mode.md, 2026-11-30). */
-const PROFESIONAL_SESION = 'Elena Martinez'
+export const PROFESIONAL_SESION = 'Elena Martinez'
+/** El examen del finding: ROS y Physical comparten uno cuando la condición es la misma ("ROS, Physical", CON-2295). */
+export const esDelExamen = (f: Finding, examen: string) => !!f.examen?.split(', ').includes(examen)
 const esNoFindings = (f: Finding) => f.condition === 'No Findings'
 
 export function reglasReview(delExamen: Finding[], reviews: ExamReview[]) {
@@ -186,7 +195,7 @@ export function noFindingDe(examen?: string, extra?: Partial<Finding>): Finding 
   }
 }
 
-export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, findingsAlAlto: alAlto, acciones, children }: {
+export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, sinNoFinding, soloDelExamen, findingsAlAlto: alAlto, acciones, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
   /** El examen, como lo nombra la Problem List: es el Source exam de lo que se carga acá. */
@@ -205,6 +214,10 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   condiciones?: Condicion[]
   /** Sin Add Condition (el borrador de un examen periodontal, como red.dev). */
   sinCondicion?: boolean
+  /** Sin No finding (ROS y Physical, CON-2810). */
+  sinNoFinding?: boolean
+  /** El panel muestra sólo los findings de este examen, como red.dev (ROS y Physical; Julián, 2026-12-02). */
+  soloDelExamen?: boolean
   /** Findings hasta el final del examen (Dental assessment y Periodontal); sin esto, 70vh. */
   findingsAlAlto?: boolean
   /** Las acciones propias del examen en lugar de Add Procedure / Add Condition / View Problem List (Vitals: Vital
@@ -216,7 +229,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   const local = useEstadoFindings()
   const { findings, setFindings, reviews: reviewState, setUltima } = useContext(FindingsCtx) ?? local
   /* Los del examen: red.dev mira los findings de ese examen para Review Exam y No Finding. */
-  const delExamen = examen ? findings.filter((f) => f.examen === examen) : findings
+  const delExamen = examen ? findings.filter((f) => esDelExamen(f, examen)) : findings
 
   const [procedureOpen, setProcedureOpen] = useState<'procedure' | 'condition' | null>(null)
   const [condicionOpen, setCondicionOpen] = useState(false)
@@ -289,18 +302,20 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       {conFindings && (
-        <div className={cn('order-2 flex w-full shrink-0 flex-col gap-3 rounded-lg bg-surface shadow-panel p-3 lg:order-1 lg:w-[300px]', !alAlto && 'lg:self-start')}>
+        <div className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]', !alAlto && 'lg:self-start')}>
           <ExamPanelHeader
             tab={reviewState.tab} onTabChange={reviewState.setTab} onNewReview={reviewState.openDialog}
             review={reglasReview(delExamen, reviewState.reviews)}
-            noFinding={reglasNoFinding(delExamen, () => setFindings((f) => [noFindingDe(examen), ...f]))}
+            noFinding={sinNoFinding ? null : reglasNoFinding(delExamen, () => setFindings((f) => [noFindingDe(examen), ...f]))}
           />
           {/* Dental assessment y Periodontal: la lista llega hasta el final del examen y scrollea adentro. El resto, 70vh y
               el panel termina con la lista (clinical-mode.md, 2026-11-28). */}
           <div className={cn('relative w-full', alAlto && 'lg:min-h-[420px] lg:flex-1')}>
           <div className={cn('flex w-full flex-col gap-3 lg:overflow-y-auto', alAlto ? 'lg:absolute lg:inset-0' : 'lg:max-h-[70vh]')}>
             {reviewState.tab === 'Findings' ? (
-              findings.map((f) => (
+              soloDelExamen && !delExamen.length ? (
+                <EmptyState icon={Activity} title="No findings" detail="No findings registered for this exam." className="py-8" />
+              ) : (soloDelExamen ? delExamen : findings).map((f) => (
                 <FindingCard
                   key={f.id} finding={f}
                   action={menu(f)}

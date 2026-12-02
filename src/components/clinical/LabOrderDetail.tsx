@@ -7,12 +7,11 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { DatePicker } from '@/components/ui/date-picker'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { SearchPicker } from '@/components/ui/search-picker'
-import { Tabs } from '@/components/ui/tabs'
 import { FieldError, FieldLabel, FormFooter, SearchField, TextArea } from '@/components/patients/form'
 import { Card } from '@/components/settings/primitives'
 import { OBLIGATORIO } from '@/lib/validacion'
-import { RuedaSuperficies, superficiesDe, type SuperficieLab } from './dental/RuedaSuperficies'
-import { ArcadaAnatomica } from './dental/ArcadaAnatomica'
+import { superficiesDe, type SuperficieLab } from './dental/RuedaSuperficies'
+import { DientesSuperficies, esPermanente } from './dental/DientesSuperficies'
 import { NewLaboratoryDrawer } from './NewLaboratoryDrawer'
 import { Adjuntos, AvisosFicha, BotonDocumento, EncabezadoFicha, ProcedimientoResumen, ProcedimientosVinculados, type ProcedimientoFicha } from './FichaClinica'
 import { LAB_VACIO, PROCEDIMIENTOS_LAB, agregarLaboratorio, guardarRegistro, hoy, laboratorios as listaLaboratorios, type Registro } from './registros'
@@ -20,7 +19,6 @@ import type { Denticion, Laboratorio } from '@/data/laboratorios'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
 import { formatMDY } from '@/lib/fecha'
-import { SELECCIONADO } from '@/lib/estilos'
 
 /* La ficha de una Lab order: la misma para New lab order, Edit y la vista de una orden que ya no se edita. Mismos datos
    y acciones que red.dev (videos de Julián del 2026-11-20 al 27) con el armado de FichaClinica: quién la pide y cuándo
@@ -30,7 +28,6 @@ import { SELECCIONADO } from '@/lib/estilos'
 const MAX_TEXTO = 500
 const casoDe = (p: ProcedimientoFicha) => p.caso ?? 'Independent'
 const aFecha = (s: string) => { const f = new Date(s); return s && !Number.isNaN(f.getTime()) ? f : null }
-const esPermanente = (d: string) => /^\d+$/.test(d)
 const hoyDia = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()) }
 
 export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
@@ -55,29 +52,11 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
      arcada que se ve: lo marcado en una queda al pasar a la otra (dentición mixta, video del 2026-11-27). */
   const [denticion, setDenticion] = useState<Denticion>(inicio.denticion ?? 'Permanent')
   const [dientes, setDientes] = useState<string[]>(inicio.dientes)
-  const [actual, setActual] = useState<string | null>(inicio.dientes[0] ?? null)
   const [superficies, setSuperficies] = useState<Record<string, SuperficieLab[]>>(inicio.superficies)
   const [trabajo, setTrabajo] = useState(inicio.trabajo)
   const [indicaciones, setIndicaciones] = useState(inicio.indicaciones)
   const [adjuntos, setAdjuntos] = useState(inicio.adjuntos)
   const [intento, setIntento] = useState(false)
-
-    const tocarDiente = (d: string) => {
-    const esta = dientes.includes(d)
-    setDientes(esta ? dientes.filter((x) => x !== d) : [...dientes, d])
-    setActual(esta ? (actual === d ? null : actual) : d)
-  }
-  /* Como red.dev: Toggle all marca (o saca) todas las superficies del diente elegido; Apply to unset copia las del
-     diente elegido a los marcados que todavía no tienen ninguna. */
-  const actuales = actual ? superficies[actual] ?? [] : []
-  const todasDelActual = actual ? superficiesDe(actual) : []
-  const alternarTodas = () => actual && setSuperficies({ ...superficies, [actual]: actuales.length === todasDelActual.length ? [] : [...todasDelActual] })
-  const aplicarASinMarcar = () => setSuperficies(Object.fromEntries([
-    ...Object.entries(superficies),
-    ...dientes.filter((d) => !superficies[d]?.length).map((d) => [d, actuales.filter((s) => superficiesDe(d).includes(s))]),
-  ]))
-  const permanentes = dientes.filter(esPermanente).sort((a, b) => Number(a) - Number(b))
-  const temporarios = dientes.filter((d) => !esPermanente(d)).sort()
 
   /* CON-2215: si el procedimiento tiene diente y superficies, vincularlo los trae marcados; después se pueden cambiar. */
   const vincular = (p: ProcedimientoFicha) => {
@@ -86,7 +65,6 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
     if (!d || dientes.includes(d)) return
     setDenticion(esPermanente(d) ? 'Permanent' : 'Primary')
     setDientes((v) => [...v, d])
-    setActual(d)
     const delProcedimiento = (p.superficie ?? '').split(',').map((x) => x.trim()).filter((x): x is SuperficieLab => (superficiesDe(d) as string[]).includes(x))
     if (delProcedimiento.length) setSuperficies((v) => ({ ...v, [d]: delProcedimiento }))
   }
@@ -199,47 +177,10 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
                 fieldset: en sólo lectura también se cambia de arcada y de diente para ver sus superficies. */}
             <div className="flex flex-col gap-3">
               <FieldLabel>Teeth & surface</FieldLabel>
-              <>
-                  <Tabs size="sm" aria-label="Dentition" value={denticion} onChange={setDenticion} tabs={['Permanent', 'Primary']} />
-                  <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-center sm:gap-8">
-                    <ArcadaAnatomica denticion={denticion} marcados={dientes} actual={actual} disabled={!editable} onToggle={tocarDiente} />
-                    <div className="flex w-full shrink-0 flex-col gap-5 sm:w-[220px]">
-                      {/* Los dientes marcados de las dos denticiones: tocar uno lo elige para marcarle (o ver) sus superficies. */}
-                      <div className="flex flex-col gap-3">
-                        {([['Permanent', permanentes], ['Pediatric', temporarios]] as const).map(([titulo, lista]) => (
-                          <div key={titulo} className="flex flex-col gap-1.5">
-                            <span className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{titulo}</span>
-                            {lista.length ? (
-                              <span className="flex flex-wrap gap-1.5" role="group" aria-label={`${titulo} teeth`}>
-                                {lista.map((d) => (
-                                  <button
-                                    key={d} type="button" aria-pressed={actual === d} onClick={() => setActual(d)} aria-label={`${editable ? 'Edit' : 'View'} surfaces of tooth ${d}`}
-                                    className={cn(
-                                      'flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-[12px] font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
-                                      actual === d ? SELECCIONADO : 'border-transparent bg-dash-count-bg text-dash-blue hover:bg-dash-count-bg/70',
-                                    )}
-                                  >
-                                    {d}
-                                  </button>
-                                ))}
-                              </span>
-                            ) : <span className="text-[12px] text-ink-faint">No teeth selected</span>}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="flex flex-col items-center gap-3">
-                        <RuedaSuperficies diente={actual} value={actuales} disabled={!editable} onChange={(v) => actual && setSuperficies({ ...superficies, [actual]: v })} />
-                        <span className="text-[12px] font-medium text-ink">{actual ? `Surfaces of tooth ${actual}` : 'Pick a tooth to mark its surfaces'}</span>
-                        {editable && (
-                          <span className="flex gap-2">
-                            <Button size="sm" variant="secondary" disabled={!actual} onClick={alternarTodas}>Toggle all</Button>
-                            <Button size="sm" variant="secondary" disabled={!actuales.length} onClick={aplicarASinMarcar}>Apply to unset</Button>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-              </>
+              <DientesSuperficies
+                denticion={denticion} onDenticion={setDenticion} dientes={dientes} onDientes={setDientes}
+                superficies={superficies} onSuperficies={setSuperficies} disabled={!editable}
+              />
             </div>
           </div>
         </Card>

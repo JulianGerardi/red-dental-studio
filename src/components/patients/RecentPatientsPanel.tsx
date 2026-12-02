@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Users } from 'lucide-react'
-import { Panel } from '@/components/dashboard/primitives'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { Globo } from '@/components/ui/globo'
 import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -27,7 +27,7 @@ export function RecentPatientsPanel({ patients, onEdit, onDeactivate, limit = LI
     [patients, buscar],
   )
   return (
-    <Panel title={<>Recent patients <Globo n={patients.length} texto={['recent patient', 'recent patients']} /></>} bodyClassName="gap-2 pt-0" className={cn('[&>header]:min-h-10', className)}>
+    <Panel title={<>Recent patients <Globo n={patients.length} texto={['recent patient', 'recent patients']} /></>} bodyClassName="gap-2 pt-0" className={cn(TITULO_PEGADO, className)}>
       <SearchInput size="sm" value={buscar} onChange={setBuscar} placeholder="Search recent patients" className="flex-none shrink-0 sm:max-w-none" />
       {filtrados.length === 0 ? (
         <EmptyState

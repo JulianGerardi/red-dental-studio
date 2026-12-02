@@ -20,7 +20,7 @@ import { AmountCell, DataTable, TextCell, type DataTableColumn } from '@/compone
 import { CONTENEDOR_PAGINA, ICONO_SUELTO, TARJETA_INTERNA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
 import { ShowMore } from '@/components/ui/show-more'
-import { Panel } from '@/components/dashboard/primitives'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { StatCard } from '@/components/ui/stat-card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -263,7 +263,6 @@ export function ActividadReciente({
    lateral de Patients. */
 
 /* El título más cerca de lo que sigue (Patients y Billing; billing.md, 2026-10-19). */
-const TITULO_PEGADO = '[&>header]:min-h-10'
 /** Pacientes de Find Patient antes de "Show N more" en el celular y la tablet, y el mínimo desde 1024px, donde los
     cuenta `usePacientesQueEntran`. */
 const LIMITE_PACIENTES = 3

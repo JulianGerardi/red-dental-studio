@@ -27,7 +27,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, SELECCIONADO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -524,7 +524,20 @@ export function Rail({
     /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
        la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
     <nav aria-label="Treatment plans" className="w-full shrink-0 self-start lg:w-[340px]">
-      <PanelLista titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}>
+      <PanelLista
+        titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}
+        /* El Collapse all / Expand all del Ledger para las fechas; buscando, todo queda abierto. */
+        pestanas={!q.trim() && fechas.some((f) => abiertas.includes(f)) && (
+          <div className="flex justify-end">
+            <BotonExpandirTodo
+              todasAbiertas={fechas.every((f) => abiertas.includes(f))}
+              hayAlgunaAbierta
+              onExpandirTodo={() => setAbiertas(fechas)}
+              onColapsarTodo={() => setAbiertas([])}
+            />
+          </div>
+        )}
+      >
         {!q.trim() && (
           <ItemLista
             nombre="Unassigned items"
@@ -916,7 +929,7 @@ export function VistaCaso({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
+      <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
         {caso.sinPermiso && (
           <Alert tone="warning" title="Limited access to this treatment case" className="mb-4">
             You do not have permission to update treatment plans for this location.
@@ -937,6 +950,8 @@ export function VistaCaso({
                 ${caso.total}<ChevronRight className="size-3.5" aria-hidden />
               </button>
             )],
+            /* Fuera de Planning la categoría es un dato más de la fila. Ver clinical-mode.md (2026-12-02). */
+            ...(!planificando ? [['Treatment plan category', categoria || '—'] as [string, string]] : []),
           ]}
           acciones={(
             <TooltipProvider delayDuration={150}>
@@ -977,9 +992,9 @@ export function VistaCaso({
         />
 
         {!colapsado && (<>
-        {/* Campos de a dos, del mismo ancho: la categoría (combo mientras se planea) y las notas. */}
+        {/* Campos de a dos, del mismo ancho: la categoría (combo, sólo en Planning) y las notas. */}
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {planificando ? (
+          {planificando && (
             <SelectField
               label="Treatment plan category"
               required
@@ -987,11 +1002,6 @@ export function VistaCaso({
               onChange={setCategoria}
               options={CATEGORIAS}
             />
-          ) : (
-            <div>
-              <span className="block text-xs font-medium text-ink">Treatment plan category</span>
-              <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
-            </div>
           )}
           <div className="min-w-0">
             <span className="block text-xs font-medium text-ink">
@@ -1424,7 +1434,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         )}
 
         {vista === 'unassigned' ? (
-          <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
+          <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
             <div className="flex flex-wrap items-center gap-3">
               <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Unassigned</p>
               {/* Como red.dev: New Treatment Group con filas marcadas; nada sin un encuentro en curso. */}

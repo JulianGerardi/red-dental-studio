@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ShowMore } from '@/components/ui/show-more'
 import { NewPatientModal } from '@/pages/patients/NewPatientModal'
-import { Panel } from '@/components/dashboard/primitives'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { Globo } from '@/components/ui/globo'
 import { AppointmentCard, type Appointment } from '@/components/dashboard/AppointmentCard'
 import { NewAppointmentModal, type DatosTurno } from '@/components/scheduling/NewAppointmentModal'
@@ -121,7 +121,7 @@ export default function Patients() {
         {/* Mismo Panel que usa el Dashboard. Sin overflow-hidden acá: recortaba la sombra del panel (patients.md,
             2026-10-10); el scroll va adentro de cada panel, en ShowMore. */}
         <div className="flex w-full flex-col gap-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start lg:min-h-[var(--alto-tabla,auto)] lg:w-[336px] lg:shrink-0">
-          <Panel title={<>Today appointments <Globo n={TURNOS_PATIENTS.length} texto={['appointment today', 'appointments today']} /></>} bodyClassName="gap-2 pt-0" className="shrink-0 [&>header]:min-h-10">
+          <Panel title={<>Today appointments <Globo n={TURNOS_PATIENTS.length} texto={['appointment today', 'appointments today']} /></>} bodyClassName="gap-2 pt-0" className={`shrink-0 ${TITULO_PEGADO}`}>
             {buscador(buscarTurno, setBuscarTurno, "Search today's appointments")}
             {turnosFiltrados.length === 0 ? (
               <EmptyState

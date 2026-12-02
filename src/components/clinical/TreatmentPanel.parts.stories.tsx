@@ -26,24 +26,24 @@ function Preguntas() {
 /* Preguntas del paso: contestada (azul, con la pregunta que cuelga de la opción elegida) y sin contestar (gris). */
 export const Questions: Story = { render: () => <Preguntas /> }
 
-/* Tarjetas de la lista: selected (azul), completa (tilde) y sin empezar. */
+/* Filas de la lista: elegida (celeste), completa (barra verde y tilde) y sin empezar (barra gris). */
 export const WorkflowCards: Story = {
   render: () => (
     <ul className="flex w-[290px] flex-col gap-2">
-      <li><WorkflowCard wf={TR} seleccionado completo={false} onElegir={() => {}} /></li>
-      <li><WorkflowCard wf={CC} seleccionado={false} completo onElegir={() => {}} /></li>
-      <li><WorkflowCard wf={PX} seleccionado={false} completo={false} onElegir={() => {}} /></li>
+      <li><WorkflowCard wf={TR} seleccionado estado="In progress" onElegir={() => {}} /></li>
+      <li><WorkflowCard wf={CC} seleccionado={false} estado="Completed" onElegir={() => {}} /></li>
+      <li><WorkflowCard wf={PX} seleccionado={false} estado="Not started" onElegir={() => {}} /></li>
     </ul>
   ),
 }
 
-/* Progress: sin empezar, a mitad (tres pasos guardados, en verde) y completo. */
+/* Progress: sin empezar, a mitad (tres pasos guardados y el cuarto abierto) y completo. */
 export const Progress: Story = {
   render: () => (
     <div className="grid max-w-[960px] gap-4 md:grid-cols-3">
-      <WorkflowProgress wf={PX} guardados={[]} />
-      <WorkflowProgress wf={PX} guardados={PX.pasos.slice(0, 3).map((p) => p.id)} />
-      <WorkflowProgress wf={CC} guardados={PROGRESO_INICIAL['chief-complaint'].guardados} />
+      <WorkflowProgress wf={PX} />
+      <WorkflowProgress wf={PX} progreso={{ respuestas: {}, guardados: PX.pasos.slice(0, 3).map((p) => p.id) }} abierto={PX.pasos[3].id} />
+      <WorkflowProgress wf={CC} progreso={PROGRESO_INICIAL['chief-complaint']} />
     </div>
   ),
 }

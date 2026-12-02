@@ -21,7 +21,7 @@ export function FindingActionsMenu({
   }))
 
   return (
-    <RowActionsMenu label={finding.area}>
+    <RowActionsMenu label={finding.area || finding.condition}>
       {bloqueo && <p className="max-w-[240px] px-1.5 pb-1.5 text-[11px] leading-snug text-ink-muted">{bloqueo}</p>}
       <RowActionsItems items={items} />
     </RowActionsMenu>
