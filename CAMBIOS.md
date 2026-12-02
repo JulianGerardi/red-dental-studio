@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Patients: el ⋮ de Today Appointments y Recent patients según la guía de botoneras ([#PRNUM](https://github.com/JulianGerardi/red-dental-studio/pull/PRNUM))
+- Reemplaza el orden de red.dev de #323 por el de la guía (punto 2.15).
+- **Today Appointments** (`AppointmentCardCompacta`): *Edit appointment* · *Edit patient*, igual que el Dashboard.
+- **Recent patients** (`PatientCard`): *Edit patient* │ *Deactivate patient* (sólo Active). Sale *Overview* (la guía no
+  tiene *View*); `ui/row-actions-menu` deja de contarlo como acceso.
+- *Edit patient* con `UserPen` en los tres menús (Recent patients usaba `Pencil`).
+- Detalle: `design-reference/figma/modulos/patients.md` (2026-12-02, tercera vuelta).
+
 ### Patients: el ⋮ de Today Appointments y Recent patients como en red.dev ([#323](https://github.com/JulianGerardi/red-dental-studio/pull/323))
 - **Today Appointments** (`AppointmentCardCompacta`): *Edit patient* y después *Edit appointment*, el orden de red.dev
   (antes al revés por la guía de botoneras). Título *Actions* estándar, sin el *Appointment* de red.
