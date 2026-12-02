@@ -1575,3 +1575,18 @@ Julián: "documentá en Storybook" la regla de #306 (el Filter a la izquierda co
   `DateNav` a la izquierda, `Tabs` y `StatusLegend` en la otra punta), el panel se alinea al borde izquierdo y el `play`
   busca *Filter calendar* (buscaba *View*, que ya no existe). *Specs › Behavior* suma la regla.
 - Figma: *Screens & Flows* ya se recapturó con `3b900b3` (el merge de #306) en #308; nada que cambiar.
+
+## Celular de #307 (2026-12-02)
+
+Julián: "documentá #307 en Storybook y Figma". De #307 quedan dos cambios: la parte de las tablas como lista la revirtió
+#311.
+
+- *Modules / Clinical / DentalAssessmentExam* pasa a la estructura de Buttons (Playground, Parts, States y Specs, cada
+  estado en su iframe). *States* muestra la cabecera del Dental chart en Phone / Tablet / Desktop con `Dispositivos`: debajo
+  de 640 px va en dos renglones (título y ayuda arriba, los íconos de vista abajo); *Specs* trae la regla.
+- *Screens / Parts / Login* pasa a cubrir Login y Forgot password con la misma estructura: el panel de color sólo desde
+  1024 px (Forgot password lo tenía siempre). Playground con la pantalla en *Controls*, States con las dos en cada
+  dispositivo y Specs con anchos y tokens. Los tres widgets del panel siguen como historias.
+- *Tables*: en celular la tabla scrollea de costado con el ⋮ fijo; no se arma como lista (#307 → #311).
+- Figma: nada que cambiar. *Screens & Flows* documenta escritorio (1512 px) y los dos cambios son de celular y tablet; en el
+  Design System no hay componente afectado.
