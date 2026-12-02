@@ -190,11 +190,11 @@ export function AppointmentCardCompacta({
           <span className="truncate">{appt.time} · {appt.provider}</span>
         </span>
       </span>
-      {/* El orden de red.dev con el ⋮ estándar (patients.md, 2026-12-02, segunda vuelta). */}
+      {/* Guía de botoneras 2.15: la fila es una cita, su acción primero (patients.md, 2026-12-02, tercera vuelta). */}
       <RowActionsMenu label={appt.name} className="shrink-0" abierto={menuAbierto}>
         <RowActionsItems items={[
-          { label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(appt.name)}/edit`) },
           { label: 'Edit appointment', icon: Pencil, onSelect: () => onEdit?.(appt) },
+          { label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(appt.name)}/edit`) },
         ]} />
       </RowActionsMenu>
     </InnerCard>

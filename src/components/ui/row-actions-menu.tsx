@@ -50,7 +50,7 @@ export function RowActionsEmpty({ children }: { children: ReactNode }) {
 
 /* Los bloques del ⋮ por la etiqueta (README, "botoneras por entidad y estado", 2026-12-01): acceso, avanzar (en Condition,
    los resultados que la cierran van en un segundo bloque), cerrar (rojo, Cancel último) y borrar (Remove antes que Delete). */
-const ACCESO = /^(Overview|Edit|Duplicate|Compare fees|Manage licenses|Enable clinical|Disable clinical|View history)\b/
+const ACCESO = /^(Edit|Duplicate|Compare fees|Manage licenses|Enable clinical|Disable clinical|View history)\b/
 const RESULTADO = /^(Treated|Treated externally|No treatment needed|Patient declined)$/
 const CIERRA = /^(Discard|Discontinue|Expire|Reject|No-show|Terminate|Cancel)\b/
 const BORRA = /^(Remove|Delete)\b/
