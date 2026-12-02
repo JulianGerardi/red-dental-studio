@@ -10,6 +10,19 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   del recorte y estiraban la página con una franja blanca. Regla: un contenedor con `overflow` que tenga hijos
   `absolute` tiene que ser posicionado. Detalle en `clinical-mode.md`.
 
+### Treatment, ROS / Physical y Treatment plan: los campos de los formularios ([#328](https://github.com/JulianGerardi/red-dental-studio/pull/328))
+- La fecha de Treatment pasa al `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment); el número a
+  `TextField` (`hideLabel`, `numero`); el texto largo de Treatment y la descripción de ROS / Physical a `control()` de
+  `patients/form`. Todos a 13 px y h-9. Sale `CAMPO_TEXTO_LARGO` de `lib/estilos`: usar `control()`.
+- Treatment plan, caso abierto: *Additional discussion notes* con `FieldLabel` + `control()` (estaba a mano).
+
+### Patient dashboard: menú que se desliza y cambio de sección sin parpadeo ([#326](https://github.com/JulianGerardi/red-dental-studio/pull/326))
+- Al cambiar de sección, el menú del paciente y la miga quedan quietos y solo entra el contenido (`revelar` deja fuera
+  `.miga-paciente` y `.panel-paciente`; `.aparecer` solo con `[data-alterno]`, tras colapsar o expandir).
+- Desde `lg`, el activo y el hover se deslizan como en el menú principal. Como el panel se vuelve a montar con cada ruta,
+  va con `useIndicadorEntreRutas` (`lib/movimiento`): el clic anota el viaje y el menú nuevo lo hace entero, con el texto
+  al mismo ritmo (`texto-llega` / `texto-deja`). `Deslizador` acepta `viaje` y lee bien `.32s` del build.
+
 ### Treatment plan: el favorito del caso en amarillo ([#325](https://github.com/JulianGerardi/red-dental-studio/pull/325))
 - El botón de favorito del encabezado del caso, marcado, pasa del azul de `SELECCIONADO` al amarillo de la marca del caso
   en la lista (tokens `warning`: fondo, hover, active y borde). Sin marcar no cambia. Detalle en `clinical-mode.md`.

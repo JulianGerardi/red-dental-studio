@@ -1,6 +1,7 @@
 import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
+import { Deslizador, useHoverFluido, useIndicadorEntreRutas } from '@/lib/movimiento'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
@@ -143,6 +144,8 @@ export function PatientSidePanel({
      botón de encuentro: el panel se vuelve a montar en cada pantalla del
      paciente, así que con `useState` volvía a abrirse al cambiar de ítem. */
   const [colapsadoCompartido, setColapsado] = useColapso()
+  // El fade de `aparecer` sólo al colapsar o expandir, no al cambiar de sección (patient-dashboard.md, 2026-12-02).
+  const [alterno, setAlterno] = useState(false)
   const colapsado = vista.collapsed ?? colapsadoCompartido
   const [info, setInfo] = useState(false)
   const [datosAbiertos, setDatosAbiertos] = useState(false)
@@ -151,6 +154,11 @@ export function PatientSidePanel({
   const notaPendiente = vista.pendingSignature ?? notaGuardada
   const [firmar, setFirmar] = useState(false)
   const cierre = useRef<number | null>(null)
+  // Activo y hover se deslizan como en el menú principal; el activo arranca de la sección anterior (patient-dashboard.md, 2026-12-02).
+  const lista = useRef<HTMLElement>(null)
+  const { estado: indicador, ir, viaje } = useIndicadorEntreRutas(lista, '[aria-current="page"]', `${section}${colapsado}`, 'menu-paciente')
+  const hover = useHoverFluido(lista, '[data-fluido]')
+  const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
   const abrirInfo = () => {
     if (cierre.current) window.clearTimeout(cierre.current)
     setInfo(true)
@@ -180,10 +188,10 @@ export function PatientSidePanel({
         2026-10-13). */}
     {/* Al colapsar o expandir, el ancho se anima y lo que aparece entra con fade cuando el panel ya se abrió (`aparecer`,
         index.css): un elemento que deja de estar oculto vuelve a correr su animación. */}
-    <aside className={cn(TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
-        onClick={() => setColapsado((v) => !v)}
+        onClick={() => { setAlterno(true); setColapsado((v) => !v) }}
         aria-label={colapsado ? 'Expand patient menu' : 'Collapse patient menu'}
         className={cn(
           'hidden rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink lg:mb-2 lg:flex lg:size-9 lg:items-center lg:justify-center',
@@ -287,19 +295,23 @@ export function PatientSidePanel({
           y un degradado a la derecha que avisa que sigue— y los bloques de
           datos van a dos columnas. */}
       <div className="relative mt-3 lg:mt-0">
-      <nav data-tour="pat-tabs" className={cn(
-        '-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
+      <nav ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
+        'relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
         colapsado && 'lg:mt-2 lg:items-center lg:gap-1',
       )}>
+        <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
+        <Deslizador estado={indicador} viaje={viaje} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
         {NAV.map(({ key, icon: Icon, to }) => {
           const clase = cn(
-            'flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
+            'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
             FOCO,
             'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
             colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
+            // Mientras el azul viaja, el texto cambia de color con él (index.css, texto-llega / texto-deja).
+            viaje && (section === key ? 'texto-llega' : viaje.de === key && 'texto-deja'),
             section === key
-              ? `${SELECCIONADO} lg:border lg:border-dash-blue`
-              : 'border-line bg-surface text-ink hover:bg-surface-muted lg:bg-transparent',
+              ? `${SELECCIONADO} lg:border-transparent lg:bg-transparent lg:hover:bg-transparent`
+              : 'border-line bg-surface text-ink hover:bg-surface-muted lg:border-transparent lg:bg-transparent lg:hover:bg-transparent',
           )
           const contenido = (
             <>
@@ -310,9 +322,12 @@ export function PatientSidePanel({
           /* Colapsado el label va oculto por CSS, así que sin aria-label el
              ítem queda sin nombre accesible: el tooltip es sólo visual. */
           const item = to !== undefined ? (
-            <Link to={`${basePath}${to}`} aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
+            <Link
+              to={`${basePath}${to}`} aria-current={section === key ? 'page' : undefined} data-fluido
+              onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && section !== key) ir(e.currentTarget, section) }}
+              aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
           ) : (
-            <button type="button" aria-label={colapsado ? key : undefined} onClick={() => onSection?.(key)} className={clase}>{contenido}</button>
+            <button type="button" aria-current={section === key ? 'page' : undefined} data-fluido aria-label={colapsado ? key : undefined} onClick={() => onSection?.(key)} className={clase}>{contenido}</button>
           )
           return <div key={key} className="contents">{conTooltip(key, item)}</div>
         })}
