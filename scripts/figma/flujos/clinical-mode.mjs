@@ -64,7 +64,7 @@ export default {
         { nombre: 'Condition · Descriptors', hacer: pasos(clic(/^Dental caries-free/, 'option'), clic(/Next step/)), alto: 'fijo', nota: 'New condition lista las conditions del examen; las que no aplican al área elegida en el chart quedan apagadas con el motivo. Next step pasa a los Descriptors.' },
         { nombre: 'Condition saved', hacer: clic(/^Save/), alto: 'fijo', nota: 'Save suma el hallazgo al área y a la Problem List.' },
         { nombre: 'Add Procedure', ruta: CM, hacer: pasos(clic('Dental assessment'), clic('Add Procedure')), alto: 'fijo', nota: 'Add Procedure: se busca por código CDT.' },
-        { nombre: 'Finding menu', ruta: CM, hacer: pasos(clic('Dental assessment'), clic(/^Actions for Tooth 3$/)), alto: 'fijo', nota: 'El ⋮ de un hallazgo: Edit, View full record y sus acciones.' },
+        { nombre: 'Finding menu', ruta: CM, hacer: pasos(clic('Dental assessment'), clic(/^Actions for Tooth 3$/)), alto: 'fijo', nota: 'El ⋮ de un hallazgo: la botonera de Condition, Edit │ Monitor · Refer · Clinic declined │ los resultados │ Delete.' },
       ],
     },
     {

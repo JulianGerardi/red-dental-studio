@@ -186,7 +186,7 @@ export const MoreOpen: Story = {
   play: async (c) => {
     const canvas = within(c.canvasElement)
     await userEvent.click(await canvas.findByRole('button', { name: /1 more visit/ }))
-    await esperar(/May 4, 2026/)(c)
+    await esperar(/05\/04\/2026/)(c)
     await esperar(/K08\.9/)(c)
   },
 }

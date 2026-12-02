@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
 import { Bloque, ConRotulo, Lienzo, Muestras, Tabla, Token } from '@/design-system/kit'
-import { escribir, esperar, pulsar, secuencia } from '@/design-system/play'
+import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { ORDENES } from '@/data/clinical-mode'
 import { LabOrderPanel, ORDEN_TONO } from './LabOrderPanel'
 
@@ -19,6 +19,12 @@ function Panel({ orders, width }: Args) {
       <LabOrderPanel key={`${orders}-${width}`} ordenes={ORDENES.slice(0, orders)} />
     </div>
   )
+}
+
+/* La primera orden de Olivos Laboratory, en Pending. */
+const abrirOlivos = async (c: { canvasElement: HTMLElement }) => {
+  const [boton] = await within(c.canvasElement).findAllByRole('button', { name: /actions for lab order for Olivos Laboratory/i })
+  await userEvent.click(boton)
 }
 
 const meta = {
@@ -76,7 +82,7 @@ export const Parts: Story = {
           <tr><td className="font-semibold">Provider · Patient</td><td>El Avatar y el nombre, sin link.</td><td>como <code>PersonCell</code></td></tr>
           <tr><td className="font-semibold">Status</td><td>La pill del estado.</td><td><code>Pill</code></td></tr>
           <tr><td className="font-semibold">Expiration date</td><td>En rojo y semibold si vence pronto (<code>urgente</code>).</td><td>—</td></tr>
-          <tr><td className="font-semibold">Row menu</td><td>View order, Edit order y, en Requested / Pending / Delayed, Cancel order (rojo) con Undo.</td><td><code>RowActionsMenu</code></td></tr>
+          <tr><td className="font-semibold">Row menu</td><td>La botonera de Lab order (README, 2026-12-01): Edit │ Request, Delivered, Delayed │ Reject, Cancel (rojos) │ Delete, según el estado. Cada una pide confirmar.</td><td><code>RowActionsMenu</code></td></tr>
           <tr><td className="font-semibold">Footer</td><td>"Showing X to Y of N active prescriptions", Show 5 / 10 / 20 y las páginas.</td><td><code>DataTable</code></td></tr>
         </Tabla>
       </Bloque>
@@ -90,41 +96,35 @@ export const Parts: Story = {
 export const FilterOpen: Story = {
   name: 'Filter open',
   render: (args) => <Panel {...args} />,
-  play: secuencia(pulsar(/filter lab orders by status/i), esperar(/^Filters$/)),
+  play: secuencia(pulsar(/^filter lab orders/i), esperar(/^Filters$/)),
 }
 
-/* Filtrado por Requested: el botón se pinta de azul con la cuenta y el pie dice "filtered from 9". */
+/* Filtrado por Requested: el botón se pinta de azul con la cuenta y el pie cuenta sólo las 2 Requested. */
 export const Filtered: Story = {
   render: (args) => <Panel {...args} />,
   play: async (c) => {
-    await pulsar(/filter lab orders by status/i)(c)
+    await pulsar(/^filter lab orders/i)(c)
     await userEvent.click(await within(c.canvasElement.ownerDocument.body).findByRole('menuitemcheckbox', { name: /Requested/ }))
-    await esperar(/filtered from 9/)(c)
+    await esperar(/Showing 1 to 2 of 2 results/)(c)
   },
 }
 
-/* El menú de una orden abierta: View order, Edit order y Cancel order. */
+/* El menú de una orden en Pending: Edit │ Request │ Cancel │ Delete. */
 export const RowMenu: Story = {
   name: 'Row menu',
   render: (args) => <Panel {...args} />,
-  play: secuencia(pulsar(/actions for james cartes/i), esperar(/cancel order/i)),
+  play: async (c) => { await abrirOlivos(c); await esperar(/^Request$/)(c) },
 }
 
-/* Cancelar una orden: pasa a Canceled y el aviso ofrece Undo. */
+/* Cancelar una orden: confirma y pasa a Canceled. */
 export const Canceled: Story = {
   render: (args) => <Panel {...args} />,
   play: async (c) => {
-    await pulsar(/actions for james cartes/i)(c)
-    await userEvent.click(await within(c.canvasElement.ownerDocument.body).findByRole('menuitem', { name: /cancel order/i }))
-    await esperar(/lab order for james cartes canceled/i)(c)
+    await abrirOlivos(c)
+    await userEvent.click(await within(c.canvasElement.ownerDocument.body).findByRole('menuitem', { name: /^Cancel$/ }))
+    await pulsar(/^Confirm$/)(c)
+    await esperar(/marked as Canceled/)(c)
   },
-}
-
-/* Búsqueda sin resultados: el vacío de la tabla estándar. */
-export const NoResults: Story = {
-  name: 'No results',
-  render: (args) => <Panel {...args} />,
-  play: secuencia(escribir(/search/i, 'zzzz'), esperar(/nothing matches/i)),
 }
 
 /* Sin órdenes: el estado vacío del panel. */
@@ -141,10 +141,9 @@ export const States: Story = {
         <Tabla encabezado={['State', 'When', 'Story']} minimo={620}>
           <tr><td className="font-semibold">Default</td><td>Las 9 órdenes del frame, sin filtro.</td><td>Playground</td></tr>
           <tr><td className="font-semibold">Filter open</td><td>Los seis estados con cantidad y color, en el orden del pedido.</td><td>Filter Open</td></tr>
-          <tr><td className="font-semibold">Filtered</td><td>Filter azul con la cuenta; el pie dice "(filtered from 9)".</td><td>Filtered</td></tr>
-          <tr><td className="font-semibold">Row menu</td><td>View order, Edit order y Cancel order si la orden sigue abierta.</td><td>Row Menu</td></tr>
-          <tr><td className="font-semibold">Canceled</td><td>La orden pasa a Canceled; Undo la devuelve.</td><td>Canceled</td></tr>
-          <tr><td className="font-semibold">No results</td><td>La búsqueda o el filtro no encuentran nada: "No results".</td><td>No Results</td></tr>
+          <tr><td className="font-semibold">Filtered</td><td>Filter azul con la cuenta; el pie cuenta sólo las filtradas ("Showing 1 to 2 of 2 results").</td><td>Filtered</td></tr>
+          <tr><td className="font-semibold">Row menu</td><td>Edit y las acciones del estado; Cancel en rojo mientras la orden sigue abierta.</td><td>Row Menu</td></tr>
+          <tr><td className="font-semibold">Canceled</td><td>Confirmado, la orden pasa a Canceled.</td><td>Canceled</td></tr>
           <tr><td className="font-semibold">Empty</td><td>El paciente no tiene órdenes: "No lab orders yet".</td><td>Empty</td></tr>
           <tr><td className="font-semibold">Phone</td><td>La barra baja en filas; la tabla scrollea adentro de su caja.</td><td>Phone</td></tr>
         </Tabla>

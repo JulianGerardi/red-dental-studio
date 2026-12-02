@@ -27,11 +27,11 @@ const meta = {
         component: [
           'Citas que pierden cobertura con un cambio de Working Hours (CON-4167, HU 8): guardar el panel, borrar una franja con la ✕ o cerrar un día. Es un `ConfirmDialog` primary con `icon="warning"` y la lista de citas.',
           '',
-          '**Por cita**, el ⋮ (`RowActionsMenu`): *Edit appointment* (moverla de día, hora o provider), *Cancel appointment* o *Mark as No Show*. Se guarda en el momento y no se deshace con Cancel; la cita resuelta **sale de la lista** y el contador *Appointments (N)* baja. Si no queda ninguna, se vuelve a la acción de origen.',
+          '**Por cita**, el ⋮ (`RowActionsMenu`): *Edit* (moverla de día, hora o provider) │ *No-show* · *Cancel*, en rojo (botonera de Appointment, README 2026-12-01). Se guarda en el momento y no se deshace con Cancel; la cita resuelta **sale de la lista** y el contador *Appointments (N)* baja. Si no queda ninguna, se vuelve a la acción de origen.',
           '',
           '**Confirm** aplica el cambio y pasa a *Waiting List* las que siguen afectadas. **Cancel** no cambia los horarios. Si alguna cita afectada está en Check In o In Progress, en lugar de este aviso sale *Unable to change working hours* (`HoursBlockedDialog`) y no se aplica nada.',
           '',
-          '**Probalo:** en *Playground*, en el ⋮ de John Smith elegí *Mark as No Show*: la fila sale y el contador pasa a 1.',
+          '**Probalo:** en *Playground*, en el ⋮ de John Smith elegí *No-show*: la fila sale y el contador pasa a 1.',
         ].join('\n'),
       },
     },
@@ -69,15 +69,15 @@ export const Playground: Story = { render: (args) => <Demo {...args} /> }
 /* Una cita resuelta (No Show): sale de la lista y el contador baja a 1. */
 export const PartlyManaged: Story = {
   render: (args) => <Demo {...args} />,
-  play: secuencia(pulsar(/Actions for appointment for John Smith/), pulsarRol('menuitem', /Mark as No Show/), esperar(/Appointments \(1\)/)),
+  play: secuencia(pulsar(/Actions for appointment for John Smith/), pulsarRol('menuitem', /^No-show$/), esperar(/Appointments \(1\)/)),
 }
 
 /* Todas resueltas: el aviso se cierra y se vuelve a la acción de origen. */
 export const AllManaged: Story = {
   render: (args) => <Demo {...args} />,
   play: secuencia(
-    pulsar(/Actions for appointment for John Smith/), pulsarRol('menuitem', /Cancel appointment/),
-    pulsar(/Actions for appointment for Maria Abril Viola/), pulsarRol('menuitem', /Mark as No Show/),
+    pulsar(/Actions for appointment for John Smith/), pulsarRol('menuitem', /^Cancel$/),
+    pulsar(/Actions for appointment for Maria Abril Viola/), pulsarRol('menuitem', /^No-show$/),
     esperar(/No affected appointments left/),
   ),
 }
@@ -97,7 +97,7 @@ export const Parts: Story = {
           ['Message', '"There are scheduled appointments outside the new working hours. You can review and manage each appointment individually, or confirm to move all appointments to the waiting list."', 'Texto de CON-2890, adaptado'],
           ['Appointments (N)', 'El único contador: las citas pendientes. Por fila: paciente; fecha y horario completo ("Monday, November 23 · 3:00–4:00 PM"); provider. Scroll adentro desde 288px.', 'Lista con divisores'],
           ['Status', 'Badge a la derecha, separado del texto, junto al ⋮.', 'Pill sm'],
-          ['Row actions', 'Edit appointment · Cancel appointment · Mark as No Show. Se guardan en el momento.', 'RowActionsMenu'],
+          ['Row actions', 'Edit │ No-show · Cancel (rojos). Se guardan en el momento.', 'RowActionsMenu'],
           ['Footer', 'Cancel y Confirm.', 'ConfirmDialog'],
           ['Blocked', '"Unable to change working hours" con las citas en Check In o In Progress y sólo Close.', 'HoursBlockedDialog'],
         ]} />

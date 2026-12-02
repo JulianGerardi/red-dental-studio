@@ -3,6 +3,7 @@ import { userEvent, within } from 'storybook/test'
 import { aviso } from '@/components/ui/toaster'
 import { Bloque, Lienzo, Tabla, Token } from '@/design-system/kit'
 import { esperar } from '@/design-system/play'
+import { SIN_COMPLETADO } from '../accionesCondicion'
 import { FindingActionsMenu } from './FindingActionsMenu'
 import type { Finding, FindingStatus } from './data'
 
@@ -12,14 +13,16 @@ const FINDING: Finding = {
 }
 const ESTADOS: FindingStatus[] = ['Active', 'Monitoring', 'In treatment', 'Treated', 'Externally treated', 'No treatment needed', 'Patient declined', 'Clinic declined', 'Discarded']
 
-type Args = { status: FindingStatus; verRegistro: boolean }
+type Args = { status: FindingStatus; conCompletado: boolean; sinEncuentro: boolean }
 
 /* El menú con el trigger a la vista; las stories con play lo abren. */
-function Menu({ status }: Args) {
+function Menu({ status, conCompletado, sinEncuentro }: Args) {
   return (
     <div className="flex h-[440px] w-64 justify-end">
       <FindingActionsMenu
         finding={{ ...FINDING, status }}
+        conCompletado={conCompletado}
+        bloqueo={sinEncuentro ? 'Start an encounter to change this finding.' : undefined}
         onEdit={() => aviso.info('Opens Edit Finding.')}
         onAction={(a) => aviso.info(`Asks to confirm: ${a}.`)}
       />
@@ -39,26 +42,29 @@ const meta = {
       story: { inline: false, iframeHeight: 480 },
       description: {
         component: [
-          'El menú de los tres puntos de cada finding, en el panel de **Findings** de los exámenes (`ExamLayout`).',
+          'El ⋮ de cada finding, en el panel de **Findings** de los exámenes (`ExamLayout`). Es el mismo menú de una condición en la Problem List: los dos salen de `accionesCondicion` (`clinical/accionesCondicion.ts`) y se dibujan con `RowActionsItems` (Components / Overlays / RowActionsMenu).',
           '',
-          '**Qué tiene:** *View full record* abre el mismo drawer de sólo lectura que la Problem List (sus procedimientos, caso, derivaciones, órdenes y examen de origen), así parado en un examen se ve lo mismo que en la tabla sin salir de él (Julián, 2026-10-13). Después *Edit*, los cambios de estado (Start Monitoring… Discard) y *Delete*; los que cierran sin tratar van en rojo y cada uno pide confirmación. *Start Treatment* sólo sobre algo abierto (Active o Monitoring).',
+          '**Botonera de Condition** (README, *botoneras por entidad y estado*, 2026-12-01): *Edit* │ *Reactivate* · *Monitor* · *Refer* · *Clinic declined* │ *Treated* · *Treated externally* · *No treatment needed* · *Patient declined* │ *Delete*. Los resultados que cierran la condición van en su propio bloque; ninguno en rojo salvo *Delete*. Sin *View*, *Start treatment* (In treatment lo pone el sistema), *Discard* ni "Mark as".',
           '',
-          '**Probalo:** en *Playground* cambiá el estado del finding y si el menú lleva View full record desde *Controls*, y abrí el menú.',
+          '**Por estado:** las acciones sólo en una condición abierta (Active, In treatment, Monitoring, Referred, Clinic declined), sin la que lleva al estado en que ya está. *Reactivate* en Monitoring, Patient declined y No treatment needed. *Delete* en todos menos In treatment, Treated y Externally treated. *Treated* queda gris con tooltip si no hay un procedimiento vinculado Completed.',
+          '',
+          '**Probalo:** en *Playground* cambiá el estado, si tiene un procedimiento Completed y si hay encuentro desde *Controls*, y abrí el menú.',
         ].join('\n'),
       },
     },
   },
-  args: { status: 'Active', verRegistro: true },
+  args: { status: 'Active', conCompletado: true, sinEncuentro: false },
   argTypes: {
-    status: { control: 'select', options: ESTADOS, description: 'El estado del finding: Start Treatment se deshabilita fuera de Active y Monitoring.' },
-    verRegistro: { name: 'View full record', control: 'boolean', description: 'Con `onVer`: el ítem que abre el registro completo. En los exámenes va siempre.' },
+    status: { control: 'select', options: ESTADOS, description: 'El estado del finding: decide qué acciones aparecen.' },
+    conCompletado: { name: 'Completed procedure', control: 'boolean', description: 'Sin un procedimiento vinculado Completed, *Treated* queda gris con su motivo.' },
+    sinEncuentro: { name: 'Without encounter', control: 'boolean', description: 'Sin encuentro en curso: el motivo arriba y todo apagado menos Edit.' },
   },
 } satisfies Meta<Args>
 
 export default meta
 type Story = StoryObj<Args>
 
-/* Cambiá el estado y View full record desde Controls. */
+/* Cambiá el estado, el procedimiento Completed y el encuentro desde Controls. */
 export const Playground: Story = { render: (a) => <Menu {...a} /> }
 
 export const Parts: Story = {
@@ -68,11 +74,11 @@ export const Parts: Story = {
       <Bloque titulo="What each part is">
         <Tabla encabezado={['Part', 'What it does']} minimo={600} arriba>
           <tr><td className="font-semibold">Trigger</td><td>Los tres puntos en la esquina de la card del finding; su nombre accesible es "Actions for" y el área (Tooth 3, Soft Palate).</td></tr>
-          <tr><td className="font-semibold">Actions</td><td>El título del menú, como el de la Problem List.</td></tr>
-          <tr><td className="font-semibold">View full record</td><td>Primero, junto a Edit: mirar antes de cambiar. Abre el drawer de la Problem List (Modules / Clinical / RecordDetail) con lo vinculado al finding; un link a otro registro cambia el drawer a ese.</td></tr>
-          <tr><td className="font-semibold">Edit</td><td>Abre Edit Finding.</td></tr>
-          <tr><td className="font-semibold">Status actions</td><td>Start Monitoring, Start Treatment, Mark As Treated, Mark As Externally Treated; en rojo los que cierran sin tratar y Discard. Cada uno pide confirmación.</td></tr>
-          <tr><td className="font-semibold">Delete</td><td>Separado al final, en rojo. Se deshace desde el aviso.</td></tr>
+          <tr><td className="font-semibold">Acceso</td><td><em>Edit</em>, siempre primero y habilitado: abre Edit Finding.</td></tr>
+          <tr><td className="font-semibold">Avanzar</td><td><em>Reactivate</em>, <em>Monitor</em>, <em>Refer</em>, <em>Clinic declined</em>: cambios reversibles. Cada uno pide confirmación.</td></tr>
+          <tr><td className="font-semibold">Resultados</td><td><em>Treated</em>, <em>Treated externally</em>, <em>No treatment needed</em>, <em>Patient declined</em>: cierran la condición. Bloque propio, en color normal.</td></tr>
+          <tr><td className="font-semibold">Borrar</td><td><em>Delete</em>, al final y en rojo. Se deshace desde el aviso.</td></tr>
+          <tr><td className="font-semibold">Without encounter</td><td>El motivo arriba de los ítems y todo apagado menos Edit (`bloqueo`).</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>
@@ -83,29 +89,50 @@ export const States: Story = {
   parameters: { controls: { disable: true }, docs: { story: { inline: true } } },
   render: () => (
     <Lienzo>
-      <Bloque titulo="States" nota="Cada uno abierto en su story: Open, Treated y Without full record.">
-        <Tabla encabezado={['State', 'When', 'Story']} minimo={600}>
-          <tr><td className="font-semibold">Open</td><td>Un finding activo: todo habilitado, View full record primero.</td><td>Open</td></tr>
-          <tr><td className="font-semibold">Start Treatment disabled</td><td>Un finding ya tratado o cerrado: el tratamiento sólo arranca sobre algo abierto.</td><td>Treated</td></tr>
-          <tr><td className="font-semibold">Without full record</td><td>Sin `onVer`: el menú arranca en Edit.</td><td>Without full record</td></tr>
+      <Bloque titulo="States" nota="Cada uno abierto en su story.">
+        <Tabla encabezado={['State', 'Menu', 'Story']} minimo={640}>
+          <tr><td className="font-semibold">Active</td><td>Edit │ Monitor · Refer · Clinic declined │ los cuatro resultados │ Delete.</td><td>Open</td></tr>
+          <tr><td className="font-semibold">Monitoring</td><td>Reactivate en lugar de Monitor.</td><td>Monitoring</td></tr>
+          <tr><td className="font-semibold">In treatment</td><td>Sin Delete: la condición tiene un caso aceptado.</td><td>In Treatment</td></tr>
+          <tr><td className="font-semibold">Treated blocked</td><td>Treated gris; el tooltip dice que falta un procedimiento Completed.</td><td>Treated Blocked</td></tr>
+          <tr><td className="font-semibold">Closed</td><td>Treated o Externally treated: sólo Edit.</td><td>Closed</td></tr>
+          <tr><td className="font-semibold">Without encounter</td><td>El motivo arriba; todo disabled menos Edit.</td><td>Disabled Without Encounter</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>
   ),
 }
 
-/* El menú abierto sobre un finding activo. */
-export const Open: Story = { render: (a) => <Menu {...a} />, play: async (c) => { await abrir(c); await esperar(/View full record/)(c) } }
+/* Un finding activo: los cuatro bloques. */
+export const Open: Story = { render: (a) => <Menu {...a} />, play: async (c) => { await abrir(c); await esperar(/Patient declined/)(c) } }
 
-/* En un finding ya tratado, "Start treatment" queda deshabilitado. */
-export const Treated: Story = { args: { status: 'Treated' }, render: (a) => <Menu {...a} />, play: async (c) => { await abrir(c); await esperar(/Start Treatment/)(c) } }
+/* En Monitoring vuelve con Reactivate. */
+export const Monitoring: Story = { args: { status: 'Monitoring' }, render: (a) => <Menu {...a} />, play: async (c) => { await abrir(c); await esperar(/Reactivate/)(c) } }
 
-/* Sin `onVer` no hay View full record. */
-export const WithoutFullRecord: Story = {
-  name: 'Without full record',
-  args: { verRegistro: false },
+/* In treatment: sin Delete. */
+export const InTreatment: Story = { name: 'In treatment', args: { status: 'In treatment' }, render: (a) => <Menu {...a} />, play: async (c) => { await abrir(c); await esperar(/Treated externally/)(c) } }
+
+/* Sin un procedimiento Completed, Treated queda gris con su tooltip. */
+export const TreatedBlocked: Story = {
+  name: 'Treated blocked',
+  args: { conCompletado: false },
   render: (a) => <Menu {...a} />,
-  play: async (c) => { await abrir(c); await esperar(/Start Monitoring/)(c) },
+  play: async (c) => {
+    await abrir(c)
+    await userEvent.hover(await within(document.body).findByRole('menuitem', { name: /^Treated$/ }))
+    await esperar(new RegExp(SIN_COMPLETADO.slice(0, 30)))(c)
+  },
+}
+
+/* Treated: sólo Edit. */
+export const Closed: Story = { args: { status: 'Treated' }, render: (a) => <Menu {...a} />, play: async (c) => { await abrir(c); await esperar(/^Edit$/)(c) } }
+
+/* Sin encuentro en curso: el motivo arriba y todo apagado menos Edit. */
+export const DisabledWithoutEncounter: Story = {
+  name: 'Disabled without encounter',
+  args: { sinEncuentro: true },
+  render: (a) => <Menu {...a} />,
+  play: async (c) => { await abrir(c); await esperar(/Start an encounter/)(c) },
 }
 
 export const Specs: Story = {
@@ -115,9 +142,10 @@ export const Specs: Story = {
       <Bloque titulo="Layout">
         <Tabla encabezado={['Item', 'Value']} minimo={560}>
           <tr><td className="font-semibold">Trigger</td><td>28px, ícono de 14px, <Token nombre="ink-muted" />; fondo <Token nombre="surface-muted" /> al pasar el mouse.</td></tr>
-          <tr><td className="font-semibold">Menu</td><td>248px, alineado al borde derecho del trigger. Ítems con ícono de 16px.</td></tr>
-          <tr><td className="font-semibold">Groups</td><td>View full record y Edit; los estados; Delete. Una línea separa cada grupo.</td></tr>
-          <tr><td className="font-semibold">Destructive</td><td><Token nombre="field-error" />: Mark As No Treat. Needed, Patient Declined, Clinic Declined, Discard y Delete.</td></tr>
+          <tr><td className="font-semibold">Menu</td><td>El de RowActionsMenu, alineado al borde derecho del trigger. Ítems con ícono de 16px.</td></tr>
+          <tr><td className="font-semibold">Blocks</td><td>Acceso │ Avanzar │ Resultados │ Borrar, cada uno tras una línea; un bloque vacío no se dibuja.</td></tr>
+          <tr><td className="font-semibold">Destructive</td><td>Sólo Delete, en <Token nombre="destructive" />; al pasar el mouse, fondo <Token nombre="dash-bad-bg" />.</td></tr>
+          <tr><td className="font-semibold">Blocked</td><td>Texto <Token nombre="ink-faint" /> y tooltip con el motivo (`ItemBloqueado`).</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>

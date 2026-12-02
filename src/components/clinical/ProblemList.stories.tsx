@@ -67,12 +67,12 @@ export const JumpToFinding: Story = {
 /* Búsqueda sin resultados: estado vacío "No problems found". */
 export const NoResults: Story = { play: secuencia(escribir(/search/i, 'zzzz'), esperar(/no problems found/i)) }
 
-/* El menú de una fila activa: Edit, los cambios de estado (los que cierran en rojo) y Delete. */
+/* El ⋮ de una condición activa: Edit │ Monitor · Refer · Clinic declined │ los resultados │ Delete (accionesCondicion). */
 export const RowMenu: Story = {
   play: async (c) => {
     const [primera] = await within(c.canvasElement).findAllByRole('button', { name: /actions for abscess/i })
     await userEvent.click(primera)
-    await esperar(/start monitoring/i)(c)
+    await esperar(/Patient declined/)(c)
   },
 }
 
@@ -108,7 +108,7 @@ export const States: Story = {
           <tr><td className="font-semibold">Default</td><td>Problem List con el filtro en Active.</td><td>Playground</td></tr>
           <tr><td className="font-semibold">Procedures</td><td>La otra pestaña, con el filtro en All.</td><td>Procedures</td></tr>
           <tr><td className="font-semibold">Empty</td><td>Búsqueda o filtro sin resultados: No problems found.</td><td>No Results</td></tr>
-          <tr><td className="font-semibold">Row menu</td><td>Edit, los cambios de estado (los que cierran, en rojo) y Delete.</td><td>Row Menu</td></tr>
+          <tr><td className="font-semibold">Row menu</td><td>Condition: Edit │ Reactivate · Monitor · Refer · Clinic declined │ Treated · Treated externally · No treatment needed · Patient declined │ Delete (sólo Delete en rojo; Treated gris sin un procedimiento Completed). Procedure: la botonera de Procedure actions.</td><td>Row Menu</td></tr>
           <tr><td className="font-semibold">Expanded row</td><td>Clic en la fila: el detalle (RecordDetail) y, arriba, Collapse all / Expand all.</td><td>Expanded Row</td></tr>
           <tr><td className="font-semibold">Jump</td><td>Un link a un registro de la otra pestaña: cambia de pestaña, ajusta el filtro y abre esa fila.</td><td>Jump To Finding</td></tr>
         </Tabla>
