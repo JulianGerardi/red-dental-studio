@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Entrada a Clinical: puntos más finos ([#312](https://github.com/JulianGerardi/red-dental-studio/pull/312))
+- `EntradaClinica`: los puntos miden 1,2 px y llegan a 3,6 px con la luz, separados cada 16 px (opción B; antes 2 px,
+  hasta 6,8 px, cada 22 px). Las medidas están en `PASO`, `BASE` y `EXTRA`.
+
 ### Tablas en celular: vuelve el scroll de costado ([#311](https://github.com/JulianGerardi/red-dental-studio/pull/311))
 - `ui/data-table` deja de mostrar cada fila como ítem de lista debajo de 640px (#307): la tabla vuelve a scrollear de
   costado con su ancho mínimo y el ⋮ fijo a la derecha. Dental chart y Forgot password de #307 quedan como están.
