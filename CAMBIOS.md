@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Treatment Plan: categoría en la fila de datos y Collapse all / Expand all en el rail ([#PRNUM](https://github.com/JulianGerardi/red-dental-studio/pull/PRNUM))
+### Treatment Plan: categoría en la fila de datos y Collapse all / Expand all en el rail ([#321](https://github.com/JulianGerardi/red-dental-studio/pull/321))
 - Fuera de Planning, *Treatment plan category* pasa a la fila de datos del encabezado del caso (`EncabezadoFicha`):
   *Created on · Created by · Total amount · Treatment plan category*. En Planning sigue el combo obligatorio.
 - Rail de Treatment Plan: el `BotonExpandirTodo` del Ledger debajo del buscador, para plegar o desplegar todas las
