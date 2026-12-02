@@ -1,1 +1,1 @@
-claude/tablas-mobile-revert da41d11271781fccf3db864706bf5288ceb42134
+claude/tablas-mobile-revert 30b68590e8e9bd47a3721256b7b3d942577dabb7
