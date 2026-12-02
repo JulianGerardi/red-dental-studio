@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Storybook: el celular de #307 ([#313](https://github.com/JulianGerardi/red-dental-studio/pull/313))
+- *DentalAssessmentExam* con la estructura de Buttons: la cabecera del Dental chart en dos renglones debajo de 640px, en
+  Phone / Tablet / Desktop. *Screens / Parts / Login* cubre Login y Forgot password (panel sólo desde 1024px). *Tables*:
+  en celular scrollea de costado con el ⋮ fijo (#311). No cambia la app; Figma sin cambios (documenta escritorio).
+
 ### Tablas en celular: vuelve el scroll de costado ([#311](https://github.com/JulianGerardi/red-dental-studio/pull/311))
 - `ui/data-table` deja de mostrar cada fila como ítem de lista debajo de 640px (#307): la tabla vuelve a scrollear de
   costado con su ancho mínimo y el ⋮ fijo a la derecha. Dental chart y Forgot password de #307 quedan como están.
