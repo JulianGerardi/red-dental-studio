@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Notifications: rango en el calendario del filtro de fecha ([#330](https://github.com/JulianGerardi/red-dental-studio/pull/330))
+- `DateNav` suma `rango` y `hasta`: dos clics en el calendario arman un rango y `onChange(desde, hasta?)` lo devuelve.
+  Sin `rango` no cambia (Dashboard y Scheduling). Las flechas corren el rango entero; Today vuelve a un día.
+- Notifications lo usa: campo "Nov 20 – 26, 2026", *Clear dates* y el vacío *No notifications on these dates*.
+
 ### Notifications: el filtro de fecha es la `DateNav` del Dashboard ([#329](https://github.com/JulianGerardi/red-dental-studio/pull/329))
 - La fila de pestañas usa `DateNav` (`‹ Today ›` + día con calendario), la misma pieza de Dashboard y Scheduling, en modo
   filtro (`vacio="All dates"` + `onClear`). Filtra un día; salen el rango y los atajos (*Last 7 days*…).
