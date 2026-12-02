@@ -104,4 +104,6 @@ Julián eligió **A con fondo `celeste`** y pidió que en desktop el Dashboard n
   con escala entra entera y se lee como una captura del producto. Muestra 4 turnos.
 - El aviso va pegado al borde esfumado del Dashboard (`top: calc(50% + …)` por breakpoint), centrado, a tamaño real.
 - `TarjetaAviso` tiene su story en *Toast → Tarjeta*; el panel, en *Screens/Parts/Login* (Parts y un story por slide).
-
+- Ajuste (2026-12-02): el texto, el Dashboard y las barras van juntos y centrados en el panel; el Dashboard se achica
+  desde arriba (`origin-top`) a 28px de la bajada. El aviso también se achica: `scale` 0,7 / 0,8 / 0,82 (252, 288 y
+  295px), así no compite con el Dashboard.

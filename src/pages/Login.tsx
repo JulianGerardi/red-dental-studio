@@ -31,21 +31,21 @@ const AVISOS = [
 ]
 
 /** El Dashboard quieto, esfumado abajo, y el aviso del slide (entra, se queda y sale en un ciclo de `RITMO`). */
-/* El Dashboard va a su ancho real (600px) y se achica con scale: entra la tira entera y no domina el panel (login.md). */
+/* El Dashboard va a su ancho real (600px), se achica con scale desde arriba y queda pegado al texto (login.md). */
 export function DiaEnVivo({ slide }: { slide: number }) {
   return (
-    <div className="relative min-h-[400px] w-full flex-1">
+    <div className="relative mt-6 h-[315px] w-full shrink-0 xl:h-[395px] 2xl:h-[415px]">
       <div
         inert
         aria-hidden
-        className="absolute top-1/2 left-1/2 flex w-[600px] -translate-1/2 scale-[0.62] flex-col gap-3 rounded-xl xl:scale-[0.78] 2xl:scale-[0.82] bg-surface/70 p-3 shadow-[0_24px_60px_rgb(29_86_188/0.12)] ring-1 ring-line-soft [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
+        className="absolute top-0 left-1/2 flex w-[600px] origin-top -translate-x-1/2 scale-[0.62] flex-col gap-3 rounded-xl xl:scale-[0.78] 2xl:scale-[0.82] bg-surface/70 p-3 shadow-[0_24px_60px_rgb(29_86_188/0.12)] ring-1 ring-line-soft [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
       >
         <StatStrip />
         <Panel title={<>Appointments <Globo n={TURNOS.length} texto={['appointment to check in', 'appointments to check in']} sinTooltip /></>} bodyClassName="gap-1">
           {TURNOS.slice(0, 4).map((a) => <AppointmentRow key={`${a.name}${a.time}`} appt={{ ...a, accion: 'Check in' }} />)}
         </Panel>
       </div>
-      <div key={slide} style={{ animationDuration: `${RITMO}ms` }} className="absolute top-[calc(50%+110px)] left-1/2 flex w-full max-w-[480px] -translate-x-1/2 justify-center px-3 xl:top-[calc(50%+150px)] 2xl:top-[calc(50%+160px)] motion-safe:animate-[login-aviso-ciclo_linear_both]">
+      <div key={slide} style={{ animationDuration: `${RITMO}ms` }} className="absolute top-[268px] left-1/2 flex w-full max-w-[480px] -translate-x-1/2 origin-top scale-[0.7] justify-center px-3 xl:top-[345px] xl:scale-[0.8] 2xl:top-[364px] 2xl:scale-[0.82] motion-safe:animate-[login-aviso-ciclo_linear_both]">
         <TarjetaAviso tipo="ok" mensaje={AVISOS[slide]!} />
       </div>
     </div>
@@ -66,11 +66,11 @@ export default function Login() {
 
   return (
     <div className="flex min-h-svh bg-surface">
-      <div className="relative hidden w-[46%] shrink-0 flex-col items-center overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] px-10 py-12 lg:flex">
+      <div className="relative hidden w-[46%] shrink-0 flex-col items-center justify-center overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] px-10 py-12 lg:flex">
         <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
 
         {/* Alto fijo: los tres textos arrancan del mismo borde y no saltan al cambiar (login.md). */}
-        <div className="relative h-[150px] w-full max-w-[420px] shrink-0 text-center">
+        <div className="relative h-[132px] w-full max-w-[420px] shrink-0 text-center">
           {PITCH.map((p, i) => (
             <div
               key={p.lead}
