@@ -266,7 +266,7 @@ export function armarHoja(h: Hoja): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${h.titulo.replace(/<[^>]+>/g, '')} — {{patient_name}}</title>
+<title>${esc(h.tipo)} — {{patient_name}}</title>
 <style>${estilos}</style>
 </head>
 <body>
