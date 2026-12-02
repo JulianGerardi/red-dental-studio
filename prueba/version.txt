@@ -1,1 +1,1 @@
-claude/scroll-findings-region daa54f77085878188c124f26393ebfd647230140
+claude/filtro-fecha-boton 4532a71b329c20e4bdc7589181787e9ba8fb8de2
