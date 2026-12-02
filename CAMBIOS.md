@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Fichas de turno: la de la visita igual a la de Scheduling, sin ✕ y con los accesos del Patient dashboard (#PR)
+### Fichas de turno: la de la visita igual a la de Scheduling, sin ✕ y con los accesos del Patient dashboard ([#332](https://github.com/JulianGerardi/red-dental-studio/pull/332))
 - `FichaCabecera` ya no dibuja la ✕ (sale la prop `onClose`): las fichas de Scheduling y Dashboard se cierran con Escape o
   tocando afuera. Con sólo el nombre, la cabecera lo centra con el avatar.
 - Treatment plan: el desplegable del turno de la visita es la ficha de Scheduling (paciente, estado con `BLOCK_STYLE`, hora
