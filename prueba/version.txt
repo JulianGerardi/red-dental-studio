@@ -1,1 +1,1 @@
-claude/menu-paciente-fluido 35ab199aa4397cfcb7660d0dabf4e9c4109d19f3
+claude/menus-patients-guia fa60de2a74a906ae5d5cda14b810ffa2c864bb7f
