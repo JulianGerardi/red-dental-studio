@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Discard con el mismo ícono en todos los ⋮ y la nota clínica se ve (*View*), no se edita
+### Discard con el mismo ícono en todos los ⋮ y la nota clínica se ve (*View*), no se edita ([#319](https://github.com/JulianGerardi/red-dental-studio/pull/319))
 - `clinical/ConsentBlock`: *Discard* del consentimiento pasa de `Archive` a `CircleX`, como el del plan y los
   procedimientos.
 - `clinical/PatientSummaryPanel`: el ⋮ de cada encuentro dice *View* con `Eye` (decía *Edit* con `Pencil`); hace lo mismo.
