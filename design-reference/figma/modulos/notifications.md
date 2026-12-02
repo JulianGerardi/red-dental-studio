@@ -275,3 +275,16 @@ mismo componente de fecha del Dashboard y Scheduling para que quede homologado e
 
 **Para validar con usuarios:** si recepción extraña ver "la última semana" de una vez. Si pasa, la salida es sumar
 `periodo="week"` a la `DateNav` de esta pantalla, no volver a otra pieza.
+
+
+**Actualización (2026-12-02, rango):** Julián: con el calendario abierto tiene que poder elegirse un rango, como antes.
+La `DateNav` suma `rango` (sólo Notifications; Dashboard y Scheduling no cambian):
+
+1. **Dos clics:** el primero filtra ese día y el calendario queda abierto con *Now pick the end date.*; el segundo cierra
+   el rango y el calendario (en cualquier orden). Mientras se elige, la franja se ve hasta el día bajo el mouse. Abajo
+   dice *Pick a day, or two days for a range.* Son los textos del `DateFilter`.
+2. **El campo** dice el rango ("Nov 20 – 26, 2026"); la ✕ pasa a *Clear dates*.
+3. **Las flechas corren el rango entero** sin cambiar su largo (*Previous 7 days* / *Next 7 days*); con un día, de a un día.
+4. **Today** vuelve a un solo día, hoy, y pinta el bloque de azul. Con rango el bloque no va azul.
+5. **Vacío:** vuelve a *No notifications on these dates* / *No unread notifications on these dates* y *Clear dates*.
+6. Sin atajos (*Last 7 days*…): no se pidieron. Los días que vienen se pueden elegir, como en la `DateNav` del Dashboard.
