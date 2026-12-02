@@ -1,1 +1,1 @@
-claude/filtros-storybook 9081ddc2001d06fcebf9bb057ca266a6862adb6b
+claude/filtros-storybook ec21a93d23da31d0e3d962c5a5290281362e77e5
