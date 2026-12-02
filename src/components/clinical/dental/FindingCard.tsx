@@ -30,8 +30,12 @@ export function FindingCard({
         {action}
       </div>
       <div className="flex flex-col gap-0.5 pl-1">
-        <p className="text-xs font-extrabold text-ink">{finding.area}</p>
-        <p className="text-xs text-ink">Condition: <span className="text-ink-muted">{finding.condition}</span></p>
+        {/* Sin lugar (ROS y Physical) el título es la condición y abajo el examen, como red.dev (clinical-mode.md, 2026-12-02). */}
+        <p className="text-xs font-extrabold text-ink">{finding.area || finding.condition}</p>
+        {finding.area
+          ? <p className="text-xs text-ink">Condition: <span className="text-ink-muted">{finding.condition}</span></p>
+          : <p className="text-xs text-ink">Exam: <span className="text-ink-muted">{finding.examen}</span></p>}
+        {!finding.area && finding.notes && <p className="line-clamp-3 whitespace-pre-line text-xs text-ink">Note: <span className="text-ink-muted">{finding.notes}</span></p>}
         {/* Sin descriptores (una condition sin elegir ninguno, un procedimiento por región) no queda el rótulo vacío. */}
         {finding.descriptor && <p className="text-xs text-ink">Descriptors: <span className="text-ink-muted">{finding.descriptor}</span></p>}
       </div>

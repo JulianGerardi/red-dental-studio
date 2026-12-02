@@ -32,8 +32,11 @@ export function Insignia({ estado, numero, label = 'Step', alinear = 'centro', s
   const color = estado === 'complete' ? 'text-dash-ok-fg' : estado === 'active' ? 'text-dash-blue' : 'text-ink-faint'
   return (
     <div className="relative flex shrink-0 flex-col items-center gap-1">
-      <span style={{ transitionDelay: retraso }} className={`absolute top-0 text-[10px] leading-[15px] font-medium whitespace-nowrap transition-colors duration-300 ${POSICION[alinear]} ${color}`}>{label}</span>
-      <span aria-hidden className="h-[15px]" />
+      {/* Con label '' va sola, sin el renglón del rótulo (los pasos de Progress en Treatment). */}
+      {label !== '' && <>
+        <span style={{ transitionDelay: retraso }} className={`absolute top-0 text-[10px] leading-[15px] font-medium whitespace-nowrap transition-colors duration-300 ${POSICION[alinear]} ${color}`}>{label}</span>
+        <span aria-hidden className="h-[15px]" />
+      </>}
       <div style={{ animationDelay: retraso }} className={cn('flex size-6 items-center justify-center rounded-full', !encender && 'transition-colors duration-300', bg)}>
         {estado === 'complete'
           ? <Check className="size-2.5 text-white motion-safe:animate-[paso-check_380ms_cubic-bezier(0.34,1.56,0.64,1)_both]" strokeWidth={3} />

@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { Stethoscope } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { TARJETA_PANEL } from '@/lib/estilos'
+import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { OdontogramaOverview } from '@/components/clinical/OdontogramaOverview'
 import { ClinicalTopBar } from '@/components/clinical/ClinicalTopBar'
@@ -11,6 +12,7 @@ import { ClinicalToolbar } from '@/components/clinical/ClinicalToolbar'
 import { PeriodontalExam } from '@/components/clinical/PeriodontalExam'
 import { DentalAssessmentExam } from '@/components/clinical/DentalAssessmentExam'
 import { ExtraOralExam } from '@/components/clinical/ExtraOralExam'
+import { CondicionesExam } from '@/components/clinical/CondicionesExam'
 import { IntraOralExam } from '@/components/clinical/IntraOralExam'
 import { TreatmentPlanList } from '@/components/clinical/TreatmentPlanList'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
@@ -106,7 +108,7 @@ export default function ClinicalMode() {
      también, porque sus findings ya viven en el visor de cada placa. Los registros (Treatment Plan…) no. */
   const esExamen = (EXAMENES as readonly string[]).includes(pestana)
   const enConstruccion = (
-    <div className="flex h-full flex-col rounded-lg bg-surface shadow-panel">
+    <div className={cn(TARJETA_PANEL, 'flex h-full flex-col')}>
       <EmptyState
         icon={Stethoscope}
         title={pestana}
@@ -129,13 +131,15 @@ export default function ClinicalMode() {
           : pestana === 'Treatment plan'
             ? <TreatmentPlanSection key={`${casoAbierto ?? 'todos'}-${estimadoAbierto}-${consentimientoAbierto}-${accionPendiente}`} casoInicial={casoAbierto} estimadoInicial={estimadoAbierto} consentimientoInicial={consentimientoAbierto} accionInicial={accionPendiente} />
             : pestana === 'Treatment'
-            ? <TreatmentPanel onTreatmentPlan={() => irA('Treatment plan')} />
+            ? <TreatmentPanel onTreatmentPlan={(id) => { if (id) setCasoAbierto(id); irA('Treatment plan') }} onEstimado={(id) => { setCasoAbierto(id); irA('Treatment plan'); setEstimadoAbierto(true) }} />
             : pestana === 'Patient summary'
             ? <PatientSummaryPanel />
             : pestana === 'Dental assessment'
               ? <DentalAssessmentExam />
               : pestana === 'Periodontal'
                 ? <PeriodontalExam />
+              : pestana === 'ROS' || pestana === 'Physical'
+                ? <CondicionesExam key={pestana} examen={pestana} />
               : pestana === 'Extraoral'
                 ? <ExtraOralExam />
                 : pestana === 'Intraoral'

@@ -5,6 +5,7 @@ import { TONO_CASO } from '@/components/clinical/TreatmentPlanSection'
 import { PLANES, type Plan } from '@/data/clinical-mode'
 import { Avatar } from '@/components/ui/avatar'
 import { ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 
 /* Cards de Treatment Plan del Overview, con el diseño de la card de Treatment Plan de la ficha del paciente
    (`pages/patients/Treatments`, Figma 3768:803852; Julián, 2026-11-25): profesional y estado arriba; en la franja gris
@@ -28,11 +29,20 @@ const iniciales = (n: string) => n.split(' ').map((p) => p[0]).slice(0, 2).join(
 /* La barra como en la ficha: verde al terminar, roja si el plan se cayó, azul mientras avanza. */
 const cerrado = (p: Plan) => p.estado === 'Cancelled' || p.estado === 'Expired' || p.estado === 'Discarded'
 
+/** La barra de avance de la card de plan: también la usa Progress en Treatment. */
+export function BarraAvance({ valor, label, tono = valor === 100 ? 'ok' : 'curso' }: { valor: number; label: string; tono?: 'ok' | 'curso' | 'caido' }) {
+  const color = { ok: 'bg-dash-ok-fg', curso: 'bg-dash-blue', caido: 'bg-dash-bad-fg' }[tono]
+  return (
+    <span className="block h-[3px] w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label} aria-valuenow={valor} aria-valuemin={0} aria-valuemax={100}>
+      <span className={cn('block h-full rounded-full', color)} style={{ width: `${valor}%` }} />
+    </span>
+  )
+}
+
 /* La card entera abre el caso; el Total amount, Estimate details (clinical-mode.md, 2026-10-28). Como un botón no puede
    ir adentro de otro, el de la card es una capa que la cubre y el del total queda encima. */
 export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => void; onEstimado?: () => void }) {
   const progreso = p.procedimientos ? Math.round((p.completados / p.procedimientos) * 100) : 0
-  const barra = cerrado(p) ? 'bg-dash-bad-fg' : progreso === 100 ? 'bg-dash-ok-fg' : 'bg-dash-blue'
   return (
     <article className={cn(TARJETA_INTERNA, 'group shrink-0 has-[[data-abrir]:focus-visible]:outline-dash-blue relative overflow-hidden transition-colors hover:bg-surface-muted has-[[data-abrir]:focus-visible]:outline-2')}>
       <button type="button" data-abrir onClick={onAbrir} aria-label={`Open ${p.nombre}`} className="absolute inset-0 rounded-lg focus-visible:outline-none" />
@@ -48,9 +58,7 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
       <div className="bg-surface-subtle px-4 py-3">
         <p className="truncate text-[11px] font-medium text-ink-muted">{p.grupo} · {p.procedimientos} procedures</p>
         <p className="group-hover:underline mt-1 text-[13px] font-bold text-dash-blue">{p.nombre}</p>
-        <span className="mt-2.5 block h-[3px] w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${p.nombre} progress`} aria-valuenow={progreso} aria-valuemin={0} aria-valuemax={100}>
-          <span className={cn('block h-full rounded-full', barra)} style={{ width: `${progreso}%` }} />
-        </span>
+        <span className="mt-2.5 block"><BarraAvance valor={progreso} label={`${p.nombre} progress`} tono={cerrado(p) ? 'caido' : undefined} /></span>
         <p className="mt-1.5 text-[11px] text-ink-faint">Overall completion: {progreso}% · {p.completados} of {p.procedimientos} completed</p>
       </div>
 
@@ -72,6 +80,15 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
   )
 }
 
+/** "All treatment ›": lleva a Treatment plan. Va en el encabezado del panel de planes (Overview y Treatment). */
+export function AllTreatment({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="text-dash-blue flex shrink-0 items-center gap-0.5 text-[12px] font-semibold hover:underline">
+      All treatment <ChevronRight className="size-3.5" />
+    </button>
+  )
+}
+
 export function TreatmentPlanList({ onAbrir, onEstimado, llena }: {
   onAbrir?: (casoId?: string) => void
   /** El Total amount de una card abre Estimate details de ese caso. */
@@ -79,18 +96,10 @@ export function TreatmentPlanList({ onAbrir, onEstimado, llena }: {
   /** En desktop ocupa todo el alto de su contenedor (con `position: relative`) sin estirarlo, y la lista scrollea. */
   llena?: boolean
 }) {
+  /* El Panel de la app; la lista scrollea adentro para no estirar la página hasta el doble del alto del odontograma. */
   return (
-    <div className={cn('flex flex-col rounded-lg bg-surface p-4 shadow-panel', llena && 'lg:absolute lg:inset-0')}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[15px] font-bold text-ink">Treatment plan</p>
-        <button onClick={() => onAbrir?.()} className="text-dash-blue flex shrink-0 items-center gap-0.5 text-[12px] font-semibold hover:underline">
-          All treatment <ChevronRight className="size-3.5" />
-        </button>
-      </div>
-      {/* La columna scrollea sola para no estirar la página hasta el doble del alto del odontograma. */}
-      <div className={cn('mt-3 flex max-h-[560px] min-h-0 flex-col gap-3 overflow-y-auto pr-1', llena && 'lg:max-h-none lg:flex-1')}>
-        {PLANES.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onAbrir?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
-      </div>
-    </div>
+    <Panel title="Treatment plan" controls={<AllTreatment onClick={() => onAbrir?.()} />} scroll className={cn(TITULO_PEGADO, 'max-h-[640px]', llena && 'lg:absolute lg:inset-0 lg:max-h-none')} bodyClassName="pt-0">
+      {PLANES.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onAbrir?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
+    </Panel>
   )
 }
