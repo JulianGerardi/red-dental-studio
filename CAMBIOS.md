@@ -7,7 +7,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ### Fechas con la forma del selector del Dashboard y el turno de la visita como ficha de turno (#PR)
 - `DatePicker` (todas las fechas de formulario) y el `DateField` vacío: calendario azul, texto y ⌄ al final, como `DateNav`
-  (`PartesFecha` en `ui/date-picker`). `DateFilter` (Notifications) no cambia: lo trabaja otra rama.
+  (`PartesFecha` en `ui/date-picker`). Notifications ya usa el `DateNav` (#329, #330).
 - Treatment plan: el turno de cada visita usa `fechaTriggerClasses('toolbar')` + `PartesFecha` ("No appointment" sin ⌄, con
   `CalendarX2`), y su desplegable es la ficha de turno (`FICHA_TURNO`, `BARRA_TONOS`, `FichaFila`), sin ✕.
 
