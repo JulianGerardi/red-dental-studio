@@ -1,1 +1,1 @@
-claude/menus-patients-guia fa60de2a74a906ae5d5cda14b810ffa2c864bb7f
+claude/icono-caso 6d330662f5906e66b30c9adbfaad623945844689
