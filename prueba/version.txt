@@ -1,1 +1,1 @@
-claude/switches 8b3075028f050a5366304c22234d17190de1719e
+claude/tablas-mobile-revert da41d11271781fccf3db864706bf5288ceb42134
