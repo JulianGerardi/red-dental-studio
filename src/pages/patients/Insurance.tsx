@@ -60,8 +60,8 @@ const COLUMNAS: DataTableColumn<PlanPaciente>[] = [
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="flex w-fit items-center gap-2 text-[13px] text-ink">
-      <SwitchUI checked={on} onCheckedChange={onChange} />
       {label}
+      <SwitchUI checked={on} onCheckedChange={onChange} />
     </label>
   )
 }

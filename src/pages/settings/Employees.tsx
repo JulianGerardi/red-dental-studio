@@ -257,10 +257,7 @@ export function SettingsEmployeeDetail() {
                     size={56}
                   />
                 </div>
-                <span className="flex items-center gap-2">
-                  <Toggle on={esProvider} onChange={alternarProvider} />
-                  <span className="text-[13px] text-ink">Is clinical practitioner</span>
-                </span>
+                <Toggle inline label="Is clinical practitioner" on={esProvider} onChange={alternarProvider} />
               </div>
 
               {/* La ficha edita a alguien que ya existe: no vincula a otra persona (employees.md, 2026-11-18). */}

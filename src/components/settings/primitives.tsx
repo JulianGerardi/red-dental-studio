@@ -23,8 +23,10 @@ export function Card({ title, action, children, className }: {
   )
 }
 
+/* Dos formas, nada más (README, "Switches", 2026-12-01): en un formulario, rótulo arriba y Yes / No al lado; en una fila u
+   opción suelta, rótulo a la izquierda y el switch después (`inline`) o sólo `ariaLabel` con el switch al borde. */
 export function Toggle({
-  label, on, onChange, ariaLabel, disabled,
+  label, on, onChange, ariaLabel, disabled, inline,
 }: {
   label?: string
   on: boolean
@@ -33,13 +35,23 @@ export function Toggle({
   ariaLabel?: string
   /** Sólo lectura: se ve el valor, no se cambia. */
   disabled?: boolean
+  /** Opción suelta: el rótulo a la izquierda en la misma línea y sin Yes / No. */
+  inline?: boolean
 }) {
+  if (inline && label) {
+    return (
+      <label className={cn('flex w-fit items-center gap-2 text-[13px] text-ink', disabled && 'cursor-not-allowed')}>
+        <span className={cn(disabled && 'opacity-60')}>{label}</span>
+        <SwitchUI checked={on} onCheckedChange={onChange} aria-label={ariaLabel} disabled={disabled} />
+      </label>
+    )
+  }
   return (
     <div className="flex flex-col gap-2">
       {label && <span className="text-xs font-medium text-ink">{label}</span>}
       <label className={cn('flex w-fit items-center gap-2 text-[13px] text-ink', disabled && 'cursor-not-allowed')}>
         <SwitchUI checked={on} onCheckedChange={onChange} aria-label={ariaLabel ?? label} disabled={disabled} />
-        <span className={cn(disabled && 'opacity-60')}>{on ? 'Yes' : 'No'}</span>
+        {label && <span className={cn(disabled && 'opacity-60')}>{on ? 'Yes' : 'No'}</span>}
       </label>
     </div>
   )

@@ -150,3 +150,9 @@ patients.md, 2026-11-11).
   con su ✕. Mismas props: New employee no cambia.
 - Se va el botón *Reset selection*: la ✕ de la card y la del input hacen lo mismo, como en el resto de los buscadores.
 - Sin resultados, "No provider matches that search.".
+
+## Is clinical practitioner: el rótulo primero (2026-12-01)
+
+Debajo del avatar se leía "[switch] Yes Is clinical practitioner": `Toggle` sin rótulo dibujaba su Yes / No y el texto iba
+aparte, sin nombre para el lector de pantalla. Ahora es `Toggle inline`: *Is clinical practitioner* y el switch, que toma
+ese nombre (README, *Los switches, en dos formas*).
