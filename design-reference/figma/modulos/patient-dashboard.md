@@ -664,3 +664,15 @@ Sin historia de Jira. Con la regla del 20/11 (los errores del Figma ya no se cop
 Medication se titula *New medication*, Past surgery *New past surgery or hospitalization*, *Strength* en vez de
 *Strenght* y Notes de Medication con *Add notes*. Notes sigue obligatorio sólo en Medication (es regla, no texto).
 
+
+## Cambio de sección sin parpadeo (2026-12-02)
+
+Julián: la animación al cambiar entre las secciones del menú del paciente era poco fluida. Sin historia de Jira (regla
+visual).
+
+1. **Qué pasaba:** cada sección es una ruta que vuelve a montar la miga y `PatientSidePanel`. Al montar, `revelar` bajaba
+   toda la fila (menú y contenido) al 40 %, y el nombre, los botones, los rótulos del menú y los datos del paciente
+   (`aparecer`) quedaban en 0 unos 150 ms antes de volver. El menú parpadeaba en cada click.
+2. **Ahora:** la miga (`miga-paciente`) y el menú (`panel-paciente`) quedan quietos y sólo entra el contenido de la
+   sección (`revelar`, del 40 % al 100 %). `aparecer` corre sólo después de colapsar o expandir el panel
+   (`data-alterno`), que es para lo que estaba.

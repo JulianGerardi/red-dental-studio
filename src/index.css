@@ -927,6 +927,9 @@ body { font-family: var(--font-sans); }
   :where(.revelar-items > :nth-child(6)) { animation-delay: 150ms; }
   :where(.revelar-items > :nth-child(7)) { animation-delay: 180ms; }
   :where(.revelar-items > :nth-child(8)) { animation-delay: 210ms; }
+  /* Patient dashboard: al cambiar de sección, la miga y el menú quedan quietos y sólo entra el contenido (2026-12-02). */
+  :where(.revelar > * > .miga-paciente), :where(.revelar > * > :has(> .panel-paciente)) { animation: none; }
+  :where(.revelar > * > :has(> .panel-paciente) > :not(.panel-paciente)) { animation: revelar var(--duracion-media) var(--ease-fluido) backwards; }
 }
 /* Alertas (ui/alert): sin animación, aparecen quietas (Julián, 2026-12-01; README de figma, movimiento). */
 /* Lo que aparece cuando un panel se expande (menú del paciente): entra con fade cuando el ancho ya creció. */
@@ -934,7 +937,7 @@ body { font-family: var(--font-sans); }
   from { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .aparecer { animation: aparecer var(--duracion-media) var(--ease-fluido) 140ms backwards; }
+  [data-alterno] .aparecer { animation: aparecer var(--duracion-media) var(--ease-fluido) 140ms backwards; }
 }
 /* Resultados nuevos de una búsqueda o un filtro (useEntrantes): suben de a uno, 35 ms entre sí. */
 @media (prefers-reduced-motion: no-preference) {

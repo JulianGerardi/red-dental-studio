@@ -143,6 +143,8 @@ export function PatientSidePanel({
      botón de encuentro: el panel se vuelve a montar en cada pantalla del
      paciente, así que con `useState` volvía a abrirse al cambiar de ítem. */
   const [colapsadoCompartido, setColapsado] = useColapso()
+  // El fade de `aparecer` sólo al colapsar o expandir, no al cambiar de sección (patient-dashboard.md, 2026-12-02).
+  const [alterno, setAlterno] = useState(false)
   const colapsado = vista.collapsed ?? colapsadoCompartido
   const [info, setInfo] = useState(false)
   const [datosAbiertos, setDatosAbiertos] = useState(false)
@@ -180,10 +182,10 @@ export function PatientSidePanel({
         2026-10-13). */}
     {/* Al colapsar o expandir, el ancho se anima y lo que aparece entra con fade cuando el panel ya se abrió (`aparecer`,
         index.css): un elemento que deja de estar oculto vuelve a correr su animación. */}
-    <aside className={cn(TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
-        onClick={() => setColapsado((v) => !v)}
+        onClick={() => { setAlterno(true); setColapsado((v) => !v) }}
         aria-label={colapsado ? 'Expand patient menu' : 'Collapse patient menu'}
         className={cn(
           'hidden rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink lg:mb-2 lg:flex lg:size-9 lg:items-center lg:justify-center',
