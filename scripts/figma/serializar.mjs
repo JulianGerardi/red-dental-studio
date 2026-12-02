@@ -130,6 +130,25 @@ export async function serializar({ nombres, titulo, altoMax = 2600 }) {
     for (const a of ['aria-hidden', 'inert', 'data-aria-hidden', 'data-fx-medido', 'data-fx-fijo']) c.removeAttribute(a)
     /* Lo sticky va en su lugar del flujo: la captura es con el scroll arriba y el importador lo saca aparte. */
     if (!el.ownerSVGElement && getComputedStyle(el).position === 'sticky') c.style.position = 'relative'
+    /* clip-path: inset() (CapaActiva de ui/tabs): el importador no lo entiende y pinta la capa entera. Pasa a una caja del
+       tamaño del recorte, con su radio y overflow hidden, y los hijos se corren lo mismo (figma-docs.md, 2026-12-02). */
+    const cp = !el.ownerSVGElement && getComputedStyle(el).clipPath
+    const ins = cp && cp.startsWith('inset(') && !cp.includes('%') && cp.slice(6, -1).split(' round ')
+    if (ins) {
+      const [t = 0, r = t, b = t, l = r] = (ins[0].match(/-?[\d.]+/g) || []).map(Number)
+      const cs = getComputedStyle(el), caja = el.getBoundingClientRect()
+      Object.assign(c.style, {
+        left: `${(parseFloat(cs.left) || 0) + l}px`, top: `${(parseFloat(cs.top) || 0) + t}px`,
+        width: `${caja.width - l - r}px`, height: `${caja.height - t - b}px`,
+        clipPath: 'none', borderRadius: ins[1] || '0', overflow: 'hidden',
+      })
+      ;[...el.children].forEach((h, j) => {
+        const hc = c.children[j], hs = getComputedStyle(h)
+        if (!hc || hs.position !== 'absolute') return
+        hc.style.left = `${(parseFloat(hs.left) || 0) - l}px`
+        hc.style.top = `${(parseFloat(hs.top) || 0) - t}px`
+      })
+    }
     const st = c.getAttribute('style')
     if (st && /v[hw]\b/.test(st)) c.setAttribute('style', unidades(st))
     if (el.tagName === 'INPUT') {
