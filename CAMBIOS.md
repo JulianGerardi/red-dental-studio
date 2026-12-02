@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-01
 
+### Switches en dos formas ([#310](https://github.com/JulianGerardi/red-dental-studio/pull/310))
+- Regla (`design-reference/figma/README.md`, "Switches"): en un formulario, rótulo arriba y Yes / No al lado; en el
+  resto, rótulo a la izquierda y el switch después (o al borde de la fila), sin Yes / No. En tablas, la columna al final.
+- `settings/primitives` `Toggle`: nueva prop `inline` para la segunda forma. Cambian Show plan history (Insurance del
+  paciente), Is clinical practitioner (ficha del empleado, ahora con nombre accesible), Billing profile e Insurance
+  defaults de una Location (sin Yes / No).
+
 ### Storybook: el Filter a la izquierda en sus piezas ([#309](https://github.com/JulianGerardi/red-dental-studio/pull/309))
 - *Components / Filter*: "Dónde va", control `align` y *Specs › Placement* con las tres barras (con buscador, sin buscador,
   con fecha). *Modules / Scheduling / ViewFiltersPanel*: la barra real de Scheduling, panel alineado a la izquierda.
