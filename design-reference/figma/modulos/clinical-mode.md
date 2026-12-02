@@ -5609,3 +5609,12 @@ se recomendaron.
 - El botón de favorito del encabezado del caso, marcado, iba en el azul de "seleccionado" (`SELECCIONADO`), mientras la
   marca del caso en la lista de la izquierda es amarilla (`bg-warning`). Julián pidió un solo color: el amarillo. Ahora
   usa los tokens `warning` (fondo, hover, active y borde); sin marcar sigue como ícono suelto.
+
+## Treatment y ROS / Physical: los campos de los formularios de la app (2026-12-02)
+
+- Julián: el campo de fecha no estaba alineado con los de la app. Las respuestas de Treatment y la descripción de ROS y
+  Physical usaban medidas propias (fecha de barra h-8 y ancho al texto, número h-8 a 12 px, texto con `CAMPO_TEXTO_LARGO`
+  a 12 px). Ahora son los campos de los formularios: `control()` de `patients/form` (13 px, borde `line`, foco azul),
+  alto h-9, la fecha con el `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment) y el número con
+  `TextField` (`hideLabel`, `numero`). Número y fecha a 300 px (como red.dev); el texto a todo el ancho. Sale
+  `CAMPO_TEXTO_LARGO` de `lib/estilos`.

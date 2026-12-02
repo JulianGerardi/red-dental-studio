@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Treatment y ROS / Physical: los campos de los formularios (#PR)
+- La fecha de Treatment pasa al `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment); el número a
+  `TextField` (`hideLabel`, `numero`); el texto largo de Treatment y la descripción de ROS / Physical a `control()` de
+  `patients/form`. Todos a 13 px y h-9. Sale `CAMPO_TEXTO_LARGO` de `lib/estilos`: usar `control()`.
+
 ### Treatment plan: el favorito del caso en amarillo ([#325](https://github.com/JulianGerardi/red-dental-studio/pull/325))
 - El botón de favorito del encabezado del caso, marcado, pasa del azul de `SELECCIONADO` al amarillo de la marca del caso
   en la lista (tokens `warning`: fondo, hover, active y borde). Sin marcar no cambia. Detalle en `clinical-mode.md`.

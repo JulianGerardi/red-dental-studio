@@ -72,8 +72,6 @@ export const TARJETA_CON_BARRA = `${TARJETA_INTERNA} border-l-[3px]`
 /** Opción de una respuesta (Yes / No, Negative / Positive): chip chico; la elegida con SELECCIONADO. */
 export const CHIP_OPCION = 'h-7 rounded-md border px-3 text-[11px] font-medium transition-colors'
 export const CHIP_OPCION_LIBRE = 'border-line bg-surface text-ink hover:bg-surface-muted'
-/** Texto largo de un formulario (respuestas de Treatment, descripción de ROS y Physical). */
-export const CAMPO_TEXTO_LARGO = 'focus:border-dash-blue w-full resize-y rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12px] placeholder:text-ink-faint focus:outline-none'
 export const SELECCIONADO = 'border-dash-blue bg-dash-blue text-white hover:bg-dash-blue-hover'
 export const TARJETA_SELECCIONADA = 'bg-dash-count-bg shadow-inner-card hover:bg-dash-count-bg'
 

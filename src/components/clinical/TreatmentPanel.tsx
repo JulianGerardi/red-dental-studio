@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DatePicker } from '@/components/ui/date-picker'
-import { Input } from '@/components/ui/input'
+import { TextField, control } from '@/components/patients/form'
 import { DientesSuperficies } from '@/components/clinical/dental/DientesSuperficies'
 import type { SuperficieLab } from '@/components/clinical/dental/RuedaSuperficies'
 import { formatMDY } from '@/lib/fecha'
@@ -11,7 +11,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Alert } from '@/components/ui/alert'
 import { Bot, CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Eye, EyeOff, Pencil, Search, Sparkles, Workflow as IconoWorkflow } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { CAMPO_TEXTO_LARGO, CHIP_OPCION, CHIP_OPCION_LIBRE, ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_PANEL } from '@/lib/estilos'
+import { CHIP_OPCION, CHIP_OPCION_LIBRE, ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_PANEL } from '@/lib/estilos'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { Insignia } from '@/components/ui/step-indicator'
 import { AllTreatment, BarraAvance, PlanCard } from '@/components/clinical/TreatmentPlanList'
@@ -82,7 +82,9 @@ export function QuestionBlock({
 const SIN_PIEZAS: Piezas = { denticion: 'Permanent', dientes: [], superficies: {} }
 
 /* La respuesta según el tipo de pregunta de red.dev: texto, número, escala, fecha, piezas u opciones (Check va junto a la
-   pregunta). La escala va con los mismos chips que las opciones (clinical-mode.md, 2026-12-02). */
+   pregunta). Los campos son los de los formularios de la app (`control`, h-9; la fecha, el DatePicker de formulario); la
+   escala va con los chips de las opciones (clinical-mode.md, 2026-12-02). */
+const ANCHO_CORTO = 'w-full max-w-[300px]'
 function Respuesta({ pregunta, v, onResponder, elegir }: { pregunta: Pregunta; v: Valor | undefined; onResponder: (v: Valor) => void; elegir: (o: string) => void }) {
   const texto = typeof v === 'string' ? v : ''
   switch (pregunta.tipo) {
@@ -90,16 +92,16 @@ function Respuesta({ pregunta, v, onResponder, elegir }: { pregunta: Pregunta; v
     case 'text':
       return (
         <textarea
-          value={texto} onChange={(e) => onResponder(e.target.value)} rows={2} placeholder="Enter text here..." aria-label={pregunta.texto}
-          className={cn(CAMPO_TEXTO_LARGO, 'max-w-[460px]')}
+          value={texto} onChange={(e) => onResponder(e.target.value)} rows={3} placeholder="Enter text here..." aria-label={pregunta.texto}
+          className={cn(control(), 'resize-none px-3 py-2')}
         />
       )
     case 'number':
-      return <Input type="number" inputMode="decimal" value={texto} onChange={(e) => onResponder(e.target.value)} aria-label={pregunta.texto} className="h-8 max-w-[300px] bg-surface text-[12px]" />
+      return <TextField label={pregunta.texto} hideLabel numero placeholder="0" value={texto} onChange={(x) => onResponder(x.replace(/[^\d.]/g, ''))} className={ANCHO_CORTO} />
     case 'date':
       return (
-        <div className="max-w-[300px]">
-          <DatePicker value={texto ? new Date(texto) : null} onChange={(d) => onResponder(formatMDY(d))} label={pregunta.texto} max={new Date()} />
+        <div className={ANCHO_CORTO}>
+          <DatePicker value={texto ? new Date(texto) : null} onChange={(d) => onResponder(formatMDY(d))} label={pregunta.texto} max={new Date()} className="h-9 w-full" />
         </div>
       )
     case 'tooth':
