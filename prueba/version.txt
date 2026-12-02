@@ -1,1 +1,1 @@
-claude/tablas-mobile-revert 30b68590e8e9bd47a3721256b7b3d942577dabb7
+claude/puntos-finos 81b9a6c123cd01e14c5cab9e23141390298694e2
