@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Clinical Mode: Extraoral e Intraoral sin scroll de más ([#327](https://github.com/JulianGerardi/red-dental-studio/pull/327))
+- La lista de findings de `ExamLayout` (la de 70vh) pasa a `relative`: los `sr-only` de las `FindingCard` quedaban fuera
+  del recorte y estiraban la página con una franja blanca. Regla: un contenedor con `overflow` que tenga hijos
+  `absolute` tiene que ser posicionado. Detalle en `clinical-mode.md`.
+
 ### Treatment, ROS / Physical y Treatment plan: los campos de los formularios ([#328](https://github.com/JulianGerardi/red-dental-studio/pull/328))
 - La fecha de Treatment pasa al `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment); el número a
   `TextField` (`hideLabel`, `numero`); el texto largo de Treatment y la descripción de ROS / Physical a `control()` de

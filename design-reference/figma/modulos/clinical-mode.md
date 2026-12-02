@@ -5621,3 +5621,11 @@ se recomendaron.
 - Treatment plan, caso abierto (Julián: "también cuando entrás a un treatment"): *Additional discussion notes* tenía el
   rótulo y el textarea a mano (sin fondo ni sombra, padding propio). Pasa a `FieldLabel` + `control()`, como el `TextArea`
   de los formularios, con el guardar adentro; queda parejo con *Treatment plan category* (mismo rótulo, misma altura).
+
+## Extraoral e Intraoral: la página scrolleaba de más (2026-12-02)
+
+- Julián (grabación): en Extraoral e Intraoral la página bajaba bastante más allá del lienzo y dejaba una franja blanca.
+- Causa: la lista de findings que scrollea (70vh) no era `relative`. El `sr-only` de la fecha de cada `FindingCard` es
+  `absolute`, así que tomaba como referencia el contenedor de afuera, escapaba del recorte y estiraba el documento hasta
+  ~3300 px. Dental assessment y Periodontal no lo tenían porque ahí la lista ya es `absolute`.
+- Arreglo: `relative` en la lista (`ExamLayout`). Cubre también ROS, Physical y los exámenes en construcción.
