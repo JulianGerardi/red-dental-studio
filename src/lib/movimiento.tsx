@@ -25,31 +25,59 @@ function siguiente(prev: Deslizable, caja: Caja | null, viajar = true): Deslizab
   return { caja, visible: true, viaja: prev.visible && viajar }
 }
 
-const memorias = new Map<string, Caja>()
+/** Sigue al ítem activo (`selector`, ej. `[aria-selected="true"]`); `clave` es lo que cambia la selección. */
+export function useIndicador(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown) {
+  return useSeguirActivo(ref, selector, clave)[0]
+}
 
-/** Sigue al ítem activo (`selector`, ej. `[aria-selected="true"]`); `clave` es lo que cambia la selección. Con `memoria`,
-    un menú que se vuelve a montar al navegar (el del paciente) arranca donde quedó y viaja al ítem nuevo. */
-export function useIndicador(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown, memoria?: string) {
-  const [estado, setEstado] = useState<Deslizable>(() => {
-    const caja = memoria && memorias.get(memoria)
-    return caja ? { caja, visible: true, viaja: false } : OCULTO
-  })
+function useSeguirActivo(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown, inicial: Deslizable = OCULTO) {
+  const [estado, setEstado] = useState<Deslizable>(inicial)
   useLayoutEffect(() => {
     const cont = ref.current
     if (!cont) return
     const actualizar = (viajar: boolean) => {
       const el = cont.querySelector<HTMLElement>(selector)
-      const caja = el ? medir(cont, el) : null
-      if (memoria) { if (caja) memorias.set(memoria, caja); else memorias.delete(memoria) }
-      setEstado((p) => siguiente(p, caja, viajar))
+      setEstado((p) => siguiente(p, el ? medir(cont, el) : null, viajar))
     }
     actualizar(true)
     const ro = new ResizeObserver(() => actualizar(false))
     ro.observe(cont)
     for (const hijo of cont.children) ro.observe(hijo)
     return () => ro.disconnect()
-  }, [ref, selector, clave, memoria])
-  return estado
+  }, [ref, selector, clave])
+  return [estado, setEstado] as const
+}
+
+/* Un menú que se vuelve a montar con cada ruta (el del paciente): el activo sale al hacer clic, antes de que la página
+   nueva termine de armarse, y el menú nuevo sigue el mismo viaje donde iba (Web Animations con delay negativo). */
+export type Viaje = { desde: Caja; hasta: Caja; t0: number }
+const viajes = new Map<string, Viaje>()
+const ultimas = new Map<string, Caja>()
+
+export function useIndicadorEntreRutas(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown, memoria: string) {
+  const [viaje] = useState(() => {
+    const v = viajes.get(memoria)
+    viajes.delete(memoria)
+    return v && performance.now() - v.t0 < 1000 ? v : undefined
+  })
+  const caja0 = viaje?.hasta ?? ultimas.get(memoria)
+  const [estado, setEstado] = useSeguirActivo(ref, selector, clave, caja0 ? { caja: caja0, visible: true, viaja: false } : OCULTO)
+  if (estado.caja) ultimas.set(memoria, estado.caja)
+  const ir = useCallback((el: HTMLElement) => {
+    const cont = ref.current
+    if (!cont) return
+    const hasta = medir(cont, el)
+    setEstado((p) => {
+      if (p.visible && p.caja && !igual(p.caja, hasta)) {
+        const v = { desde: p.caja, hasta, t0: performance.now() }
+        viajes.set(memoria, v)
+        // La transición CSS arranca en el cuadro siguiente: ese es el reloj que sigue el menú nuevo.
+        requestAnimationFrame((ts) => { v.t0 = ts })
+      }
+      return siguiente(p, hasta)
+    })
+  }, [ref, memoria, setEstado])
+  return { estado, ir, viaje }
 }
 
 /** Resalta el ítem más cercano al puntero sobre `eje`, así los huecos entre ítems no lo apagan; un clic en el hueco va al
@@ -87,18 +115,31 @@ export function useHoverFluido(ref: RefObject<HTMLElement | null>, selector: str
 }
 
 /** El fondo que se mueve. Va primero adentro de un contenedor `relative`; los ítems, con `relative` para quedar arriba. */
-export function Deslizador({ estado, velocidad = 'rapida', className, radio }: {
+export function Deslizador({ estado, velocidad = 'rapida', className, radio, viaje }: {
   estado: Deslizable
+  /** El viaje que empezó el menú anterior (useIndicadorEntreRutas): lo sigue desde donde iba. */
+  viaje?: Viaje
   /** rapida: hover · lenta: el activo de tabs y del menú lateral, que viaja más lejos. */
   velocidad?: 'rapida' | 'media' | 'lenta'
   className?: string
   /** El radio del ítem que cubre, si no es el de la clase. */
   radio?: string
 }) {
+  const span = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = span.current
+    if (!viaje || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const css = getComputedStyle(document.documentElement)
+    const dur = parseFloat(css.getPropertyValue(velocidad === 'lenta' ? '--duracion-lenta' : velocidad === 'media' ? '--duracion-media' : '--duracion-rapida')) || 320
+    const pos = (c: Caja) => ({ transform: `translate(${c.x}px, ${c.y}px)`, width: `${c.w}px`, height: `${c.h}px` })
+    const a = el.animate([pos(viaje.desde), pos(viaje.hasta)], { duration: dur, easing: css.getPropertyValue('--ease-fluido').trim() || 'ease-out' })
+    a.startTime = viaje.t0
+  }, [viaje, velocidad])
   if (!estado.caja) return null
   const { x, y, w, h } = estado.caja
   return (
     <span
+      ref={span}
       aria-hidden
       className={cn(
         'pointer-events-none absolute top-0 left-0 ease-fluido',

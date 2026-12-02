@@ -1,7 +1,7 @@
 import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
-import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
+import { Deslizador, useHoverFluido, useIndicadorEntreRutas } from '@/lib/movimiento'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
@@ -156,7 +156,7 @@ export function PatientSidePanel({
   const cierre = useRef<number | null>(null)
   // Activo y hover se deslizan como en el menú principal; el activo arranca de la sección anterior (patient-dashboard.md, 2026-12-02).
   const lista = useRef<HTMLElement>(null)
-  const indicador = useIndicador(lista, '[aria-current="page"]', `${section}${colapsado}`, 'menu-paciente')
+  const { estado: indicador, ir, viaje } = useIndicadorEntreRutas(lista, '[aria-current="page"]', `${section}${colapsado}`, 'menu-paciente')
   const hover = useHoverFluido(lista, '[data-fluido]')
   const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
   const abrirInfo = () => {
@@ -300,7 +300,7 @@ export function PatientSidePanel({
         colapsado && 'lg:mt-2 lg:items-center lg:gap-1',
       )}>
         <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
-        <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
+        <Deslizador estado={indicador} viaje={viaje} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
         {NAV.map(({ key, icon: Icon, to }) => {
           const clase = cn(
             'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
@@ -320,7 +320,10 @@ export function PatientSidePanel({
           /* Colapsado el label va oculto por CSS, así que sin aria-label el
              ítem queda sin nombre accesible: el tooltip es sólo visual. */
           const item = to !== undefined ? (
-            <Link to={`${basePath}${to}`} aria-current={section === key ? 'page' : undefined} data-fluido aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
+            <Link
+              to={`${basePath}${to}`} aria-current={section === key ? 'page' : undefined} data-fluido
+              onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && section !== key) ir(e.currentTarget) }}
+              aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
           ) : (
             <button type="button" aria-current={section === key ? 'page' : undefined} data-fluido aria-label={colapsado ? key : undefined} onClick={() => onSection?.(key)} className={clase}>{contenido}</button>
           )
