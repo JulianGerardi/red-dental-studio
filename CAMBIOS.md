@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Patients: Edit patient y Edit appointment en el ⋮ de Today Appointments ([#318](https://github.com/JulianGerardi/red-dental-studio/pull/318))
+- `AppointmentCardCompacta`: el ⋮ pasa de *Edit* a **Edit patient** (va a `/patients/:id/edit`) y **Edit appointment**
+  (el modal del turno), como en red.dev. Usa `RowActionsItems`.
+
 ### Treatment Plan: la fecha muestra la decisión del caso ([#317](https://github.com/JulianGerardi/red-dental-studio/pull/317))
 - Rail de Treatment Plan: la pastilla de cada fecha (el caso) ya no repite el estado del treatment group; dice
   **Accepted**, **Discarded** o **Pending decision**, como el enum `ACCEPTED | DISCARDED | UNKNOWN` de red.dev (UNKNOWN
