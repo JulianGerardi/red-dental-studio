@@ -4,6 +4,10 @@ import {
   ESTADOS_VISTA, GrupoFiltro, OpcionFiltro, PROVIDERS_VISTA, SALAS_VISTA, SeccionFiltro, TODOS, VISTA_INICIAL,
   ViewFiltersPanel, ViewMenu, type OpcionVista, type VistaCalendario,
 } from './ViewFiltersPanel'
+import { DateNav } from '@/components/ui/date-nav'
+import { Tabs } from '@/components/ui/tabs'
+import { StatusLegend } from './StatusLegend'
+import { FECHA_ANCLA } from './calendar-data'
 import { Bloque, Forzar, Lienzo, Muestra, Tabla, TablaPartes, Token } from '@/design-system/kit'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
@@ -31,14 +35,16 @@ const meta = {
     docs: {
       description: {
         component: [
-          'El filtro **View** de Scheduling: qué estado, qué provider y qué sala muestra la agenda. Se abre desde el botón *View* de la barra, debajo y alineado a su borde derecho, sin fondo oscuro (`ViewMenu`, con `ui/popover`). Diseño de Julián del 2026-10-17.',
+          'El filtro **View** de Scheduling: qué estado, qué provider y qué sala muestra la agenda. Se abre desde el **Filter** de la barra (`FilterTrigger`, "Filter calendar"), debajo y alineado a su borde izquierdo, sin fondo oscuro (`ViewMenu`, con `ui/popover`). Diseño de Julián del 2026-10-17.',
+          '',
+          '**Dónde va (#306, 2026-12-01):** el Filter abre la barra, a la izquierda y antes de la fecha (`ui/date-nav`); Day / Week / Month y Status legend van en la otra punta. Es la regla de *Patterns / Tables*: el Filter, siempre a la izquierda, para que no se confunda con los controles de vista.',
           '',
           '- **Status** en una fila de opciones; **Providers** con buscador por nombre o especialidad y la lista de a dos; **Rooms** al costado, con *Current view*: lo que se va a ver al tocar Save.',
           '- Cada grupo elige **uno o todos** ("Select all …"), como en el diseño. Arriba a la derecha de cada grupo, cuántos hay elegidos; al pie, el resumen ("1 provider · 1 room").',
           '- **Save** guarda la vista (y avisa "Calendar view updated."); **Cancel**, la ✕, Escape o un clic afuera la descartan.',
           '- Mide lo que su caja (container queries): 976px en escritorio; más angosto, Rooms baja debajo de Providers y en el celular la lista va de a uno.',
           '',
-          '**Probalo:** en *Playground* cambiá el ancho, lo elegido en cada grupo, la búsqueda y los nombres largos desde *Controls*. Tocá las opciones, usá Tab y las flechas, y buscá "pediatric" o algo que no exista. En *In the toolbar*, el botón de verdad.',
+          '**Probalo:** en *Playground* cambiá el ancho, lo elegido en cada grupo, la búsqueda y los nombres largos desde *Controls*. Tocá las opciones, usá Tab y las flechas, y buscá "pediatric" o algo que no exista. En *In the toolbar*, la barra de Scheduling con el botón de verdad.',
         ].join('\n'),
       },
     },
@@ -82,15 +88,21 @@ export const Playground: Story = {
   render: (a) => <Panel ancho={a.width} inicial={{ estado: a.status, provider: a.provider, sala: a.room }} busqueda={a.search} largos={a.longNames} />,
 }
 
-/* El botón View de la barra, con el panel abierto como en la app. */
+/* La barra de Scheduling (pages/Scheduling.tsx): Filter y fecha a la izquierda, vista y leyenda en la otra punta (#306). */
 function EnLaBarra() {
   const [vista, setVista] = useState(VISTA_INICIAL)
+  const [fecha, setFecha] = useState(FECHA_ANCLA)
+  const [vistaGrilla, setVistaGrilla] = useState<'Day' | 'Week' | 'Month'>('Week')
   return (
-    <div className="flex min-h-[880px] w-full items-start justify-end gap-2 rounded-lg bg-page-background p-4">
-      <span className="flex h-8 items-center px-4 text-xs font-medium text-ink-slate">Day</span>
-      <span className="bg-dash-blue flex h-8 items-center rounded-md px-4 text-xs font-medium text-white">Week</span>
-      <span className="flex h-8 items-center px-4 text-xs font-medium text-ink-slate">Month</span>
-      <ViewMenu valor={vista} onGuardar={setVista} />
+    <div className="flex min-h-[880px] w-full flex-wrap items-start justify-between gap-2 rounded-lg bg-page-background p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <ViewMenu valor={vista} onGuardar={setVista} />
+        <DateNav value={fecha} onChange={setFecha} periodo={vistaGrilla === 'Day' ? 'day' : vistaGrilla === 'Week' ? 'week' : 'month'} hoy={FECHA_ANCLA} />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Tabs aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={vistaGrilla} onChange={setVistaGrilla} />
+        <StatusLegend />
+      </div>
     </div>
   )
 }
@@ -99,7 +111,7 @@ export const InTheToolbar: Story = {
   name: 'In the toolbar',
   parameters: sinControles,
   render: () => <EnLaBarra />,
-  play: secuencia(pulsar(/^View$/), esperar(/Proposed/)),
+  play: secuencia(pulsar(/^Filter calendar$/), esperar(/Proposed/)),
 }
 
 export const Parts: Story = {
@@ -222,7 +234,7 @@ export const Specs: Story = {
     <Lienzo>
       <Bloque titulo="Measures" nota="De ViewFiltersPanel.tsx.">
         <Tabla encabezado={['Part', 'Value']} minimo={560}>
-          <tr><td className="font-semibold">Panel</td><td>976px máx., la pantalla − 24 debajo de eso · radio 12 · <code>shadow-floating</code> · 6px debajo de View, alineado a su borde derecho, a 12px como mínimo de los bordes de la pantalla</td></tr>
+          <tr><td className="font-semibold">Panel</td><td>976px máx., la pantalla − 24 debajo de eso · radio 12 · <code>shadow-floating</code> · 6px debajo del Filter, alineado a su borde izquierdo, a 12px como mínimo de los bordes de la pantalla</td></tr>
           <tr><td className="font-semibold">Height</td><td>El alto que deja la pantalla (<code>--radix-popover-content-available-height</code>): encabezado y pie fijos, el cuerpo scrollea</td></tr>
           <tr><td className="font-semibold">Padding</td><td>24px a los lados desde 672px de caja; 16px más angosto</td></tr>
           <tr><td className="font-semibold">Title · subtitle</td><td>22px Bold ink · 11px Regular ink-muted</td></tr>
@@ -251,6 +263,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Save guarda, lo demás descarta</td><td>Cancel, la ✕, Escape y un clic afuera dejan la vista como estaba; al abrir de nuevo arranca de lo guardado.</td></tr>
           <tr><td className="font-semibold">Teclado</td><td>Tab: búsqueda, ✕ y un paso por grupo (la opción elegida). Flechas: recorren y eligen, como un radio nativo.</td></tr>
           <tr><td className="font-semibold">La búsqueda no elige</td><td>Esconder al provider elegido no lo saca: el conteo y Current view siguen diciendo lo que se va a ver.</td></tr>
+          <tr><td className="font-semibold">El Filter abre la barra</td><td>A la izquierda y antes de la fecha, lejos de Day / Week / Month: los controles de vista no se confunden con el filtro (#306).</td></tr>
           <tr><td className="font-semibold">Gris legible</td><td>La bajada, los conteos y las especialidades van en ink-muted (4.8:1) y no en el gris claro del diseño (2.6:1).</td></tr>
         </Tabla>
       </Bloque>

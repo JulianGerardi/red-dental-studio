@@ -1559,3 +1559,19 @@ queda en verde (659 de 659 funciones, 121 de 121 componentes con estados).
   *AppointmentCard* (sin acciones, sin ⋮). `ConMotivo` (ExamPanelHeader) y `Cuadrante` (ScopeIcons) pasan a exportarse sólo
   para documentarlos.
 - **Verificación:** las 26 páginas tocadas abiertas en el Storybook con Playwright: ninguna con error.
+
+## El Filter, siempre a la izquierda (2026-12-01)
+
+Julián: "documentá en Storybook" la regla de #306 (el Filter a la izquierda con el buscador; ver
+`design-reference/figma/README.md`). *Patterns / Tables* ya la tenía con su Do / Don't (#308); faltaba en las piezas:
+
+- *Components / Forms and input / Filter*: la descripción suma **Dónde va** y el Playground el control `align`
+  (start / end, para qué lado abre el menú). *Specs* suma **Placement** con las tres barras de la app armadas con las piezas
+  reales: con buscador (Settings: campo, Search y Filter; la acción en la otra punta), sin buscador (Records, `toolbarStart`)
+  y con fecha (Scheduling: Filter y después `DateNav`; Day / Week / Month en la otra punta), más las excepciones (encabezado
+  de card con `align="end"`, buscador de ancho completo de un drawer).
+- *Modules / Scheduling / ViewFiltersPanel*: la descripción decía "botón *View*, alineado a su borde derecho" y *In the
+  toolbar* mostraba Day / Week / Month con el botón a la derecha. Ahora es la barra de `pages/Scheduling.tsx` (Filter y
+  `DateNav` a la izquierda, `Tabs` y `StatusLegend` en la otra punta), el panel se alinea al borde izquierdo y el `play`
+  busca *Filter calendar* (buscaba *View*, que ya no existe). *Specs › Behavior* suma la regla.
+- Figma: *Screens & Flows* ya se recapturó con `3b900b3` (el merge de #306) en #308; nada que cambiar.
