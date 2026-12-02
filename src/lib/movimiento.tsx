@@ -48,9 +48,9 @@ function useSeguirActivo(ref: RefObject<HTMLElement | null>, selector: string, c
   return [estado, setEstado] as const
 }
 
-/* Un menú que se vuelve a montar con cada ruta (el del paciente): el activo sale al hacer clic, antes de que la página
-   nueva termine de armarse, y el menú nuevo sigue el mismo viaje donde iba (Web Animations con delay negativo). */
-export type Viaje = { desde: Caja; hasta: Caja; t0: number }
+/* Un menú que se vuelve a montar con cada ruta (el del paciente): al hacer clic se anota de dónde a dónde va el activo, y
+   el menú nuevo hace ese viaje entero al aparecer (la página nueva se arma antes de que el viejo llegue a dibujar uno). */
+export type Viaje = { desde: Caja; hasta: Caja; de?: string; t: number }
 const viajes = new Map<string, Viaje>()
 const ultimas = new Map<string, Caja>()
 
@@ -58,25 +58,19 @@ export function useIndicadorEntreRutas(ref: RefObject<HTMLElement | null>, selec
   const [viaje] = useState(() => {
     const v = viajes.get(memoria)
     viajes.delete(memoria)
-    return v && performance.now() - v.t0 < 1000 ? v : undefined
+    return v && performance.now() - v.t < 1500 ? v : undefined
   })
   const caja0 = viaje?.hasta ?? ultimas.get(memoria)
-  const [estado, setEstado] = useSeguirActivo(ref, selector, clave, caja0 ? { caja: caja0, visible: true, viaja: false } : OCULTO)
-  if (estado.caja) ultimas.set(memoria, estado.caja)
-  const ir = useCallback((el: HTMLElement) => {
+  const [estado] = useSeguirActivo(ref, selector, clave, caja0 ? { caja: caja0, visible: true, viaja: false } : OCULTO)
+  useEffect(() => { if (estado.caja) ultimas.set(memoria, estado.caja) }, [estado.caja, memoria])
+  /** Al hacer clic en el ítem `el` (`de`: el activo que deja). */
+  const ir = useCallback((el: HTMLElement, de?: string) => {
     const cont = ref.current
-    if (!cont) return
+    const desde = ultimas.get(memoria)
+    if (!cont || !desde) return
     const hasta = medir(cont, el)
-    setEstado((p) => {
-      if (p.visible && p.caja && !igual(p.caja, hasta)) {
-        const v = { desde: p.caja, hasta, t0: performance.now() }
-        viajes.set(memoria, v)
-        // La transición CSS arranca en el cuadro siguiente: ese es el reloj que sigue el menú nuevo.
-        requestAnimationFrame((ts) => { v.t0 = ts })
-      }
-      return siguiente(p, hasta)
-    })
-  }, [ref, memoria, setEstado])
+    if (!igual(desde, hasta)) viajes.set(memoria, { desde, hasta, de, t: performance.now() })
+  }, [ref, memoria])
   return { estado, ir, viaje }
 }
 
@@ -130,10 +124,11 @@ export function Deslizador({ estado, velocidad = 'rapida', className, radio, via
     const el = span.current
     if (!viaje || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const css = getComputedStyle(document.documentElement)
-    const dur = parseFloat(css.getPropertyValue(velocidad === 'lenta' ? '--duracion-lenta' : velocidad === 'media' ? '--duracion-media' : '--duracion-rapida')) || 320
+    const valor = css.getPropertyValue(velocidad === 'lenta' ? '--duracion-lenta' : velocidad === 'media' ? '--duracion-media' : '--duracion-rapida').trim()
+    // El build minifica `320ms` a `.32s`.
+    const dur = (parseFloat(valor) || 0.32) * (valor.endsWith('ms') ? 1 : 1000)
     const pos = (c: Caja) => ({ transform: `translate(${c.x}px, ${c.y}px)`, width: `${c.w}px`, height: `${c.h}px` })
-    const a = el.animate([pos(viaje.desde), pos(viaje.hasta)], { duration: dur, easing: css.getPropertyValue('--ease-fluido').trim() || 'ease-out' })
-    a.startTime = viaje.t0
+    el.animate([pos(viaje.desde), pos(viaje.hasta)], { duration: dur, easing: css.getPropertyValue('--ease-fluido').trim() || 'ease-out' })
   }, [viaje, velocidad])
   if (!estado.caja) return null
   const { x, y, w, h } = estado.caja

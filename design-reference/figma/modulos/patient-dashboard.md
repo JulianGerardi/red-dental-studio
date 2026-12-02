@@ -678,6 +678,8 @@ visual).
    (`data-alterno`), que es para lo que estaba.
 3. **El activo se desliza como en el menú principal** (Julián, 2026-12-02: "la misma animación que en el menú"): desde
    `lg`, el fondo azul del ítem activo y el gris del hover son `Deslizador` (`lib/movimiento`), como en `Sidebar`. Como el
-   panel se vuelve a montar con cada sección, va con `useIndicadorEntreRutas`: el azul sale al hacer clic (no cuando la
-   página nueva termina de armarse, que lo hacía arrancar tarde y se veía cortado) y el menú nuevo sigue el mismo viaje
-   donde iba (Web Animations con el `startTime` del primero; 320 ms). En celular la tira horizontal sigue igual.
+   panel se vuelve a montar con cada sección (y la página nueva se arma antes de que el menú viejo llegue a dibujar un
+   cuadro), va con `useIndicadorEntreRutas`: el clic anota de dónde a dónde va el activo y el menú nuevo hace ese viaje
+   entero al aparecer (Web Animations, 320 ms). El texto del ítem que llega pasa a blanco y el del que deja vuelve a
+   oscuro con el mismo ritmo (`texto-llega` / `texto-deja`). En celular la tira horizontal sigue igual.
+4. **Ojo con las duraciones leídas desde JS:** el build minifica `320ms` a `.32s`; `Deslizador` convierte la unidad.

@@ -307,6 +307,8 @@ export function PatientSidePanel({
             FOCO,
             'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
             colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
+            // Mientras el azul viaja, el texto cambia de color con él (index.css, texto-llega / texto-deja).
+            viaje && (section === key ? 'texto-llega' : viaje.de === key && 'texto-deja'),
             section === key
               ? `${SELECCIONADO} lg:border-transparent lg:bg-transparent lg:hover:bg-transparent`
               : 'border-line bg-surface text-ink hover:bg-surface-muted lg:border-transparent lg:bg-transparent lg:hover:bg-transparent',
@@ -322,7 +324,7 @@ export function PatientSidePanel({
           const item = to !== undefined ? (
             <Link
               to={`${basePath}${to}`} aria-current={section === key ? 'page' : undefined} data-fluido
-              onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && section !== key) ir(e.currentTarget) }}
+              onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && section !== key) ir(e.currentTarget, section) }}
               aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
           ) : (
             <button type="button" aria-current={section === key ? 'page' : undefined} data-fluido aria-label={colapsado ? key : undefined} onClick={() => onSection?.(key)} className={clase}>{contenido}</button>
