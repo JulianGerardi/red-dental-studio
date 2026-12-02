@@ -21,7 +21,7 @@ export function PatientBreadcrumb({ name, section, className }: {
 }) {
   const { id = 'john-smith' } = useParams()
   return (
-    <div className={cn('mb-4', className)}>
+    <div className={cn('miga-paciente mb-4', className)}>
       <Breadcrumb items={migasPaciente(name, `/patients/${id}`, section)} />
     </div>
   )

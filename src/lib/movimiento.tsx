@@ -27,7 +27,11 @@ function siguiente(prev: Deslizable, caja: Caja | null, viajar = true): Deslizab
 
 /** Sigue al ítem activo (`selector`, ej. `[aria-selected="true"]`); `clave` es lo que cambia la selección. */
 export function useIndicador(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown) {
-  const [estado, setEstado] = useState<Deslizable>(OCULTO)
+  return useSeguirActivo(ref, selector, clave)[0]
+}
+
+function useSeguirActivo(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown, inicial: Deslizable = OCULTO) {
+  const [estado, setEstado] = useState<Deslizable>(inicial)
   useLayoutEffect(() => {
     const cont = ref.current
     if (!cont) return
@@ -41,7 +45,33 @@ export function useIndicador(ref: RefObject<HTMLElement | null>, selector: strin
     for (const hijo of cont.children) ro.observe(hijo)
     return () => ro.disconnect()
   }, [ref, selector, clave])
-  return estado
+  return [estado, setEstado] as const
+}
+
+/* Un menú que se vuelve a montar con cada ruta (el del paciente): al hacer clic se anota de dónde a dónde va el activo, y
+   el menú nuevo hace ese viaje entero al aparecer (la página nueva se arma antes de que el viejo llegue a dibujar uno). */
+export type Viaje = { desde: Caja; hasta: Caja; de?: string; t: number }
+const viajes = new Map<string, Viaje>()
+const ultimas = new Map<string, Caja>()
+
+export function useIndicadorEntreRutas(ref: RefObject<HTMLElement | null>, selector: string, clave: unknown, memoria: string) {
+  const [viaje] = useState(() => {
+    const v = viajes.get(memoria)
+    viajes.delete(memoria)
+    return v && performance.now() - v.t < 1500 ? v : undefined
+  })
+  const caja0 = viaje?.hasta ?? ultimas.get(memoria)
+  const [estado] = useSeguirActivo(ref, selector, clave, caja0 ? { caja: caja0, visible: true, viaja: false } : OCULTO)
+  useEffect(() => { if (estado.caja) ultimas.set(memoria, estado.caja) }, [estado.caja, memoria])
+  /** Al hacer clic en el ítem `el` (`de`: el activo que deja). */
+  const ir = useCallback((el: HTMLElement, de?: string) => {
+    const cont = ref.current
+    const desde = ultimas.get(memoria)
+    if (!cont || !desde) return
+    const hasta = medir(cont, el)
+    if (!igual(desde, hasta)) viajes.set(memoria, { desde, hasta, de, t: performance.now() })
+  }, [ref, memoria])
+  return { estado, ir, viaje }
 }
 
 /** Resalta el ítem más cercano al puntero sobre `eje`, así los huecos entre ítems no lo apagan; un clic en el hueco va al
@@ -79,18 +109,32 @@ export function useHoverFluido(ref: RefObject<HTMLElement | null>, selector: str
 }
 
 /** El fondo que se mueve. Va primero adentro de un contenedor `relative`; los ítems, con `relative` para quedar arriba. */
-export function Deslizador({ estado, velocidad = 'rapida', className, radio }: {
+export function Deslizador({ estado, velocidad = 'rapida', className, radio, viaje }: {
   estado: Deslizable
+  /** El viaje que empezó el menú anterior (useIndicadorEntreRutas): lo sigue desde donde iba. */
+  viaje?: Viaje
   /** rapida: hover · lenta: el activo de tabs y del menú lateral, que viaja más lejos. */
   velocidad?: 'rapida' | 'media' | 'lenta'
   className?: string
   /** El radio del ítem que cubre, si no es el de la clase. */
   radio?: string
 }) {
+  const span = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = span.current
+    if (!viaje || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const css = getComputedStyle(document.documentElement)
+    const valor = css.getPropertyValue(velocidad === 'lenta' ? '--duracion-lenta' : velocidad === 'media' ? '--duracion-media' : '--duracion-rapida').trim()
+    // El build minifica `320ms` a `.32s`.
+    const dur = (parseFloat(valor) || 0.32) * (valor.endsWith('ms') ? 1 : 1000)
+    const pos = (c: Caja) => ({ transform: `translate(${c.x}px, ${c.y}px)`, width: `${c.w}px`, height: `${c.h}px` })
+    el.animate([pos(viaje.desde), pos(viaje.hasta)], { duration: dur, easing: css.getPropertyValue('--ease-fluido').trim() || 'ease-out' })
+  }, [viaje, velocidad])
   if (!estado.caja) return null
   const { x, y, w, h } = estado.caja
   return (
     <span
+      ref={span}
       aria-hidden
       className={cn(
         'pointer-events-none absolute top-0 left-0 ease-fluido',
