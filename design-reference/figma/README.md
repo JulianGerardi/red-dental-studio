@@ -1414,3 +1414,23 @@ panel se abre alineado al borde izquierdo). El resto ya cumplía.
 Filter. Se había sacado el 2026-09-09 y volvió el 2026-09-12 (`modulos/settings-accounts.md`); no se vuelve a proponer.
 
 **A validar con usuarios:** si en Scheduling el Filter se encuentra a la izquierda, lejos de Day / Week / Month.
+
+## Regla: los switches, en dos formas (2026-12-01)
+
+Julián preguntó si los switches estaban en la misma posición en todos lados. No: había cinco formas (rótulo arriba con
+Yes / No, fila con Yes / No, fila sin texto, switch adelante y texto atrás, columna de tabla). Quedan dos; es una regla
+de diseño, no pasa por red.dev (Julián: "diseño es la biblia").
+
+1. **En un formulario**, entre otros campos: rótulo arriba y el switch con su estado al lado (Yes / No, o Active /
+   Inactive en New room). `Toggle` con `label`.
+2. **En cualquier otro lugar** (fila de ajuste, fila de lista, opción suelta, menú): **el rótulo a la izquierda y el
+   switch después**; en una fila con título y bajada, el switch al borde derecho. Sin Yes / No: el switch ya dice si está
+   prendido. `Toggle inline` o `Toggle ariaLabel`.
+3. **En tablas**, como columna de estado: al final, antes del ⋮ (Settings › Ledger *Enabled*, Location › Rooms). Dos
+   excepciones con motivo: Working hours (al lado del día, porque prende o apaga la fila) y Predeterminations (primera
+   columna, porque es una selección, como una casilla).
+
+Cambian cuatro lugares: *Show plan history* (Insurance del paciente) e *Is clinical practitioner* (ficha del empleado)
+pasan a rótulo y switch; *Warn when the selected provider is not contracted* (Insurance defaults) y *Use this location as
+a billing provider* (Billing profile) pierden el Yes / No. Roles › Locations, Permissions y el Dark mode del menú ya
+estaban así.

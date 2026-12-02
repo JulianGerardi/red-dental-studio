@@ -255,3 +255,8 @@ vinculadas; si el destino real es otro (la ficha del subscriber), se cambia el `
 
 Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ver `design-reference/figma/README.md`
 (*Tablas estandarizadas v2*, 2026-11-24).
+
+## Show plan history: el rótulo primero (2026-12-01)
+
+El switch de la fila del título pasa a *Show plan history* y después el switch, como toda opción suelta (README, *Los
+switches, en dos formas*). Sigue en la fila del título: la pantalla no tiene acción principal y es una opción de vista.
