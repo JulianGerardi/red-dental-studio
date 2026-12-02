@@ -186,7 +186,7 @@ export function ResalteDeMenu() {
     cont.dataset.resalte = ''
     const actualizar = () => {
       let el = cont.querySelector<HTMLElement>('[data-highlighted]')
-      if (el && el.parentElement?.closest('[data-resalte]') !== cont) el = null
+      if (el && (el.parentElement?.closest('[data-resalte]') !== cont || el.getAttribute('aria-disabled') === 'true')) el = null
       if (el) setPeligro(el.dataset.variant === 'destructive')
       setEstado((p) => siguiente(p, el ? medir(cont, el) : null))
     }
