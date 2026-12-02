@@ -1,1 +1,1 @@
-claude/puntos-finos ceee0b8a2c98e808a008ad19ddcda8bfcc4910e7
+claude/botoneras-storybook 4e243778d1dc364e43ff6a3b0ed5b7d3b9966bc3
