@@ -36,47 +36,56 @@ export type MensajeToast = string | { titulo: string; texto: string }
 
 const DURA_CON_ACCION = 9000
 
-function mostrar(tipo: keyof typeof ICONO, mensaje: MensajeToast, accion?: AccionToast) {
+/** El dibujo del toast, sin sonner: lo usa `aviso` y lo muestra quieto el panel del login (login.md). */
+export function TarjetaAviso({ tipo, mensaje, accion, onCerrar }: {
+  tipo: keyof typeof ICONO
+  mensaje: MensajeToast
+  accion?: AccionToast
+  onCerrar?: () => void
+}) {
   const conTitulo = typeof mensaje !== 'string'
+  const boton = accion && (
+    <button
+      onClick={accion.onClick}
+      className={cn('text-dash-blue shrink-0 text-[13px] font-semibold whitespace-nowrap hover:underline', conTitulo && 'mt-1.5 self-start')}
+    >
+      {accion.label}
+    </button>
+  )
+  return (
+    <div className={cn('relative flex w-[360px] max-w-full gap-3 overflow-hidden rounded-xl border border-line bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(0_0_0/0.12)]', conTitulo ? 'items-start' : 'items-center')}>
+      {/* Con acción (Undo, ir a…), una barra cuenta el tiempo que queda; se frena con el mouse encima, como el toast. */}
+      {accion && (
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-dash-blue/40 motion-safe:animate-[tiempo-toast_9000ms_linear_forwards] [ol:hover_&]:[animation-play-state:paused]" />
+      )}
+      {ICONO[tipo]}
+      {conTitulo ? (
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[13px] font-semibold text-ink">{mensaje.titulo}</span>
+          <span className="mt-0.5 text-[13px] leading-snug text-ink-soft">{mensaje.texto}</span>
+          {boton}
+        </span>
+      ) : (
+        <>
+          <span className="min-w-0 flex-1 text-[13px] text-ink">{mensaje}</span>
+          {boton}
+        </>
+      )}
+      <button onClick={onCerrar} aria-label="Close" className="shrink-0 text-ink-muted hover:text-ink">
+        <X className="size-4" />
+      </button>
+    </div>
+  )
+}
+
+function mostrar(tipo: keyof typeof ICONO, mensaje: MensajeToast, accion?: AccionToast) {
   toast.custom(
-    (t) => {
-      const boton = accion && (
-        <button
-          onClick={() => { accion.onClick(); toast.dismiss(t) }}
-          className={cn('text-dash-blue shrink-0 text-[13px] font-semibold whitespace-nowrap hover:underline', conTitulo && 'mt-1.5 self-start')}
-        >
-          {accion.label}
-        </button>
-      )
-      return (
-        <div className={cn('relative flex w-[360px] gap-3 overflow-hidden rounded-xl border border-line bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(0_0_0/0.12)]', conTitulo ? 'items-start' : 'items-center')}>
-          {/* Con acción (Undo, ir a…), una barra cuenta el tiempo que queda; se frena con el mouse encima, como el toast. */}
-          {accion && (
-            <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-dash-blue/40 motion-safe:animate-[tiempo-toast_9000ms_linear_forwards] [ol:hover_&]:[animation-play-state:paused]" />
-          )}
-          {ICONO[tipo]}
-          {conTitulo ? (
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[13px] font-semibold text-ink">{mensaje.titulo}</span>
-              <span className="mt-0.5 text-[13px] leading-snug text-ink-soft">{mensaje.texto}</span>
-              {boton}
-            </span>
-          ) : (
-            <>
-              <span className="min-w-0 flex-1 text-[13px] text-ink">{mensaje}</span>
-              {boton}
-            </>
-          )}
-          <button
-            onClick={() => toast.dismiss(t)}
-            aria-label="Close"
-            className="shrink-0 text-ink-muted hover:text-ink"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      )
-    },
+    (t) => (
+      <TarjetaAviso
+        tipo={tipo} mensaje={mensaje} onCerrar={() => toast.dismiss(t)}
+        accion={accion && { label: accion.label, onClick: () => { accion.onClick(); toast.dismiss(t) } }}
+      />
+    ),
     /* Con acción dura más: hay que darle tiempo al usuario a decidir. */
     accion ? { duration: DURA_CON_ACCION } : undefined,
   )

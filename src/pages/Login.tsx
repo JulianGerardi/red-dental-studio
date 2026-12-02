@@ -1,188 +1,56 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Mail, Lock, GalleryVerticalEnd, CalendarRange, Wallet, Check } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, GalleryVerticalEnd } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Pill, type PillTone } from '@/components/ui/pill'
-import { Panel } from '@/components/dashboard/primitives'
-import { EVENTS, type ApptState } from '@/components/scheduling/calendar-data'
-import { MOVIMIENTOS, conSaldo, moneda, GUARANTOR } from '@/data/ledger'
-import { MANDIBULAR } from '@/data/odontogram'
+import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
+import { TarjetaAviso } from '@/components/ui/toaster'
+import { Panel } from '@/components/dashboard/primitives'
+import { StatStrip } from '@/components/dashboard/StatStrip'
+import { AppointmentRow } from '@/components/dashboard/DashboardRows'
+import { DIAS, pendientesDeLlegar } from '@/components/dashboard/dashboard-data'
+import { moneda } from '@/data/ledger'
 
-/* Figma 3749:72258. Ver design-reference/figma/modulos/login.md.
-   El panel de la izquierda lo pinta azul liso; acá lleva widgets propios con
-   datos reales de la app (misma fuente que Scheduling/Ledger/Dental
-   Assessment) en vez de una captura de pantalla -eso se probó y no convenció:
-   se veía como una foto recortada, no como parte del producto-.
-
-   Julián pidió volver a este camino (componentes armados a mano, no capturas)
-   pero con "otro estilo": la primera versión tenía texto a 7-12px, ilegible.
-   Acá los mismos datos van más grandes, con el componente Pill real de la
-   app para los estados en vez de badges de un solo uso. */
+/* Figma 3749:72258. El panel izquierdo muestra el Dashboard real y un aviso por slide sobre el fondo Celeste: ver
+   design-reference/figma/modulos/login.md ("Video: tres direcciones" y "A: ritmo y fondos"). */
 const PITCH = [
-  {
-    lead: 'Your whole day,', acento: 'at a glance.',
-    nota: 'Appointments, rooms and the waiting list together from the first coffee.',
-    icon: CalendarRange,
-  },
-  {
-    lead: 'Every charge,', acento: 'accounted for.',
-    nota: 'Charges, insurance and payments running on one balance you can trust.',
-    icon: Wallet,
-  },
-  {
-    lead: 'Chart a tooth', acento: 'in one click.',
-    nota: 'Findings land on the piece you are already looking at.',
-    icon: Check,
-  },
+  { lead: 'Your whole day,', acento: 'at a glance.', nota: 'Appointments, rooms and the waiting list together from the first coffee.' },
+  { lead: 'Chart a tooth', acento: 'in one click.', nota: 'Findings land on the piece you are already looking at.' },
+  { lead: 'Every charge,', acento: 'accounted for.', nota: 'Charges, insurance and payments running on one balance you can trust.' },
 ]
 
-/* Fila compartida por Agenda y Ledger -mismo recorte: avatar/ícono + texto +
-   etiqueta- para que las tres tarjetas se sientan una sola familia visual. */
-export function Fila({
-  avatar, titulo, subtitulo, delay, children,
-}: {
-  avatar: React.ReactNode
-  titulo: string
-  subtitulo: string
-  delay: number
-  children?: React.ReactNode
-}) {
+/** Cuánto dura cada slide, en ms: lo usan el cambio de slide, el aviso y la barra. */
+export const RITMO = 3800
+
+const TURNOS = pendientesDeLlegar(DIAS['28-02-2026']!)
+const NOAH = TURNOS.find((t) => t.name === 'Noah James') ?? TURNOS[0]!
+const AVISOS = [
+  `${NOAH.name} checked in · ${NOAH.operatory}`,
+  'Crown charted on tooth 19 · John Smith',
+  `Payment of ${moneda(120)} posted · John Smith`,
+]
+
+/** El Dashboard quieto, esfumado abajo, y el aviso del slide (entra, se queda y sale en un ciclo de `RITMO`). */
+/* El Dashboard va a su ancho real (600px) y se achica con scale: entra la tira entera y no domina el panel (login.md). */
+export function DiaEnVivo({ slide }: { slide: number }) {
   return (
-    <div
-      style={{ animationDelay: `${delay}ms` }}
-      className="motion-safe:animate-[login-fila_5.2s_ease-out_infinite] flex items-center gap-3 rounded-xl border border-line-soft px-3.5 py-3"
-    >
-      {avatar}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-bold text-ink">{titulo}</span>
-        <span className="block truncate text-[11px] text-ink-faint">{subtitulo}</span>
-      </span>
-      {children}
+    <div className="relative min-h-[400px] w-full flex-1">
+      <div
+        inert
+        aria-hidden
+        className="absolute top-1/2 left-1/2 flex w-[600px] -translate-1/2 scale-[0.62] flex-col gap-3 rounded-xl xl:scale-[0.78] 2xl:scale-[0.82] bg-surface/70 p-3 shadow-[0_24px_60px_rgb(29_86_188/0.12)] ring-1 ring-line-soft [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
+      >
+        <StatStrip />
+        <Panel title={<>Appointments <Globo n={TURNOS.length} texto={['appointment to check in', 'appointments to check in']} sinTooltip /></>} bodyClassName="gap-1">
+          {TURNOS.slice(0, 4).map((a) => <AppointmentRow key={`${a.name}${a.time}`} appt={{ ...a, accion: 'Check in' }} />)}
+        </Panel>
+      </div>
+      <div key={slide} style={{ animationDuration: `${RITMO}ms` }} className="absolute top-[calc(50%+110px)] left-1/2 flex w-full max-w-[480px] -translate-x-1/2 justify-center px-3 xl:top-[calc(50%+150px)] 2xl:top-[calc(50%+160px)] motion-safe:animate-[login-aviso-ciclo_linear_both]">
+        <TarjetaAviso tipo="ok" mensaje={AVISOS[slide]!} />
+      </div>
     </div>
   )
 }
-
-const ESTADO_TONO: Record<ApptState, PillTone> = {
-  Proposed: 'warning',
-  'Check-in': 'success',
-  Booked: 'info',
-  'In progress': 'purple',
-  Fulfilled: 'success',
-  'No-show': 'neutral',
-  Cancelled: 'neutral',
-}
-
-/** Turnos del día, salidos del mismo `EVENTS` que dibuja el calendario. Mismo
-    `Panel` que usa el resto del sistema -no una tarjeta propia-, así el
-    encabezado, el radio y la sombra son un componente y no una imitación. */
-export function PanelAgenda() {
-  const filas = EVENTS.slice(0, 3)
-  return (
-    <Panel
-      title="Today's Appointments"
-      controls={<span className="text-dash-blue shrink-0 text-[12px] font-semibold">{EVENTS.length} today</span>}
-      bodyClassName="gap-2"
-    >
-      {filas.map((e, i) => (
-        <Fila
-          key={e.patient}
-          delay={i * 320}
-          avatar={
-            <span className="bg-dash-blue/10 text-dash-blue flex size-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold">
-              {e.patient.split(' ').slice(0, 2).map((p) => p[0]).join('')}
-            </span>
-          }
-          titulo={e.patient}
-          subtitulo={`${e.room} · ${e.reason}`}
-        >
-          <Pill tone={ESTADO_TONO[e.state]} size="sm" className="shrink-0">{e.state}</Pill>
-        </Fila>
-      ))}
-    </Panel>
-  )
-}
-
-/** Las últimas líneas del ledger, con el saldo que corre de verdad. */
-export function PanelLedger() {
-  const filas = conSaldo(MOVIMIENTOS).slice(-3)
-  const saldo = MOVIMIENTOS.reduce((a, m) => a + m.monto, 0)
-  return (
-    <Panel
-      title="Ledger"
-      controls={<span className="text-dash-blue shrink-0 truncate text-[12px] font-semibold">{GUARANTOR}</span>}
-      bodyClassName="gap-2"
-    >
-      {filas.map((m, i) => (
-        <Fila
-          key={m.id}
-          delay={i * 320}
-          avatar={
-            <span className="text-dash-blue flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-[9px] font-bold">
-              {m.codigo === '—' ? m.tipo.slice(0, 3).toUpperCase() : m.codigo}
-            </span>
-          }
-          titulo={m.descripcion}
-          subtitulo={m.provider}
-        >
-          <span className={cn('shrink-0 text-[12px] font-semibold tabular-nums', m.monto < 0 ? 'text-dash-ok-fg' : 'text-ink')}>
-            {moneda(m.monto)}
-          </span>
-        </Fila>
-      ))}
-      <div className="mt-1 flex items-center justify-between rounded-xl bg-page-background px-3.5 py-3">
-        <span className="text-[11px] text-ink-muted">Balance due</span>
-        <span className="text-dash-blue text-[16px] leading-none font-extrabold tabular-nums">{moneda(saldo)}</span>
-      </div>
-    </Panel>
-  )
-}
-
-/* Las piezas que el panel marca como cargadas. Fijas a propósito: es una
-   vitrina, no el odontograma real. */
-const CARGADAS = new Set([19, 30, 32])
-
-/** La arcada inferior, llenándose diente por diente. */
-export function PanelOdontograma() {
-  return (
-    <Panel title="Dental assessment" controls={<span className="text-dash-blue shrink-0 text-[12px] font-semibold">Mandibular</span>} bodyClassName="gap-3">
-      <div className="flex justify-between gap-1">
-        {MANDIBULAR.map((n, i) => (
-          <span
-            key={n}
-            style={{ animationDelay: `${i * 90}ms` }}
-            className={cn(
-              'motion-safe:animate-[login-diente_5.2s_ease-out_infinite] flex h-9 flex-1 items-end justify-center rounded-[6px] pb-1 text-[8px] font-bold',
-              CARGADAS.has(n) ? 'bg-dash-blue text-white' : 'bg-surface-slate text-ink-faint',
-            )}
-          >
-            {n}
-          </span>
-        ))}
-      </div>
-      <div className="flex flex-col gap-2">
-        {[
-          { code: 'D2740', label: 'Crown – porcelain/ceramic', pieza: 'Tooth 19 · ML' },
-          { code: 'D7240', label: 'Removal of impacted tooth', pieza: 'Tooth 32 · DL' },
-        ].map((f, i) => (
-          <Fila
-            key={f.code}
-            delay={1400 + i * 320}
-            avatar={
-              <span className="text-dash-blue flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-[9px] font-bold">
-                {f.code}
-              </span>
-            }
-            titulo={f.label}
-            subtitulo={f.pieza}
-          />
-        ))}
-      </div>
-    </Panel>
-  )
-}
-
-const WIDGETS = [PanelAgenda, PanelLedger, PanelOdontograma]
 
 export default function Login() {
   const navigate = useNavigate()
@@ -192,71 +60,44 @@ export default function Login() {
   const [slide, setSlide] = useState(0)
 
   useEffect(() => {
-    const id = setInterval(() => setSlide((s) => (s + 1) % PITCH.length), 5200)
+    const id = setInterval(() => setSlide((s) => (s + 1) % PITCH.length), RITMO)
     return () => clearInterval(id)
-  }, [])
-
-  const activo = PITCH[slide]
-  const Widget = WIDGETS[slide]
+  }, [slide])
 
   return (
     <div className="flex min-h-svh bg-surface">
-      {/* Panel del Figma: azul de punta a punta. */}
-      <div className="relative hidden w-[46%] shrink-0 flex-col items-center overflow-hidden bg-[linear-gradient(150deg,#1d56bc_0%,#2f74f5_45%,#0043c7_100%)] px-10 py-12 lg:flex">
-        <span aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-[420px] rounded-full bg-white/10 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -right-32 -bottom-32 size-[420px] rounded-full bg-white/10 blur-3xl" />
+      <div className="relative hidden w-[46%] shrink-0 flex-col items-center overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] px-10 py-12 lg:flex">
+        <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
 
-        {/* 150px, no 120: a dos líneas de título (32px) más dos de bajada
-            (13px) llegan a ~128px -con 120 el texto largo desbordaba el
-            cuadro un poco distinto en cada slide, y por eso se veía
-            "desalineado" al pasar de uno a otro. Con `absolute inset-0` los
-            tres arrancan del mismo borde superior; lo único que cambiaba
-            era cuánto se salían por abajo. */}
+        {/* Alto fijo: los tres textos arrancan del mismo borde y no saltan al cambiar (login.md). */}
         <div className="relative h-[150px] w-full max-w-[420px] shrink-0 text-center">
           {PITCH.map((p, i) => (
             <div
               key={p.lead}
-              className={cn(
-                'absolute inset-0 transition-[opacity,transform] duration-700 ease-out',
-                i === slide ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2',
-              )}
+              className={cn('absolute inset-0 transition-[opacity,transform] duration-300 ease-out', i === slide ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2')}
             >
-              <p className="text-[32px] leading-[1.15] font-bold text-white">
+              <p className="text-[32px] leading-[1.15] font-bold text-ink">
                 {p.lead}
                 <br />
-                <span className="text-white/70">{p.acento}</span>
+                <span className="text-dash-blue">{p.acento}</span>
               </p>
-              <p className="mx-auto mt-3 max-w-[340px] text-[13px] leading-relaxed text-white/70">{p.nota}</p>
+              <p className="mx-auto mt-3 max-w-[340px] text-[13px] leading-relaxed text-ink-muted">{p.nota}</p>
             </div>
           ))}
         </div>
 
-        {/* flex-1 + items-center centra este bloque en el alto que sobra,
-            que cambia según el widget (el odontograma es más alto que el
-            ledger). La insignia va en un wrapper propio -relative, sin
-            flex-1- que se ajusta al tamaño real del widget: antes colgaba
-            directo de este contenedor externo, así que quedaba anclada a SU
-            esquina -no a la de la tarjeta-, y con espacio de sobra arriba
-            terminaba flotando cerca del título de arriba en vez de pegada
-            a la tarjeta. */}
-        <div className="flex w-full max-w-[360px] min-h-0 flex-1 items-center justify-center">
-          <div key={slide} className="relative w-full motion-safe:animate-[login-fila_600ms_ease-out]">
-            <Widget />
-            <span className="text-dash-blue absolute -top-3 -left-3 flex size-9 items-center justify-center rounded-full bg-white shadow-[0_10px_24px_rgb(9_20_54/0.25)]">
-              <activo.icon className="size-4" />
-            </span>
-          </div>
-        </div>
+        <DiaEnVivo slide={slide} />
 
+        {/* Barras que se llenan con el tiempo del slide, como en Dub (login.md). */}
         <div className="relative mt-4 flex shrink-0 items-center gap-1.5">
           {PITCH.map((p, i) => (
-            <button
-              key={p.lead}
-              type="button"
-              onClick={() => setSlide(i)}
-              aria-label={`Show ${p.acento}`}
-              className={cn('h-1 rounded-full transition-all duration-500', i === slide ? 'w-8 bg-white' : 'w-5 bg-white/35')}
-            />
+            <button key={p.lead} type="button" onClick={() => setSlide(i)} aria-label={`Show ${p.acento}`} className="relative h-1 w-10 overflow-hidden rounded-full bg-dash-blue/15">
+              <span
+                key={slide}
+                style={i === slide ? { animationDuration: `${RITMO}ms` } : undefined}
+                className={cn('absolute inset-y-0 left-0 bg-dash-blue', i < slide ? 'w-full' : i === slide ? 'w-full motion-safe:animate-[login-barra_linear_both]' : 'w-0')}
+              />
+            </button>
           ))}
         </div>
       </div>

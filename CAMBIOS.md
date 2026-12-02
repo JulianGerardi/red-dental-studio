@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Login: el panel muestra el Dashboard de la app con un aviso por slide ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+- El panel de la izquierda pasa a celeste (`info-subtle` → `info-strong-bg`) y muestra el Dashboard real (`StatStrip` +
+  `Panel` con `AppointmentRow`) a 600px, achicado con `scale` según el ancho. Cada 3,8s entra un aviso: check in,
+  diente cargado y pago. Las barras de abajo se llenan con el slide y se pueden clickear.
+- Salen `PanelAgenda`, `PanelLedger`, `PanelOdontograma` y la `Fila` del login (no eran piezas de la app).
+- `ui/toaster` exporta `TarjetaAviso`, el dibujo del toast sin sonner. `aviso` lo sigue usando igual. Detalle en `login.md`.
+
 ### Notifications: rango en el calendario del filtro de fecha ([#330](https://github.com/JulianGerardi/red-dental-studio/pull/330))
 - `DateNav` suma `rango` y `hasta`: dos clics en el calendario arman un rango y `onChange(desde, hasta?)` lo devuelve.
   Sin `rango` no cambia (Dashboard y Scheduling). Las flechas corren el rango entero; Today vuelve a un día.
