@@ -46,5 +46,6 @@
   "components/clinical/dental/DientesSuperficies.tsx#DientesSuperficies": "Teeth & surface de Lab order y Treatment (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
   "components/clinical/TreatmentPanel.tsx#Respuesta": "Interna de QuestionBlock: se ve en sus stories.",
   "components/clinical/TreatmentPlanList.tsx#BarraAvance": "Parte de PlanCard y de Progress en Treatment (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
-  "components/clinical/TreatmentPlanList.tsx#AllTreatment": "Encabezado del panel de planes (Overview y Treatment, 2026-12-02): story pendiente hasta que Julián pida documentar la tanda."
+  "components/clinical/TreatmentPlanList.tsx#AllTreatment": "Encabezado del panel de planes (Overview y Treatment, 2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
+  "components/ui/date-picker.tsx#PartesFecha": "Partes internas del trigger de DatePicker, DateFilter y DateField: se ven en sus stories."
 }
