@@ -1470,7 +1470,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 filas={paginaSueltos.visibles}
                 seleccion={seleccion}
                 onSeleccion={setSeleccion}
-                acciones={(p) => accionesDe(p.estado, 'sin-plan').map((g) => g.map((i) => (conEncuentroSeccion ? i : { ...i, bloqueada: true, motivo: SIN_ENCUENTRO })))}
+                acciones={(p) => accionesDe(p.estado, 'sin-plan').map((g) => g.map((i) => (conEncuentroSeccion || i.accion === 'edit' ? i : { ...i, bloqueada: true, motivo: SIN_ENCUENTRO })))}
                 onAccion={elegirAccion(true)}
                 detalle={detalle()}
                 abiertas={noAsignadas.abiertas}

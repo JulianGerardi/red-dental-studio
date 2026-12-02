@@ -456,3 +456,9 @@ moleste a quien sólo miró precios (sólo salta si algo cambió).
    editar (`MoneyInput comoTexto`). Filas más bajas, como red.dev.
 3. **Filter de la lista** como el del resto: con su ancho (antes estirado a toda la columna) y **sin selección al
    entrar** (antes Active + Inactive, y el botón azul con "2"). Se ven todos con su punto; los archivados en gris.
+
+## Coverage tables: Edit en el ⋮ (2026-12-02)
+
+Guía de botoneras de Julián (punto 1.2: Edit siempre primero). El ⋮ de cada coverage table decía sólo *Deactivate* y
+*Delete*; ahora arranca con **Edit**, que abre la tabla en el editor, como Fee schedules. Consents sigue sin Edit: es la
+única excepción de la guía (2.11), la plantilla se edita al elegirla. `ItemLista` suma `onEditar` para esto.

@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Edit en los ⋮ que faltaban, según la guía de botoneras
+- Settings › Coverage tables: el ⋮ arranca con *Edit* (abre la tabla). `settings/ListaEditor` › `ItemLista` suma
+  `onEditar`; Consents no lo usa (excepción de la guía).
+- Patients › Today Appointments: *Edit appointment* primero y *Edit patient* después (la fila es una cita).
+- Treatment plan › Unassigned items: sin encuentro en curso, *Edit* queda habilitado (antes se apagaba con el resto).
+
 ### Discard con el mismo ícono en todos los ⋮ y la nota clínica se ve (*View*), no se edita ([#319](https://github.com/JulianGerardi/red-dental-studio/pull/319))
 - `clinical/ConsentBlock`: *Discard* del consentimiento pasa de `Archive` a `CircleX`, como el del plan y los
   procedimientos.

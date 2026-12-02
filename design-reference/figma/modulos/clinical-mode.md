@@ -5479,3 +5479,9 @@ Comentarios de Julián sobre el ⋮ del caso:
   ícono en todos los menús.
 - **Patient Summary: la nota clínica se ve, no se edita.** El ⋮ de cada encuentro dice *View* con el ojo (decía *Edit*
   con el lápiz); abre la misma nota que antes.
+
+## Edit nunca gris en Unassigned items (2026-12-02)
+
+Guía de botoneras de Julián (punto 1.2: *Edit va siempre primero, siempre habilitado y nunca gris*). Sin encuentro en
+curso, el ⋮ de un procedimiento de *Unassigned items* apagaba todo, Edit incluido; ahora Edit queda habilitado y el
+resto sigue gris con su motivo.
