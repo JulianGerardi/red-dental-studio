@@ -1312,6 +1312,13 @@ como una alerta al lado del vencimiento en rojo.
 
 **A validar con usuarios:** si el punto se entiende como "hay un documento para revisar" y no como "algo salió mal".
 
+## Los PDF de Pending task no abrían (2026-12-02)
+
+Pedido de Julián: los documentos de Pending task no abrían. El renombrado de *Pages* a *Screens* del Storybook
+(f1729b17f) cambió también el árbol de páginas del PDF que arma `pdfDeDocumento` (`/Type /Pages` pasó a `/Type /Screens`),
+y el visor no encontraba ninguna página. Vuelve a `/Pages`. De paso, el mismo renombrado había cambiado el rótulo
+*Pages* del control de paginación del Builder y la story `ManyPages` de *Pagination*: vuelven a su nombre.
+
 ## CC y TR del turno con la pill de Clinical mode (2026-12-01)
 
 Pedido de Julián: en la Waiting room, CC y TR no se veían como en el header de Clinical mode. Eran chips a mano
