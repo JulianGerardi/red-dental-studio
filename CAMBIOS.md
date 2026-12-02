@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Notifications: el filtro de fecha es la `DateNav` del Dashboard ([#329](https://github.com/JulianGerardi/red-dental-studio/pull/329))
+- La fila de pestañas usa `DateNav` (`‹ Today ›` + día con calendario), la misma pieza de Dashboard y Scheduling, en modo
+  filtro (`vacio="All dates"` + `onClear`). Filtra un día; salen el rango y los atajos (*Last 7 days*…).
+- Vacío: *No notifications on this day* y *Clear date*. `DateFilter` queda sin uso en la app: no usarlo en pantallas
+  nuevas; para filtrar por fecha, `DateNav`.
+
 ### Clinical Mode: Extraoral e Intraoral sin scroll de más ([#327](https://github.com/JulianGerardi/red-dental-studio/pull/327))
 - La lista de findings de `ExamLayout` (la de 70vh) pasa a `relative`: los `sr-only` de las `FindingCard` quedaban fuera
   del recorte y estiraban la página con una franja blanca. Regla: un contenedor con `overflow` que tenga hijos
