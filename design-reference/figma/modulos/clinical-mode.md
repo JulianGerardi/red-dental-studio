@@ -5485,3 +5485,17 @@ Comentarios de Julián sobre el ⋮ del caso:
 Guía de botoneras de Julián (punto 1.2: *Edit va siempre primero, siempre habilitado y nunca gris*). Sin encuentro en
 curso, el ⋮ de un procedimiento de *Unassigned items* apagaba todo, Edit incluido; ahora Edit queda habilitado y el
 resto sigue gris con su motivo.
+
+## Treatment Plan: la categoría fuera de Planning va en la fila de datos (2026-12-02)
+
+Pedido de Julián (captura de Restorative Plan, Waiting for consent): el bloque de sólo lectura de *Treatment plan
+category* quedaba con el rótulo negro y el valor suelto, lejos. Fuera de Planning la categoría pasa a ser un dato más del
+encabezado (`EncabezadoFicha`): *Created on · Created by · Total amount · Treatment plan category*, con el mismo rótulo
+gris y valor. En Planning sigue siendo el combo obligatorio al lado de las notas; fuera de Planning las notas quedan solas
+en la primera columna, del mismo ancho.
+
+## Treatment Plan: Collapse all / Expand all en el rail (2026-12-02)
+
+Pedido de Julián: el mismo control del Ledger (`BotonExpandirTodo`) debajo del buscador del rail, para plegar o
+desplegar todas las fechas. Misma regla que el Ledger: aparece desde que hay una fecha abierta; *Expand all* mientras
+quede alguna cerrada. Buscando no se muestra (todo queda abierto).

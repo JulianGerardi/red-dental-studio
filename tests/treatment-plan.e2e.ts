@@ -228,7 +228,8 @@ test('las filas del caso y las sueltas se despliegan con su detalle', async ({ a
   await screen.getByRole('tab', 'Records').tap()
   await screen.getByText(/^D0120 Periodic oral evaluation$/).first().tap()
   await expect(screen.getByText('No treatment linked.')).toBeVisible()
-  await expect(screen.getByRole('button', 'Collapse all')).toBeVisible()
+  // El primero es el del rail (las fechas); el de las filas va después.
+  await expect(screen.getByRole('button', 'Collapse all').last()).toBeVisible()
 
   const planes = screen.getByRole('navigation', 'Treatment plans')
   // Las fechas del rail arrancan plegadas: se busca el caso.

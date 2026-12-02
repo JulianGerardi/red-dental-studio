@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Treatment Plan: categoría en la fila de datos y Collapse all / Expand all en el rail ([#321](https://github.com/JulianGerardi/red-dental-studio/pull/321))
+- Fuera de Planning, *Treatment plan category* pasa a la fila de datos del encabezado del caso (`EncabezadoFicha`):
+  *Created on · Created by · Total amount · Treatment plan category*. En Planning sigue el combo obligatorio.
+- Rail de Treatment Plan: el `BotonExpandirTodo` del Ledger debajo del buscador, para plegar o desplegar todas las
+  fechas. Misma regla que el Ledger (aparece con alguna fecha abierta); buscando no se muestra.
+- e2e: en Records hay dos *Collapse all* (rail y filas); `treatment-plan.e2e.ts` toma el de las filas con `.last()`.
+
 ### Edit en los ⋮ que faltaban, según la guía de botoneras ([#320](https://github.com/JulianGerardi/red-dental-studio/pull/320))
 - Settings › Coverage tables: el ⋮ arranca con *Edit* (abre la tabla). `settings/ListaEditor` › `ItemLista` suma
   `onEditar`; Consents no lo usa (excepción de la guía).

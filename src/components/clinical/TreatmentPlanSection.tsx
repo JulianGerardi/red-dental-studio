@@ -524,7 +524,20 @@ export function Rail({
     /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
        la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
     <nav aria-label="Treatment plans" className="w-full shrink-0 self-start lg:w-[340px]">
-      <PanelLista titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}>
+      <PanelLista
+        titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}
+        /* El Collapse all / Expand all del Ledger para las fechas; buscando, todo queda abierto. */
+        pestanas={!q.trim() && fechas.some((f) => abiertas.includes(f)) && (
+          <div className="flex justify-end">
+            <BotonExpandirTodo
+              todasAbiertas={fechas.every((f) => abiertas.includes(f))}
+              hayAlgunaAbierta
+              onExpandirTodo={() => setAbiertas(fechas)}
+              onColapsarTodo={() => setAbiertas([])}
+            />
+          </div>
+        )}
+      >
         {!q.trim() && (
           <ItemLista
             nombre="Unassigned items"
@@ -937,6 +950,8 @@ export function VistaCaso({
                 ${caso.total}<ChevronRight className="size-3.5" aria-hidden />
               </button>
             )],
+            /* Fuera de Planning la categoría es un dato más de la fila. Ver clinical-mode.md (2026-12-02). */
+            ...(!planificando ? [['Treatment plan category', categoria || '—'] as [string, string]] : []),
           ]}
           acciones={(
             <TooltipProvider delayDuration={150}>
@@ -977,9 +992,9 @@ export function VistaCaso({
         />
 
         {!colapsado && (<>
-        {/* Campos de a dos, del mismo ancho: la categoría (combo mientras se planea) y las notas. */}
+        {/* Campos de a dos, del mismo ancho: la categoría (combo, sólo en Planning) y las notas. */}
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {planificando ? (
+          {planificando && (
             <SelectField
               label="Treatment plan category"
               required
@@ -987,11 +1002,6 @@ export function VistaCaso({
               onChange={setCategoria}
               options={CATEGORIAS}
             />
-          ) : (
-            <div>
-              <span className="block text-xs font-medium text-ink">Treatment plan category</span>
-              <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
-            </div>
           )}
           <div className="min-w-0">
             <span className="block text-xs font-medium text-ink">
