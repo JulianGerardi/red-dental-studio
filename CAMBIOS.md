@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Figma: las pestañas ya no salen todas azules (#PR)
+### Figma: las pestañas ya no salen todas azules ([#334](https://github.com/JulianGerardi/red-dental-studio/pull/334))
 - `scripts/figma/serializar.mjs`: un `clip-path: inset(<px>)` (la `CapaActiva` de `ui/tabs` y `ClinicalToolbar`) pasa a
   una caja del tamaño del recorte con `overflow: hidden`. Las capturas nuevas muestran sólo la pestaña elegida en azul.
 - En el Figma *Screens & Flows* se corrigieron en el lugar las 445 capas de las 13 páginas con pestañas. Sin cambios en
