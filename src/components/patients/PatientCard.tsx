@@ -1,10 +1,9 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
-import { Mail, Pencil } from 'lucide-react'
+import { Eye, Mail, Pencil, PowerOff } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { STATUS_TONO, type PatientRow } from '@/components/patients/PatientsTable'
 import { Avatar } from '@/components/ui/avatar'
 import { clavePacienteFoto, fotoGuardada } from '@/lib/usePhoto'
@@ -17,13 +16,16 @@ import { clavePacienteFoto, fotoGuardada } from '@/lib/usePhoto'
    sombra suave. */
 
 export function PatientCard({
-  row, onEdit, menuAbierto,
+  row, onEdit, onDeactivate, menuAbierto,
 }: {
   row: PatientRow
   onEdit: (row: PatientRow) => void
+  /** Sólo con el paciente Active, como en red.dev. */
+  onDeactivate?: (row: PatientRow) => void
   /** Sólo para las stories: el ⋮ abierto. */
   menuAbierto?: boolean
 }) {
+  const navigate = useNavigate()
   return (
     <article className={cn(TARJETA_INTERNA, 'flex items-center gap-2.5 p-2.5')}>
       <Avatar initials={row.initials} photo={fotoGuardada(clavePacienteFoto(row.id))} />
@@ -43,9 +45,12 @@ export function PatientCard({
         </span>
       </span>
       <RowActionsMenu label={row.name} className="shrink-0" abierto={menuAbierto}>
-        <DropdownMenuItem onSelect={() => onEdit(row)}>
-          <Pencil className="size-4 shrink-0" /> Edit patient
-        </DropdownMenuItem>
+        {/* El ⋮ de red.dev: Overview, Edit y Deactivate patient (patients.md, 2026-12-02). */}
+        <RowActionsItems items={[
+          { label: 'Overview', icon: Eye, onSelect: () => navigate(`/patients/${row.id}`) },
+          { label: 'Edit patient', icon: Pencil, onSelect: () => onEdit(row) },
+          ...(row.status === 'Active' && onDeactivate ? [{ label: 'Deactivate patient', icon: PowerOff, onSelect: () => onDeactivate(row) }] : []),
+        ]} />
       </RowActionsMenu>
     </article>
   )

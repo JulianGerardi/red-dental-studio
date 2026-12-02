@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Patients: el ⋮ de Today Appointments y Recent patients como en red.dev ([#323](https://github.com/JulianGerardi/red-dental-studio/pull/323))
+- **Today Appointments** (`AppointmentCardCompacta`): *Edit patient* y después *Edit appointment*, el orden de red.dev
+  (antes al revés por la guía de botoneras). Título *Actions* estándar, sin el *Appointment* de red.
+- **Recent patients** (`PatientCard`): *Overview* (va a la ficha) · *Edit patient* │ *Deactivate patient*, éste sólo con
+  el paciente Active. Desactivar lo pasa a Inactive con toast y Undo: `setStatus(id, status)` nuevo en `patientsStore`;
+  `RecentPatientsPanel` y `PatientCard` suman `onDeactivate` (opcional).
+- `ui/row-actions-menu`: *Overview* entra al bloque de acceso (va con Edit, antes de la línea). *Deactivate* en color
+  normal, como el resto de la app (red lo pinta en rojo).
+- Detalle y anomalías: `design-reference/figma/modulos/patients.md` (2026-12-02, segunda vuelta).
+
 ### Clinical Mode: ROS, Physical y Treatment completos ([#322](https://github.com/JulianGerardi/red-dental-studio/pull/322))
 - **ROS y Physical** (`clinical/CondicionesExam`, datos en `data/examenesCondiciones.ts`): las categorías y condiciones de
   red.dev, Negative / Positive con descripción (300), *Mark Category as Negative* y *Negative All Categories* (casillas),

@@ -12,10 +12,11 @@ import { cn } from '@/lib/utils'
 /* Recent patients, en la barra de Patients: 4 cards fijas y "Show N more" al pie (patients.md, 2026-11-30). */
 export const LIMITE_RECIENTES = 4
 
-export function RecentPatientsPanel({ patients, onEdit, limit = LIMITE_RECIENTES, className }: {
+export function RecentPatientsPanel({ patients, onEdit, onDeactivate, limit = LIMITE_RECIENTES, className }: {
   /** Los recientes, ya recortados (en la app, los 10 primeros del store). */
   patients: PatientRow[]
   onEdit: (row: PatientRow) => void
+  onDeactivate?: (row: PatientRow) => void
   /** Cuántas cards se ven antes de "Show N more". */
   limit?: number
   className?: string
@@ -37,7 +38,7 @@ export function RecentPatientsPanel({ patients, onEdit, limit = LIMITE_RECIENTES
         />
       ) : (
         <ShowMore total={filtrados.length} limit={limit} label="recent patients" enCaja alPie className="flex flex-col gap-2">
-          {(n) => filtrados.slice(0, n).map((r) => <PatientCard key={r.id} row={r} onEdit={onEdit} />)}
+          {(n) => filtrados.slice(0, n).map((r) => <PatientCard key={r.id} row={r} onEdit={onEdit} onDeactivate={onDeactivate} />)}
         </ShowMore>
       )}
     </Panel>
