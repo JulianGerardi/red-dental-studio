@@ -693,3 +693,17 @@ recent patient". Eligió dejar los dos igual que red, por encima de la guía de 
 
 **A validar con usuarios:** si recepción busca *Deactivate* desde Recent patients o lo espera también en la tabla, que hoy
 sólo tiene *Edit*.
+
+## Today Appointments y Recent patients: vuelve la guía de botoneras (2026-12-02, tercera vuelta)
+
+Julián notó que el Dashboard tenía *Edit appointment* primero y Today Appointments al revés, y pidió revisar la *Guía de
+botoneras de acciones (menú ⋮)*. La guía lo resuelve (punto 2.15) y reemplaza a la segunda vuelta:
+
+1. **Today Appointments:** *Edit appointment* · *Edit patient*, igual que el Dashboard: la fila es una cita, su acción va
+   primero. Anomalía: red.dev los pone al revés.
+2. **Recent patients:** *Edit patient* │ *Deactivate patient* (sólo Active). Sale *Overview*: la guía dice que no existe
+   *View* (1.2) y el nombre ya lleva a la ficha. *Deactivate* no está en la guía (no hay sección de estados del
+   paciente); se queda porque viene de red, en el bloque Avanzar y en color normal. *Overview* deja de contar como acceso
+   en `ui/row-actions-menu`.
+3. **Mismo ícono para la misma acción (1.8):** *Edit patient* lleva `UserPen` en los tres menús (Recent patients tenía
+   el lápiz).

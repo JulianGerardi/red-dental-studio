@@ -1,7 +1,7 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
-import { Eye, Mail, Pencil, PowerOff } from 'lucide-react'
+import { Mail, PowerOff, UserPen } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
 import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { STATUS_TONO, type PatientRow } from '@/components/patients/PatientsTable'
@@ -25,7 +25,6 @@ export function PatientCard({
   /** Sólo para las stories: el ⋮ abierto. */
   menuAbierto?: boolean
 }) {
-  const navigate = useNavigate()
   return (
     <article className={cn(TARJETA_INTERNA, 'flex items-center gap-2.5 p-2.5')}>
       <Avatar initials={row.initials} photo={fotoGuardada(clavePacienteFoto(row.id))} />
@@ -45,10 +44,9 @@ export function PatientCard({
         </span>
       </span>
       <RowActionsMenu label={row.name} className="shrink-0" abierto={menuAbierto}>
-        {/* El ⋮ de red.dev: Overview, Edit y Deactivate patient (patients.md, 2026-12-02). */}
+        {/* Guía de botoneras 2.15 (sin View) y Deactivate de red.dev (patients.md, 2026-12-02, tercera vuelta). */}
         <RowActionsItems items={[
-          { label: 'Overview', icon: Eye, onSelect: () => navigate(`/patients/${row.id}`) },
-          { label: 'Edit patient', icon: Pencil, onSelect: () => onEdit(row) },
+          { label: 'Edit patient', icon: UserPen, onSelect: () => onEdit(row) },
           ...(row.status === 'Active' && onDeactivate ? [{ label: 'Deactivate patient', icon: PowerOff, onSelect: () => onDeactivate(row) }] : []),
         ]} />
       </RowActionsMenu>

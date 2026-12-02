@@ -5603,3 +5603,9 @@ se recomendaron.
 
 - Negative / Positive en azul en vez de rojo y verde (punto 2 de ROS).
 - Si en Treatment se entiende que se puede contestar sin encuentro y guardar recién al empezarlo.
+
+## Treatment plan: el favorito del caso en amarillo (2026-12-02)
+
+- El botón de favorito del encabezado del caso, marcado, iba en el azul de "seleccionado" (`SELECCIONADO`), mientras la
+  marca del caso en la lista de la izquierda es amarilla (`bg-warning`). Julián pidió un solo color: el amarillo. Ahora
+  usa los tokens `warning` (fondo, hover, active y borde); sin marcar sigue como ícono suelto.
