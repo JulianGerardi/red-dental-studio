@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ChevronLeft, ChevronsLeft } from 'lucide-react'
 import { AnioEditable, DatePicker, MonthCalendar, NavBtn } from './date-picker'
 import { DateFilter } from './date-filter'
+import { DateNav } from './date-nav'
 import { Bloque, ConRotulo, Forzar, Lienzo, Muestra, Muestras, Tabla, TablaPartes, Token, medidasDe, useMedidas, type Medidas } from '@/design-system/kit'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
@@ -192,8 +193,9 @@ export const Specs: Story = {
       <Bloque titulo="Which one goes where">
         <Tabla encabezado={['Piece', 'Sample', 'Where']} minimo={720}>
           <tr><td className="font-semibold">DatePicker · field</td><td><Campo ancho /></td><td className="text-ink-medium">Formularios y drawers: Ledger, Post payment, New appointment, Exceptions, Birthdate.</td></tr>
-          <tr><td className="font-semibold">DatePicker · toolbar</td><td><Campo variant="toolbar" /></td><td className="text-ink-medium">El día de una pantalla entera: Dashboard (con Today al lado).</td></tr>
-          <tr><td className="font-semibold">DateFilter</td><td><DateFilter value={null} onChange={() => {}} /></td><td className="text-ink-medium">Filtrar una lista por un día o un rango: Notifications.</td></tr>
+          <tr><td className="font-semibold">DatePicker · toolbar</td><td><Campo variant="toolbar" /></td><td className="text-ink-medium">El look del campo; las pantallas usan la DateNav, que lo trae con ‹ Today ›.</td></tr>
+          <tr><td className="font-semibold">DateNav</td><td><DateNav value={null} onChange={() => {}} vacio="All dates" onClear={() => {}} label="Filter by date" /></td><td className="text-ink-medium">La fecha de una pantalla (Dashboard, Scheduling) y el filtro de fecha de listas y tablas (Notifications por día o rango; Lab order, Prescription y Referral por mes).</td></tr>
+          <tr><td className="font-semibold">DateFilter</td><td><DateFilter value={null} onChange={() => {}} /></td><td className="text-ink-medium">Sin uso en la app desde el 2026-12-02 (Notifications pasó a DateNav). No usarlo.</td></tr>
         </Tabla>
       </Bloque>
       <Bloque titulo="Field" nota="Medidas leídas del campo dibujado.">

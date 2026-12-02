@@ -1636,3 +1636,18 @@ de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
   `focus:**:` del ítem le daba color a los trazos, que usan `currentColor`), el resalte animado (`ResalteDeMenu`) se
   posaba sobre él y, como el `TooltipTrigger` le cambia el `data-slot`, perdía el espaciado y la letra de los demás ítems.
   Ahora queda gris entero, sin fondo al pasar y alineado (*FindingActionsMenu › Treated blocked*).
+
+## Notifications: el filtro de fecha es la DateNav, con rango (2026-12-02)
+
+Sin historia de Jira. App en #329 y #330; detalle en `notifications.md`.
+
+- *Components / Forms and input / DateNav*: la descripción suma Notifications y el modo `rango` (dos clics en el
+  calendario, flechas que corren el rango, `onChange(desde, hasta?)`); control *rango* en el Playground; en Parts, el
+  texto del calendario; en States, *Filter with range* sin fecha, hoy y con un rango elegido.
+- *Components / Forms and input / Date filter*: dice que no se usa en la app desde el 2026-12-02 y que para filtrar por
+  fecha va `DateNav`; Specs muestra cómo iba en Notifications hasta ese día.
+- *Components / Forms and input / DatePicker → Specs*: *Which one goes where* suma `DateNav` (pantallas y filtros de
+  fecha) y marca `DateFilter` sin uso.
+- *Screens / Parts / Notifications*: descripción y *Shared rules* con la `DateNav`; los vacíos con fechas siguen con
+  *Clear dates*.
+- Guías (Do / Don't): *DatePicker* y *DateNav* dicen que para filtrar por fecha va la `DateNav`; *Date filter*, sin uso.

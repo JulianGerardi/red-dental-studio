@@ -41,7 +41,7 @@ const meta = {
           '',
           '**En el celular** no hay hover: el ojo queda siempre a la vista (ver *Guidelines › On each device*).',
           '',
-          '**Con muchas notificaciones:** el filtro de fecha (*Components / Forms and input / Date filter*) en la fila de las pestañas acota los números, la lista y *Mark all as read*; lo de más de una semana se agrupa por mes (*Earlier this month*, *September*…), no en un solo *Older*.',
+          '**Con muchas notificaciones:** el filtro de fecha en la fila de las pestañas es la `DateNav` del Dashboard y Scheduling (*Components / Forms and input / DateNav*, como filtro con `rango`: *All dates*, un día o un rango con dos clics en el calendario, y la ✕). Las fechas acotan los números, la lista y *Mark all as read* (2026-12-02); lo de más de una semana se agrupa por mes (*Earlier this month*, *September*…), no en un solo *Older*.',
           '',
           '**Probalo:** en *Playground* cambiá estado, tipo, texto y hace cuánto llegó desde *Controls*; pasá el mouse por la fila y tocá el ojo.',
         ].join('\n'),
@@ -260,7 +260,7 @@ export const EmptyStates: Story = {
           </Estado>
         ))}
         {(Object.keys(VACIO_FECHAS) as Vista[]).map((v) => (
-          <Estado key={`fechas-${v}`} titulo={`${v} · with dates`} nota="Nada en las fechas elegidas: lo dice y Clear dates vuelve a All dates.">
+          <Estado key={`fechas-${v}`} titulo={`${v} · with dates`} nota="Nada en el día o el rango elegido: lo dice y Clear dates vuelve a All dates.">
             <div className="max-w-[820px] rounded-lg border border-line bg-white">
               <EmptyState className="py-10" icon={CalendarX2} title={VACIO_FECHAS[v]} detail="Pick other dates, or clear them to see everything." accion={{ label: 'Clear dates', onClick: nada }} />
             </div>
@@ -348,7 +348,7 @@ function Medir() {
           <li>Mark all as read comes with Undo.</li>
           <li>Tasks go to the banner while they are unread.</li>
           <li>The icon is gray for every notification.</li>
-          <li>The date filter narrows the tab counts, the list and Mark all as read to the chosen dates.</li>
+          <li>The date filter is the DateNav of Dashboard and Scheduling, with a range: one click picks a day, a second click closes the range. It narrows the tab counts, the list and Mark all as read. All dates shows everything.</li>
           <li>Groups: Today, Yesterday, This week (calendar days), then one per month.</li>
         </ul>
       </Bloque>

@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'El filtro de fecha de una lista (`@/components/ui/date-filter`): un solo campo que filtra **un día o un rango**. Hoy lo usa *Notifications*, para cuando hay muchas.',
+          'El filtro de fecha de una lista (`@/components/ui/date-filter`): un solo campo que filtra **un día o un rango**. **Sin uso en la app desde el 2026-12-02:** *Notifications* pasó a la `DateNav` del Dashboard (*Components / Forms and input / DateNav*) para que la fecha sea la misma pieza en toda la app. No usarlo en pantallas nuevas.',
           '',
           '**Cómo se usa:** un clic en un día filtra ese día; un segundo clic cierra el rango (en cualquier orden). Mientras se elige el segundo, el rango se ve hasta el día bajo el mouse. A la izquierda, atajos: *All dates* (sin filtro), *Today*, *Yesterday*, *Last 7 days*, *Last 30 days* y *Last 90 days*. Se aplica al tocar, sin botón Apply, como *Filter*.',
           '',
@@ -137,7 +137,7 @@ export const Open: Story = {
   play: secuencia(pulsar(/^Filter by date:/), esperar(/Pick a day, or two days for a range/)),
 }
 
-/* En Notifications: en la fila de las pestañas, a la derecha; en el celular baja. */
+/* Cómo iba en Notifications hasta el 2026-12-02 (hoy va DateNav). */
 function EnNotificaciones() {
   const [v, setV] = useState<'Inbox' | 'Unread'>('Inbox')
   const [r, setR] = useState<DateRange | null>(ARRANQUE.preset)
@@ -207,7 +207,7 @@ export const Specs: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <Lienzo>
-      <Bloque titulo="In Notifications" nota="En la fila de las pestañas, a la derecha: las dos cambian qué se ve. Las fechas acotan los números de las pestañas, la lista y Mark all as read.">
+      <Bloque titulo="Notifications until 2026-12-02" nota="Así iba en la fila de las pestañas. Desde el 2026-12-02 ahí va la DateNav del Dashboard, por día.">
         <EnNotificaciones />
       </Bloque>
       <Bloque titulo="Field" nota="Medidas leídas del campo dibujado.">

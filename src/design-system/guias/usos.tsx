@@ -6,6 +6,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Chip, ChipMas } from '@/components/ui/chip'
+import { DateNav } from '@/components/ui/date-nav'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { Globo } from '@/components/ui/globo'
@@ -74,12 +75,14 @@ export const USOS: Record<string, Uso[]> = {
     no: { texto: 'Para algo que espera un Save: ahí va una casilla.', ejemplo: <div className="flex flex-col gap-3"><label className="flex items-center gap-2 text-[13px]"><Switch checked onCheckedChange={nada} aria-label="Send reminders" />Send reminders</label><Button size="sm">Save</Button></div> } }],
   'Radio mark': [{ si: { texto: 'Una opción de varias, con el punto del sistema.', ejemplo: <div className="flex flex-col gap-2 text-[13px]"><span className="flex items-center gap-2"><RadioMark on />Percentage</span><span className="flex items-center gap-2"><RadioMark on={false} />Copayment</span></div> },
     no: { texto: 'Casillas para opciones que se excluyen.', ejemplo: <div className="flex flex-col gap-2 text-[13px]"><span className="flex items-center gap-2"><Checkbox on label="Percentage" onChange={nada} />Percentage</span><span className="flex items-center gap-2"><Checkbox on label="Copayment" onChange={nada} />Copayment</span></div> } }],
-  DatePicker: [{ si: { texto: 'Un día: DatePicker; filtrar una lista por fechas: Date filter.', ejemplo: <div className="w-[220px]"><SelectField label="Date of birth" options={['01/28/1999']} value="01/28/1999" /></div> },
+  DatePicker: [{ si: { texto: 'Un día en un formulario: DatePicker; filtrar una lista por fecha: DateNav.', ejemplo: <div className="w-[220px]"><SelectField label="Date of birth" options={['01/28/1999']} value="01/28/1999" /></div> },
     no: { texto: 'Pedir la fecha escrita en texto libre.', ejemplo: <div className="w-[220px]"><TextField label="Date of birth" placeholder="Write the date" /></div> } }],
-  'Date filter': [{ si: { texto: 'En la fila de las pestañas, a la derecha, para acotar la lista.', ejemplo: fila(<><Tabs aria-label="Ejemplo" value="a" onChange={nada} tabs={[{ value: 'a', label: 'Inbox' }, { value: 'b', label: 'Unread' }]} /><Button variant="secondary" size="md">Last 30 days</Button></>) },
-    no: { texto: 'Un DatePicker de un día para filtrar un período.', ejemplo: <div className="w-[220px]"><SelectField label="From" hideLabel options={['11/01/2026']} value="11/01/2026" /></div> } }],
+  'Date filter': [{ si: { texto: 'Sin uso desde el 2026-12-02: para filtrar una lista por fecha, la DateNav como filtro (All dates, un día o un rango, y la ✕).', ejemplo: fila(<><Tabs aria-label="Ejemplo" value="a" onChange={nada} tabs={[{ value: 'a', label: 'Inbox' }, { value: 'b', label: 'Unread' }]} /><DateNav value={null} onChange={nada} vacio="All dates" onClear={nada} label="Filter by date" /></>) },
+    no: { texto: 'Otro campo de fecha distinto del de Dashboard y Scheduling.', ejemplo: fila(<><Tabs aria-label="Ejemplo" value="a" onChange={nada} tabs={[{ value: 'a', label: 'Inbox' }, { value: 'b', label: 'Unread' }]} /><Button variant="secondary" size="md">Last 30 days</Button></>) } }],
   DateNav: [{ si: { texto: 'Today en azul pleno cuando ya se ve hoy.', ejemplo: fila(<span className={cn('inline-flex h-8 items-center rounded-md px-3 text-[13px] font-medium', SELECCIONADO)}>Today</span>) },
-    no: { texto: 'Today igual que las flechas, sin decir dónde estás.', ejemplo: fila(<Button variant="secondary" size="md">Today</Button>) } }],
+    no: { texto: 'Today igual que las flechas, sin decir dónde estás.', ejemplo: fila(<Button variant="secondary" size="md">Today</Button>) } },
+  { si: { texto: 'Para filtrar por fecha, la misma DateNav: All dates sin fecha, rango con dos clics si la lista lo pide, y la ✕ para sacarla.', ejemplo: fila(<DateNav value={null} onChange={nada} vacio="All dates" onClear={nada} label="Filter by date" />) },
+    no: { texto: 'Un campo de fecha propio para el filtro de una pantalla.', ejemplo: fila(<Button variant="secondary" size="md">Last 30 days</Button>) } }],
   Filter: [{ si: { texto: 'Aplicado, en azul con la cuenta; sin nada, neutro.', ejemplo: fila(<><FilterTrigger /><FilterTrigger count={2} /></>) },
     no: { texto: 'Un botón propio con otro dibujo por pantalla.', ejemplo: <Button variant="tonal" size="md">Filters (2)</Button> } }],
   SearchInput: [{ si: { texto: 'El placeholder dice qué lista y por qué campo.', ejemplo: <span className="flex h-8 w-60 items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] text-ink-faint shadow-xs"><Search className="size-4" />Search patients by name</span> },
