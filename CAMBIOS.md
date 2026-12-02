@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Discard con el mismo ícono en todos los ⋮ y la nota clínica se ve (*View*), no se edita ([#319](https://github.com/JulianGerardi/red-dental-studio/pull/319))
+- `clinical/ConsentBlock`: *Discard* del consentimiento pasa de `Archive` a `CircleX`, como el del plan y los
+  procedimientos.
+- `clinical/PatientSummaryPanel`: el ⋮ de cada encuentro dice *View* con `Eye` (decía *Edit* con `Pencil`); hace lo mismo.
+
 ### Patients: Edit patient y Edit appointment en el ⋮ de Today Appointments ([#318](https://github.com/JulianGerardi/red-dental-studio/pull/318))
 - `AppointmentCardCompacta`: el ⋮ pasa de *Edit* a **Edit patient** (va a `/patients/:id/edit`) y **Edit appointment**
   (el modal del turno), como en red.dev. Usa `RowActionsItems`.

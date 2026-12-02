@@ -10,7 +10,7 @@ const menu = (fecha: string) => new RegExp(`^Actions for encounter of ${fecha.re
 /* A la nota se entra sólo desde el ⋮ de la fila (Julián, 2026-11-28). */
 const verNota = async (screen: { getByRole: (r: string, n?: string | RegExp) => any }, fecha: string) => {
   await screen.getByRole('button', menu(fecha)).tap()
-  await screen.getByRole('menuitem', 'Edit').tap()
+  await screen.getByRole('menuitem', 'View').tap()
 }
 const firmar = async (screen: { getByRole: (r: string, n?: string | RegExp) => any }) => {
   const login = screen.getByRole('dialog', 'Login to sign document')

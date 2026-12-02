@@ -5469,3 +5469,13 @@ decision"** (a Julián no le gusta Unknown).
 
 La derivación es nuestra: red.dev guarda el valor en el backend y no se ve cómo lo calcula. En el detalle de un registro
 (RecordDetail) la decisión sale como texto, "Case decision: …", sólo cuando no repite el estado del treatment group.
+
+## Acciones del ⋮: mismo nombre, mismo ícono (2026-12-02)
+
+Comentarios de Julián sobre el ⋮ del caso:
+
+- **Discard lleva siempre el círculo con cruz** (`CircleX`): el del consentimiento del caso (`ConsentBlock`) tenía la
+  caja de archivo y el del plan y los procedimientos, el círculo. **Regla:** una acción con el mismo nombre usa el mismo
+  ícono en todos los menús.
+- **Patient Summary: la nota clínica se ve, no se edita.** El ⋮ de cada encuentro dice *View* con el ojo (decía *Edit*
+  con el lápiz); abre la misma nota que antes.
