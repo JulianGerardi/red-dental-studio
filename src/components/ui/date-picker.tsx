@@ -38,11 +38,10 @@ export const primeroDelMes = (d: Date) => new Date(d.getFullYear(), d.getMonth()
 
 /* El campo de fecha, compartido con DateFilter para que no se separen. */
 export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
-  'flex items-center rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0',
-  /* field se ve como los inputs (sombra); toolbar, como Button secondary md (sin sombra, 6px de gap). */
+  'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-xs transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0',
   variant === 'field'
-    ? 'h-8 gap-2 shadow-xs focus:outline-none focus-visible:border-dash-blue'
-    : 'h-8 gap-1.5 font-medium hover:bg-surface-muted active:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+    ? 'h-8 focus:outline-none focus-visible:border-dash-blue'
+    : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
 )
 
 /** El popover del calendario: el de Radix, a 12px del borde de la pantalla. */

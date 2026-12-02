@@ -259,12 +259,19 @@ Parte de la regla de globos y hovers ([README](../README.md), 2026-11-28). Sin h
 
 **Actualización (2026-11-28, contadores):** el globo de la campana pasa a rojo (`Globo aviso`); los demás contadores son punto y número azul. Ver [README](../README.md), *Contadores con punto y número*.
 
-## El filtro de fecha, igual que *Mark all as read* (2026-12-02)
+## El filtro de fecha es la `DateNav` del Dashboard y Scheduling (2026-12-02)
 
-Julián: el campo de fecha estaba alineado (centrado con las pestañas, mismo borde derecho que *Mark all as read* y la
-lista), pero tenía sombra y 8 px entre ícono y texto, y el botón de arriba no tiene sombra y usa 6 px. Sin historia de Jira.
+Julián: el campo de fecha estaba alineado, pero era otra pieza (`DateFilter`, con sombra y 8 px de gap). Pidió usar el
+mismo componente de fecha del Dashboard y Scheduling para que quede homologado en toda la app. Sin historia de Jira.
 
-1. La variante `toolbar` de `fechaTriggerClasses` (`ui/date-picker.tsx`) queda como `Button` secondary md: sin sombra,
-   `gap-1.5` y `active:bg-line`. Hoy sólo la usa el `DateFilter`; el Dashboard usa `DateNav`.
-2. La variante `field` (formularios) sigue con sombra y `gap-2`, como los inputs al lado de los que va.
-3. Con fechas elegidas (azul), al apretar usa `dash-blue-active`, como el botón primario.
+1. **`DateNav` por día** (`‹ Today ›` + el día con su calendario), en el modo filtro que ya usa la ficha del paciente:
+   sin día elegido dice *All dates* y muestra todo; con uno elegido aparece la ✕ (*Clear date*). En hoy, el bloque se
+   pinta de azul como en el Dashboard.
+2. **Sale el rango y los atajos** del 2026-10-12 (*Last 7 days*, *Last 30 days*, dos clics para un rango): la `DateNav`
+   filtra un día por vez. Las flechas pasan de a un día.
+3. El día acota todo lo de abajo, como antes: números de las pestañas, la lista y *Mark all as read*.
+4. **Vacío con día:** *No notifications on this day* / *No unread notifications on this day*, y *Clear date*.
+5. `DateFilter` (`ui/date-filter.tsx`) queda sin uso en la app; sigue en el Storybook hasta documentar.
+
+**Para validar con usuarios:** si recepción extraña ver "la última semana" de una vez. Si pasa, la salida es sumar
+`periodo="week"` a la `DateNav` de esta pantalla, no volver a otra pieza.

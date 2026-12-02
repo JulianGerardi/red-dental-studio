@@ -138,7 +138,7 @@ export function DateFilter({
             type="button"
             disabled={disabled}
             aria-label={`${label}: ${texto}`}
-            className={cn(fechaTriggerClasses('toolbar'), value && cn(SELECCIONADO, 'pr-8 active:bg-dash-blue-active'))}
+            className={cn(fechaTriggerClasses('toolbar'), value && cn(SELECCIONADO, 'pr-8'))}
           >
             <Calendar aria-hidden />
             {texto}
