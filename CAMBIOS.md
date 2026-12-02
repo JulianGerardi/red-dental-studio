@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Login: el panel muestra el Dashboard de la app con un aviso por slide ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Login: el panel muestra el Dashboard de la app con un aviso por slide ([#333](https://github.com/JulianGerardi/red-dental-studio/pull/333))
 - El panel de la izquierda pasa a celeste (`info-subtle` → `info-strong-bg`) y muestra el Dashboard real (`StatStrip` +
   `Panel` con `AppointmentRow`) a 600px, achicado con `scale` según el ancho. Cada 3,8s entra un aviso: check in,
   diente cargado y pago. Las barras de abajo se llenan con el slide y se pueden clickear.
