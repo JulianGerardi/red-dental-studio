@@ -5618,3 +5618,6 @@ se recomendaron.
   alto h-9, la fecha con el `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment) y el número con
   `TextField` (`hideLabel`, `numero`). Número y fecha a 300 px (como red.dev); el texto a todo el ancho. Sale
   `CAMPO_TEXTO_LARGO` de `lib/estilos`.
+- Treatment plan, caso abierto (Julián: "también cuando entrás a un treatment"): *Additional discussion notes* tenía el
+  rótulo y el textarea a mano (sin fondo ni sombra, padding propio). Pasa a `FieldLabel` + `control()`, como el `TextArea`
+  de los formularios, con el guardar adentro; queda parejo con *Treatment plan category* (mismo rótulo, misma altura).
