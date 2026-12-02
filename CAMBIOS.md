@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Treatment Plan: la fecha muestra la decisión del caso ([#PRNUM](https://github.com/JulianGerardi/red-dental-studio/pull/PRNUM))
+- Rail de Treatment Plan: la pastilla de cada fecha (el caso) ya no repite el estado del treatment group; dice
+  **Accepted**, **Discarded** o **Pending decision**, como el enum `ACCEPTED | DISCARDED | UNKNOWN` de red.dev (UNKNOWN
+  se escribe Pending decision). Las cards siguen con su propio estado.
+- `estadoGrupo` (`clinical/TreatmentPlanSection.tsx`) devuelve `DecisionCaso`, con su tono en `TONO_DECISION`.
+  RecordDetail lo muestra como texto, *Case decision: …*.
+
 ### Los PDF de Pending task vuelven a abrir ([#316](https://github.com/JulianGerardi/red-dental-studio/pull/316))
 - `pdfDeDocumento` (`dashboard/documentoTarea.ts`): el catálogo vuelve a apuntar a `/Pages` (un renombrado del Storybook lo
   había cambiado a `/Screens` y el PDF salía sin páginas). Afecta la fila de Pending task y *View PDF* de la Clinical Note.
