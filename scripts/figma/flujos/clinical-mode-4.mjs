@@ -16,7 +16,7 @@ const flujoRegistro = (titulo, tipo, nombre, jira, notas) => ({
   pantallas: [
     { nombre: `${titulo} list`, ruta: CM, hacer: registro(titulo), alto: 'fijo', nota: notas.lista },
     { nombre: 'Filter', hacer: clic(new RegExp(`^Filter ${tipo}s`)), alto: 'fijo', nota: 'Filter por Status y Provider, con la cantidad y el color de cada estado.' },
-    { nombre: 'Row actions', ruta: CM, hacer: pasos(registro(titulo), menu(tipo)), alto: 'fijo', nota: 'El ⋮ de la fila: Options con las acciones del estado; fuera de Pending, Edit apagado con su motivo.' },
+    { nombre: 'Row actions', ruta: CM, hacer: pasos(registro(titulo), menu(tipo)), alto: 'fijo', nota: 'El ⋮ de la fila: Edit primero (fuera de Pending abre la ficha de sólo lectura) y las acciones del estado; Reject y Cancel en rojo.' },
     { nombre: `New ${nombre}`, ruta: CM, hacer: pasos(registro(titulo), clic(new RegExp(`^New ${nombre}`))), alto: 'fijo', nota: notas.nuevo },
     { nombre: `New ${nombre} · required`, hacer: clic(/^Save/), alto: 'fijo', nota: 'Save con obligatorios vacíos: cada campo dice This field is required. y arriba el aviso Uncompleted fields.' },
   ],

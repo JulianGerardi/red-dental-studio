@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Storybook: menús ⋮ al día con la guía de botoneras, ítem gris sin ícono negro ([#315](https://github.com/JulianGerardi/red-dental-studio/pull/315))
+- Storybook: *FindingActionsMenu* rehecha con la botonera de Condition; *ExamLayout*, *HoursAppointmentsDialog*,
+  *LabOrderPanel*, *ProblemList*, *End encounter*, *TreatmentPlanSection* y *Waiting room* sin *View full record*,
+  "Mark as", *Generate consent* ni *Options*. Se arreglan `play` rotos de antes (ExamLayout, TreatmentPlanSection,
+  RecordDetail).
+- App, `ui/row-actions-menu`: el ítem gris con tooltip (`ItemBloqueado`) ya no pinta el ícono negro al pasar el mouse,
+  no lleva el resalte de hover y tiene el espaciado de los demás. `ResalteDeMenu` saltea los ítems `aria-disabled`.
+
 ### Storybook y Figma: switches (#310) y tablas en el celular (#311) ([#314](https://github.com/JulianGerardi/red-dental-studio/pull/314))
 - *Components / Switch* y *Modules / Settings / Card and Toggle* con la estructura de Buttons: "Dónde va" (formulario:
   rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde; tabla: columna al final) y *Specs ›
