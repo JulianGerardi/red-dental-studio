@@ -1590,3 +1590,19 @@ Julián: "documentá #307 en Storybook y Figma". De #307 quedan dos cambios: la 
 - *Tables*: en celular la tabla scrollea de costado con el ⋮ fijo; no se arma como lista (#307 → #311).
 - Figma: nada que cambiar. *Screens & Flows* documenta escritorio (1512 px) y los dos cambios son de celular y tablet; en el
   Design System no hay componente afectado.
+
+## Switches en dos formas y tablas en el celular (2026-12-02)
+
+Julián: "documentá en Storybook" lo de #310 (switches; regla en `design-reference/figma/README.md`, "Switches") y #311
+(las tablas vuelven al scroll de costado en el celular).
+
+- *Components / Forms and input / Switch*: pasa a la estructura de Buttons. La descripción suma **Dónde va** (formulario:
+  rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde de la fila, sin Yes / No; tabla: columna al
+  final). Playground con el control `forma` (form / inline / row); Parts, States (Off, On, Disabled, Invalid) y Specs con
+  **Placement** (las tres formas con `Toggle`), el Don't de "[switch] Yes Is clinical practitioner" y las medidas leídas.
+  Se van las stories sueltas Default e Invalid (Invalid queda en States).
+- *Modules / Settings / Card and Toggle*: Playground con `inline`; Parts, States (forma de formulario e inline) y Specs con
+  Placement y `SpecsMedidas`.
+- *Patterns / Tables*: la regla del celular decía "la primera columna queda fija"; lo fijo es el ⋮. Suma la regla del
+  switch en tablas, la sección **En el celular** (la tabla estándar a 340 px, en vivo) y un Do / Don't (scroll de costado
+  vs. lista de #307).

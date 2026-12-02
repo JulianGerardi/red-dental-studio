@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Storybook y Figma: switches (#310) y tablas en el celular (#311) ([#314](https://github.com/JulianGerardi/red-dental-studio/pull/314))
+- *Components / Switch* y *Modules / Settings / Card and Toggle* con la estructura de Buttons: "Dónde va" (formulario:
+  rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde; tabla: columna al final) y *Specs ›
+  Placement*. Se van las stories sueltas Default e Invalid del Switch (Invalid queda en States).
+- *Patterns / Tables*: en el celular queda fijo el ⋮ (decía la primera columna), regla del switch en tablas, sección *En
+  el celular* y Do / Don't. Figma *Screens & Flows*: 21 pantallas con los switches nuevos. No cambia la app.
+
 ### Entrada a Clinical: puntos más finos ([#312](https://github.com/JulianGerardi/red-dental-studio/pull/312))
 - `EntradaClinica`: los puntos miden 1,2 px y llegan a 3,6 px con la luz, separados cada 16 px (opción B; antes 2 px,
   hasta 6,8 px, cada 22 px). Las medidas están en `PASO`, `BASE` y `EXTRA`.
