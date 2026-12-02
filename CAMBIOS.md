@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Clinical Mode: ROS, Physical y Treatment completos (#PR)
+### Clinical Mode: ROS, Physical y Treatment completos ([#322](https://github.com/JulianGerardi/red-dental-studio/pull/322))
 - **ROS y Physical** (`clinical/CondicionesExam`, datos en `data/examenesCondiciones.ts`): las categorías y condiciones de
   red.dev, Negative / Positive con descripción (300), *Mark Category as Negative* y *Negative All Categories* (casillas),
   Save sólo con encuentro en curso. La misma condición Positive en los dos exámenes es un solo finding
