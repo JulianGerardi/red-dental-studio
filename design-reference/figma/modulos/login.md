@@ -107,3 +107,12 @@ Julián eligió **A con fondo `celeste`** y pidió que en desktop el Dashboard n
 - Ajuste (2026-12-02): el texto, el Dashboard y las barras van juntos y centrados en el panel; el Dashboard se achica
   desde arriba (`origin-top`) a 28px de la bajada. El aviso también se achica: `scale` 0,7 / 0,8 / 0,82 (252, 288 y
   295px), así no compite con el Dashboard.
+- Una pantalla por slide (2026-12-02): Julián vio que al cambiar de slide sólo cambiaba el aviso. Ahora cada slide
+  muestra una pantalla de la app, en fundido, y el aviso confirma lo que pasó en ella:
+  1. **Dashboard:** las cards de Appointments entran en cascada; en cada ronda la de arriba se resalta, su *Check in*
+     late y se va, la lista sube y entra otro turno abajo. El aviso nombra a quien hizo check in.
+  2. **Odontograma:** `ArcadaAnatomica` (la de Lab order) con la pieza 19 marcándose y, abajo, el detalle de su cargo
+     (`DetalleMovimiento` de la corona, m6).
+  3. **Ledger:** `StatStrip apilada` (Balance due, Last payment, Pending charges, de `MOVIMIENTOS`) y el detalle del
+     pago con tarjeta (m5), que entra. El aviso pasa a $100,00, el monto real de ese pago.
+
