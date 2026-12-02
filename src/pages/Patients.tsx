@@ -39,12 +39,16 @@ export { Globo }
    y las iniciales en minúscula son del original y se dejan tal cual. */
 
 export default function Patients() {
-  const { patients } = usePatients()
+  const { patients, setStatus } = usePatients()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState<'new' | null>(null)
   /* Edit Patient es una pantalla, como la ficha de una Location (patients.md, 2026-11-17). */
   const editar = (r: PatientRow) => navigate(`/patients/${r.id}/edit`)
+  const desactivar = (r: PatientRow) => {
+    setStatus(r.id, 'Inactive')
+    aviso.ok(`${r.name} deactivated.`, { label: 'Undo', onClick: () => setStatus(r.id, 'Active') })
+  }
   const [buscarTurno, setBuscarTurno] = useState('')
   const [turnoEditando, setTurnoEditando] = useState<DatosTurno | null>(null)
 
@@ -133,7 +137,7 @@ export default function Patients() {
             )}
           </Panel>
 
-          <RecentPatientsPanel patients={recientes} onEdit={editar} className="flex-1" />
+          <RecentPatientsPanel patients={recientes} onEdit={editar} onDeactivate={desactivar} className="flex-1" />
         </div>
       </div>
 

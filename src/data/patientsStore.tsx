@@ -131,6 +131,8 @@ type Ctx = {
   addPatient: (d: DatosPaciente) => PatientRow
   updatePatient: (id: string, d: DatosPaciente) => void
   getPatient: (id: string) => PatientRow | undefined
+  /** Active / Inactive desde el ⋮ de Recent patients (patients.md, 2026-12-02). */
+  setStatus: (id: string, status: PatientStatus) => void
   /** Todo lo cargado de un paciente, para precargar Edit Patient. */
   datosDe: (id: string) => DatosPaciente | undefined
 }
@@ -158,6 +160,10 @@ export function PatientsProvider({ children }: { children: React.ReactNode }) {
     setGuardados((prev) => ({ ...prev, [id]: d }))
   }, [])
 
+  const setStatus = useCallback((id: string, status: PatientStatus) => {
+    setPatients((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)))
+  }, [])
+
   const getPatient = useCallback(
     (id: string) => patients.find((p) => p.id === id),
     [patients],
@@ -169,8 +175,8 @@ export function PatientsProvider({ children }: { children: React.ReactNode }) {
   }, [patients, guardados])
 
   const value = useMemo(
-    () => ({ patients, addPatient, updatePatient, getPatient, datosDe }),
-    [patients, addPatient, updatePatient, getPatient, datosDe],
+    () => ({ patients, addPatient, updatePatient, setStatus, getPatient, datosDe }),
+    [patients, addPatient, updatePatient, setStatus, getPatient, datosDe],
   )
   return <PatientsCtx.Provider value={value}>{children}</PatientsCtx.Provider>
 }
