@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 /* Entrada a Clinical mode (Dots): una grilla de puntos donde dos manchas de luz azul se mueven y agrandan los puntos que pasan por debajo (la
-   referencia que pasó Julián), con el texto y el porcentaje al centro; se ve la primera vez de la sesión y se desmonta. Canvas: ~2.700 puntos por cuadro. Ver README de
+   referencia que pasó Julián), con el texto y el porcentaje al centro; se ve la primera vez de la sesión y se desmonta. Canvas: ~5.000 puntos por cuadro (opción B, puntos finos). Ver README de
    figma, movimiento. */
-const PASO = 22
+const PASO = 16
+const BASE = 0.6
+const EXTRA = 1.2
 const ANIMA = 2400
 const DURACION = 3100
 const VISTA = 'entrada-clinica-vista'
@@ -44,7 +46,7 @@ export function EntradaClinica() {
       ctx.globalAlpha = 0.28
       ctx.fillStyle = gris
       ctx.beginPath()
-      for (let y = PASO / 2; y < h; y += PASO) for (let x = PASO / 2; x < w; x += PASO) { ctx.moveTo(x + 1, y); ctx.arc(x, y, 1, 0, Math.PI * 2) }
+      for (let y = PASO / 2; y < h; y += PASO) for (let x = PASO / 2; x < w; x += PASO) { ctx.moveTo(x + BASE, y); ctx.arc(x, y, BASE, 0, Math.PI * 2) }
       ctx.fill()
       ctx.fillStyle = azul
       for (let y = PASO / 2; y < h; y += PASO) for (let x = PASO / 2; x < w; x += PASO) {
@@ -56,7 +58,7 @@ export function EntradaClinica() {
         if (luz < 0.03) continue
         ctx.globalAlpha = Math.min(1, 0.2 + luz)
         ctx.beginPath()
-        ctx.arc(x, y, 1 + 2.4 * luz, 0, Math.PI * 2)
+        ctx.arc(x, y, BASE + EXTRA * luz, 0, Math.PI * 2)
         ctx.fill()
       }
       if (porcentaje.current) porcentaje.current.textContent = `${Math.round((1 - (1 - avance) ** 2) * 100)} %`

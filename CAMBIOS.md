@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Entrada a Clinical: puntos más finos ([#312](https://github.com/JulianGerardi/red-dental-studio/pull/312))
+- `EntradaClinica`: los puntos miden 1,2 px y llegan a 3,6 px con la luz, separados cada 16 px (opción B; antes 2 px,
+  hasta 6,8 px, cada 22 px). Las medidas están en `PASO`, `BASE` y `EXTRA`.
+
 ### Storybook: el celular de #307 ([#313](https://github.com/JulianGerardi/red-dental-studio/pull/313))
 - *DentalAssessmentExam* con la estructura de Buttons: la cabecera del Dental chart en dos renglones debajo de 640px, en
   Phone / Tablet / Desktop. *Screens / Parts / Login* cubre Login y Forgot password (panel sólo desde 1024px). *Tables*:
