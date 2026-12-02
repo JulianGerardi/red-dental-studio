@@ -5493,3 +5493,9 @@ category* quedaba con el rótulo negro y el valor suelto, lejos. Fuera de Planni
 encabezado (`EncabezadoFicha`): *Created on · Created by · Total amount · Treatment plan category*, con el mismo rótulo
 gris y valor. En Planning sigue siendo el combo obligatorio al lado de las notas; fuera de Planning las notas quedan solas
 en la primera columna, del mismo ancho.
+
+## Treatment Plan: Collapse all / Expand all en el rail (2026-12-02)
+
+Pedido de Julián: el mismo control del Ledger (`BotonExpandirTodo`) debajo del buscador del rail, para plegar o
+desplegar todas las fechas. Misma regla que el Ledger: aparece desde que hay una fecha abierta; *Expand all* mientras
+quede alguna cerrada. Buscando no se muestra (todo queda abierto).

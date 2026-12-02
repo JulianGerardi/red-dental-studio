@@ -524,7 +524,20 @@ export function Rail({
     /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
        la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
     <nav aria-label="Treatment plans" className="w-full shrink-0 self-start lg:w-[340px]">
-      <PanelLista titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}>
+      <PanelLista
+        titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}
+        /* El Collapse all / Expand all del Ledger para las fechas; buscando, todo queda abierto. */
+        pestanas={!q.trim() && fechas.some((f) => abiertas.includes(f)) && (
+          <div className="flex justify-end">
+            <BotonExpandirTodo
+              todasAbiertas={fechas.every((f) => abiertas.includes(f))}
+              hayAlgunaAbierta
+              onExpandirTodo={() => setAbiertas(fechas)}
+              onColapsarTodo={() => setAbiertas([])}
+            />
+          </div>
+        )}
+      >
         {!q.trim() && (
           <ItemLista
             nombre="Unassigned items"
