@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarX2, CalendarDays, Clock, UserRound, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarX2, Clock, User, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
@@ -27,12 +27,13 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { ICONO_DATO, ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { FieldLabel, SelectField, control } from '@/components/patients/form'
 import { PartesFecha, fechaTriggerClasses } from '@/components/ui/date-picker'
-import { FICHA_TURNO, FichaFila } from '@/components/ui/ficha-turno'
-import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
+import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { BLOCK_STYLE } from '@/components/scheduling/calendar-data'
+import { slug } from '@/data/patientsStore'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -837,7 +838,10 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
 
 /* El turno de la visita (como "No appointment" en la app real): sin turno, avisa que el encuentro no tiene uno activo;
    con turno, muestra la fecha y abre el detalle. Con la forma del selector de fecha del Dashboard (clinical-mode.md, 2026-12-02). */
-export function CitaVisita({ cita }: { cita?: Cita }) {
+/** "Wednesday, September 2, 2026": la fecha del turno como en la ficha de Scheduling. */
+const fechaLarga = (mdy: string) => new Date(mdy).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+
+export function CitaVisita({ cita, paciente = 'John Smith' }: { cita?: Cita; paciente?: string }) {
   const [abierto, setAbierto] = useState(false)
   if (!cita) {
     return (
@@ -853,18 +857,25 @@ export function CitaVisita({ cita }: { cita?: Cita }) {
           <PartesFecha texto={`${cita.fecha} · ${cita.hora}`} abierto={abierto} />
         </button>
       </PopoverTrigger>
-      {/* La ficha del turno de la app (ui/ficha-turno, como Scheduling y el Dashboard), con los datos de la visita. */}
-      <PopoverContent align="end" className={cn(FICHA_TURNO, BARRA_TONOS.info, 'w-[280px] gap-0 p-0 ring-0')}>
-        <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-3">
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] leading-tight font-bold text-ink">Appointment</span>
-            <span className="mt-1.5 flex"><Pill tone="info">Booked</Pill></span>
-          </span>
-        </div>
-        <div className="flex flex-col gap-2 px-4 pb-4">
-          <FichaFila icono={CalendarDays} valor={cita.fecha}>Date</FichaFila>
-          <FichaFila icono={Clock} valor={cita.hora}>Time</FichaFila>
-          <FichaFila icono={UserRound} valor={cita.proveedor}>Provider</FichaFila>
+      {/* La ficha de turno de Scheduling (ui/ficha-turno): paciente, estado con el color del calendario, hora y fecha, y el
+          profesional. Sin Edit ni ✕: se abre y se cierra desde la fecha (clinical-mode.md, 2026-12-02). */}
+      <PopoverContent align="end" style={{ borderLeftColor: BLOCK_STYLE.Booked.bar }} className={cn(FICHA_TURNO, 'w-[336px] gap-0 p-0 ring-0')}>
+        <FichaCabecera
+          iniciales={paciente.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+          nombre={paciente}
+          to={`/patients/${slug(paciente)}`}
+          detalle="34 yrs"
+          estado={<Pill className="shrink-0" style={{ backgroundColor: BLOCK_STYLE.Booked.bg, borderColor: BLOCK_STYLE.Booked.fg, color: BLOCK_STYLE.Booked.fg }}>Booked</Pill>}
+        />
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          <div className="flex items-start gap-2.5 rounded-lg bg-surface-muted px-3 py-2">
+            <Clock className={`mt-0.5 ${ICONO_DATO}`} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold whitespace-nowrap text-ink">{cita.hora}</span>
+              <span className="mt-0.5 block text-[11px] text-ink-medium">{fechaLarga(cita.fecha)}</span>
+            </span>
+          </div>
+          <FichaFila icono={User}>{cita.proveedor}</FichaFila>
         </div>
       </PopoverContent>
     </Popover>
