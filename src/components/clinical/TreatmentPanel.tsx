@@ -16,7 +16,8 @@ import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { Insignia } from '@/components/ui/step-indicator'
 import { AllTreatment, BarraAvance, PlanCard } from '@/components/clinical/TreatmentPlanList'
 import { PLANES } from '@/data/clinical-mode'
-import { ListGroup } from '@/components/ui/list-group'
+import { ShowMore } from '@/components/ui/show-more'
+import { Globo } from '@/components/ui/globo'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { CAJA_FILA } from '@/components/clinical/dental/ProcedureRow'
 import { Button } from '@/components/ui/button'
@@ -256,11 +257,14 @@ export function NarrativeSummary({ narrativa, onAbrir }: { narrativa: Narrativa;
 export function TreatmentPlansCard({ onTreatmentPlan, onEstimado }: { onTreatmentPlan?: (caso?: string) => void; onEstimado?: (caso: string) => void }) {
   const planes = PLANES.filter((p) => p.estado === 'Accepted' || p.estado === 'In progress')
   return (
-    <Panel title="Treatment plans" controls={<AllTreatment onClick={() => onTreatmentPlan?.()} />} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0">
+    <Panel
+      title={<>Treatment plans <Globo n={planes.length} texto={['active treatment plan', 'active treatment plans']} /></>}
+      controls={<AllTreatment onClick={() => onTreatmentPlan?.()} />} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0"
+    >
       {planes.length ? (
-        <ListGroup label="Treatment plans" limit={2}>
-          {planes.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
-        </ListGroup>
+        <ShowMore total={planes.length} limit={2} label="treatment plans" enCaja className="flex flex-col gap-3">
+          {(n) => planes.slice(0, n).map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
+        </ShowMore>
       ) : (
         <EmptyState icon={ClipboardList} title="No active treatment plans" detail="Please ensure the patient has an accepted plan to view it here." className="py-6" />
       )}
@@ -384,7 +388,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
         </section>
 
         <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
-          <Panel title="Workflows" className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<FilterMenu
+          <Panel title={<>Workflows <Globo n={WORKFLOWS.length} texto={['workflow', 'workflows']} /></>} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<FilterMenu
               label="Filter workflows" size="sm"
               groups={[{
                 title: 'Workflow type', value: filtros.categorias, onChange: (v) => setFiltros((f) => ({ ...f, categorias: v as CategoriaWorkflow[] })),
@@ -400,11 +404,11 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
             {lista.length === 0 ? (
               <EmptyState icon={Search} title="No workflows found" detail="Try another code, description or type." accion={{ label: 'Clear filters', onClick: () => setFiltros({ categorias: [], q: '' }) }} className="py-6" />
             ) : (
-              <ListGroup label="Workflows" limit={5}>
-                {lista.map((w) => (
+              <ShowMore total={lista.length} limit={4} label="workflows" enCaja className="flex flex-col gap-2">
+                {(n) => lista.slice(0, n).map((w) => (
                   <WorkflowCard key={w.id} wf={w} seleccionado={w.id === wf.id} estado={estadoWorkflow(w, progreso[w.id])} onElegir={() => { elegir(w.id); setQ('') }} />
                 ))}
-              </ListGroup>
+              </ShowMore>
             )}
           </Panel>
           <WorkflowProgress wf={wf} progreso={estado} abierto={abierto} onPaso={(p) => { abrir(p); setOcultosPor((o) => ({ ...o, [wf.id]: ocultos.filter((x) => x !== p) })) }} />

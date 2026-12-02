@@ -5546,13 +5546,13 @@ se recomendaron.
 - **Filtro de Workflows sin íconos** en las opciones: ningún otro filtro de la app los lleva.
 - **Workflows**: fila con la barra de color de su estado, como los findings, las preguntas y los procedimientos del módulo
   (`TARJETA_CON_BARRA` + `BARRA_TONOS`): gris sin empezar, azul en curso, verde completo. La elegida, en celeste
-  (`CAJA_FILA`). Lista con `ListGroup` (5 a la vista y *Show N more*); sin resultados, `EmptyState` *No workflows found*.
+  (`CAJA_FILA`). Lista con `ShowMore` (ver abajo); sin resultados, `EmptyState` *No workflows found*.
 - **Progress** (rediseño con lo que hay): título del panel con la Pill del estado del workflow; el nombre, la barra de avance
   de la card de plan (`BarraAvance`, ahora compartida) y "N of M steps completed"; los pasos con la `Insignia` de los
   drawers (tilde verde guardado, azul el abierto, gris pendiente). `Insignia` con `label=""` va sin el renglón del rótulo.
 - **Treatment plans** (rediseño con lo que hay): la card de plan del Overview (`PlanCard`), sólo los planes aceptados o en
   curso, como red.dev (*No active treatment plans · Please ensure the patient has an accepted plan to view it here.* si no
-  hay). Dos a la vista y *Show N more*. La card abre el caso en Treatment plan y el Total amount, Estimate details; *All
+  hay). La card abre el caso en Treatment plan y el Total amount, Estimate details; *All
   treatment ›* arriba, como en el Overview. Antes mostraba los procedimientos de tres planes cualquiera.
 
 ### Título pegado a las cards (Julián: "que no quede tanto espacio")
@@ -5561,6 +5561,15 @@ se recomendaron.
   paneles laterales de lista (Today appointments, Recent patients, Billing): encabezado de 40 px (`TITULO_PEGADO`) y cuerpo
   sin padding arriba (`pt-0`). `TITULO_PEGADO` pasa a `dashboard/primitives` y lo usan también Billing, Patients y Recent
   patients (antes cada uno lo escribía a mano).
+
+### Show more como en los paneles laterales (Julián: "el show more no lo mostramos de esa manera")
+
+- Workflows y Treatment plans son paneles apilados en una columna lateral, como Today appointments y Recent patients de
+  Patients: título con la cuenta (`Globo`), los primeros a la vista (4 workflows, 2 planes) y `ShowMore enCaja`, que al
+  abrir scrollea adentro sin estirar el panel. Antes iban con `ListGroup`, que crecía al abrir.
+- Revisado en la app: las listas de cards ya usan `ShowMore` con la variante de su lugar (columna lateral `enCaja`,
+  columnas del Dashboard `alPie`, listas de una card de Settings sin variante). Los "+N" de celdas y detalles (`MasItems`,
+  `ChipMas`) son otro patrón y no cambian.
 
 ### Auditoría del módulo (mismos detalles)
 

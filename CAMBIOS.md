@@ -16,6 +16,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `dental/DientesSuperficies`: el Teeth & surface de Lab order sacado a componente (Lab order y Treatment lo usan).
 - Workflows, Progress y Treatment plans con `Panel`; Treatment plans con la `PlanCard` del Overview (aceptados o en
   curso); Progress con `BarraAvance` e `Insignia` (`label=""` va sin rótulo); filas de workflow con la barra del estado.
+- Workflows y Treatment plans como los paneles laterales de Patients: cuenta en el título y `ShowMore enCaja`.
 - `TITULO_PEGADO` ahora en `dashboard/primitives` (Billing, Patients, Recent patients y Clinical Mode). Cards de panel del
   módulo con `TARJETA_PANEL`; `CHIP_OPCION` y `CAMPO_TEXTO_LARGO` en `lib/estilos`.
 - Detalle y decisiones: `design-reference/figma/modulos/clinical-mode.md` (2026-12-02); relevamiento en
