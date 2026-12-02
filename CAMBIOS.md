@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Login: una pantalla de la app por slide ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Login: una pantalla de la app por slide ([#335](https://github.com/JulianGerardi/red-dental-studio/pull/335))
 - Cada slide muestra su pantalla, en fundido: Dashboard (check in), odontograma (`ArcadaAnatomica` con la pieza 19 y
   el `DetalleMovimiento` de la corona) y Ledger (`StatStrip apilada` y el detalle del pago con tarjeta). El aviso
   confirma lo que pasa en cada una.
