@@ -5453,3 +5453,13 @@ Pedido de Julián (microanimaciones). Detalle en el README de figma, sección de
    porcentaje sigue el tiempo de la animación, no una carga real.
 2. **Start encounter**, con el mouse encima, muestra el trazo del foco de la card del turno (2 px, separado 2 px) en
    verde. Sólo Start; Resume, Complete y Completed no se animan.
+
+## Acciones del ⋮: mismo nombre, mismo ícono (2026-12-02)
+
+Comentarios de Julián sobre el ⋮ del caso:
+
+- **Discard lleva siempre el círculo con cruz** (`CircleX`): el del consentimiento del caso (`ConsentBlock`) tenía la
+  caja de archivo y el del plan y los procedimientos, el círculo. **Regla:** una acción con el mismo nombre usa el mismo
+  ícono en todos los menús.
+- **Patient Summary: la nota clínica se ve, no se edita.** El ⋮ de cada encuentro dice *View* con el ojo (decía *Edit*
+  con el lápiz); abre la misma nota que antes.

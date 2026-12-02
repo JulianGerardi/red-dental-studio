@@ -5,7 +5,7 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useState } from 'react'
-import { Archive, FileSignature, History, PenLine } from 'lucide-react'
+import { CircleX, FileSignature, History, PenLine } from 'lucide-react'
 import { Drawer } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
@@ -137,7 +137,7 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, historial: hist
         <RowActionsMenu label="consent">
           {estado === 'Requested' ? (
             <DropdownMenuItem variant="destructive" onSelect={() => setDescartando(true)}>
-              <Archive /> Discard
+              <CircleX /> Discard
             </DropdownMenuItem>
           ) : <RowActionsEmpty>No consent actions available</RowActionsEmpty>}
         </RowActionsMenu>
