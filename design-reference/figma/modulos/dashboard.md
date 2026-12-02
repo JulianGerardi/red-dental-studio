@@ -1365,3 +1365,11 @@ nombre (como `ui/fecha`). Eligió **A**.
 - **Arreglo (2026-12-01, Julián):** con el mouse sobre el ⋮, su fondo (28 px) pisaba 1 px el botón de la acción, que
   también sobresale. Entre renglones va `gap-3` (antes `gap-2`) y el bloque `py-0.5`: quedan 3 px entre el ⋮ y el botón
   y el bloque sigue centrado contra la hora.
+
+## Ficha del paciente: sin ✕, nombre centrado y los accesos del Patient dashboard (2026-12-02)
+
+- La ficha de turno pierde la ✕ (también en Scheduling): se cierra con Escape o tocando afuera (`FichaCabecera`).
+- Con sólo el nombre (sin encuentro ni edad), la cabecera centra el nombre con el avatar; antes quedaba arriba.
+- Los accesos eran dos íconos sueltos (ficha y estetoscopio) en la esquina. Pasan a los del Patient dashboard
+  (`PatientSidePanel`): una fila de dos botones del mismo ancho debajo de la cabecera, *Patient file* (secundario) y
+  *Clinical Mode* (tonal con el degradado de IA y el ojo), para que el usuario los reconozca.

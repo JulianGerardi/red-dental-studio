@@ -5641,3 +5641,9 @@ se recomendaron.
   cabecera con *Appointment* y la pill, y filas `FichaFila` (Date, Time, Provider) con ícono, rótulo y valor. Mismos
   datos que antes; sin avatar ni acciones, que la visita no tiene. Sin ✕ (Julián): se abre y se cierra desde el campo
   de la fecha, o tocando afuera.
+- Segunda vuelta (Julián: "la card no está igualada a la de appointment"): la ficha de la visita es ahora la de Scheduling
+  entera, sin Edit ni ✕: `FichaCabecera` con el paciente (avatar, nombre que lleva a su ficha, edad), el estado con el color
+  del calendario (`BLOCK_STYLE.Booked`, también en la barra), el bloque gris con la hora y la fecha larga, y la fila del
+  profesional (`FichaFila`, ícono `User`). 336 px, como la de Scheduling. Sin fin ni duración: la visita no los tiene.
+- **La ficha de turno pierde la ✕** (Julián: redundante) en Scheduling y el Dashboard: `FichaCabecera` ya no la dibuja.
+  Se cierra con Escape, tocando afuera (o el velo en el celular) o desde lo que la abrió.

@@ -20,7 +20,7 @@ const meta = {
       },
     },
   },
-  args: { iniciales: 'NJ', nombre: 'Noah James', to: '/patients/noah-james', onClose: () => {} },
+  args: { iniciales: 'NJ', nombre: 'Noah James', to: '/patients/noah-james' },
 } satisfies Meta<typeof FichaCabecera>
 
 export default meta
@@ -38,7 +38,6 @@ export const States: Story = {
             iniciales="NJ" nombre="Noah James" to="/patients/noah-james" detalle="33 yrs · ID 4471"
             estado={<Pill tone="info">Booked</Pill>}
             acciones={<span className={FICHA_ACCION}><IdCard /></span>}
-            onClose={() => {}}
           />
           <div className="flex flex-col gap-3 px-4 pb-4">
             <div className="flex flex-col gap-2.5">

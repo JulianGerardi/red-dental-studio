@@ -3,7 +3,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { createPortal } from 'react-dom'
 import {
   ChevronDown, Play, AArrowUp, ClipboardList, Smartphone, Eye, FileCheck2,
-  Stethoscope, IdCard, Weight,
+  IdCard, Weight,
   type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -11,9 +11,9 @@ import { cn } from '@/lib/utils'
 import { origenFicha, useAnclaje } from '@/lib/anclaje'
 import { useSalida } from '@/lib/movimiento'
 import { ICONO_DATO, TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
-import { FICHA_ACCION, FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
 
 /* Figma 4430:57474 — rediseño del popup del paciente (357×488).
    Ya no es la tarjeta con barra azul y avatar montado: ahora es una card
@@ -76,7 +76,7 @@ export function PatientDetailsPopover({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  /* La X, Escape y el clic afuera la ven volver hacia su card; los links que llevan a otra pantalla cierran de una. */
+  /* Escape y el clic afuera la ven volver hacia su card; los links que llevan a otra pantalla cierran de una. */
   const { saliendo, salir } = useSalida(onClose)
 
   useEffect(() => {
@@ -118,18 +118,17 @@ export function PatientDetailsPopover({
         to="/patients/john-smith"
         onIr={onClose}
         estado={encounter && <Pill tone={tono} className="shrink-0">{encounter}</Pill>}
-        acciones={(
-          <>
-            <Link to="/patients/john-smith" onClick={onClose} title="Open patient file" aria-label={`Open ${name}'s file`} className={FICHA_ACCION}>
-              <IdCard />
-            </Link>
-            <Link to="/patients/john-smith/clinical-mode" onClick={onClose} title="Open Clinical Mode" aria-label={`Open Clinical Mode for ${name}`} className={FICHA_ACCION}>
-              <Stethoscope />
-            </Link>
-          </>
-        )}
-        onClose={salir}
       />
+      {/* Los accesos del Patient dashboard (PatientSidePanel): dos botones del mismo ancho, Clinical Mode con el ojo y el
+          degradado de IA, para que se reconozcan (dashboard.md, 2026-12-02). */}
+      <div className="grid grid-cols-2 gap-2 px-4 pb-3">
+        <Link to="/patients/john-smith" onClick={onClose} aria-label={`Open ${name}'s file`} className={buttonClasses({ variant: 'secondary', className: 'w-full' })}>
+          <IdCard className="size-3.5" /> Patient file
+        </Link>
+        <Link to="/patients/john-smith/clinical-mode" onClick={onClose} aria-label={`Open Clinical Mode for ${name}`} className={buttonClasses({ variant: 'tonal', className: 'degradado-ia w-full' })}>
+          <Eye className="size-3.5" /> Clinical Mode
+        </Link>
+      </div>
 
       <div className="desplegar flex max-h-[min(70vh,560px)] flex-col gap-3 overflow-y-auto px-4 pb-4">
         <div className={cn(TARJETA_INTERNA, 'overflow-hidden')}>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { X, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ICONO_DATO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
@@ -8,10 +8,10 @@ import { Avatar } from '@/components/ui/avatar'
 /* La ficha flotante de un turno: el detalle de Scheduling y la ficha rápida del Dashboard (turnos y salas) son la misma
    card. Blanca, con la barra del color del estado al costado (como las cards con barra), cabecera con avatar, nombre que
    lleva a la ficha, estado y acciones, filas de datos y la acción principal abajo (README, "Ficha del turno",
-   2026-11-28). */
+   2026-11-28). Sin ✕: se cierra con Escape, tocando afuera o desde lo que la abrió (Julián, 2026-12-02). */
 export const FICHA_TURNO = 'overflow-hidden rounded-xl border-l-[3px] bg-surface shadow-floating'
 
-export function FichaCabecera({ iniciales, nombre, to, onIr, detalle, estado, acciones, onClose }: {
+export function FichaCabecera({ iniciales, nombre, to, onIr, detalle, estado, acciones }: {
   iniciales: string
   nombre: string
   /** La ficha del paciente. */
@@ -23,10 +23,10 @@ export function FichaCabecera({ iniciales, nombre, to, onIr, detalle, estado, ac
   estado?: ReactNode
   /** Íconos de acción (editar, ir a la ficha, Clinical Mode). */
   acciones?: ReactNode
-  onClose: () => void
 }) {
   return (
-    <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-3">
+    /* Sólo con el nombre, va centrado con el avatar; con edad o estado, arriba (Julián, 2026-12-02). */
+    <div className={cn('flex gap-2.5 px-4 pt-3.5 pb-3', detalle || estado ? 'items-start' : 'items-center')}>
       <Avatar initials={iniciales} size={36} />
       <span className="min-w-0 flex-1">
         <Link
@@ -39,12 +39,7 @@ export function FichaCabecera({ iniciales, nombre, to, onIr, detalle, estado, ac
         {detalle && <span className="block text-[11px] text-ink-medium">{detalle}</span>}
         {estado && <span className="mt-1.5 flex">{estado}</span>}
       </span>
-      <span className="-my-1 flex shrink-0 items-center gap-0.5">
-        {acciones}
-        <button type="button" onClick={onClose} aria-label="Close" className="flex size-7 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted">
-          <X className="size-4" />
-        </button>
-      </span>
+      {acciones && <span className="-my-1 flex shrink-0 items-center gap-0.5">{acciones}</span>}
     </div>
   )
 }
