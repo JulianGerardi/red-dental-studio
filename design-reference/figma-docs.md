@@ -292,6 +292,9 @@ entera desde el 29/11). Quedan como estaban 📕 Cover, 🔐 Login, 📧 Email y
   se vuelve a llamar hasta terminar; `rebindRun` de Clinical Mode necesitó cuatro vueltas. Verificado: 0 instancias locales.
 - Las capturas de Clinical Mode no muestran la entrada animada (`EntradaClinica`): la captura corre con movimiento reducido.
 
+2026-12-02 (#307): sin cambios en el archivo. Lo que quedó de #307 (cabecera del Dental chart en dos renglones, Forgot
+password sin panel) es de celular y tablet; a 1512 px las pantallas son las mismas. Esos anchos están en el Storybook.
+
 2026-12-02 (switches en dos formas, #310): en vez de recapturar, se cambió en el lugar con el Desktop Bridge (21 pantallas).
 🛡️ Patient record — Insurance: en las 11 *Label - Switch* el switch pasa después de *Show plan history*. ⚙️ Settings —
 Employees › *Employee detail*: *Is clinical practitioner* y después el switch, sin el *Yes* (el switch se llama
