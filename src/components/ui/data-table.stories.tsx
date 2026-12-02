@@ -295,7 +295,7 @@ export const States: Story = {
       <Bloque titulo="Compact" nota="44px por fila, para listas largas dentro de un panel.">
         <Armada {...BASE} rows={4} density="compact" />
       </Bloque>
-      <Bloque titulo="Doesn't fit: fixed ⋮" nota="Si la tabla es más ancha que su caja, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea (#305). Sólo cuando desborda; si entra, va en su columna como siempre.">
+      <Bloque titulo="Doesn't fit: fixed ⋮" nota="Si la tabla es más ancha que su caja, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea (#305). Sólo cuando desborda; si entra, va en su columna como siempre. En celular igual: la tabla scrollea de costado con el ⋮ fijo, no se arma como lista (#307 lo probó y #311 lo revirtió).">
         <div className="w-[560px] max-w-full"><Armada {...BASE} rows={4} rowActions /></div>
       </Bloque>
       <Bloque titulo="Tablet: secondary columns hidden" nota="hideOnTablet en la columna: debajo de 1024 px arranca oculta y Columns la vuelve a mostrar. Acá, Provider y Last visit (mirá On each device, 768). Billing y el Ledger del paciente arrancan así.">
@@ -362,7 +362,7 @@ export const Specs: Story = {
           <li>A row that unfolds a detail always starts with the chevron (<code>RowChevron</code>), in every table: DataTable, Ledger, Ledger Transactions of a payment and Treatment Plan. A row that navigates or opens a drawer does not carry it.</li>
           <li>If the columns do not fit, the table scrolls inside its box: the page never scrolls sideways. An open row detail stays in the visible part while the table scrolls.</li>
           <li>Above the table, never inside it: the Filter goes on the left, next to the search; without a search it opens the bar (<code>toolbarStart</code>, <code>align="start"</code>). Columns and the main action on the right (#306).</li>
-          <li>On tablet (under 1024px) secondary columns start hidden (<code>hideOnTablet</code>) and the ⋮ stays fixed on the right when the table does not fit (#305).</li>
+          <li>On tablet (under 1024px) secondary columns start hidden (<code>hideOnTablet</code>) and the ⋮ stays fixed on the right when the table does not fit (#305). On phone too: the table scrolls sideways with the fixed ⋮; rows are not turned into a list (tried in #307, reverted in #311).</li>
           <li>Filter options can carry the count and the color dot of their pill (<code>FilterOption</code>), as in Lab Order.</li>
           <li>Turn on Columns and resizable columns when the table has more columns than fit; search and filter when it has more rows than one page.</li>
         </ul>
