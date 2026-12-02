@@ -669,3 +669,8 @@ opciones: **Edit patient** y **Edit appointment**, en ese orden.
   la tabla; el id sale de `slug(nombre)`) y *Edit appointment* abre el mismo modal que antes decía sólo "Edit".
 - Anomalía: red titula el menú *Appointment*; acá queda *Actions*, el título del ⋮ estándar (README, 2026-12-01).
 - En red cada opción se apaga con el mensaje de permiso si el usuario no puede editar; acá no hay permisos.
+
+## Today Appointments: Edit appointment primero (2026-12-02)
+
+Guía de botoneras de Julián (punto 2.15): la fila es una cita, así que **Edit appointment** va primero y **Edit patient**
+después, igual que en el Dashboard. Anomalía: red.dev los pone al revés (sección anterior); manda la guía.

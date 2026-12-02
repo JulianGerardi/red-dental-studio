@@ -153,7 +153,7 @@ export function SettingsCoverageTables() {
           {visibles.map((c) => (
             <ItemLista
               key={c.id} nombre={c.nombre} activo={c.activo !== false} elegido={c.id === tableId} to={rutaCobertura(c.id)}
-              onAlternar={() => alternar(c)} onBorrar={() => setABorrar(c)}
+              onEditar={() => navigate(rutaCobertura(c.id))} onAlternar={() => alternar(c)} onBorrar={() => setABorrar(c)}
             />
           ))}
         </PanelLista>

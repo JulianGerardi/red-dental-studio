@@ -192,8 +192,8 @@ export function AppointmentCardCompacta({
       </span>
       <RowActionsMenu label={appt.name} className="shrink-0" abierto={menuAbierto}>
         <RowActionsItems items={[
-          { label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(appt.name)}/edit`) },
           { label: 'Edit appointment', icon: Pencil, onSelect: () => onEdit?.(appt) },
+          { label: 'Edit patient', icon: UserPen, onSelect: () => navigate(`/patients/${slug(appt.name)}/edit`) },
         ]} />
       </RowActionsMenu>
     </InnerCard>
