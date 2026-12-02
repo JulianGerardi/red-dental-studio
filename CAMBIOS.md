@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Treatment plan: el favorito del caso en amarillo ([#325](https://github.com/JulianGerardi/red-dental-studio/pull/325))
+- El botón de favorito del encabezado del caso, marcado, pasa del azul de `SELECCIONADO` al amarillo de la marca del caso
+  en la lista (tokens `warning`: fondo, hover, active y borde). Sin marcar no cambia. Detalle en `clinical-mode.md`.
+
 ### Patients: el ⋮ de Today Appointments y Recent patients según la guía de botoneras ([#324](https://github.com/JulianGerardi/red-dental-studio/pull/324))
 - Reemplaza el orden de red.dev de #323 por el de la guía (punto 2.15).
 - **Today Appointments** (`AppointmentCardCompacta`): *Edit appointment* · *Edit patient*, igual que el Dashboard.

@@ -27,7 +27,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, SELECCIONADO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -397,6 +397,9 @@ const textoCompletado = (procs: number, tratadas: number) =>
 
 /* Figma 4122:250957. Las tarjetas llevan casilla: el texto pide seleccionar
    las condiciones y en el frame no había con qué. */
+/* El favorito del caso, en el amarillo de la marca de la lista de casos (Julián, 2026-12-02: un solo color). */
+const FAVORITO = 'border border-warning-border bg-warning text-white hover:bg-warning-hover active:bg-warning-active'
+
 export function DialogoCompletar({ onClose, onConfirm }: {
   onClose: () => void
   /** Con las condiciones marcadas; el drawer queda abierto hasta que el que lo abrió aplica el estado. */
@@ -959,7 +962,7 @@ export function VistaCaso({
                 onClick={onFavorito}
                 aria-label={`${favorito ? 'Unmark' : 'Mark'} ${caso.nombre} as favourite`}
                 aria-pressed={favorito}
-                className={cn('flex size-8 shrink-0 items-center justify-center rounded-md transition-colors', favorito ? cn('border', SELECCIONADO) : ICONO_SUELTO)}
+                className={cn('flex size-8 shrink-0 items-center justify-center rounded-md transition-colors', favorito ? FAVORITO : ICONO_SUELTO)}
               >
                 <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
               </button>
