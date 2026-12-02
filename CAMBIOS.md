@@ -5,6 +5,23 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Clinical Mode: ROS, Physical y Treatment completos ([#322](https://github.com/JulianGerardi/red-dental-studio/pull/322))
+- **ROS y Physical** (`clinical/CondicionesExam`, datos en `data/examenesCondiciones.ts`): las categorías y condiciones de
+  red.dev, Negative / Positive con descripción (300), *Mark Category as Negative* y *Negative All Categories* (casillas),
+  Save sólo con encuentro en curso. La misma condición Positive en los dos exámenes es un solo finding
+  (`examen: 'ROS, Physical'`, notas concatenadas; `esDelExamen` en ExamLayout). Panel sólo con los findings del examen,
+  sin No finding ni Add Condition (`ExamLayout`: `soloDelExamen`, `sinNoFinding`).
+- **Treatment**: sin encuentro se contesta pero no se guarda (`ui/alert` *Encounter required*); *Save Step*, *Step Saved*,
+  *Create / Review Narrative*; tipos nuevos Number, Range number, Date, Check, One teeth y Multiple tooth selection.
+- `dental/DientesSuperficies`: el Teeth & surface de Lab order sacado a componente (Lab order y Treatment lo usan).
+- Workflows, Progress y Treatment plans con `Panel`; Treatment plans con la `PlanCard` del Overview (aceptados o en
+  curso); Progress con `BarraAvance` e `Insignia` (`label=""` va sin rótulo); filas de workflow con la barra del estado.
+- Workflows y Treatment plans como los paneles laterales de Patients: cuenta en el título y `ShowMore enCaja`.
+- `TITULO_PEGADO` ahora en `dashboard/primitives` (Billing, Patients, Recent patients y Clinical Mode). Cards de panel del
+  módulo con `TARJETA_PANEL`; `CHIP_OPCION` y `CAMPO_TEXTO_LARGO` en `lib/estilos`.
+- Detalle y decisiones: `design-reference/figma/modulos/clinical-mode.md` (2026-12-02); relevamiento en
+  `design-reference/red-dev/clinical-ros-physical-treatment/`.
+
 ### Treatment Plan: categoría en la fila de datos y Collapse all / Expand all en el rail ([#321](https://github.com/JulianGerardi/red-dental-studio/pull/321))
 - Fuera de Planning, *Treatment plan category* pasa a la fila de datos del encabezado del caso (`EncabezadoFicha`):
   *Created on · Created by · Total amount · Treatment plan category*. En Planning sigue el combo obligatorio.

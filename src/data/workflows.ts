@@ -2,14 +2,18 @@
    deciden los badges CC y TR del header. Preguntas de Triage y Reason for Visit tal como están en red.dev; el resto es
    mock. Ver design-reference/figma/modulos/clinical-mode.md. */
 
-export type TipoPregunta = 'single' | 'multiple' | 'yesno' | 'text'
-export type Valor = string | string[]
+export type TipoPregunta = 'single' | 'multiple' | 'yesno' | 'text' | 'number' | 'range' | 'date' | 'check' | 'tooth' | 'teeth'
+/** Las piezas de One teeth selection y Multiple tooth selection, cada una con sus superficies (red.dev). */
+export type Piezas = { denticion: 'Permanent' | 'Primary'; dientes: string[]; superficies: Record<string, string[]> }
+export type Valor = string | string[] | Piezas
 
 export type Pregunta = {
   id: string
   texto: string
   tipo: TipoPregunta
   opciones?: string[]
+  /** Range number: los extremos de la escala. */
+  rango?: { min: number; max: number }
   /** Se puede guardar el paso sin contestarla. */
   opcional?: boolean
   /** Preguntas que aparecen colgadas de esta cuando se elige `cuando`. */
@@ -35,6 +39,12 @@ export const TIPO_PREGUNTA: Record<TipoPregunta, string> = {
   multiple: 'Multiple option · multiple selection',
   yesno: 'Yes / No',
   text: 'Text',
+  number: 'Number',
+  range: 'Range number',
+  date: 'Date',
+  check: 'Check',
+  tooth: 'One teeth selection',
+  teeth: 'Multiple tooth selection',
 }
 
 const sn = (id: string, texto: string, hijas?: Pregunta['hijas']): Pregunta => ({ id, texto, tipo: 'yesno', opciones: ['Yes', 'No'], hijas })
@@ -59,7 +69,8 @@ export const WORKFLOWS: Workflow[] = [
         preguntas: [
           { id: 'cc-hpi-1', texto: 'Where is the problem?', tipo: 'single', opciones: ['Upper left', 'Upper right', 'Lower left', 'Lower right', 'Front teeth', 'Whole mouth'] },
           { id: 'cc-hpi-2', texto: 'How long have you had it?', tipo: 'single', opciones: ['Today', 'A few days', '1–2 weeks', 'More than a month'] },
-          { id: 'cc-hpi-3', texto: 'How would you rate the pain?', tipo: 'single', opciones: ['None', 'Mild', 'Moderate', 'Severe'] },
+          { id: 'cc-hpi-3', texto: 'How would you rate the pain?', tipo: 'range', rango: { min: 0, max: 10 } },
+          { id: 'cc-hpi-5', texto: 'Which tooth hurts?', tipo: 'tooth', opcional: true },
           { id: 'cc-hpi-4', texto: 'What makes it worse?', tipo: 'multiple', opcional: true, opciones: ['Cold', 'Heat', 'Sweets', 'Chewing'] },
         ],
       },
@@ -104,6 +115,8 @@ export const WORKFLOWS: Workflow[] = [
         preguntas: [
           { id: 'dh-1', texto: 'When was your last dental visit?', tipo: 'single', opciones: ['Less than 6 months', '6–12 months', '1–2 years', 'More than 2 years'] },
           sn('dh-2', 'Are you currently under dental treatment elsewhere?'),
+          { id: 'dh-3', texto: 'Date of your last dental cleaning', tipo: 'date', opcional: true },
+          { id: 'dh-4', texto: 'I brush my teeth at least twice a day', tipo: 'check', opcional: true },
         ],
       },
     ],
@@ -111,7 +124,14 @@ export const WORKFLOWS: Workflow[] = [
   {
     id: 'prophylaxis', codigo: 'PROPHYLAXIS', nombre: 'Prophylaxis', categoria: 'Procedure', version: 4, fecha: 'Oct 05, 9:30 AM',
     pasos: [
-      { id: 'px-zona', nombre: 'Tooth and Location', preguntas: [{ id: 'px-1', texto: 'Area', tipo: 'single', opciones: ['Full mouth', 'Upper arch', 'Lower arch', 'Quadrant'] }] },
+      {
+        id: 'px-zona', nombre: 'Tooth and Location',
+        preguntas: [
+          { id: 'px-1', texto: 'Area', tipo: 'single', opciones: ['Full mouth', 'Upper arch', 'Lower arch', 'Quadrant'] },
+          { id: 'px-8', texto: 'Teeth with calculus', tipo: 'teeth', opcional: true },
+          { id: 'px-9', texto: 'Sites bleeding on probing', tipo: 'number', opcional: true },
+        ],
+      },
       { id: 'px-preop', nombre: 'Non Surgical Patient Pre Op', preguntas: [sn('px-2', 'Medical history reviewed?'), sn('px-3', 'Premedication required?')] },
       { id: 'px-raspado', nombre: 'Prophy Instrument & Scaling', preguntas: [{ id: 'px-4', texto: 'Instruments used', tipo: 'multiple', opciones: ['Ultrasonic scaler', 'Hand scalers', 'Curettes'] }] },
       { id: 'px-interprox', nombre: 'Interproximal Cleaning & Irrigation', preguntas: [{ id: 'px-5', texto: 'Irrigation', tipo: 'single', opciones: ['Chlorhexidine', 'Saline', 'None'] }] },
@@ -141,7 +161,8 @@ export const PROGRESO_INICIAL: Record<string, ProgresoWorkflow> = {
   },
 }
 
-export const contestada = (v: Valor | undefined) => (Array.isArray(v) ? v.length > 0 : !!v?.trim())
+export const esPiezas = (v: Valor | undefined): v is Piezas => !!v && typeof v === 'object' && !Array.isArray(v)
+export const contestada = (v: Valor | undefined) => (esPiezas(v) ? v.dientes.length > 0 : Array.isArray(v) ? v.length > 0 : !!v?.trim())
 
 /* Las preguntas que se ven con las respuestas actuales: las hijas sólo si se eligió su opción. */
 export function preguntasVisibles(preguntas: Pregunta[], r: Record<string, Valor>): Pregunta[] {
@@ -155,7 +176,10 @@ export function preguntasVisibles(preguntas: Pregunta[], r: Record<string, Valor
 export const pasoListo = (paso: PasoWorkflow, r: Record<string, Valor>) =>
   preguntasVisibles(paso.preguntas, r).every((p) => p.opcional || contestada(r[p.id]))
 
-export const textoRespuesta = (v: Valor | undefined) => (Array.isArray(v) ? v.join(', ') : v ?? '')
+export const textoRespuesta = (v: Valor | undefined) =>
+  esPiezas(v)
+    ? v.dientes.map((d) => (v.superficies[d]?.length ? `Tooth ${d} (${v.superficies[d].join(', ')})` : `Tooth ${d}`)).join('; ')
+    : Array.isArray(v) ? v.join(', ') : v ?? ''
 
 const escapar = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 

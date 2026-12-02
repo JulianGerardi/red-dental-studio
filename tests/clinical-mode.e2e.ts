@@ -138,11 +138,16 @@ test('CC y TR siguen a los workflows de Treatment: completar Triage pone TR en v
   await screen.getByRole('button', 'Triage: not completed').first().tap()
   await screen.getByRole('button', 'Answer in treatment').tap()
 
-  await expect(screen.getByRole('button', 'Save step')).toBeDisabled()
+  // Sin encuentro se contesta pero no se guarda (red.dev: "Encounter required").
+  await expect(screen.getByText('Encounter required')).toBeVisible()
+  await expect(screen.getByRole('button', 'Save Step')).toBeDisabled()
+  await screen.getByRole('button', /Start encounter/).first().tap()
+  await expect(screen.getByText('Encounter required')).toHaveCount(0)
+  await expect(screen.getByRole('button', 'Save Step')).toBeDisabled()
   for (const pregunta of [/traveled/, /first visit/, /unsafe/, /in any danger/, /alcohol/, /dental emergency/]) {
     await screen.getByRole('group', pregunta).getByRole('button', 'No').tap()
   }
-  await screen.getByRole('button', 'Save step').tap()
+  await screen.getByRole('button', 'Save Step').tap()
   await expect(screen.getByText('Triage completed.')).toBeVisible()
   await expect(screen.getByRole('button', 'Triage: completed').first()).toBeVisible()
 })
@@ -158,11 +163,11 @@ test('la tabla del Overview flota desde View problem list y tiene Problem list y
   await expect(screen.getByText(/D0220 - Intraoral/)).toBeVisible()
 })
 
-test('Generate narrative arma el borrador con lo guardado de Chief Complaint', async ({ app, screen }) => {
+test('Create Narrative arma el borrador con lo guardado de Chief Complaint', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')
   await screen.getByRole('button', 'Chief Complaint: completed').first().tap()
   await screen.getByRole('button', 'Open in treatment').tap()
-  await screen.getByRole('button', 'Generate narrative').tap()
+  await screen.getByRole('button', 'Create Narrative').tap()
   const editor = screen.getByRole('dialog', 'AI narrative editor')
   await expect(editor.getByText(/Original clinical draft/)).toBeVisible()
   await expect(editor.getByRole('button', /Apply changes/)).toBeDisabled()
@@ -520,4 +525,30 @@ test('Vitals: categorías de Jira, BMI calculado y Save al historial', async ({ 
   await screen.getByRole('button', 'Vital measures').tap()
   const flotante = screen.getByRole('dialog', 'Vital measures')
   await expect(flotante.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
+})
+
+/* ROS y Physical como red.dev (clinical-mode.md, 2026-12-02): Negative All Categories, Save con encuentro y la misma
+   condición Positive en los dos exámenes como un solo finding. */
+test('ROS: negativos, Save con encuentro y Muscle weakness compartido con Physical', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=ROS')
+  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+  await screen.getByRole('checkbox', 'Negative All Categories').tap()
+  await expect(screen.getByRole('checkbox', 'Mark Category as Negative')).toHaveAttribute('aria-checked', 'true')
+  await screen.getByRole('radiogroup', 'Abnormal weight gain result').getByRole('radio', 'Positive').tap()
+  await expect(screen.getByRole('checkbox', 'Negative All Categories')).toHaveAttribute('aria-checked', 'false')
+  await screen.getByRole('checkbox', 'Negative All Categories').tap()
+  await screen.getByRole('checkbox', 'Negative All Categories').tap()
+  await screen.getByRole('button', /Start encounter/).first().tap()
+
+  await screen.getByRole('tab', 'Musculoskeletal').tap()
+  await screen.getByRole('radiogroup', 'Muscle weakness result').getByRole('radio', 'Positive').tap()
+  await screen.getByRole('button', 'Save').tap()
+  await expect(screen.getByText('The condition has been successfully saved to the exam.')).toBeVisible()
+
+  await screen.getByRole('button', 'Physical').tap()
+  await screen.getByRole('tab', 'Musculoskeletal').tap()
+  await screen.getByRole('radiogroup', 'Muscle weakness result').getByRole('radio', 'Positive').tap()
+  await screen.getByRole('button', 'Save').tap()
+  // Headache ya venía compartido; Muscle weakness es el segundo.
+  await expect(screen.getByText('ROS, Physical')).toHaveCount(2)
 })

@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { TARJETA_PANEL } from '@/lib/estilos'
 import { useMemo, useState } from 'react'
 import {
   Info, Pencil, Search, type LucideIcon,
@@ -175,7 +177,8 @@ export function ProblemList({ procedimientoInicial }: {
   const colsProblema: DataTableColumn<Problema>[] = [
     ...comunes<Problema>(),
     { key: 'condicion', header: 'Condition', cell: (r) => texto(r.condicion) },
-    { key: 'examen', header: 'Exam', width: 76, cell: (r) => texto(r.examen) },
+    /* Dos renglones antes que cortado: "ROS, Physical" y "Dental assessment" no entran en una línea (clinical-mode.md, 2026-12-02). */
+    { key: 'examen', header: 'Exam', width: 76, cell: (r) => <span className="leading-tight">{r.examen || '-'}</span> },
     { key: 'proveedor', header: 'Provider', width: 96, cell: (r) => texto(r.proveedor) },
     { key: 'nota', header: 'Note', width: 36, align: 'center', cell: (r) => <NoteCell nota={r.nota} /> },
     { key: 'estado', header: 'Status', width: 104, cell: (r) => estadoPill(TONO_PROBLEMA[r.estado], r.estado) },
@@ -199,7 +202,7 @@ export function ProblemList({ procedimientoInicial }: {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex flex-col gap-3 rounded-lg bg-surface shadow-panel p-4">
+      <div className={cn(TARJETA_PANEL, 'flex flex-col gap-3 p-4')}>
         <div className="flex flex-wrap items-center gap-2">
           <Tabs tabs={['Problem list', 'Procedures'] as const} value={pestana} onChange={(v) => { setEnfoque(undefined); setPestana(v) }} aria-label="Clinical records" />
           <div className="ml-auto flex flex-wrap items-center gap-2">

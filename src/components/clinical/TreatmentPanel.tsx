@@ -1,8 +1,25 @@
 import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
-import { Bot, CalendarDays, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Eye, EyeOff, Pencil, Play, Search, Siren, Sparkles, Stethoscope, Workflow as IconoWorkflow, type LucideIcon } from 'lucide-react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { DientesSuperficies } from '@/components/clinical/dental/DientesSuperficies'
+import type { SuperficieLab } from '@/components/clinical/dental/RuedaSuperficies'
+import { formatMDY } from '@/lib/fecha'
+import { useEstadoEncuentro } from '@/lib/encuentro'
+import { aviso } from '@/components/ui/toaster'
+import { Alert } from '@/components/ui/alert'
+import { Bot, CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Eye, EyeOff, Pencil, Search, Sparkles, Workflow as IconoWorkflow } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAMPO_TEXTO_LARGO, CHIP_OPCION, CHIP_OPCION_LIBRE, ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_PANEL } from '@/lib/estilos'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
+import { Insignia } from '@/components/ui/step-indicator'
+import { AllTreatment, BarraAvance, PlanCard } from '@/components/clinical/TreatmentPlanList'
+import { PLANES } from '@/data/clinical-mode'
+import { ShowMore } from '@/components/ui/show-more'
+import { Globo } from '@/components/ui/globo'
+import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
+import { CAJA_FILA } from '@/components/clinical/dental/ProcedureRow'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -14,18 +31,14 @@ import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { useWorkflows } from '@/components/clinical/WorkflowsContext'
 import { NarrativeEditor } from '@/components/clinical/NarrativeEditor'
 import {
-  CATEGORIAS_WORKFLOW, TIPO_PREGUNTA, WORKFLOWS, contestada, pasoListo,
-  type CategoriaWorkflow, type Narrativa, type Pregunta, type Valor, type Workflow,
+  CATEGORIAS_WORKFLOW, TIPO_PREGUNTA, WORKFLOWS, contestada, esPiezas, pasoListo,
+  type CategoriaWorkflow, type Narrativa, type Piezas, type ProgresoWorkflow, type Pregunta, type Valor, type Workflow,
 } from '@/data/workflows'
-import { CASOS, type Caso, type Procedimiento } from '@/data/treatment-plan'
-import { TONO_PROCEDIMIENTO as TONOS_FICHA } from '@/components/clinical/accionesProcedimiento'
 
 /* Treatment — Figma 9fYLxX9h 4540:26288 "Workflow Detail & Clinical Note Confirmation", con la lógica de red.dev: a la
    izquierda el workflow elegido con sus pasos y preguntas; a la derecha Workflows, Progress y Treatment plans. Completar
    Chief Complaint o Triage pone en verde CC o TR en el header. Ver design-reference/figma/modulos/clinical-mode.md. */
 
-const TONO_PROCEDIMIENTO: Record<Procedimiento['estado'], PillTone> = { ...TONOS_FICHA, Removed: 'neutral' }
-const CHIP = 'h-7 rounded-md border px-3 text-[11px] font-medium transition-colors'
 
 /* Una pregunta del paso, con sus opciones como chips; las preguntas que dependen de una opción cuelgan debajo. */
 export function QuestionBlock({
@@ -47,36 +60,14 @@ export function QuestionBlock({
     <div className="flex flex-col gap-2">
       <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', contestada(v) ? 'border-l-dash-blue' : 'border-l-line-strong')}>
         <div>
-          <p className="text-[12px] font-semibold text-ink">
+          <p className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+            {pregunta.tipo === 'check' && <Checkbox label={pregunta.texto} on={v === 'Yes'} onChange={(on) => onResponder(pregunta.id, on ? 'Yes' : '')} />}
             {pregunta.texto}
             {pregunta.opcional && <span className="font-normal text-ink-muted"> (optional)</span>}
           </p>
           <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{TIPO_PREGUNTA[pregunta.tipo]}</p>
         </div>
-        {pregunta.tipo === 'text' ? (
-          <textarea
-            value={typeof v === 'string' ? v : ''}
-            onChange={(e) => onResponder(pregunta.id, e.target.value)}
-            rows={2}
-            placeholder="Enter text here..."
-            aria-label={pregunta.texto}
-            className="focus:border-dash-blue w-full max-w-[460px] resize-y rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12px] placeholder:text-ink-faint focus:outline-none"
-          />
-        ) : (
-          <div role="group" aria-label={pregunta.texto} className="flex flex-wrap gap-1.5">
-            {pregunta.opciones?.map((o) => {
-              const on = Array.isArray(v) ? v.includes(o) : v === o
-              return (
-                <button
-                  key={o} type="button" aria-pressed={on} onClick={() => elegir(o)}
-                  className={cn(CHIP, on ? SELECCIONADO : 'border-line bg-surface text-ink hover:bg-surface-muted')}
-                >
-                  {o}
-                </button>
-              )
-            })}
-          </div>
-        )}
+        <Respuesta pregunta={pregunta} v={v} onResponder={(x) => onResponder(pregunta.id, x)} elegir={elegir} />
       </div>
       {hijas.map((h) => (
         <div key={h.id} className="ml-3 flex gap-1.5">
@@ -88,31 +79,90 @@ export function QuestionBlock({
   )
 }
 
-/* Tarjeta de la lista de Workflows: nombre, categoría y fecha; la elegida en azul. */
+const SIN_PIEZAS: Piezas = { denticion: 'Permanent', dientes: [], superficies: {} }
+
+/* La respuesta según el tipo de pregunta de red.dev: texto, número, escala, fecha, piezas u opciones (Check va junto a la
+   pregunta). La escala va con los mismos chips que las opciones (clinical-mode.md, 2026-12-02). */
+function Respuesta({ pregunta, v, onResponder, elegir }: { pregunta: Pregunta; v: Valor | undefined; onResponder: (v: Valor) => void; elegir: (o: string) => void }) {
+  const texto = typeof v === 'string' ? v : ''
+  switch (pregunta.tipo) {
+    case 'check': return null
+    case 'text':
+      return (
+        <textarea
+          value={texto} onChange={(e) => onResponder(e.target.value)} rows={2} placeholder="Enter text here..." aria-label={pregunta.texto}
+          className={cn(CAMPO_TEXTO_LARGO, 'max-w-[460px]')}
+        />
+      )
+    case 'number':
+      return <Input type="number" inputMode="decimal" value={texto} onChange={(e) => onResponder(e.target.value)} aria-label={pregunta.texto} className="h-8 max-w-[300px] bg-surface text-[12px]" />
+    case 'date':
+      return (
+        <div className="max-w-[300px]">
+          <DatePicker value={texto ? new Date(texto) : null} onChange={(d) => onResponder(formatMDY(d))} label={pregunta.texto} max={new Date()} />
+        </div>
+      )
+    case 'tooth':
+    case 'teeth': {
+      const p = esPiezas(v) ? v : SIN_PIEZAS
+      return (
+        <DientesSuperficies
+          unSolo={pregunta.tipo === 'tooth'}
+          denticion={p.denticion} onDenticion={(denticion) => onResponder({ ...p, denticion })}
+          dientes={p.dientes} onDientes={(dientes) => onResponder({ ...p, dientes, superficies: Object.fromEntries(Object.entries(p.superficies).filter(([d]) => dientes.includes(d))) })}
+          superficies={p.superficies as Record<string, SuperficieLab[]>} onSuperficies={(superficies) => onResponder({ ...p, superficies })}
+        />
+      )
+    }
+    default: {
+      const opciones = pregunta.tipo === 'range' && pregunta.rango
+        ? Array.from({ length: pregunta.rango.max - pregunta.rango.min + 1 }, (_, i) => String(pregunta.rango!.min + i))
+        : pregunta.opciones ?? []
+      return (
+        <div role="group" aria-label={pregunta.texto} className="flex flex-wrap gap-1.5">
+          {opciones.map((o) => {
+            const on = Array.isArray(v) ? v.includes(o) : v === o
+            return (
+              <button key={o} type="button" aria-pressed={on} onClick={() => elegir(o)} className={cn(CHIP_OPCION, pregunta.tipo === 'range' && 'min-w-8 px-0 tabular-nums', on ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
+                {o}
+              </button>
+            )
+          })}
+        </div>
+      )
+    }
+  }
+}
+
+/* Cómo va cada workflow: lo dice la barra de su fila y la pill de Progress, con los tonos de las cards de turno. */
+export type EstadoWorkflow = 'Not started' | 'In progress' | 'Completed'
+const TONO_WORKFLOW: Record<EstadoWorkflow, PillTone> = { 'Not started': 'neutral', 'In progress': 'info', Completed: 'success' }
+export function estadoWorkflow(wf: Workflow, p?: ProgresoWorkflow): EstadoWorkflow {
+  const hechos = wf.pasos.filter((x) => p?.guardados.includes(x.id)).length
+  return p?.completado || hechos === wf.pasos.length ? 'Completed' : hechos ? 'In progress' : 'Not started'
+}
+
+/* Fila de Workflows: card interna con la barra del color de su estado, como los findings y los procedimientos del módulo;
+   la elegida en celeste (CAJA_FILA). Ver clinical-mode.md (2026-12-02). */
 export function WorkflowCard({
-  wf, seleccionado, completo, onElegir,
+  wf, seleccionado, estado, onElegir,
 }: {
   wf: Workflow
   seleccionado: boolean
-  completo: boolean
+  estado: EstadoWorkflow
   onElegir: () => void
 }) {
   const suave = 'text-ink-muted'
   return (
-    <div
-      className={cn(
-        TARJETA_CON_BARRA, 'flex items-center gap-2 px-3 py-2 text-ink transition-colors',
-        seleccionado ? cn('border-l-dash-blue', TARJETA_SELECCIONADA) : 'border-l-line-strong hover:bg-surface-muted',
-      )}
-    >
-      <button type="button" onClick={onElegir} aria-pressed={seleccionado} className="min-w-0 flex-1 text-left">
+    <div className={cn(TARJETA_CON_BARRA, 'flex items-center gap-2 px-3 py-2 text-ink transition-colors', BARRA_TONOS[TONO_WORKFLOW[estado]], CAJA_FILA[seleccionado ? 'selected' : 'default'])}>
+      <button type="button" onClick={onElegir} aria-pressed={seleccionado} aria-label={`${wf.nombre}, ${estado.toLowerCase()}`} className="min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
           <span className="truncate text-[13px] font-medium">{wf.nombre}</span>
           <span className={cn('flex shrink-0 items-center gap-1 text-[11px]', suave)}><IconoWorkflow className={ICONO_DATO} aria-hidden />{wf.categoria}</span>
         </span>
         <span className={cn('mt-0.5 flex items-center gap-1 text-[11px]', suave)}><CalendarDays className={ICONO_DATO} aria-hidden />{wf.fecha}</span>
       </button>
-      {completo && (
+      {estado === 'Completed' && (
         <ConAyuda texto="Completed">
           <span className="inline-flex"><CircleCheck className="size-4 text-status-ok" aria-label="Completed" /></span>
         </ConAyuda>
@@ -124,48 +174,46 @@ export function WorkflowCard({
   )
 }
 
-/* El progreso del workflow elegido: cuántos pasos están guardados y cuáles. */
+/* Progress del workflow elegido con las piezas de la app: la barra de avance de la card de plan y los pasos con la
+   Insignia de los drawers (tilde verde guardado, azul el abierto). */
 export function WorkflowProgress({
-  wf, guardados, onPaso,
+  wf, progreso, abierto, onPaso,
 }: {
   wf: Workflow
-  guardados: string[]
+  progreso?: ProgresoWorkflow
+  /** El paso abierto a la izquierda. */
+  abierto?: string | null
   onPaso?: (paso: string) => void
 }) {
+  const guardados = progreso?.guardados ?? []
   const hechos = wf.pasos.filter((p) => guardados.includes(p.id)).length
-  const listo = hechos === wf.pasos.length
+  const estado = estadoWorkflow(wf, progreso)
   return (
-    <div className="rounded-lg bg-surface shadow-panel p-4">
-      <div className="flex items-center gap-3">
-        <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-white', listo ? 'bg-status-ok' : 'bg-dash-blue')}>
-          {listo ? <Check className="size-4" strokeWidth={3} aria-hidden /> : <Play className="size-4" aria-hidden />}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-[16px] font-semibold text-ink">{wf.nombre}</p>
-          <p className="text-[11px] text-ink-muted">{hechos}/{wf.pasos.length} steps completed</p>
-        </div>
+    <Panel title="Progress" controls={<Pill tone={TONO_WORKFLOW[estado]} size="sm">{estado}</Pill>} className={TITULO_PEGADO} bodyClassName="pt-0">
+      <div>
+        <p className="truncate text-[13px] font-bold text-ink">{wf.nombre}</p>
+        <span className="mt-2.5 block"><BarraAvance valor={Math.round((hechos / wf.pasos.length) * 100)} label={`${wf.nombre} progress`} /></span>
+        <p className="mt-1.5 text-[11px] text-ink-faint">{hechos} of {wf.pasos.length} steps completed</p>
       </div>
-      <div className="my-3 border-t border-line-soft" />
-      <ol className="flex flex-col gap-0.5">
-        {wf.pasos.map((p) => {
-          const hecho = guardados.includes(p.id)
+      <ol className="flex flex-col gap-1">
+        {wf.pasos.map((p, i) => {
+          const paso = guardados.includes(p.id) ? 'complete' : p.id === abierto ? 'active' : 'pending'
           return (
             <li key={p.id}>
-              <button type="button" onClick={() => onPaso?.(p.id)} className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-[13px] hover:bg-surface-muted">
-                {hecho ? <Check className="size-3.5 shrink-0 text-ink" aria-label="Saved" /> : <span aria-hidden className="mx-[5px] size-1 shrink-0 rounded-full bg-line-strong" />}
-                <span className={hecho ? 'text-status-ok-strong' : 'text-ink-muted'}>{p.nombre}</span>
+              <button type="button" onClick={() => onPaso?.(p.id)} aria-current={paso === 'active' ? 'step' : undefined} className="flex w-full items-center gap-2.5 rounded-md px-1 py-1 text-left text-[13px] transition-colors hover:bg-surface-muted">
+                <Insignia estado={paso} numero={i + 1} label="" />
+                <span className={paso === 'complete' ? 'text-dash-ok-fg' : paso === 'active' ? 'font-medium text-ink' : 'text-ink-muted'}>{p.nombre}</span>
               </button>
             </li>
           )
         })}
       </ol>
-    </div>
+    </Panel>
   )
 }
 
 export type Filtros = { categorias: CategoriaWorkflow[]; q: string }
 
-const ICONO_CATEGORIA: Record<CategoriaWorkflow, LucideIcon> = { Procedure: Stethoscope, Emergency: Siren, Complication: CircleAlert, Questionnaire: ClipboardList }
 export const filtrar = (lista: Workflow[], f: Filtros) => {
   const t = f.q.trim().toLowerCase()
   return lista.filter((w) => (!f.categorias.length || f.categorias.includes(w.categoria)) && (!t || `${w.codigo} ${w.nombre}`.toLowerCase().includes(t)))
@@ -175,7 +223,7 @@ export const filtrar = (lista: Workflow[], f: Filtros) => {
 export function FiltrosAplicados({ value, onChange }: { value: Filtros; onChange: (f: Filtros) => void }) {
   if (!value.categorias.length && !value.q.trim()) return null
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
+    <div className="flex flex-wrap items-center gap-1.5">
       {value.categorias.map((c) => (
         <Chip key={c} removeLabel={`Remove ${c} filter`} onRemove={() => onChange({ ...value, categorias: value.categorias.filter((x) => x !== c) })}>{c}</Chip>
       ))}
@@ -204,66 +252,27 @@ export function NarrativeSummary({ narrativa, onAbrir }: { narrativa: Narrativa;
   )
 }
 
-const procedimientosDe = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos)
-
-function MenuProcedimiento({ p, onTreatmentPlan }: { p: Procedimiento; onTreatmentPlan?: () => void }) {
+/* Treatment plans con la card de plan del Overview (PlanCard): sólo los aceptados o en curso, como red.dev; "All
+   treatment" lleva a Treatment plan. Ver clinical-mode.md (2026-12-02). */
+export function TreatmentPlansCard({ onTreatmentPlan, onEstimado }: { onTreatmentPlan?: (caso?: string) => void; onEstimado?: (caso: string) => void }) {
+  const planes = PLANES.filter((p) => p.estado === 'Accepted' || p.estado === 'In progress')
   return (
-    <RowActionsMenu label={`${p.codigo} ${p.nombre}`}>
-      <DropdownMenuItem onSelect={() => onTreatmentPlan?.()}><Pencil /> Edit</DropdownMenuItem>
-    </RowActionsMenu>
+    <Panel
+      title={<>Treatment plans <Globo n={planes.length} texto={['active treatment plan', 'active treatment plans']} /></>}
+      controls={<AllTreatment onClick={() => onTreatmentPlan?.()} />} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0"
+    >
+      {planes.length ? (
+        <ShowMore total={planes.length} limit={2} label="treatment plans" enCaja className="flex flex-col gap-3">
+          {(n) => planes.slice(0, n).map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
+        </ShowMore>
+      ) : (
+        <EmptyState icon={ClipboardList} title="No active treatment plans" detail="Please ensure the patient has an accepted plan to view it here." className="py-6" />
+      )}
+    </Panel>
   )
 }
 
-/* Los planes del paciente, plegables, con sus procedimientos en tarjetas chicas. Julián eligió esta opción (A) entre
-   tres: muestra el detalle de cada procedimiento. Ver modulos/clinical-mode.md. */
-export function TreatmentPlansCard({ onTreatmentPlan }: { onTreatmentPlan?: () => void }) {
-  const casos = CASOS.filter((c) => c.estado !== 'Discarded').slice(0, 3)
-  const [abiertos, setAbiertos] = useState<string[]>(casos.slice(0, 1).map((c) => c.id))
-  return (
-    <div className="rounded-lg bg-surface p-4 shadow-panel">
-      <p className="text-[15px] font-bold text-ink">Treatment plans</p>
-      <div className="mt-2 flex flex-col">
-        {casos.map((c) => {
-          const abierto = abiertos.includes(c.id)
-          return (
-            <div key={c.id}>
-              <button
-                type="button" aria-expanded={abierto}
-                onClick={() => setAbiertos((a) => (abierto ? a.filter((x) => x !== c.id) : [...a, c.id]))}
-                className="flex w-full items-center justify-between gap-2 py-2 text-left text-[12px] font-medium text-ink"
-              >
-                <span className="truncate">{c.nombre}</span>
-                <ChevronDown className={cn('size-4 shrink-0 transition-transform', abierto && 'rotate-180')} />
-              </button>
-              {abierto && (
-                <ul className="flex flex-col gap-1.5 pb-2">
-                  {procedimientosDe(c).slice(0, 3).map((p) => (
-                    <li key={p.id} className={cn(TARJETA_CON_BARRA, 'flex items-start gap-1 border-l-status-ok py-2 pr-1 pl-2.5')}>
-                      <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-2 text-[12px] text-ink">
-                          <Pill tone={TONO_PROCEDIMIENTO[p.estado]} size="sm">{p.estado}</Pill>
-                          <span className="min-w-0 truncate"><span className="font-semibold">{p.codigo}:</span> {p.nombre}</span>
-                        </p>
-                        <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-ink-muted">
-                          <span><span className="font-semibold text-ink">Tooth:</span> {p.pieza}</span>
-                          <span><span className="font-semibold text-ink">Surface:</span> {p.superficie}</span>
-                          <span><span className="font-semibold text-ink">Provider:</span> {p.proveedor}</span>
-                        </p>
-                      </div>
-                      <MenuProcedimiento p={p} onTreatmentPlan={onTreatmentPlan} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => void }) {
+export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPlan?: (caso?: string) => void; onEstimado?: (caso: string) => void }) {
   const { progreso, elegido, elegir, responder, guardarPaso, guardarNarrativa } = useWorkflows()
   const [filtros, setFiltros] = useState<Filtros>({ categorias: [], q: '' })
   const [q, setQ] = useState('')
@@ -271,6 +280,9 @@ export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => vo
   const [ocultosPor, setOcultosPor] = useState<Record<string, string[]>>({})
   const [verOcultos, setVerOcultos] = useState(false)
   const [editor, setEditor] = useState(false)
+  const [encuentro] = useEstadoEncuentro()
+  /* Sin encuentro en curso se ve todo, pero no se guarda (red.dev: "Encounter required"; Julián, 2026-12-02). */
+  const sinEncuentro = encuentro !== 'enCurso'
 
   const wf = WORKFLOWS.find((w) => w.id === elegido) ?? WORKFLOWS[0]
   const estado = progreso[wf.id] ?? { respuestas: {}, guardados: [] }
@@ -285,6 +297,7 @@ export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => vo
   const guardar = () => {
     if (!pasoAbierto) return
     guardarPaso(wf.id, pasoAbierto.id)
+    aviso.ok('Step Saved')
     const siguiente = wf.pasos.find((p) => p.id !== pasoAbierto.id && !estado.guardados.includes(p.id))
     abrir(siguiente?.id ?? null)
   }
@@ -294,18 +307,28 @@ export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => vo
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <section aria-label={`${wf.nombre} workflow`} className="flex min-w-0 flex-1 flex-col rounded-lg bg-surface shadow-panel">
+        <section aria-label={`${wf.nombre} workflow`} className={cn(TARJETA_PANEL, 'flex min-w-0 flex-1 flex-col')}>
           <header className="flex flex-wrap items-center gap-2 border-b border-line-soft px-4 py-3">
             <p className="text-dash-blue text-[12px] font-bold tracking-wide uppercase">{wf.nombre}</p>
             <span className="text-[11px] text-ink-muted">· Published v{wf.version}</span>
-            {estado.completado && <Pill tone="success" size="sm" className="ml-auto">Completed {estado.completado}</Pill>}
+            <span className="ml-auto flex items-center gap-2">
+              {estado.completado && <Pill tone="success" size="sm">Completed {estado.completado}</Pill>}
+              <ConAyuda texto={estado.guardados.length ? (estado.narrativa ? 'Open the clinical narrative' : 'Draft the clinical narrative from the saved steps') : 'You must save at least one workflow step to generate the narrative.'}>
+                <span className="inline-flex">
+                  <Button variant="tonal" size="sm" disabled={!estado.guardados.length} onClick={() => setEditor(true)}>
+                    <Sparkles /> {estado.narrativa ? 'Review Narrative' : 'Create Narrative'}
+                  </Button>
+                </span>
+              </ConAyuda>
+            </span>
           </header>
 
           <div className="flex flex-col gap-3 p-4">
+            {sinEncuentro && <Alert tone="warning" title="Encounter required">Start an encounter for this patient before saving workflow answers.</Alert>}
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
-                value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a section by name" aria-label="Search a section by name"
+                value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a section by Name" aria-label="Search a section by Name"
                 className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
               />
             </div>
@@ -356,52 +379,40 @@ export function TreatmentPanel({ onTreatmentPlan }: { onTreatmentPlan?: () => vo
           </div>
 
           <footer className="mt-auto flex flex-wrap justify-end gap-2 px-4 pb-4">
-            <Button variant="tonal" size="md" onClick={() => setEditor(true)}>
-              <Sparkles /> {estado.narrativa ? 'Edit narrative' : 'Generate narrative'}
-            </Button>
-            <ConAyuda texto={!pasoAbierto ? 'Open a step to save it' : pasoListo(pasoAbierto, r) ? `Save ${pasoAbierto.nombre}` : 'Answer the required questions to save this step'}>
+            <ConAyuda texto={sinEncuentro ? 'Start an encounter for this patient before saving workflow answers.' : !pasoAbierto ? 'Open a step to save it' : pasoListo(pasoAbierto, r) ? `Save ${pasoAbierto.nombre}` : 'Answer the required questions to save this step'}>
               <span className="inline-flex">
-                <Button size="md" disabled={!pasoAbierto || !pasoListo(pasoAbierto, r)} onClick={guardar}>Save step</Button>
+                <Button size="md" disabled={sinEncuentro || !pasoAbierto || !pasoListo(pasoAbierto, r)} onClick={guardar}>Save Step</Button>
               </span>
             </ConAyuda>
           </footer>
         </section>
 
         <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
-          <div className="rounded-lg bg-surface shadow-panel p-3">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <p className="text-[15px] font-bold text-ink">Workflows</p>
-              <FilterMenu
-                label="Filter workflows" size="sm"
-                groups={[{
-                  title: 'Workflow type', value: filtros.categorias, onChange: (v) => setFiltros((f) => ({ ...f, categorias: v as CategoriaWorkflow[] })),
-                  options: CATEGORIAS_WORKFLOW.map((c) => {
-                    const n = WORKFLOWS.filter((w) => w.categoria === c).length
-                    return { value: c, icon: ICONO_CATEGORIA[c], count: n, disabled: n === 0 }
-                  }),
-                }]}
-                search={{ label: 'Code or description', placeholder: 'e.g. TRIAGE or Social', value: filtros.q, onChange: (q) => setFiltros((f) => ({ ...f, q })) }}
-                result={`${lista.length} of ${WORKFLOWS.length} workflows`}
-              />
-            </div>
+          <Panel title={<>Workflows <Globo n={WORKFLOWS.length} texto={['workflow', 'workflows']} /></>} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<FilterMenu
+              label="Filter workflows" size="sm"
+              groups={[{
+                title: 'Workflow type', value: filtros.categorias, onChange: (v) => setFiltros((f) => ({ ...f, categorias: v as CategoriaWorkflow[] })),
+                options: CATEGORIAS_WORKFLOW.map((c) => {
+                  const n = WORKFLOWS.filter((w) => w.categoria === c).length
+                  return { value: c, count: n, disabled: n === 0 }
+                }),
+              }]}
+              search={{ label: 'Code or description', placeholder: 'e.g. TRIAGE or Social', value: filtros.q, onChange: (q) => setFiltros((f) => ({ ...f, q })) }}
+              result={`${lista.length} of ${WORKFLOWS.length} workflows`}
+              />}>
             <FiltrosAplicados value={filtros} onChange={setFiltros} />
             {lista.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 px-1 py-5 text-center">
-                <p className="text-[12px] text-ink-muted">No workflows match these filters.</p>
-                <Button variant="secondary" size="sm" onClick={() => setFiltros({ categorias: [], q: '' })}>Clear filters</Button>
-              </div>
+              <EmptyState icon={Search} title="No workflows found" detail="Try another code, description or type." accion={{ label: 'Clear filters', onClick: () => setFiltros({ categorias: [], q: '' }) }} className="py-6" />
             ) : (
-              <ul className="mt-3 flex max-h-[300px] flex-col gap-2 overflow-y-auto pr-1">
-                {lista.map((w) => (
-                  <li key={w.id}>
-                    <WorkflowCard wf={w} seleccionado={w.id === wf.id} completo={!!progreso[w.id]?.completado} onElegir={() => { elegir(w.id); setQ('') }} />
-                  </li>
+              <ShowMore total={lista.length} limit={4} label="workflows" enCaja className="flex flex-col gap-2">
+                {(n) => lista.slice(0, n).map((w) => (
+                  <WorkflowCard key={w.id} wf={w} seleccionado={w.id === wf.id} estado={estadoWorkflow(w, progreso[w.id])} onElegir={() => { elegir(w.id); setQ('') }} />
                 ))}
-              </ul>
+              </ShowMore>
             )}
-          </div>
-          <WorkflowProgress wf={wf} guardados={estado.guardados} onPaso={(p) => { abrir(p); setOcultosPor((o) => ({ ...o, [wf.id]: ocultos.filter((x) => x !== p) })) }} />
-          <TreatmentPlansCard onTreatmentPlan={onTreatmentPlan} />
+          </Panel>
+          <WorkflowProgress wf={wf} progreso={estado} abierto={abierto} onPaso={(p) => { abrir(p); setOcultosPor((o) => ({ ...o, [wf.id]: ocultos.filter((x) => x !== p) })) }} />
+          <TreatmentPlansCard onTreatmentPlan={onTreatmentPlan} onEstimado={onEstimado} />
         </aside>
       </div>
       <NarrativeEditor key={wf.id} wf={wf} progreso={estado} open={editor} onClose={() => setEditor(false)} onGuardar={(n) => guardarNarrativa(wf.id, n)} />

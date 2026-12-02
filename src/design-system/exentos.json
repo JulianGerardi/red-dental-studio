@@ -41,5 +41,10 @@
   "pages/settings/finance/FeeSchedules.tsx#ResultadoFecha": "El aviso de qué pasa con Available from (Starts today / Starts on …), interno. Se ve en Screens / Settings edit fee schedule.",
   "components/clinical/EndEncounterDrawer.tsx#NotaEncuentro": "La nota del encuentro de una fase, interna del drawer. Se ve en Modules / Clinical / End encounter (Execution history).",
   "components/clinical/TreatmentPlanSection.tsx#AyudaSi": "Envoltorio del tooltip que dice por qué un botón está apagado (sin encuentro, sin filas marcadas). Se ve en el encabezado del caso y de Unassigned.",
-  "components/clinical/EntradaClinica.tsx": "Animación de entrada a Clinical mode: se ve una vez y se desmonta. Se ve en Screens / Clinical mode al entrar."
+  "components/clinical/EntradaClinica.tsx": "Animación de entrada a Clinical mode: se ve una vez y se desmonta. Se ve en Screens / Clinical mode al entrar.",
+  "components/clinical/CondicionesExam.tsx#CondicionesExam": "ROS y Physical (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
+  "components/clinical/dental/DientesSuperficies.tsx#DientesSuperficies": "Teeth & surface de Lab order y Treatment (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
+  "components/clinical/TreatmentPanel.tsx#Respuesta": "Interna de QuestionBlock: se ve en sus stories.",
+  "components/clinical/TreatmentPlanList.tsx#BarraAvance": "Parte de PlanCard y de Progress en Treatment (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
+  "components/clinical/TreatmentPlanList.tsx#AllTreatment": "Encabezado del panel de planes (Overview y Treatment, 2026-12-02): story pendiente hasta que Julián pida documentar la tanda."
 }

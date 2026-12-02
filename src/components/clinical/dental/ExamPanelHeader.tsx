@@ -35,8 +35,8 @@ export function ExamPanelHeader({
   tab: ExamPanelTab
   onTabChange: (t: ExamPanelTab) => void
   onNewReview: () => void
-  /** Mark as No Findings: el motivo lo apaga; sin motivo, pregunta y marca. */
-  noFinding?: { motivo?: string; onMarcar: () => void }
+  /** Mark as No Findings: el motivo lo apaga; sin motivo, pregunta y marca. `null`: sin el botón (ROS y Physical, CON-2810). */
+  noFinding?: { motivo?: string; onMarcar: () => void } | null
   /** Review Exam: el motivo lo apaga; `revisado` cambia el texto a Reviewed (red.dev). */
   review?: { motivo?: string; revisado?: boolean }
 }) {
@@ -46,7 +46,7 @@ export function ExamPanelHeader({
     <div className="flex w-full flex-wrap items-center justify-between gap-2">
       <Tabs aria-label="Exam panel" tabs={EXAM_PANEL_TABS} value={tab} onChange={onTabChange} />
       {tab === 'Findings' ? (
-        noFinding ? (
+        noFinding === null ? null : noFinding ? (
           <ConMotivo motivo={noFinding.motivo}>
             <button
               type="button" disabled={!!noFinding.motivo} onClick={() => setConfirmando(true)}

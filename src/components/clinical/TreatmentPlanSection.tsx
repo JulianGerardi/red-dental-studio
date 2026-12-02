@@ -27,7 +27,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO, SELECCIONADO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_SUELTO, SELECCIONADO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { SelectField } from '@/components/patients/form'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -929,7 +929,7 @@ export function VistaCaso({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
+      <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
         {caso.sinPermiso && (
           <Alert tone="warning" title="Limited access to this treatment case" className="mb-4">
             You do not have permission to update treatment plans for this location.
@@ -1434,7 +1434,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         )}
 
         {vista === 'unassigned' ? (
-          <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
+          <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
             <div className="flex flex-wrap items-center gap-3">
               <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Unassigned</p>
               {/* Como red.dev: New Treatment Group con filas marcadas; nada sin un encuentro en curso. */}

@@ -5499,3 +5499,107 @@ en la primera columna, del mismo ancho.
 Pedido de Julián: el mismo control del Ledger (`BotonExpandirTodo`) debajo del buscador del rail, para plegar o
 desplegar todas las fechas. Misma regla que el Ledger: aparece desde que hay una fecha abierta; *Expand all* mientras
 quede alguna cerrada. Buscando no se muestra (todo queda abierto).
+
+## CON-1404 · CON-1406 · CON-1412 · CON-1452 · CON-2295 · CON-2305 · CON-2497 · CON-2810 · CON-2996 · CON-1836 · ROS, Physical y Treatment completos (2026-12-02)
+
+Relevado en red.dev con un encuentro abierto (paciente de prueba *Aa harta Test*); capturas y textos en
+`design-reference/red-dev/clinical-ros-physical-treatment/`. Las cuatro dudas del comparativo las aprobó Julián tal como
+se recomendaron.
+
+### ROS y Physical (`CondicionesExam`, datos en `src/data/examenesCondiciones.ts`)
+
+1. **El mismo formulario para los dos**, con las categorías y condiciones de red.dev (ROS 12, Physical 10). Categorías en
+   `ui/tabs` (una fila con scroll, CON-1836); tabla Conditions · Results · Description con las clases de tabla propia
+   (`TABLA_*`), condiciones en orden alfabético (CON-1747).
+2. **Results**: Negative / Positive con los chips de las opciones de Treatment (`CHIP_OPCION`, la elegida con
+   `SELECCIONADO`). **Decisión:** red.dev pinta Negative en rojo y Positive en verde; acá van en el azul de lo elegido,
+   como cualquier respuesta: un síntoma negativo no es un error y un positivo no es "bien" (era la anomalía 7 del Figma).
+   A validar con odontólogos si extrañan el color.
+3. **Description** hasta 300 caracteres (CON-1404). Al salir del campo con texto y sin resultado, la condición queda en
+   Positive (red.dev). Cada condición guarda la suya (CON-1768).
+4. **Mark Category as Negative** y **Negative All Categories** (CON-2996) en **casilla**, no switch: se guardan con Save
+   (regla de `ui/switch`). Se ven marcadas cuando todo está en Negative, así que se desmarcan solas al pasar algo a
+   Positive (CON-2305); desmarcarlas vuelve a lo guardado, como red.dev.
+5. **Save** abajo, apagado sin encuentro en curso ("Start an encounter for this patient before saving the exam.") o sin
+   cambios. Aviso: *The condition has been successfully saved to the exam.* Positive deja un finding Active; Negative uno
+   Discarded; Positive sobre uno descartado o tratado crea uno nuevo (CON-1406, CON-1452). In treatment y Externally
+   treated no se tocan desde el formulario (se ven sin resultado, como red.dev).
+6. **La misma condición en ROS y Physical es un solo finding** con `examen: 'ROS, Physical'` y las notas una debajo de la
+   otra (CON-2295, CON-2497; red.dev hace exactamente eso). `esDelExamen` (ExamLayout) lo lee de los dos lados.
+7. **Panel**: sólo los findings del examen (`soloDelExamen`, decisión de Julián: en ROS una caries no tiene sentido), con
+   el vacío *No findings · No findings registered for this exam.* Sin **No finding** (CON-2810) ni **Add Condition**
+   (`sinNoFinding`, `sinCondicion`), como red.dev. Los Discarded se ven en el panel: red.dev los muestra aunque CON-1404
+   diga lo contrario; se sigue a red.dev.
+8. **FindingCard** sin lugar (ROS, Physical): el título es la condición y abajo *Exam:* y *Note:* (con sus saltos de
+   línea), como la card de red.dev.
+9. **Mock**: Abnormal weight gain (ROS), Generally unwell (Physical), Diplopia descartada (ROS) y Headache compartido,
+   los mismos de la Problem List (p3, p4, p13).
+
+### Problem List
+
+- La columna *Exam* pasa a dos renglones en vez de cortarse ("ROS, Physical", "Dental assessment").
+- **Límite que ya existía:** la Problem List es un mock propio (`PROBLEMAS`), no lee los findings de los exámenes. Lo que
+  se guarda en ROS o Physical aparece en el panel del examen, no en la tabla. Conectarlas es un cambio aparte.
+
+### Treatment
+
+1. **Sin encuentro en curso** se ve y se contesta, pero no se guarda: `ui/alert` *Encounter required · Start an encounter
+   for this patient before saving workflow answers.* y Save Step apagado con el mismo texto (decisión de Julián; red.dev
+   tapa la pantalla con *No Active Encounter Found*).
+2. **Textos de red.dev**: *Save Step*, aviso *Step Saved*, *Search a section by Name*, *No workflows found*.
+3. **Create Narrative / Review Narrative** arriba a la derecha, como red.dev; apagado sin pasos guardados con *You must save
+   at least one workflow step to generate the narrative.*
+4. **Tipos de pregunta de red.dev que faltaban**: Number (`ui/input`), Range number (los chips de las opciones, uno por
+   valor — **decisión**: no hay slider en el sistema y una escala de dolor 0–10 se toca de una), Date (`ui/date-picker`),
+   Check (casilla al lado de la pregunta, como red.dev), One teeth selection y Multiple tooth selection
+   (`dental/DientesSuperficies`).
+5. **`DientesSuperficies`** sale del *Teeth & surface* de Lab order (mismo dibujo, Permanent / Primary, rueda de
+   superficies, Toggle all y Apply to unset) y lo usan los dos. En una sola pieza no hay Apply to unset.
+6. **Mock** (red.dev no muestra preguntas clínicas de estos tipos; las vistas son workflows de QA): Chief Complaint › HPI
+   suma la escala de dolor 0–10 y *Which tooth hurts?*; Dental and Oral Health History, la fecha de la última limpieza y la
+   casilla de cepillado; Prophylaxis › Tooth and Location, *Teeth with calculus* y *Sites bleeding on probing*.
+
+### Workflows, Progress y Treatment plans con las piezas de la app (Julián: "no lo veo alineado", dos vueltas)
+
+- Las tres cards son `Panel` (dashboard/primitives): el encabezado de 15 px y el cuerpo de Appointments, Waiting Room o
+  Billing. El filtro de Workflows va en `controls` (sm, como en el Dashboard).
+- **Filtro de Workflows sin íconos** en las opciones: ningún otro filtro de la app los lleva.
+- **Workflows**: fila con la barra de color de su estado, como los findings, las preguntas y los procedimientos del módulo
+  (`TARJETA_CON_BARRA` + `BARRA_TONOS`): gris sin empezar, azul en curso, verde completo. La elegida, en celeste
+  (`CAJA_FILA`). Lista con `ShowMore` (ver abajo); sin resultados, `EmptyState` *No workflows found*.
+- **Progress** (rediseño con lo que hay): título del panel con la Pill del estado del workflow; el nombre, la barra de avance
+  de la card de plan (`BarraAvance`, ahora compartida) y "N of M steps completed"; los pasos con la `Insignia` de los
+  drawers (tilde verde guardado, azul el abierto, gris pendiente). `Insignia` con `label=""` va sin el renglón del rótulo.
+- **Treatment plans** (rediseño con lo que hay): la card de plan del Overview (`PlanCard`), sólo los planes aceptados o en
+  curso, como red.dev (*No active treatment plans · Please ensure the patient has an accepted plan to view it here.* si no
+  hay). La card abre el caso en Treatment plan y el Total amount, Estimate details; *All
+  treatment ›* arriba, como en el Overview. Antes mostraba los procedimientos de tres planes cualquiera.
+
+### Título pegado a las cards (Julián: "que no quede tanto espacio")
+
+- Los paneles de Treatment (Workflows, Progress, Treatment plans) y el de Treatment plan del Overview usan la regla de los
+  paneles laterales de lista (Today appointments, Recent patients, Billing): encabezado de 40 px (`TITULO_PEGADO`) y cuerpo
+  sin padding arriba (`pt-0`). `TITULO_PEGADO` pasa a `dashboard/primitives` y lo usan también Billing, Patients y Recent
+  patients (antes cada uno lo escribía a mano).
+
+### Show more como en los paneles laterales (Julián: "el show more no lo mostramos de esa manera")
+
+- Workflows y Treatment plans son paneles apilados en una columna lateral, como Today appointments y Recent patients de
+  Patients: título con la cuenta (`Globo`), los primeros a la vista (4 workflows, 2 planes) y `ShowMore enCaja`, que al
+  abrir scrollea adentro sin estirar el panel. Antes iban con `ListGroup`, que crecía al abrir.
+- Revisado en la app: las listas de cards ya usan `ShowMore` con la variante de su lugar (columna lateral `enCaja`,
+  columnas del Dashboard `alPie`, listas de una card de Settings sin variante). Los "+N" de celdas y detalles (`MasItems`,
+  `ChipMas`) son otro patrón y no cambian.
+
+### Auditoría del módulo (mismos detalles)
+
+- Filtros: los de Problem List, Procedures, Lab order, Patient summary, registros y New procedure / New condition no
+  llevan íconos ni tamaños distintos; el único con íconos era Workflows.
+- El panel de Treatment plan del Overview pasa a `Panel` con `AllTreatment` (era un título y un link a mano).
+- Las cards de panel sueltas del módulo (Problem List, odontograma del Overview, Treatment Plan, panel de Findings, Treatment,
+  Clinical Mode) usan `TARJETA_PANEL` en vez de repetir sus clases.
+
+### Para validar
+
+- Negative / Positive en azul en vez de rojo y verde (punto 2 de ROS).
+- Si en Treatment se entiende que se puede contestar sin encuentro y guardar recién al empezarlo.

@@ -10,6 +10,10 @@ import { TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
    quedaba por debajo del umbral de legibilidad.
    Ver design-reference/figma/README.md, punto 8.          */
 
+/** Panel de una lista (Today appointments, Recent patients, Billing, Treatment): el título pegado a las cards. Va con
+    `bodyClassName="... pt-0"`. */
+export const TITULO_PEGADO = '[&>header]:min-h-10'
+
 export function Panel({
   title,
   controls,
