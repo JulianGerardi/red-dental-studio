@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Patients: Edit patient y Edit appointment en el ⋮ de Today Appointments (#PR)
+- `AppointmentCardCompacta`: el ⋮ pasa de *Edit* a **Edit patient** (va a `/patients/:id/edit`) y **Edit appointment**
+  (el modal del turno), como en red.dev. Usa `RowActionsItems`.
+
 ### Los PDF de Pending task vuelven a abrir ([#316](https://github.com/JulianGerardi/red-dental-studio/pull/316))
 - `pdfDeDocumento` (`dashboard/documentoTarea.ts`): el catálogo vuelve a apuntar a `/Pages` (un renombrado del Storybook lo
   había cambiado a `/Screens` y el PDF salía sin páginas). Afecta la fila de Pending task y *View PDF* de la Clinical Note.

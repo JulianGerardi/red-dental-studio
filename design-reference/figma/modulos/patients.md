@@ -659,3 +659,13 @@ Para documentarlo en Storybook, el panel pasa de `pages/Patients.tsx` a `compone
 cambios visibles: el mismo `Panel`, el buscador propio, 4 cards (`LIMITE_RECIENTES`) y "Show N more" al pie. La página
 le pasa los 10 recientes del store y `flex-1`. Página: *Modules / Patients / Recent patients* (design-system.md).
 
+
+## Today Appointments: el ⋮ como en red.dev (2026-12-02)
+
+Pedido de Julián ("fijate en red porque se te pasó"). En red.dev el ⋮ de cada turno de Today Appointments tiene dos
+opciones: **Edit patient** y **Edit appointment**, en ese orden.
+
+- `AppointmentCardCompacta` pasa a ese menú con `RowActionsItems`: *Edit patient* va a `/patients/:id/edit` (como Edit en
+  la tabla; el id sale de `slug(nombre)`) y *Edit appointment* abre el mismo modal que antes decía sólo "Edit".
+- Anomalía: red titula el menú *Appointment*; acá queda *Actions*, el título del ⋮ estándar (README, 2026-12-01).
+- En red cada opción se apaga con el mensaje de permiso si el usuario no puede editar; acá no hay permisos.
