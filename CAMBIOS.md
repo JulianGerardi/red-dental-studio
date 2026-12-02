@@ -3,6 +3,12 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-02
+
+### Tablas en celular: vuelve el scroll de costado ([#311](https://github.com/JulianGerardi/red-dental-studio/pull/311))
+- `ui/data-table` deja de mostrar cada fila como ítem de lista debajo de 640px (#307): la tabla vuelve a scrollear de
+  costado con su ancho mínimo y el ⋮ fijo a la derecha. Dental chart y Forgot password de #307 quedan como están.
+
 ## 2026-12-01
 
 ### Switches en dos formas ([#310](https://github.com/JulianGerardi/red-dental-studio/pull/310))

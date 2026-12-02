@@ -426,10 +426,8 @@ que no aprovechaba el ancho:
   y los íconos de superficie se salían de la card. Debajo de `sm` pasa a dos renglones (`odontogram-theme.css`).
 - **Forgot password:** el panel de color quedaba en celular y dejaba el formulario en dos tercios; como Login, sólo desde
   `lg`.
-- **Tablas en celular** (`ui/data-table`, debajo de `sm`): cada fila es un ítem de lista, sin scroll de costado. Arriba
-  la primera columna (con la casilla, el chevron o la manija si los hay) y el ⋮; abajo el resto de las columnas visibles,
-  rotuladas con su encabezado. Las `hideOnTablet` siguen ocultas. Las tablas propias (Ledger del paciente, Unassigned de
-  Records, Ledger transactions de los drawers) siguen con scroll.
+- ~~**Tablas en celular** como lista (#307)~~: **se vuelve atrás (2026-12-01, pedido de Julián).** Las tablas de
+  `ui/data-table` vuelven a scrollear de costado en celular, con el ⋮ fijo a la derecha, como antes de #307.
 
 ## Regla: Cancel y Save van siempre juntos
 
