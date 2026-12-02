@@ -310,6 +310,5 @@ calcula relativo a hoy (`haceDias(12)` a `haceDias(6)`, días con contenido). `o
 y los motores de la library con `use_figma`: 124 instancias de la library, 0 locales.
 - **`CapaActiva` de `ui/tabs`:** en la app es una capa azul recortada con `clip-path` a la pestaña elegida (para que se
   deslice); el importador no entiende el recorte y la pinta sobre toda la lista, así que todas las pestañas se ven azules.
-  En Notifications se corrigió en el lugar: la pestaña elegida toma el relleno y los textos blancos de la capa y la capa se
-  borra. **Pasa en las otras páginas con pestañas** (🩺 Dashboard tiene 12): queda para corregir en la serialización
-  (`scripts/figma/serializar.mjs`) o en el lugar, página por página.
+  En Notifications se corrigió primero en el lugar (la pestaña elegida toma el relleno y los textos de la capa, y la capa
+  se borra). Después se arregló de raíz (#334; ver *Recorte de `CapaActiva`*).
