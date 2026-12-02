@@ -1,1 +1,1 @@
-claude/puntos-finos ceee0b8a2c98e808a008ad19ddcda8bfcc4910e7
+claude/switches-tablas-storybook 704a2fd9670aa7c37773757dacfdb5b861ea1296
