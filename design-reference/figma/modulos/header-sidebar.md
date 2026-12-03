@@ -441,7 +441,8 @@ redondeado y el logo de Confidentally en negro".
   bg-line`) y "Design system". Para que entre a 1440 px el buscador mide 176 px y los ítems de secciones van con `px-2.5` hasta
   `2xl`. Anomalía previa: entre 1024 y ~1400 px la cabecera ya se pasaba de ancho (~1400 px de contenido); ahora mide 1392.
 - **Emails y PDFs:** como la cabecera del design system: el logo (28 px), la línea y "Design emails" / "Design PDF" (los
-  nombres que pidió Julián). El logo dentro de los mails no cambia.
+  nombres que pidió Julián). Se sacaron el título ("Emails" / "PDFs") y la bajada: "Design emails" / "Design PDF" es el
+  `h1` de la página (mismo aspecto, 14 px gris), así no queda sin encabezado. El logo dentro de los mails no cambia.
 - **Favicons negros** (`favicon-negro.svg`, `favicon-negro-32.png`; los usan Emails, PDFs y Storybook): cuadrado blanco con
   las puntas redondeadas (radio 28 de 128) y la "C" negra oficial. `apple-touch-icon-negro.png` va con fondo blanco lleno
   porque iOS redondea solo.

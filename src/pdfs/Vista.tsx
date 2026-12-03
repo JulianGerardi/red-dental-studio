@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Braces, Download, Eye, FileText, PenLine, PenOff } from 'lucide-react'
-import { PageTitle } from '@/components/ui/page-title'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
@@ -44,12 +43,8 @@ export default function Pdfs() {
       <div className="mb-5 flex items-center gap-3">
         <img src={LOGO} alt="Confidentally" className="h-7 w-auto" />
         <span aria-hidden className="h-5 w-px bg-line" />
-        <span className="text-[14px] whitespace-nowrap text-ink-muted">Design PDF</span>
+        <h1 className="text-[14px] font-normal whitespace-nowrap text-ink-muted">Design PDF</h1>
       </div>
-      <PageTitle>PDFs</PageTitle>
-      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-muted">
-        The documents the platform generates as PDF. They all share one A4 sheet; only the sections and the {'{{variables}}'} change.
-      </p>
       <Ultimos />
 
       {/* En celular la lista se vuelve un select, como en la página de mails. */}
