@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Saludo, SALUDO, fechaDelDia } from './Saludo'
+import { Saludo, saludoDe, fechaDelDia } from './Saludo'
 import { Bloque, Lienzo, Muestra, Tabla, TablaPartes, Token, medidasDe, type Medidas as MedidasDe } from '@/design-system/kit'
 
 type Args = { day: string }
@@ -59,7 +59,7 @@ export const Parts: Story = {
       </Bloque>
       <TablaPartes partes={[
         ['Icon', 'Calendar de 16 en el cuadrado celeste de 32: el ícono que nombra la fecha, el mismo Calendar del campo de fecha.', 'CAJA_ICONO · Calendar'],
-        ['Greeting', `"${SALUDO}", el texto del Figma. 14px Medium negro.`, 'SALUDO'],
+        ['Greeting', `"${saludoDe('Dentist', 'Sarah')}", el texto del Figma con el cargo y el nombre de My profile. 14px Medium negro.`, 'saludoDe'],
         ['Date', `El día de hoy, "${fechaDelDia(DIA)}". 13px Regular gris.`, 'fechaDelDia'],
       ]} />
     </Lienzo>
