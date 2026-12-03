@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Logo de Confidentally en el menú y favicon a color ([#340](https://github.com/JulianGerardi/red-dental-studio/pull/340))
+- El bloque azul del Sidebar muestra el logo en blanco (`src/assets/logo-confidentally-blanco.png`) en vez de
+  `GalleryVerticalEnd`, a 20 px; al pasar el mouse sigue el ícono de plegar/desplegar.
+- Favicon con el logo de color (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). Ver header-sidebar.md, 2026-12-03.
+
 ### My profile: Profile del menú de cuenta abre los datos de la persona ([#339](https://github.com/JulianGerardi/red-dental-studio/pull/339))
 - Ruta nueva `/profile` ("My profile"): foto editable, nombre y cargo (sólo lectura), General, Contact y Address con un
   solo *Save changes*, y una card *Password* aparte con "Update password" (reglas de CON-2899). El menú ya no lleva a
