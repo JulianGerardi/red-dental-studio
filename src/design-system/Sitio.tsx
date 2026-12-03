@@ -6,7 +6,7 @@ import { Buscador } from './Buscador'
 import { useIndice } from './Mapa'
 import { Enlace, ir } from './navegar'
 import { AGREGAR, type TipoBloque } from './constructor/bloques'
-import logoNegro from '@/assets/logo-confidentally-negro.png'
+import logoNegro from '@/assets/logo-horizontal-negro.png'
 
 /* El sitio del design system: barra de arriba con las secciones y el
    buscador, menú de la sección a la izquierda y la página. Ocupa toda la
@@ -132,9 +132,8 @@ export function Sitio({ actual, seccion, lateral = true, children }: { actual?: 
           <Menu className="size-5" />
         </button>
         <Enlace id="welcome--docs" className="flex items-center gap-2.5 text-ink no-underline">
-          <img src={logoNegro} alt="" className="size-7" />
-          <span className="text-[16px] font-bold tracking-[-0.01em]">Confidentally UI</span>
-          <span className="hidden text-[14px] text-ink-muted sm:inline">Design system</span>
+          <img src={logoNegro} alt="Confidentally" className="h-9 w-auto" />
+          <span className="hidden text-[14px] whitespace-nowrap text-ink-muted sm:inline">Design system</span>
         </Enlace>
         <nav aria-label="Sections" className="ml-auto hidden items-center gap-1 lg:flex">
           {SECCIONES.map((s) => (
