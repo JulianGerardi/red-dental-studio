@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Feedback de Abril: contadores, Save siempre activo y botones sin íconos ([#343](https://github.com/JulianGerardi/red-dental-studio/pull/343))
+- Contadores (`ui/globo`) sin tooltip: se saca `sinTooltip`. Dashboard: la columna es **To check in · N** y sin el ⓘ de
+  Appointments. Edit Patient: *Patient portal account · Linked* en el encabezado. Consents: **Title**. Roles: sin
+  pestañas, General y Permissions apiladas.
+- **Save** siempre dice Save y nunca se deshabilita por validación: `DrawerActions` usa `saveMissing` / `nextMissing`
+  (el Drawer muestra *Uncompleted fields*), `ConfirmDialog` usa `confirmMissing`, `VentanaFirma` usa `falta`.
+  `saveDisabled` / `confirmDisabled` quedan sólo para "guardando" o una acción bloqueada. Sin `guardarDeshabilitado` en
+  `PieEditor` ni `saveLabel` en `AccionesGuardado`.
+- Botones sin íconos (salvo las flechas de Return y Next step). Tablas: `anchoContenido` cuenta el avatar entero
+  (`data-slot="avatar"`), el nombre más largo ya no se corta. Ver figma/README.md, "Feedback de Abril", 2026-12-03.
+
 ### Logos oficiales de Confidentally y el del login más abajo ([#342](https://github.com/JulianGerardi/red-dental-studio/pull/342))
 - Logos y favicons salen de los archivos de marca tal cual: el "negro" es gris oscuro (#303030). Nuevo
   `src/assets/logo-horizontal-negro.png`; se borró `nombre-confidentally.png`.
