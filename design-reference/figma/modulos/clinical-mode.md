@@ -5663,3 +5663,11 @@ Aplicación en Clinical Mode de la regla de `figma/README.md` ("Feedback de Abri
   red.dev:** red dice "Save measures" y "Save addendum"; se unifica por pedido de diseño.
 - Sin íconos en los pies: Cancel, Close, Save, Edit, Sign clinical note, Patient signature, Download, Apply changes y
   Regenerate.
+
+## Treatment: Workflows con scroll adentro y Treatment plans sin tope (2026-12-03)
+
+Regla de figma/README.md, "Listas largas con scroll interno". Reemplaza el `ShowMore enCaja` de 2026-12-02.
+
+- **Workflows:** sin "Show N more". Caja de 4 cards con scroll adentro y el degradé (`ShowMore limit={4}`). Con el
+  buscador o el filtro, se achica a lo que queda.
+- **Treatment plans:** se ven todos los activos (hoy 3; antes 2 y "Show 1 more").

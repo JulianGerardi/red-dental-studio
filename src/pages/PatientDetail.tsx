@@ -27,7 +27,7 @@ import { useMedia } from '@/lib/media'
 const CLINICAL: Categoria[] = ['Allergies', 'Medical conditions', 'Medication', 'Past surgery and hospitalization']
 
 
-/* Cuántos se ven en cada bloque antes de "Show N more" (ui/show-more; patient-dashboard.md, 2026-10-12). */
+/* Cuántos se ven en cada bloque antes de scrollear (ui/show-more; patient-dashboard.md, 2026-10-12). */
 export const TOPE = { tareas: 3, turnos: 3, turnosColumna: 7 }
 
 const APPTS: { status: PatientAppointmentStatus; cancel?: boolean }[] = [
@@ -168,7 +168,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   {tareas.length === 0 ? (
                     <EmptyState icon={Activity} title="Nothing pending" detail="No pending tasks of this type." className="py-8" />
                   ) : (
-                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} enCaja={enColumna} llenarAlto={enColumna} cargarAlScroll={enColumna} onAccion={accionesTarea.hacer} />
+                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} llenarAlto={enColumna} cargarAlScroll={enColumna} onAccion={accionesTarea.hacer} />
                   )}
                   {accionesTarea.dialogo}
                 </div>
@@ -179,8 +179,8 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
               <h2 className="text-[15px] font-bold text-ink">Appointments</h2>
               <Tabs size="sm" fullWidth className="mt-3" aria-label="Appointments" tabs={['Next', 'Next appointments'] as const} value={apptTab} onChange={setApptTab} />
               <div className="mt-3 flex min-h-0 flex-1 flex-col">
-                {/* En columna, alto fijo y scroll adentro, como Pending Task; apilado, "Show N more". */}
-                <ShowMore total={appts.length} limit={enColumna ? TOPE.turnosColumna : TOPE.turnos} enCaja={enColumna} llenarAlto={enColumna} cargarAlScroll={enColumna} label="appointments" className="flex flex-col gap-2">
+                {/* En columna, alto fijo y scroll adentro, como Pending Task; apilado, caja de 3 con scroll. */}
+                <ShowMore total={appts.length} limit={enColumna ? TOPE.turnosColumna : TOPE.turnos} llenarAlto={enColumna} cargarAlScroll={enColumna} label="appointments" className="flex flex-col gap-2">
                   {(n) => appts.slice(0, n).map((a, i) => (
                     <PatientAppointmentCard
                       key={i}

@@ -20,18 +20,6 @@ const ORDEN: Record<EtapaEspera, (a: EnEspera, b: EnEspera) => number> = {
   'Ready to check out': (a, b) => a.time.localeCompare(b.time),
 }
 
-/* Con el tope, cada grupo muestra al menos uno: así ninguna etapa queda escondida detrás de "Show N more" y la cuenta
-   del rótulo dice dónde están las que faltan. El resto del tope se reparte en orden. */
-export function repartir(tamanos: number[], tope: number) {
-  const visibles = tamanos.map((n) => Math.min(n, 1))
-  let resto = tope - visibles.reduce((a, b) => a + b, 0)
-  return visibles.map((v, i) => {
-    const suma = Math.max(0, Math.min(tamanos[i]! - v, resto))
-    resto -= suma
-    return v + suma
-  })
-}
-
 /* Waiting cuenta desde el check-in y Paused desde el inicio de la pausa actual, no desde la hora de la cita (CON-4178). */
 const ESTADO: Partial<Record<EtapaEspera, string>> = { 'Checked in': 'Waiting', 'On hold': 'Paused' }
 
@@ -39,7 +27,7 @@ export function WaitingRoomList({ pacientes, ahora, limit, seleccionada, onSelec
   pacientes: EnEspera[]
   /** La hora actual del día (HH:MM) para contar los minutos; null en un día pasado o futuro. */
   ahora: string | null
-  /** Cuántas filas se ven antes de "Show N more". */
+  /** Cuántas filas entran antes de scrollear. */
   limit?: number
   /** Id de la fila que abrió la ficha rápida. */
   seleccionada?: string
@@ -57,14 +45,12 @@ export function WaitingRoomList({ pacientes, ahora, limit, seleccionada, onSelec
   return (
     /* -mt-4: el rótulo del primer grupo sube al aire que queda debajo del título del panel. */
     <div className="-mt-4 flex min-h-0 flex-1 flex-col">
-    <ShowMore total={total} limit={limit ?? total} alPie label="patients in the waiting room" className="flex flex-col gap-4">
-      {(n) => {
-        const cuantos = n >= total ? grupos.map((g) => g.filas.length) : repartir(grupos.map((g) => g.filas.length), n)
-        return grupos.map((g, gi) => (
+    <ShowMore total={total} limit={limit ?? total} alPie filas=":scope > section > ul > li" label="patients in the waiting room" className="flex flex-col gap-4">
+      {() => grupos.map((g) => (
           <section key={g.etapa} aria-label={g.etapa} className="flex flex-col gap-2">
             <p className="flex h-4 items-center px-0.5 text-[10px] leading-none font-semibold tracking-wide text-ink-muted uppercase">{g.etapa}&nbsp;<Globo n={g.filas.length} texto={['patient', 'patients']} /></p>
             <ul className="flex flex-col gap-4">
-              {g.filas.slice(0, cuantos[gi]).map((p) => {
+              {g.filas.map((p) => {
                 const id = `wait-${claveTurno(p)}`
                 const min = minutosDesde(p.desde, ahora)
                 const texto = ESTADO[p.etapa] && (min === undefined ? ESTADO[p.etapa] : `${ESTADO[p.etapa]} · ${min} min`)
@@ -82,8 +68,7 @@ export function WaitingRoomList({ pacientes, ahora, limit, seleccionada, onSelec
               })}
             </ul>
           </section>
-        ))
-      }}
+        ))}
     </ShowMore>
     </div>
   )

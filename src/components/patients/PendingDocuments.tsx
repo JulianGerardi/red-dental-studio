@@ -88,9 +88,9 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES, enCaja = t
         />
       ) : (
         /* Los primeros TOPE documentos, en el orden de los grupos; el resto se carga solo al acercarse al final del
-           scroll, sin botón (ui/show-more). Alto fijo (enCaja + llenarAlto): no se acomoda al total, para no saltar
+           scroll, sin botón (ui/show-more). Alto fijo (llenarAlto): no se acomoda al total, para no saltar
            de alto al cambiar de tab (patient-dashboard.md, 2026-10-29). */
-        <ShowMore total={visibles.length} limit={TOPE} enCaja={enCaja} llenarAlto={enCaja} filas="li" cargarAlScroll={enCaja} label="pending documents" className="flex flex-col gap-4">
+        <ShowMore total={visibles.length} limit={TOPE} llenarAlto={enCaja} filas="li" cargarAlScroll={enCaja} label="pending documents" className="flex flex-col gap-4">
           {(n) => {
             const enOrden = GRUPOS.flatMap((g) => visibles.filter(g.filtro)).slice(0, n)
             return GRUPOS.map((g) => {

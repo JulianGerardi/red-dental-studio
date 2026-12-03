@@ -25,16 +25,14 @@ test('La fecha se lee "Feb 28, 2026"; elegir un día lo cambia y Today vuelve a 
   await expect(screen.getByRole('button', 'Today')).toHaveAttribute('aria-pressed', 'true')
 })
 
-/* Cada columna muestra unos pocos y "Show N more" abre el resto; el total va en el título (comparativa del 2026-11-19,
-   dashboard.md). Con ?day=busy quedan 12 turnos por llegar y 8 en la sala de espera. */
-test('Con muchos turnos cada columna lleva su total y Show more', async ({ app, screen }) => {
+/* Cada columna lleva su total en el título (comparativa del 2026-11-19, dashboard.md) y el resto queda con scroll
+   adentro, sin "Show N more" (dashboard.md, 2026-12-03). Con ?day=busy quedan 12 turnos por llegar. */
+test('Con muchos turnos cada columna lleva su total y scroll adentro', async ({ app, screen }) => {
   await app.open('/?day=busy')
   await expect(screen.getByRole('heading', 'To check in 12 appointments')).toBeVisible()
-  await expect(screen.getByRole('button', /^Check in/)).toHaveCount(6)
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
-
-  await screen.getByRole('button', 'Show 6 more').tap()
+  await expect(screen.getByRole('region', 'All appointments')).toBeVisible()
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(12)
+  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
 })
 
 /* Check in saca la cita de Appointments y la deja en Checked in de la Waiting room; Check out la saca de la sala
@@ -69,22 +67,17 @@ test('Rooms: Now y Next en la sala cerrada y No bookings sin turnos', async ({ a
 })
 
 /* Pending task filtra por tipo con tabs, no con el embudo (Julián, 2026-10-29; antes el Filter que había reemplazado
-   esas mismas tabs, dashboard.md 2026-08-28). Mismo control que el Pending task del Patient Dashboard; acá sigue con
-   "Show N more" (sin cargarAlScroll, que es sólo del Patient Dashboard). */
+   esas mismas tabs, dashboard.md 2026-08-28). Como en el Patient Dashboard, va en una caja de alto fijo que scrollea
+   adentro, sin "Show N more" (dashboard.md, 2026-12-03). */
 test('Pending task: tabs por tipo acotan la lista', async ({ app, screen }) => {
   await app.open('/')
   await expect(screen.getByRole('tab', 'All (8)')).toBeVisible()
-  /* Appointments y Waiting room también llevan el suyo: tres en total. */
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
+  await expect(screen.getByRole('region', 'All pending tasks')).toBeVisible()
 
   await screen.getByRole('tab', /^Referrals/).tap()
   await expect(screen.getByText('Complete this task')).toHaveCount(2)
   await expect(screen.getByText(/^Referrals\s*·\s*2 tasks?$/)).toBeVisible()
-  /* Las dos entran sin pasar el tope: Pending task se queda sin botón. */
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(2)
-
-  await screen.getByRole('tab', /^All/).tap()
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
+  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
 })
 
 /* Cada acción del turno avisa lo suyo y el escudo de al lado de Today lleva a las preguntas frecuentes (dashboard.md,
@@ -108,8 +101,8 @@ test('Tocar una sala despliega su día sin filtrar la Waiting room', async ({ ap
   await salas.getByRole('button', /^Operatory 1/).tap()
   await expect(screen.getByRole('list', 'Operatory 1 today')).toBeVisible()
   await expect(screen.getByText('Complete')).toBeVisible()
-  /* Seis filas a la vista en la Waiting room (dashboard.md, 2026-11-27): tres llevan Check out. */
-  await expect(screen.getByRole('button', /^Check out/)).toHaveCount(3)
+  /* La Waiting room muestra las 8 sin tope (dashboard.md, 2026-12-03): las 5 de Ready to check out llevan Check out. */
+  await expect(screen.getByRole('button', /^Check out/)).toHaveCount(5)
 
   await salas.getByRole('button', /^Operatory 1/).tap()
   await expect(screen.getByRole('list', 'Operatory 1 today')).toHaveCount(0)

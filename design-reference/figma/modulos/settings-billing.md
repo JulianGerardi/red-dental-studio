@@ -462,3 +462,9 @@ moleste a quien sólo miró precios (sólo salta si algo cambió).
 Guía de botoneras de Julián (punto 1.2: Edit siempre primero). El ⋮ de cada coverage table decía sólo *Deactivate* y
 *Delete*; ahora arranca con **Edit**, que abre la tabla en el editor, como Fee schedules. Consents sigue sin Edit: es la
 única excepción de la guía (2.11), la plantilla se edita al elegirla. `ItemLista` suma `onEditar` para esto.
+
+## Billing profile: Carriers sin "Show N more" (2026-12-03)
+
+`ContractedWith` muestra todas las aseguradoras (36 en la demo; antes 8 y "Show 28 more"). Es una lista de configuración
+con buscador, filtros y la cuenta "N of M carriers": se recorre entera. Regla en figma/README.md, "Listas largas con
+scroll interno".

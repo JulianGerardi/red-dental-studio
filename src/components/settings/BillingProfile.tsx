@@ -9,7 +9,6 @@ import { Pill } from '@/components/ui/pill'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
-import { ShowMore } from '@/components/ui/show-more'
 import { DrawerActions, DrawerSection } from '@/components/ui/drawer'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
@@ -327,9 +326,8 @@ export function ContractedWith({
           {visibles.length === 0 ? (
             <EmptyState title="No carriers match your search or filters." className="py-10" />
           ) : (
-            <ShowMore total={visibles.length} limit={8} label="carriers" className="mt-3">
-              {(n) => visibles.slice(0, n).map((a, i, lista) => fila(a, i, lista))}
-            </ShowMore>
+            /* Sin tope: lista de configuración con buscador y contador (dashboard.md, 2026-12-03). */
+            <div className="mt-3">{visibles.map((a, i, lista) => fila(a, i, lista))}</div>
           )}
         </>
       )}

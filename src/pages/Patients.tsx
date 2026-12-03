@@ -25,7 +25,7 @@ import { CONTENEDOR_PAGINA } from '@/lib/estilos'
    mismo Panel que el Dashboard y la card compacta de cada fila. Cada lista muestra unas pocas filas enteras y "Show N
    more" abre el resto con scroll adentro (ui/show-more): nunca queda una fila cortada ni la barra se estira con la
    tabla. Decisiones en design-reference/figma/modulos/patients.md (2026-10-13 y 2026-10-19). */
-/* Los dos paneles igual: 4 filas fijas, "Show N more" con scroll adentro, y la barra termina a la altura de la tabla
+/* Los dos paneles igual: 4 filas fijas y el resto con scroll adentro, y la barra termina a la altura de la tabla
    (patients.md, 2026-11-30). */
 const LIMITE_TURNOS = 4
 const CANTIDAD_RECIENTES = 10
@@ -131,7 +131,7 @@ export default function Patients() {
                 className="py-6"
               />
             ) : (
-              <ShowMore total={turnosFiltrados.length} limit={LIMITE_TURNOS} label="appointments" enCaja className="flex flex-col gap-2">
+              <ShowMore total={turnosFiltrados.length} limit={LIMITE_TURNOS} label="appointments" className="flex flex-col gap-2">
                 {(n) => turnosFiltrados.slice(0, n).map((a, i) => <AppointmentCard key={i} appt={a} onEdit={editarTurno} compact />)}
               </ShowMore>
             )}
