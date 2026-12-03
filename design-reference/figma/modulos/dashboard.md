@@ -1396,3 +1396,14 @@ Propuesta de Julián, con una maqueta HTML para el funcionamiento (los filtros, 
 - **Fulfilled en verde** (`TONO_ESTADO`): el rojo queda para estados negativos (Rejected, Cancelled). Es el mismo verde que
   Fulfilled en los turnos.
 - El hueco del documento y el del ⋮ ya estaban reservados en todas las filas (2026-11-24).
+
+## Sin "Show N more": columnas y Pending task con scroll interno (2026-12-03)
+
+Julián: "el show more no se muestra como está ahí", "no sé si sirve" y al final "volaría el show more de todos lados".
+Regla en figma/README.md, "Listas largas con scroll interno".
+
+- **Appointments y Waiting room:** 6 filas de base (`TOPE`), la caja se estira hasta el pie de la columna (`alPie`) y el
+  resto scrollea adentro con el degradé. Las dos columnas terminan parejas.
+- **Pending task:** caja de 400px con scroll adentro, carga de a tandas al scrollear (`llenarAlto` + `cargarAlScroll`),
+  igual que el Pending task del Patient Dashboard.
+- `WaitingRoomList` ya no reparte el tope entre etapas (`repartir`): con scroll, todas las filas están dibujadas.

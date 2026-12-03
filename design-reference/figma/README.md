@@ -1466,3 +1466,22 @@ Revisión de diseño de Abril Viola (video de Teams que pasó Julián). Decision
     Download, Apply changes y Regenerate en los pies.
 - **Tablas:** la medición de columnas (`anchoContenido`) cuenta el avatar entero (`data-slot="avatar"`), no sus iniciales:
   antes faltaban ~8px y el nombre más largo de Patients ("Sophia Johnson") quedaba cortado con "…".
+
+## Regla: listas largas con scroll interno, sin "Show N more" (2026-12-03)
+
+Julián, sobre Pending task del Dashboard: "no sé si sirve", y después de revisar cada lugar: "yo volaría el show more de
+todos lados, que sea con scroll interno, queda mucho mejor". `ui/show-more` ya no tiene botón:
+
+- **Caja con scroll adentro:** mide las primeras `limit` filas y asoma el borde de la siguiente (24px, `ASOMA`) bajo el
+  degradé de abajo, que se va al llegar al final. Si todo entra, no hay scroll ni degradé. La caja se alcanza con Tab y
+  se mueve con las flechas (`role="region"`, *All {label}*).
+- **`alPie`:** el alto de `limit` filas es la base y la caja se estira hasta el pie del panel. Las columnas del Dashboard
+  terminan parejas.
+- **`llenarAlto` + `cargarAlScroll`:** paneles con alto propio (Patient Dashboard, Pending task del Dashboard en 400px):
+  cuenta las filas que entran y suma tandas al scrollear. Sin cambios.
+- Se fueron `enCaja` (ahora es lo de siempre), `maxHeight` y `SHOW_MORE_ALTO`.
+- Sin tope, se ven todos: Treatment plans de Clinical mode (3 activos) y Carriers del billing profile (Settings), que es
+  una lista de configuración con buscador y contador.
+
+El "+N" de Medications en Records (`Show 1 more medications`) no es una lista con tope, es la cuenta de lo que no entra en
+la celda, y sigue igual. Detalle en dashboard.md, clinical-mode.md y settings-billing.md, 2026-12-03.

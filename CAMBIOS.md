@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Sin "Show N more": todas las listas largas con scroll interno y degradé
+- `ui/show-more` ya no tiene botón: caja de `limit` filas, asoma el borde de la siguiente (`ASOMA`, 24px) bajo el degradé
+  y el resto scrollea adentro. `alPie` estira la caja hasta el pie del panel. Se van `enCaja`, `maxHeight` y
+  `SHOW_MORE_ALTO`; `filas` sirve también sin `llenarAlto` (`ListGroup`, `PendingTaskList` y `WaitingRoomList` lo pasan).
+- Dashboard: Pending task en caja de 400px (`llenarAlto` + `cargarAlScroll`), como el Patient Dashboard.
+  `WaitingRoomList` sin `repartir`.
+- Billing: Find patient reserva lo que asoma en vez del botón. Clinical mode: Treatment plans sin tope. Settings: Carriers
+  sin tope.
+- e2e de Dashboard y Billing sin "Show N more". Story de Show more: sólo lo justo para compilar; se documenta al final.
+  Regla en `figma/README.md`, "Listas largas con scroll interno".
+
 ### Logo negro con la estructura de marca en el design system, Emails y PDFs; favicons con fondo blanco ([#346](https://github.com/JulianGerardi/red-dental-studio/pull/346))
 - `logo-horizontal-negro.png` / `public/logo-confidentally-negro.png`: la geometría del horizontal a color en #303030, a 28 px
   de alto. Design system (`Sitio.tsx`, `Foco.tsx`): logo, línea y "Design system".

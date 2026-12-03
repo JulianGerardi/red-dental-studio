@@ -37,7 +37,7 @@ export function RecentPatientsPanel({ patients, onEdit, onDeactivate, limit = LI
           className="py-6"
         />
       ) : (
-        <ShowMore total={filtrados.length} limit={limit} label="recent patients" enCaja alPie className="flex flex-col gap-2">
+        <ShowMore total={filtrados.length} limit={limit} label="recent patients" alPie className="flex flex-col gap-2">
           {(n) => filtrados.slice(0, n).map((r) => <PatientCard key={r.id} row={r} onEdit={onEdit} onDeactivate={onDeactivate} />)}
         </ShowMore>
       )}

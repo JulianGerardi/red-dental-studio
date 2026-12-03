@@ -5,8 +5,8 @@ import type { PendingTask } from './PendingTaskCard'
 import { Globo } from '@/components/ui/globo'
 
 /* Las tareas pendientes con el diseño de Pending documents (Julián, 2026-10-19): agrupadas por tipo, cada grupo con su
-   rótulo en versalitas y la cuenta, y las filas en una sola caja con divisores finos. Los primeros `limit` y "Show N
-   more" abre el resto con scroll adentro (ui/show-more). La usan Pending Task del Dashboard y del Patient Dashboard.
+   rótulo en versalitas y la cuenta, y las filas en una sola caja con divisores finos. Caja con scroll adentro
+   (ui/show-more). La usan Pending Task del Dashboard y del Patient Dashboard.
    Ver design-reference/figma/modulos/dashboard.md. */
 const ORDEN = ['Clinical note', 'Lab orders', 'Prescriptions', 'Referrals']
 
@@ -14,8 +14,8 @@ const ORDEN = ['Clinical note', 'Lab orders', 'Prescriptions', 'Referrals']
 const fecha = (s: string) => new Date(s).getTime() || 0
 const porVencimiento = (a: PendingTask, b: PendingTask) => fecha(a.expiration) - fecha(b.expiration) || fecha(a.register) - fecha(b.register) || a.person.localeCompare(b.person)
 
-export function PendingTaskList({ tasks, limit, enCaja, llenarAlto, cargarAlScroll, onAccion, hoy }: {
-  tasks: PendingTask[]; limit?: number; enCaja?: boolean; llenarAlto?: boolean; cargarAlScroll?: boolean
+export function PendingTaskList({ tasks, limit, llenarAlto, cargarAlScroll, onAccion, hoy }: {
+  tasks: PendingTask[]; limit?: number; llenarAlto?: boolean; cargarAlScroll?: boolean
   onAccion?: (t: PendingTask, a: AccionUI) => void
   hoy?: Date
 }) {
@@ -23,7 +23,7 @@ export function PendingTaskList({ tasks, limit, enCaja, llenarAlto, cargarAlScro
   const enOrden = tipos.flatMap((k) => tasks.filter((t) => t.kind === k).sort(porVencimiento))
   if (enOrden.length === 0) return null
   return (
-    <ShowMore total={enOrden.length} limit={limit ?? enOrden.length} enCaja={enCaja} llenarAlto={llenarAlto} filas={llenarAlto ? 'li' : undefined} cargarAlScroll={cargarAlScroll} label="pending tasks" className="flex flex-col gap-4">
+    <ShowMore total={enOrden.length} limit={limit ?? enOrden.length} llenarAlto={llenarAlto} filas=":scope > section > ul > li" cargarAlScroll={cargarAlScroll} label="pending tasks" className="flex flex-col gap-4">
       {(n) => {
         const visibles = enOrden.slice(0, n)
         return tipos.map((k) => {

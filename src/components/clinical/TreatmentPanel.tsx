@@ -264,9 +264,10 @@ export function TreatmentPlansCard({ onTreatmentPlan, onEstimado }: { onTreatmen
       controls={<AllTreatment onClick={() => onTreatmentPlan?.()} />} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0"
     >
       {planes.length ? (
-        <ShowMore total={planes.length} limit={2} label="treatment plans" enCaja className="flex flex-col gap-3">
-          {(n) => planes.slice(0, n).map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
-        </ShowMore>
+        /* Sin tope: son pocos planes activos (dashboard.md, 2026-12-03). */
+        <div className="flex flex-col gap-3">
+          {planes.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
+        </div>
       ) : (
         <EmptyState icon={ClipboardList} title="No active treatment plans" detail="Please ensure the patient has an accepted plan to view it here." className="py-6" />
       )}
@@ -412,7 +413,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
             {lista.length === 0 ? (
               <EmptyState icon={Search} title="No workflows found" detail="Try another code, description or type." accion={{ label: 'Clear filters', onClick: () => setFiltros({ categorias: [], q: '' }) }} className="py-6" />
             ) : (
-              <ShowMore total={lista.length} limit={4} label="workflows" enCaja className="flex flex-col gap-2">
+              <ShowMore total={lista.length} limit={4} label="workflows" className="flex flex-col gap-2">
                 {(n) => lista.slice(0, n).map((w) => (
                   <WorkflowCard key={w.id} wf={w} seleccionado={w.id === wf.id} estado={estadoWorkflow(w, progreso[w.id])} onElegir={() => { elegir(w.id); setQ('') }} />
                 ))}

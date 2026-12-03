@@ -19,7 +19,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { AmountCell, DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { CONTENEDOR_PAGINA, ICONO_SUELTO, TARJETA_INTERNA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
-import { ShowMore } from '@/components/ui/show-more'
+import { ShowMore, ASOMA } from '@/components/ui/show-more'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { StatCard } from '@/components/ui/stat-card'
 import { Button } from '@/components/ui/button'
@@ -263,14 +263,14 @@ export function ActividadReciente({
    lateral de Patients. */
 
 /* El título más cerca de lo que sigue (Patients y Billing; billing.md, 2026-10-19). */
-/** Pacientes de Find Patient antes de "Show N more" en el celular y la tablet, y el mínimo desde 1024px, donde los
+/** Pacientes de Find Patient antes de scrollear en el celular y la tablet, y el mínimo desde 1024px, donde los
     cuenta `usePacientesQueEntran`. */
 const LIMITE_PACIENTES = 3
 /** Alto mínimo de las tres cards de Today en fila (56 + 8 + 56 + 8 + 56): lo que Find Patient le deja siempre. */
 const MINIMO_HOY = 184
 
 /** Desde 1024px la columna derecha mide lo mismo que la tabla: Find Patient muestra los pacientes enteros que entran
-    dejándole a Today su mínimo, con "Show N more" pegado a la última fila, y Today se queda con el resto hasta el final
+    dejándole a Today su mínimo, y Today se queda con el resto hasta el final
     de la tabla (billing.md, 2026-11-24). Cuenta con lo que mide la columna izquierda, que no se estira. */
 function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefObject<HTMLElement | null>, hoy: RefObject<HTMLElement | null>) {
   const [cuantos, setCuantos] = useState(LIMITE_PACIENTES)
@@ -287,11 +287,11 @@ function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefOb
       const paso = fila.offsetHeight + gap
       /* Encabezado, buscador y aire de Find Patient, sin la lista; y lo de Today sin sus cards. */
       const fijo = b.offsetHeight - lista.offsetHeight
-      const boton = (b.querySelector<HTMLElement>('[data-show-more]')?.offsetHeight ?? 18) + 8
       const hoyMinimo = c.offsetHeight - cajaHoy.offsetHeight + MINIMO_HOY
-      const libre = a.offsetHeight - 16 - hoyMinimo - fijo - boton
-      /* Nunca menos de tres: con un paciente elegido la tabla queda corta y el elegido no puede esconderse detrás de
-         "Show N more". Ahí la columna derecha queda más larga que la tabla. */
+      /* Lo que asoma del siguiente paciente bajo el degradé (ui/show-more). */
+      const libre = a.offsetHeight - 16 - hoyMinimo - fijo - gap - ASOMA
+      /* Nunca menos de tres: con un paciente elegido la tabla queda corta y el elegido no puede quedar
+         escondido en el scroll. Ahí la columna derecha queda más larga que la tabla. */
       const n = Math.max(LIMITE_PACIENTES, Math.floor((libre + gap) / paso))
       setCuantos((p) => (p === n ? p : n))
     }
@@ -305,7 +305,7 @@ function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefOb
 
 export function BuscarPaciente({ busqueda, onBusqueda, paciente, saldoDe, onElegir, onCerrar, filas = LIMITE_PACIENTES, className }: {
   className?: string
-  /** Cuántos pacientes se ven antes de "Show N more". */
+  /** Cuántos pacientes se ven antes de scrollear. */
   filas?: number
   busqueda: string
   onBusqueda: (q: string) => void
@@ -331,9 +331,9 @@ export function BuscarPaciente({ busqueda, onBusqueda, paciente, saldoDe, onEleg
       {resultados.length === 0 ? (
         <EmptyState title="No recent patients/guarantors to show yet." className="py-6" />
       ) : (
-        /* Se ven los que entran y "Show N more" abre el resto con scroll adentro, sin estirar el panel: la regla de las
+        /* Se ven los que entran y el resto con scroll adentro, sin estirar el panel: la regla de las
            listas largas (ui/show-more, como Patients). Al buscar, el scroll vuelve a cero. */
-        <ShowMore key={`${busqueda}:${filas}`} total={resultados.length} limit={filas} enCaja label="patients" className="flex flex-col gap-3">
+        <ShowMore key={`${busqueda}:${filas}`} total={resultados.length} limit={filas} label="patients" className="flex flex-col gap-3">
           {(cuantos) => resultados.slice(0, cuantos).map((p) => (
             <ResultadoPaciente
               key={p.nombre}

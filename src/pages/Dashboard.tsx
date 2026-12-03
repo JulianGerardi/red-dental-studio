@@ -43,7 +43,7 @@ import { cn } from '@/lib/utils'
    - Appointments · Waiting Room · Rooms en tres columnas: quién falta llegar, en qué etapa está cada visita y qué pasa
      en cada sala (comparativa del 2026-11-19, Figma TPh6NE9d4skn0BdId26UTR 476:66770). Las tres salen de la misma agenda.
    - Pending Task: tercera columna desde 1280px; más angosto, una franja a lo ancho. Los tabs se sacaron: hacían lo mismo que el embudo.
-   - Turnos y tareas van en filas con las mismas partes que las cards, con tope y "Show N more" (2026-10-12).
+   - Turnos y tareas van en filas con las mismas partes que las cards, con tope y scroll adentro (2026-10-12; sin botón desde 2026-12-03).
    - Desapareció el cuarto panel "Rooms" vacío del pie.
 
    **Toda la pantalla cuelga del filtro de fecha** del panel de Appointments:
@@ -91,7 +91,7 @@ export function FiltroFecha({
    volumen: ?day=busy (dashboard.md, 2026-10-12). */
 const conDiaCargado = (dias: Record<string, DiaDashboard>) => ({ ...dias, [claveFecha(HOY_DEMO)]: DIA_CARGADO })
 
-/* Cuántas filas se ven en cada panel antes de "Show N more" (ver ui/show-more): los de la comparativa del 2026-11-19. */
+/* Cuántas filas se ven en cada panel antes de scrollear (ver ui/show-more): los de la comparativa del 2026-11-19. */
 const TOPE = { turnos: 6, espera: 6, tareas: 5 }
 
 /* Qué deja editar Edit appointment desde la Waiting Room, según la etapa (dashboard.md, 2026-11-19). Lo bloqueado se ve
@@ -357,7 +357,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Tres columnas con un tope por panel y "Show N more", que abre el resto con scroll adentro: el total va en el
+      {/* Tres columnas con un tope por panel y el resto con scroll adentro: el total va en el
           título y no hace falta recorrer la lista para saber si hay más (comparativa del 2026-11-19; antes, desde 1280px,
           scroll interno sin tope). */}
       {/* En tablet, Appointments y Waiting room de a dos y Rooms a lo ancho debajo (README, Responsive, 2026-12-01). */}
@@ -482,7 +482,10 @@ export default function Dashboard() {
             />
           )
         ) : (
-          <PendingTaskList tasks={tareas} limit={TOPE.tareas} hoy={date} onAccion={accionesTarea.hacer} />
+          /* Caja de alto fijo con scroll adentro y sin botón, como en el Patient Dashboard (dashboard.md, 2026-12-03). */
+          <div className="flex h-[400px] min-h-0 flex-col">
+            <PendingTaskList tasks={tareas} limit={TOPE.tareas} llenarAlto cargarAlScroll hoy={date} onAccion={accionesTarea.hacer} />
+          </div>
         )}
         {accionesTarea.dialogo}
       </Panel>
