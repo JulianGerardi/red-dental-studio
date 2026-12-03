@@ -119,7 +119,7 @@ test('la versión Scheduled se edita en el lugar y la Expired es sólo lectura',
   await screen.getByRole('button', 'Version 01/01/2026 Active').tap()
   await screen.getByRole('menuitem', /01\/01\/2027/).tap()
   await screen.getByLabel('D0120 new fee').fill('60')
-  await screen.getByRole('button', 'Save changes').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Changes saved.')).toBeVisible()
 
   await screen.getByRole('button', 'Version 01/01/2027 Scheduled').tap()

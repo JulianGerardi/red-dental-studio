@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 /* Tablas parejas (design-reference/design-system.md, 2026-12-02): como una tabla HTML, cada columna mide lo de su
    contenido más largo y lo que sobra se reparte igual entre todas, así no queda un hueco en una sola. */
 
-/** Lo que ocupa el contenido de una celda (texto, íconos, pills y campos; no la manija de resize ni lo sr-only), aunque
-    esté cortado con "…". */
+/** Lo que ocupa el contenido de una celda (texto, íconos, avatares, pills y campos; no la manija de resize ni lo sr-only),
+    aunque esté cortado con "…". El avatar cuenta entero, no sus iniciales: si no, el nombre más largo se corta. */
 export function anchoContenido(celda: HTMLElement) {
   let izq = Infinity
   let der = -Infinity
@@ -17,7 +17,7 @@ export function anchoContenido(celda: HTMLElement) {
     rango.selectNodeContents(n)
     for (const r of rango.getClientRects()) sumar(r)
   }
-  for (const el of celda.querySelectorAll('svg, img, [data-slot="pill"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
+  for (const el of celda.querySelectorAll('svg, img, [data-slot="avatar"], [data-slot="pill"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
   return der > izq ? Math.ceil(der - izq) : 0
 }
 

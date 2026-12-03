@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CopyPlus, Eye, EyeOff, FileText, PenLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Alert } from '@/components/ui/alert'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -85,15 +86,17 @@ export function VistaDocumento({ doc }: { doc: Documento }) {
   )
 }
 
-/* Login to Sign Document: el usuario y la contraseña otra vez, por seguridad. Sign se habilita con los dos. Con
-   `addendum` es el Add Clinical Note Addendum de red.dev: el texto y el login en el mismo pop up, y Save addendum
+/* Login to Sign Document: el usuario y la contraseña otra vez, por seguridad. Sign nunca se deshabilita: si falta algo,
+   el aviso lo dice (figma/README.md, "Botón Save e íconos", 2026-12-03). Con `addendum` es el Add Clinical Note Addendum de red.dev: el texto y
+   el login en el mismo pop up, y Save
    (Patient Summary, clinical-mode.md 2026-11-28). */
 export function FirmarDialog({ onCancel, onFirmar, addendum }: { onCancel: () => void; onFirmar: (texto: string) => void; addendum?: boolean }) {
   const [texto, setTexto] = useState('')
   const [email, setEmail] = useState('')
   const [clave, setClave] = useState('')
   const [ver, setVer] = useState(false)
-  const listo = !!email.trim() && !!clave && (!addendum || !!texto.trim())
+  const falta = addendum && !texto.trim() ? 'Type the addendum content.' : !email.trim() || !clave ? 'Enter your email and password to sign.' : null
+  const [intentado, setIntentado] = useState(false)
   return (
     <Dialog open onOpenChange={(v) => !v && onCancel()}>
       <DialogContent className="gap-4 p-5 sm:max-w-[575px]">
@@ -106,8 +109,9 @@ export function FirmarDialog({ onCancel, onFirmar, addendum }: { onCancel: () =>
         </DialogDescription>
         <form
           className="flex flex-col gap-4"
-          onSubmit={(e) => { e.preventDefault(); if (listo) onFirmar(texto.trim()) }}
+          onSubmit={(e) => { e.preventDefault(); setIntentado(true); if (!falta) onFirmar(texto.trim()) }}
         >
+          {intentado && falta && <Alert tone="danger" title="Uncompleted fields">{falta}</Alert>}
           {addendum && (
             <label className="flex flex-col gap-2 border-b border-line pb-4">
               <FieldLabel>Addendum content</FieldLabel>
@@ -132,7 +136,7 @@ export function FirmarDialog({ onCancel, onFirmar, addendum }: { onCancel: () =>
           </div>
           <div className="flex justify-end gap-2">
             {!addendum && <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>}
-            <Button type="submit" disabled={!listo}>{addendum ? 'Save addendum' : 'Sign'}</Button>
+            <Button type="submit">{addendum ? 'Save' : 'Sign'}</Button>
           </div>
         </form>
       </DialogContent>
@@ -161,7 +165,7 @@ export default function ClinicalNote() {
         onBack={volver}
         loading={!!doc && !listo}
         onPdf={doc ? () => abrirDocumento(doc, () => aviso.error("We couldn't open the PDF. Allow pop-ups for this site and try again.")) : undefined}
-        footer={doc && !firmada ? <Button className="ml-auto" onClick={() => setFirmando(true)}><PenLine /> Sign clinical note</Button> : undefined}
+        footer={doc && !firmada ? <Button className="ml-auto" onClick={() => setFirmando(true)}>Sign clinical note</Button> : undefined}
       >
         {doc
           ? <VistaDocumento doc={doc} />

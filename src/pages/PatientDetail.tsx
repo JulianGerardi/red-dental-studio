@@ -126,7 +126,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                     <span className="truncate text-[13px] font-semibold text-ink">
                       {label}
                     </span>
-                    <Globo n={items[label].length} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
+                    <Globo n={items[label].length} texto={['item on record', 'items on record']} className="-ml-1.5 text-[13px]" />
                     <ChevronDown
                       className={cn(
                         'ml-auto size-4 shrink-0 transition-transform',

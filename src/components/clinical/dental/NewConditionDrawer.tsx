@@ -78,7 +78,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
   return (
     <Drawer
       open={open} onClose={onClose} title="New Condition" steps={pasos} step={paso}
-      footer={<DrawerActions step={paso} total={pasos.length} onNext={() => setPaso((p) => p + 1)} onBack={() => setPaso((p) => p - 1)} onCancel={onClose} onSave={guardar} nextDisabled={paso === pasoCondicion && !condicion} saveDisabled={!condicion} />}
+      footer={<DrawerActions step={paso} total={pasos.length} onNext={() => setPaso((p) => p + 1)} onBack={() => setPaso((p) => p - 1)} onCancel={onClose} onSave={guardar} nextMissing={paso === pasoCondicion && !condicion && 'Select a condition.'} saveMissing={!condicion && 'Select a condition.'} />}
     >
       <DrawerStep index={paso} step={paso}>
         {elegirArea && paso === 0 ? (

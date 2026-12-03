@@ -33,7 +33,6 @@ test('Un rol del sistema se abre en sólo lectura, y uno con usuarios no se desa
   await screen.getByRole('link', 'Administrator').tap()
   await expect(screen.getByRole('heading', 'Administrator')).toBeVisible()
   await expect(screen.getByRole('button', /Save/)).toHaveCount(0)
-  await screen.getByRole('tab', /^Permissions/).tap()
   await expect(screen.getByRole('switch', 'All Account permissions')).toBeDisabled()
 
   await screen.getByRole('navigation', 'Breadcrumb').getByRole('link', 'Roles').tap()
@@ -43,13 +42,12 @@ test('Un rol del sistema se abre en sólo lectura, y uno con usuarios no se desa
   await expect(screen.getByText(/This role is assigned to active users/)).toBeVisible()
 })
 
-test('Editar un rol: Save changes guarda y, con cambios, salir pregunta antes', async ({ app, screen }) => {
+test('Editar un rol: Save guarda y, con cambios, salir pregunta antes', async ({ app, screen }) => {
   await app.open('/settings/roles/patient-role')
-  await expect(screen.getByRole('button', 'Save changes')).toBeDisabled()
   await screen.getByPlaceholder('Enter role description').fill('Front desk patients')
   await screen.getByRole('button', 'Cancel').tap()
   await expect(screen.getByText('Are you sure you want to leave?')).toBeVisible()
   await screen.getByRole('button', 'Cancel').last().tap()
-  await screen.getByRole('button', 'Save changes').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('patient role was updated.')).toBeVisible()
 })

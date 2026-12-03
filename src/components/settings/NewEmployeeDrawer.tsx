@@ -49,7 +49,7 @@ export function NewEmployeeDrawer({ onClose, onGuardar }: { onClose: () => void;
       actions={(
         <DrawerActions
           step={paso} total={PASOS.length} onNext={siguiente} onBack={atras} onCancel={onClose} onSave={guardar}
-          nextDisabled={paso === 0 && vincular && !vinculado}
+          nextMissing={paso === 0 && vincular && !vinculado && 'Select the person to link.'}
         />
       )}
     >

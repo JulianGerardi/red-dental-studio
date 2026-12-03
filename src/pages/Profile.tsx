@@ -55,14 +55,14 @@ export default function Profile() {
         <Card title="Address information"><CamposDireccion {...comunes} /></Card>
       </div>
       <div className="mt-4 flex justify-end gap-3">
-        <FormFooter onCancel={volver} onSave={guardar} saveLabel="Save changes" />
+        <FormFooter onCancel={volver} onSave={guardar} />
       </div>
       <CambiarClave />
     </div>
   )
 }
 
-/* Reglas y textos de CON-2899. Va aparte de Save changes: se confirma con la contraseña actual. */
+/* Reglas y textos de CON-2899. Va aparte de Save: se confirma con la contraseña actual. */
 const FUERTE = /^(?=.*[^A-Za-z0-9]).{12,}$/
 const DEBIL = 'Please choose a stronger password. It must be at least 12 characters long and include a special character.'
 const VACIA = { actual: '', nueva: '', repetida: '' }

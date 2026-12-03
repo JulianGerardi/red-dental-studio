@@ -59,7 +59,7 @@ export function PermissionsPicker({
               >
                 <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', !abierta && '-rotate-90')} />
                 <span className="truncate text-[12px] font-semibold text-ink">{c.nombre}</span>
-                <Globo n={ids.length} valor={`${tildados}/${ids.length}`} texto={['permission granted', 'permissions granted']} sinTooltip />
+                <Globo n={ids.length} valor={`${tildados}/${ids.length}`} texto={['permission granted', 'permissions granted']} />
               </button>
               <label className="flex shrink-0 items-center gap-2 text-[12px] text-ink-muted">
                 <span className="max-sm:sr-only">All permissions</span>

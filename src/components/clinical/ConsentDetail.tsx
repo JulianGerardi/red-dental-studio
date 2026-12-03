@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Ban, CircleCheck, Eye, EyeOff, File, FileCheck2, FileClock, FileMinus2, FileX2, Lock, PenLine, type LucideIcon } from 'lucide-react'
+import { Ban, CircleCheck, Eye, EyeOff, File, FileCheck2, FileClock, FileMinus2, FileX2, Lock, type LucideIcon } from 'lucide-react'
+import { Alert } from '@/components/ui/alert'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
@@ -139,7 +140,7 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
           <ConAyuda texto="Present the consent to the patient for signature">
             <span>
               <Button variant="secondary" size="md" onClick={() => setFirmando('Patient')}>
-                <PenLine /> Patient signature
+                Patient signature
               </Button>
             </span>
           </ConAyuda>
@@ -170,16 +171,18 @@ const LEGAL = 'By selecting Adopt and sign, I agree that the signature and initi
 
 /* Las firmas se hacen en un pop up: en red.dev el botón lleva a un portal para firmar, acá es una ventana encima del
    consentimiento (no un drawer). Ver clinical-mode.md (2026-11-02). */
-export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar, guardarDeshabilitado, onClose, onGuardar, children }: {
+export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar, falta, onClose, onGuardar, children }: {
   titulo: string
   descripcion?: string
   cancelar?: string
   guardar: string
-  guardarDeshabilitado?: boolean
+  /** Lo que falta para firmar: el botón no se deshabilita, al tocarlo el aviso lo dice (figma/README.md, "Botón Save e íconos", 2026-12-03). */
+  falta?: string
   onClose: () => void
   onGuardar: () => void
   children: ReactNode
 }) {
+  const [intentado, setIntentado] = useState(false)
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent showCloseButton={false} className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[600px]">
@@ -190,10 +193,13 @@ export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar
           <DialogTitle className="text-[16px] leading-snug font-bold text-ink">{titulo}</DialogTitle>
           {descripcion && <DialogDescription className="text-[13px] text-ink-muted">{descripcion}</DialogDescription>}
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          {intentado && falta && <Alert tone="danger" title="Uncompleted fields" className="mb-4">{falta}</Alert>}
+          {children}
+        </div>
         <div className="flex gap-3 border-t border-line px-5 py-3">
           <Button variant="secondary" size="lg" className="flex-1" onClick={onClose}>{cancelar}</Button>
-          <Button size="lg" className="flex-1" disabled={guardarDeshabilitado} onClick={onGuardar}>{guardar}</Button>
+          <Button size="lg" className="flex-1" onClick={() => { setIntentado(true); if (!falta) onGuardar() }}>{guardar}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -230,7 +236,7 @@ export function FirmaPaciente({ nombre, descripcion, reconocimientos = [], onClo
       titulo="Patient signature"
       descripcion={descripcion}
       guardar="Adopt and sign"
-      guardarDeshabilitado={!!falta}
+      falta={falta}
       onClose={onClose}
       onGuardar={() => onFirmar({ ...(modo === 'Draw' ? { imagen: dibujada ?? undefined } : { texto: impreso.trim() }), iniciales: ini.trim() || undefined })}
     >
@@ -268,7 +274,6 @@ export function FirmaPaciente({ nombre, descripcion, reconocimientos = [], onClo
           )}
         </div>
         <p className="text-[12px] leading-relaxed text-ink-muted">{LEGAL}</p>
-        {falta && <p role="status" className="text-[12px] text-ink-muted">{falta}</p>}
       </div>
     </VentanaFirma>
   )
@@ -285,7 +290,7 @@ export function FirmaProveedor({ nombre, onClose, onFirmar }: { nombre: string; 
       titulo="Provider signature"
       descripcion="For security and legal purposes, please re-enter your credentials to sign this document electronically."
       guardar="Sign"
-      guardarDeshabilitado={!listo}
+      falta={listo ? undefined : 'Enter your email and password to sign.'}
       onClose={onClose}
       onGuardar={() => onFirmar({ texto: nombre })}
     >

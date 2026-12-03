@@ -305,7 +305,6 @@ export default function Dashboard() {
         /* Una cancelada ya no es una cita del día; un No Show sí (no libera el lugar). */
         label: 'Appointments', value: String(dia.appointments.filter((a) => a.cerrado !== 'Cancelled').length),
         nota: `${completados} completed`, icon: CalendarDays,
-        info: 'Appointments scheduled for the selected date, without cancellations.',
       },
       {
         label: 'Waiting room', value: String(dia.waiting.length),
@@ -364,7 +363,7 @@ export default function Dashboard() {
       {/* En tablet, Appointments y Waiting room de a dos y Rooms a lo ancho debajo (README, Responsive, 2026-12-01). */}
       <div className="mt-4 grid gap-4 md:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3">
         <Panel
-          title={<>Appointments <Globo n={turnos.length} texto={['appointment to check in', 'appointments to check in']} /></>}
+          title={<>To check in <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>}
           controls={
             <FilterMenu
               label="Filter appointments" size="sm" tour="dash-filter"

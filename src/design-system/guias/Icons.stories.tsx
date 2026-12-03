@@ -28,7 +28,7 @@ function CardClinica({ label, n }: { label: Categoria; n: number }) {
     <div className={cn(TARJETA_PANEL, 'flex w-[300px] items-center gap-2.5 px-4 py-2')}>
       <span className={cn(CAJA_ICONO, 'size-8')}><Icono className="size-4" /></span>
       <span className="truncate text-[13px] font-semibold text-ink">{label}</span>
-      <Globo n={n} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
+      <Globo n={n} texto={['item on record', 'items on record']} className="-ml-1.5 text-[13px]" />
       <ChevronDown className="ml-auto size-4 shrink-0 text-ink-muted" />
     </div>
   )
@@ -41,7 +41,7 @@ function Contador({ titulo, categoria, on = false }: { titulo: string; categoria
     <span className={cn(buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-lg', on && SELECCIONADO)}>
       <span className={cn(CAJA_ICONO, '-ml-1 size-5 rounded-[5px]', on && 'bg-white/20 text-white')}><Icono className="size-3.5" /></span>
       {titulo}
-      <Globo n={4} texto={['item on record', 'items on record']} invertido={on} sinTooltip />
+      <Globo n={4} texto={['item on record', 'items on record']} invertido={on} />
     </span>
   )
 }
@@ -95,7 +95,7 @@ export const Icons: Story = {
             <div className={cn(TARJETA_PANEL, 'flex w-[300px] items-center gap-2.5 px-4 py-3')}>
               <ICONO_CATEGORIA.Medication className="size-4 shrink-0 text-ink" />
               <span className="text-[13px] font-semibold text-ink">Medication</span>
-              <Globo n={4} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
+              <Globo n={4} texto={['item on record', 'items on record']} className="-ml-1.5 text-[13px]" />
               <ChevronDown className="ml-auto size-4 shrink-0 text-ink-muted" />
             </div>
           ) }}

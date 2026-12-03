@@ -81,7 +81,7 @@ export function AplicarCreditoModal({
       title="Apply unapplied credit"
       onClose={onClose}
       width="max-w-[820px]"
-      actions={<DrawerActions onCancel={onClose} onSave={aplicar} saveLabel="Apply credit" saveDisabled={totalAplicado <= 0} />}
+      actions={<DrawerActions onCancel={onClose} onSave={aplicar} saveLabel="Apply credit" saveMissing={totalAplicado <= 0 && 'Enter an amount to apply to at least one charge.'} />}
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-4 rounded-lg border border-info-line bg-info-bg px-4 py-3">

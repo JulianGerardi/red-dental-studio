@@ -214,7 +214,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
         >
           {/* El contador de la app al lado del título; sigue a la lista (el frame decía 40 con dos). */}
           <p className="text-base leading-[1.3] font-semibold text-ink">
-            Select location <Globo n={total} texto={['location', 'locations']} sinTooltip />
+            Select location <Globo n={total} texto={['location', 'locations']} />
           </p>
 
           <SearchInput ref={buscador} size="sm" value={q} onChange={setQ} placeholder="Search..." className="flex-none sm:max-w-none" />
@@ -229,7 +229,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
             {favs.length > 0 && (
               <>
                 <p className="px-2.5 pt-1 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
-                  Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} sinTooltip />
+                  Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} />
                 </p>
                 {favs.map((loc) => (
                   <Fila
@@ -245,7 +245,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
               <>
                 {favs.length > 0 && (
                   <p className="px-2.5 pt-2 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
-                    All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} sinTooltip />
+                    All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} />
                   </p>
                 )}
                 {resto.map((loc) => (

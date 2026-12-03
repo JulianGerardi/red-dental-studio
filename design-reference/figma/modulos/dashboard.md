@@ -1373,3 +1373,12 @@ nombre (como `ui/fecha`). Eligió **A**.
 - Los accesos eran dos íconos sueltos (ficha y estetoscopio) en la esquina. Pasan a los del Patient dashboard
   (`PatientSidePanel`): una fila de dos botones del mismo ancho debajo de la cabecera, *Patient file* (secundario) y
   *Clinical Mode* (tonal con el degradado de IA y el ojo), para que el usuario los reconozca.
+
+## Feedback de Abril: rótulos en vez de tooltips (2026-12-03)
+
+- La columna de turnos por llegar pasa a llamarse **To check in · N** (antes "Appointments · 9"). Arriba sigue
+  *Appointments 22*, el total del día: con dos rótulos iguales y dos números distintos parecía un error (Julián eligió
+  renombrar la columna).
+- Los contadores ya no tienen tooltip (ver `figma/README.md`, "Feedback de Abril", 2026-12-03).
+- Se sacó el ⓘ de *Appointments* en la tira de arriba: se entiende solo. Quedan los de *Waiting room* y *Open encounters*.
+- El mismo rótulo en el Dashboard de fondo del Login.

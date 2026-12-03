@@ -195,7 +195,7 @@ export function CredentialsDrawer({
       description="The NPI and tax identification this location bills with. They're saved apart from the name and contacts."
       onClose={onClose}
       width="max-w-[480px]"
-      actions={<DrawerActions onCancel={onClose} onSave={guardar} saveLabel="Save credentials" />}
+      actions={<DrawerActions onCancel={onClose} onSave={guardar} />}
     >
       <DrawerSection title="Credentials">
         <CamposCredenciales valor={c} onChange={setC} errores={errores} />
@@ -344,7 +344,6 @@ export function ContractedWith({
           aviso="Unsaved contract changes"
           onCancel={() => setBorrador(guardados)}
           onSave={() => { if (onGuardar(borrador)) setBorrador(borrador) }}
-          saveLabel="Save carrier contracts"
         />
       )}
     </section>
@@ -353,13 +352,12 @@ export function ContractedWith({
 
 /* El pie de una card del perfil: aviso de cambios sin guardar, Cancel y Save. */
 export function AccionesGuardado({
-  sucio, aviso, onCancel, onSave, saveLabel, siempre = true,
+  sucio, aviso, onCancel, onSave, siempre = true,
 }: {
   sucio: boolean
   aviso: string
   onCancel: () => void
   onSave: () => void
-  saveLabel: string
   /** false: sólo aparece con cambios. */
   siempre?: boolean
 }) {
@@ -368,7 +366,7 @@ export function AccionesGuardado({
     <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line-row pt-4">
       {sucio && <span className="mr-auto text-xs font-medium text-warn-fg">{aviso}</span>}
       <Button variant="secondary" onClick={onCancel} disabled={!sucio}>Cancel</Button>
-      <Button onClick={onSave}>{saveLabel}</Button>
+      <Button onClick={onSave}>Save</Button>
     </div>
   )
 }

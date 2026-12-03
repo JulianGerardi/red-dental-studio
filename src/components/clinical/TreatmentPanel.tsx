@@ -280,6 +280,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
   const [q, setQ] = useState('')
   const [abiertoPor, setAbiertoPor] = useState<Record<string, string | null>>({})
   const [ocultosPor, setOcultosPor] = useState<Record<string, string[]>>({})
+  const [intento, setIntento] = useState<string | null>(null)
   const [verOcultos, setVerOcultos] = useState(false)
   const [editor, setEditor] = useState(false)
   const [encuentro] = useEstadoEncuentro()
@@ -298,6 +299,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
   const abrir = (paso: string | null) => setAbiertoPor((a) => ({ ...a, [wf.id]: paso }))
   const guardar = () => {
     if (!pasoAbierto) return
+    if (!pasoListo(pasoAbierto, r)) return setIntento(pasoAbierto.id)
     guardarPaso(wf.id, pasoAbierto.id)
     aviso.ok('Step Saved')
     const siguiente = wf.pasos.find((p) => p.id !== pasoAbierto.id && !estado.guardados.includes(p.id))
@@ -381,9 +383,13 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
           </div>
 
           <footer className="mt-auto flex flex-wrap justify-end gap-2 px-4 pb-4">
-            <ConAyuda texto={sinEncuentro ? 'Start an encounter for this patient before saving workflow answers.' : !pasoAbierto ? 'Open a step to save it' : pasoListo(pasoAbierto, r) ? `Save ${pasoAbierto.nombre}` : 'Answer the required questions to save this step'}>
+            {/* Save no se deshabilita por respuestas que faltan: al tocarlo, el aviso lo dice (figma/README.md, "Botón Save e íconos", 2026-12-03). */}
+            {pasoAbierto && intento === pasoAbierto.id && !pasoListo(pasoAbierto, r) && (
+              <Alert tone="danger" title="Uncompleted fields" className="w-full">Answer the required questions to save this step.</Alert>
+            )}
+            <ConAyuda texto={sinEncuentro ? 'Start an encounter for this patient before saving workflow answers.' : !pasoAbierto ? 'Open a step to save it' : `Save ${pasoAbierto.nombre}`}>
               <span className="inline-flex">
-                <Button size="md" disabled={sinEncuentro || !pasoAbierto || !pasoListo(pasoAbierto, r)} onClick={guardar}>Save Step</Button>
+                <Button size="md" disabled={sinEncuentro || !pasoAbierto} onClick={guardar}>Save</Button>
               </span>
             </ConAyuda>
           </footer>

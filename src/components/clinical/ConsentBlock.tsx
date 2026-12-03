@@ -5,7 +5,7 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useState } from 'react'
-import { CircleX, FileSignature, History, PenLine } from 'lucide-react'
+import { CircleX, FileSignature, History } from 'lucide-react'
 import { Drawer } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
@@ -161,7 +161,7 @@ export function ConsentBlock({ caso, firmado = false, onFirmado, historial: hist
                   <span key={f.rol} className={f.rol === 'Provider' ? 'ml-auto' : undefined}>
                     {f.estado === 'Signed' ? <Firmado rol={f.rol} fecha={f.fecha ?? ''} /> : (
                       <Button variant={f.rol === 'Provider' ? 'primary' : 'secondary'} size="md" onClick={() => setFirmando(f.rol)}>
-                        <PenLine /> {f.rol} signature
+                        {f.rol} signature
                       </Button>
                     )}
                   </span>

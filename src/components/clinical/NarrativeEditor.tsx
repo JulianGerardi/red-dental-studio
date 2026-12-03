@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bold, List, Loader2, Pilcrow, RefreshCw, Send } from 'lucide-react'
+import { Bold, List, Loader2, Pilcrow } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
@@ -115,8 +115,8 @@ export function NarrativeEditor({
             {ESTADO[estado].texto}
             {guardada && !generando && estado !== 'editado' && <span className="not-italic">· {guardada.fecha}</span>}
           </span>
-          <Button className="w-full" disabled={estado !== 'editado'} onClick={aplicar}><Send /> Apply changes</Button>
-          <Button variant="secondary" className="w-full" disabled={generando} onClick={regenerar}><RefreshCw /> Regenerate</Button>
+          <Button className="w-full" disabled={estado !== 'editado'} onClick={aplicar}>Apply changes</Button>
+          <Button variant="secondary" className="w-full" disabled={generando} onClick={regenerar}>Regenerate</Button>
         </div>
       )}
     >

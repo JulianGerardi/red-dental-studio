@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { Pencil, X } from 'lucide-react'
+import {  } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { EnlaceRegistro, Entrada, FilaDetalle, ListaDetalle, MasItems, Vacio } from '@/components/ui/detail-list'
@@ -327,8 +327,8 @@ export function RegistroCompletoDrawer({ registro, contexto, onClose }: { regist
       <Drawer
         open onClose={onClose} size="lg" title={nombreDe(registro)} description={esProc ? 'Procedure · Read-only summary' : 'Problem · Read-only summary'}
         footer={<>
-          <Button variant="secondary" onClick={onClose}><X /> Close</Button>
-          <Button onClick={() => aviso.info('Editing is not available in this release.')}><Pencil /> Edit</Button>
+          <Button variant="secondary" onClick={onClose}>Close</Button>
+          <Button onClick={() => aviso.info('Editing is not available in this release.')}>Edit</Button>
         </>}
       >
         <div className="flex flex-col gap-6">

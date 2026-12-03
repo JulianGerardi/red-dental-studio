@@ -14,7 +14,8 @@ const verNota = async (screen: { getByRole: (r: string, n?: string | RegExp) => 
 }
 const firmar = async (screen: { getByRole: (r: string, n?: string | RegExp) => any }) => {
   const login = screen.getByRole('dialog', 'Login to sign document')
-  await expect(login.getByRole('button', 'Sign')).toBeDisabled()
+  await login.getByRole('button', 'Sign').tap()
+  await expect(login.getByText('Enter your email and password to sign.')).toBeVisible()
   await login.getByPlaceholder('example@example.com').fill('sarah@example.com')
   await login.getByPlaceholder('Enter password').fill('secret')
   await login.getByRole('button', 'Sign').tap()
@@ -69,11 +70,12 @@ test('Una nota sin firmar de un encuentro Completed se firma con el login y el e
   /* Ya firmada, Add addendum: el texto y el login en el mismo pop up, como red.dev. */
   await screen.getByRole('button', 'Add addendum').tap()
   const adenda = screen.getByRole('dialog', 'Add clinical note addendum')
-  await expect(adenda.getByRole('button', 'Save addendum')).toBeDisabled()
+  await adenda.getByRole('button', 'Save').tap()
+  await expect(adenda.getByText('Type the addendum content.')).toBeVisible()
   await adenda.getByPlaceholder('Type your addendum here...').fill('Patient called the next day: no pain.')
   await adenda.getByPlaceholder('example@example.com').fill('sarah@example.com')
   await adenda.getByPlaceholder('Enter password').fill('secret')
-  await adenda.getByRole('button', 'Save addendum').tap()
+  await adenda.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Addendum added.')).toBeVisible()
 
   /* La lista lo muestra sin recargar (CON-3166). */

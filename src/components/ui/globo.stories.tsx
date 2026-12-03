@@ -19,13 +19,12 @@ const meta = {
       },
     },
   },
-  args: { n: 4, texto: ['item', 'items'], invertido: false, sinTooltip: false, aviso: false, punto: false },
+  args: { n: 4, texto: ['item', 'items'], invertido: false, aviso: false, punto: false },
   argTypes: {
     n: { control: 'number', description: 'Lo que se cuenta. En cero no se dibuja; arriba de 99, "99+".' },
     invertido: { control: 'boolean', description: 'Sobre un fondo azul: punto y número en blanco.' },
     aviso: { control: 'boolean', description: 'El globo rojo de la campana.' },
     punto: { control: 'boolean', description: 'El rojo de la campana sin número: algo pendiente en un botón de ícono (#257).' },
-    sinTooltip: { control: 'boolean', description: 'Dentro de un botón: sin tooltip, sólo el texto para el lector.' },
     valor: { control: 'text', description: 'Lo que se ve en vez del número, para una proporción ("7/9").' },
     texto: { table: { disable: true } },
     className: { table: { disable: true } },
@@ -46,12 +45,12 @@ export const States: Story = {
       <Bloque nota="Al lado de un título, de un rótulo o adentro de un botón aplicado. En cero no hay contador; con valor (una proporción) sí.">
         <Muestras>
           <ConRotulo rotulo="Title"><span className="text-[15px] font-semibold text-ink">Appointments <Globo n={9} texto={['appointment', 'appointments']} /></span></ConRotulo>
-          <ConRotulo rotulo="Label"><span className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">Checked in&nbsp;<Globo n={1} sinTooltip texto={['patient', 'patients']} /></span></ConRotulo>
+          <ConRotulo rotulo="Label"><span className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">Checked in&nbsp;<Globo n={1} texto={['patient', 'patients']} /></span></ConRotulo>
           <ConRotulo rotulo="Over 99"><span className="text-[13px] font-semibold text-ink">Patients <Globo n={140} texto={['patient', 'patients']} /></span></ConRotulo>
-          <ConRotulo rotulo="Ratio"><span className="text-[12px] font-semibold text-ink">Scheduling <Globo n={12} valor="3/12" sinTooltip texto={['permission', 'permissions']} /></span></ConRotulo>
-          <ConRotulo rotulo="Inverted"><span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-dash-blue px-3 text-[13px] font-medium text-white"><ListFilter className="size-4" />Filter <Globo n={2} invertido sinTooltip texto={['filter applied', 'filters applied']} /></span></ConRotulo>
-          <ConRotulo rotulo="Dot (punto)"><span className="relative inline-flex"><Button size="sm" variant="secondary" iconOnly aria-label="Open document"><FileText /></Button><Globo n={1} punto sinTooltip className="absolute -top-0.5 -right-0.5" texto={['pending document', 'pending documents']} /></span></ConRotulo>
-          <ConRotulo rotulo="Bell (aviso)"><span className="relative inline-flex p-1 text-ink-soft"><Bell className="size-5" /><Globo n={8} aviso sinTooltip className="absolute -top-0.5 -right-0.5" texto={['unread notification', 'unread notifications']} /></span></ConRotulo>
+          <ConRotulo rotulo="Ratio"><span className="text-[12px] font-semibold text-ink">Scheduling <Globo n={12} valor="3/12" texto={['permission', 'permissions']} /></span></ConRotulo>
+          <ConRotulo rotulo="Inverted"><span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-dash-blue px-3 text-[13px] font-medium text-white"><ListFilter className="size-4" />Filter <Globo n={2} invertido texto={['filter applied', 'filters applied']} /></span></ConRotulo>
+          <ConRotulo rotulo="Dot (punto)"><span className="relative inline-flex"><Button size="sm" variant="secondary" iconOnly aria-label="Open document"><FileText /></Button><Globo n={1} punto className="absolute -top-0.5 -right-0.5" texto={['pending document', 'pending documents']} /></span></ConRotulo>
+          <ConRotulo rotulo="Bell (aviso)"><span className="relative inline-flex p-1 text-ink-soft"><Bell className="size-5" /><Globo n={8} aviso className="absolute -top-0.5 -right-0.5" texto={['unread notification', 'unread notifications']} /></span></ConRotulo>
         </Muestras>
       </Bloque>
     </Lienzo>

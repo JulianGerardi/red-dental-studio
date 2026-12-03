@@ -10,11 +10,11 @@ test('Profile abre My profile, guarda y el header muestra el nombre nuevo', asyn
   await expect(screen.getByRole('heading', 'My profile')).toBeVisible()
 
   await screen.getByRole('textbox', /First name/).fill('')
-  await screen.getByRole('button', 'Save changes').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('This field is required.')).toBeVisible()
 
   await screen.getByRole('textbox', /First name/).fill('Sara')
-  await screen.getByRole('button', 'Save changes').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Your profile has been updated.')).toBeVisible()
   await expect(screen.getByRole('button', /Sara Stone/)).toBeVisible()
 })

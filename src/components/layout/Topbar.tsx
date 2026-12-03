@@ -176,7 +176,7 @@ export function Campana({
         className="relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
       >
         <BellDot className="size-5" />
-        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
+        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-[360px] p-0">

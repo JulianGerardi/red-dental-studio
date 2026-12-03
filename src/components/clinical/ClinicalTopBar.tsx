@@ -254,7 +254,7 @@ export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, anch
       {/* Cancel Encounter de red.dev: el motivo es obligatorio. */}
       {cancelando && (
         <ConfirmDialog
-          title="Cancel encounter" tone="danger" icon="warning" confirmLabel="Confirm" confirmDisabled={!motivo}
+          title="Cancel encounter" tone="danger" icon="warning" confirmLabel="Confirm" confirmMissing={!motivo && 'A reason is required.'}
           onCancel={() => setCancelando(false)}
           onConfirm={() => { setCancelando(false); onCambiar('sinEncuentro', avisoEstado('Cancelled')) }}
         >
@@ -312,7 +312,7 @@ export function ClinicalTopBar({
       >
         <span className={cn(CAJA_ICONO, '-ml-1 size-5 rounded-[5px]', on && 'bg-white/20 text-white')}><Icono className="size-3.5" /></span>
         {c.titulo}
-        <Globo n={n} texto={['item on record', 'items on record']} invertido={on} sinTooltip />
+        <Globo n={n} texto={['item on record', 'items on record']} invertido={on} />
       </button>
     )
   }

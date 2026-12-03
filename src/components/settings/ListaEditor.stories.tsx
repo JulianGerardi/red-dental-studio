@@ -89,7 +89,6 @@ export const States: Story = {
       <Bloque titulo="Empty list"><div className="w-[320px]"><PanelLista titulo="Consents" q="zzz" onQ={nada} placeholder="Search templates" vacio>{null}</PanelLista></div></Bloque>
       <Bloque titulo="Editor footer">
         <Muestras>
-          <ConRotulo rotulo="Save disabled (no changes)"><div className="w-[520px]"><PieEditor onCancelar={nada} onGuardar={nada} guardarDeshabilitado /></div></ConRotulo>
           <ConRotulo rotulo="Publish"><div className="w-[520px]"><PieEditor onCancelar={nada} onGuardar={nada} etiquetaGuardar="Publish" izquierda={<Button variant="secondary" size="lg">Preview</Button>} /></div></ConRotulo>
         </Muestras>
       </Bloque>

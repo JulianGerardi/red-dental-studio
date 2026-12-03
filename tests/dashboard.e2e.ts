@@ -29,7 +29,7 @@ test('La fecha se lee "Feb 28, 2026"; elegir un día lo cambia y Today vuelve a 
    dashboard.md). Con ?day=busy quedan 12 turnos por llegar y 8 en la sala de espera. */
 test('Con muchos turnos cada columna lleva su total y Show more', async ({ app, screen }) => {
   await app.open('/?day=busy')
-  await expect(screen.getByRole('heading', 'Appointments 12 appointments to check in')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 12 appointments')).toBeVisible()
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(6)
   await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
 
@@ -41,7 +41,7 @@ test('Con muchos turnos cada columna lleva su total y Show more', async ({ app, 
    (comparativa del 2026-11-19, CON-1670). */
 test('Check in pasa la cita a la Waiting room y Check out la saca', async ({ app, screen }) => {
   await app.open('/')
-  await expect(screen.getByRole('heading', 'Appointments 9 appointments to check in')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 9 appointments')).toBeVisible()
   await expect(screen.getByText(/^Checked in\s*·\s*1 patients?$/)).toBeVisible()
   await expect(screen.getByText(/^On hold\s*·\s*2 patients?$/)).toBeVisible()
   await expect(screen.getByText(/^Ready to check out\s*·\s*5 patients?$/)).toBeVisible()
@@ -49,7 +49,7 @@ test('Check in pasa la cita a la Waiting room y Check out la saca', async ({ app
   await expect(screen.getByText(/^Waiting · 12 min$/).first()).toBeVisible()
 
   await screen.getByRole('button', /^Check in/).first().tap()
-  await expect(screen.getByRole('heading', 'Appointments 8 appointments to check in')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 8 appointments')).toBeVisible()
   await expect(screen.getByRole('heading', 'Waiting room 9 patients in the waiting room')).toBeVisible()
   await expect(screen.getByText(/^Checked in\s*·\s*2 patients?$/)).toBeVisible()
 
@@ -133,7 +133,7 @@ test('Appointments se filtra por Provider y Room combinados', async ({ app, scre
   await screen.getByRole('menuitemcheckbox', /Dr\. Elena Martinez/).tap()
   await screen.getByRole('menuitemcheckbox', /Operatory 2/).tap()
   await screen.getByRole('menuitemcheckbox', /Operatory 2/).press('Escape')
-  await expect(screen.getByRole('heading', 'Appointments 2 appointments to check in')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 2 appointments')).toBeVisible()
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(2)
 })
 
@@ -143,18 +143,19 @@ test('Booked: No show sólo con la hora pasada y Cancel con motivo', async ({ ap
   await screen.getByRole('button', 'Actions for Sophia Collins').first().tap()
   await expect(screen.getByRole('menuitem', 'No-show')).toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('menuitem', /^Cancel$/).tap()
-  await expect(screen.getByRole('button', 'Cancel appointment')).toBeDisabled()
+  await screen.getByRole('button', 'Cancel appointment').tap()
+  await expect(screen.getByText('A reason is required.')).toBeVisible()
   await screen.getByText('Select a reason').tap()
   await screen.getByText('Patient illness').tap()
   await screen.getByRole('button', 'Cancel appointment').tap()
   await expect(screen.getByText(/updated to Canceled/)).toBeVisible()
-  await expect(screen.getByRole('heading', 'Appointments 8 appointments to check in')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 8 appointments')).toBeVisible()
 
   await screen.getByRole('button', 'Actions for Noah James').first().tap()
   await screen.getByRole('menuitem', 'No-show').tap()
   await screen.getByRole('button', 'Mark as no show').tap()
   await expect(screen.getByText('The appointment status has been updated to No show.')).toBeVisible()
-  await expect(screen.getByRole('heading', 'Appointments 7 appointments to check in')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 7 appointments')).toBeVisible()
 })
 
 /* En la Waiting room el menú depende de la etapa: Cancel sólo en Checked in; On hold sólo deja cambiar la sala. */
@@ -211,5 +212,5 @@ test('Filtros sin resultados y menú de Booked con Edit patient', async ({ app, 
   await screen.getByRole('menuitemcheckbox', /Operatory 1/).press('Escape')
   await expect(screen.getByText('No results match your filters')).toBeVisible()
   // En cero el globo no se muestra (dashboard.md, 2026-11-28).
-  await expect(screen.getByRole('heading', 'Appointments', { exact: true })).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in', { exact: true })).toBeVisible()
 })

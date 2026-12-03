@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check } from 'lucide-react'
 import { DrawerSection } from '@/components/ui/drawer'
 import { Pill } from '@/components/ui/pill'
 import { Alert } from '@/components/ui/alert'
@@ -190,16 +189,14 @@ type Props = { d: DatosPaciente; cambiar: CambiarPaciente; errores: ErroresPacie
 const Bloque = ({ titulo, conTitulo = true, children }: { titulo: string; conTitulo?: boolean; children: React.ReactNode }) =>
   conTitulo ? <DrawerSection title={titulo}>{children}</DrawerSection> : <div className="flex flex-col gap-4">{children}</div>
 
-/* La cuenta del portal ya vinculada (sólo en Edit Patient): un estado, no una opción. */
-function CuentaPortal() {
+/* La cuenta del portal ya vinculada (sólo en Edit Patient): un estado al lado del nombre, no una fila del formulario
+   (patients.md, 2026-12-03). */
+export function CuentaPortal() {
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-dash-ok-bg px-4 py-3">
-      <span className="bg-dash-ok-fg flex size-5 shrink-0 items-center justify-center rounded-full text-white">
-        <Check className="size-3" strokeWidth={3} />
-      </span>
-      <span className="flex-1 text-[13px] font-semibold text-ink">Patient portal account</span>
+    <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-soft">
+      Patient portal account
       <Pill tone="success" size="sm">Linked</Pill>
-    </div>
+    </span>
   )
 }
 
@@ -254,7 +251,7 @@ export function CamposGeneral({ d, cambiar, errores, portalVinculado, vinculo, c
           </div>
         </div>
       )}
-      {portalVinculado ? <CuentaPortal /> : (
+      {!portalVinculado && (
         <OptionCheckbox label="Create a patient portal account using this email address" checked={d.portal} onChange={(v) => cambiar('portal', v)} />
       )}
     </Bloque>

@@ -472,7 +472,7 @@ export function DialogoBorrarCaso({ nombre, plan, onConfirm, onClose }: { nombre
       confirmLabel="Delete"
       tone="danger"
       icon="delete"
-      confirmDisabled={!op}
+      confirmMissing={!op && 'Select a deletion type.'}
       onCancel={onClose}
       onConfirm={() => { if (op) { onConfirm(op); onClose() } }}
     >

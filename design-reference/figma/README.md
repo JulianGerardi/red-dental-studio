@@ -1440,3 +1440,29 @@ Julián: el campo de fecha (ícono gris pegado al texto) tenía que tener el est
 su función. Las fechas de formulario (`DatePicker`) y el `DateField` vacío de los formularios usan ahora las partes de `DateNav` (`PartesFecha`): calendario en azul, el texto y
 ⌄ al final, que gira al abrir. Conservan su tamaño y su estado (h-9, borde azul al abrir). Notifications ya usa el `DateNav` mismo
 (#329, #330). Sin ‹ Today ›: eso es navegación de una pantalla, no un campo.
+
+## Feedback de Abril: contadores, Save e íconos (2026-12-03)
+
+Revisión de diseño de Abril Viola (video de Teams que pasó Julián). Decisiones de Julián entre paréntesis.
+
+- **Contadores sin tooltip.** El globo negro repetía lo que ya dice el título ("9 appointments to check in" al lado de
+  "Appointments · 9"). `ui/globo` ya no lleva tooltip ni la prop `sinTooltip`; el lector de pantalla sigue diciendo qué se
+  cuenta. Si un número necesita explicación, el problema es el rótulo: se cambia el rótulo, no se agrega un tooltip.
+- **ⓘ sólo cuando el indicador necesita una definición.** Se sacó el de *Appointments* en el Dashboard (se entiende solo);
+  quedan los de *Waiting room* y *Open encounters*, que cuentan algo que no es obvio.
+- **Botón Save e íconos** (Julián: "Sí, tal cual" y "ninguno, salvo flechas"):
+  - El texto es siempre **Save**: nada de "Save changes", "Save room", "Save Step", "Save measures", "Save credentials"…
+    Lo que es otra acción conserva su verbo (Save as draft, Publish, Apply credit, Sign, Confirm).
+  - **Save y Next step nunca se deshabilitan por validación.** Al tocarlos con algo pendiente, no avanzan y dicen qué
+    falta: en un drawer, el aviso *Uncompleted fields* arriba del contenido (`DrawerActions` con `saveMissing` /
+    `nextMissing`, que reemplazan a `saveDisabled` / `nextDisabled` para validar); en `ConfirmDialog`, `confirmMissing`
+    (texto en rojo sobre los botones); en las pantallas y la ventana de firma, el mismo aviso al lado del botón.
+  - **Sin cambios, Save igual está activo**: en un drawer cierra; en una pantalla guarda lo mismo o, si no hay nada que
+    guardar (ROS/Physical), avisa "No changes to save.".
+  - Sigue deshabilitado sólo lo que no es validación: mientras guarda (`saveDisabled`, evita el doble envío), una
+    precondición con su motivo a la vista (sin encuentro en curso) o un registro de sólo lectura.
+  - **Botones sin íconos**, en drawers y en pantallas por igual. La única excepción son las flechas de **Return** y
+    **Next step**, que dicen hacia dónde se va. Se sacaron la ✕ de Cancel/Close, el ✓ de Save y los íconos de Edit, Sign,
+    Download, Apply changes y Regenerate en los pies.
+- **Tablas:** la medición de columnas (`anchoContenido`) cuenta el avatar entero (`data-slot="avatar"`), no sus iniciales:
+  antes faltaban ~8px y el nombre más largo de Patients ("Sophia Johnson") quedaba cortado con "…".

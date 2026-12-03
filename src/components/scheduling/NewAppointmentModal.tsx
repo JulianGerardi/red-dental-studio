@@ -30,7 +30,7 @@ import { OBLIGATORIO } from '@/lib/validacion'
    mueve (MoverVisitaDialog). Ver scheduling.md.
 
    Edit Appointment (2026-11-17): sin pasos. El turno ya está cargado, así que va en pestañas -General, Schedule,
-   Additional, Treatment Plan- con un solo "Save changes", como Edit Patient. Ver scheduling.md. */
+   Additional, Treatment Plan- con un solo "Save", como Edit Patient. Ver scheduling.md. */
 
 const PESTANAS = ['General', 'Schedule', 'Additional', 'Treatment plan'] as const
 export type Pestana = (typeof PESTANAS)[number]
@@ -144,7 +144,7 @@ export function NewAppointmentModal({
   bloqueados?: CampoTurno[]
   /** Por qué hay campos en sólo lectura; va arriba de las pestañas. */
   nota?: { title: string; detail?: string }
-  /** Edit Appointment: el turno ya existe, sin pasos y con "Save changes". Sin esto, New Appointment (aunque llegue con
+  /** Edit Appointment: el turno ya existe, sin pasos y con "Save". Sin esto, New Appointment (aunque llegue con
       `inicial`, como al agendar una solicitud). */
   edicion?: boolean
   /** La pestaña con que abre Edit Appointment: Schedule cuando se viene a mover el turno (Rooms, Working Hours). */
@@ -325,7 +325,7 @@ export function NewAppointmentModal({
         />
       ) : undefined}
       actions={edicion
-        ? <DrawerActions onCancel={onClose} onSave={guardar} saveLabel="Save changes" />
+        ? <DrawerActions onCancel={onClose} onSave={guardar} />
         : <DrawerActions step={paso - 1} total={2} onNext={continuar} onBack={() => setPaso(1)} onCancel={onClose} onSave={guardar} />}
       aside={mostrarPanel ? <AppointmentSlotPicker fecha={fecha ? fecha.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : undefined} seleccion={d.start} paciente={d.patient} onPick={elegirFranja} className="h-full rounded-none border-0" /> : undefined}
     >

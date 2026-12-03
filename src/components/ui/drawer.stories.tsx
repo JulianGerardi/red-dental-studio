@@ -157,20 +157,20 @@ export const Parts: Story = {
   ),
 }
 
-/* Estados del pie: Next Step o Save disabled hasta completar lo obligatorio. */
+/* Estados del pie: Next Step y Save nunca se deshabilitan; si falta algo, el aviso del drawer lo dice. */
 export const States: Story = {
   parameters: { controls: { disable: true }, layout: 'padded' },
   render: () => (
     <Tabla encabezado={['State', 'Sample', 'What it means']} minimo={720}>
       <tr>
-        <td className="font-semibold">Next disabled</td>
-        <td><div className="flex w-[300px] items-center gap-3 [&>button]:flex-1"><DrawerActions step={0} total={2} nextDisabled onNext={() => {}} onCancel={() => {}} onSave={() => {}} /></div></td>
-        <td className="text-ink-medium">Falta algo obligatorio del paso: no se puede seguir.</td>
+        <td className="font-semibold">Next with missing fields</td>
+        <td><div className="flex w-[300px] items-center gap-3 [&>button]:flex-1"><DrawerActions step={0} total={2} nextMissing="Select a condition." onNext={() => {}} onCancel={() => {}} onSave={() => {}} /></div></td>
+        <td className="text-ink-medium">Falta algo obligatorio del paso: al tocar Next step, el aviso dice qué.</td>
       </tr>
       <tr>
-        <td className="font-semibold">Save disabled</td>
+        <td className="font-semibold">Saving</td>
         <td><div className="flex w-[300px] items-center gap-3 [&>button]:flex-1"><DrawerActions step={1} total={2} saveDisabled onBack={() => {}} onCancel={() => {}} onSave={() => {}} /></div></td>
-        <td className="text-ink-medium">Último paso sin completar: Save espera.</td>
+        <td className="text-ink-medium">Sólo mientras guarda, para no mandar dos veces. Nunca por validación.</td>
       </tr>
     </Tabla>
   ),

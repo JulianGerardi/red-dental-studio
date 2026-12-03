@@ -67,9 +67,12 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
   }
 
   const actual = [...condicionesDe(categoria)].sort((a, b) => a.localeCompare(b))
-  const motivo = encuentro !== 'enCurso' ? SIN_ENCUENTRO : !cambiadas.length ? 'Mark a condition or change a description to save.' : undefined
+  /* Sin encuentro no se puede guardar (precondición, con su motivo); sin cambios, Save avisa en vez de deshabilitarse
+     (figma/README.md, "Botón Save e íconos", 2026-12-03). */
+  const motivo = encuentro !== 'enCurso' ? SIN_ENCUENTRO : undefined
 
   function guardar() {
+    if (!cambiadas.length) return aviso.info('No changes to save.')
     setFindings((lista) => {
       let nueva = [...lista]
       for (const c of cambiadas) {

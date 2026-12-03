@@ -98,7 +98,7 @@ export function DialogoEditar({ procedimiento, nota = '', caso, onClose, onGuard
       onClose={onClose}
       title={MENU_PROCEDIMIENTO.editar.titulo}
       description={MENU_PROCEDIMIENTO.editar.texto}
-      footer={<DrawerActions onCancel={onClose} onSave={() => onGuardar(texto.trim())} saveLabel="Save notes" />}
+      footer={<DrawerActions onCancel={onClose} onSave={() => onGuardar(texto.trim())} />}
     >
       <div className="flex flex-col gap-5">
         <ResumenConsentimiento procedimientos={[procedimiento]} caso={caso} />
