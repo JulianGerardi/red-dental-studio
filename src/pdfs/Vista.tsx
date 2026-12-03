@@ -40,7 +40,12 @@ export default function Pdfs() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8">
-      <img src={LOGO} alt="Confidentally" className="mb-5 h-7 w-auto" />
+      {/* Como la cabecera del design system: logo, línea y nombre (header-sidebar.md, 2026-12-03). */}
+      <div className="mb-5 flex items-center gap-3">
+        <img src={LOGO} alt="Confidentally" className="h-7 w-auto" />
+        <span aria-hidden className="h-5 w-px bg-line" />
+        <span className="text-[14px] whitespace-nowrap text-ink-muted">Design PDF</span>
+      </div>
       <PageTitle>PDFs</PageTitle>
       <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-muted">
         The documents the platform generates as PDF. They all share one A4 sheet; only the sections and the {'{{variables}}'} change.
