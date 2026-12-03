@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### My profile: Profile del menú de cuenta abre los datos de la persona ([#339](https://github.com/JulianGerardi/red-dental-studio/pull/339))
+- Ruta nueva `/profile` ("My profile"): foto editable, nombre y cargo (sólo lectura), General, Contact y Address con un
+  solo *Save changes*, y una card *Password* aparte con "Update password" (reglas de CON-2899). El menú ya no lleva a
+  `/settings/account` (esa es la ficha de la clínica).
+- Store del usuario de la sesión en `src/data/perfil.ts` (`usePerfil`, `guardarPerfil`): el header y el saludo leen de
+  ahí. `Saludo` cambia `SALUDO` por `saludoDe(cargo, nombre)`.
+- `TextField` suma `clave` (contraseña) y `autoComplete`. Decisiones en `design-reference/figma/modulos/profile.md`.
+
 ### Tablas: el sobrante se reparte entre los huecos (Locations) ([#338](https://github.com/JulianGerardi/red-dental-studio/pull/338))
 - `DataTable` reparte lo que sobra entre los huecos que separan las columnas (mitad de cada lado, con `padding`), no
   entre las columnas: una columna alineada a la derecha ya no se lleva todo su aire a la izquierda. En Locations,
