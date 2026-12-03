@@ -1,3 +1,0 @@
-import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-DeHZSEgm.js";import{n,t as r}from"./PatientSummaryPanel-D7qg-vv9.js";var i,a,o,s;function c(){return(c=e((()=>{n(),i=t(),a={title:`Modules/Clinical/Panels`,parameters:{layout:`padded`,docs:{story:{inline:!1,iframeHeight:720},jira:[`CON-2731`,`CON-2727`,`CON-2728`,`CON-2730`]}}},o={render:()=>(0,i.jsx)(r,{})},s=[`PatientSummary`],o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{
-  render: () => <PatientSummaryPanel />
-}`,...o.parameters?.docs?.source}}}})))()}c();export{o as PatientSummary,s as __namedExportsOrder,a as default};
