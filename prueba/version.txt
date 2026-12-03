@@ -1,1 +1,1 @@
-claude/wcag c75a46fcecbaf7dd571b5a50cdf8d6325f75c04d
+claude/tablas-settings-proporciones 4bdd1cc7a25bd269ae8a346c6b95d13edebaf8c5
