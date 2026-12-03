@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
 import logoBlanco from '@/assets/logo-confidentally-blanco.png'
-import nombreBlanco from '@/assets/nombre-confidentally-blanco.png'
 
 /* Botón de ícono sobre el azul del logo. */
 const BOTON_LOGO = 'flex size-8 shrink-0 items-center justify-center rounded-md text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70'
@@ -165,8 +164,9 @@ export function Sidebar({
         ) : (
           <img src={logoBlanco} alt="" className="size-5 shrink-0" />
         )}
-        {/* El nombre oficial, con la proporción del logo horizontal a color: alto de la C ≈ 4 veces el de las letras (header-sidebar.md). */}
-        <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[9px] h-auto w-[87px] shrink-0', expanded ? '' : 'md:hidden')} />
+        <span className={cn('font-marca text-sm font-semibold', expanded ? '' : 'md:hidden')}>
+          Confidentally
+        </span>
       </div>
 
       <nav

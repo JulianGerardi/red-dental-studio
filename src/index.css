@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@300;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -258,6 +258,8 @@
    que tienen que estar siempre. */
 @theme static {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* La letra del logo (Montserrat), sólo para el nombre de la marca (header-sidebar.md, 2026-12-03). */
+  --font-marca: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 
   /* Movimiento: tres velocidades y una curva; el cierre va un escalón más rápido (propuesta de microanimaciones). */
   --duracion-rapida: 120ms;

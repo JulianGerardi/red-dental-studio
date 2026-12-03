@@ -411,16 +411,15 @@ texto en Inter al lado de la "C":
 
 ### El nombre del menú con la letra de la marca (2026-12-03)
 
-Julián: "en el menú usamos el mismo tamaño tipográfico pero utilizamos la tipografía de Confidentally". Se le mostraron tres
-versiones (Inter como estaba, "Confidentally" en Montserrat y "CONFIDENT**ALLY**" al estilo del logo) y eligió la tercera,
-"pero con esta tipografía", pasando el nombre oficial en blanco.
+Julián: "en el menú usamos el mismo tamaño tipográfico pero utilizamos la tipografía de Confidentally". Se probaron el nombre
+oficial en imagen (a 112, 120 y 87 px) y el horizontal oficial completo (48 px): en imagen las letras, muy espaciadas, quedan
+"estiradas" a ese tamaño, y el horizontal agranda demasiado la "C". Pidió volver a "la medida y prolijidad" de la primera
+versión, con la "C" que pliega el menú.
 
-- La letra del logo es Montserrat ("CONFIDENT" Light, "ALLY" Bold): el ancho de cada letra coincide con un error de 0,29 en
-  las 13 letras, contra 0,58 de Gotham. Igual **no se carga la fuente**: se usa el archivo oficial.
-- **La estructura la define el logo horizontal a color que pasó Julián** (`src/assets/logo-horizontal-color.png`): la "C"
-  mide ~4,1 veces el alto de las letras y queda a ~0,11 de su alto del nombre. (El horizontal gris/blanco anterior tiene la
-  "C" mucho más grande, ~7,7 veces.) Con el nombre a 120 px quedaba "estirado" respecto de la "C".
-- Sidebar abierto: la "C" blanca de 20 px (botón de plegar, sin cambios) y el nombre oficial en imagen
-  (`src/assets/nombre-confidentally-blanco.png`) con esa proporción: 87 px de ancho (~5 px de alto), a ~2 px de la "C"
-  (`-ml-[9px]` para descontar el `gap` y el aire del botón). Plegado se oculta. Se probó el horizontal oficial completo a 48 px
-  y se descartó ("el isotipo debe estar como antes, así está enorme").
+- La letra del logo es **Montserrat** ("CONFIDENT" Light, "ALLY" Bold): el ancho de cada letra del logo oficial coincide con
+  un error de 0,29 en las 13 letras, contra 0,58 de Gotham.
+- Token nuevo `--font-marca` (`font-marca`) en `index.css`, con Montserrat 300/600/700 cargada junto a Inter. Se usa **sólo**
+  para el nombre de la marca; el resto de la app sigue en Inter.
+- Sidebar: igual que la primera versión (la "C" blanca de 20 px como botón de plegar, con el ícono al pasar, y "Confidentally"
+  a 14 px semibold), sólo que el nombre va en `font-marca`. Termina en x 148 de los 176 px.
+- La estructura del logo horizontal a color (`logo-horizontal-color.png`): la "C" mide ~4,1 veces el alto de las letras.
