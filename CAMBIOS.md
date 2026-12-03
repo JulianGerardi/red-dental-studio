@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
-### Accesibilidad WCAG 2.2 AA en toda la app y tablas con columnas parejas ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Accesibilidad WCAG 2.2 AA en toda la app y tablas con columnas parejas ([#336](https://github.com/JulianGerardi/red-dental-studio/pull/336))
 - Reglas para código nuevo en `design-reference/accesibilidad.md` (linkeado desde CLAUDE.md): un solo `<main>`, título
   de pestaña por `h1`, patrón ARIA de tablas, chevron `Toggle details for …` con `aria-expanded`, menús sólo con ítems,
   foco visible, objetivos de 24 px y cómo se audita con axe.
