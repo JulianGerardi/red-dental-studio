@@ -12,8 +12,7 @@ import { DIAS, pendientesDeLlegar } from '@/components/dashboard/dashboard-data'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { DetalleMovimiento } from '@/components/patients/ledger/LedgerRowDetail'
 import { MOVIMIENTOS, conSaldo, moneda } from '@/data/ledger'
-import logoBlanco from '@/assets/logo-confidentally-blanco.png'
-import nombreLogo from '@/assets/nombre-confidentally.png'
+import logoNegro from '@/assets/logo-horizontal-negro.png'
 
 /* Figma 3749:72258. El panel izquierdo muestra el Dashboard real y un aviso por slide sobre el fondo Celeste: ver
    design-reference/figma/modulos/login.md ("Video: tres direcciones" y "A: ritmo y fondos"). */
@@ -107,14 +106,9 @@ export function DiaEnVivo({ slide }: { slide: number }) {
   )
 }
 
-/** El logo y el nombre en el color del texto (token ink): la silueta del logo hace de máscara (login.md). */
+/** El logo oficial en negro, tal cual el archivo de marca (login.md, 2026-12-03). */
 export function MarcaConfidentally({ className }: { className?: string }) {
-  return (
-    <span className={cn('flex items-center gap-3', className)}>
-      <span aria-hidden className="size-6 shrink-0 bg-ink [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]" style={{ maskImage: `url(${logoBlanco})` }} />
-      <span role="img" aria-label="Confidentally" className="h-3 w-[208px] bg-ink [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]" style={{ maskImage: `url(${nombreLogo})` }} />
-    </span>
-  )
+  return <img src={logoNegro} alt="Confidentally" className={cn('h-14 w-auto', className)} />
 }
 
 export default function Login() {
@@ -134,6 +128,7 @@ export default function Login() {
       <div className="relative hidden w-[46%] shrink-0 flex-col items-center justify-center overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] px-10 py-12 lg:flex">
         <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
 
+        <div className="flex w-full flex-1 flex-col items-center justify-center">
         {/* Alto fijo: los tres textos arrancan del mismo borde y no saltan al cambiar (login.md). */}
         <div className="relative h-[132px] w-full max-w-[420px] shrink-0 text-center">
           {PITCH.map((p, i) => (
@@ -165,7 +160,9 @@ export default function Login() {
             </button>
           ))}
         </div>
-        <MarcaConfidentally className="relative mt-10 shrink-0" />
+        </div>
+        {/* Al pie del panel, en el flujo: en pantallas bajas no pisa las barras (login.md, 2026-12-03). */}
+        <MarcaConfidentally className="relative mt-8 shrink-0" />
       </div>
 
       <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">

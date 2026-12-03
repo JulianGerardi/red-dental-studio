@@ -27,8 +27,8 @@ export function Foco({ id, titulo, nombre, layout, children }: { id: string; tit
         <span className="text-ink-muted">/</span>
         <span className="truncate text-[14px] text-ink-muted">{nombre}</span>
         <Enlace id="welcome--docs" className="ml-auto flex items-center gap-2 text-[14px] font-semibold text-ink no-underline">
-          <img src={logoNegro} alt="" className="size-5" />
-          <span className="hidden sm:inline">Confidentally UI</span>
+          <img src={logoNegro} alt="Confidentally" className="size-5" />
+          <span className="hidden sm:inline">Design system</span>
         </Enlace>
       </header>
       <div className={cn('flex-1', layout === 'centered' && 'flex items-center justify-center p-6', layout === 'padded' && 'p-6', !layout && 'flex items-center justify-center p-6')}>

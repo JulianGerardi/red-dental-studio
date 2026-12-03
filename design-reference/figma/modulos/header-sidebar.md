@@ -393,3 +393,19 @@ Pedido de Julián: el logo en negro en Storybook y en el encabezado y el favicon
   favicon de color.
 - Anomalía previa (no se tocó): en la cabecera del sitio del design system, "Confidentally UI · Design system" se parte en dos
   renglones a 1440 px.
+
+### Corrección: los archivos oficiales del logo, sin el nombre escrito a mano (2026-12-03)
+
+Julián pasó el logo en todas sus versiones (horizontal gris oscuro, horizontal blanco, "C" gris oscuro y "C" a color) y marcó
+que "en algunos casos inventaste tipografías". Las imágenes ya eran las oficiales; lo inventado era el nombre escrito como
+texto en Inter al lado de la "C":
+
+- **Sidebar abierto:** "C" + "Confidentally" en Inter → el horizontal blanco oficial (`logo-horizontal-blanco.png`, 32 px de
+  alto), que sigue siendo el botón de plegar (al pasar, el fondo y el tooltip). Plegado, la "C" blanca y el ícono al pasar,
+  como antes.
+- **Cabecera del design system (`Sitio.tsx`):** "C" + "Confidentally UI" → el horizontal oficial en gris oscuro + "Design
+  system" en un renglón (se corrige la anomalía de que se partía). **`Foco.tsx`:** la "C" y "Design system".
+- **Colores:** el "negro" oficial es gris oscuro (#303030), no `ink`: favicons negros, `public/logo-confidentally-negro.png`
+  (Storybook, encabezado de Emails y PDFs) y la "C" negra salen de los archivos tal cual. El favicon de color y la "C" de color
+  salen de la "C" a color oficial; la "C" blanca, del horizontal blanco.
+- Sin tocar: el logo dentro de los mails (ya era el oficial) y textos como "Powered by Confidentally" o el copyright.
