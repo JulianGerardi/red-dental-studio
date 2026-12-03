@@ -716,3 +716,12 @@ CON-1546 (Working hours), sin historia nueva: corrección de Julián.
   en Rooms (160 px en escritorio, encabezado *Actions* sólo para lectores de pantalla). En el celular queda el lápiz solo,
   arriba a la derecha junto al switch, como en Rooms. Los días cerrados dejan la columna vacía. `FranjasDia` ya no
   recibe `onEditar` y mide sólo los chips y el "+N".
+
+## Tabla de Locations pareja (2026-12-03)
+
+Sin historia de Jira: corrección de Julián sobre las tablas parejas de #336.
+
+- Employees y Rooms van a la derecha: con el sobrante repartido por columna, todo su aire quedaba a la izquierda del
+  número y Rooms quedaba pegado a Address. `DataTable` reparte ahora el sobrante entre los huecos (mitad de cada lado,
+  con padding), así los cuatro espacios entre contenidos miden lo mismo (≈205 px a 1440, ≈100 px a 1024). Vale para
+  todas las tablas de `DataTable` (`design-system.md` → Tablas).

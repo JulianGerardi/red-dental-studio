@@ -3,6 +3,15 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-03
+
+### Tablas: el sobrante se reparte entre los huecos (Locations) ([#338](https://github.com/JulianGerardi/red-dental-studio/pull/338))
+- `DataTable` reparte lo que sobra entre los huecos que separan las columnas (mitad de cada lado, con `padding`), no
+  entre las columnas: una columna alineada a la derecha ya no se lleva todo su aire a la izquierda. En Locations,
+  Employees y Rooms dejan de quedar en huecos grandes y Rooms ya no queda pegado a Address.
+- Si falta lugar, cada columna con `width` baja hasta su contenido antes de cortar la que no tiene `width`.
+- `lib/columnasParejas.ts` vuelve a medir cuando termina de cargar la fuente (si no, un texto podía quedar cortado).
+
 ## 2026-12-02
 
 ### Working hours: Edit hours a la derecha ([#337](https://github.com/JulianGerardi/red-dental-studio/pull/337))

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 
 /* Tablas parejas (design-reference/design-system.md, 2026-12-02): como una tabla HTML, cada columna mide lo de su
    contenido más largo y lo que sobra se reparte igual entre todas, así no queda un hueco en una sola. */
@@ -21,6 +21,20 @@ export function anchoContenido(celda: HTMLElement) {
   return der > izq ? Math.ceil(der - izq) : 0
 }
 
+/* Si la fuente llega después de medir, el texto crece y quedaría cortado: se vuelve a medir. */
+function useAlCargarFuentes(volverAMedir: () => void) {
+  const ultima = useRef(volverAMedir)
+  ultima.current = volverAMedir
+  useEffect(() => {
+    const f = document.fonts
+    if (!f) return
+    const r = () => ultima.current()
+    f.addEventListener('loadingdone', r)
+    void f.ready.then(r)
+    return () => f.removeEventListener('loadingdone', r)
+  }, [])
+}
+
 const iguales = (a: Record<string, number>, b: Record<string, number>) =>
   Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => Math.abs((b[k] ?? -9) - a[k]) <= 1)
 
@@ -28,6 +42,8 @@ const iguales = (a: Record<string, number>, b: Record<string, number>) =>
     además, el del encabezado solo en `<col>:enc`. */
 export function useContenidoColumnas(raiz: RefObject<HTMLElement | null>) {
   const [medidas, setMedidas] = useState<Record<string, number>>({})
+  const [, setFuentes] = useState(0)
+  useAlCargarFuentes(() => setFuentes((n) => n + 1))
   useLayoutEffect(() => {
     if (!raiz.current) return
     const m: Record<string, number> = {}
@@ -65,6 +81,7 @@ export function useGridParejo(columnas: ColumnaPareja[], gap = 12) {
     setMedidas((p) => (Math.abs(p.ancho - ancho) <= 1 && contenido.every((c, i) => Math.abs((p.contenido[i] ?? -9) - c) <= 1) ? p : { ancho, contenido }))
   }
   useLayoutEffect(medir)
+  useAlCargarFuentes(medir)
   useLayoutEffect(() => {
     if (!nodo) return
     const ro = new ResizeObserver(() => medir())

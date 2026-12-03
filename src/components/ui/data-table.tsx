@@ -171,6 +171,19 @@ export function DataTable<T>({
   /* El contenido más largo de cada columna (encabezado y filas de la página), medido después de pintar. */
   const tabla = useRef<HTMLDivElement>(null)
   const contenido = useContenidoColumnas(tabla)
+  /* Lo que ocupan juntas las columnas de datos, para repartir el sobrante entre los huecos (abajo). */
+  const [zona, setZona] = useState(0)
+  const medirZona = () => {
+    const w = [...(tabla.current?.querySelectorAll<HTMLElement>('[role="columnheader"][data-col]') ?? [])].reduce((a, el) => a + el.getBoundingClientRect().width, 0)
+    setZona((p) => (Math.abs(p - w) > 1 ? w : p))
+  }
+  useLayoutEffect(medirZona)
+  useLayoutEffect(() => {
+    if (!tabla.current) return
+    const ro = new ResizeObserver(medirZona)
+    ro.observe(tabla.current)
+    return () => ro.disconnect()
+  }, [])
 
   /* Si las filas cambian desde afuera (la pantalla busca o filtra), se vuelve
      a la primera página. */
@@ -205,17 +218,33 @@ export function DataTable<T>({
   const alternarAbierta = (id: string) => setAbiertas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const nombre = (r: T) => rowLabel?.(r) ?? rowKey(r)
 
-  /* Ancho de cada columna, como una tabla HTML: la arrastrada a mano queda fija; las demás parten de su contenido más
-     largo (nunca menos que su `width`) y lo que sobra se reparte igual entre todas, así no queda un hueco en una sola. Si
-     falta lugar, sólo se achica la sin ancho, hasta MIN_FLEX (tablas parejas, 2026-12-02). */
+  /* Ancho de cada columna (tablas parejas, design-system.md → Tablas): la arrastrada a mano queda fija; las demás miden
+     su contenido más largo y el sobrante se reparte igual entre los huecos. Si falta lugar, sólo se achica la sin ancho. */
   const manual = (c: DataTableColumn<T>) => (resizable ? anchos.manual(c.key) : undefined)
   const elastica = (c: DataTableColumn<T>) => manual(c) === undefined
+  const medido = (c: DataTableColumn<T>) => (contenido[c.key] ? contenido[c.key] + (c.align === 'right' ? 12 : 0) : undefined)
+  /* El sobrante va a los huecos entre columnas, no a las columnas: si no, un número alineado a la derecha se lleva su
+     parte a la izquierda y queda pegado al texto que sigue (Locations). Cada hueco recibe lo mismo, mitad de cada lado. */
+  const reparto = (() => {
+    const cols = visiblesCols
+    if (!zona || cols.some((c) => elastica(c) && !contenido[c.key]) || !cols.some(elastica)) return null
+    const base = cols.map((c) => manual(c) ?? contenido[c.key])
+    const sobra = zona - base.reduce((a, b) => a + b, 0)
+    const huecos = cols.map((_, i) => (i < cols.length - 1 ? [i, i + 1] : rowActions ? [i] : [])).map((h) => h.filter((j) => elastica(cols[j])))
+    const conLado = huecos.filter((h) => h.length).length
+    if (sobra < 0 || !conLado) return null
+    const lados = cols.map(() => ({ izq: 0, der: 0 }))
+    huecos.forEach((h, i) => h.forEach((j) => { lados[j][j === i ? 'der' : 'izq'] += sobra / conLado / h.length }))
+    const anchos = base.map((b, i) => b + lados[i].izq + lados[i].der)
+    return Object.fromEntries(cols.map((c, i) => [c.key, { ancho: anchos[i], ...lados[i] }]))
+  })()
   const ancho = (c: DataTableColumn<T>) => {
     const m = manual(c)
     if (m !== undefined) return { width: m, flexShrink: 0 }
-    const medido = contenido[c.key] ? contenido[c.key] + (c.align === 'right' ? 12 : 0) : undefined
-    if (c.width !== undefined) { const base = Math.max(c.width, medido ?? 0); return { flex: `1 0 ${base}px`, minWidth: base } }
-    return { flex: `1 1 ${Math.max(MIN_FLEX, medido ?? BASE_ELASTICA)}px`, minWidth: MIN_FLEX }
+    const r = reparto?.[c.key]
+    if (r) return { flex: `1 1 ${r.ancho}px`, minWidth: Math.min(c.width ?? MIN_FLEX, r.ancho), paddingLeft: r.izq, paddingRight: r.der }
+    if (c.width !== undefined) { const base = medido(c) ?? c.width; return { flex: `1 0 ${base}px`, minWidth: base } }
+    return { flex: `1 1 ${Math.max(MIN_FLEX, medido(c) ?? BASE_ELASTICA)}px`, minWidth: MIN_FLEX }
   }
   /* Una columna a la derecha suma aire a su derecha: si no, el número queda pegado a la columna que sigue (Fee schedules,
      tablas estandarizadas v2, 2026-11-24). */
