@@ -417,7 +417,10 @@ versiones (Inter como estaba, "Confidentally" en Montserrat y "CONFIDENT**ALLY**
 
 - La letra del logo es Montserrat ("CONFIDENT" Light, "ALLY" Bold): el ancho de cada letra coincide con un error de 0,29 en
   las 13 letras, contra 0,58 de Gotham. Igual **no se carga la fuente**: se usa el archivo oficial.
-- Sidebar abierto: la "C" blanca de 20 px (botón de plegar, sin cambios) y, pegado, el nombre oficial en imagen
-  (`src/assets/nombre-confidentally-blanco.png`, el archivo que pasó Julián recortado), 120 px de ancho (~7 px de alto), de x
-  44 a 164 en los 176 px del menú. Plegado se oculta, como el texto de antes. Julián pidió acercarlo a la "C" y agrandarlo
-  apenas; se probó el horizontal oficial completo a 48 px y lo descartó ("el isotipo debe estar como antes, así está enorme").
+- **La estructura la define el logo horizontal a color que pasó Julián** (`src/assets/logo-horizontal-color.png`): la "C"
+  mide ~4,1 veces el alto de las letras y queda a ~0,11 de su alto del nombre. (El horizontal gris/blanco anterior tiene la
+  "C" mucho más grande, ~7,7 veces.) Con el nombre a 120 px quedaba "estirado" respecto de la "C".
+- Sidebar abierto: la "C" blanca de 20 px (botón de plegar, sin cambios) y el nombre oficial en imagen
+  (`src/assets/nombre-confidentally-blanco.png`) con esa proporción: 87 px de ancho (~5 px de alto), a ~2 px de la "C"
+  (`-ml-[9px]` para descontar el `gap` y el aire del botón). Plegado se oculta. Se probó el horizontal oficial completo a 48 px
+  y se descartó ("el isotipo debe estar como antes, así está enorme").

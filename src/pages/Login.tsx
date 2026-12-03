@@ -12,7 +12,7 @@ import { DIAS, pendientesDeLlegar } from '@/components/dashboard/dashboard-data'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { DetalleMovimiento } from '@/components/patients/ledger/LedgerRowDetail'
 import { MOVIMIENTOS, conSaldo, moneda } from '@/data/ledger'
-import logoNegro from '@/assets/logo-horizontal-negro.png'
+import logoColor from '@/assets/logo-horizontal-color.png'
 
 /* Figma 3749:72258. El panel izquierdo muestra el Dashboard real y un aviso por slide sobre el fondo Celeste: ver
    design-reference/figma/modulos/login.md ("Video: tres direcciones" y "A: ritmo y fondos"). */
@@ -106,9 +106,9 @@ export function DiaEnVivo({ slide }: { slide: number }) {
   )
 }
 
-/** El logo oficial en negro, tal cual el archivo de marca (login.md, 2026-12-03). */
+/** El logo horizontal a color, tal cual el archivo de marca (login.md, 2026-12-03). */
 export function MarcaConfidentally({ className }: { className?: string }) {
-  return <img src={logoNegro} alt="Confidentally" className={cn('h-14 w-auto', className)} />
+  return <img src={logoColor} alt="Confidentally" className={cn('h-10 w-auto', className)} />
 }
 
 export default function Login() {

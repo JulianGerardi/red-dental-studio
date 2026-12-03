@@ -139,3 +139,9 @@ gusta la opción del Confidentally en negro en la animación, pero ponelo un poc
   dos no era la del logo. `nombre-confidentally.png` se borró.
 - Va al pie del panel, en el flujo (el contenido queda centrado arriba): a 900 px de alto baja ~70 px respecto de antes y en
   pantallas bajas no pisa las barras (anclado con `absolute` las pisaba a 700 px).
+
+### Logo horizontal a color (2026-12-03)
+
+Julián pasó el logo horizontal a color ("C" con degradé azul y el nombre en gris oscuro) para "abajo del video del login,
+un poco más grande apenas". `MarcaConfidentally` usa `src/assets/logo-horizontal-color.png` tal cual, a 40 px de alto (212 px
+de ancho; el nombre pasa de 126 a 174 px), en el mismo lugar al pie del panel.

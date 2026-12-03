@@ -165,8 +165,8 @@ export function Sidebar({
         ) : (
           <img src={logoBlanco} alt="" className="size-5 shrink-0" />
         )}
-        {/* El nombre oficial de la marca, en imagen (header-sidebar.md, 2026-12-03). */}
-        <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-2 h-auto w-[120px] shrink-0', expanded ? '' : 'md:hidden')} />
+        {/* El nombre oficial, con la proporción del logo horizontal a color: alto de la C ≈ 4 veces el de las letras (header-sidebar.md). */}
+        <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[9px] h-auto w-[87px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
       <nav
