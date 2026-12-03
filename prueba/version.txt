@@ -1,1 +1,1 @@
-claude/login-logo 86b8a4fe76f912430f2788f4bd92fa4ecb024c37
+claude/login-logo 9e78e330803b8cd6971007b92739f9c370aab7fd
