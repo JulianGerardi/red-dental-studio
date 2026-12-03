@@ -1,1 +1,1 @@
-claude/perfil-usuario 881aef132739b4a436cf0972dcd2192a3a6d2d47
+claude/perfil-usuario fb3613f831addd6b523d63702128aa56c6dd160d
