@@ -116,3 +116,15 @@ Julián eligió **A con fondo `celeste`** y pidió que en desktop el Dashboard n
   3. **Ledger:** `StatStrip apilada` (Balance due, Last payment, Pending charges, de `MOVIMIENTOS`) y el detalle del
      pago con tarjeta (m5), que entra. El aviso pasa a $100,00, el monto real de ese pago.
 
+
+## Logo de Confidentally debajo de la animación (2026-12-03)
+
+Pedido de Julián: el logo de Confidentally "en la parte donde está la animación, por ahí abajo, en color negro". Se le
+mostraron dos opciones (A: centrado debajo de las barras del slide; B: anclado abajo a la izquierda) y queda la **A**, en el
+mismo eje que el texto y la animación.
+
+- `MarcaConfidentally` (en `Login.tsx`): la "C" y el nombre oficial ("CONFIDENT**ALLY**", sacado del logo gris que pasó
+  Julián, `src/assets/nombre-confidentally.png`) en `bg-ink` con las imágenes como máscara, así el color es el token y no un
+  PNG negro aparte. 24 px la "C", 12 px de alto el nombre.
+- Se descartó usar el logo gris que se desvanece como marca de agua: sobre el celeste el nombre (blanco) casi no se lee.
+- El círculo azul con el ícono genérico arriba del formulario no se tocó.

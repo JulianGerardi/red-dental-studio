@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, GalleryVerticalEnd } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useIndice } from './Mapa'
 import { Enlace } from './navegar'
+import logoNegro from '@/assets/logo-confidentally-negro.png'
 
 /* Una historia sola, a pantalla completa (un Playground abierto con "Full
    screen", una pantalla de Screens, un ejemplo encontrado con el buscador):
@@ -26,7 +27,7 @@ export function Foco({ id, titulo, nombre, layout, children }: { id: string; tit
         <span className="text-ink-muted">/</span>
         <span className="truncate text-[14px] text-ink-muted">{nombre}</span>
         <Enlace id="welcome--docs" className="ml-auto flex items-center gap-2 text-[14px] font-semibold text-ink no-underline">
-          <span className="flex size-6 items-center justify-center rounded-md bg-dash-blue text-white"><GalleryVerticalEnd className="size-3.5" /></span>
+          <img src={logoNegro} alt="" className="size-5" />
           <span className="hidden sm:inline">Confidentally UI</span>
         </Enlace>
       </header>

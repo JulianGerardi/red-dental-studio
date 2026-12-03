@@ -378,3 +378,18 @@ Pedido de Julián, con los dos logos adjuntos (el de color y uno gris que se des
 - Los PNG salen tal cual de los archivos que pasó Julián (recortados al logo y centrados en un cuadrado). Si hay un SVG
   oficial, conviene reemplazarlos.
 - El login sigue con su ícono genérico en el círculo azul: no entró en el pedido.
+
+## Logo en negro: Storybook, mails y PDFs (2026-12-03)
+
+Pedido de Julián: "en los pdfs y mails el favicon de color negro para los tres casos", y actualizar el logo en Storybook.
+
+- **Mails y PDFs** comparten `public/emails/confidentally-logo.png` (cabecera de los mails de Confidentally y de las páginas
+  Emails y PDFs) y `confidentally-mark.png` (la "C" del "Powered by" de los mails de la clínica). Los dos pasan a **negro**
+  (`#09090b`, el token `ink`): misma forma, el color se cambió conservando la transparencia. Los HTML exportados no cambian
+  (apuntan a `{{assets_url}}`). Los PDF de ejemplo no llevan el logo de Confidentally.
+- **Storybook:** el logo del sidebar (`brandImage`) es `public/logo-confidentally-negro.png`; la cabecera del sitio del design
+  system (`Sitio.tsx`) y la de cada pieza (`Foco.tsx`) usan la "C" en negro en vez de `GalleryVerticalEnd` sobre azul; el
+  favicon de Storybook es `favicon-negro.svg` / `favicon-negro-32.png` / `apple-touch-icon-negro.png`. La app sigue con el
+  favicon de color.
+- Anomalía previa (no se tocó): en la cabecera del sitio del design system, "Confidentally UI · Design system" se parte en dos
+  renglones a 1440 px.
