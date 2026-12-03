@@ -164,7 +164,7 @@ export default function ClinicalMode() {
        funciona igual en este take-over sin shell-. */
     <WorkflowsProvider onAbrir={() => irA('Treatment')}>
     <NavegacionClinica.Provider value={ir}>
-    <div className="fondo-clinico bg-page-background min-h-svh p-4 sm:p-[30px] lg:px-12">
+    <main className="fondo-clinico bg-page-background min-h-svh p-4 sm:p-[30px] lg:px-12">
       <EntradaClinica />
       <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
@@ -196,7 +196,7 @@ export default function ClinicalMode() {
         </div>
       </ExamFindingsProvider>
       </div>
-    </div>
+    </main>
     </NavegacionClinica.Provider>
     </WorkflowsProvider>
   )

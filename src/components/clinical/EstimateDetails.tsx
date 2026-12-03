@@ -278,7 +278,7 @@ export function PrototypeControls({ situacion, onEscenario, onSimular, fallar, o
         <Checkbox on={fallar} onChange={onFallar} label="Fail next calculation" disabled={calculando} />
         <span aria-hidden>Fail next calculation</span>
       </span>
-      <span className="ml-auto text-[11px] text-ink-faint">Demo only · No server connection</span>
+      <span className="ml-auto text-[11px] text-ink-muted">Demo only · No server connection</span>
     </div>
   )
 }

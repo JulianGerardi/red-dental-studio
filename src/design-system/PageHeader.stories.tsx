@@ -85,7 +85,7 @@ const Buscador = () => (
     <input
       placeholder="Search..."
       aria-label="Search"
-      className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
+      className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none"
     />
   </div>
 )

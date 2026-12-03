@@ -92,7 +92,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                   ? <div className="w-full"><FilaArea area={tratamientoDe(areaRx)} /></div>
                   : chips.length
                   ? chips.map((c) => <Chip key={c} removeLabel={`Remove ${c}`} onRemove={() => setChips((x) => x.filter((y) => y !== c))}>{c}</Chip>)
-                  : <span className="text-xs font-medium text-ink-faint">Nothing selected on the chart.</span>}
+                  : <span className="text-xs font-medium text-ink-muted">Nothing selected on the chart.</span>}
               </div>
             </div>
 
@@ -138,7 +138,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
                     </div>
                   )
                 })}
-                {!lista.length && <p className="w-full py-6 text-center text-xs text-ink-faint">No condition matches that search or treatment area.</p>}
+                {!lista.length && <p className="w-full py-6 text-center text-xs text-ink-muted">No condition matches that search or treatment area.</p>}
               </div>
             </TooltipProvider>
           </div>
@@ -146,7 +146,7 @@ export function NewConditionDrawer({ open, area, ausentes, condiciones, onClose,
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Descriptors</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">Optional: describe what the condition looks like. Tap a pill again to clear it.</p>
+              <p className="text-[11px] leading-relaxed text-ink-muted">Optional: describe what the condition looks like. Tap a pill again to clear it.</p>
             </div>
             <DescriptorFields value={descriptors} onChange={setDescriptors} />
           </div>

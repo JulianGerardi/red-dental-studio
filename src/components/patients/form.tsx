@@ -41,7 +41,7 @@ export function FieldHint({ children }: { children?: React.ReactNode }) {
    deshabilitado gris. Lo usan todos los campos de este archivo. */
 export const control = (error?: string) =>
   cn(
-    'w-full rounded-md border bg-surface text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none',
+    'w-full rounded-md border bg-surface text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none',
     'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-faint disabled:shadow-none',
     error ? 'border-field-error focus:border-field-error' : 'focus:border-dash-blue border-line',
   )
@@ -201,7 +201,7 @@ export function SelectField({
             control(error),
             'flex h-9 items-center justify-between gap-2 px-3 transition-colors',
             open && !error && 'border-dash-blue',
-            value ? 'text-ink' : 'text-ink-faint',
+            value ? 'text-ink' : 'text-ink-muted',
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -223,7 +223,7 @@ export function SelectField({
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && items[0]) { e.preventDefault(); setValue(items[0]); setOpen(false) } }}
-                    className="h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[13px] placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
+                    className="h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[13px] placeholder:text-ink-muted focus:border-dash-blue focus:outline-none"
                   />
                 </div>
               </div>
@@ -301,7 +301,7 @@ export function DateField({
             onClick={() => setValue(new Date(1990, 0, 1))}
             aria-invalid={!!error || undefined}
             className={cn(
-              'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-faint [&_svg]:size-4 [&_svg]:shrink-0',
+              'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-muted [&_svg]:size-4 [&_svg]:shrink-0',
               'shadow-xs focus:outline-none',
               error ? 'border-field-error' : 'focus:border-dash-blue border-line',
             )}

@@ -118,7 +118,7 @@ export default function Login() {
   }, [slide])
 
   return (
-    <div className="flex min-h-svh bg-surface">
+    <main className="flex min-h-svh bg-surface">
       <div className="relative hidden w-[46%] shrink-0 flex-col items-center justify-center overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] px-10 py-12 lg:flex">
         <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
 
@@ -177,7 +177,7 @@ export default function Login() {
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 placeholder="example@example.com"
-                className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-ink-faint focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-ink-muted focus:outline-none"
               />
             </span>
           </label>
@@ -200,13 +200,13 @@ export default function Login() {
                 onChange={(e) => setClave(e.target.value)}
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-ink-faint focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-ink-muted focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setVerClave((v) => !v)}
                 aria-label={verClave ? 'Hide password' : 'Show password'}
-                className="shrink-0 text-ink-faint transition-colors hover:text-ink"
+                className="shrink-0 text-ink-muted transition-colors hover:text-ink"
               >
                 {verClave ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
@@ -222,11 +222,11 @@ export default function Login() {
             <Link to="/forgot-password" className="text-dash-blue font-semibold hover:underline">Sign up</Link>
           </p>
 
-          <p className="mt-12 text-center text-[11px] tracking-wide text-ink-faint uppercase">
+          <p className="mt-12 text-center text-[11px] tracking-wide text-ink-muted uppercase">
             © 2025 All rights reserved | Confidentally
           </p>
         </form>
       </div>
-    </div>
+    </main>
   )
 }

@@ -74,7 +74,8 @@ npm run figma:capturar -- patients            # captura un módulo para el Figma
 - `design-reference/figma-docs.md` (cómo se documenta en Figma: parámetros, páginas y pasos) y `scripts/figma/` (los
   flujos de cada módulo y la captura).
 - `design-reference/design-system.md` (cómo está armado el Storybook y sus reglas), `design-reference/figma/README.md`
-  (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo).
+  (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo),
+  `design-reference/accesibilidad.md` (reglas WCAG 2.2 AA para código nuevo y cómo se audita).
 - `INVENTORY.md` y `design-reference/red-dev/<área>/`: relevamientos de red.dev (rutas, textos tal cual, capturas).
 - Proyecto hermano con la lógica de 2.0: `~/Desktop/Work/dashboard-figma/src/components` (buscá ahí el `*Drawer.tsx`
   equivalente antes de armar uno).

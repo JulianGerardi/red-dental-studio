@@ -274,7 +274,7 @@ export function ViewFiltersPanel({
               <p className="mt-1 truncate text-[13px] font-semibold text-ink">
                 {vista.provider === TODOS ? 'All providers' : nombreDe(providers, vista.provider)}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+              <p className="mt-0.5 truncate text-[11px] text-ink-medium">
                 {vista.estado === TODOS ? 'All statuses' : nombreDe(ESTADOS_VISTA, vista.estado)}
                 {' · '}
                 {vista.sala === TODOS ? 'All rooms' : nombreDe(salas, vista.sala)}

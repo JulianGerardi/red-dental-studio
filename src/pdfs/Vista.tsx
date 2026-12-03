@@ -42,7 +42,7 @@ export default function Pdfs() {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8">
       <img src={LOGO} alt="Confidentally" className="mb-5 h-11 w-auto" />
       <PageTitle>PDFs</PageTitle>
-      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-faint">
+      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-muted">
         The documents the platform generates as PDF. They all share one A4 sheet; only the sections and the {'{{variables}}'} change.
       </p>
       <Ultimos />
@@ -67,7 +67,7 @@ export default function Pdfs() {
         <nav aria-label="PDFs" className={cn(TARJETA_PANEL, 'sticky top-4 hidden w-[264px] shrink-0 p-2 lg:block')}>
           {CATEGORIAS.map((c) => (
             <div key={c} className="mb-1 last:mb-0">
-              <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">{c}</p>
+              <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{c}</p>
               {PDFS.filter((p) => p.categoria === c).map((p) => (
                 <a
                   key={p.id}
@@ -151,7 +151,7 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
   return (
     <section className={cn(TARJETA_PANEL, 'p-5')} aria-label="Document details">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">{pdf.categoria}</p>
+        <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{pdf.categoria}</p>
         {pdf.origen === 'propuesta'
           ? <Pill tone="warning">Proposal · pending approval</Pill>
           : <Pill tone="success">Same as the app</Pill>}
@@ -171,7 +171,7 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
           </>
         )}
       </dl>
-      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Changes</p>
+      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Changes</p>
       <ol className="flex flex-col gap-1.5">
         {pdf.cambios.map(([fecha, que], i) => (
           <li key={`${fecha}-${i}`} className="grid grid-cols-[96px_1fr] gap-x-3 text-[13px]">
@@ -180,11 +180,11 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
           </li>
         ))}
       </ol>
-      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Variables ({variables.length})</p>
+      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Variables ({variables.length})</p>
       <ul className="flex flex-wrap gap-1.5">{variables.map((v) => chip(`{{${v}}}`))}</ul>
       {Object.keys(listas).length > 0 && (
         <>
-          <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Lists ({Object.keys(listas).length})</p>
+          <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Lists ({Object.keys(listas).length})</p>
           <ul className="flex flex-col gap-1.5">
             {Object.entries(listas).map(([lista, campos]) => (
               <li key={lista} className="flex flex-wrap items-center gap-1.5">

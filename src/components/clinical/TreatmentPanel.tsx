@@ -195,7 +195,7 @@ export function WorkflowProgress({
       <div>
         <p className="truncate text-[13px] font-bold text-ink">{wf.nombre}</p>
         <span className="mt-2.5 block"><BarraAvance valor={Math.round((hechos / wf.pasos.length) * 100)} label={`${wf.nombre} progress`} /></span>
-        <p className="mt-1.5 text-[11px] text-ink-faint">{hechos} of {wf.pasos.length} steps completed</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">{hechos} of {wf.pasos.length} steps completed</p>
       </div>
       <ol className="flex flex-col gap-1">
         {wf.pasos.map((p, i) => {
@@ -331,7 +331,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a section by Name" aria-label="Search a section by Name"
-                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
+                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none"
               />
             </div>
 
@@ -389,7 +389,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
           </footer>
         </section>
 
-        <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
+        <aside aria-label="Workflows" className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
           <Panel title={<>Workflows <Globo n={WORKFLOWS.length} texto={['workflow', 'workflows']} /></>} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<FilterMenu
               label="Filter workflows" size="sm"
               groups={[{

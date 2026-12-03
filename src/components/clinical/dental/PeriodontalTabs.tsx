@@ -72,7 +72,7 @@ function ajustarColumnas(arco: HTMLElement) {
 
 /* El punto de color de cada fila, como red.dev: la medida sale del rótulo. Ver clinical-mode.md (2026-11-28). */
 const COLOR_FILA: [RegExp, string][] = [
-  [/BOP/, '#dc2626'], [/SUP/, '#16a34a'], [/CALC/, '#eab308'], [/CAL/, '#8b5cf6'], [/GM/, '#14b8a6'], [/PD/, '#3b82f6'],
+  [/BOP/, '#dc2626'], [/SUP/, '#16a34a'], [/CALC/, '#eab308'], [/CAL/, '#7c3aed'], [/GM/, '#14b8a6'], [/PD/, '#2563eb'],
   [/Furcation/, '#f97316'], [/Plaque/, '#38bdf8'], [/Mobility/, '#ec4899'], [/Keratinized/, '#a16207'], [/Thickness/, '#0e7490'],
 ]
 

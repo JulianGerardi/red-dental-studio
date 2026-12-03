@@ -188,7 +188,7 @@ export function PatientSidePanel({
         2026-10-13). */}
     {/* Al colapsar o expandir, el ancho se anima y lo que aparece entra con fade cuando el panel ya se abrió (`aparecer`,
         index.css): un elemento que deja de estar oculto vuelve a correr su animación. */}
-    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    <aside aria-label="Patient" data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
         onClick={() => { setAlterno(true); setColapsado((v) => !v) }}
@@ -295,7 +295,7 @@ export function PatientSidePanel({
           y un degradado a la derecha que avisa que sigue— y los bloques de
           datos van a dos columnas. */}
       <div className="relative mt-3 lg:mt-0">
-      <nav ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
+      <nav aria-label="Patient record" ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
         'relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
         colapsado && 'lg:mt-2 lg:items-center lg:gap-1',
       )}>

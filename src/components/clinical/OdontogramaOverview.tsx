@@ -65,7 +65,7 @@ export function OdontogramaOverview({ ampliado = false, onAmpliar, onDetalle, ul
   return (
     <div className={cn(TARJETA_PANEL, 'relative overflow-hidden')}>
       {/* Fondo blanco: sobre el gris de la página se leía transparente (clinical-mode.md, 2026-11-28). */}
-      <div className={cn('overflow-x-auto p-4 pb-16', LIENZO_CHART)}>
+      <div tabIndex={0} aria-label="Odontogram" className={cn('overflow-x-auto p-4 pb-16 focus-visible:outline-2 focus-visible:outline-dash-blue', LIENZO_CHART)}>
         <div className={cn('mx-auto', ampliado ? 'max-w-[1100px] min-w-[900px]' : 'min-w-[720px]')}>
           <OdontogramaLectura pieza={ultima.pieza} />
         </div>

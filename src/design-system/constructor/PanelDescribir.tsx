@@ -297,7 +297,7 @@ export function Describir({ desc, listo }: { desc: Descripcion; listo: boolean }
           rows={3}
           placeholder={desc.hayAlgo ? 'Pedí un cambio: “sacá la tabla”, “cambiá el título a Patients”, “agregá un buscador”… o algo nuevo' : '¿Qué querés armar? Ej: una pantalla de pacientes con métricas, la tabla y a la derecha los turnos del día'}
           aria-label="Describe what you want to build"
-          className="w-full resize-none border-0 bg-transparent px-1.5 py-1 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-ink-faint"
+          className="w-full resize-none border-0 bg-transparent px-1.5 py-1 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-ink-muted"
         />
         <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[11.5px] text-ink-muted">{!listo ? 'Cargando los componentes de la app…' : desc.clave ? 'Enter para armar · con Gemini' : 'Enter para armar · sin IA, por palabras clave'}</span>

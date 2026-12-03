@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch'
 import { useTema } from '@/lib/tema'
 import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 
 /* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco. Sin buscador global desde el
    2026-11-30 (header-sidebar.md). */
@@ -133,7 +134,7 @@ export function MenuCuenta() {
         >
           {oscuro ? <Moon className="size-4 shrink-0" /> : <Sun className="size-4 shrink-0" />}
           <span className="flex-1">Dark mode</span>
-          <Switch checked={oscuro} tabIndex={-1} aria-hidden className="pointer-events-none" />
+          <span inert className="flex"><Switch checked={oscuro} tabIndex={-1} className="pointer-events-none" /></span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/help')} className="gap-2.5 py-2 text-[13px]">
@@ -184,17 +185,20 @@ export function Campana({
           <DropdownMenuLabel className="p-0 text-[13px] font-bold text-ink">
             Notifications {sinLeer > 0 && <span className="font-normal text-ink-muted">({sinLeer} unread)</span>}
           </DropdownMenuLabel>
+          {/* Ítem del menú (con flechas), sin cerrarlo: dentro de role="menu" no puede ir un botón suelto (accesibilidad.md). */}
           {sinLeer > 0 && onMarcarTodasLeidas && (
-            <Button variant="link" size="sm" onClick={onMarcarTodasLeidas}>
-              <CheckCheck /> Mark all as read
-            </Button>
+            <DropdownMenuPrimitive.Item asChild onSelect={(e) => { e.preventDefault(); onMarcarTodasLeidas() }}>
+              <Button variant="link" size="sm" className="outline-hidden data-highlighted:underline">
+                <CheckCheck /> Mark all as read
+              </Button>
+            </DropdownMenuPrimitive.Item>
           )}
         </div>
         <DropdownMenuSeparator className="m-0" />
         <div className="revelar-items relative max-h-[380px] overflow-y-auto p-1">
           <ResalteDeMenu />
           {ultimas.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">You&apos;re all caught up.</p>
+            <p className="px-2 py-6 text-center text-[13px] text-ink-muted">You&apos;re all caught up.</p>
           ) : (
             ultimas.map((n) => (
               /* Abrirla desde acá la marca leída, la devuelve al banner si
@@ -212,11 +216,11 @@ export function Campana({
                 <span className="min-w-0 flex-1 pt-1.5">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className={cn('truncate text-[13px] leading-5 text-ink', n.estado === 'unread' ? 'font-semibold' : 'font-medium')}>{n.titulo}</span>
-                    <span className="shrink-0 text-[11px] text-ink-faint">{haceCuanto(n.hace)}</span>
+                    <span className="shrink-0 text-[11px] text-ink-muted">{haceCuanto(n.hace)}</span>
                   </span>
                   <span className={cn('block text-[12px] leading-snug', n.estado === 'unread' ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
                   {ocultas.includes(n.id) && (
-                    <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-faint">
+                    <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
                       <EyeOff className="size-3" /> Hidden from banner
                     </span>
                   )}

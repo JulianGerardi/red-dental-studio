@@ -92,7 +92,7 @@ export function AreaRadiografia({ value, onChange }: { value: AreaRx; onChange: 
           <div className="flex min-h-8 w-full flex-wrap gap-2" aria-live="polite">
             {value.dientes.length
               ? value.dientes.map((d) => <Chip key={d} removeLabel={`Remove tooth ${d}`} onRemove={() => tocar(d)}>Tooth {d}</Chip>)
-              : <span className="text-xs font-medium text-ink-faint">Tap one or more teeth on the arches.</span>}
+              : <span className="text-xs font-medium text-ink-muted">Tap one or more teeth on the arches.</span>}
           </div>
         </div>
       ) : (

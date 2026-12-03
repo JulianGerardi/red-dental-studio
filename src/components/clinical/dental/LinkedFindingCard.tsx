@@ -33,13 +33,13 @@ export function LinkedFindingCard({
       <div className="flex shrink-0 items-center">
         <button
           type="button" aria-label={`Link ${nombre}`} aria-pressed={linked} onClick={() => onToggle(true)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-faint'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-muted'}`}
         >
           <Link2 className="size-4" />
         </button>
         <button
           type="button" aria-label={`Unlink ${nombre}`} aria-pressed={!linked} onClick={() => onToggle(false)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-faint' : 'text-dash-blue'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-muted' : 'text-dash-blue'}`}
         >
           <Link2Off className="size-4" />
         </button>
@@ -68,13 +68,13 @@ export function LinkedDiagnosisCard({
       <div className="flex shrink-0 items-center">
         <button
           type="button" aria-label={`Link ${nombre}`} aria-pressed={linked} onClick={() => onToggle(true)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-faint'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-muted'}`}
         >
           <Link2 className="size-4" />
         </button>
         <button
           type="button" aria-label={`Unlink ${nombre}`} aria-pressed={!linked} onClick={() => onToggle(false)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-faint' : 'text-dash-blue'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-muted' : 'text-dash-blue'}`}
         >
           <Link2Off className="size-4" />
         </button>

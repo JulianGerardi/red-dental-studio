@@ -43,7 +43,7 @@ function CampoMonto({ label, value, onChange, disabled, hideLabel }: {
     <div className="flex min-w-0 flex-col gap-2">
       <label htmlFor={id} className={cn(hideLabel && 'sr-only')}><FieldLabel>{label}</FieldLabel></label>
       <span className="relative">
-        <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-ink-faint">$</span>
+        <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-ink-muted">$</span>
         <input
           id={id} inputMode="decimal" disabled={disabled || !onChange}
           /* Se reescribe al salir del campo con dos decimales; mientras se tipea queda lo que se escribe. */

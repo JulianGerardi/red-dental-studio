@@ -109,7 +109,7 @@ export function BotoneraDientes({ raiz, denticion: conDenticion = true }: {
           {segmento('Previous tooth', () => mover(-1), { icono: ArrowLeft, soloIcono: true, ayuda: 'Previous tooth' })}
           {segmento('Next tooth', () => mover(1), { icono: ArrowRight, soloIcono: true, ayuda: 'Next tooth' })}
         </>)}
-        <span className="w-full text-right text-[11px] text-ink-faint">Click: one tooth · Ctrl/Cmd + click: multiple</span>
+        <span className="w-full text-right text-[11px] text-ink-muted">Click: one tooth · Ctrl/Cmd + click: multiple</span>
 
         {/* La librería no tiene "volver a permanente": vuelve con su reinicio, que también borra lo marcado. Se avisa. */}
         {confirmando && (

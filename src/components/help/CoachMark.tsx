@@ -77,7 +77,7 @@ export function CoachMark({
         <div className="pointer-events-auto motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex w-full max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-floating">
           <div className="flex items-center gap-2 px-4 pt-3.5">
             <span className="text-dash-blue text-[10px] font-semibold tracking-wide uppercase">{modulo}</span>
-            <span className="text-[10px] text-ink-faint">{coaching.index + 1}/{coaching.total}</span>
+            <span className="text-[10px] text-ink-muted">{coaching.index + 1}/{coaching.total}</span>
             <span className="ml-auto flex items-center gap-0.5">
               <button
                 type="button" aria-label={plegado ? 'Expand the explanation' : 'Collapse the explanation'}

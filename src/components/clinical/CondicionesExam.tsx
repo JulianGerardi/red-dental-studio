@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -22,7 +23,7 @@ const RESULTADOS: Resultado[] = ['Negative', 'Positive']
 /* Lo que el formulario muestra como Positive; In treatment y Externally treated no se tocan desde acá (red.dev). */
 const POSITIVOS: FindingStatus[] = ['Active', 'Monitoring', 'No treatment needed', 'Patient declined', 'Clinic declined']
 const BLOQUEADOS: FindingStatus[] = ['In treatment', 'Externally treated']
-const GRILLA = 'grid grid-cols-[minmax(140px,1fr)_176px_minmax(200px,1.6fr)] gap-3'
+const GRILLA = 'grid grid-cols-[var(--cols,minmax(140px,1fr)_176px_minmax(200px,1.6fr))] gap-3'
 const SIN_ENCUENTRO = 'Start an encounter for this patient before saving the exam.'
 const OTRO: Record<ExamenCondiciones, ExamenCondiciones> = { ROS: 'Physical', Physical: 'ROS' }
 
@@ -100,6 +101,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
     aviso.ok('The condition has been successfully saved to the exam.')
   }
 
+  const pareja = useGridParejo([{ min: 140, achica: true }, { min: 176 }, { min: 200, achica: true }])
   return (
     <ExamLayout examen={examen} sinCondicion sinNoFinding soloDelExamen findingsAlAlto>
       <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -118,8 +120,8 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
           </div>
 
           <div className="overflow-x-auto">
-            <div role="table" aria-label={`${examen} · ${categoria}`} className={cn(TABLA_MARCO, 'min-w-[560px]')}>
-              <div role="row" className={cn(GRILLA, TABLA_ENCABEZADO)}>
+            <div ref={pareja.ref} style={pareja.style} role="table" aria-label={`${examen} · ${categoria}`} className={cn(TABLA_MARCO, 'min-w-[560px]')}>
+              <div role="row" data-fila-pareja className={cn(GRILLA, TABLA_ENCABEZADO)}>
                 <span role="columnheader">Conditions</span>
                 <span role="columnheader">Results</span>
                 <span role="columnheader">Description</span>
@@ -127,7 +129,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
               {actual.map((c) => {
                 const r = respuesta(c)
                 return (
-                  <div key={c} role="row" className={cn(GRILLA, TABLA_FILA)}>
+                  <div key={c} role="row" data-fila-pareja className={cn(GRILLA, TABLA_FILA)}>
                     <span role="cell" className="text-ink">{c}</span>
                     <div role="cell">
                       <div role="radiogroup" aria-label={`${c} result`} className="flex gap-1.5">

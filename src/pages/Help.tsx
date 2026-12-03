@@ -43,10 +43,10 @@ export default function Help() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold text-ink">{m.label}</span>
-                  <span className="block truncate text-[11px] text-ink-faint">{m.blurb}</span>
+                  <span className="block truncate text-[11px] text-ink-muted">{m.blurb}</span>
                 </span>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
-                  <span className="text-[11px] text-ink-faint">{temas.length} {temas.length === 1 ? 'topic' : 'topics'}</span>
+                  <span className="text-[11px] text-ink-muted">{temas.length} {temas.length === 1 ? 'topic' : 'topics'}</span>
                   <ChevronDown className={`size-3.5 text-ink-faint transition-transform ${abierto ? 'rotate-180' : ''}`} />
                 </span>
               </button>

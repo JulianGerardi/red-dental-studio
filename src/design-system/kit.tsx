@@ -25,13 +25,13 @@ export function Swatch({ color }: { color: string }) {
 
 /* Un token de color: muestra, nombre de la clase y su hex. */
 export function Token({ nombre }: { nombre: string | null | undefined }) {
-  if (!nombre) return <span className="text-ink-faint">—</span>
+  if (!nombre) return <span className="text-ink-muted">—</span>
   const valor = hexDe(nombre)
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <Swatch color={valor} />
       <span className="font-mono text-[11.5px] text-ink">{nombre.startsWith('[#') ? <span className="text-warn-fg" title="Color escrito a mano, sin token">no token</span> : nombre}</span>
-      <span className="text-[11.5px] text-ink-faint tabular-nums">{valor}</span>
+      <span className="text-[11.5px] text-ink-muted tabular-nums">{valor}</span>
     </span>
   )
 }

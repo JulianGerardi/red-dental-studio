@@ -54,7 +54,7 @@ export default function Emails() {
       <img src={`${ASSETS}/confidentally-logo.png`} alt="Confidentally" className="mb-5 h-11 w-auto" />
       <Toaster />
       <PageTitle>Emails</PageTitle>
-      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-faint">
+      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-muted">
         The emails the platform sends. They all share one layout; only the text and the {'{{variables}}'} change.
       </p>
 
@@ -78,7 +78,7 @@ export default function Emails() {
         <nav aria-label="Emails" className={cn(TARJETA_PANEL, 'sticky top-4 hidden w-[264px] shrink-0 p-2 lg:block')}>
           {CATEGORIAS.map((c) => (
             <div key={c} className="mb-1 last:mb-0">
-              <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">{c}</p>
+              <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{c}</p>
               {MAILS.filter((m) => m.categoria === c).map((m) => (
                 <a
                   key={m.id}
@@ -149,12 +149,12 @@ function FichaMail({ mail }: { mail: Mail }) {
     ['Preheader', mail.preheader],
     ['Jira', mail.jira.length
       ? <span className="flex flex-wrap gap-x-2">{mail.jira.map((k) => <a key={k} href={JIRA + k} target="_blank" rel="noreferrer" className="text-dash-blue hover:underline">{k}</a>)}</span>
-      : <span className="text-ink-faint">No story yet</span>],
+      : <span className="text-ink-muted">No story yet</span>],
   ]
   return (
     <section className={cn(TARJETA_PANEL, 'p-5')} aria-label="Email details">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">{mail.categoria}</p>
+        <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{mail.categoria}</p>
         {mail.origen === 'propuesta'
           ? <Pill tone="warning">Proposal · pending approval</Pill>
           : <Pill tone="success">From the Figma</Pill>}
@@ -176,7 +176,7 @@ function FichaMail({ mail }: { mail: Mail }) {
           </>
         )}
       </dl>
-      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Variables ({variables.length})</p>
+      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Variables ({variables.length})</p>
       <ul className="flex flex-wrap gap-1.5">
         {variables.map((v) => (
           <li key={v} className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-ink-soft">{`{{${v}}}`}</li>

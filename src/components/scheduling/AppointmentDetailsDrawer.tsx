@@ -169,7 +169,7 @@ export function AppointmentDetailsDrawer({
                     aria-label="Edit appointment"
                     aria-disabled={!editable || undefined}
                     onClick={() => (editable ? onEdit() : aviso.info(BLOQUEO_EDITAR))}
-                    className={cn(FICHA_ACCION, !editable && 'cursor-not-allowed text-ink-faint hover:bg-transparent')}
+                    className={cn(FICHA_ACCION, !editable && 'cursor-not-allowed text-ink-muted hover:bg-transparent')}
                   >
                     <Pencil className="size-4" />
                   </button>

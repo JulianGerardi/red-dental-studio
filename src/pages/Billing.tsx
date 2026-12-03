@@ -87,7 +87,7 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
   monto: { key: 'monto', header: 'Amount', width: 84, align: 'right', locked: true, cell: (m) => <AmountCell value={m.monto} /> },
   pendiente: {
     key: 'pendiente', header: 'Trans. bal.', width: 80, align: 'right',
-    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-faint">—</span>),
+    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-muted">—</span>),
   },
   estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'}>{m.estado}</Pill> },
 }
@@ -146,7 +146,7 @@ export function ResultadoPaciente({ paciente, saldo, elegido, onElegir }: {
         <span className="truncate text-[11px] text-ink-muted">Las payment {paciente.ultimoPago}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-[11px] text-ink-faint">Balance</span>
+        <span className="block text-[11px] text-ink-muted">Balance</span>
         <span className="text-dash-blue block text-[12px] font-semibold tabular-nums">{moneda(saldo)}</span>
       </span>
     </button>
@@ -239,7 +239,7 @@ export function ActividadReciente({
         hiddenColumns={ocultas}
         rows={filas}
         rowKey={(m) => m.id}
-        rowLabel={(m) => m.paciente}
+        rowLabel={(m) => (paciente ? `${m.descripcion}, ${m.fecha}` : m.paciente)}
         onRowClick={paciente ? undefined : (m) => onElegir(m.paciente)}
         defaultExpanded={paciente && abierta ? [abierta] : undefined}
         rowDetail={paciente ? (m) => (

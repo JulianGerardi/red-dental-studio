@@ -207,7 +207,7 @@ export function ToolbarFormato({ aplica = false }: { aplica?: boolean }) {
           </Tooltip>
         ))}
       </TooltipProvider>
-      <span className="ml-auto pr-1 text-[11px] text-ink-faint max-sm:hidden">Basic formatting only</span>
+      <span className="ml-auto pr-1 text-[11px] text-ink-muted max-sm:hidden">Basic formatting only</span>
     </div>
   )
 }
@@ -308,7 +308,7 @@ export function SelectorProcedimientos({ elegidos, onCambiar, error }: {
           placeholder="Search procedures"
           aria-invalid={error || undefined}
           className={cn(
-            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none',
+            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none',
             q ? 'pr-9' : 'pr-3',
             error ? 'border-field-error' : 'focus:border-dash-blue border-line',
           )}
@@ -407,7 +407,7 @@ function TextoConsentimientoUnico({ texto, onTexto }: { texto: string; onTexto: 
         <ToolbarFormato aplica />
         <div className="relative">
           {!textoPlano(texto) && (
-            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-[13px] text-ink-faint">
+            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-[13px] text-ink-muted">
               Write the consent text the patient will read and sign...
             </span>
           )}

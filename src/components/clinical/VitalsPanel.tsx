@@ -186,7 +186,7 @@ export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, uni
         <input
           value={texto} onChange={(e) => escribir(e.target.value)} inputMode="decimal" aria-label={nombre} aria-invalid={!!error}
           placeholder={sinBotones ? '0' : undefined}
-          className="h-full w-full min-w-0 bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums placeholder:font-normal placeholder:text-ink-faint focus:outline-none"
+          className="h-full w-full min-w-0 bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums placeholder:font-normal placeholder:text-ink-muted focus:outline-none"
         />
         {unidad && <span className="shrink-0 pr-3 text-[12px] text-ink-muted">{unidad}</span>}
         {!sinBotones && (
@@ -390,7 +390,7 @@ export function VitalsPanel() {
           <span className="block text-[12px] text-ink-medium">Observations for this vitals session</span>
           <textarea
             value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Add notes" rows={4} aria-label="Note"
-            className="focus:border-dash-blue mt-3 w-full flex-1 resize-none rounded-md border border-line p-2.5 text-[13px] placeholder:text-ink-faint focus:outline-none"
+            className="focus:border-dash-blue mt-3 w-full flex-1 resize-none rounded-md border border-line p-2.5 text-[13px] placeholder:text-ink-muted focus:outline-none"
           />
         </section>
       </div>

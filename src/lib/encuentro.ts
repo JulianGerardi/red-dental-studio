@@ -27,7 +27,7 @@ export function useEstadoEncuentro() {
 }
 
 /* El botón del encuentro, igual en la ficha del paciente y en Clinical Mode (clinical-mode.md, 2026-11-28). */
-const VERDE = 'bg-green text-white hover:bg-green-deep dark:hover:bg-green dark:hover:brightness-110'
+const VERDE = 'bg-green-deep text-white hover:brightness-110 dark:bg-green dark:hover:bg-green'
 export const BOTON_ENCUENTRO: Record<Exclude<EstadoEncuentro, 'sinEncuentro'>, { label: string; clase: string; Icono: LucideIcon }> = {
   sinEmpezar: { label: 'Start encounter', clase: VERDE, Icono: Play },
   enCurso: { label: 'Complete encounter', clase: VERDE, Icono: CircleCheck },

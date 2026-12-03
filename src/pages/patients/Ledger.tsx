@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { slug } from '@/data/patientsStore'
 import {
@@ -35,6 +35,7 @@ import { CONTENEDOR_PAGINA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
 import { formatMDY } from '@/lib/fecha'
 import { ALCANCE_GUARANTOR } from '@/lib/ledgerAplicacion'
+import { useContenidoColumnas } from '@/lib/columnasParejas'
 
 /* Figma 4582:28487 / 4588:84886. Ver design-reference/figma/modulos/ledger.md. */
 
@@ -62,11 +63,6 @@ const OCULTAS_TABLET: ColLedger[] = [...OCULTAS_DE_ENTRADA, 'codigo', 'paciente'
 const ANCHO_MINIMO: Record<ColLedger, number> = {
   fecha: 76, codigo: 48, paciente: 72, tipo: 124, desc: 120, provider: 80, monto: 76, pendiente: 76, saldo: 76, credito: 128,
 }
-
-/* Techo de Description: pasado eso, lo que sobra se reparte entre las
-   demás. 280 deja intacto el ancho de escritorio -a 934px la columna llega
-   a 230- y sólo entra en juego cuando se ocultan columnas. */
-const MAX_ELASTICA = 280
 
 type ColumnaLedger = {
   id: ColLedger; label: string
@@ -96,7 +92,7 @@ const COLUMNAS: ColumnaLedger[] = [
   /* Trans. Bal.: lo que falta del cargo; un pago o crédito no tiene saldo propio (—). Ledger Bal.: la cuenta corrida. */
   {
     id: 'pendiente', label: 'Trans. bal.', derecha: true, claseCelda: 'tabular-nums text-ink',
-    celda: (m) => (m.pendiente === undefined ? <span className="text-ink-faint">—</span> : moneda(m.pendiente)),
+    celda: (m) => (m.pendiente === undefined ? <span className="text-ink-muted">—</span> : moneda(m.pendiente)),
   },
   { id: 'saldo', label: 'Ledger bal.', derecha: true, bloqueada: true, claseCelda: 'font-semibold tabular-nums text-ink', celda: (m) => moneda(m.saldo) },
   {
@@ -238,22 +234,19 @@ export default function Ledger() {
     setEnCredito(null)
   }
 
-  /* Una columna movida a mano se queda donde la dejaron: no encoge ni
-     crece. El resto cede hasta su piso para que la tabla entre entera, y al
-     sobrar lugar Description se lo queda primero (peso alto) hasta su
-     techo; recién ahí el excedente se reparte entre las demás. */
+  /* Una columna movida a mano se queda donde la dejaron. Las demás parten de su contenido más largo, ceden hasta su piso
+     para que la tabla entre entera y, si sobra lugar, suman todas lo mismo (tablas parejas, design-system.md). */
+  const tabla = useRef<HTMLDivElement>(null)
+  const contenido = useContenidoColumnas(tabla)
   const estilo = (c: ColumnaLedger) => {
     const fijada = anchos.manual(c.id) !== undefined
     if (fijada) {
       return { width: anchos.ancho(c.id), minWidth: anchos.ancho(c.id), flexGrow: 0, flexShrink: 0 }
     }
-    return {
-      width: anchos.ancho(c.id),
-      minWidth: ANCHO_MINIMO[c.id],
-      maxWidth: c.elastica ? MAX_ELASTICA : undefined,
-      flexGrow: c.elastica ? 1000 : 1,
-      flexShrink: 1,
-    }
+    /* El piso nunca corta el encabezado. Cede en proporción a lo que tiene sobre su piso: todas llegan al piso juntas. */
+    const piso = Math.max(ANCHO_MINIMO[c.id], contenido[`${c.id}:enc`] ?? 0)
+    const base = Math.max(piso, contenido[c.id] ?? anchos.ancho(c.id))
+    return { flex: `1 ${(base - piso) / base} ${base}px`, minWidth: piso }
   }
   const columnasVisibles = COLUMNAS.filter((c) => !ocultas.includes(c.id))
 
@@ -390,12 +383,14 @@ export default function Ledger() {
             </div>
           </div>
           <div ref={refVisible} data-tabla-scroll className="w-full overflow-x-auto lg:flex lg:flex-1 lg:flex-col">
-            <div style={{ minWidth: anchoMinimo }} className="lg:flex lg:flex-1 lg:flex-col">
+            <div ref={tabla} style={{ minWidth: anchoMinimo }} className="lg:flex lg:flex-1 lg:flex-col">
               <div data-tabla-header className="group/fila flex h-11 items-center gap-3 bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted">
                 <span className="w-4 shrink-0" aria-hidden />
                 {columnasVisibles.map((c, i) => (
                   <span
                     key={c.id}
+                    data-col={c.id}
+                    data-encabezado
                     data-elastica={c.elastica || undefined}
                     style={estilo(c)}
                     className={cn('relative flex items-center', c.derecha && 'justify-end')}
@@ -425,10 +420,6 @@ export default function Ledger() {
                   >
                     <FilaConTooltip m={m} abierta={abierta} callado={menuDe === m.id}>
                     <div
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={abierta}
-                      aria-label={`Toggle details for ${m.descripcion}`}
                       onClick={(e) => {
                         if ((e.target as HTMLElement).closest('[role="separator"]')) return
                         /* El botón "Apply credit" vive adentro de la celda de
@@ -438,19 +429,21 @@ export default function Ledger() {
                         if ((e.target as HTMLElement).closest('[data-apply-credit]')) { setEnCredito(m); return }
                         alternarFila(m.id)
                       }}
-                      onKeyDown={(e) => {
-                        if (e.target !== e.currentTarget) return
-                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternarFila(m.id) }
-                      }}
                       className={cn(
                         'group/fila flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted',
                         resaltada === m.id ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
                       )}
                     >
-                      <RowChevron open={abierta} />
+                      {/* Con teclado la fila se abre desde este botón: la fila tiene otros controles adentro (WCAG 4.1.2). */}
+                      <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${m.descripcion}`}
+                        onClick={(e) => { e.stopPropagation(); alternarFila(m.id) }}
+                        className="-m-1 flex shrink-0 rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                        <RowChevron open={abierta} />
+                      </button>
                       {columnasVisibles.map((c) => (
                         <span
                           key={c.id}
+                          data-col={c.id}
                           style={estilo(c)}
                           className={cn('relative', c.derecha && 'text-right', c.claseCelda)}
                         >
@@ -490,7 +483,7 @@ export default function Ledger() {
                 filasPorPagina={tamPagina} onFilasPorPagina={(n) => { setTamPagina(n); setPagina(1) }}
               >
                 {anchos.avisando && (
-                  <span className="motion-safe:animate-[col-hint_2.4s_ease-in-out_both] hidden items-center gap-1.5 font-medium text-ink-faint lg:flex">
+                  <span className="motion-safe:animate-[col-hint_2.4s_ease-in-out_both] hidden items-center gap-1.5 font-medium text-ink-muted lg:flex">
                     <MoveHorizontal className="size-3.5" /> Drag column edges to resize · double-click to reset
                   </span>
                 )}

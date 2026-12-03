@@ -75,7 +75,7 @@ export function EditConditionDrawer({
                           ))}
                         </span>
                       </span>
-                    ) : <span className="text-ink-faint">None</span>}
+                    ) : <span className="text-ink-muted">None</span>}
                   </FilaDato>
                   <p className="text-[11px] leading-[1.3] text-ink-muted">Select a surface to update the finding</p>
                 </div>

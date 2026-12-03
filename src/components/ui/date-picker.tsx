@@ -139,7 +139,7 @@ export function MonthCalendar({
                 media === 'right' && 'rounded-none bg-[linear-gradient(to_right,transparent_50%,var(--color-accent)_50%)]',
                 media === 'left' && 'rounded-none bg-[linear-gradient(to_left,transparent_50%,var(--color-accent)_50%)]',
                 !extremo && sameDay(d, new Date()) && 'font-semibold text-dash-blue',
-                !extremo && !medio && fuera && 'text-muted-foreground opacity-50',
+                !extremo && !medio && fuera && 'text-ink-muted',
               )}
             >
               {media && <span aria-hidden className="absolute inset-0 rounded-md bg-primary" />}
@@ -238,7 +238,7 @@ export function DatePicker({
           disabled={disabled}
           className={cn(
             fechaTriggerClasses(variant),
-            !value && 'text-ink-faint',
+            !value && 'text-ink-muted',
             error && 'border-field-error focus-visible:border-field-error data-[state=open]:border-field-error',
             className,
           )}

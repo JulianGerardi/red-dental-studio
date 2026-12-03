@@ -145,7 +145,7 @@ export function NarrativeEditor({
             onInput={() => setEstado('editado')}
             className={cn(
               'min-h-full px-5 py-4 text-[13px] leading-relaxed text-ink outline-none',
-              'empty:before:text-ink-faint empty:before:content-[attr(data-placeholder)]',
+              'empty:before:text-ink-muted empty:before:content-[attr(data-placeholder)]',
               '[&_b]:font-semibold [&_h2]:mb-2 [&_h2]:text-[18px] [&_h2]:font-bold [&_h3]:mt-4 [&_h3]:mb-1 [&_h3]:text-[14px] [&_h3]:font-semibold [&_li]:my-1 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-5',
               generando && 'invisible',
             )}

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import Login from '@/pages/Login'
@@ -40,7 +41,25 @@ const SETTINGS_PLACEHOLDERS: string[] = []
 
 /* Las rutas de la app, separadas del router y los providers para que el design
    system pueda montar cada pantalla en un MemoryRouter. */
+/* Cada pantalla, su título de pestaña: el h1 de la página (WCAG 2.4.2, design-reference/accesibilidad.md). */
+function useTituloDePagina() {
+  const { pathname, search } = useLocation()
+  useEffect(() => {
+    const poner = () => {
+      const h1 = document.querySelector('h1')?.textContent?.trim()
+      const titulo = h1 && h1 !== 'Confidentally' ? `${h1} · Confidentally` : 'Confidentally'
+      if (document.title !== titulo) document.title = titulo
+    }
+    poner()
+    let cuadro = 0
+    const mo = new MutationObserver(() => { cancelAnimationFrame(cuadro); cuadro = requestAnimationFrame(poner) })
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true })
+    return () => { mo.disconnect(); cancelAnimationFrame(cuadro) }
+  }, [pathname, search])
+}
+
 export function AppRoutes() {
+  useTituloDePagina()
   return (
     <Routes>
       {/* Auth, fuera del shell */}

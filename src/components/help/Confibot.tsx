@@ -370,7 +370,7 @@ export function Confibot({
         </div>
 
         {preguntas > 0 && (
-          <span className="flex items-center gap-2 pt-1 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">
+          <span className="flex items-center gap-2 pt-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
             <span className="h-px flex-1 bg-line" /> Your questions <span className="h-px flex-1 bg-line" />
           </span>
         )}
@@ -449,7 +449,7 @@ export function Confibot({
         <input
           value={borrador} onChange={(e) => setBorrador(e.target.value)}
           placeholder="Ask me anything about the app" aria-label="Ask Confibot"
-          className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-faint focus:outline-none"
+          className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none"
         />
         <Button type="submit" iconOnly aria-label="Send" disabled={!borrador.trim()}>
           <ArrowUp />

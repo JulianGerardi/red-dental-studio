@@ -73,7 +73,7 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
             style={{ width: `${plan.progress}%`, backgroundColor: rojo ? '#ef4444' : '#28c563' }}
           />
         </div>
-        <p className="mt-1.5 text-[11px] text-ink-faint">{plan.note}</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">{plan.note}</p>
       </div>
 
       <footer className="flex items-center gap-8 px-4 py-3">
@@ -120,7 +120,7 @@ export default function Treatments() {
                 <Circle className="size-4 fill-dash-blue text-dash-blue" />
               </span>
               <p className="mt-3 text-[15px] font-bold text-ink">No accepted treatment plans</p>
-              <p className="mt-1 max-w-[280px] text-center text-xs text-ink-faint">
+              <p className="mt-1 max-w-[280px] text-center text-xs text-ink-muted">
                 This patient doesn&apos;t have any accepted treatment plans yet.
               </p>
             </div>

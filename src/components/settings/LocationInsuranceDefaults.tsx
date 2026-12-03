@@ -284,7 +284,7 @@ export function Seleccion({ id, rotulo, requerido, vacio, error, onElegir, onQui
             )}
           </span>
         </div>
-        {lleno ? children : <p className="text-[13px] text-ink-faint">{vacio}</p>}
+        {lleno ? children : <p className="text-[13px] text-ink-muted">{vacio}</p>}
       </InnerCard>
       <FieldError>{error}</FieldError>
     </div>

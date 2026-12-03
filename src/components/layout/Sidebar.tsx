@@ -109,6 +109,7 @@ export function Sidebar({
       )}
 
       <aside
+        aria-label="App"
         className={cn(
           /* El scroll va sólo en mobile: en desktop un overflow acá recorta el
              menú flotante de Settings, que se sale del ancho del rail. */
@@ -168,6 +169,7 @@ export function Sidebar({
       </div>
 
       <nav
+        aria-label="Main"
         ref={lista}
         {...hover.handlers}
         className={cn(

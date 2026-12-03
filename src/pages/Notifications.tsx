@@ -77,7 +77,7 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
           {sinLeer && <span className="sr-only"> (unread)</span>}
         </span>
         <span className={cn('mt-0.5 block text-[13px] leading-snug transition-colors duration-(--duracion-media)', sinLeer ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-faint">
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-muted">
           <span>{haceCuanto(n.hace)}</span>
           {n.autor && <><span aria-hidden>·</span><span>{n.autor}</span></>}
           <span aria-hidden>·</span>

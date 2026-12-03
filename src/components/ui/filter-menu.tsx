@@ -76,7 +76,7 @@ export function FilterOptionLabel({ o, reservar }: { o: Exclude<FilterOption, st
       {Icono ? <Icono className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
         : reservar ? <span aria-hidden className="size-3.5 shrink-0" /> : null}
       <span className="min-w-0 flex-1 truncate">{o.label ?? o.value}</span>
-      {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', o.count ? 'text-ink-muted' : 'text-ink-faint')}>{o.count}</span>}
+      {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', o.count ? 'text-ink-muted' : 'text-ink-muted')}>{o.count}</span>}
     </>
   )
 }
@@ -135,7 +135,7 @@ export function FilterMenu({
                   /* El menú busca por la letra que se toca: acá las teclas son del campo. */
                   onKeyDown={(e) => e.stopPropagation()}
                   placeholder={search.placeholder ?? 'Search...'}
-                  className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[12px] placeholder:text-ink-faint focus:outline-none"
+                  className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[12px] placeholder:text-ink-muted focus:outline-none"
                 />
               </span>
             </label>

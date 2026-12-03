@@ -256,7 +256,7 @@ export function ContractedWith({
             className={cn('min-w-0 flex-1 text-[13px] text-ink', editable && 'cursor-pointer')}
           >
             <span className="block truncate">{a.nombre}</span>
-            <span className="block text-[11px] text-ink-faint">Payer ID {a.payerId}</span>
+            <span className="block text-[11px] text-ink-muted">Payer ID {a.payerId}</span>
           </span>
           <Pill tone={on ? 'success' : 'neutral'} size="sm" className="shrink-0">{on ? 'Contracted' : 'Not contracted'}</Pill>
         </div>

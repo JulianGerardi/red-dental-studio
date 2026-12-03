@@ -317,7 +317,7 @@ export function WorkingHoursTab() {
                 onQuitar={(i) => setPregunta({ tipo: 'quitar', dias: [indice], rangos: dia.rangos.filter((_, j) => j !== i), quitada: dia.rangos[i] })}
               />
             ) : (
-              <span className="col-span-2 text-[12px] text-ink-faint sm:col-span-1">Closed all day.</span>
+              <span className="col-span-2 text-[12px] text-ink-muted sm:col-span-1">Closed all day.</span>
             )}
           </div>
         )

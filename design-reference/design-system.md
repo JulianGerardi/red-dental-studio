@@ -251,6 +251,21 @@ Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con
     (`pageSizeOptions`), `reorder` (manija para
     reordenar arrastrando o con ↑ ↓; Insurance), filas clickeables con teclado
     (Billing) y filas que crecen si una celda tiene dos líneas.
+    **Anchos (2026-12-02):** como una tabla HTML, cada columna mide lo de su
+    contenido más largo (nunca menos que su `width`) y lo que sobra se reparte
+    igual entre todas, para que no quede un hueco en una sola. Si falta lugar,
+    sólo se achica la columna sin `width`, hasta 160 px; una columna arrastrada
+    a mano queda fija. Rige para todas las tablas de la app, con
+    `lib/columnasParejas.ts`: `DataTable` y Ledger (`useContenidoColumnas`;
+    en Ledger, si falta lugar, cede cada columna en proporción a lo que le sobra
+    sobre su encabezado) y las tablas armadas con CSS grid (`useGridParejo`:
+    filas con `data-fila-pareja` y plantilla `grid-cols-[var(--cols,…)]`; hoy
+    Fee schedules, Compare fees, Predeterminations, Payment table, historial de
+    consentimientos, ROS/Physical y Execution history). Quedan fuera las tablas
+    de formulario, donde el campo llena la celda (Ranges, Deductibles, Benefits,
+    Coordination, Fee by location, Location numbers), Exceptions (texto que
+    baja de renglón) y las `<table>` nativas (Treatment plan, Estimate, detalle
+    del Ledger), que el navegador ya reparte por contenido.
     **Estados:** `loading` (filas grises con la forma de las columnas),
     `error` (motivo + *Try again*), `disabled` (toda la tabla de sólo lectura, al
     60%) e `isRowDisabled` (filas atenuadas, sin casilla ni menú; *seleccionar

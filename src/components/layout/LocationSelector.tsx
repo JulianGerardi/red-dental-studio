@@ -73,7 +73,7 @@ export function Fila({
           {/* Los roles y la zona horaria en un solo renglón de texto: tres
               pastillas por fila multiplicadas por 40 locaciones eran una
               alfombra de color que competía con el nombre. */}
-          <span className="mt-1 block truncate text-[11px] leading-relaxed text-ink-faint">
+          <span className="mt-1 block truncate text-[11px] leading-relaxed text-ink-muted">
             {loc.timezone} · {loc.roles.join(' · ')}
           </span>
         </span>
@@ -91,7 +91,7 @@ export function Fila({
           key={pulso ?? 0}
           className={cn(
             'flex rounded-full',
-            favorita ? 'text-amber-400' : 'text-ink-faint',
+            favorita ? 'text-amber-400' : 'text-ink-muted',
             pulso && (favorita
               ? 'motion-safe:animate-[estrella-on_360ms_cubic-bezier(0.34,1.56,0.64,1),estrella-anillo_520ms_ease-out]'
               : 'motion-safe:animate-[estrella-off_var(--duracion-media)_var(--ease-fluido)]'),
@@ -117,16 +117,22 @@ export function LocationSelector({ locations = LOCATIONS }: {
 
   /* Estado explícito en vez de :focus — un click en un button no siempre
      mueve document.activeElement ni dispara :focus-visible. */
+  /* Al abrir, el foco va al buscador; Escape lo devuelve al botón y salir con Tab cierra (accesibilidad.md). */
+  const boton = useRef<HTMLButtonElement>(null)
+  const buscador = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    buscador.current?.focus()
+    const fuera = (t: EventTarget | null) => ref.current && !ref.current.contains(t as Node)
+    const onDown = (e: MouseEvent) => { if (fuera(e.target)) setOpen(false) }
+    const onFoco = (e: FocusEvent) => { if (fuera(e.target)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); boton.current?.focus() } }
     document.addEventListener('mousedown', onDown)
+    document.addEventListener('focusin', onFoco)
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('focusin', onFoco)
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
@@ -179,6 +185,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
   return (
     <div ref={ref} className="relative shrink-0">
       <button
+        ref={boton}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
@@ -210,18 +217,18 @@ export function LocationSelector({ locations = LOCATIONS }: {
             Select location <Globo n={total} texto={['location', 'locations']} sinTooltip />
           </p>
 
-          <SearchInput size="sm" value={q} onChange={setQ} placeholder="Search..." className="flex-none sm:max-w-none" />
+          <SearchInput ref={buscador} size="sm" value={q} onChange={setQ} placeholder="Search..." className="flex-none sm:max-w-none" />
 
           {/* Un solo borde izquierdo: título, buscador, rótulos y el contenido de cada fila; el fondo de la fila sale al padding (header-sidebar.md, 2026-11-30). */}
           <div ref={lista} {...hover.handlers} className="relative -mx-2.5 flex max-h-[416px] flex-col gap-1 overflow-y-auto">
             <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
             {total === 0 && (
-              <p className="px-2.5 py-6 text-center text-xs text-ink-faint">No locations match “{q}”.</p>
+              <p className="px-2.5 py-6 text-center text-xs text-ink-muted">No locations match “{q}”.</p>
             )}
 
             {favs.length > 0 && (
               <>
-                <p className="px-2.5 pt-1 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
+                <p className="px-2.5 pt-1 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
                   Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} sinTooltip />
                 </p>
                 {favs.map((loc) => (
@@ -237,7 +244,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
             {resto.length > 0 && (
               <>
                 {favs.length > 0 && (
-                  <p className="px-2.5 pt-2 text-[10px] font-semibold tracking-wide text-ink-faint uppercase">
+                  <p className="px-2.5 pt-2 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
                     All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} sinTooltip />
                   </p>
                 )}

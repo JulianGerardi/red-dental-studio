@@ -364,7 +364,7 @@ export function SettingsEmployeeDetail() {
               >
                 <FileText className="text-dash-blue size-8" strokeWidth={1.5} />
                 <span className="text-sm font-bold text-ink">Drag and drop your files</span>
-                <span className="text-[11px] text-ink-faint">JPEG, PND, PDF, and MP4 formats, up to 50MB</span>
+                <span className="text-[11px] text-ink-muted">JPEG, PND, PDF, and MP4 formats, up to 50MB</span>
                 <span className={buttonClasses({ size: 'md', className: 'mt-2' })}>
                   Select file
                 </span>
