@@ -1,1 +1,1 @@
-claude/menu-tipografia b7f71c812a00309d485edf08798158dedff7b084
+claude/menu-tipografia 13fcec5f52b6a3e28db1181a7a17d4463fbbca4a
