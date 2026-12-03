@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
-  GalleryVerticalEnd, House, Users, CalendarRange, CreditCard,
+  House, Users, CalendarRange, CreditCard,
   MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftClose, PanelLeftOpen,
   ChevronRight, ChevronDown, type LucideIcon,
 } from 'lucide-react'
@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
+import logoBlanco from '@/assets/logo-confidentally-blanco.png'
 
 /* Botón de ícono sobre el azul del logo. */
 const BOTON_LOGO = 'flex size-8 shrink-0 items-center justify-center rounded-md text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70'
@@ -150,7 +151,7 @@ export function Sidebar({
                 aria-expanded={expanded}
                 className={cn(BOTON_LOGO, 'group relative', expanded && '-mx-2')}
               >
-                <GalleryVerticalEnd className="size-4 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                <img src={logoBlanco} alt="" className="size-5 group-hover:opacity-0 group-focus-visible:opacity-0" />
                 {expanded
                   ? <PanelLeftClose className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
                   : <PanelLeftOpen className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />}
@@ -161,7 +162,7 @@ export function Sidebar({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <GalleryVerticalEnd className="size-4 shrink-0" />
+          <img src={logoBlanco} alt="" className="size-5 shrink-0" />
         )}
         <span className={cn('text-sm font-semibold', expanded ? '' : 'md:hidden')}>
           Confidentally

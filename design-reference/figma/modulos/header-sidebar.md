@@ -364,3 +364,17 @@ CON-2933. Pedido de Julián con un video del menú de ui.shadcn.com en celular.
 2. **El panel abre debajo del header** (`top-16`), y el fondo oscuro también: el botón queda a la vista para cerrar.
    Antes el panel tapaba el header entero y el único botón visible era el logo, que al tocarlo mostraba el ícono de
    colapsar (en táctil el hover queda pegado). En celular el bloque del logo no se muestra; desde `md` todo sigue igual.
+
+## Logo de Confidentally en el menú y favicon (2026-12-03)
+
+Pedido de Julián, con los dos logos adjuntos (el de color y uno gris que se desvanece a la derecha).
+
+- **Menú:** el ícono genérico (`GalleryVerticalEnd`) del bloque azul pasa a ser el logo de Confidentally **en blanco**
+  (`src/assets/logo-confidentally-blanco.png`, la silueta del logo de color). Sobre el azul `dash-blue-hover` el de color
+  no tiene contraste, y el gris se desvanece: a 20 px no se lee. Va a 20 px (antes 16) y conserva el cambio a
+  Collapse / Expand al pasar el mouse.
+- **Favicon:** el logo de color (`public/favicon.svg`, `favicon-32.png` y `apple-touch-icon.png`, este con fondo blanco
+  porque iOS no respeta la transparencia). El de color recortado queda en `src/assets/logo-confidentally.png`.
+- Los PNG salen tal cual de los archivos que pasó Julián (recortados al logo y centrados en un cuadrado). Si hay un SVG
+  oficial, conviene reemplazarlos.
+- El login sigue con su ícono genérico en el círculo azul: no entró en el pedido.
