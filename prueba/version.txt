@@ -1,1 +1,1 @@
-claude/logo-confidentally f66ba8b844200def86f33e8220bdcc6e07d6219d
+claude/login-logo 86b8a4fe76f912430f2788f4bd92fa4ecb024c37
