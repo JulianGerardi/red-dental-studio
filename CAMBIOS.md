@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Working hours: Edit hours a la derecha ([#337](https://github.com/JulianGerardi/red-dental-studio/pull/337))
+- *Edit hours* deja la línea de las franjas y va en su propia columna a la derecha, como *Edit room* en Rooms (160 px en
+  escritorio; en el celular, sólo el lápiz junto al switch). Los días cerrados dejan la columna vacía.
+- `FranjasDia` ya no recibe `onEditar` ni dibuja el botón: mide sólo los chips y el "+N". La fila usa `FILA_DIA`.
+
 ### Accesibilidad WCAG 2.2 AA en toda la app y tablas con columnas parejas ([#336](https://github.com/JulianGerardi/red-dental-studio/pull/336))
 - Reglas para código nuevo en `design-reference/accesibilidad.md` (linkeado desde CLAUDE.md): un solo `<main>`, título
   de pestaña por `h1`, patrón ARIA de tablas, chevron `Toggle details for …` con `aria-expanded`, menús sólo con ítems,
