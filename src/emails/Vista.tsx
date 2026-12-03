@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, FileDown, Monitor, Smartphone, Braces, Eye } from 'lucide-react'
-import { PageTitle } from '@/components/ui/page-title'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
@@ -51,12 +50,13 @@ export default function Emails() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8">
-      <img src={`${import.meta.env.BASE_URL}logo-confidentally-negro.png`} alt="Confidentally" className="mb-5 h-11 w-auto" />
+      {/* Como la cabecera del design system: logo, línea y nombre (header-sidebar.md, 2026-12-03). */}
+      <div className="mb-5 flex items-center gap-3">
+        <img src={`${import.meta.env.BASE_URL}logo-confidentally-negro.png`} alt="Confidentally" className="h-7 w-auto" />
+        <span aria-hidden className="h-5 w-px bg-line" />
+        <h1 className="text-[14px] font-normal whitespace-nowrap text-ink-muted">Design emails</h1>
+      </div>
       <Toaster />
-      <PageTitle>Emails</PageTitle>
-      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-muted">
-        The emails the platform sends. They all share one layout; only the text and the {'{{variables}}'} change.
-      </p>
 
       {/* En celular la lista se vuelve un select: 16 mails estirarían la página antes de llegar a la vista previa. */}
       <label className="mt-4 block lg:hidden">

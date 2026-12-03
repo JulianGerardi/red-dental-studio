@@ -131,8 +131,10 @@ export function Sitio({ actual, seccion, lateral = true, children }: { actual?: 
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" className="flex size-9 items-center justify-center rounded-md text-ink hover:bg-surface-muted lg:hidden">
           <Menu className="size-5" />
         </button>
-        <Enlace id="welcome--docs" className="flex items-center gap-2.5 text-ink no-underline">
-          <img src={logoNegro} alt="Confidentally" className="h-9 w-auto" />
+        {/* El logo con las medidas del menú y una línea antes de "Design system" (header-sidebar.md, 2026-12-03). */}
+        <Enlace id="welcome--docs" className="flex shrink-0 items-center gap-3 text-ink no-underline">
+          <img src={logoNegro} alt="Confidentally" className="h-7 w-auto" />
+          <span aria-hidden className="hidden h-5 w-px bg-line sm:block" />
           <span className="hidden text-[14px] whitespace-nowrap text-ink-muted sm:inline">Design system</span>
         </Enlace>
         <nav aria-label="Sections" className="ml-auto hidden items-center gap-1 lg:flex">
@@ -141,7 +143,7 @@ export function Sitio({ actual, seccion, lateral = true, children }: { actual?: 
               key={s}
               id={idPortada(s)}
               aria-current={s === activa ? 'page' : undefined}
-              className={cn('rounded-md px-3 py-1.5 text-[15px] no-underline transition-colors', s === activa ? 'font-semibold text-ink' : 'text-ink-medium hover:bg-surface-muted hover:text-ink')}
+              className={cn('rounded-md px-2.5 py-1.5 text-[15px] no-underline transition-colors 2xl:px-3', s === activa ? 'font-semibold text-ink' : 'text-ink-medium hover:bg-surface-muted hover:text-ink')}
             >
               {s}
             </Enlace>
@@ -149,12 +151,12 @@ export function Sitio({ actual, seccion, lateral = true, children }: { actual?: 
           <Enlace
             id="builder--docs"
             aria-current={activa === 'Builder' ? 'page' : undefined}
-            className={cn('ml-1 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] no-underline transition-colors', activa === 'Builder' ? 'bg-info-bg font-semibold text-dash-blue' : 'text-dash-blue hover:bg-info-bg')}
+            className={cn('ml-1 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[15px] 2xl:px-3 no-underline transition-colors', activa === 'Builder' ? 'bg-info-bg font-semibold text-dash-blue' : 'text-dash-blue hover:bg-info-bg')}
           >
             <Blocks className="size-4" /> Builder
           </Enlace>
         </nav>
-        <Buscador indice={indice} className="ml-auto hidden w-56 md:block lg:ml-2" />
+        <Buscador indice={indice} className="ml-auto hidden w-56 md:block lg:ml-2 lg:w-44 2xl:w-56" />
         <a href={APP} target="_blank" rel="noreferrer" className="hidden h-8 shrink-0 items-center gap-1 rounded-md border border-line px-3 text-[13px] font-medium text-ink no-underline transition-colors hover:bg-surface-muted sm:inline-flex">
           Open the app <ArrowUpRight className="size-3.5" />
         </a>

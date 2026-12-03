@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Logo negro con la estructura de marca en el design system, Emails y PDFs; favicons con fondo blanco ([#346](https://github.com/JulianGerardi/red-dental-studio/pull/346))
+- `logo-horizontal-negro.png` / `public/logo-confidentally-negro.png`: la geometría del horizontal a color en #303030, a 28 px
+  de alto. Design system (`Sitio.tsx`, `Foco.tsx`): logo, línea y "Design system".
+- Emails y PDFs: logo, línea y "Design emails" / "Design PDF" (es el `h1`); sin título ni bajada.
+- `favicon-negro.svg` / `favicon-negro-32.png`: fondo blanco redondeado con la "C" negra. Ver header-sidebar.md, 2026-12-03.
+
 ### Pending task: sin la pill Expired date, Expired / Expires con tooltip y Fulfilled en verde ([#345](https://github.com/JulianGerardi/red-dental-studio/pull/345))
 - `TaskRow` y `PendingTaskCard`: se saca la pill *Expired date*. Debajo de la fecha (sigue en rojo) dice *Expired* o *Expires*
   según la fecha (`diasParaVencer`), y el tooltip dice cuántos días (*Expired 256 days ago*, *Expires in 17 days*).

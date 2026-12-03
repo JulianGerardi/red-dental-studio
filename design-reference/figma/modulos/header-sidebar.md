@@ -426,3 +426,23 @@ sacar Montserrat y usar el nombre oficial en blanco, en el mismo lugar.
 - La "C" sigue siendo el botón de plegar: abierto, el botón mide lo mismo que la "C" (`size-7`) para que el fondo al pasar no
   pise el nombre, y muestra el ícono de plegar. Plegado, la "C" de 20 px como siempre y el nombre se oculta.
 - No se carga ninguna fuente nueva.
+
+### El logo negro del design system, Emails y PDFs, y favicons con fondo blanco (2026-12-03)
+
+Julián: "lo mismo pero en color negro en design system (separalo con una línea el logo de la palabra Design system y que
+tenga el mismo tamaño), replicá el logo en mail y en PDF" y "los favicons del PDF, email y design system con fondo blanco
+redondeado y el logo de Confidentally en negro".
+
+- **Logo negro** (`src/assets/logo-horizontal-negro.png` y `public/logo-confidentally-negro.png`): la geometría oficial del
+  horizontal a color (la "C" ~4,1 veces el alto del nombre) toda en el gris oscuro oficial (#303030). Reemplaza al horizontal
+  gris de "C" grande.
+- **Mismo tamaño que el menú:** 28 px de alto (149 px de ancho; el nombre ~122 px).
+- **Design system:** cabecera del sitio (`Sitio.tsx`) y barra de foco (`Foco.tsx`): el logo, una línea vertical (`h-5 w-px
+  bg-line`) y "Design system". Para que entre a 1440 px el buscador mide 176 px y los ítems de secciones van con `px-2.5` hasta
+  `2xl`. Anomalía previa: entre 1024 y ~1400 px la cabecera ya se pasaba de ancho (~1400 px de contenido); ahora mide 1392.
+- **Emails y PDFs:** como la cabecera del design system: el logo (28 px), la línea y "Design emails" / "Design PDF" (los
+  nombres que pidió Julián). Se sacaron el título ("Emails" / "PDFs") y la bajada: "Design emails" / "Design PDF" es el
+  `h1` de la página (mismo aspecto, 14 px gris), así no queda sin encabezado. El logo dentro de los mails no cambia.
+- **Favicons negros** (`favicon-negro.svg`, `favicon-negro-32.png`; los usan Emails, PDFs y Storybook): cuadrado blanco con
+  las puntas redondeadas (radio 28 de 128) y la "C" negra oficial. `apple-touch-icon-negro.png` va con fondo blanco lleno
+  porque iOS redondea solo.
