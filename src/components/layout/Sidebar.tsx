@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   House, Users, CalendarRange, CreditCard,
-  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftOpen,
+  MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftClose, PanelLeftOpen,
   ChevronRight, ChevronDown, type LucideIcon,
 } from 'lucide-react'
 import { SETTINGS_NAV } from '@/data/settings-nav'
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
 import logoBlanco from '@/assets/logo-confidentally-blanco.png'
-import logoHorizontal from '@/assets/logo-horizontal-blanco.png'
+import nombreBlanco from '@/assets/nombre-confidentally-blanco.png'
 
 /* Botón de ícono sobre el azul del logo. */
 const BOTON_LOGO = 'flex size-8 shrink-0 items-center justify-center rounded-md text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70'
@@ -150,15 +150,12 @@ export function Sidebar({
                 onClick={onToggle}
                 aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
                 aria-expanded={expanded}
-                className={cn(BOTON_LOGO, 'group relative', expanded && '-mx-2 h-14 w-auto px-1')}
+                className={cn(BOTON_LOGO, 'group relative', expanded && '-mx-2')}
               >
-                {/* Abierto, el logo horizontal oficial (header-sidebar.md, 2026-12-03); plegado, la C y el ícono al pasar. */}
-                {expanded ? <img src={logoHorizontal} alt="Confidentally" className="h-12 w-auto" /> : (
-                  <>
-                    <img src={logoBlanco} alt="" className="size-5 group-hover:opacity-0 group-focus-visible:opacity-0" />
-                    <PanelLeftOpen className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
-                  </>
-                )}
+                <img src={logoBlanco} alt="" className="size-5 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                {expanded
+                  ? <PanelLeftClose className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                  : <PanelLeftOpen className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />}
               </button>
             </TooltipTrigger>
             <TooltipContent side={expanded ? 'bottom' : 'right'} sideOffset={10} className="bg-tooltip text-white">
@@ -166,8 +163,10 @@ export function Sidebar({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <img src={expanded ? logoHorizontal : logoBlanco} alt="Confidentally" className={expanded ? 'h-12 w-auto' : 'size-5'} />
+          <img src={logoBlanco} alt="" className="size-5 shrink-0" />
         )}
+        {/* El nombre oficial de la marca, en imagen (header-sidebar.md, 2026-12-03). */}
+        <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-2 h-auto w-[120px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
       <nav
