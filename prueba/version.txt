@@ -1,1 +1,1 @@
-claude/tablas-settings-proporciones 4bdd1cc7a25bd269ae8a346c6b95d13edebaf8c5
+claude/tabla-locations 9409052f1eea79dd5f9301f15a3685677996ed0b
