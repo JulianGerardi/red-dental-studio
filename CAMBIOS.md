@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Pending task: sin la pill Expired date, Expired / Expires con tooltip y Fulfilled en verde ([#345](https://github.com/JulianGerardi/red-dental-studio/pull/345))
+- `TaskRow` y `PendingTaskCard`: se saca la pill *Expired date*. Debajo de la fecha (sigue en rojo) dice *Expired* o *Expires*
+  según la fecha (`diasParaVencer`), y el tooltip dice cuántos días (*Expired 256 days ago*, *Expires in 17 days*).
+- `TONO_ESTADO.Fulfilled` pasa de `danger` a `success`. Ver dashboard.md, 2026-12-03.
+
 ### Menú y login con el logo según la estructura de marca; menú abierto a 200 px ([#344](https://github.com/JulianGerardi/red-dental-studio/pull/344))
 - Sidebar abierto: la "C" de 28 px y el nombre oficial en blanco como imagen (`nombre-confidentally-blanco.png`, 123 px), con
   las proporciones del logo horizontal; la "C" sigue siendo el botón de plegar. Ancho abierto `md:w-[200px]` (antes 176).

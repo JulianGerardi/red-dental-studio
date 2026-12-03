@@ -1,4 +1,4 @@
-import { FileText, TriangleAlert, ArrowRight } from 'lucide-react'
+import { FileText, ArrowRight } from 'lucide-react'
 import { InnerCard } from './primitives'
 import { aviso } from '@/components/ui/toaster'
 import { Avatar } from '@/components/ui/avatar'
@@ -44,9 +44,6 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
           <FileText />
           <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
         </Button>
-        <span className="flex shrink-0 items-center gap-1 rounded-md border border-amber-400 bg-amber-50 px-2 py-1.5 text-[11px] font-medium text-amber-700">
-          <TriangleAlert className="size-3" /> Expired date
-        </span>
       </div>
 
       <div className="flex items-end justify-between gap-2 text-[11px]">
@@ -55,7 +52,7 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
           <span className="text-dash-blue font-medium">{task.register}</span>
         </span>
         <span className="flex flex-col gap-0.5 text-right">
-          <span className="text-dash-delta">Expiration date</span>
+          <span className="text-dash-delta">{new Date(task.expiration) < new Date(new Date().toDateString()) ? 'Expired' : 'Expires'}</span>
           <span className="text-dash-bad-fg font-medium">{task.expiration}</span>
         </span>
       </div>
