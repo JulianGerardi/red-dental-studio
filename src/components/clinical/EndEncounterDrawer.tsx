@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CircleCheck, History, Lock, Play } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Drawer } from '@/components/ui/drawer'
@@ -265,7 +266,8 @@ const TONO_EVENTO: Record<EventoFase, PillTone> = { Started: 'info', Continued: 
 export function HistorialEjecucion({ p, onNota }: { p: ProcedimientoCita; onNota: (encuentro: string) => void }) {
   /* Sólo lo registrado; las fases planificadas sin hacer no aparecen. */
   const filas = [...p.registros].sort((a, b) => a.fase - b.fase)
-  const columnas = 'sm:grid sm:grid-cols-[64px_minmax(124px,1fr)_minmax(96px,0.8fr)_minmax(140px,1.4fr)] sm:gap-3'
+  const columnas = 'sm:grid sm:grid-cols-[var(--cols,64px_minmax(124px,1fr)_minmax(96px,0.8fr)_minmax(140px,1.4fr))] sm:gap-3'
+  const pareja = useGridParejo([{ min: 64 }, { min: 124 }, { min: 96 }, { min: 140, achica: true }])
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
@@ -286,8 +288,8 @@ export function HistorialEjecucion({ p, onNota }: { p: ProcedimientoCita; onNota
           className={TABLA_MARCO}
         />
       ) : (
-        <div role="table" aria-label="Recorded phases" className={TABLA_MARCO}>
-          <div role="row" className={cn('hidden', columnas, TABLA_ENCABEZADO)}>
+        <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Recorded phases" className={TABLA_MARCO}>
+          <div role="row" data-fila-pareja className={cn('hidden', columnas, TABLA_ENCABEZADO)}>
             <span role="columnheader">Phase</span>
             <span role="columnheader">Encounter date</span>
             <span role="columnheader">Procedure event</span>
@@ -296,7 +298,7 @@ export function HistorialEjecucion({ p, onNota }: { p: ProcedimientoCita; onNota
           {filas.map((r) => {
             const e = encuentroDe(r.encuentro)
             return (
-              <div key={r.fase} role="row" className={cn('flex flex-wrap gap-x-3 gap-y-1 py-2.5 max-sm:[&:nth-child(2)]:border-t-0', columnas, TABLA_FILA)}>
+              <div key={r.fase} role="row" data-fila-pareja className={cn('flex flex-wrap gap-x-3 gap-y-1 py-2.5 max-sm:[&:nth-child(2)]:border-t-0', columnas, TABLA_FILA)}>
                 <span role="cell" className="font-semibold text-ink">Phase {r.fase}</span>
                 <span role="cell" className="whitespace-nowrap">{e.fecha}{r.encuentro === ENCUENTRO_ACTUAL && <span className="text-ink-muted"> · Today</span>}</span>
                 <span role="cell" className="max-sm:basis-full"><Pill tone={TONO_EVENTO[r.evento]} size="sm">{r.evento}</Pill></span>

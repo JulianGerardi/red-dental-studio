@@ -5,6 +5,7 @@ import { ModalShell, SelectField } from '@/components/patients/form'
 import { Button } from '@/components/ui/button'
 import { DrawerSection } from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { PROCEDIMIENTOS, dinero, fechaMDA, versionVigente, type Arancel } from '@/data/finanzas'
 import { TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO } from '@/lib/estilos'
 
@@ -40,6 +41,7 @@ export function CompareFeesDrawer({ arancel, aranceles, onClose, onEditar }: {
     { label: 'Same', icon: Equal, value: comparables.filter((f) => f.d!.monto === 0).length, info: 'Procedures with the same fee in both fee schedules.' },
     { label: 'Missing a fee', icon: CircleSlash, value: filas.length - comparables.length, info: 'Procedures without a fee in one of the two fee schedules, so they can’t be compared.' },
   ]
+  const pareja = useGridParejo([{ min: 56 }, { min: 120, achica: true }, { min: 88 }, { min: 88 }, { min: 120 }])
 
   return (
     <ModalShell
@@ -62,8 +64,8 @@ export function CompareFeesDrawer({ arancel, aranceles, onClose, onEditar }: {
 
         <DrawerSection title="Fees">
           <div className="overflow-x-auto">
-            <div role="table" aria-label="Compared fees" className={cn(TABLA_MARCO, 'min-w-[560px]')}>
-              <div role="row" className={cn('grid grid-cols-[56px_1fr_88px_88px_120px] gap-3', TABLA_ENCABEZADO)}>
+            <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Compared fees" className={cn(TABLA_MARCO, 'min-w-[560px]')}>
+              <div role="row" data-fila-pareja className={cn('grid grid-cols-[var(--cols,56px_1fr_88px_88px_120px)] gap-3', TABLA_ENCABEZADO)}>
                 <span role="columnheader">Code</span>
                 <span role="columnheader">Description</span>
                 <span role="columnheader" className="truncate text-right" title={arancel.nombre}>{arancel.nombre}</span>
@@ -71,12 +73,12 @@ export function CompareFeesDrawer({ arancel, aranceles, onClose, onEditar }: {
                 <span role="columnheader" className="text-right">Difference</span>
               </div>
               {filas.map((f) => (
-                <div key={f.code} role="row" className={cn('grid grid-cols-[56px_1fr_88px_88px_120px] gap-3', TABLA_FILA)}>
+                <div key={f.code} role="row" data-fila-pareja className={cn('grid grid-cols-[var(--cols,56px_1fr_88px_88px_120px)] gap-3', TABLA_FILA)}>
                   <span role="cell" className="tabular-nums">{f.code}</span>
                   <span role="cell" className="min-w-0 truncate" title={f.label}>{f.label}</span>
                   <span role="cell" className="text-right tabular-nums">{propios[f.code] !== undefined ? dinero(propios[f.code]) : '—'}</span>
                   <span role="cell" className="text-right tabular-nums">{ajenos[f.code] !== undefined ? dinero(ajenos[f.code]) : '—'}</span>
-                  <span role="cell" className={cn('text-right tabular-nums', (!f.d || f.d.monto === 0) && 'text-ink-faint')}>
+                  <span role="cell" className={cn('text-right tabular-nums', (!f.d || f.d.monto === 0) && 'text-ink-muted')}>
                     {f.d
                       ? <>{conSigno(f.d.monto, dinero(Math.abs(f.d.monto)))}{f.d.porcentaje !== null && f.d.monto !== 0 && <span> · {conSigno(f.d.porcentaje, `${Math.abs(f.d.porcentaje).toFixed(0)}%`)}</span>}</>
                       : '—'}

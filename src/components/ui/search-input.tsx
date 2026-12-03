@@ -38,7 +38,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           placeholder={placeholder}
           aria-label={ariaLabel ?? placeholder}
           className={cn(
-            'focus:border-dash-blue w-full rounded-md border border-line bg-surface shadow-xs placeholder:text-ink-faint focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted',
+            'focus:border-dash-blue w-full rounded-md border border-line bg-surface shadow-xs placeholder:text-ink-muted focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted',
             t.caja, clearable && value ? 'pr-8' : 'pr-3',
           )}
           {...props}
@@ -48,7 +48,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             type="button"
             aria-label="Clear search"
             onClick={() => onChange('')}
-            className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
+            className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
           >
             <X className="size-3.5" />
           </button>

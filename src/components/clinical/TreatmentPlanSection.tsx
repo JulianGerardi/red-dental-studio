@@ -669,7 +669,7 @@ export function TablaProcedimientos({
       <table className="w-full min-w-[860px] border-collapse">
         <thead>
           <tr className="border-y border-line-soft bg-surface-alt">
-            {arrastrable && <th className="w-8" aria-label="Drag" />}
+            {arrastrable && <th className="w-8"><span className="sr-only">Drag</span></th>}
             {detalle && <th className="w-7" aria-hidden />}
             {conCasillas && (
               <th className="w-10 px-3">
@@ -698,22 +698,26 @@ export function TablaProcedimientos({
             <tr
               draggable={arrastrable}
               onDragStart={arrastrable ? (e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move' } : undefined}
-              tabIndex={detalle ? 0 : undefined}
-              aria-expanded={detalle ? abierta : undefined}
               onClick={detalle ? alClic(p.id) : undefined}
-              onKeyDown={detalle ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(p.id) } } : undefined}
               className={cn(
                 'border-b border-line-soft last:border-0',
                 elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
-                detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none',
+                detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-within:bg-surface-muted',
                 arrastrable && 'cursor-grab active:cursor-grabbing',
               )}
             >
               {arrastrable && (
-                <td className="pl-3 text-ink-faint" aria-label={`Drag ${p.codigo} to another visit`}><GripVertical className="size-4" /></td>
+                <td className="pl-3 text-ink-muted" aria-label={`Drag ${p.codigo} to another visit`}><GripVertical className="size-4" /></td>
               )}
               {detalle && (
-                <td className="pl-3"><RowChevron open={abierta} /></td>
+                <td className="pl-3">
+                  {/* Con teclado la fila se abre desde este botón: un <tr> no admite aria-expanded (WCAG 4.1.2). */}
+                  <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`}
+                    onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
+                    className="-m-1 flex rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                    <RowChevron open={abierta} />
+                  </button>
+                </td>
               )}
               {conCasillas && (
                 <td className="px-3">

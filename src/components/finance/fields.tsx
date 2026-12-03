@@ -22,7 +22,7 @@ export function UnitField({
 }) {
   const id = useId()
   const cambiar = (n: number) => onChange(Math.max(min, Number.isFinite(n) ? n : min))
-  const flecha = 'flex size-5 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40'
+  const flecha = 'flex size-6 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40'
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={id}><FieldLabel required={required}>{label}</FieldLabel></label>
@@ -45,7 +45,7 @@ export function UnitField({
           <button type="button" aria-label={`Increase ${label}`} disabled={disabled} onClick={() => cambiar(value + 1)} className={flecha}>
             <ChevronUp className="size-3.5" />
           </button>
-          <span className="ml-1 text-xs text-ink-faint">{unit}</span>
+          <span className="ml-1 text-xs text-ink-muted">{unit}</span>
         </span>
       </div>
       <FieldError>{error}</FieldError>

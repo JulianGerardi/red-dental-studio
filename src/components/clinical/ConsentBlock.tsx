@@ -9,6 +9,7 @@ import { CircleX, FileSignature, History, PenLine } from 'lucide-react'
 import { Drawer } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { aviso } from '@/components/ui/toaster'
 import { CONSENTIMIENTO, type Caso, type Firma, type Procedimiento } from '@/data/treatment-plan'
 import { ICONO_SUELTO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_LINK, TABLA_MARCO, TARJETA_PANEL } from '@/lib/estilos'
@@ -33,22 +34,23 @@ export function FilaFirma({ f }: { f: Firma }) {
 
 /* Consent history: las versiones de red.dev (estado, "Version N", fecha) en un drawer con la tabla del sistema, como View
    execution history (EndEncounterDrawer). La versión vigente abre el documento (2026-11-29). */
-const COLUMNAS_HISTORIAL = 'grid grid-cols-[minmax(84px,1fr)_minmax(96px,1fr)_minmax(96px,1fr)_minmax(110px,1fr)] gap-3'
+const COLUMNAS_HISTORIAL = 'grid grid-cols-[var(--cols,minmax(84px,1fr)_minmax(96px,1fr)_minmax(96px,1fr)_minmax(110px,1fr))] gap-3'
 export function PanelHistorial({ estadoActual = 'Requested', onClose, onAbrir }: { estadoActual?: string; onClose: () => void; onAbrir?: () => void }) {
   const versiones = [...new Set(CONSENTIMIENTO.historial.map((h) => h.version))]
   const tono = CONSENT[estadoConsent(estadoActual)].tono
+  const pareja = useGridParejo([{ min: 84, achica: true }, { min: 96, achica: true }, { min: 96, achica: true }, { min: 110, achica: true }])
   return (
     <Drawer open onClose={onClose} title="Consent history">
       <div className="flex flex-col gap-3">
-        <div role="table" aria-label="Consent versions" className={TABLA_MARCO}>
-          <div role="row" className={cn(COLUMNAS_HISTORIAL, TABLA_ENCABEZADO)}>
+        <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Consent versions" className={TABLA_MARCO}>
+          <div role="row" data-fila-pareja className={cn(COLUMNAS_HISTORIAL, TABLA_ENCABEZADO)}>
             <span role="columnheader">Version</span>
             <span role="columnheader">Date</span>
             <span role="columnheader">Status</span>
             <span role="columnheader">Document</span>
           </div>
           {versiones.map((v, i) => (
-            <div key={v} role="row" className={cn(COLUMNAS_HISTORIAL, 'py-2.5', TABLA_FILA)}>
+            <div key={v} role="row" data-fila-pareja className={cn(COLUMNAS_HISTORIAL, 'py-2.5', TABLA_FILA)}>
               <span role="cell" className="font-semibold text-ink">Version {v.replace(/^v/, '')}</span>
               <span role="cell" className="whitespace-nowrap">{CONSENTIMIENTO.historial.filter((h) => h.version === v).at(-1)!.fecha}</span>
               <span role="cell"><Pill tone={i === 0 ? tono : 'neutral'} size="sm">{i === 0 ? estadoActual : 'Replaced'}</Pill></span>

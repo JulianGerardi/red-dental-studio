@@ -188,7 +188,7 @@ export function LocationHoursModal({
                       ? cn(SELECCIONADO, 'cursor-default')
                       : on
                         ? SELECCIONADO
-                        : 'border-transparent text-ink-faint hover:bg-surface-muted',
+                        : 'border-transparent text-ink-muted hover:bg-surface-muted',
                   )}
                 >
                   {d}

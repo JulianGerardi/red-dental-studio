@@ -104,7 +104,7 @@ export const esOculto = (r: Receta) => r.inputType === 'file' || /(^|\s)sr-only(
 export const sinBorde = (r: Receta) => !/(^|\s)border(\s|$)/.test(r.clases)
 
 function MuestraDeCampo({ r, clases, estilo, deshabilitado, texto }: { r: Receta; clases: string; estilo?: React.CSSProperties; deshabilitado: boolean; texto?: string }) {
-  if (esOculto(r)) return <span className="text-[11px] text-ink-faint">visually hidden file input</span>
+  if (esOculto(r)) return <span className="text-[11px] text-ink-muted">visually hidden file input</span>
   if (esCasilla(r)) return <input type={r.inputType} className={clases} style={estilo} disabled={deshabilitado} aria-label="Sample" />
   const pieza = cn(clases, 'w-full min-w-0')
   const campo =
@@ -124,7 +124,7 @@ function MuestraDeCampo({ r, clases, estilo, deshabilitado, texto }: { r: Receta
 /* ── Estados ──────────────────────────────────────────────────────────────
    Cada celda dice la verdad: si el look define el estado, se dibuja tal cual;
    si no, se dice "not defined" en vez de repetir el botón sin cambios. */
-const SIN_DEFINIR = <span className="text-[11px] text-ink-faint">— not defined</span>
+const SIN_DEFINIR = <span className="text-[11px] text-ink-muted">— not defined</span>
 
 function ConNota({ nota, children }: { nota?: string; children: ReactNode }) {
   return (
@@ -137,7 +137,7 @@ function ConNota({ nota, children }: { nota?: string; children: ReactNode }) {
 
 export function CeldaDeEstado({ r, e, texto }: { r: Receta; e: EstadoMuestra; texto?: string }) {
   const s = r.estados
-  if (e === 'hover') return s.hover ? <Muestra r={r} estado="hover" texto={texto} /> : s.hoverSinEfecto ? <span className="text-[11px] text-ink-faint">— repeats the default</span> : SIN_DEFINIR
+  if (e === 'hover') return s.hover ? <Muestra r={r} estado="hover" texto={texto} /> : s.hoverSinEfecto ? <span className="text-[11px] text-ink-muted">— repeats the default</span> : SIN_DEFINIR
   if (e === 'active') return s.activo ? <Muestra r={r} estado="active" texto={texto} /> : SIN_DEFINIR
   if (e === 'focus') {
     const nota = s.foco === 'navegador' ? 'browser default' : s.foco === 'quitado' ? 'ring removed' : s.foco === 'invisible' ? 'declared, but invisible' : undefined
@@ -152,7 +152,7 @@ const TITULO_ESTADO: Record<EstadoMuestra, string> = { hover: 'Hover', focus: 'F
 
 function Indicador({ ok, texto, malo }: { ok: boolean; texto: string; malo?: boolean }) {
   return (
-    <span className={ok ? 'text-dash-ok-fg' : malo ? 'text-warn-fg' : 'text-ink-faint'} title={ok ? `${texto} definido` : `${texto} sin definir en este look`}>
+    <span className={ok ? 'text-dash-ok-fg' : malo ? 'text-warn-fg' : 'text-ink-muted'} title={ok ? `${texto} definido` : `${texto} sin definir en este look`}>
       {ok ? '✓' : '✗'} {texto}
     </span>
   )
@@ -208,7 +208,7 @@ export function MatrizDeEstados({ de }: { de: Receta[] }) {
                 {columnas.map((e) => <td key={e} className={cn('py-3', celda)}><CeldaDeEstado r={r} e={e} /></td>)}
                 <td className="px-3 py-3 whitespace-nowrap text-ink-muted">{r.cantidad} · {r.archivos}f</td>
                 <td className="min-w-[200px] max-w-[340px] px-3 py-3">
-                  <p className="text-[12px] font-semibold text-ink">{nombre ?? <span className="font-normal text-ink-faint">{r.id}</span>}{nombre && <span className="ml-1.5 font-mono text-[10.5px] font-normal text-ink-faint">{r.id}</span>}</p>
+                  <p className="text-[12px] font-semibold text-ink">{nombre ?? <span className="font-normal text-ink-muted">{r.id}</span>}{nombre && <span className="ml-1.5 font-mono text-[10.5px] font-normal text-ink-muted">{r.id}</span>}</p>
                   {notaDe(r) && <p className="mt-0.5 text-ink-medium">{notaDe(r)}</p>}
                   {cuando.length > 0 && <p className="mt-0.5 text-ink-muted">only when <Codigo>{cuando[0] as string}</Codigo>{cuando.length > 1 && ` (+${cuando.length - 1} more)`}</p>}
                   <div className="mt-1"><Detalle r={r} /></div>
@@ -229,7 +229,7 @@ export function TarjetaReceta({ r, conEstados = true }: { r: Receta; conEstados?
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-line bg-white p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[13px] font-semibold">{nombre ?? <span className="text-ink-medium">{r.etiqueta ? `“${r.etiqueta}”` : `${r.tag} look`}</span>} <span className="font-mono text-[11px] font-normal text-ink-faint">{r.id}</span></p>
+        <p className="text-[13px] font-semibold">{nombre ?? <span className="text-ink-medium">{r.etiqueta ? `“${r.etiqueta}”` : `${r.tag} look`}</span>} <span className="font-mono text-[11px] font-normal text-ink-muted">{r.id}</span></p>
         <p className="text-[12px] text-ink-muted">{r.cantidad} uses · {r.archivos} files</p>
       </div>
       {nota && <p className="text-[12px] text-ink-medium">{nota}</p>}
@@ -238,7 +238,7 @@ export function TarjetaReceta({ r, conEstados = true }: { r: Receta; conEstados?
         {conEstados && ESTADOS_BASE.filter((e) => e !== 'active' || r.estados.activo).map((e) => (
           <span key={e} className="flex flex-col items-start gap-1">
             <CeldaDeEstado r={r} e={e} />
-            <span className="text-[10px] tracking-wide text-ink-faint uppercase">{e}</span>
+            <span className="text-[10px] tracking-wide text-ink-muted uppercase">{e}</span>
           </span>
         ))}
       </div>
@@ -379,7 +379,7 @@ export function irA(id: string) {
 export function IndiceDeFamilias({ tipo, familiaDe, orden, descripciones }: { tipo: Receta['tipo']; familiaDe: (r: Receta) => string; orden: string[]; descripciones?: Record<string, string> }) {
   const todas = recetas.filter((r) => r.tipo === tipo)
   const celda = (n: number, m: number, malo = true) => (
-    <td className={cn('px-3 py-2 whitespace-nowrap tabular-nums', n === 0 && malo ? 'text-warn-fg' : 'text-ink-medium')}>{n} <span className="text-ink-faint">/ {m}</span></td>
+    <td className={cn('px-3 py-2 whitespace-nowrap tabular-nums', n === 0 && malo ? 'text-warn-fg' : 'text-ink-medium')}>{n} <span className="text-ink-muted">/ {m}</span></td>
   )
   return (
     <div className="overflow-x-auto rounded-lg border border-line bg-white">

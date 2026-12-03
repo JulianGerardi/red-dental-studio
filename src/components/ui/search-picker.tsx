@@ -94,7 +94,7 @@ export function SearchPicker<T>({
                 <IconoAccion aria-hidden className="size-4 shrink-0 text-dash-blue opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
               </button>
             ))}
-            {!resultados.length && <p className="px-2 py-4 text-center text-xs text-ink-faint">{emptyText}</p>}
+            {!resultados.length && <p className="px-2 py-4 text-center text-xs text-ink-muted">{emptyText}</p>}
           </div>
         )}
       </div>

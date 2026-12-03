@@ -23,7 +23,7 @@ export function Foco({ id, titulo, nombre, layout, children }: { id: string; tit
         <Enlace id={volverA} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[14px] font-medium text-ink no-underline hover:bg-surface-muted">
           <ArrowLeft className="size-4" /> {pagina}
         </Enlace>
-        <span className="text-ink-faint">/</span>
+        <span className="text-ink-muted">/</span>
         <span className="truncate text-[14px] text-ink-muted">{nombre}</span>
         <Enlace id="welcome--docs" className="ml-auto flex items-center gap-2 text-[14px] font-semibold text-ink no-underline">
           <span className="flex size-6 items-center justify-center rounded-md bg-dash-blue text-white"><GalleryVerticalEnd className="size-3.5" /></span>

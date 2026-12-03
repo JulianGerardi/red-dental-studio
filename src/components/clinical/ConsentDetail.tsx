@@ -25,7 +25,7 @@ export type Firmante = keyof FirmasConsentimiento
 /* Estado del consentimiento de un procedimiento (los seis de CON-4119): ícono y palabra, en el color del estado. Con
    `onAbrir` es un botón que lleva al detalle del consentimiento. Ver clinical-mode.md (2026-11-11). */
 export const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
-  'Not required': { icono: FileMinus2, clase: 'text-ink-faint', tono: 'neutral' },
+  'Not required': { icono: FileMinus2, clase: 'text-ink-muted', tono: 'neutral' },
   'Not generated': { icono: File, clase: 'text-ink-muted', tono: 'neutral' },
   Requested: { icono: FileClock, clase: 'text-warn-fg', tono: 'warning' },
   Accepted: { icono: FileCheck2, clase: 'text-dash-ok-fg', tono: 'success' },
@@ -183,7 +183,7 @@ export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent showCloseButton={false} className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[600px]">
-        <div className="flex items-center gap-1.5 border-b border-line bg-surface-muted px-5 py-2 text-[12px] font-medium text-ink-muted">
+        <div className="flex items-center gap-1.5 border-b border-line bg-surface-muted px-5 py-2 text-[12px] font-medium text-ink-medium">
           <Lock className="size-3.5" aria-hidden /> Secure signing portal
         </div>
         <DialogHeader className="gap-1 px-5 pt-4">
@@ -262,8 +262,8 @@ export function FirmaPaciente({ nombre, descripcion, reconocimientos = [], onClo
                   <span className="font-serif text-[30px] leading-tight text-dash-blue italic">{impreso}</span>
                   {ini && <span className="font-serif text-[16px] text-dash-blue/80 italic">({ini})</span>}
                 </>
-              ) : <span className="text-[13px] text-ink-faint">Type the printed name to adopt a signature.</span>}
-              <span className="mt-3 text-[11px] text-ink-faint">Electronic signature representation</span>
+              ) : <span className="text-[13px] text-ink-muted">Type the printed name to adopt a signature.</span>}
+              <span className="mt-3 text-[11px] text-ink-muted">Electronic signature representation</span>
             </div>
           )}
         </div>
@@ -380,7 +380,7 @@ export function PadFirma({ onCambio }: { onCambio: (imagen: string | null) => vo
         />
         {/* La línea y el "Sign here" son guía: no capturan el puntero. */}
         <span aria-hidden className="pointer-events-none absolute right-6 bottom-9 left-6 border-b border-dashed border-line-strong" />
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[11px] text-ink-faint">{hay ? 'Electronic signature representation' : 'Signature preview area'}</span>
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[11px] text-ink-muted">{hay ? 'Electronic signature representation' : 'Signature preview area'}</span>
       </div>
     </div>
   )

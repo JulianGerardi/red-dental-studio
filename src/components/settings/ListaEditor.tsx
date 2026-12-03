@@ -97,7 +97,7 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
 }) {
   const contenido = (
     <>
-      <span className={cn('flex w-full items-start gap-2 text-sm font-semibold', activo ? 'text-ink' : 'text-ink-faint')}>{icono}<span className="line-clamp-2 min-w-0 flex-1">{nombre}</span></span>
+      <span className={cn('flex w-full items-start gap-2 text-sm font-semibold', activo ? 'text-ink' : 'text-ink-muted')}>{icono}<span className="line-clamp-2 min-w-0 flex-1">{nombre}</span></span>
       <span className="flex flex-wrap items-center gap-1.5">
         <Pill tone={pillEstado(activo, estado).tono} size="sm">{pillEstado(activo, estado).nombre}</Pill>
         {extra}

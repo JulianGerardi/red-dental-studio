@@ -67,7 +67,7 @@ export function RegionConditionDrawer({
               <div className="flex w-full flex-wrap gap-2">
                 {regions.length
                   ? regions.map((r) => <Chip key={r} removeLabel={`Remove ${r}`} onRemove={() => onRemoveRegion(r)}>{r}</Chip>)
-                  : <span className="text-xs font-medium text-ink-faint">Select at least one area on the chart.</span>}
+                  : <span className="text-xs font-medium text-ink-muted">Select at least one area on the chart.</span>}
               </div>
             </div>
 
@@ -85,7 +85,7 @@ export function RegionConditionDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Descriptors</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 Optional: describe what the condition looks like. Tap a pill again to clear it.
               </p>
             </div>

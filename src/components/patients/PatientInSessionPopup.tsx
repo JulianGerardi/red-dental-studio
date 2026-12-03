@@ -223,7 +223,7 @@ export function PatientInSessionPopup({ onRect }: {
         <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
           <Radio className="size-3" /> Currently being seen
         </div>
-        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-faint">{visibles.length}</span>}
+        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-muted">{visibles.length}</span>}
       </div>
 
       {hayEnCurso ? (
@@ -243,12 +243,12 @@ export function PatientInSessionPopup({ onRect }: {
                   </div>
                 </Link>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-[11px] whitespace-nowrap text-ink-faint">{p.time}</span>
+                  <span className="text-[11px] whitespace-nowrap text-ink-muted">{p.time}</span>
                   <button
                     type="button"
                     aria-label={`Check out ${p.name}`}
                     onClick={() => setOcultos((prev) => new Set(prev).add(i))}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-faint hover:bg-surface-muted hover:text-ink"
+                    className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink"
                   >
                     <LogOut className="size-3.5" />
                   </button>
@@ -258,7 +258,7 @@ export function PatientInSessionPopup({ onRect }: {
           })}
         </div>
       ) : (
-        <p className="px-1 py-3 text-[12px] text-ink-faint">No patients currently being seen.</p>
+        <p className="px-1 py-3 text-[12px] text-ink-muted">No patients currently being seen.</p>
       )}
     </>
   )
@@ -370,7 +370,7 @@ export function PatientInSessionPopup({ onRect }: {
           ) : hayEnCurso ? (
             <Avatar initials={primero.initials} size={28} />
           ) : (
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-avatar bg-surface-muted text-ink-faint">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-avatar bg-surface-muted text-ink-muted">
               <UserRound className="size-3.5" />
             </span>
           )}

@@ -87,7 +87,7 @@ export function DocumentSheet({ clinic, meta, type, title, summary, sections, si
                   ? <img src={f.signed.image} alt={`Signature of ${f.name}`} className="max-h-14 max-w-[260px] object-contain" />
                   : f.signed
                     ? <span className="font-serif text-[22px] leading-none text-dash-blue italic">{f.signed.text || f.name}</span>
-                    : <span className="text-[12px] text-ink-faint italic">Pending signature</span>}
+                    : <span className="text-[12px] text-ink-muted italic">Pending signature</span>}
               </div>
               <span className="text-[12px] font-semibold text-ink">{f.name} · {f.role}</span>
               <span className="text-[11px] text-ink-muted">{f.signed ? `Signed electronically · ${f.signed.date}` : 'Not signed yet'}</span>
@@ -96,7 +96,7 @@ export function DocumentSheet({ clinic, meta, type, title, summary, sections, si
         </section>
       )}
 
-      <footer className="mt-8 flex justify-between gap-4 border-t border-line-row pt-2.5 text-[10px] text-ink-faint tabular-nums">
+      <footer className="mt-8 flex justify-between gap-4 border-t border-line-row pt-2.5 text-[10px] text-ink-muted tabular-nums">
         <span>{footer}</span>
         <span className="shrink-0">Page 1 of 1</span>
       </footer>

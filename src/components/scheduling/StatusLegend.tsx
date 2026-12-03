@@ -56,7 +56,7 @@ export function StatusLegend() {
                 <span className="text-[13px] text-ink">{state}</span>
                 {/* En el Figma "No-show" es el único sin punto (anomalía 24). */}
                 {dot === null && (
-                  <span className="ml-auto text-[10px] text-ink-faint">sin punto</span>
+                  <span className="ml-auto text-[10px] text-ink-muted">sin punto</span>
                 )}
               </div>
             )

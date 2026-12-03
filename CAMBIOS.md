@@ -5,6 +5,22 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-02
 
+### Accesibilidad WCAG 2.2 AA en toda la app y tablas con columnas parejas ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+- Reglas para código nuevo en `design-reference/accesibilidad.md` (linkeado desde CLAUDE.md): un solo `<main>`, título
+  de pestaña por `h1`, patrón ARIA de tablas, chevron `Toggle details for …` con `aria-expanded`, menús sólo con ítems,
+  foco visible, objetivos de 24 px y cómo se audita con axe.
+- Colores: `ink-faint` deja de ser color de texto (pasa a `ink-muted`; queda para íconos, bordes y deshabilitado); texto
+  secundario sobre fondos teñidos en `ink-medium`; blanco sobre `green-deep` en claro (`lib/encuentro.ts`, badge
+  clínico `ok`); en oscuro `--color-dash-blue` pasa a `#3474b5`, `appt-booked-fg` a `dash-ring` y el ítem destructivo
+  del menú a `dash-bad-fg`. Grilla periodontal: pd, cal y pi más oscuros y texto oscuro en los chips claros.
+- Topbar: *Mark all as read* es un ítem del menú y el Switch de Dark mode va en `inert`. `LocationSelector`: el foco
+  entra al buscador, Escape cierra y lo devuelve al botón.
+- Tablas parejas (`lib/columnasParejas.ts`): cada columna mide su contenido más largo y el sobrante se reparte igual.
+  `DataTable` y Ledger con `useContenidoColumnas`; las tablas en CSS grid con `useGridParejo` (filas con
+  `data-fila-pareja` y plantilla `grid-cols-[var(--cols,…)]`). Excepciones y detalle en `design-system.md` → Tablas.
+- e2e: Billing con paciente elegido nombra cada fila con descripción y fecha. Excepción documentada: el tamaño de
+  objetivo de la grilla periodontal.
+
 ### Login: una pantalla de la app por slide ([#335](https://github.com/JulianGerardi/red-dental-studio/pull/335))
 - Cada slide muestra su pantalla, en fundido: Dashboard (check in), odontograma (`ArcadaAnatomica` con la pieza 19 y
   el `DetalleMovimiento` de la corona) y Ledger (`StatStrip apilada` y el detalle del pago con tarjeta). El aviso

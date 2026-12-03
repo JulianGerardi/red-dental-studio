@@ -120,7 +120,7 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && url.trim() && !trayendo) traer() }}
             placeholder="Add file URL"
-            className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
+            className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none"
           />
           <Button variant="secondary" disabled={!url.trim() || trayendo} onClick={traer}>
             {trayendo && <LoaderCircle className="animate-spin" />} Upload

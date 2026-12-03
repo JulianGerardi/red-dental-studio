@@ -43,7 +43,7 @@ export function ReviewList({ reviews }: { reviews: ExamReview[] }) {
               <Avatar initials={iniciales(r.provider)} />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-bold text-ink">{r.provider}</span>
-                <span className="block text-xs text-ink-faint">Provider</span>
+                <span className="block text-xs text-ink-muted">Provider</span>
               </span>
             </div>
           </div>

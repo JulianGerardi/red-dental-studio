@@ -58,7 +58,7 @@ export function Globo({ n, texto, valor, invertido, sinTooltip, aviso, punto, cl
       key={saltos} data-slot="globo"
       className={cn('inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap tabular-nums', saltos > 0 && 'motion-safe:animate-[salto_var(--duracion-lenta)_var(--ease-fluido)]', className)}
     >
-      <span aria-hidden className={invertido ? 'text-white/70' : 'text-ink-faint'}>·</span>
+      <span aria-hidden className={invertido ? 'text-white/70' : 'text-ink-muted'}>·</span>
       <span className={cn('font-semibold', invertido ? 'text-white' : 'text-dash-blue')}>{contenido}</span>
     </span>
   )

@@ -206,7 +206,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
   const acciones = controles.filter((c): c is Extract<Control, { tipo: 'accion' }> => c.tipo === 'accion')
 
   if (controles.length === 0) {
-    return <div className="px-1 py-6 text-center text-[13px] text-ink-faint">{vacio ?? 'Nothing to set for this tooth.'}</div>
+    return <div className="px-1 py-6 text-center text-[13px] text-ink-muted">{vacio ?? 'Nothing to set for this tooth.'}</div>
   }
 
   /* Sin pieza elegida la librería deshabilita todo. Sin un aviso parecía que

@@ -484,11 +484,13 @@ body { font-family: var(--font-sans); }
   --sidebar: 0 0% 12%;
 
   /* El azul de la guía para rellenos (blanco encima a 4,5:1); el texto azul, un tono más claro (text-dash-blue, abajo). */
-  --color-dash-blue: #357abd;
+  --color-dash-blue: #3474b5;
   --color-dash-blue-hover: #2f6ca8;
   --color-dash-blue-active: #2a6096;
   --color-dash-ring: #86a9d9;
   --color-dash-blue-glow: #4a86c8;
+  /* El texto del turno booked va en el azul de texto de oscuro, no en el de rellenos (accesibilidad.md). */
+  --color-appt-booked-fg: var(--color-dash-ring);
   --color-dash-name: #ededed;
   --color-dash-muted: #a3a3a3;
   --color-dash-delta: #5c5c5c;
@@ -762,6 +764,8 @@ body { font-family: var(--font-sans); }
 @layer components {
   .anillo { outline: 2px solid transparent; outline-offset: 0; }
   .anillo:not(:disabled):hover { outline-color: color-mix(in srgb, var(--anillo, var(--color-green)) 55%, transparent); outline-offset: 2px; }
+  /* Sin utilidad de foco propia (CC/TR del encuentro), el teclado ve el mismo trazo, entero (accesibilidad.md). */
+  .anillo:focus-visible { outline-color: var(--anillo, var(--color-green)); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     .anillo { transition: outline-color var(--duracion-media) var(--ease-fluido), outline-offset var(--duracion-media) var(--ease-fluido), background-color var(--duracion-rapida); }
   }

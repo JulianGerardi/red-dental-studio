@@ -191,7 +191,7 @@ export const Specs: Story = {
       </Bloque>
       <Bloque titulo="In a toolbar" nota="El buscador primero, después Filter y las demás herramientas con el mismo botón (Columns). Así se ve la barra del Ledger.">
         <div className="flex h-48 flex-wrap items-start gap-3">
-          <input aria-label="Search" placeholder="Search by code, description or provider" className="h-9 w-[260px] rounded-md border border-line bg-white px-3 text-[13px] placeholder:text-ink-faint" />
+          <input aria-label="Search" placeholder="Search by code, description or provider" className="h-9 w-[260px] rounded-md border border-line bg-white px-3 text-[13px] placeholder:text-ink-muted" />
           <SearchButton onClick={() => {}} className="h-9" />
           <FilterTrigger />
           <ColumnPicker columnas={[{ id: 'fecha', label: 'Date', bloqueada: true }, { id: 'monto', label: 'Amount' }]} ocultas={[]} onToggle={() => {}} onReset={() => {}} />

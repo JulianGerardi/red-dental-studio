@@ -33,7 +33,7 @@ export function EmptyState({
       </span>
       <p className="text-sm font-bold text-ink">{title}</p>
       {detail && (
-        <p className="max-w-[260px] text-xs leading-[1.5] text-ink-faint">{detail}</p>
+        <p className="max-w-[260px] text-xs leading-[1.5] text-ink-muted">{detail}</p>
       )}
       {accion && (
         <button

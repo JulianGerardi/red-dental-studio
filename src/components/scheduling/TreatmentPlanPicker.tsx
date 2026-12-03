@@ -113,7 +113,7 @@ export function PlanCard({ plan, on, onClick }: { plan: Plan; on: boolean; onCli
           <span className="text-[11px] text-ink-muted">
             {plan.visitas} Visits · {plan.procedimientos} Procedures
           </span>
-          <span className="ml-auto shrink-0 text-[11px] whitespace-nowrap text-ink-faint">
+          <span className="ml-auto shrink-0 text-[11px] whitespace-nowrap text-ink-muted">
             {plan.date}
           </span>
         </div>
@@ -134,7 +134,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
           {visita.procedimientos.length} Procedures
         </span>
         <span className="ml-auto shrink-0 text-right">
-          <span className="text-[10px] tracking-wide text-ink-faint uppercase">Total </span>
+          <span className="text-[10px] tracking-wide text-ink-muted uppercase">Total </span>
           <span className="text-dash-blue text-[15px] font-bold">{visita.total}</span>
         </span>
       </div>

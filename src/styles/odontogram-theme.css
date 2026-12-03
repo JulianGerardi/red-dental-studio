@@ -763,7 +763,7 @@
    `.is-active` -una pone el texto en blanco, la otra (más abajo en la
    hoja, misma especificidad) lo vuelve a poner casi negro sobre el mismo
    fondo azul-. Se repone el blanco. */
-.odonto-embed .perio-overlay-switch-btn.is-active {
+.odonto-embed button.perio-overlay-switch-btn.is-active {
   color: #fff;
 }
 
@@ -818,15 +818,15 @@
 
 /* Periodontal Status con los colores de red.dev: cada chip con el borde de su medida (activo, relleno) y un punto del
    mismo color en cada fila (`PeriodontalTabs`). Ver clinical-mode.md (2026-11-28, segunda vuelta). */
-.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='none'] { --medida: #3b7bff; }
-.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd'] { --medida: #3b82f6; }
-.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cal'] { --medida: #8b5cf6; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='none'] { --medida: var(--color-dash-blue); } /* blanco encima a 4,5:1 (accesibilidad.md) */
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd'] { --medida: #2563eb; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cal'] { --medida: #7c3aed; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='gr'] { --medida: #38bdf8; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cairo'] { --medida: #0369a1; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='kg'] { --medida: #a16207; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='bop'] { --medida: #dc2626; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='plaque'] { --medida: #38bdf8; }
-.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pi'] { --medida: #6366f1; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pi'] { --medida: #4f46e5; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='gi'] { --medida: #84cc16; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='mpi'] { --medida: #94a3b8; }
 .odonto-embed .perio-overlay-switch-btn[data-overlay-layer='mbi'] { --medida: #78716c; }
@@ -841,6 +841,10 @@
   background: var(--medida);
   border-color: var(--medida);
   color: #fff;
+}
+/* Las medidas de color claro llevan el texto oscuro de los chips inactivos: blanco encima no llega a 4,5:1 (accesibilidad.md). */
+.odonto-embed .perio-overlay-switch-btn:is([data-overlay-layer='gr'], [data-overlay-layer='plaque'], [data-overlay-layer='gi'], [data-overlay-layer='pd5'], [data-overlay-layer='mpi']).is-active {
+  color: #1e2a3a;
 }
 .odonto-embed .perio-measure-dot {
   flex: none;

@@ -72,7 +72,7 @@ export function Decisiones({ archivo, max }: { archivo: string; max?: number }) 
           <p className="m-0 text-[13px] leading-relaxed text-ink">{x.texto}</p>
           {x.codigo && (
             <p className="m-0 mt-1.5 truncate font-mono text-[11px] text-ink-muted" title={x.codigo}>
-              <span className="text-ink-faint">line {x.linea} · </span>{x.codigo}
+              <span className="text-ink-muted">line {x.linea} · </span>{x.codigo}
             </p>
           )}
         </li>

@@ -59,7 +59,7 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
         <p className="truncate text-[11px] font-medium text-ink-muted">{p.grupo} · {p.procedimientos} procedures</p>
         <p className="group-hover:underline mt-1 text-[13px] font-bold text-dash-blue">{p.nombre}</p>
         <span className="mt-2.5 block"><BarraAvance valor={progreso} label={`${p.nombre} progress`} tono={cerrado(p) ? 'caido' : undefined} /></span>
-        <p className="mt-1.5 text-[11px] text-ink-faint">Overall completion: {progreso}% · {p.completados} of {p.procedimientos} completed</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">Overall completion: {progreso}% · {p.completados} of {p.procedimientos} completed</p>
       </div>
 
       <footer className="flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">

@@ -74,7 +74,7 @@ export function DientesSuperficies({ denticion, onDenticion, dientes, onDientes,
                       </button>
                     ))}
                   </span>
-                ) : <span className="text-[12px] text-ink-faint">No teeth selected</span>}
+                ) : <span className="text-[12px] text-ink-muted">No teeth selected</span>}
               </div>
             ))}
           </div>

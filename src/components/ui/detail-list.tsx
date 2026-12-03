@@ -19,7 +19,7 @@ export function ListaDetalle({ titulo, lado, pie, children }: { titulo: string; 
       {pie && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-4">{pie}</div>
-          <span className="text-[11px] text-ink-faint">Read-only summary</span>
+          <span className="text-[11px] text-ink-muted">Read-only summary</span>
         </div>
       )}
     </div>
@@ -78,7 +78,7 @@ export function MasItems({ label, children, abierto: inicial = false }: { label:
 }
 
 /** La fila queda aunque no haya nada, y lo dice: así se sabe que no hay, no que no cargó. */
-export const Vacio = ({ children }: { children: ReactNode }) => <p className="flex min-h-6 items-center text-[12px] text-ink-faint">{children}</p>
+export const Vacio = ({ children }: { children: ReactNode }) => <p className="flex min-h-6 items-center text-[12px] text-ink-muted">{children}</p>
 
 /** Nota chica debajo de un dato, para aclarar qué mide (por ejemplo, un saldo de la transacción y no de la cuenta). */
 export const NotaDetalle = ({ children }: { children: ReactNode }) => <p className="mt-2 text-[11px] leading-[1.5] text-ink-muted">{children}</p>

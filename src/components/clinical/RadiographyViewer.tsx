@@ -42,7 +42,7 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
   const subida = PLACAS_SUBIDAS.get(id)
   if (subida?.tipo === 'application/pdf') {
     return (
-      <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-muted text-ink-muted">
+      <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-muted text-ink-medium">
         <FileText className={chica ? 'size-5' : 'size-10'} strokeWidth={1.5} />
         {!chica && <span className="text-[12px] font-medium">PDF document</span>}
       </span>

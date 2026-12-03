@@ -236,7 +236,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
                 <span
                   className={cn(
                     'flex size-6 shrink-0 items-center justify-center self-start rounded-full text-[11px] font-semibold md:text-[12px]',
-                    mismoDia(d, hoy) ? 'bg-dash-blue text-white' : fuera ? 'text-ink-faint' : 'text-ink',
+                    mismoDia(d, hoy) ? 'bg-dash-blue text-white' : fuera ? 'text-ink-muted' : 'text-ink',
                   )}
                 >
                   {d.getDate()}
@@ -285,7 +285,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
               {DIAS_CORTOS[diaAbierto.getDay()]} {diaAbierto.getDate()}
             </p>
             {delDia.length === 0 ? (
-              <p className="mt-2 text-xs text-ink-faint">No appointments on this day.</p>
+              <p className="mt-2 text-xs text-ink-muted">No appointments on this day.</p>
             ) : (
               <div className="mt-2 flex flex-col gap-2">
                 {delDia.map(({ e, j }) => (

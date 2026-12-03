@@ -9,7 +9,7 @@ export type ResultadoBadge = 'ok' | 'no'
 export type EstadoBadge = 'active' | 'inactive' | 'disabled'
 
 const TONO: Record<ResultadoBadge, Record<EstadoBadge, string>> = {
-  ok: { active: 'bg-green text-white', inactive: 'bg-status-ok-muted text-status-ok-strong', disabled: 'bg-surface-muted text-line-strong' },
+  ok: { active: 'bg-green-deep text-white dark:bg-green', inactive: 'bg-status-ok-muted text-status-ok-strong', disabled: 'bg-surface-muted text-line-strong' },
   no: { active: 'bg-required text-white', inactive: 'bg-status-bad-muted text-status-bad-strong', disabled: 'bg-surface-muted text-line-strong' },
 }
 const TAMANO = {

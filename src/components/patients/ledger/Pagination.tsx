@@ -18,7 +18,7 @@ export function Pagination({
         aria-label="Previous page"
         disabled={pagina === 1}
         onClick={() => mover(-1)}
-        className="flex size-7 items-center justify-center rounded-md text-ink-faint transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronLeft className="size-4" />
       </button>
@@ -41,7 +41,7 @@ export function Pagination({
         aria-label="Next page"
         disabled={pagina === paginas}
         onClick={() => mover(1)}
-        className="flex size-7 items-center justify-center rounded-md text-ink-faint transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronRight className="size-4" />
       </button>

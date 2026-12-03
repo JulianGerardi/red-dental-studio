@@ -73,7 +73,7 @@ export const TARJETA_CON_BARRA = `${TARJETA_INTERNA} border-l-[3px]`
 export const CHIP_OPCION = 'h-7 rounded-md border px-3 text-[11px] font-medium transition-colors'
 export const CHIP_OPCION_LIBRE = 'border-line bg-surface text-ink hover:bg-surface-muted'
 export const SELECCIONADO = 'border-dash-blue bg-dash-blue text-white hover:bg-dash-blue-hover'
-export const TARJETA_SELECCIONADA = 'bg-dash-count-bg shadow-inner-card hover:bg-dash-count-bg'
+export const TARJETA_SELECCIONADA = 'bg-dash-count-bg shadow-inner-card hover:bg-dash-count-bg [&_.text-ink-muted]:text-ink-medium'
 
 /* Botón de ícono que al pasar el mouse (o con el foco) muestra su caja y se abre con el texto adentro: Exit clinical Mode,
    Overwiev y las acciones del examen en Clinical Mode. El texto va en un span con ETIQUETA_EXPANDIBLE. */
