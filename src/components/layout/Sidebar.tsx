@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
 import logoBlanco from '@/assets/logo-confidentally-blanco.png'
+import nombreBlanco from '@/assets/nombre-confidentally-blanco.png'
 
 /* Botón de ícono sobre el azul del logo. */
 const BOTON_LOGO = 'flex size-8 shrink-0 items-center justify-center rounded-md text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70'
@@ -149,9 +150,9 @@ export function Sidebar({
                 onClick={onToggle}
                 aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
                 aria-expanded={expanded}
-                className={cn(BOTON_LOGO, 'group relative', expanded && '-mx-2')}
+                className={cn(BOTON_LOGO, 'group relative', expanded && '-ml-[11px] size-7')}
               >
-                <img src={logoBlanco} alt="" className="size-5 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                <img src={logoBlanco} alt="" className={cn(expanded ? 'size-7' : 'size-5', 'group-hover:opacity-0 group-focus-visible:opacity-0')} />
                 {expanded
                   ? <PanelLeftClose className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
                   : <PanelLeftOpen className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />}
@@ -162,11 +163,10 @@ export function Sidebar({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <img src={logoBlanco} alt="" className="size-5 shrink-0" />
+          <img src={logoBlanco} alt="" className={cn(expanded ? 'size-7' : 'size-5', 'shrink-0')} />
         )}
-        <span className={cn('font-marca text-sm font-semibold', expanded ? '' : 'md:hidden')}>
-          Confidentally
-        </span>
+        {/* Abierto, con las proporciones del logo horizontal: la C 4 veces el alto del nombre y casi pegada (header-sidebar.md). */}
+        <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[11px] h-auto w-[123px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
       <nav

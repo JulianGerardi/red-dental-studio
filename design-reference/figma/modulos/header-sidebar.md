@@ -409,17 +409,17 @@ texto en Inter al lado de la "C":
   salen de la "C" a color oficial.
 - Sin tocar: el logo dentro de los mails (ya era el oficial) y textos como "Powered by Confidentally" o el copyright.
 
-### El nombre del menú con la letra de la marca (2026-12-03)
+### El logo del menú con la estructura del horizontal (2026-12-03)
 
-Julián: "en el menú usamos el mismo tamaño tipográfico pero utilizamos la tipografía de Confidentally". Se probaron el nombre
-oficial en imagen (a 112, 120 y 87 px) y el horizontal oficial completo (48 px): en imagen las letras, muy espaciadas, quedan
-"estiradas" a ese tamaño, y el horizontal agranda demasiado la "C". Pidió volver a "la medida y prolijidad" de la primera
-versión, con la "C" que pliega el menú.
+Julián pidió el nombre del menú en la letra de la marca. Se probaron el nombre oficial en imagen (112, 120 y 87 px), el
+horizontal oficial completo (48 px) y "Confidentally" en Montserrat (la letra del logo: el ancho de cada letra coincide con un
+error de 0,29 contra 0,58 de Gotham). Al final pasó un ejemplo de cómo debe quedar ("tamaño, proporciones del logo") y pidió
+sacar Montserrat y usar el nombre oficial en blanco, en el mismo lugar.
 
-- La letra del logo es **Montserrat** ("CONFIDENT" Light, "ALLY" Bold): el ancho de cada letra del logo oficial coincide con
-  un error de 0,29 en las 13 letras, contra 0,58 de Gotham.
-- Token nuevo `--font-marca` (`font-marca`) en `index.css`, con Montserrat 300/600/700 cargada junto a Inter. Se usa **sólo**
-  para el nombre de la marca; el resto de la app sigue en Inter.
-- Sidebar: igual que la primera versión (la "C" blanca de 20 px como botón de plegar, con el ícono al pasar, y "Confidentally"
-  a 14 px semibold), sólo que el nombre va en `font-marca`. Termina en x 148 de los 176 px.
-- La estructura del logo horizontal a color (`logo-horizontal-color.png`): la "C" mide ~4,1 veces el alto de las letras.
+- **Estructura del ejemplo** (la misma que el horizontal a color del login): la "C" mide ~4,1 veces el alto del nombre, el
+  nombre es ~4,4 veces el alto de la "C" de ancho y los separa ~0,1 del alto de la "C".
+- Escalado a los 176 px del menú abierto: la "C" de **28 px** (x 15 a 39), el nombre blanco oficial
+  (`src/assets/nombre-confidentally-blanco.png`) de **123 px** de ancho (~7 px de alto, x 42 a 165), centrados en el alto.
+- La "C" sigue siendo el botón de plegar: abierto, el botón mide lo mismo que la "C" (`size-7`) para que el fondo al pasar no
+  pise el nombre, y muestra el ícono de plegar. Plegado, la "C" de 20 px como siempre y el nombre se oculta.
+- No se carga ninguna fuente nueva.
