@@ -1,1 +1,1 @@
-claude/menu-tipografia c886a52bdac7f1111b071188081cf59dd09845ae
+claude/menu-tipografia 881d3c7cbd9ff1c138f84eabe828891c7f61932d
