@@ -1,1 +1,1 @@
-claude/tabla-locations 9409052f1eea79dd5f9301f15a3685677996ed0b
+claude/perfil-usuario 881aef132739b4a436cf0972dcd2192a3a6d2d47
