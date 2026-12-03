@@ -164,7 +164,7 @@ export function Sidebar({
         ) : (
           <img src={logoBlanco} alt="" className="size-5 shrink-0" />
         )}
-        <span className={cn('text-sm font-semibold', expanded ? '' : 'md:hidden')}>
+        <span className={cn('font-marca text-sm font-semibold', expanded ? '' : 'md:hidden')}>
           Confidentally
         </span>
       </div>
