@@ -1070,8 +1070,8 @@ pieza (`PendingTaskList` → `TaskRow`) sirve al Dashboard y al Patient Dashboar
   teclado. El detalle de la Lab Order se ve en *Read-only mode*.
 - **Encuentro abierto** = In progress u On hold. En el Dashboard sale del día: el paciente en el sillón (`enCurso`) o en
   pausa en la Waiting Room. En el Patient Dashboard es el encuentro de la ficha (`lib/encuentro`).
-- **Colores de red.dev:** Pending naranja, Requested azul, Fulfilled rojo. *Expired date* cuando la fecha ya pasó, salvo
-  en la Clinical Note; la fecha de vencimiento va siempre en rojo. La Clinical Note dice *Completed* en lugar de
+- **Colores:** Pending naranja, Requested azul, Fulfilled verde (en red.dev es rojo; cambió el 2026-12-03, ver abajo). Sin
+  pill *Expired date*: debajo de la fecha dice *Expired* o *Expires*; la fecha de vencimiento va siempre en rojo. La Clinical Note dice *Completed* en lugar de
   *Register*.
 - **Datos:** cada tarea tiene id, paciente, provider y estado de su tipo. En el día de la demo hay tareas de Olivia
   Brooks y Charlotte Reed (en el sillón), Henry Richardson (en pausa), Sophia Collins y James Foster (no llegaron): se ven
@@ -1382,3 +1382,17 @@ nombre (como `ui/fecha`). Eligió **A**.
 - Los contadores ya no tienen tooltip (ver `figma/README.md`, "Feedback de Abril", 2026-12-03).
 - Se sacó el ⓘ de *Appointments* en la tira de arriba: se entiende solo. Quedan los de *Waiting room* y *Open encounters*.
 - El mismo rótulo en el Dashboard de fondo del Login.
+
+## Pending task: sin la pill Expired date, Expired / Expires y Fulfilled en verde (2026-12-03)
+
+Propuesta de Julián, con una maqueta HTML para el funcionamiento (los filtros, las pestañas y la estética quedan como estaban).
+
+- **Sin la pill *Expired date*** en la línea del título (`TaskRow`) ni en `PendingTaskCard`: repetía lo que dice la fecha en
+  rojo, y no es un estado como Pending o Fulfilled.
+- **Debajo de la fecha**, que sigue en rojo: *Expired* si ya venció, *Expires* si no (antes *Expiration date*). Se mide por
+  la fecha para todos los tipos, la Clinical Note incluida (`diasParaVencer`, contra el día del Dashboard).
+- **Tooltip** al pasar el mouse o llegar con el teclado: *Expired 256 days ago*, *Expires today*, *Expires in 17 days*.
+  Siempre en días. Es el `ui/tooltip` de la app.
+- **Fulfilled en verde** (`TONO_ESTADO`): el rojo queda para estados negativos (Rejected, Cancelled). Es el mismo verde que
+  Fulfilled en los turnos.
+- El hueco del documento y el del ⋮ ya estaban reservados en todas las filas (2026-11-24).

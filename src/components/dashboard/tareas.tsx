@@ -26,7 +26,7 @@ export const PESTANA_TAREA: Record<string, string> = { 'Lab orders': 'Lab order'
 
 /* Un color por estado, el mismo en Pending Task, en las tres tablas de Clinical Mode y en sus fichas. */
 export const TONO_ESTADO: Record<string, PillTone> = {
-  Pending: 'warning', Requested: 'info', Delayed: 'warning', Fulfilled: 'danger', Active: 'success', Delivered: 'success',
+  Pending: 'warning', Requested: 'info', Delayed: 'warning', Fulfilled: 'success', Active: 'success', Delivered: 'success',
   Completed: 'success', Rejected: 'danger', Cancelled: 'danger', Expired: 'neutral',
 }
 

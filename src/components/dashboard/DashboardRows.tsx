@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ACCION_TURNO, ANILLO_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
@@ -8,6 +8,7 @@ import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
@@ -132,11 +133,13 @@ const ICONO_TAREA: Record<string, LucideIcon> = {
   'Clinical note': ClipboardList, 'Lab orders': FlaskConical, Prescriptions: Pill, Referrals: Send,
 }
 
-/* Expired date si la fecha ya pasó, como red.dev; la Clinical Note no lo lleva (dashboard.md, 2026-11-20). */
-const vencida = (t: PendingTask, hoy: Date) => {
+/* Días hasta el vencimiento, negativo si ya pasó: Expired / Expires y el tooltip (dashboard.md, 2026-12-03). */
+const diasParaVencer = (t: PendingTask, hoy: Date) => {
   const f = new Date(t.expiration)
-  return t.kind !== 'Clinical note' && !Number.isNaN(f.getTime()) && f < new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
+  return Number.isNaN(f.getTime()) ? null : Math.round((f.getTime() - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 864e5)
 }
+const dias = (n: number) => `${n} day${n === 1 ? '' : 's'}`
+const cuandoVence = (d: number) => (d < 0 ? `Expired ${dias(-d)} ago` : d === 0 ? 'Expires today' : `Expires in ${dias(d)}`)
 
 type PropsTarea = {
   task: PendingTask
@@ -148,11 +151,12 @@ type PropsTarea = {
 
 /* Una tarea con el diseño de Pending documents (Julián, 2026-10-19): el ícono del tipo en su cuadrado, el tipo con su
    estado en pills, quién y cuándo se registró abajo, el vencimiento a la derecha, el PDF, Complete this Task y el ⋮.
-   El PDF sólo si ya hay documento y Expired date sólo si venció, como red.dev (dashboard.md, 2026-11-20). Va adentro de la lista
+   El PDF sólo si ya hay documento, como red.dev (dashboard.md, 2026-11-20). Va adentro de la lista
    con divisores de PendingTaskList. Ver design-reference/figma/modulos/dashboard.md. */
 export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
   const Icono = ICONO_TAREA[task.kind] ?? ClipboardList
-  const expirada = vencida(task, hoy)
+  const faltan = diasParaVencer(task, hoy)
+  const expirada = faltan !== null && faltan < 0
   const fecha = task.kind === 'Clinical note' ? 'Completed' : 'Register'
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
@@ -162,7 +166,6 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold text-ink">{task.kind}</span>
           <PillTag tone={TONO_ESTADO[task.state] ?? 'info'} size="sm">{task.state}</PillTag>
-          {expirada && <PillTag tone="warning" size="sm"><TriangleAlert className="mr-1 size-2.5" />Expired date</PillTag>}
         </span>
         <span className="block truncate text-[12px] text-ink-muted" title={task.person}>
           {task.person}{task.provider ? ` · ${task.provider}` : ''} · {fecha} {task.register}
@@ -170,10 +173,17 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
       </span>
       {/* En celular el vencimiento, el PDF y el ⋮ van en un renglón y Complete this task abajo a lo ancho, como PendingTaskCard (README, Responsive, 2026-12-01). */}
       <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:shrink-0">
-        <span className="mr-auto flex flex-col gap-0.5 sm:mr-0 sm:items-end sm:text-right">
-          <span className="text-dash-bad-fg text-[12px] font-semibold tabular-nums">{task.expiration}</span>
-          <span className="text-[11px] text-ink-muted">Expiration date</span>
-        </span>
+        <TooltipProvider delayDuration={150}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span tabIndex={faltan === null ? undefined : 0} className="mr-auto flex flex-col gap-0.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue sm:mr-0 sm:items-end sm:text-right">
+                <span className="text-dash-bad-fg text-[12px] font-semibold tabular-nums">{task.expiration}</span>
+                <span className="text-[11px] text-ink-muted">{expirada ? 'Expired' : 'Expires'}</span>
+              </span>
+            </TooltipTrigger>
+            {faltan !== null && <TooltipContent side="top">{cuandoVence(faltan)}</TooltipContent>}
+          </Tooltip>
+        </TooltipProvider>
         {/* Sin documento queda el hueco: Complete this Task no se corre de una fila a otra. */}
         {task.pdf === false ? <span className="size-7 shrink-0" aria-hidden /> : (
           <Button
