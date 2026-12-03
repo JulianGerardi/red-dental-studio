@@ -111,7 +111,6 @@ export function CarrierForm({ carrier, onGuardar }: { carrier: Aseguradora; onGu
   const [intentado, setIntentado] = useState(false)
   const [numeros, setNumeros] = useState(false)
   const set = <K extends keyof Aseguradora>(k: K) => (v: Aseguradora[K]) => setD((p) => ({ ...p, [k]: v }))
-  const cambiado = JSON.stringify(d) !== JSON.stringify(carrier)
 
   const faltan = {
     formato: !d.formato, dias: d.diasResolucion <= 0, email: !d.email.trim(),
@@ -160,7 +159,7 @@ export function CarrierForm({ carrier, onGuardar }: { carrier: Aseguradora; onGu
       </Card>
       <div className="flex justify-between gap-3">
         <Button variant="secondary" onClick={() => navigate(LISTA_CARRIERS)}>Cancel</Button>
-        <Button disabled={!cambiado} onClick={guardar}>Save</Button>
+        <Button onClick={guardar}>Save</Button>
       </div>
 
       {numeros && (

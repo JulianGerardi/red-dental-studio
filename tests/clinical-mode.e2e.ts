@@ -39,8 +39,9 @@ test('Surfaces aparece sólo con un procedimiento de diente + superficie', async
   await drawer.getByRole('button', 'D2140 on surface').tap()
   await drawer.getByRole('button', /Next step/).tap()
   await expect(drawer.getByText('Apply to unset')).toBeVisible()
-  // Surfaces es el último paso antes de guardar: el botón ya dice Save.
-  await expect(drawer.getByRole('button', /^Save/)).toBeDisabled()
+  // Surfaces es el último paso antes de guardar: el botón ya dice Save y, sin superficie, avisa qué falta.
+  await drawer.getByRole('button', /^Save/).tap()
+  await expect(drawer.getByText('Select at least one surface.')).toBeVisible()
   await drawer.getByRole('checkbox', 'Occlusal').tap()
   await drawer.getByRole('button', /^Save/).tap()
   await expect(screen.getByText(/D2140 charted as planned/)).toBeVisible()
@@ -122,7 +123,7 @@ test('Periodontal: el examen de octubre trae su sondaje y New exam arranca en bl
   // New exam abre un borrador en blanco: el examen existe recién con Save measures (red.dev).
   await screen.getByRole('button', 'New exam').tap()
   await expect(screen.getByRole('button', 'Add Condition')).toHaveCount(0)
-  await screen.getByRole('button', 'Save measures').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText(/Periodontal exam saved on/)).toBeVisible()
   await screen.getByRole('button', 'Periodontal summary').tap()
   await expect(screen.getByText('26.7%')).toHaveCount(0)
@@ -140,14 +141,15 @@ test('CC y TR siguen a los workflows de Treatment: completar Triage pone TR en v
 
   // Sin encuentro se contesta pero no se guarda (red.dev: "Encounter required").
   await expect(screen.getByText('Encounter required')).toBeVisible()
-  await expect(screen.getByRole('button', 'Save Step')).toBeDisabled()
+  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
   await screen.getByRole('button', /Start encounter/).first().tap()
   await expect(screen.getByText('Encounter required')).toHaveCount(0)
-  await expect(screen.getByRole('button', 'Save Step')).toBeDisabled()
+  await screen.getByRole('button', 'Save').tap()
+  await expect(screen.getByText('Answer the required questions to save this step.')).toBeVisible()
   for (const pregunta of [/traveled/, /first visit/, /unsafe/, /in any danger/, /alcohol/, /dental emergency/]) {
     await screen.getByRole('group', pregunta).getByRole('button', 'No').tap()
   }
-  await screen.getByRole('button', 'Save Step').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Triage completed.')).toBeVisible()
   await expect(screen.getByRole('button', 'Triage: completed').first()).toBeVisible()
 })
@@ -431,7 +433,8 @@ test('Cancel encounter pide un motivo y saca el botón', async ({ app, screen })
   await screen.getByRole('button', 'Encounter options').tap()
   await screen.getByRole('menuitem', /Cancel encounter/).tap()
   const dialogo = screen.getByRole('dialog', 'Cancel encounter')
-  await expect(dialogo.getByRole('button', 'Confirm')).toBeDisabled()
+  await dialogo.getByRole('button', 'Confirm').tap()
+  await expect(dialogo.getByText('A reason is required.')).toBeVisible()
   await dialogo.getByRole('button', 'Reason').tap()
   await dialogo.getByRole('button', 'Patient illness').tap()
   await dialogo.getByRole('button', 'Confirm').tap()
@@ -501,7 +504,8 @@ test('End Encounter registra fases en orden, completa antes de tiempo y cierra e
    BMI se calcula y Save lo suma a Vital measures (2026-11-29). */
 test('Vitals: categorías de Jira, BMI calculado y Save al historial', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode?tab=Vitals')
-  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+  await screen.getByRole('button', 'Save').tap()
+  await expect(screen.getByText('Enter at least one measurement to save.')).toBeVisible()
 
   await screen.getByRole('textbox', 'Systolic').fill('135')
   await screen.getByRole('textbox', 'Diastolic').fill('85')

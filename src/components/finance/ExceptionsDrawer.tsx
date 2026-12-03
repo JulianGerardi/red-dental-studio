@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
-import { Plus, SearchX, Trash2, X } from 'lucide-react'
+import { Plus, SearchX, Trash2 } from 'lucide-react'
 import { DrawerActions, DrawerSection, DrawerStep } from '@/components/ui/drawer'
 import { ModalShell, SearchField, SelectField, TextArea, TextField } from '@/components/patients/form'
 import { Button } from '@/components/ui/button'
@@ -105,7 +105,7 @@ export function ExceptionsDrawer({ excepciones, onClose, onGuardar, agregando = 
         description={bajada}
         onClose={onClose}
         width="max-w-[720px]"
-        footer={<Button variant="secondary" className="w-full" onClick={onClose}><X /> Cancel</Button>}
+        footer={<Button variant="secondary" className="w-full" onClick={onClose}>Cancel</Button>}
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">

@@ -182,7 +182,7 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
             onClick={() => onAccion?.(task, 'PDF')}
           >
             <FileText />
-            <Globo n={1} punto sinTooltip texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
+            <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
           </Button>
         )}
         <Button size="sm" className="order-last w-full shrink-0 sm:order-none sm:w-auto" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>

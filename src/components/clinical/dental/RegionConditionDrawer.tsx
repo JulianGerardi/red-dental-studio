@@ -43,7 +43,7 @@ export function RegionConditionDrawer({
   const condition = REGION_CONDITIONS.find((c) => c.code === code) ?? null
   const pasos = ['Condition', 'Descriptors']
 
-  const listo = !!condition && regions.length > 0
+  const falta = !regions.length ? 'Select at least one area on the chart.' : !condition ? 'Select a condition.' : null
   function guardar() {
     if (!condition || !regions.length) return
     onSave({ condition, regions, descriptors })
@@ -52,7 +52,7 @@ export function RegionConditionDrawer({
   const footer = (
     <DrawerActions
       step={paso} total={pasos.length} onNext={() => setPaso(1)} onBack={() => setPaso(0)} onCancel={onClose}
-      onSave={guardar} nextDisabled={!listo} saveDisabled={!listo}
+      onSave={guardar} nextMissing={falta} saveMissing={falta}
       nextLabel="Select descriptors"
     />
   )

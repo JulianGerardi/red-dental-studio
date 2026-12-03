@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CircleCheck, CircleX, ClipboardList, Download, Eye, Lock } from 'lucide-react'
+import { CircleCheck, CircleX, ClipboardList, Eye, Lock } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
@@ -160,7 +160,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
           </>
         )}
         /* Como red.dev: apagado hasta elegir alguna nota; el pie dice cuántas van elegidas. */
-        actions={<Button variant="secondary" size="md" disabled={!elegidos.length} onClick={bajar}><Download /> Download{elegidos.length > 0 && ` (${elegidos.length})`}</Button>}
+        actions={<Button variant="secondary" size="md" disabled={!elegidos.length} onClick={bajar}>Download{elegidos.length > 0 && ` (${elegidos.length})`}</Button>}
         pageSize={10}
         empty={encuentros.length === 0
           ? { icon: ClipboardList, title: 'No encounters yet', detail: "This patient's encounters and their clinical notes will show up here." }

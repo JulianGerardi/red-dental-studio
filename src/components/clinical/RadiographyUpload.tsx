@@ -1,6 +1,7 @@
 import { Button, buttonClasses } from '@/components/ui/button'
 import { ICONO_TACHO } from '@/lib/estilos'
 import { useState } from 'react'
+import { Alert } from '@/components/ui/alert'
 import { CircleCheck, FileText, Trash2, LoaderCircle } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 
@@ -33,6 +34,7 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
   existentes?: { nombre: string; bytes: number }[]
 }) {
   const [archivos, setArchivos] = useState<Archivo[]>([])
+  const [intentado, setIntentado] = useState(false)
   const [url, setUrl] = useState('')
   const [sobre, setSobre] = useState(false)
   const [trayendo, setTrayendo] = useState(false)
@@ -168,11 +170,14 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
 
       {/* En el frame Cancel y Save ocupan media pantalla cada uno; se mantienen juntos y al pie, como en el resto del
           sistema. Save pide al menos una imagen lista (CON-1657) y espera a las que se están leyendo. */}
+      {intentado && !listos.length && !subiendo && <Alert tone="danger" title="Uncompleted fields">Add at least one image to save the exam.</Alert>}
       <div className="flex flex-nowrap items-center justify-end gap-3">
         <Button variant="secondary" onClick={onCancel}>Cancel</Button>
+        {/* Sólo espera mientras se leen las imágenes; sin ninguna, avisa (figma/README.md, "Botón Save e íconos", 2026-12-03). */}
         <button
-          disabled={!listos.length || subiendo}
+          disabled={subiendo}
           onClick={() => {
+            if (!listos.length) return setIntentado(true)
             onSave(listos.map((a) => ({ nombre: a.nombre, bytes: a.bytes, tipo: a.tipo, src: a.src! })))
             aviso.ok('Success: The exam has been successfully saved.')
           }}

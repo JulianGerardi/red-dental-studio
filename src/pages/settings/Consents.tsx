@@ -27,7 +27,7 @@ import { Alert } from '@/components/ui/alert'
    Opción 1 de las tres que planteó Julián para el flujo de consentimientos
    -la única con diseño de Figma-. Reusa piezas del sistema: Pill para los
    estados, el mismo anillo azul de fila seleccionada que usa `Seleccionable`
-   en TreatmentPlanPicker.tsx, y SelectField para "Current title" -mismo
+   en TreatmentPlanPicker.tsx, y SelectField para "Title" -mismo
    quirk que "First name" en Employees.tsx: acá los campos son choices, no
    texto libre-.
 
@@ -451,7 +451,7 @@ export function EditorTemplate({ actual, borrador, onBorrador, intentado, onCanc
       )}
 
       <SelectField
-        label="Current title"
+        label="Title"
         required
         options={TITULOS_SUGERIDOS}
         value={borrador.titulo}

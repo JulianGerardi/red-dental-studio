@@ -16,7 +16,7 @@ export function CancelAppointmentDialog({ nombre, onConfirm, onCancel }: {
   return (
     <ConfirmDialog
       title="Cancel this appointment?" tone="danger" confirmLabel="Cancel appointment" cancelLabel="Keep appointment"
-      confirmDisabled={!motivo} onConfirm={() => onConfirm(motivo)} onCancel={onCancel}
+      confirmMissing={!motivo && 'A reason is required.'} onConfirm={() => onConfirm(motivo)} onCancel={onCancel}
     >
       <div className="flex flex-col gap-3">
         <p>{nombre}'s appointment will be cancelled and the time slot freed. Select the reason for canceling it.</p>

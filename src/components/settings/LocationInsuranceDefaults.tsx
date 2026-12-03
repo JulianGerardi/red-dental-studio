@@ -188,7 +188,7 @@ export function LocationInsuranceDefaults({ locId, onDirtyChange }: { locId: str
       {/* Un solo guardado para toda la pestaña, al final, como Information. */}
       <div className="flex flex-wrap items-center justify-end gap-3">
         {sucio && <span className="mr-auto text-xs font-medium text-warn-fg">Unsaved changes</span>}
-        <FormFooter onCancel={cancelar} onSave={guardar} saveLabel="Save changes" />
+        <FormFooter onCancel={cancelar} onSave={guardar} />
       </div>
 
       {eligiendo === 'billing' && (

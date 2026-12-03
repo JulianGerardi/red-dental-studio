@@ -143,11 +143,10 @@ export function EncabezadoEditor({ titulo, activo, estado, extra }: { titulo: st
 }
 
 /* El pie del editor, fijo abajo mientras se baja: a la izquierda lo que no cierra (Preview), a la derecha Cancel y Save. */
-export function PieEditor({ izquierda, onCancelar, onGuardar, guardarDeshabilitado, etiquetaGuardar = 'Save', secundario }: {
+export function PieEditor({ izquierda, onCancelar, onGuardar, etiquetaGuardar = 'Save', secundario }: {
   izquierda?: ReactNode
   onCancelar: () => void
   onGuardar: () => void
-  guardarDeshabilitado?: boolean
   /** Otra acción principal: Publish en el Draft de un fee schedule. */
   etiquetaGuardar?: string
   /** Entre Cancel y la principal: Save draft. */
@@ -160,7 +159,7 @@ export function PieEditor({ izquierda, onCancelar, onGuardar, guardarDeshabilita
       <div className="flex min-w-0 flex-1 flex-wrap gap-3 sm:flex-none sm:flex-nowrap">
         {secundario && <div className="w-full *:w-full sm:order-2 sm:w-auto">{secundario}</div>}
         <Button variant="secondary" className="flex-1 px-3 sm:order-1 sm:flex-none sm:px-6" onClick={onCancelar}>Cancel</Button>
-        <Button className="flex-1 px-3 sm:order-3 sm:flex-none sm:px-6" disabled={guardarDeshabilitado} onClick={onGuardar}>{etiquetaGuardar}</Button>
+        <Button className="flex-1 px-3 sm:order-3 sm:flex-none sm:px-6" onClick={onGuardar}>{etiquetaGuardar}</Button>
       </div>
     </div>
   )

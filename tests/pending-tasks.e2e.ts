@@ -94,7 +94,8 @@ test('Complete this Task abre la Clinical Note; se firma con el login y Back to 
 
   await screen.getByRole('button', 'Sign clinical note').tap()
   const login = screen.getByRole('dialog', 'Login to sign document')
-  await expect(login.getByRole('button', 'Sign')).toBeDisabled()
+  await login.getByRole('button', 'Sign').tap()
+  await expect(login.getByText('Enter your email and password to sign.')).toBeVisible()
   await login.getByPlaceholder('example@example.com').fill('sarah@example.com')
   await login.getByPlaceholder('Enter password').fill('secret')
   await login.getByRole('button', 'Sign').tap()

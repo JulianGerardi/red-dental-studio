@@ -321,7 +321,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
   const filas = PROCEDIMIENTOS.filter((p) => `${p.code} ${p.label}`.toLowerCase().includes(q.trim().toLowerCase()))
 
   const pie = !edita || pestana === 'Assignments' ? null
-    : modo === 'scheduled' ? <PieEditor onCancelar={cancelar} onGuardar={guardarProgramada} etiquetaGuardar="Save changes" guardarDeshabilitado={!cambiado} />
+    : modo === 'scheduled' ? <PieEditor onCancelar={cancelar} onGuardar={guardarProgramada} />
     : (
       <PieEditor
         izquierda={modo === 'draft' && arancel && arancel.versiones.length > 0 && <Button variant="ghost" className={BOTON_BORRAR} onClick={() => setPregunta('descartar')}><Trash2 /> Discard draft</Button>}

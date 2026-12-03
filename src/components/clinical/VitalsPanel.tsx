@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Alert } from '@/components/ui/alert'
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -261,6 +262,7 @@ export function VitalsPanel() {
   }
 
   const hayAlgo = Object.values(v).some((x) => x !== null)
+  const [intentado, setIntentado] = useState(false)
   const guardar = () => {
     guardarRegistro({
       sistolica: v.systolic ?? undefined, diastolica: v.diastolic ?? undefined, respiracion: v.respiration ?? undefined,
@@ -395,9 +397,10 @@ export function VitalsPanel() {
         </section>
       </div>
 
-      {/* Se guarda con al menos una medición (CON-1575). */}
-      <div className="mt-4 flex justify-end">
-        <Button size="md" disabled={!hayAlgo} onClick={guardar}>Save</Button>
+      {/* Se guarda con al menos una medición (CON-1575); Save no se deshabilita (figma/README.md, "Botón Save e íconos", 2026-12-03). */}
+      <div className="mt-4 flex flex-col items-end gap-3">
+        {intentado && !hayAlgo && <Alert tone="danger" title="Uncompleted fields" className="w-full">Enter at least one measurement to save.</Alert>}
+        <Button size="md" onClick={() => { setIntentado(!hayAlgo); if (hayAlgo) guardar() }}>Save</Button>
       </div>
 
     </ExamLayout>

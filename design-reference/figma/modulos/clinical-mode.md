@@ -5647,3 +5647,19 @@ se recomendaron.
   profesional (`FichaFila`, ícono `User`). 336 px, como la de Scheduling. Sin fin ni duración: la visita no los tiene.
 - **La ficha de turno pierde la ✕** (Julián: redundante) en Scheduling y el Dashboard: `FichaCabecera` ya no la dibuja.
   Se cierra con Escape, tocando afuera (o el velo en el celular) o desde lo que la abrió.
+
+## Feedback de Abril: Save siempre activo y sin íconos (2026-12-03)
+
+Aplicación en Clinical Mode de la regla de `figma/README.md` ("Feedback de Abril", 2026-12-03):
+
+- New Condition, New Procedure y la condición por región: Next step / Save avisan qué falta ("Select a condition.",
+  "Select a procedure.", "Select at least one surface.", "Select at least one area on the chart.").
+- Review exam (Confirm), Cancel encounter (Confirm, "A reason is required."), Vitals ("Enter at least one measurement to
+  save."), subida de radiografías ("Add at least one image to save the exam."), firma del paciente y del proveedor, Login
+  to sign y Add addendum: el botón ya no se deshabilita; al tocarlo, el aviso dice qué falta.
+- Treatment: **Save** (antes "Save Step") avisa "Answer the required questions to save this step."; sin encuentro sigue
+  deshabilitado con su motivo (precondición, no validación). ROS/Physical: sin cambios, "No changes to save.".
+- Textos: *Save* en vez de "Save measures" (Periodontal), "Save Step", "Save addendum" y "Save notes". **Anomalía con
+  red.dev:** red dice "Save measures" y "Save addendum"; se unifica por pedido de diseño.
+- Sin íconos en los pies: Cancel, Close, Save, Edit, Sign clinical note, Patient signature, Download, Apply changes y
+  Regenerate.

@@ -18,6 +18,7 @@ export function ManageLicensesDrawer({ cuenta, onClose, onGuardar }: { cuenta: C
   const [intentado, setIntentado] = useState(false)
 
   const guardar = () => {
+    if (sinPlan) return onClose()
     setIntentado(true)
     if (error) return
     onGuardar(String(n))
@@ -37,7 +38,7 @@ export function ManageLicensesDrawer({ cuenta, onClose, onGuardar }: { cuenta: C
       description={cuenta.nombre}
       onClose={onClose}
       width="max-w-[480px]"
-      actions={<DrawerActions onCancel={onClose} onSave={guardar} saveDisabled={sinPlan} />}
+      actions={<DrawerActions onCancel={onClose} onSave={guardar} />}
     >
       <div className="flex flex-col gap-6">
       <DrawerSection title="Subscription">

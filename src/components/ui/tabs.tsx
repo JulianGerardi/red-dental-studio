@@ -95,7 +95,7 @@ export function Tabs<T extends string>({
       <>
         {Icono && <Icono aria-hidden />}
         {t.label ?? t.value}
-        {t.count !== undefined && <Globo n={t.count} texto={['item', 'items']} invertido={activa} sinTooltip />}
+        {t.count !== undefined && <Globo n={t.count} texto={['item', 'items']} invertido={activa} />}
         {t.alerta && <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', activa ? 'bg-surface ring-2 ring-field-error' : 'bg-field-error')} />}
       </>
     )

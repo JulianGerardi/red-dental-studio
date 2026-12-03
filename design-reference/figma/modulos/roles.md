@@ -113,3 +113,10 @@ Julián: Description, Permissions y Status seguían desproporcionadas; *"todo de
 Subscription history"*. Las cinco columnas quedan sin ancho fijo y se reparten el ancho por igual (corrige el punto 1 de
 arriba). *Permissions* va a la izquierda, como el resto: con columnas iguales, el número a la derecha quedaba pegado a
 *Last updated* (misma excepción que *Assignments* en Fee schedules).
+
+## Feedback de Abril: una sola pantalla (2026-12-03)
+
+- Sin pestañas General / Permissions: son dos campos, así que *General information* y *Permissions* van en cards
+  apiladas en la misma pantalla. Si falta algo, el aviso *Uncompleted fields* arriba y el error en el campo.
+- **Save** siempre activo, también sin cambios (antes "Save changes" deshabilitado hasta tocar algo). Ver
+  `figma/README.md`, "Feedback de Abril", 2026-12-03.

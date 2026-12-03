@@ -31,7 +31,7 @@ export function PendingTaskList({ tasks, limit, enCaja, llenarAlto, cargarAlScro
           if (!del.length) return null
           return (
             <section key={k} aria-label={k} className="flex flex-col gap-1.5">
-              <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{k}&nbsp;<Globo n={tasks.filter((t) => t.kind === k).length} texto={['task', 'tasks']} sinTooltip /></p>
+              <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{k}&nbsp;<Globo n={tasks.filter((t) => t.kind === k).length} texto={['task', 'tasks']} /></p>
               <ul className="shadow-hairline flex flex-col divide-y divide-line-soft rounded-lg">
                 {del.map((t, i) => <li key={t.id ?? i}><TaskRow task={t} onAccion={onAccion} hoy={hoy} /></li>)}
               </ul>

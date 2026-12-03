@@ -62,7 +62,7 @@ export function WaitingRoomList({ pacientes, ahora, limit, seleccionada, onSelec
         const cuantos = n >= total ? grupos.map((g) => g.filas.length) : repartir(grupos.map((g) => g.filas.length), n)
         return grupos.map((g, gi) => (
           <section key={g.etapa} aria-label={g.etapa} className="flex flex-col gap-2">
-            <p className="flex h-4 items-center px-0.5 text-[10px] leading-none font-semibold tracking-wide text-ink-muted uppercase">{g.etapa}&nbsp;<Globo n={g.filas.length} texto={['patient', 'patients']} sinTooltip /></p>
+            <p className="flex h-4 items-center px-0.5 text-[10px] leading-none font-semibold tracking-wide text-ink-muted uppercase">{g.etapa}&nbsp;<Globo n={g.filas.length} texto={['patient', 'patients']} /></p>
             <ul className="flex flex-col gap-4">
               {g.filas.slice(0, cuantos[gi]).map((p) => {
                 const id = `wait-${claveTurno(p)}`

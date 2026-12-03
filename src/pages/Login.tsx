@@ -62,7 +62,7 @@ export function DiaEnVivo({ slide }: { slide: number }) {
   const pantallas = [
     <>
       <StatStrip />
-      <Panel title={<>Appointments <Globo n={TURNOS.length} texto={['appointment to check in', 'appointments to check in']} sinTooltip /></>} bodyClassName="gap-0">
+      <Panel title={<>To check in <Globo n={TURNOS.length} texto={['appointment', 'appointments']} /></>} bodyClassName="gap-0">
         {turnos.map((a, i) => (
           <div key={`${a.name}${a.time}`} style={{ animationDelay: `${i * 70}ms` }} className="motion-safe:animate-[login-fila-entra_480ms_var(--ease-fluido)_both]">
             <div className={cn('grid grid-rows-[1fr]', i === 0 && slide === 0 && 'motion-safe:animate-[login-fila-sale_520ms_var(--ease-fluido)_1250ms_both]', i === 0 && slide !== 0 && 'grid-rows-[0fr] opacity-0')}>

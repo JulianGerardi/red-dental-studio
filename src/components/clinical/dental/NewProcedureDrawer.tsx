@@ -180,12 +180,14 @@ export function NewProcedureDrawer({
   const conAviso = () => actual === 'Procedure' && !!vigente && !!procedure && areaNoCoincide(procedure, vigente)
 
   /* El pie de todos los drawers (como en Confidentally 2.0): Cancel o Return a la izquierda, Next Step o Save a la derecha. */
-  const bloqueado = (actual === 'Procedure' && (!procedure || (porRegion && !regiones.length))) || (actual === 'Surfaces' && !hayAlguna)
+  const falta = actual === 'Procedure'
+    ? (!procedure ? 'Select a procedure.' : porRegion && !regiones.length ? 'Select at least one area on the chart.' : null)
+    : actual === 'Surfaces' && !hayAlguna ? 'Select at least one surface.' : null
   const footer = (
     <DrawerActions
       step={paso} total={pasos.length} onNext={() => (conAviso() ? setAvisoArea(true) : setPaso(paso + 1))} onBack={() => setPaso(paso - 1)} onCancel={onClose}
       onSave={creadoId ? vincular : () => (conAviso() ? setAvisoArea(true) : crear())}
-      nextDisabled={bloqueado} saveDisabled={bloqueado}
+      nextMissing={falta} saveMissing={falta}
     />
   )
 

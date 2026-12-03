@@ -46,7 +46,7 @@ export function ListGroup({
   const rotulo = (
     <>
       {collapsible && <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', !abierto && '-rotate-90')} />}
-      {title}<Globo n={items.length} texto={['item', 'items']} sinTooltip />
+      {title}<Globo n={items.length} texto={['item', 'items']} />
     </>
   )
   const claseRotulo = cn('flex items-center gap-1 rounded text-[11px] font-semibold tracking-wide uppercase', LIST_GROUP_TONES[tone])

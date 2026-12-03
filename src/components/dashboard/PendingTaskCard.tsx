@@ -42,7 +42,7 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
         </p>
         <Button variant="secondary" size="sm" iconOnly aria-label="Open document" title="Open PDF" className="relative">
           <FileText />
-          <Globo n={1} punto sinTooltip texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
+          <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
         </Button>
         <span className="flex shrink-0 items-center gap-1 rounded-md border border-amber-400 bg-amber-50 px-2 py-1.5 text-[11px] font-medium text-amber-700">
           <TriangleAlert className="size-3" /> Expired date

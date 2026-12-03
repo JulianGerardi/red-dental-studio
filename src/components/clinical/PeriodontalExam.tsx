@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChartColumn, Check, Plus, X } from 'lucide-react'
+import { ChartColumn, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LIENZO_CHART, TARJETA_PANEL } from '@/lib/estilos'
 import { Alert } from '@/components/ui/alert'
@@ -147,8 +147,8 @@ export function PeriodontalExam() {
 
         {borrador && (
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="md" onClick={cancelar}><X /> Cancel</Button>
-            <Button size="md" onClick={guardar}><Check /> Save measures</Button>
+            <Button variant="secondary" size="md" onClick={cancelar}>Cancel</Button>
+            <Button size="md" onClick={guardar}>Save</Button>
           </div>
         )}
       </div>
