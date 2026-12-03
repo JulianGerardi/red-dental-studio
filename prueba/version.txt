@@ -1,1 +1,1 @@
-claude/ds-logo-negro 35b2549bce3f00b0efb4be07202694ef4cc18e3b
+claude/ds-logo-negro b5456f0e14d8c40fbd1f4253496dc83ad78ef939
