@@ -1,1 +1,1 @@
-claude/login-texto-cerca b463cd33387af7560eab60662697f5fe375a695c
+claude/wcag c75a46fcecbaf7dd571b5a50cdf8d6325f75c04d
