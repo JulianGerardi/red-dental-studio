@@ -12,6 +12,8 @@ import { DIAS, pendientesDeLlegar } from '@/components/dashboard/dashboard-data'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { DetalleMovimiento } from '@/components/patients/ledger/LedgerRowDetail'
 import { MOVIMIENTOS, conSaldo, moneda } from '@/data/ledger'
+import logoBlanco from '@/assets/logo-confidentally-blanco.png'
+import nombreLogo from '@/assets/nombre-confidentally.png'
 
 /* Figma 3749:72258. El panel izquierdo muestra el Dashboard real y un aviso por slide sobre el fondo Celeste: ver
    design-reference/figma/modulos/login.md ("Video: tres direcciones" y "A: ritmo y fondos"). */
@@ -105,6 +107,16 @@ export function DiaEnVivo({ slide }: { slide: number }) {
   )
 }
 
+/** El logo y el nombre en el color del texto (token ink): la silueta del logo hace de máscara (login.md). */
+export function MarcaConfidentally({ className }: { className?: string }) {
+  return (
+    <span className={cn('flex items-center gap-3', className)}>
+      <span aria-hidden className="size-6 shrink-0 bg-ink [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]" style={{ maskImage: `url(${logoBlanco})` }} />
+      <span role="img" aria-label="Confidentally" className="h-3 w-[208px] bg-ink [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]" style={{ maskImage: `url(${nombreLogo})` }} />
+    </span>
+  )
+}
+
 export default function Login() {
   const navigate = useNavigate()
   const [verClave, setVerClave] = useState(false)
@@ -153,6 +165,7 @@ export default function Login() {
             </button>
           ))}
         </div>
+        <MarcaConfidentally className="relative mt-10 shrink-0" />
       </div>
 
       <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">

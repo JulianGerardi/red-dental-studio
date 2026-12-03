@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, Blocks, ChevronRight, GalleryVerticalEnd, Menu, Search, X } from 'lucide-react'
+import { ArrowUpRight, Blocks, ChevronRight, Menu, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { armarIndice, normalizar, type Pagina, type Seccion } from './buscar'
 import { Buscador } from './Buscador'
 import { useIndice } from './Mapa'
 import { Enlace, ir } from './navegar'
 import { AGREGAR, type TipoBloque } from './constructor/bloques'
+import logoNegro from '@/assets/logo-confidentally-negro.png'
 
 /* El sitio del design system: barra de arriba con las secciones y el
    buscador, menú de la sección a la izquierda y la página. Ocupa toda la
@@ -131,7 +132,7 @@ export function Sitio({ actual, seccion, lateral = true, children }: { actual?: 
           <Menu className="size-5" />
         </button>
         <Enlace id="welcome--docs" className="flex items-center gap-2.5 text-ink no-underline">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-dash-blue text-white"><GalleryVerticalEnd className="size-4" /></span>
+          <img src={logoNegro} alt="" className="size-7" />
           <span className="text-[16px] font-bold tracking-[-0.01em]">Confidentally UI</span>
           <span className="hidden text-[14px] text-ink-muted sm:inline">Design system</span>
         </Enlace>
