@@ -51,7 +51,7 @@ export default function Emails() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8">
-      <img src={`${import.meta.env.BASE_URL}logo-confidentally-negro.png`} alt="Confidentally" className="mb-5 h-11 w-auto" />
+      <img src={`${import.meta.env.BASE_URL}logo-confidentally-negro.png`} alt="Confidentally" className="mb-5 h-7 w-auto" />
       <Toaster />
       <PageTitle>Emails</PageTitle>
       <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-muted">
