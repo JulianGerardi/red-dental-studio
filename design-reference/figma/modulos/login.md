@@ -128,3 +128,14 @@ mismo eje que el texto y la animación.
   PNG negro aparte. 24 px la "C", 12 px de alto el nombre.
 - Se descartó usar el logo gris que se desvanece como marca de agua: sobre el celeste el nombre (blanco) casi no se lee.
 - El círculo azul con el ícono genérico arriba del formulario no se tocó.
+
+### Corrección: logo oficial y más abajo (2026-12-03)
+
+Julián: "chequeá bien los logos porque en algunos casos inventaste tipografías" (pasó el logo en todas sus versiones) y "me
+gusta la opción del Confidentally en negro en la animación, pero ponelo un poco más abajo".
+
+- `MarcaConfidentally` es ahora el archivo oficial tal cual: el horizontal en gris oscuro (`src/assets/logo-horizontal-negro.png`,
+  #303030 como viene, no el `ink`), 56 px de alto. Se dejó de armar la "C" y el nombre por separado: la proporción entre los
+  dos no era la del logo. `nombre-confidentally.png` se borró.
+- Va al pie del panel, en el flujo (el contenido queda centrado arriba): a 900 px de alto baja ~70 px respecto de antes y en
+  pantallas bajas no pisa las barras (anclado con `absolute` las pisaba a 700 px).
