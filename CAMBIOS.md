@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Logos oficiales de Confidentally y el del login más abajo ([#342](https://github.com/JulianGerardi/red-dental-studio/pull/342))
+- Logos y favicons salen de los archivos de marca tal cual: el "negro" es gris oscuro (#303030). Nuevo
+  `src/assets/logo-horizontal-negro.png`; se borró `nombre-confidentally.png`.
+- Login: `MarcaConfidentally` es el horizontal oficial, al pie del panel (más abajo, sin pisar las barras en pantallas bajas).
+- Design system: la cabecera (`Sitio.tsx`) usa el horizontal oficial + "Design system" en vez de "Confidentally UI" escrito;
+  `Foco.tsx`, la "C" + "Design system". El sidebar de la app no cambia. Ver login.md y header-sidebar.md, 2026-12-03.
+
 ### Logo de Confidentally en negro: login, Storybook y páginas de Emails y PDFs ([#341](https://github.com/JulianGerardi/red-dental-studio/pull/341))
 - Login: debajo de la animación, la "C" y el nombre "CONFIDENTALLY" en negro (`MarcaConfidentally` en `Login.tsx`,
   máscara sobre `bg-ink`). Ver login.md, 2026-12-03.

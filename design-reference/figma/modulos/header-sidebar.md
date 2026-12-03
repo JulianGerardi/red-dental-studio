@@ -400,12 +400,11 @@ Julián pasó el logo en todas sus versiones (horizontal gris oscuro, horizontal
 que "en algunos casos inventaste tipografías". Las imágenes ya eran las oficiales; lo inventado era el nombre escrito como
 texto en Inter al lado de la "C":
 
-- **Sidebar abierto:** "C" + "Confidentally" en Inter → el horizontal blanco oficial (`logo-horizontal-blanco.png`, 32 px de
-  alto), que sigue siendo el botón de plegar (al pasar, el fondo y el tooltip). Plegado, la "C" blanca y el ícono al pasar,
-  como antes.
+- **Sidebar:** se probó el horizontal blanco oficial con el menú abierto, pero a 176 px el nombre no se lee. Julián: "dejalo
+  como estaba antes", así que queda la "C" blanca y "Confidentally" escrito, sin cambios.
 - **Cabecera del design system (`Sitio.tsx`):** "C" + "Confidentally UI" → el horizontal oficial en gris oscuro + "Design
   system" en un renglón (se corrige la anomalía de que se partía). **`Foco.tsx`:** la "C" y "Design system".
 - **Colores:** el "negro" oficial es gris oscuro (#303030), no `ink`: favicons negros, `public/logo-confidentally-negro.png`
   (Storybook, encabezado de Emails y PDFs) y la "C" negra salen de los archivos tal cual. El favicon de color y la "C" de color
-  salen de la "C" a color oficial; la "C" blanca, del horizontal blanco.
+  salen de la "C" a color oficial.
 - Sin tocar: el logo dentro de los mails (ya era el oficial) y textos como "Powered by Confidentally" o el copyright.
