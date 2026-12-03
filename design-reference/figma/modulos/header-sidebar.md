@@ -409,15 +409,14 @@ texto en Inter al lado de la "C":
   salen de la "C" a color oficial.
 - Sin tocar: el logo dentro de los mails (ya era el oficial) y textos como "Powered by Confidentally" o el copyright.
 
-### El nombre del menú en la letra de la marca (2026-12-03)
+### El nombre del menú con la letra de la marca (2026-12-03)
 
-Julián: "en el menú usamos el mismo tamaño tipográfico pero utilizamos la tipografía de Confidentally, así queda la misma
-tipografía".
+Julián: "en el menú usamos el mismo tamaño tipográfico pero utilizamos la tipografía de Confidentally". Se le mostraron tres
+versiones (Inter como estaba, "Confidentally" en Montserrat y "CONFIDENT**ALLY**" al estilo del logo) y eligió la tercera,
+"pero con esta tipografía", pasando el nombre oficial en blanco.
 
-- La letra del logo es **Montserrat**: el ancho de cada letra del logo oficial coincide con Montserrat ("CONFIDENT" en Light,
-  "ALLY" en Bold) con un error de 0,29 sumando las 13 letras, contra 0,58 de Gotham, que se aleja en la L y la Y.
-- Token nuevo `--font-marca` (`font-marca`) en `index.css`, con Montserrat 300/600/700 cargada junto a Inter. Se usa
-  **sólo** para el nombre de la marca; el resto de la app sigue en Inter.
-- Sidebar: "Confidentally" igual que antes (14 px, semibold), ahora en `font-marca`. Entra en los 176 px (termina en 148).
-- Alternativa mostrada y no aplicada: "CONFIDENT**ALLY**" como el logo (Light + Bold, mayúsculas, 11 px con espaciado); a
-  14 px no entra.
+- La letra del logo es Montserrat ("CONFIDENT" Light, "ALLY" Bold): el ancho de cada letra coincide con un error de 0,29 en
+  las 13 letras, contra 0,58 de Gotham. Igual **no se carga la fuente**: se usa el archivo oficial.
+- Sidebar abierto: la "C" blanca (botón de plegar, sin cambios) y el nombre oficial en imagen
+  (`src/assets/nombre-confidentally-blanco.png`, el archivo que pasó Julián recortado), 112 px de ancho (~6,5 px de alto),
+  de x 52 a 164 en los 176 px del menú. Plegado se oculta, como el texto de antes.
