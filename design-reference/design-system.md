@@ -252,10 +252,12 @@ Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con
     reordenar arrastrando o con ↑ ↓; Insurance), filas clickeables con teclado
     (Billing) y filas que crecen si una celda tiene dos líneas.
     **Anchos (2026-12-02):** como una tabla HTML, cada columna mide lo de su
-    contenido más largo (nunca menos que su `width`) y lo que sobra se reparte
-    igual entre todas, para que no quede un hueco en una sola. Si falta lugar,
-    sólo se achica la columna sin `width`, hasta 160 px; una columna arrastrada
-    a mano queda fija. Rige para todas las tablas de la app, con
+    contenido más largo y lo que sobra se reparte igual entre los huecos que
+    separan las columnas (mitad de cada lado), así el espacio entre contenidos
+    es el mismo aunque una columna esté alineada a la derecha (Locations,
+    2026-12-03). Si falta lugar, cada columna baja hasta su contenido y sólo se
+    achica la que no tiene `width`, hasta 160 px; una columna arrastrada a mano
+    queda fija. Rige para todas las tablas de la app, con
     `lib/columnasParejas.ts`: `DataTable` y Ledger (`useContenidoColumnas`;
     en Ledger, si falta lugar, cede cada columna en proporción a lo que le sobra
     sobre su encabezado) y las tablas armadas con CSS grid (`useGridParejo`:
