@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
+### Menú y login con el logo según la estructura de marca; menú abierto a 200 px ([#344](https://github.com/JulianGerardi/red-dental-studio/pull/344))
+- Sidebar abierto: la "C" de 28 px y el nombre oficial en blanco como imagen (`nombre-confidentally-blanco.png`, 123 px), con
+  las proporciones del logo horizontal; la "C" sigue siendo el botón de plegar. Ancho abierto `md:w-[200px]` (antes 176).
+- Login: `MarcaConfidentally` usa el horizontal a color (`logo-horizontal-color.png`, 40 px de alto). Ver header-sidebar.md y
+  login.md, 2026-12-03.
+
 ### Feedback de Abril: contadores, Save siempre activo y botones sin íconos ([#343](https://github.com/JulianGerardi/red-dental-studio/pull/343))
 - Contadores (`ui/globo`) sin tooltip: se saca `sinTooltip`. Dashboard: la columna es **To check in · N** y sin el ⓘ de
   Appointments. Edit Patient: *Patient portal account · Linked* en el encabezado. Consents: **Title**. Roles: sin
