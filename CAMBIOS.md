@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
-### Sin "Show N more": todas las listas largas con scroll interno y degradé
+### Sin "Show N more": todas las listas largas con scroll interno y degradé ([#347](https://github.com/JulianGerardi/red-dental-studio/pull/347))
 - `ui/show-more` ya no tiene botón: caja de `limit` filas, asoma el borde de la siguiente (`ASOMA`, 24px) bajo el degradé
   y el resto scrollea adentro. `alPie` estira la caja hasta el pie del panel. Se van `enCaja`, `maxHeight` y
   `SHOW_MORE_ALTO`; `filas` sirve también sin `llenarAlto` (`ListGroup`, `PendingTaskList` y `WaitingRoomList` lo pasan).
