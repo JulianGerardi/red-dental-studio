@@ -16,7 +16,7 @@ import { CATEGORIAS, PDFS, ejemploDe, htmlDe, llevaFirmas, sinFirmas, type Pdf }
 
 /* Las plantillas, el pdfs.json, los PDF y las imágenes de ejemplo están en public/pdfs/, la carpeta del backend. */
 const ASSETS = new URL(`${import.meta.env.BASE_URL}pdfs`, window.location.origin).href
-const LOGO = `${import.meta.env.BASE_URL}emails/confidentally-logo.png`
+const LOGO = `${import.meta.env.BASE_URL}logo-confidentally-negro.png`
 const JIRA = 'https://confidetally.atlassian.net/browse/'
 /* Ancho de la hoja en pantalla: 210 mm más el margen gris de la plantilla (24 px por lado). */
 const ANCHO_HOJA = 842
