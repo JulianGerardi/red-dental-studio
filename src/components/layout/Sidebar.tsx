@@ -130,8 +130,8 @@ export function Sidebar({
              los modales y popovers del contenido usan z-50 y lo siguen
              tapando. */
           'md:sticky md:z-40 md:shrink-0 md:translate-x-0',
-          /* 176 expandido, a pedido de Julián: con 234 le quitaba demasiado a la pantalla (header-sidebar.md). */
-          expanded ? 'md:w-[176px]' : 'md:w-[58px]',
+          /* 200 expandido: con 176 el logo quedaba amontonado; con 234 le quitaba demasiado a la pantalla (header-sidebar.md). */
+          expanded ? 'md:w-[200px]' : 'md:w-[58px]',
         )}
       >
       {/* Bloque del logo, alto del header. px-6: logo y nombre en la columna del ícono y el texto de los ítems.
@@ -150,7 +150,7 @@ export function Sidebar({
                 onClick={onToggle}
                 aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
                 aria-expanded={expanded}
-                className={cn(BOTON_LOGO, 'group relative', expanded && '-ml-[11px] size-7')}
+                className={cn(BOTON_LOGO, 'group relative', expanded && 'size-7')}
               >
                 <img src={logoBlanco} alt="" className={cn(expanded ? 'size-7' : 'size-5', 'group-hover:opacity-0 group-focus-visible:opacity-0')} />
                 {expanded

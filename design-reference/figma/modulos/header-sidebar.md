@@ -418,8 +418,11 @@ sacar Montserrat y usar el nombre oficial en blanco, en el mismo lugar.
 
 - **Estructura del ejemplo** (la misma que el horizontal a color del login): la "C" mide ~4,1 veces el alto del nombre, el
   nombre es ~4,4 veces el alto de la "C" de ancho y los separa ~0,1 del alto de la "C".
-- Escalado a los 176 px del menú abierto: la "C" de **28 px** (x 15 a 39), el nombre blanco oficial
-  (`src/assets/nombre-confidentally-blanco.png`) de **123 px** de ancho (~7 px de alto, x 42 a 165), centrados en el alto.
+- La "C" de **28 px** y el nombre blanco oficial (`src/assets/nombre-confidentally-blanco.png`) de **123 px** de ancho (~7 px
+  de alto), centrados en el alto.
+- **El menú abierto pasa de 176 a 200 px** (Julián: "dale más espacio al menú, así no queda tan amontonado el logo"). La "C"
+  arranca en x 24, alineada con los íconos de las secciones, y el nombre termina en x 176: 24 px de aire a cada lado. A 1280 px
+  de ancho ninguna pantalla desborda.
 - La "C" sigue siendo el botón de plegar: abierto, el botón mide lo mismo que la "C" (`size-7`) para que el fondo al pasar no
   pise el nombre, y muestra el ícono de plegar. Plegado, la "C" de 20 px como siempre y el nombre se oculta.
 - No se carga ninguna fuente nueva.
