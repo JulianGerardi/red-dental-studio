@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-03
 
-### Tablas: el sobrante se reparte entre los huecos (Locations) ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Tablas: el sobrante se reparte entre los huecos (Locations) ([#338](https://github.com/JulianGerardi/red-dental-studio/pull/338))
 - `DataTable` reparte lo que sobra entre los huecos que separan las columnas (mitad de cada lado, con `padding`), no
   entre las columnas: una columna alineada a la derecha ya no se lleva todo su aire a la izquierda. En Locations,
   Employees y Rooms dejan de quedar en huecos grandes y Rooms ya no queda pegado a Address.
