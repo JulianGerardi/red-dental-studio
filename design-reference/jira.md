@@ -314,6 +314,11 @@ Documento: [figma/modulos/login.md](figma/modulos/login.md)
 
 Sin epics ni historias de funcionamiento.
 
+## profile
+
+Documento: [figma/modulos/profile.md](figma/modulos/profile.md). Sin historia de My profile (CON-10 cancelada); la
+contraseña sigue [CON-2899](https://confidetally.atlassian.net/browse/CON-2899).
+
 ## notifications
 
 Documento: [figma/modulos/notifications.md](figma/modulos/notifications.md)

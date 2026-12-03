@@ -36,6 +36,7 @@ import { RolesProvider } from '@/data/rolesStore'
 import { BillingProfilesProvider } from '@/data/billingProfilesStore'
 import Help from '@/pages/Help'
 import Notifications from '@/pages/Notifications'
+import Profile from '@/pages/Profile'
 
 const SETTINGS_PLACEHOLDERS: string[] = []
 
@@ -93,6 +94,7 @@ export function AppRoutes() {
         ))}
         <Route path="help" element={<Help />} />
         <Route path="notifications" element={<Notifications />} />
+        <Route path="profile" element={<Profile />} />
 
         {/* El store de Billing envuelve todo Settings: el breadcrumb lee de ahí el nombre de un carrier o un fee schedule. */}
         <Route path="settings" element={<FinanzasProvider><BillingProfilesProvider><RolesProvider><SettingsLayout /></RolesProvider></BillingProfilesProvider></FinanzasProvider>}>

@@ -20,6 +20,7 @@ import { useTema } from '@/lib/tema'
 import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
+import { inicialesDe, nombreDe, usePerfil } from '@/data/perfil'
 
 /* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco. Sin buscador global desde el
    2026-11-30 (header-sidebar.md). */
@@ -87,12 +88,9 @@ export function Topbar({
 }
 
 
-/* La flecha del perfil abría nada. Ahora despliega el menú de cuenta que
-   pasó Julián: Profile · Suscription · Support, separador, Help center ·
-   Log out. "Suscription" va con esa ortografía a propósito -así está en el
-   diseño, y acá el contenido se replica tal cual-. */
+/* Menú de cuenta (header-sidebar.md, 2026-09-08). Profile abre My profile, los datos de la persona (profile.md). */
 const CUENTA = [
-  { label: 'Profile', icon: CircleUserRound, to: '/settings/account' },
+  { label: 'Profile', icon: CircleUserRound, to: '/profile' },
   { label: 'Subscription', icon: CreditCard, to: '/billing' },
   { label: 'Support', icon: CircleHelp, to: '/help' },
 ]
@@ -101,17 +99,18 @@ export function MenuCuenta() {
   const navigate = useNavigate()
   const [tema, setTema] = useTema()
   const oscuro = tema === 'Dark'
+  const yo = usePerfil()
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-surface-muted">
-        <Avatar initials="SS" size={28} />
+        <Avatar initials={inicialesDe(yo.datos)} photo={yo.foto ?? undefined} size={28} />
         {/* Los dos frames del Figma difieren acá: Provider usa nombre negro
             medium + rol gris semibold; Secretary pone ambos en gris semibold.
             Se toma la versión del Provider, que da jerarquía real. */}
         <span className="hidden flex-col items-start text-[11px] leading-[1.25] sm:flex">
-          <span className="font-medium text-ink">Sarah Stone</span>
-          <span className="font-semibold text-ink-muted">Dentist</span>
+          <span className="font-medium text-ink">{nombreDe(yo.datos)}</span>
+          <span className="font-semibold text-ink-muted">{yo.cargo}</span>
         </span>
         <ChevronDown className="hidden size-3.5 shrink-0 text-ink-muted sm:block" />
       </DropdownMenuTrigger>

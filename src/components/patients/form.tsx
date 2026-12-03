@@ -49,9 +49,12 @@ export const control = (error?: string) =>
 const pie = (error?: string, hint?: React.ReactNode) => (error ? <FieldError>{error}</FieldError> : <FieldHint>{hint}</FieldHint>)
 
 export function TextField({
-  label, placeholder, required, className, value, onChange, error, hint, disabled, hideLabel, numero,
+  label, placeholder, required, className, value, onChange, error, hint, disabled, hideLabel, numero, clave, autoComplete,
 }: {
   label: string
+  /** Contraseña: el texto se tapa (My profile, profile.md). */
+  clave?: boolean
+  autoComplete?: string
   /** Un importe o un porcentaje en una tabla: alineado a la derecha, con cifras del mismo ancho. */
   numero?: boolean
   /** Rótulo sólo para lectores de pantalla: el campo va en una celda de tabla con su encabezado arriba. */
@@ -71,6 +74,8 @@ export function TextField({
     <label className={cn('flex flex-col gap-2', className)}>
       {hideLabel ? <span className="sr-only">{label}</span> : <FieldLabel required={required}>{label}</FieldLabel>}
       <input
+        type={clave ? 'password' : undefined}
+        autoComplete={autoComplete}
         aria-invalid={!!error || undefined}
         placeholder={placeholder}
         disabled={disabled}

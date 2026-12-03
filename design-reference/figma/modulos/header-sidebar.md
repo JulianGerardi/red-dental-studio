@@ -98,7 +98,7 @@ acá el contenido se replica tal cual -misma regla que dejó "Start Enconter"
 en el panel del paciente y el título "New Credit (+) Adjustment" en un botón
 que dice "Charge Adjustment (+)"-.
 
-Destinos: Profile → `/settings/account`, Suscription → `/billing`, Support y
+Destinos: Profile → `/settings/account` (desde el 2026-12-03, `/profile`: ver [profile.md](profile.md)), Suscription → `/billing`, Support y
 Help center → `/help`, y **Log out → `/login`** con su toast. Ese Log out es,
 además, la única puerta de entrada al login desde la app: antes `/login`
 existía como ruta pero no había forma de llegar sin escribir la URL, que es
