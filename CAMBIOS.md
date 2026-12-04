@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
+### Scheduling: el turno con el detalle abierto se marca
+- `TurnoCalendario` suma `seleccionado`: pleno en el color de texto de su estado, letra blanca y sombra. Las vistas reciben
+  `abierto` (el turno del detalle). Si está en un "+N", el "+N" va con `SELECCIONADO` y el detalle se ancla a él.
+- Excepción a *Seleccionado* (`TARJETA_SELECCIONADA`): en el calendario no se distingue del fondo de Booked. Ver
+  scheduling.md, 2026-12-04.
+
 ### Carga por clínica: cada Location con su agenda ([#351](https://github.com/JulianGerardi/red-dental-studio/pull/351))
 - `src/data/cargaMaxima.ts`: `CARGA_DE_SEDE` (Abril máxima, Alaska Medical normal, Bayside Dental media, Northgate
   Clinic alta, Riverside Care picos), `elegirSede()` (lo llama `LocationSelector`) y `useCarga()`; reemplazan a

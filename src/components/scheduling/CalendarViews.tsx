@@ -6,6 +6,7 @@ import {
   inicioDeSemana, sumarDias, mismoDia, fmtExacta, type EventoConFecha,
 } from './calendar-data'
 import { TurnoCalendario } from './TurnoCalendario'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* Las tres vistas de Scheduling sobre la misma agenda, como Google Calendar:
    Day es una columna, Week son siete y Month es la grilla del mes.
@@ -25,6 +26,8 @@ type Props = {
   fecha: Date
   onMover: (i: number, fecha: Date, start?: number) => void
   onAbrir: (e: EventoConFecha, el: HTMLElement) => void
+  /** El turno con el detalle abierto: se marca en la grilla, o su "+N" si está escondido. */
+  abierto?: EventoConFecha | null
 }
 
 /* Turnos que se pisan, lado a lado como Google Calendar: cada grupo de solapados se reparte en columnas (el primero que
@@ -63,23 +66,28 @@ export function lugaresSolapados(evs: { start: number; duration: number }[]): Lu
 }
 
 /* "+N": los turnos que no entran, en una lista que se abre al tocarlo, como Google Calendar (scheduling.md, 2026-12-04). */
-function MasTurnos({ turnos, titulo, onAbrir, className, style, children }: {
+function MasTurnos({ turnos, titulo, onAbrir, abierto, className, style, children }: {
   turnos: EventoConFecha[]
   titulo: string
   onAbrir: Props['onAbrir']
+  abierto?: Props['abierto']
   className?: string
   style?: CSSProperties
   children: ReactNode
 }) {
-  const [abierto, setAbierto] = useState(false)
+  const [lista, setLista] = useState(false)
+  const boton = useRef<HTMLButtonElement>(null)
+  const activo = !!abierto && turnos.includes(abierto)
   return (
-    <Popover open={abierto} onOpenChange={setAbierto}>
+    <Popover open={lista} onOpenChange={setLista}>
       <PopoverTrigger asChild>
         <button
+          ref={boton}
           type="button"
           aria-label={`${turnos.length} more appointments, ${titulo}`}
           onClick={(ev) => ev.stopPropagation()}
-          className={cn('rounded-md bg-surface-muted text-[11px] font-semibold text-ink-soft transition-colors hover:bg-line-row', className)}
+          aria-current={activo || undefined}
+          className={cn('rounded-md text-[11px] font-semibold text-ink-soft transition-colors', activo ? cn(SELECCIONADO, 'z-10 shadow-md') : 'bg-surface-muted hover:bg-line-row', className)}
           style={style}
         >
           {children}
@@ -93,7 +101,9 @@ function MasTurnos({ turnos, titulo, onAbrir, className, style, children }: {
               key={k}
               evento={e}
               forma="fila"
-              onClick={(ev) => { onAbrir(e, ev.currentTarget); setAbierto(false) }}
+              seleccionado={e === abierto}
+              /* El detalle se ancla al "+N", que es lo que queda a la vista al cerrarse la lista. */
+              onClick={() => { onAbrir(e, boton.current!); setLista(false) }}
             />
           ))}
         </div>
@@ -121,12 +131,13 @@ export function ColumnaHoras() {
 }
 
 export function ColumnaDia({
-  fecha, eventos, onMover, onAbrir, arrastrado, resaltada, onResaltar,
+  fecha, eventos, onMover, onAbrir, abierto, arrastrado, resaltada, onResaltar,
 }: {
   fecha: Date
   eventos: EventoConFecha[]
   onMover: Props['onMover']
   onAbrir: Props['onAbrir']
+  abierto?: Props['abierto']
   arrastrado: React.RefObject<number | null>
   resaltada: boolean
   onResaltar: (v: boolean) => void
@@ -212,6 +223,7 @@ export function ColumnaDia({
           key={i}
           evento={e}
           forma="bloque"
+          seleccionado={e === abierto}
           draggable
           onDragStart={(ev) => {
             arrastrado.current = i
@@ -243,6 +255,7 @@ export function ColumnaDia({
             turnos={turnos}
             titulo={`${fmtExacta(desde)} – ${fmtExacta(hasta)}`}
             onAbrir={onAbrir}
+            abierto={abierto}
             className="absolute flex items-start justify-center pt-1"
             style={{ top: (desde - START_HOUR) * HOUR_PX, height: (hasta - desde) * HOUR_PX, right: 4, width: ANCHO_MAS }}
           >
@@ -299,6 +312,7 @@ export function VistaHoras({ dias, ...props }: Props & { dias: Date[] }) {
               eventos={props.eventos}
               onMover={props.onMover}
               onAbrir={props.onAbrir}
+              abierto={props.abierto}
               arrastrado={arrastrado}
               resaltada={destino === i}
               onResaltar={(v) => setDestino(v ? i : null)}
@@ -324,7 +338,7 @@ export function VistaSemana(props: Props) {
 /* Renglones por celda; con más, el último es "+N more" y abre el día entero, como Google Calendar. */
 const TOPE_MES = 3
 
-export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
+export function VistaMes({ eventos, fecha, onMover, onAbrir, abierto }: Props) {
   const arrastrado = useRef<number | null>(null)
   const [destino, setDestino] = useState<string | null>(null)
   /* En celular la celda sólo muestra puntos; tocar el día abre su lista
@@ -413,6 +427,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
                       ev.dataTransfer.effectAllowed = 'move'
                       ev.dataTransfer.setData('text/plain', e.patient)
                     }}
+                    seleccionado={e === abierto}
                     onClick={(ev) => onAbrir(e, ev.currentTarget)}
                   />
                 ))}
@@ -421,6 +436,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
                     turnos={propios.map(({ e }) => e)}
                     titulo={d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                     onAbrir={onAbrir}
+                    abierto={abierto}
                     className="h-[22px] px-1.5 text-left text-[10px]"
                   >
                     +{propios.length - TOPE_MES + 1} more
@@ -448,6 +464,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
                     key={j}
                     evento={e}
                     forma="fila"
+                    seleccionado={e === abierto}
                     onClick={(ev) => { ev.stopPropagation(); onAbrir(e, ev.currentTarget) }}
                   />
                 ))}

@@ -903,3 +903,12 @@ lado en Week: "es un caos, ponele un +2 como se suele hacer".
 - **Month:** 3 renglones por celda (`TOPE_MES`); con más, 2 turnos y "+N more".
 - **El "+N"** abre un popover con los turnos (en Month, el día entero) como filas con hora, nombre y estado; tocar uno
   abre su detalle, como tocarlo en la grilla. La agenda de la demo no llega al tope (2 por día como mucho).
+
+## El turno abierto se marca (2026-12-04)
+
+Julián: "cuando abro un appointment y veo el detalle, no sé de qué appointment viene cuando son varios". Mientras el
+detalle está abierto, su turno va **pleno en el color de texto de su estado, con letra blanca y sombra** (como Google
+Calendar), en Day, Week y Month (`TurnoCalendario`, `seleccionado`). El celeste de *Seleccionado*
+(`TARJETA_SELECCIONADA`) se probó primero y no sirve acá: es casi el mismo color que el fondo de Booked (#e8ecf7 contra
+#e8eef8). Si el turno está escondido en un "+N", el "+N" queda en azul pleno (`SELECCIONADO`) y el detalle se abre pegado
+a él, que es lo que queda a la vista al cerrarse la lista; en la lista, el turno abierto va pleno.

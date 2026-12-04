@@ -217,13 +217,13 @@ export default function Scheduling() {
 
       {/* Grilla: la misma agenda en tres vistas. */}
       {view === 'Day' && (
-        <VistaDia eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} />
+        <VistaDia eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} abierto={detail?.ev} />
       )}
       {view === 'Week' && (
-        <VistaSemana eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} />
+        <VistaSemana eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} abierto={detail?.ev} />
       )}
       {view === 'Month' && (
-        <VistaMes eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} />
+        <VistaMes eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} abierto={detail?.ev} />
       )}
 
       {/* Panel flotante de solicitudes + FAB. 280 de ancho, como la columna Appointments del Patient Dashboard: la

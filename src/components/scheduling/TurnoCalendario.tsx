@@ -27,38 +27,44 @@ const FORMA: Record<FormaTurno, string> = {
 }
 
 export function TurnoCalendario({
-  evento, forma, className, style, ...props
+  evento, forma, seleccionado, className, style, ...props
 }: {
   evento: Pick<EventoConFecha, 'start' | 'patient' | 'state'>
   forma: FormaTurno
+  /** Con su detalle abierto: pleno en el color de texto de su estado, con letra blanca, como Google Calendar. El celeste de
+      "Seleccionado" no se distingue del fondo de Booked (scheduling.md, 2026-12-04). */
+  seleccionado?: boolean
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const s = BLOCK_STYLE[evento.state]
+  const fg = seleccionado ? '#fff' : s.fg
+  const nombre = seleccionado ? 'text-white' : 'text-ink'
   return (
     <button
       type="button"
       data-recien={RECIEN.has(evento) || undefined}
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) { RECIEN.delete(evento); e.currentTarget.removeAttribute('data-recien') } }}
       {...props}
-      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], className)}
-      style={{ backgroundColor: s.bg, borderLeftColor: s.bar, ...style }}
+      aria-current={seleccionado || undefined}
+      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], seleccionado && 'z-10 shadow-md', className)}
+      style={{ backgroundColor: seleccionado ? s.fg : s.bg, borderLeftColor: s.bar, ...style }}
     >
       {forma === 'bloque' && (
         <>
-          <span className="block truncate text-[10px] font-medium" style={{ color: s.fg }}>{fmtExacta(evento.start)}</span>
-          <span className="block truncate text-[11px] text-ink">{evento.patient}</span>
+          <span className="block truncate text-[10px] font-medium" style={{ color: fg }}>{fmtExacta(evento.start)}</span>
+          <span className={cn('block truncate text-[11px]', nombre)}>{evento.patient}</span>
         </>
       )}
       {forma === 'chip' && (
         <>
-          <span className="shrink-0 text-[10px] font-medium" style={{ color: s.fg }}>{fmtExacta(evento.start).slice(0, 5)}</span>
-          <span className="truncate text-[10px] text-ink">{evento.patient}</span>
+          <span className="shrink-0 text-[10px] font-medium" style={{ color: fg }}>{fmtExacta(evento.start).slice(0, 5)}</span>
+          <span className={cn('truncate text-[10px]', nombre)}>{evento.patient}</span>
         </>
       )}
       {forma === 'fila' && (
         <>
-          <span className="shrink-0 text-[11px] font-semibold" style={{ color: s.fg }}>{fmtExacta(evento.start)}</span>
-          <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{evento.patient}</span>
-          <span className="shrink-0 text-[11px]" style={{ color: s.fg }}>{evento.state}</span>
+          <span className="shrink-0 text-[11px] font-semibold" style={{ color: fg }}>{fmtExacta(evento.start)}</span>
+          <span className={cn('min-w-0 flex-1 truncate text-[13px]', nombre)}>{evento.patient}</span>
+          <span className="shrink-0 text-[11px]" style={{ color: fg }}>{evento.state}</span>
         </>
       )}
     </button>
