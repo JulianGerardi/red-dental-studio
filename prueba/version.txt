@@ -1,1 +1,1 @@
-claude/turno-abierto 8a7f7a16ba4eec173a9b4c419ace7540dfb3fa71
+claude/scheduling-celular 10bc53222f3be3489f4ec224f4ccb28ed7aca69f
