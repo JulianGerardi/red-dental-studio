@@ -1,1 +1,1 @@
-claude/scheduling-celular 2fdf9037b237705967e0476fd44e042d81d0df6d
+claude/scheduling-celular 82a3be7919daa443cc367a578c01a1d34ec5aafa
