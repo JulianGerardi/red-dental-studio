@@ -55,10 +55,10 @@ export function PermissionsPicker({
                 aria-expanded={abierta}
                 aria-controls={cuerpo}
                 onClick={() => alternar(c.nombre)}
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-3 text-left text-[12px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue"
               >
                 <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', !abierta && '-rotate-90')} />
-                <span className="truncate text-[12px] font-semibold text-ink">{c.nombre}</span>
+                <span className="truncate font-semibold text-ink">{c.nombre}</span>
                 <Globo n={ids.length} valor={`${tildados}/${ids.length}`} texto={['permission granted', 'permissions granted']} />
               </button>
               <label className="flex shrink-0 items-center gap-2 text-[12px] text-ink-muted">
