@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
-### La app arranca en carga máxima; cambiar de clínica vuelve a lo normal
+### La app arranca en carga máxima; cambiar de clínica vuelve a lo normal ([#350](https://github.com/JulianGerardi/red-dental-studio/pull/350))
 - Se fue `?load=max`: `useCargaMaxima()` (`src/data/cargaMaxima.ts`) arranca en `true` y `salirDeCargaMaxima()`, que
   llama `LocationSelector` al elegir otra clínica, la apaga hasta recargar. Dashboard y Scheduling vuelven a la demo al
   instante.
