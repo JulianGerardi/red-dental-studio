@@ -4,7 +4,7 @@ import { BOTON_BORRAR, ICONO_DATO } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  ChevronDown, Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
+  LogIn, Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
 } from 'lucide-react'
 import { BLOCK_STYLE, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
 import { origenFicha, useAnclaje } from '@/lib/anclaje'
@@ -235,8 +235,9 @@ export function AppointmentDetailsDrawer({
               <span id={idBloqueo} className="sr-only">{BLOQUEO_BORRAR}</span>
             </TooltipProvider>
           ))}
-          <Button className="anillo [--anillo:var(--color-dash-blue)]" onClick={() => aviso.ok(`${patient} has been checked in.`)}>
-            Check in <ChevronDown />
+          {/* Check in como en el resto de la app: verde y con LogIn, igual que Delete ícono + texto (scheduling.md, 2026-12-04). */}
+          <Button variant="success" className="anillo [--anillo:var(--color-dash-ok-fg)]" onClick={() => aviso.ok(`${patient} has been checked in.`)}>
+            <LogIn /> Check in
           </Button>
         </div>
       </div>

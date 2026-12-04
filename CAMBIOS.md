@@ -7,11 +7,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ### Scheduling: celular como Google Calendar y turnos alineados
 - En celular la barra va en dos renglones de punta a punta (fecha; Filter, vista y leyenda con sólo el ícono). `DateNav`
-  suma `fullWidth`: se estira y la flecha de la fecha va a la punta y la semana entra sin scroll de
-  costado: los turnos que se pisan van a una pila con la cantidad (`MasTurnos` a lo ancho de la columna, `Puntos`).
+  suma `fullWidth`: se estira y la flecha de la fecha va a la punta.
+- En celular la semana entra sin scroll de costado: los turnos que se pisan van a una pila con la cantidad (`MasTurnos` a
+  lo ancho de la columna, `Puntos`).
 - Month en celular: hasta cuatro puntos; con más, tres y "+N"; la lista del día, en `ShowMore`.
 - `TurnoCalendario` bloque es `@container`: angosto saca AM/PM y, más angosto, la hora. Turnos lado a lado del mismo ancho.
   Ver scheduling.md, 2026-12-04.
+- Detalle del turno: Check in pasa a `success` (verde) con `LogIn` y sin la flecha ⌄ que no abría nada; queda igual que
+  Delete (ícono + texto).
 
 ### Scheduling: el turno con el detalle abierto se marca ([#352](https://github.com/JulianGerardi/red-dental-studio/pull/352))
 - `TurnoCalendario` suma `seleccionado`: pleno en el color de texto de su estado, letra blanca y sombra. Las vistas reciben

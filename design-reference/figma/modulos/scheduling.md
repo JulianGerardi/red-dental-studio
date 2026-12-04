@@ -933,3 +933,7 @@ Pedido de Julián: que en celular la experiencia sea la de Google Calendar y que
 - **Turnos lado a lado del mismo ancho.** El último de cada grupo medía 2 px más que el resto (69 y 71 px); ahora cada
   lugar mide lo mismo y el aire de 2 px va entre todos. El texto del turno arranca arriba, a la altura de su hora, y no
   centrado en los turnos largos.
+- **Delete y Check in del detalle, con el mismo diseño.** Check in era azul con una flecha ⌄ que no abre nada; Delete,
+  tacho + texto. Ahora Check in es como en el resto de la app (`success` verde y `LogIn`, como el ⋮ del Dashboard y la
+  guía *Appointment popover*) y los dos llevan ícono + texto, mismo ancho y alto. Delete sigue secundario en rojo: la
+  jerarquía la da el relleno de Check in.
