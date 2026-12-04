@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
-### Carga por clínica: cada Location con su agenda
+### Carga por clínica: cada Location con su agenda ([#351](https://github.com/JulianGerardi/red-dental-studio/pull/351))
 - `src/data/cargaMaxima.ts`: `CARGA_DE_SEDE` (Abril máxima, Alaska Medical normal, Bayside Dental media, Northgate
   Clinic alta, Riverside Care picos), `elegirSede()` (lo llama `LocationSelector`) y `useCarga()`; reemplazan a
   `useCargaMaxima`/`salirDeCargaMaxima`. Volver a Abril vuelve a la agenda llena.
