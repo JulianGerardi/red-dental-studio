@@ -6,6 +6,7 @@ import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
 import { SearchInput } from '@/components/ui/search-input'
+import { salirDeCargaMaxima } from '@/data/cargaMaxima'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
 
@@ -152,6 +153,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
     setQ('')
     if (loc.name === actual) return
     setActual(loc.name)
+    salirDeCargaMaxima()
     aviso.ok(`Switched to ${loc.name} - ${loc.ciudad}.`)
   }
 

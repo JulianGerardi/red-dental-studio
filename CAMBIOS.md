@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
+### La app arranca en carga máxima; cambiar de clínica vuelve a lo normal
+- Se fue `?load=max`: `useCargaMaxima()` (`src/data/cargaMaxima.ts`) arranca en `true` y `salirDeCargaMaxima()`, que
+  llama `LocationSelector` al elegir otra clínica, la apaga hasta recargar. Dashboard y Scheduling vuelven a la demo al
+  instante.
+- e2e y Storybook arrancan normales con `sessionStorage` `carga=normal` (`initScripts` en `e2e.config.ts`,
+  `.storybook/preview.tsx`). Ver `figma/README.md`, *Carga máxima*.
+
 ### Carga máxima (`?load=max`), "+N" en Scheduling y Documents sin blanco antes del pie ([#349](https://github.com/JulianGerardi/red-dental-studio/pull/349))
 - `src/data/cargaMaxima.ts`: `useCargaMaxima()` lee `?load=max` y `nombreNumero(i)` da nombres sin repetir. Datos:
   `DIA_MAXIMO` y `TAREAS_PACIENTE_MAX` (`dashboard-data.ts`), `EVENTOS_MAXIMOS` (`calendar-data.ts`),

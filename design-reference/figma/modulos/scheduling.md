@@ -883,7 +883,7 @@ punta. El panel de View se abre alineado al borde izquierdo del botón.
 
 ## Carga máxima (2026-12-04)
 
-`/scheduling?load=max` usa `EVENTOS_MAXIMOS` (`calendar-data.ts`): de dos semanas antes a dos después de la fecha de la
+En carga máxima (con la que arranca la app), `/scheduling` usa `EVENTOS_MAXIMOS` (`calendar-data.ts`): de dos semanas antes a dos después de la fecha de la
 demo, 65 turnos por día hábil, 5 a la vez (Operatory 1-5) cada 45 min de 8 a 17. Lo que muestra:
 
 - **Day y Week:** los turnos simultáneos iban todos a `left-1 right-1`, uno encima del otro; se veía 1 de cada 5.
