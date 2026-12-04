@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
-### Roles: el contador de cada categoría de Permissions al tamaño del nombre (#PR)
+### Roles: el contador de cada categoría de Permissions al tamaño del nombre ([#348](https://github.com/JulianGerardi/red-dental-studio/pull/348))
 - `PermissionsPicker`: los 12 px van en el botón de la categoría y no en el nombre, así el `Globo` ("· 1/6") hereda la
   letra del texto que acompaña en vez de los 16 px del botón. Regla del `Globo`: nunca le pongas tamaño propio; ponelo en
   el contenedor. Ver roles.md, 2026-12-04 (CON-3411).
