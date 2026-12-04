@@ -46,7 +46,7 @@ export function moverPeriodo(d: Date, periodo: PeriodoFecha, paso: 1 | -1) {
 
 const BOTON = 'flex items-center justify-center text-ink transition-colors hover:bg-surface-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue disabled:pointer-events-none disabled:text-ink-faint'
 
-export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), marked, tour, className, vacio, onClear, label = 'Date navigation', rango, hasta: fin }: {
+export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), marked, tour, className, vacio, onClear, label = 'Date navigation', rango, hasta: fin, fullWidth }: {
   /** Nombre del bloque para el lector de pantalla; como filtro, dice qué fecha filtra ("Filter lab orders by expiration date"). */
   label?: string
   /** `null`: sin fecha elegida (sólo con `vacio`): la pantalla no filtra por fecha. */
@@ -62,6 +62,8 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
   /** Paso del recorrido guiado (Help). */
   tour?: string
   className?: string
+  /** Ocupa todo el ancho: el botón de la fecha se estira y la flecha va a la punta (Scheduling en celular). */
+  fullWidth?: boolean
   /** Lo que dice sin fecha elegida ("All dates"): el filtro de una tabla, que también muestra todo. */
   vacio?: string
   /** Saca la fecha: con una elegida aparece la ✕ al final del bloque. */
@@ -111,6 +113,7 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
       data-tour={tour}
       className={cn(
         'inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-md border text-[13px] shadow-xs transition-colors',
+        fullWidth && 'w-full',
         /* En hoy, todo el bloque queda seleccionado como un filtro aplicado: azul pleno y texto blanco (README, 2026-11-28). */
         enHoy ? 'border-dash-blue bg-dash-blue [&_button]:text-white [&_button:hover]:bg-dash-blue-hover' : 'border-line bg-surface',
         className,
@@ -131,10 +134,10 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
         <PopoverTrigger asChild>
           <button
             type="button"
-            className={cn(BOTON, 'min-w-0 gap-2 border-l px-3 font-medium whitespace-nowrap data-[state=open]:bg-surface-subtle sm:min-w-[184px]', enHoy ? 'border-white/30 data-[state=open]:bg-dash-blue-hover' : 'border-line')}
+            className={cn(BOTON, 'min-w-0 gap-2 border-l px-3 font-medium whitespace-nowrap data-[state=open]:bg-surface-subtle sm:min-w-[184px]', fullWidth && 'flex-1', enHoy ? 'border-white/30 data-[state=open]:bg-dash-blue-hover' : 'border-line')}
           >
             <Calendar aria-hidden className={cn('size-4 shrink-0', enHoy ? 'text-white' : 'text-dash-blue')} />
-            <span className="truncate">{conRango ? etiquetaRango(value!, fin!) : value ? etiquetaPeriodo(value, periodo) : vacio ?? 'All dates'}</span>
+            <span className={cn('truncate', fullWidth && 'flex-1 text-left')}>{conRango ? etiquetaRango(value!, fin!) : value ? etiquetaPeriodo(value, periodo) : vacio ?? 'All dates'}</span>
             <ChevronDown aria-hidden className={cn('size-3.5 shrink-0 transition-transform', enHoy ? 'text-white' : 'text-ink-muted', abierto && 'rotate-180')} />
           </button>
         </PopoverTrigger>

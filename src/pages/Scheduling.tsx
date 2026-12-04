@@ -29,6 +29,7 @@ import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { marcarRecien } from '@/components/scheduling/TurnoCalendario'
 import { useFabDePagina } from '@/components/help/HelpProvider'
 import { useCarga, type Carga } from '@/data/cargaMaxima'
+import { useMedia } from '@/lib/media'
 
 
 /* Interruptor de lo que está en el tablero pero todavía no se usa. En false
@@ -47,6 +48,7 @@ export default function Scheduling() {
     () => (typeof window !== 'undefined' && window.innerWidth < 768 ? 'Day' : 'Week'),
   )
   const [fecha, setFecha] = useState(FECHA_ANCLA)
+  const celular = useMedia('(max-width: 767px)')
   const [reqTab, setReqTab] = useState<'ASAP' | 'Waiting list'>('ASAP')
   /* Arranca cerrado: el panel de solicitudes es el estado desplegado del FAB
      y aparecía solo al entrar a Scheduling. */
@@ -203,18 +205,18 @@ export default function Scheduling() {
 
       {/* A la izquierda el Filter y la fecha (ui/date-nav, el mismo bloque del Dashboard); en la otra punta Day / Week /
           Month y Status legend. El Filter, siempre a la izquierda (README, 2026-12-01). */}
-      {/* En celular, dos renglones parejos: la fecha arriba y Filter, vista y leyenda abajo, de punta a punta
+      {/* En celular, dos renglones parejos y de punta a punta: la fecha arriba; Filter, vista y leyenda abajo
           (scheduling.md, 2026-12-04). */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 max-md:contents">
           <div className="max-md:order-2"><ViewMenu valor={vista} onGuardar={setVista} /></div>
           <div className="max-md:order-1 max-md:basis-full">
-            <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} />
+            <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} fullWidth={celular} />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 max-md:contents">
           {/* El Figma marca "Month" activo aunque la vista sea semanal. */}
-          <Tabs className="max-md:order-3" aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={view} onChange={setView} />
+          <Tabs className="max-md:order-3 max-md:flex-1" fullWidth={celular} aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={view} onChange={setView} />
           <div className="max-md:order-4"><StatusLegend /></div>
         </div>
       </div>

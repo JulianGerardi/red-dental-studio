@@ -6,7 +6,8 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 ## 2026-12-04
 
 ### Scheduling: celular como Google Calendar y turnos alineados
-- En celular la barra va en dos renglones (fecha; Filter, vista y leyenda con sólo el ícono) y la semana entra sin scroll de
+- En celular la barra va en dos renglones de punta a punta (fecha; Filter, vista y leyenda con sólo el ícono). `DateNav`
+  suma `fullWidth`: se estira y la flecha de la fecha va a la punta y la semana entra sin scroll de
   costado: los turnos que se pisan van a una pila con la cantidad (`MasTurnos` a lo ancho de la columna, `Puntos`).
 - Month en celular: hasta cuatro puntos; con más, tres y "+N"; la lista del día, en `ShowMore`.
 - `TurnoCalendario` bloque es `@container`: angosto saca AM/PM y, más angosto, la hora. Turnos lado a lado del mismo ancho.

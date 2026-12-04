@@ -918,7 +918,9 @@ a él, que es lo que queda a la vista al cerrarse la lista; en la lista, el turn
 Pedido de Julián: que en celular la experiencia sea la de Google Calendar y que los turnos queden alineados.
 
 - **Barra en dos renglones parejos (< 768 px).** Antes eran cuatro renglones de anchos distintos (Filter, fecha, vista,
-  leyenda). Ahora: la fecha arriba y abajo Filter, Day / Week / Month y la leyenda, de punta a punta. La leyenda queda
+  leyenda). Ahora: la fecha arriba y abajo Filter, Day / Week / Month y la leyenda. Los dos renglones van de punta a
+  punta, alineados con New appointment y la grilla: la fecha se estira (`DateNav fullWidth`, la flecha a la punta) y
+  Day / Week / Month ocupa lo que queda entre Filter y la leyenda (`Tabs fullWidth`). La leyenda queda
   sólo con el ícono (el nombre sigue para el lector de pantalla) y su panel se abre hacia la izquierda para no salirse
   de la pantalla.
 - **La semana entra entera, sin scroll de costado.** Siete columnas de ~40 px con el día centrado y más chico. Un turno
