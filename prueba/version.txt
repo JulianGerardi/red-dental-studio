@@ -1,1 +1,1 @@
-claude/permisos-contador 8b73ba2626e63731f9489b15e165872aebe12b36
+claude/carga-colapsada d9854c95b31885da3564b780bd4c3eea11926da9
