@@ -1,1 +1,1 @@
-claude/pending-show-more 48acb3643a5dc83a01ed49f6dc918502b20cc1c9
+claude/permisos-contador 8b73ba2626e63731f9489b15e165872aebe12b36
