@@ -912,3 +912,22 @@ Calendar), en Day, Week y Month (`TurnoCalendario`, `seleccionado`). El celeste 
 (`TARJETA_SELECCIONADA`) se probó primero y no sirve acá: es casi el mismo color que el fondo de Booked (#e8ecf7 contra
 #e8eef8). Si el turno está escondido en un "+N", el "+N" queda en azul pleno (`SELECCIONADO`) y el detalle se abre pegado
 a él, que es lo que queda a la vista al cerrarse la lista; en la lista, el turno abierto va pleno.
+
+## Celular como Google Calendar y turnos alineados (2026-12-04)
+
+Pedido de Julián: que en celular la experiencia sea la de Google Calendar y que los turnos queden alineados.
+
+- **Barra en dos renglones parejos (< 768 px).** Antes eran cuatro renglones de anchos distintos (Filter, fecha, vista,
+  leyenda). Ahora: la fecha arriba y abajo Filter, Day / Week / Month y la leyenda, de punta a punta. La leyenda queda
+  sólo con el ícono (el nombre sigue para el lector de pantalla) y su panel se abre hacia la izquierda para no salirse
+  de la pantalla.
+- **La semana entra entera, sin scroll de costado.** Siete columnas de ~40 px con el día centrado y más chico. Un turno
+  solo muestra el nombre partido en renglones (sin hora, como Google Calendar). Los que se pisan no entran al lado de un
+  "+N": van a una **pila** del ancho de la columna con la cantidad y un punto por estado (los primeros tres); al tocarla
+  abre la misma lista del "+N". En tablet sigue el ancho mínimo de 760 px con scroll.
+- **Day en celular:** la hora va sin AM/PM cuando el turno es angosto ("08:00" en vez de "08:00 …").
+- **Month en celular:** hasta cuatro puntos por día; con más, tres y "+N", para que la celda no se estire con la agenda llena. La lista del
+  día elegido va en caja con scroll interno (`ui/show-more`, *Listas largas*).
+- **Turnos lado a lado del mismo ancho.** El último de cada grupo medía 2 px más que el resto (69 y 71 px); ahora cada
+  lugar mide lo mismo y el aire de 2 px va entre todos. El texto del turno arranca arriba, a la altura de su hora, y no
+  centrado en los turnos largos.

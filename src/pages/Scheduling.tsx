@@ -203,15 +203,19 @@ export default function Scheduling() {
 
       {/* A la izquierda el Filter y la fecha (ui/date-nav, el mismo bloque del Dashboard); en la otra punta Day / Week /
           Month y Status legend. El Filter, siempre a la izquierda (README, 2026-12-01). */}
+      {/* En celular, dos renglones parejos: la fecha arriba y Filter, vista y leyenda abajo, de punta a punta
+          (scheduling.md, 2026-12-04). */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <ViewMenu valor={vista} onGuardar={setVista} />
-          <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} />
+        <div className="flex flex-wrap items-center gap-2 max-md:contents">
+          <div className="max-md:order-2"><ViewMenu valor={vista} onGuardar={setVista} /></div>
+          <div className="max-md:order-1 max-md:basis-full">
+            <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:contents">
           {/* El Figma marca "Month" activo aunque la vista sea semanal. */}
-          <Tabs aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={view} onChange={setView} />
-          <StatusLegend />
+          <Tabs className="max-md:order-3" aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={view} onChange={setView} />
+          <div className="max-md:order-4"><StatusLegend /></div>
         </div>
       </div>
 
