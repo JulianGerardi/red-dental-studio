@@ -30,3 +30,10 @@ export const DOCS_PENDIENTES: DocPendiente[] = [
   { id: 'd5', nombre: 'Notice of privacy practices (HIPAA)', detalle: 'New version, acknowledgement required', tipo: 'privacy', motivo: 'Pending signature', responsable: 'Patient', vence: '10/15/2026', dias: 10, accion: 'Send reminder' },
   { id: 'd6', nombre: 'Panoramic X-ray from previous dentist', detalle: 'Received Oct 3 · waiting to be reviewed', tipo: 'image', motivo: 'Needs review', responsable: 'Provider', vence: '10/20/2026', dias: 15, accion: 'Review' },
 ]
+
+/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): los mismos seis, repetidos hasta 48, con fechas corridas. */
+export const DOCS_PENDIENTES_MAX: DocPendiente[] = Array.from({ length: 48 }, (_, i) => {
+  const d = DOCS_PENDIENTES[i % DOCS_PENDIENTES.length]!
+  const dias = d.dias + Math.floor(i / DOCS_PENDIENTES.length) * 7 - 14
+  return { ...d, id: `${d.id}-max-${i}`, dias, vence: new Date(2026, 9, 5 + dias).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) }
+})

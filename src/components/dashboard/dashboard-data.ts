@@ -1,6 +1,7 @@
 import type { Appointment } from '@/components/dashboard/AppointmentCard'
 import type { Operatory } from '@/components/dashboard/OperatoryCard'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
+import { nombreNumero } from '@/data/cargaMaxima'
 
 /* Todo el dashboard cuelga del filtro de fecha del panel de Appointments:
    el encabezado, la tira de stats, la sala de espera, las salas y las tareas.
@@ -85,8 +86,8 @@ const tareas = (clave: string, porTipo: number, register: string, vence: string 
 /* Las salas de la clínica (Figma 476:66770: Emergency y cinco operatorios). El estado que se ve no sale de acá: el
    Dashboard lo calcula con los turnos de cada sala (`resumenSala`). */
 const SALAS = ['Emergency', 'Operatory 1', 'Operatory 2', 'Operatory 3', 'Operatory 4', 'Operatory 5']
-const salas = (): Operatory[] =>
-  SALAS.map((name) => ({ name, status: 'Available', patientsToday: 0, provider: '' }))
+const salas = (nombres = SALAS): Operatory[] =>
+  nombres.map((name) => ({ name, status: 'Available', patientsToday: 0, provider: '' }))
 
 const turno = (
   name: string, initials: string, provider: string, operatory: string, time: string,
@@ -360,6 +361,32 @@ export const DIA_CARGADO: DiaDashboard = {
   encuentros: { abiertos: 6, promedio: '21 min avg.' },
 }
 
+/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): diez sillones con un turno cada 45 minutos de 8 a 19:15, los
+   que ya pasaron completados, diez en el sillón, cuarenta en la sala de espera y cien tareas de cada tipo. */
+const SILLONES_MAX = 10
+const AGENDA_MAXIMA = Array.from({ length: SILLONES_MAX * 16 }, (_, i) => {
+  const name = nombreNumero(i)
+  const fila = Math.floor(i / SILLONES_MAX)
+  return turno(
+    name, iniciales(name), PROVIDERS[i % PROVIDERS.length]!, `Operatory ${(i % SILLONES_MAX) + 1}`,
+    hora(480 + fila * 45 + [0, 15, 30][i % 3]!),
+    { motivo: MOTIVOS[i % 4], ...(fila < 3 ? { completado: true } : fila === 3 ? { enCurso: true } : {}) },
+  )
+})
+
+export const DIA_MAXIMO: DiaDashboard = {
+  appointments: AGENDA_MAXIMA,
+  waiting: AGENDA_MAXIMA.slice(40, 80).map((t, i) =>
+    espera(t, ETAPAS_ESPERA[i % 3]!, i % 3 === 2 ? undefined : 2 + (i % 40), i % 7 === 0)),
+  rooms: salas(['Emergency', ...Array.from({ length: SILLONES_MAX }, (_, i) => `Operatory ${i + 1}`)]),
+  tasks: tareas('maximo', 100, '03/17/2025', ['03/15/2025', '03/20/2025', '04/02/2025'],
+    Array.from({ length: 120 }, (_, i) => ({ name: nombreNumero(i), provider: PROVIDERS[i % PROVIDERS.length]! }))),
+  encuentros: { abiertos: 24, promedio: '34 min avg.' },
+}
+
+/* Carga máxima del Patient Dashboard: quince tareas de cada tipo, todas del paciente de la ficha. */
+export const TAREAS_PACIENTE_MAX: PendingTask[] = tareas('paciente-max', 15, '10/02/2026', ['11/14/2026', '12/05/2026', '11/28/2026', '09/30/2026'], [{ name: 'John Smith', provider: MARTINEZ }])
+
 /* Las tareas del Patient Dashboard: todas del paciente de la ficha (CON-2643, CA9). Tres Lab Orders, una por estado, y
    dos de cada uno de los otros tipos: las mismas nueve de antes. */
 export const TAREAS_PACIENTE: PendingTask[] = tareas('paciente', 3, '10/02/2026', ['11/14/2026', '12/05/2026', '11/28/2026'], [{ name: 'John Smith', provider: MARTINEZ }])
@@ -367,4 +394,4 @@ export const TAREAS_PACIENTE: PendingTask[] = tareas('paciente', 3, '10/02/2026'
 
 /* Para Clinical Mode: la tarea que abrió Complete this Task, venga del Dashboard o del Patient Dashboard. */
 export const buscarTarea = (id: string) =>
-  [...Object.values(DIAS).flatMap((d) => d.tasks), ...DIA_CARGADO.tasks, ...TAREAS_PACIENTE].find((t) => t.id === id)
+  [...Object.values(DIAS).flatMap((d) => d.tasks), ...DIA_CARGADO.tasks, ...DIA_MAXIMO.tasks, ...TAREAS_PACIENTE, ...TAREAS_PACIENTE_MAX].find((t) => t.id === id)

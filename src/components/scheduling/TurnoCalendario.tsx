@@ -44,7 +44,7 @@ export function TurnoCalendario({
     >
       {forma === 'bloque' && (
         <>
-          <span className="block text-[10px] font-medium" style={{ color: s.fg }}>{fmtExacta(evento.start)}</span>
+          <span className="block truncate text-[10px] font-medium" style={{ color: s.fg }}>{fmtExacta(evento.start)}</span>
           <span className="block truncate text-[11px] text-ink">{evento.patient}</span>
         </>
       )}

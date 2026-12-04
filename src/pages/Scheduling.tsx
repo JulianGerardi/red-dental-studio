@@ -13,7 +13,7 @@ import { aviso } from '@/components/ui/toaster'
 import { PageTitle } from '@/components/ui/page-title'
 import { DateNav, type PeriodoFecha } from '@/components/ui/date-nav'
 import {
-  EVENTOS_INICIALES, FECHA_ANCLA, BLOCK_STYLE,
+  EVENTOS_INICIALES, EVENTOS_MAXIMOS, FECHA_ANCLA, BLOCK_STYLE,
   type EventoConFecha, type ApptState,
   fmtExacta,
 } from '@/components/scheduling/calendar-data'
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { marcarRecien } from '@/components/scheduling/TurnoCalendario'
 import { useFabDePagina } from '@/components/help/HelpProvider'
+import { useCargaMaxima } from '@/data/cargaMaxima'
 
 
 /* Interruptor de lo que está en el tablero pero todavía no se usa. En false
@@ -67,7 +68,8 @@ export default function Scheduling() {
 
   /* Los turnos se pueden arrastrar a otro día y hora. El Figma no lo muestra
      —es un frame estático— pero es lo que se espera de un calendario. */
-  const [eventos, setEventos] = useState<EventoConFecha[]>(EVENTOS_INICIALES)
+  const maxima = useCargaMaxima()
+  const [eventos, setEventos] = useState<EventoConFecha[]>(() => (maxima ? EVENTOS_MAXIMOS : EVENTOS_INICIALES))
 
   const mover = (i: number, nueva: Date, start?: number) => {
     setEventos((prev) =>

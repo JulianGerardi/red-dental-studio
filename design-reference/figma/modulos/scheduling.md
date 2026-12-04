@@ -880,3 +880,26 @@ el Dashboard. Detalle en `dashboard.md` (2026-11-26).
 Sin historia de Jira: regla transversal del Filter (README, *Regla: el Filter, siempre a la izquierda con el
 buscador*). La barra queda Filter + ‹ Today › y el período a la izquierda, y Day / Week / Month + Status legend en la otra
 punta. El panel de View se abre alineado al borde izquierdo del botón.
+
+## Carga máxima (2026-12-04)
+
+`/scheduling?load=max` usa `EVENTOS_MAXIMOS` (`calendar-data.ts`): de dos semanas antes a dos después de la fecha de la
+demo, 65 turnos por día hábil, 5 a la vez (Operatory 1-5) cada 45 min de 8 a 17. Lo que muestra:
+
+- **Day y Week:** los turnos simultáneos iban todos a `left-1 right-1`, uno encima del otro; se veía 1 de cada 5.
+- **Month:** la celda no tenía tope y dibujaba los 65; la página medía ~7.700px.
+
+### Simultáneos lado a lado y "+N", como Google Calendar (2026-12-04)
+
+Julián: "en el día podés tener más appointments, la lógica es un poco como hace Google Calendar", y con los cinco lado a
+lado en Week: "es un caos, ponele un +2 como se suele hacer".
+
+- `lugaresSolapados` (`CalendarViews.tsx`) arma grupos de turnos que se pisan y los reparte en columnas: el que empieza
+  antes (y, si empiezan juntos, el más largo) va a la izquierda, y cada uno se estira a la derecha mientras no choque.
+  Un turno sin solapados sigue a todo el ancho.
+- **Tope por ancho:** cada turno lado a lado mide por lo menos 60px (`ANCHO_MIN`). Si el grupo no entra, se ven las
+  primeras columnas y el resto va a un "+N" de 28px a la derecha, del alto de lo que esconde. Week (1440px): 2 y "+3";
+  Day: los 5 enteros.
+- **Month:** 3 renglones por celda (`TOPE_MES`); con más, 2 turnos y "+N more".
+- **El "+N"** abre un popover con los turnos (en Month, el día entero) como filas con hora, nombre y estado; tocar uno
+  abre su detalle, como tocarlo en la grilla. La agenda de la demo no llega al tope (2 por día como mucho).

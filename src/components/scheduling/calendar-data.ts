@@ -1,3 +1,4 @@
+import { nombreNumero } from '@/data/cargaMaxima'
 /* Figma 3847:166205 "Scheduling — Calendar". Colores muestreados del frame. */
 
 export type ApptState =
@@ -122,3 +123,22 @@ export const fmtExacta = (h: number) => {
   const mm = Math.round((h - hh) * 60)
   return `${String(hh > 12 ? hh - 12 : hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`
 }
+
+/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): cinco sillones con un turno cada 45 minutos de 8 a 17:15,
+   de lunes a viernes, dos semanas antes y dos después de la de la demo. A la misma hora coinciden los cinco. */
+const ESTADOS_MAX: ApptState[] = ['Booked', 'Booked', 'Check-in', 'Proposed', 'In progress', 'Fulfilled', 'No-show', 'Cancelled']
+const PROFESIONALES_MAX = ['Dr. Elena Martinez', 'Dr. Salgado', 'Dr. Emily Chen', 'Dr. Daniel Anderson', 'Sarah Stone']
+const MOTIVOS_MAX = ['Routine cleaning appointment', 'Prophylaxis - adult', 'Implant consultation', 'Broken crown, in pain', 'Consultation', 'Filling']
+
+export const EVENTOS_MAXIMOS: EventoConFecha[] = [-2, -1, 0, 1, 2].flatMap((semana) =>
+  [1, 2, 3, 4, 5].flatMap((dia) =>
+    Array.from({ length: 13 * 5 }, (_, i) => {
+      const n = ((semana + 2) * 5 + dia) * 65 + i
+      return {
+        start: 8 + Math.floor(i / 5) * 0.75, duration: 0.75, patient: nombreNumero(n),
+        state: ESTADOS_MAX[n % ESTADOS_MAX.length]!, provider: PROFESIONALES_MAX[i % 5]!, room: `Operatory ${(i % 5) + 1}`,
+        reason: MOTIVOS_MAX[n % MOTIVOS_MAX.length]!, fecha: sumarDias(inicioDeSemana(FECHA_ANCLA), semana * 7 + dia),
+      }
+    }),
+  ),
+)

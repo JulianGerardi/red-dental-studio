@@ -10,6 +10,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { Button } from '@/components/ui/button'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
+import { useCargaMaxima } from '@/data/cargaMaxima'
 
 /* Figma 3753:80195 "Patient Profile — Documents". */
 
@@ -32,6 +33,9 @@ const DOCS: Doc[] = ([
   ['Procedure Consent - D0120 Periodic oral evaluation – established patient', 'Signed', '08/05/2026'],
 ] as const).map(([name, firma, fecha], i) => ({ id: `doc-${i + 1}`, name, firma, fecha }))
 
+/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): los mismos doce, repetidos hasta 300. */
+const DOCS_MAX: Doc[] = Array.from({ length: 300 }, (_, i) => ({ ...DOCS[i % DOCS.length]!, id: `doc-max-${i + 1}` }))
+
 const FIRMA_TONO: Record<Doc['firma'], PillTone> = {
   Signed: 'success',
   'Pending signature': 'warning',
@@ -48,12 +52,13 @@ const COLUMNAS: DataTableColumn<Doc>[] = [
 
 export default function Documents() {
   const { id = 'john-smith' } = useParams()
+  const maxima = useCargaMaxima()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<string[]>([])
 
   const filas = useMemo(
-    () => DOCS.filter((d) => d.name.toLowerCase().includes(q.toLowerCase())),
-    [q],
+    () => (maxima ? DOCS_MAX : DOCS).filter((d) => d.name.toLowerCase().includes(q.toLowerCase())),
+    [q, maxima],
   )
 
   return (
@@ -86,9 +91,9 @@ export default function Documents() {
             <SettingsSearch value={q} onChange={setQ} placeholder="Search documents" />
           </SettingsPageHeader>
 
-          <div className="mt-4 flex flex-col lg:flex-1">
+          {/* Sin `llenar`: como todas las tablas, de a 10 y el pie pegado a la última fila (treatments.md, 2026-12-04). */}
+          <div className="mt-4">
             <DataTable
-              llenar
               columns={COLUMNAS}
               rows={filas}
               rowKey={(d) => d.id}

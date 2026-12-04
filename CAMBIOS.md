@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
+### Carga máxima (`?load=max`), "+N" en Scheduling y Documents sin blanco antes del pie
+- `src/data/cargaMaxima.ts`: `useCargaMaxima()` lee `?load=max` y `nombreNumero(i)` da nombres sin repetir. Datos:
+  `DIA_MAXIMO` y `TAREAS_PACIENTE_MAX` (`dashboard-data.ts`), `EVENTOS_MAXIMOS` (`calendar-data.ts`),
+  `DOCS_PENDIENTES_MAX` (`pendingDocuments.ts`) y 300 filas en Documents del paciente.
+- `ui/show-more`: la caja con scroll es `relative`, así los `sr-only` de las filas no estiran la página.
+- Scheduling, como Google Calendar: en Day y Week los turnos que se pisan van lado a lado (`lugaresSolapados`) y lo que
+  no entra (60px mínimo por turno) va a un "+N"; Month muestra 3 renglones por celda y "+N more". El "+N" abre la lista
+  (`MasTurnos`, popover) y cada fila abre el detalle. Ver scheduling.md, 2026-12-04.
+- Documents del paciente sin `llenar`: de a 10 y el pie pegado a la última fila, como todas las tablas. Ver
+  treatments.md, 2026-12-04.
+- Lo que sigue sin aguantar (Rooms del Dashboard, paginador sin "…"), en `figma/README.md`, *Carga máxima*.
+
 ### Roles: el contador de cada categoría de Permissions al tamaño del nombre ([#348](https://github.com/JulianGerardi/red-dental-studio/pull/348))
 - `PermissionsPicker`: los 12 px van en el botón de la categoría y no en el nombre, así el `Globo` ("· 1/6") hereda la
   letra del texto que acompaña en vez de los 16 px del botón. Regla del `Globo`: nunca le pongas tamaño propio; ponelo en
