@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
-### Scheduling: el turno con el detalle abierto se marca
+### Scheduling: el turno con el detalle abierto se marca ([#352](https://github.com/JulianGerardi/red-dental-studio/pull/352))
 - `TurnoCalendario` suma `seleccionado`: pleno en el color de texto de su estado, letra blanca y sombra. Las vistas reciben
   `abierto` (el turno del detalle). Si está en un "+N", el "+N" va con `SELECCIONADO` y el detalle se ancla a él.
 - Excepción a *Seleccionado* (`TARJETA_SELECCIONADA`): en el calendario no se distingue del fondo de Booked. Ver
