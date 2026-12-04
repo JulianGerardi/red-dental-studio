@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
-### Carga máxima (`?load=max`), "+N" en Scheduling y Documents sin blanco antes del pie
+### Carga máxima (`?load=max`), "+N" en Scheduling y Documents sin blanco antes del pie ([#349](https://github.com/JulianGerardi/red-dental-studio/pull/349))
 - `src/data/cargaMaxima.ts`: `useCargaMaxima()` lee `?load=max` y `nombreNumero(i)` da nombres sin repetir. Datos:
   `DIA_MAXIMO` y `TAREAS_PACIENTE_MAX` (`dashboard-data.ts`), `EVENTOS_MAXIMOS` (`calendar-data.ts`),
   `DOCS_PENDIENTES_MAX` (`pendingDocuments.ts`) y 300 filas en Documents del paciente.
