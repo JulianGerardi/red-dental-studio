@@ -1486,20 +1486,26 @@ todos lados, que sea con scroll interno, queda mucho mejor". `ui/show-more` ya n
 El "+N" de Medications en Records (`Show 1 more medications`) no es una lista con tope, es la cuenta de lo que no entra en
 la celda, y sigue igual. Detalle en dashboard.md, clinical-mode.md y settings-billing.md, 2026-12-03.
 
-## Carga máxima: `?load=max` (2026-12-04)
+## Carga máxima: la app arranca así (2026-12-04)
 
 Julián: "un scheduling colapsado de appointments, un dashboard colapsado, el pending task, los documents, cómo ver la
-cantidad de información que soporta cada cosa". `?load=max` en la URL carga, con los mismos campos de siempre, mucho más
-de lo que tiene un día normal. Los nombres salen de `nombreNumero` (`src/data/cargaMaxima.ts`, 1.440 sin repetir) y
+cantidad de información que soporta cada cosa". La app carga, con los mismos campos de siempre, mucho más de lo que tiene un
+día normal. Los nombres salen de `nombreNumero` (`src/data/cargaMaxima.ts`, 1.440 sin repetir) y
 `useCargaMaxima()` lee el parámetro. `?day=busy` (35 turnos) sigue igual.
 
 | Pantalla | Qué carga | Cómo aguanta (1440×900) |
 | --- | --- | --- |
-| Dashboard (`/?load=max`) | 160 turnos en 10 sillones, 40 en espera, 100 tareas, 11 salas | Appointments, Waiting y Pending task scrollean adentro. **Rooms no tiene tope**: con 11 salas la fila mide ~1.080px y arrastra a Appointments y Waiting. |
-| Scheduling (`/scheduling?load=max`) | 65 turnos por día hábil, 5 a la vez cada 45 min, 5 semanas | Como Google Calendar: los simultáneos van lado a lado y lo que no entra se junta en un "+N" que abre la lista. Day muestra los 5; Week, 2 y "+3"; Month, 2 por celda y "+63 more" (la página pasó de ~7.700px a ~980px). Antes se apilaban y se veía 1 de cada 5. |
-| Patient Dashboard (`/patients/1?load=max`) | 48 documentos pendientes, 60 tareas, 56 turnos | Bien: las tres cajas scrollean adentro y la página no crece. |
-| Documents del paciente (`/patients/john-smith/documents?load=max`) | 300 documentos | Como todas las tablas: de a 10 (10/25/50) y el pie pegado a la última fila. Antes se estiraba al alto del menú (`llenar`) y quedaban ~110px de blanco antes del pie. El paginador dibuja todos los números sin "…": con más documentos se desborda. |
+| Dashboard (`/`) | 160 turnos en 10 sillones, 40 en espera, 100 tareas, 11 salas | Appointments, Waiting y Pending task scrollean adentro. **Rooms no tiene tope**: con 11 salas la fila mide ~1.080px y arrastra a Appointments y Waiting. |
+| Scheduling (`/scheduling`) | 65 turnos por día hábil, 5 a la vez cada 45 min, 5 semanas | Como Google Calendar: los simultáneos van lado a lado y lo que no entra se junta en un "+N" que abre la lista. Day muestra los 5; Week, 2 y "+3"; Month, 2 por celda y "+63 more" (la página pasó de ~7.700px a ~980px). Antes se apilaban y se veía 1 de cada 5. |
+| Patient Dashboard (`/patients/1`) | 48 documentos pendientes, 60 tareas, 56 turnos | Bien: las tres cajas scrollean adentro y la página no crece. |
+| Documents del paciente (`/patients/john-smith/documents`) | 300 documentos | Como todas las tablas: de a 10 (10/25/50) y el pie pegado a la última fila. Antes se estiraba al alto del menú (`llenar`) y quedaban ~110px de blanco antes del pie. El paginador dibuja todos los números sin "…": con más documentos se desborda. |
 
 Arreglado en el camino: la caja de `ui/show-more` ahora es `relative`. Los `sr-only` de las filas (absolute) quedaban
 afuera del scroll y estiraban la página: con 160 turnos el Dashboard medía 2.795px con 1.866 de contenido (un blanco
 enorme abajo). Con `?day=busy` eran 13px y no se notaba.
+
+**Por defecto, sin link especial** (Julián, mismo día: "no quiero poner link de load max, que cargue directamente; cuando
+cambio de clínica en Location, que vuelva a estado normal"). Se fue `?load=max`: la app arranca en carga máxima y
+elegir otra clínica en Location (`LocationSelector` → `salirDeCargaMaxima`) vuelve a los datos de la demo hasta recargar
+la página. `useCargaMaxima()` lee ese estado (`useSyncExternalStore`). Los e2e y el Storybook arrancan normales:
+`sessionStorage` `carga=normal` (`initScripts` de `e2e.config.ts` y `.storybook/preview.tsx`).

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useCargaMaxima } from '@/data/cargaMaxima'
 import { CalendarDays, Clock, Activity, ShieldQuestionMark, Pencil, UserX, CalendarX, UserPen, LogIn, LogOut } from 'lucide-react'
 import { Panel } from '@/components/dashboard/primitives'
 import { Globo } from '@/components/ui/globo'
@@ -87,7 +88,7 @@ export function FiltroFecha({
   )
 }
 
-/* En la fecha de la demo: un día real (?day=busy, dashboard.md 2026-10-12) o la carga máxima (?load=max, 2026-12-04). */
+/* En la fecha de la demo: un día real (?day=busy, dashboard.md 2026-10-12) o la carga máxima (con la que arranca la app, 2026-12-04). */
 const conDia = (dias: Record<string, DiaDashboard>, carga: string | null) =>
   carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'max' ? DIA_MAXIMO : DIA_CARGADO } : dias
 
@@ -120,7 +121,8 @@ const ENCOUNTER: Record<EtapaEspera, string> = { 'Checked in': 'Planned', 'On ho
 export default function Dashboard() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const cargado = params.get('load') === 'max' ? 'max' : params.get('day') === 'busy' ? 'busy' : null
+  const maxima = useCargaMaxima()
+  const cargado = maxima ? 'max' : params.get('day') === 'busy' ? 'busy' : null
 
   const [date, setDate] = useState(DEFAULT_DATE)
   /* Appointments: Provider y Room, combinados; sin elegir nada, todos (dashboard.md, 2026-11-19). */

@@ -33,7 +33,7 @@ const DOCS: Doc[] = ([
   ['Procedure Consent - D0120 Periodic oral evaluation – established patient', 'Signed', '08/05/2026'],
 ] as const).map(([name, firma, fecha], i) => ({ id: `doc-${i + 1}`, name, firma, fecha }))
 
-/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): los mismos doce, repetidos hasta 300. */
+/* Carga máxima (figma/README.md "Carga máxima"): los mismos doce, repetidos hasta 300. */
 const DOCS_MAX: Doc[] = Array.from({ length: 300 }, (_, i) => ({ ...DOCS[i % DOCS.length]!, id: `doc-max-${i + 1}` }))
 
 const FIRMA_TONO: Record<Doc['firma'], PillTone> = {

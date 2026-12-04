@@ -361,7 +361,7 @@ export const DIA_CARGADO: DiaDashboard = {
   encuentros: { abiertos: 6, promedio: '21 min avg.' },
 }
 
-/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): diez sillones con un turno cada 45 minutos de 8 a 19:15, los
+/* Carga máxima (figma/README.md "Carga máxima"): diez sillones con un turno cada 45 minutos de 8 a 19:15, los
    que ya pasaron completados, diez en el sillón, cuarenta en la sala de espera y cien tareas de cada tipo. */
 const SILLONES_MAX = 10
 const AGENDA_MAXIMA = Array.from({ length: SILLONES_MAX * 16 }, (_, i) => {

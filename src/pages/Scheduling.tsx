@@ -1,5 +1,5 @@
 import { Tabs } from '@/components/ui/tabs'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, CalendarCheck, Inbox } from 'lucide-react'
 import { AppointmentDetailsDrawer } from '@/components/scheduling/AppointmentDetailsDrawer'
 import { ViewMenu, VISTA_INICIAL, type VistaCalendario } from '@/components/scheduling/ViewFiltersPanel'
@@ -70,6 +70,8 @@ export default function Scheduling() {
      —es un frame estático— pero es lo que se espera de un calendario. */
   const maxima = useCargaMaxima()
   const [eventos, setEventos] = useState<EventoConFecha[]>(() => (maxima ? EVENTOS_MAXIMOS : EVENTOS_INICIALES))
+  /* Al cambiar de clínica se sale de la carga máxima: vuelve la agenda normal. */
+  useEffect(() => { if (!maxima) setEventos(EVENTOS_INICIALES) }, [maxima])
 
   const mover = (i: number, nueva: Date, start?: number) => {
     setEventos((prev) =>

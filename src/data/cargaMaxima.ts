@@ -1,8 +1,17 @@
-import { useSearchParams } from 'react-router-dom'
+import { useSyncExternalStore } from 'react'
 
-/* Carga máxima (`?load=max`): cada pantalla con muchos más datos de los mismos campos, para ver cuánto soporta.
-   Ver design-reference/figma/README.md, "Carga máxima". */
-export const useCargaMaxima = () => useSearchParams()[0].get('load') === 'max'
+/* Carga máxima: la app arranca con muchos más datos de los mismos campos, para ver cuánto soporta; cambiar de clínica
+   en Location vuelve a los datos normales hasta recargar. Los e2e arrancan normales (`carga=normal` en sessionStorage,
+   e2e.config.ts). Ver design-reference/figma/README.md, "Carga máxima". */
+let maxima = typeof sessionStorage === 'undefined' || sessionStorage.getItem('carga') !== 'normal'
+const avisos = new Set<() => void>()
+export const salirDeCargaMaxima = () => {
+  if (!maxima) return
+  maxima = false
+  avisos.forEach((f) => f())
+}
+export const useCargaMaxima = () =>
+  useSyncExternalStore((f) => { avisos.add(f); return () => { avisos.delete(f) } }, () => maxima)
 
 const NOMBRES = ['Mara', 'Elias', 'Ines', 'Noah', 'Sofia', 'Daniel', 'Lena', 'Thomas', 'Abril', 'John', 'Nadia', 'Tomas', 'Bruno',
   'Alma', 'Ciro', 'Lucia', 'Ruben', 'Emily', 'Robert', 'Sophia', 'Mark', 'Marco', 'Julia', 'Pablo', 'Valentina', 'Diego',

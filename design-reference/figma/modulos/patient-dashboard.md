@@ -686,6 +686,6 @@ visual).
 
 ## Carga máxima (2026-12-04)
 
-`/patients/1?load=max`: 48 documentos pendientes (`DOCS_PENDIENTES_MAX`), 60 tareas (`TAREAS_PACIENTE_MAX`, 15 por tipo)
-y 56 turnos. Las tres cajas scrollean adentro y la página no crece. Documents del paciente con `?load=max`: 300 filas;
+`/patients/1` en carga máxima (con la que arranca la app): 48 documentos pendientes (`DOCS_PENDIENTES_MAX`), 60 tareas (`TAREAS_PACIENTE_MAX`, 15 por tipo)
+y 56 turnos. Las tres cajas scrollean adentro y la página no crece. Documents del paciente en carga máxima: 300 filas;
 el paginador de `ui/data-table` dibuja los 30 números sin "…" (README, *Carga máxima*).

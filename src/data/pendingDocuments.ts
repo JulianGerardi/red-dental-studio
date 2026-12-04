@@ -31,7 +31,7 @@ export const DOCS_PENDIENTES: DocPendiente[] = [
   { id: 'd6', nombre: 'Panoramic X-ray from previous dentist', detalle: 'Received Oct 3 · waiting to be reviewed', tipo: 'image', motivo: 'Needs review', responsable: 'Provider', vence: '10/20/2026', dias: 15, accion: 'Review' },
 ]
 
-/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): los mismos seis, repetidos hasta 48, con fechas corridas. */
+/* Carga máxima (figma/README.md "Carga máxima"): los mismos seis, repetidos hasta 48, con fechas corridas. */
 export const DOCS_PENDIENTES_MAX: DocPendiente[] = Array.from({ length: 48 }, (_, i) => {
   const d = DOCS_PENDIENTES[i % DOCS_PENDIENTES.length]!
   const dias = d.dias + Math.floor(i / DOCS_PENDIENTES.length) * 7 - 14

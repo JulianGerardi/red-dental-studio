@@ -1410,6 +1410,6 @@ Regla en figma/README.md, "Listas largas con scroll interno".
 
 ## Carga máxima (2026-12-04)
 
-`/?load=max` reemplaza el día de la demo por `DIA_MAXIMO` (`dashboard-data.ts`): 160 turnos en 10 sillones, 40 en espera,
+La carga máxima (con la que arranca la app; cambiar de clínica la apaga) reemplaza el día de la demo por `DIA_MAXIMO` (`dashboard-data.ts`): 160 turnos en 10 sillones, 40 en espera,
 100 tareas, Emergency + Operatory 1-10. Appointments, Waiting room y Pending task aguantan con el scroll adentro. Lo que
 no aguanta: **Rooms** no tiene tope y con 11 salas estira la fila (~1.080px). Tabla completa en el README, *Carga máxima*.

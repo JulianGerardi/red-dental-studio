@@ -8,6 +8,9 @@ import theme from './theme'
 import '../src/index.css'
 import '../src/design-system/docs.css'
 
+/* Las páginas del design system, con los datos normales; la carga máxima es de la app (src/data/cargaMaxima.ts). */
+sessionStorage.setItem('carga', 'normal')
+
 const preview: Preview = {
   tags: ['autodocs'],
   parameters: {

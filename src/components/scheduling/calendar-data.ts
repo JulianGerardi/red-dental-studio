@@ -124,7 +124,7 @@ export const fmtExacta = (h: number) => {
   return `${String(hh > 12 ? hh - 12 : hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`
 }
 
-/* Carga máxima (`?load=max`, figma/README.md "Carga máxima"): cinco sillones con un turno cada 45 minutos de 8 a 17:15,
+/* Carga máxima (figma/README.md "Carga máxima"): cinco sillones con un turno cada 45 minutos de 8 a 17:15,
    de lunes a viernes, dos semanas antes y dos después de la de la demo. A la misma hora coinciden los cinco. */
 const ESTADOS_MAX: ApptState[] = ['Booked', 'Booked', 'Check-in', 'Proposed', 'In progress', 'Fulfilled', 'No-show', 'Cancelled']
 const PROFESIONALES_MAX = ['Dr. Elena Martinez', 'Dr. Salgado', 'Dr. Emily Chen', 'Dr. Daniel Anderson', 'Sarah Stone']
