@@ -131,7 +131,8 @@ export function ShowMore({
         onScroll={scroll ? alScrollear : undefined}
         className={cn(
           '-m-1 p-1',
-          scroll && 'overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-dash-blue',
+          /* relative: los sr-only de las filas (absolute) quedan dentro del scroll y no estiran la página. */
+          scroll && 'relative overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-dash-blue',
           llenarAlto && 'min-h-0 flex-1',
           /* Redondeo de la cuenta de filas: si una mide una fracción de más, que se recorte en vez de asomar. */
           llenarAlto && !scroll && 'overflow-hidden',

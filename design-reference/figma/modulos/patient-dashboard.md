@@ -683,3 +683,9 @@ visual).
    entero al aparecer (Web Animations, 320 ms). El texto del ítem que llega pasa a blanco y el del que deja vuelve a
    oscuro con el mismo ritmo (`texto-llega` / `texto-deja`). En celular la tira horizontal sigue igual.
 4. **Ojo con las duraciones leídas desde JS:** el build minifica `320ms` a `.32s`; `Deslizador` convierte la unidad.
+
+## Carga máxima (2026-12-04)
+
+`/patients/1?load=max`: 48 documentos pendientes (`DOCS_PENDIENTES_MAX`), 60 tareas (`TAREAS_PACIENTE_MAX`, 15 por tipo)
+y 56 turnos. Las tres cajas scrollean adentro y la página no crece. Documents del paciente con `?load=max`: 300 filas;
+el paginador de `ui/data-table` dibuja los 30 números sin "…" (README, *Carga máxima*).

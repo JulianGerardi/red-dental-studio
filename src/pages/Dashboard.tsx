@@ -22,7 +22,7 @@ import { WaitingRoomList } from '@/components/dashboard/WaitingRoomList'
 import { ListGroup } from '@/components/ui/list-group'
 import { Tabs } from '@/components/ui/tabs'
 import {
-  DIAS, DIA_CARGADO, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, fechaDesdeClave,
+  DIAS, DIA_CARGADO, DIA_MAXIMO, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, fechaDesdeClave,
   horaDelDia, pendientesDeLlegar, puedeNoShow, reprogramar, type DiaDashboard, type EnEspera, type EtapaEspera, type Origen,
 } from '@/components/dashboard/dashboard-data'
 import {
@@ -87,9 +87,9 @@ export function FiltroFecha({
   )
 }
 
-/* Un día real de una clínica (35 turnos, 8 en espera, 28 tareas) en la fecha de la demo, para ver el Dashboard con
-   volumen: ?day=busy (dashboard.md, 2026-10-12). */
-const conDiaCargado = (dias: Record<string, DiaDashboard>) => ({ ...dias, [claveFecha(HOY_DEMO)]: DIA_CARGADO })
+/* En la fecha de la demo: un día real (?day=busy, dashboard.md 2026-10-12) o la carga máxima (?load=max, 2026-12-04). */
+const conDia = (dias: Record<string, DiaDashboard>, carga: string | null) =>
+  carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'max' ? DIA_MAXIMO : DIA_CARGADO } : dias
 
 /* Cuántas filas se ven en cada panel antes de scrollear (ver ui/show-more): los de la comparativa del 2026-11-19. */
 const TOPE = { turnos: 6, espera: 6, tareas: 5 }
@@ -120,7 +120,7 @@ const ENCOUNTER: Record<EtapaEspera, string> = { 'Checked in': 'Planned', 'On ho
 export default function Dashboard() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const cargado = params.get('day') === 'busy'
+  const cargado = params.get('load') === 'max' ? 'max' : params.get('day') === 'busy' ? 'busy' : null
 
   const [date, setDate] = useState(DEFAULT_DATE)
   /* Appointments: Provider y Room, combinados; sin elegir nada, todos (dashboard.md, 2026-11-19). */
@@ -147,13 +147,13 @@ export default function Dashboard() {
   }, [])
   /* Los días viven en estado: reprogramar un turno tiene que moverlo de fecha
      y verse en el día nuevo. */
-  const [dias, setDias] = useState(() => (cargado ? conDiaCargado(DIAS) : DIAS))
+  const [dias, setDias] = useState(() => conDia(DIAS, cargado))
   /* Al cambiar de día cargado a demo (o al revés) se vuelve a la fecha de la demo, que es la que cambia. */
   const [cargadoAntes, setCargadoAntes] = useState(cargado)
   useEffect(() => {
     if (cargado === cargadoAntes) return
     setCargadoAntes(cargado)
-    setDias(cargado ? conDiaCargado(DIAS) : DIAS)
+    setDias(conDia(DIAS, cargado))
     setDate(HOY_DEMO)
     setSelected(null)
   }, [cargado, cargadoAntes])

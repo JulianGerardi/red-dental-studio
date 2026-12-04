@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   BLOCK_STYLE, BLOCKED, DIAS_CORTOS, START_HOUR, END_HOUR, HOUR_PX,
   inicioDeSemana, sumarDias, mismoDia, fmtExacta, type EventoConFecha,
@@ -25,6 +26,85 @@ type Props = {
   onMover: (i: number, fecha: Date, start?: number) => void
   onAbrir: (e: EventoConFecha, el: HTMLElement) => void
 }
+
+/* Turnos que se pisan, lado a lado como Google Calendar: cada grupo de solapados se reparte en columnas (el primero que
+   empieza va a la izquierda) y un turno se estira a la derecha mientras no choque con otro (scheduling.md, 2026-12-04). */
+type Lugar = { col: number; cols: number; span: number; grupo: number }
+export function lugaresSolapados(evs: { start: number; duration: number }[]): Lugar[] {
+  const fin = (k: number) => evs[k]!.start + evs[k]!.duration
+  const pisan = (a: number, b: number) => evs[a]!.start < fin(b) && evs[b]!.start < fin(a)
+  const orden = evs.map((_, k) => k).sort((a, b) => evs[a]!.start - evs[b]!.start || fin(b) - fin(a))
+  const lugares: Lugar[] = []
+  let grupo: number[] = []
+  let columnas: number[][] = []
+  let finGrupo = -Infinity
+  let nGrupo = 0
+  const cerrar = () => {
+    for (const k of grupo) {
+      const col = lugares[k]!.col
+      let span = 1
+      while (col + span < columnas.length && !columnas[col + span]!.some((o) => pisan(k, o))) span++
+      lugares[k] = { col, cols: columnas.length, span, grupo: nGrupo }
+    }
+    if (grupo.length) nGrupo++
+    grupo = []; columnas = []
+  }
+  for (const k of orden) {
+    if (evs[k]!.start >= finGrupo) cerrar()
+    let col = columnas.findIndex((c) => fin(c[c.length - 1]!) <= evs[k]!.start)
+    if (col < 0) { col = columnas.length; columnas.push([]) }
+    columnas[col]!.push(k)
+    lugares[k] = { col, cols: 0, span: 1, grupo: 0 }
+    grupo.push(k)
+    finGrupo = Math.max(finGrupo, fin(k))
+  }
+  cerrar()
+  return lugares
+}
+
+/* "+N": los turnos que no entran, en una lista que se abre al tocarlo, como Google Calendar (scheduling.md, 2026-12-04). */
+function MasTurnos({ turnos, titulo, onAbrir, className, style, children }: {
+  turnos: EventoConFecha[]
+  titulo: string
+  onAbrir: Props['onAbrir']
+  className?: string
+  style?: CSSProperties
+  children: ReactNode
+}) {
+  const [abierto, setAbierto] = useState(false)
+  return (
+    <Popover open={abierto} onOpenChange={setAbierto}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${turnos.length} more appointments, ${titulo}`}
+          onClick={(ev) => ev.stopPropagation()}
+          className={cn('rounded-md bg-surface-muted text-[11px] font-semibold text-ink-soft transition-colors hover:bg-line-row', className)}
+          style={style}
+        >
+          {children}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 gap-2" onClick={(ev) => ev.stopPropagation()}>
+        <p className="px-1 text-xs font-semibold text-ink">{titulo}</p>
+        <div className="flex max-h-72 flex-col gap-1 overflow-y-auto overscroll-contain">
+          {turnos.map((e, k) => (
+            <TurnoCalendario
+              key={k}
+              evento={e}
+              forma="fila"
+              onClick={(ev) => { onAbrir(e, ev.currentTarget); setAbierto(false) }}
+            />
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/* Lado a lado, cada turno mide por lo menos esto; el "+N" va a la derecha con su ancho fijo. */
+const ANCHO_MIN = 60
+const ANCHO_MAS = 28
 
 /* ── Rejilla de horas, compartida por Day y Week ─────────────────────── */
 
@@ -52,12 +132,34 @@ export function ColumnaDia({
   onResaltar: (v: boolean) => void
 }) {
   const huboArrastre = useRef(false)
+  const caja = useRef<HTMLDivElement>(null)
+  const [ancho, setAncho] = useState(0)
+  useLayoutEffect(() => {
+    const el = caja.current
+    if (!el) return
+    const medir = () => setAncho(el.clientWidth)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const propios = eventos
     .map((e, i) => ({ e, i }))
     .filter(({ e }) => mismoDia(e.fecha, fecha))
+  const lugares = lugaresSolapados(propios.map(({ e }) => e))
+  /* Si un grupo no entra, se ven las primeras columnas y el resto va al "+N" del grupo. */
+  const entran = ancho ? Math.max(1, Math.floor((ancho - 8) / ANCHO_MIN)) : Infinity
+  const conMas = ancho ? Math.max(1, Math.floor((ancho - 10 - ANCHO_MAS) / ANCHO_MIN)) : Infinity
+  const visibles = (l: Lugar) => (l.cols > entran ? conMas : l.cols)
+  const ocultos = new Map<number, EventoConFecha[]>()
+  propios.forEach(({ e }, k) => {
+    const l = lugares[k]!
+    if (l.col >= visibles(l)) ocultos.set(l.grupo, [...(ocultos.get(l.grupo) ?? []), e])
+  })
 
   return (
     <div
+      ref={caja}
       onDragOver={(ev) => { ev.preventDefault(); onResaltar(true) }}
       onDragLeave={() => onResaltar(false)}
       onDrop={(ev) => {
@@ -87,7 +189,14 @@ export function ColumnaDia({
         />
       ))}
 
-      {propios.map(({ e, i }) => (
+      {propios.map(({ e, i }, k) => {
+        const l = lugares[k]!
+        const cols = visibles(l)
+        if (l.col >= cols) return null
+        const { col } = l
+        const span = Math.min(l.span, cols - col)
+        const resto = ocultos.has(l.grupo) ? ANCHO_MAS + 2 : 0
+        return (
         <TurnoCalendario
           key={i}
           evento={e}
@@ -104,10 +213,32 @@ export function ColumnaDia({
             if (huboArrastre.current) return
             onAbrir(e, ev.currentTarget)
           }}
-          className="absolute right-1 left-1"
-          style={{ top: (e.start - START_HOUR) * HOUR_PX, height: e.duration * HOUR_PX }}
+          className="absolute"
+          style={{
+            top: (e.start - START_HOUR) * HOUR_PX, height: e.duration * HOUR_PX,
+            left: `calc(4px + (100% - 8px - ${resto}px) * ${col / cols})`,
+            width: `calc((100% - 8px - ${resto}px) * ${span / cols} - ${col + span < cols ? 2 : 0}px)`,
+          }}
         />
-      ))}
+        )
+      })}
+
+      {[...ocultos.values()].map((turnos) => {
+        const desde = Math.min(...turnos.map((t) => t.start))
+        const hasta = Math.max(...turnos.map((t) => t.start + t.duration))
+        return (
+          <MasTurnos
+            key={`${desde}-${turnos.length}`}
+            turnos={turnos}
+            titulo={`${fmtExacta(desde)} – ${fmtExacta(hasta)}`}
+            onAbrir={onAbrir}
+            className="absolute flex items-start justify-center pt-1"
+            style={{ top: (desde - START_HOUR) * HOUR_PX, height: (hasta - desde) * HOUR_PX, right: 4, width: ANCHO_MAS }}
+          >
+            +{turnos.length}
+          </MasTurnos>
+        )
+      })}
     </div>
   )
 }
@@ -178,6 +309,9 @@ export function VistaSemana(props: Props) {
 }
 
 /* ── Month ───────────────────────────────────────────────────────────── */
+
+/* Renglones por celda; con más, el último es "+N more" y abre el día entero, como Google Calendar. */
+const TOPE_MES = 3
 
 export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
   const arrastrado = useRef<number | null>(null)
@@ -257,7 +391,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
                 )}
 
                 <span className="hidden flex-col gap-1 md:flex">
-                {propios.map(({ e, j }) => (
+                {propios.slice(0, propios.length > TOPE_MES ? TOPE_MES - 1 : TOPE_MES).map(({ e, j }) => (
                   <TurnoCalendario
                     key={j}
                     evento={e}
@@ -271,6 +405,16 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir }: Props) {
                     onClick={(ev) => onAbrir(e, ev.currentTarget)}
                   />
                 ))}
+                {propios.length > TOPE_MES && (
+                  <MasTurnos
+                    turnos={propios.map(({ e }) => e)}
+                    titulo={d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                    onAbrir={onAbrir}
+                    className="h-[22px] px-1.5 text-left text-[10px]"
+                  >
+                    +{propios.length - TOPE_MES + 1} more
+                  </MasTurnos>
+                )}
                 </span>
               </div>
             )

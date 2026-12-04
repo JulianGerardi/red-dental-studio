@@ -1407,3 +1407,9 @@ Regla en figma/README.md, "Listas largas con scroll interno".
 - **Pending task:** caja de 400px con scroll adentro, carga de a tandas al scrollear (`llenarAlto` + `cargarAlScroll`),
   igual que el Pending task del Patient Dashboard.
 - `WaitingRoomList` ya no reparte el tope entre etapas (`repartir`): con scroll, todas las filas están dibujadas.
+
+## Carga máxima (2026-12-04)
+
+`/?load=max` reemplaza el día de la demo por `DIA_MAXIMO` (`dashboard-data.ts`): 160 turnos en 10 sillones, 40 en espera,
+100 tareas, Emergency + Operatory 1-10. Appointments, Waiting room y Pending task aguantan con el scroll adentro. Lo que
+no aguanta: **Rooms** no tiene tope y con 11 salas estira la fila (~1.080px). Tabla completa en el README, *Carga máxima*.

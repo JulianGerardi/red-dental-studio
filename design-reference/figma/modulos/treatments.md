@@ -185,3 +185,11 @@ Queda para decidir:
 red.dev (revisado el 2026-11-30, paciente *Aaa Test Aaa*): además de consentimientos lista *Prescription - <id>*,
 *Clinical Note - <paciente>* y *Treatment Consent - <caso>*; *Last Update* a la derecha (acá a la izquierda, regla de
 fechas) y sin orden por fecha. Tocar la fila no hace nada.
+
+
+## Documents: la tabla como todas, sin blanco antes del pie (2026-12-04)
+
+Julián: "que los ítems lleguen al final, porque quedó espacio en blanco", y después: "tiene que tener el mismo diseño de
+paginación que todas las tablas". La tabla tenía `llenar`: se estiraba al alto del menú del paciente y el pie quedaba
+abajo, con ~110px de blanco después de la fila 10. Sin `llenar`, como el Ledger y el resto: de a 10 (10/25/50) y el pie
+pegado a la última fila. Probado y descartado: poner las filas que entran (11 o 12) cambiaba Rows per page.
