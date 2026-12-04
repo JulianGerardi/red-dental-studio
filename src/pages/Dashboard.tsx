@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useCargaMaxima } from '@/data/cargaMaxima'
+import { useCarga } from '@/data/cargaMaxima'
 import { CalendarDays, Clock, Activity, ShieldQuestionMark, Pencil, UserX, CalendarX, UserPen, LogIn, LogOut } from 'lucide-react'
 import { Panel } from '@/components/dashboard/primitives'
 import { Globo } from '@/components/ui/globo'
@@ -23,7 +23,7 @@ import { WaitingRoomList } from '@/components/dashboard/WaitingRoomList'
 import { ListGroup } from '@/components/ui/list-group'
 import { Tabs } from '@/components/ui/tabs'
 import {
-  DIAS, DIA_CARGADO, DIA_MAXIMO, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, fechaDesdeClave,
+  DIAS, DIA_CARGADO, DIA_DE_CARGA, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, fechaDesdeClave,
   horaDelDia, pendientesDeLlegar, puedeNoShow, reprogramar, type DiaDashboard, type EnEspera, type EtapaEspera, type Origen,
 } from '@/components/dashboard/dashboard-data'
 import {
@@ -88,9 +88,10 @@ export function FiltroFecha({
   )
 }
 
-/* En la fecha de la demo: un día real (?day=busy, dashboard.md 2026-10-12) o la carga máxima (con la que arranca la app, 2026-12-04). */
-const conDia = (dias: Record<string, DiaDashboard>, carga: string | null) =>
-  carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'max' ? DIA_MAXIMO : DIA_CARGADO } : dias
+/* En la fecha de la demo: un día real (?day=busy, dashboard.md 2026-10-12) o el de la clínica elegida en Location
+   (figma/README.md, "Carga por clínica"). */
+const conDia = (dias: Record<string, DiaDashboard>, carga: keyof typeof DIA_DE_CARGA | 'busy' | null) =>
+  carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'busy' ? DIA_CARGADO : DIA_DE_CARGA[carga] } : dias
 
 /* Cuántas filas se ven en cada panel antes de scrollear (ver ui/show-more): los de la comparativa del 2026-11-19. */
 const TOPE = { turnos: 6, espera: 6, tareas: 5 }
@@ -121,8 +122,8 @@ const ENCOUNTER: Record<EtapaEspera, string> = { 'Checked in': 'Planned', 'On ho
 export default function Dashboard() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const maxima = useCargaMaxima()
-  const cargado = maxima ? 'max' : params.get('day') === 'busy' ? 'busy' : null
+  const carga = useCarga()
+  const cargado = carga !== 'normal' ? carga : params.get('day') === 'busy' ? 'busy' : null
 
   const [date, setDate] = useState(DEFAULT_DATE)
   /* Appointments: Provider y Room, combinados; sin elegir nada, todos (dashboard.md, 2026-11-19). */

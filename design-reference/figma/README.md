@@ -1509,3 +1509,24 @@ cambio de clínica en Location, que vuelva a estado normal"). Se fue `?load=max`
 elegir otra clínica en Location (`LocationSelector` → `salirDeCargaMaxima`) vuelve a los datos de la demo hasta recargar
 la página. `useCargaMaxima()` lee ese estado (`useSyncExternalStore`). Los e2e y el Storybook arrancan normales:
 `sessionStorage` `carga=normal` (`initScripts` de `e2e.config.ts` y `.storybook/preview.tsx`).
+
+## Carga por clínica (2026-12-04)
+
+Julián: "cuando vuelvo a Abril - Los Angeles no aparece de nuevo la agenda llena; podés variar también entre location y
+diferentes variaciones de agendas llenas". Cada clínica de Location trae su agenda (`CARGA_DE_SEDE`,
+`src/data/cargaMaxima.ts`) y volver a una la vuelve a mostrar; recargar vuelve a Abril.
+
+| Clínica | Carga | Dashboard | Scheduling | Paciente (turnos · tareas por tipo · pendientes · documentos) |
+| --- | --- | --- | --- | --- |
+| Abril · Los Angeles | máxima | 10 sillones, 160 turnos, 40 en espera, 100 tareas por tipo | 5 a la vez cada 45 min | 56 · 15 · 48 · 300 |
+| Alaska Medical · Anchorage | normal | el día de la demo | la agenda de la demo | la ficha de la demo |
+| Bayside Dental · Miami | media | el día cargado de `?day=busy` (35 turnos) | 3 a la vez cada hora, de 30 a 60 min | 14 · 5 · 12 · 36 |
+| Northgate Clinic · Seattle | alta | 6 sillones, 84 turnos, 20 en espera, 30 por tipo | 4 sillones cada hora, corridos un cuarto, de 30 a 90 min: se pisan a medias | 30 · 8 · 24 · 120 |
+| Riverside Care · Austin | picos | 8 sillones, 64 turnos, 28 en espera (el pico es ahora), 20 por tipo | mañana llena (6 a la vez cada media hora, de 8 a 12) y tarde casi vacía | 20 · 10 · 6 · 60 |
+
+- `useCarga()` lee la clínica elegida (`elegirSede`, que llama `LocationSelector`). Dashboard (`DIA_DE_CARGA`),
+  Scheduling (`EVENTOS_DE_CARGA`, armadas con `generar`), Patient Dashboard y Documents (`PACIENTE_DE_CARGA`) cambian
+  al instante, también en la pantalla abierta.
+- Scheduling: con turnos encadenados (Northgate) el grupo de solapados puede ser el día entero; el "+N" va uno por tramo
+  de ocultos que se pisan, a su altura, no uno de punta a punta.
+- e2e y Storybook siguen con la normal (`sessionStorage` `carga=normal`).

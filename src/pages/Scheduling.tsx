@@ -1,5 +1,5 @@
 import { Tabs } from '@/components/ui/tabs'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Plus, CalendarCheck, Inbox } from 'lucide-react'
 import { AppointmentDetailsDrawer } from '@/components/scheduling/AppointmentDetailsDrawer'
 import { ViewMenu, VISTA_INICIAL, type VistaCalendario } from '@/components/scheduling/ViewFiltersPanel'
@@ -13,7 +13,7 @@ import { aviso } from '@/components/ui/toaster'
 import { PageTitle } from '@/components/ui/page-title'
 import { DateNav, type PeriodoFecha } from '@/components/ui/date-nav'
 import {
-  EVENTOS_INICIALES, EVENTOS_MAXIMOS, FECHA_ANCLA, BLOCK_STYLE,
+  EVENTOS_INICIALES, EVENTOS_DE_CARGA, FECHA_ANCLA, BLOCK_STYLE,
   type EventoConFecha, type ApptState,
   fmtExacta,
 } from '@/components/scheduling/calendar-data'
@@ -28,7 +28,7 @@ import { Button } from '@/components/ui/button'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { marcarRecien } from '@/components/scheduling/TurnoCalendario'
 import { useFabDePagina } from '@/components/help/HelpProvider'
-import { useCargaMaxima } from '@/data/cargaMaxima'
+import { useCarga, type Carga } from '@/data/cargaMaxima'
 
 
 /* Interruptor de lo que está en el tablero pero todavía no se usa. En false
@@ -37,6 +37,8 @@ const PENDIENTES = false
 
 /* Cuánto mueven las flechas de la fecha en cada vista. */
 const PERIODO: Record<Vista, PeriodoFecha> = { Day: 'day', Week: 'week', Month: 'month' }
+
+const agendaDe = (c: Carga) => (c === 'normal' ? EVENTOS_INICIALES : EVENTOS_DE_CARGA[c])
 
 export default function Scheduling() {
   /* En celular la vista semanal obliga a scrollear de costado para ver un
@@ -68,10 +70,11 @@ export default function Scheduling() {
 
   /* Los turnos se pueden arrastrar a otro día y hora. El Figma no lo muestra
      —es un frame estático— pero es lo que se espera de un calendario. */
-  const maxima = useCargaMaxima()
-  const [eventos, setEventos] = useState<EventoConFecha[]>(() => (maxima ? EVENTOS_MAXIMOS : EVENTOS_INICIALES))
-  /* Al cambiar de clínica se sale de la carga máxima: vuelve la agenda normal. */
-  useEffect(() => { if (!maxima) setEventos(EVENTOS_INICIALES) }, [maxima])
+  const carga = useCarga()
+  const [eventos, setEventos] = useState<EventoConFecha[]>(() => agendaDe(carga))
+  /* Cada clínica de Location trae su agenda (figma/README.md, "Carga por clínica"). */
+  const [cargaAntes, setCargaAntes] = useState(carga)
+  if (carga !== cargaAntes) { setCargaAntes(carga); setEventos(agendaDe(carga)) }
 
   const mover = (i: number, nueva: Date, start?: number) => {
     setEventos((prev) =>

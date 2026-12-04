@@ -156,6 +156,17 @@ export function ColumnaDia({
     const l = lugares[k]!
     if (l.col >= visibles(l)) ocultos.set(l.grupo, [...(ocultos.get(l.grupo) ?? []), e])
   })
+  /* Un "+N" por tramo de ocultos que se pisan, a su altura: con turnos encadenados el grupo puede ser el día entero. */
+  const tramos = [...ocultos.values()].flatMap((lista) => {
+    const res: EventoConFecha[][] = []
+    let fin = -Infinity
+    for (const t of [...lista].sort((a, b) => a.start - b.start)) {
+      if (t.start >= fin) res.push([])
+      res[res.length - 1]!.push(t)
+      fin = Math.max(fin, t.start + t.duration)
+    }
+    return res
+  })
 
   return (
     <div
@@ -223,7 +234,7 @@ export function ColumnaDia({
         )
       })}
 
-      {[...ocultos.values()].map((turnos) => {
+      {tramos.map((turnos) => {
         const desde = Math.min(...turnos.map((t) => t.start))
         const hasta = Math.max(...turnos.map((t) => t.start + t.duration))
         return (

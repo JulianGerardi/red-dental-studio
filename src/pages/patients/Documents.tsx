@@ -10,7 +10,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { Button } from '@/components/ui/button'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
-import { useCargaMaxima } from '@/data/cargaMaxima'
+import { PACIENTE_DE_CARGA, useCarga } from '@/data/cargaMaxima'
 
 /* Figma 3753:80195 "Patient Profile — Documents". */
 
@@ -33,8 +33,8 @@ const DOCS: Doc[] = ([
   ['Procedure Consent - D0120 Periodic oral evaluation – established patient', 'Signed', '08/05/2026'],
 ] as const).map(([name, firma, fecha], i) => ({ id: `doc-${i + 1}`, name, firma, fecha }))
 
-/* Carga máxima (figma/README.md "Carga máxima"): los mismos doce, repetidos hasta 300. */
-const DOCS_MAX: Doc[] = Array.from({ length: 300 }, (_, i) => ({ ...DOCS[i % DOCS.length]!, id: `doc-max-${i + 1}` }))
+/* Carga por clínica (figma/README.md, "Carga por clínica"): los mismos doce, repetidos hasta `n`. */
+const docsRepetidos = (n: number): Doc[] => Array.from({ length: n }, (_, i) => ({ ...DOCS[i % DOCS.length]!, id: `doc-carga-${i + 1}` }))
 
 const FIRMA_TONO: Record<Doc['firma'], PillTone> = {
   Signed: 'success',
@@ -52,13 +52,14 @@ const COLUMNAS: DataTableColumn<Doc>[] = [
 
 export default function Documents() {
   const { id = 'john-smith' } = useParams()
-  const maxima = useCargaMaxima()
+  const carga = useCarga()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<string[]>([])
 
   const filas = useMemo(
-    () => (maxima ? DOCS_MAX : DOCS).filter((d) => d.name.toLowerCase().includes(q.toLowerCase())),
-    [q, maxima],
+    () => (carga === 'normal' ? DOCS : docsRepetidos(PACIENTE_DE_CARGA[carga].documentos))
+      .filter((d) => d.name.toLowerCase().includes(q.toLowerCase())),
+    [q, carga],
   )
 
   return (

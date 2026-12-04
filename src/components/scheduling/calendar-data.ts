@@ -124,21 +124,40 @@ export const fmtExacta = (h: number) => {
   return `${String(hh > 12 ? hh - 12 : hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`
 }
 
-/* Carga máxima (figma/README.md "Carga máxima"): cinco sillones con un turno cada 45 minutos de 8 a 17:15,
-   de lunes a viernes, dos semanas antes y dos después de la de la demo. A la misma hora coinciden los cinco. */
+/* Agendas por clínica (figma/README.md, "Carga por clínica"), de lunes a viernes, dos semanas antes y dos después de la
+   de la demo. Cada franja empieza `paso` horas después de la anterior y tiene `aLaVez` turnos; `desfase` corre el comienzo
+   de cada uno y `duraciones` reparte el largo, así se pisan a medias como una agenda real. */
 const ESTADOS_MAX: ApptState[] = ['Booked', 'Booked', 'Check-in', 'Proposed', 'In progress', 'Fulfilled', 'No-show', 'Cancelled']
 const PROFESIONALES_MAX = ['Dr. Elena Martinez', 'Dr. Salgado', 'Dr. Emily Chen', 'Dr. Daniel Anderson', 'Sarah Stone']
 const MOTIVOS_MAX = ['Routine cleaning appointment', 'Prophylaxis - adult', 'Implant consultation', 'Broken crown, in pain', 'Consultation', 'Filling']
 
-export const EVENTOS_MAXIMOS: EventoConFecha[] = [-2, -1, 0, 1, 2].flatMap((semana) =>
-  [1, 2, 3, 4, 5].flatMap((dia) =>
-    Array.from({ length: 13 * 5 }, (_, i) => {
-      const n = ((semana + 2) * 5 + dia) * 65 + i
-      return {
-        start: 8 + Math.floor(i / 5) * 0.75, duration: 0.75, patient: nombreNumero(n),
-        state: ESTADOS_MAX[n % ESTADOS_MAX.length]!, provider: PROFESIONALES_MAX[i % 5]!, room: `Operatory ${(i % 5) + 1}`,
-        reason: MOTIVOS_MAX[n % MOTIVOS_MAX.length]!, fecha: sumarDias(inicioDeSemana(FECHA_ANCLA), semana * 7 + dia),
-      }
-    }),
-  ),
-)
+type Franjas = { aLaVez: number; desde: number; filas: number; paso: number; desfase?: number[]; duraciones: number[] }
+const generar = (semilla: number, ...tramos: Franjas[]): EventoConFecha[] =>
+  [-2, -1, 0, 1, 2].flatMap((semana) => [1, 2, 3, 4, 5].flatMap((dia) => {
+    const fecha = sumarDias(inicioDeSemana(FECHA_ANCLA), semana * 7 + dia)
+    let n = semilla + ((semana + 2) * 5 + dia) * 80
+    return tramos.flatMap(({ aLaVez, desde, filas, paso, desfase = [], duraciones }) =>
+      Array.from({ length: filas * aLaVez }, (_, i) => {
+        const fila = Math.floor(i / aLaVez)
+        const k = i % aLaVez
+        n++
+        return {
+          start: desde + fila * paso + (desfase[k] ?? 0), duration: duraciones[(fila + k) % duraciones.length]!,
+          patient: nombreNumero(n), state: ESTADOS_MAX[n % ESTADOS_MAX.length]!, provider: PROFESIONALES_MAX[k % 5]!,
+          room: `Operatory ${k + 1}`, reason: MOTIVOS_MAX[n % MOTIVOS_MAX.length]!, fecha,
+        }
+      }).filter((e) => e.start + e.duration <= 18))
+  }))
+
+export const EVENTOS_DE_CARGA: Record<'maxima' | 'alta' | 'media' | 'picos', EventoConFecha[]> = {
+  /* Cinco a la vez cada 45 minutos, de 8 a 17:15. */
+  maxima: generar(0, { aLaVez: 5, desde: 8, filas: 13, paso: 0.75, duraciones: [0.75] }),
+  /* Cuatro sillones cada hora, corridos un cuarto y de 30 a 90 minutos: se pisan a medias. */
+  alta: generar(3000, { aLaVez: 4, desde: 8, filas: 9, paso: 1, desfase: [0, 0.25, 0.5, 0], duraciones: [0.5, 1, 1.5, 0.75] }),
+  /* Tres sillones cada hora, de 30 a 60 minutos. */
+  media: generar(6000, { aLaVez: 3, desde: 8, filas: 9, paso: 1, desfase: [0, 0, 0.5], duraciones: [1, 0.5, 1] }),
+  /* La mañana llena (seis a la vez cada media hora, de 8 a 12) y la tarde casi vacía (uno por hora). */
+  picos: generar(9000,
+    { aLaVez: 6, desde: 8, filas: 8, paso: 0.5, duraciones: [0.5] },
+    { aLaVez: 1, desde: 13, filas: 5, paso: 1, duraciones: [0.75] }),
+}
