@@ -1,17 +1,33 @@
 import { useSyncExternalStore } from 'react'
 
-/* Carga máxima: la app arranca con muchos más datos de los mismos campos, para ver cuánto soporta; cambiar de clínica
-   en Location vuelve a los datos normales hasta recargar. Los e2e arrancan normales (`carga=normal` en sessionStorage,
-   e2e.config.ts). Ver design-reference/figma/README.md, "Carga máxima". */
-let maxima = typeof sessionStorage === 'undefined' || sessionStorage.getItem('carga') !== 'normal'
+/* Cada clínica de Location trae su agenda, con los mismos campos y distinta cantidad, para ver cuánto soporta cada
+   pantalla; la app arranca en Abril. Los e2e y el Storybook van siempre con la normal (`carga=normal` en sessionStorage).
+   Ver design-reference/figma/README.md, "Carga por clínica". */
+export type Carga = 'maxima' | 'alta' | 'media' | 'picos' | 'normal'
+export const CARGA_DE_SEDE: Record<string, Carga> = {
+  Abril: 'maxima', 'Alaska Medical': 'normal', 'Bayside Dental': 'media', 'Northgate Clinic': 'alta', 'Riverside Care': 'picos',
+}
+const forzada = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('carga') === 'normal'
+let sede = 'Abril'
 const avisos = new Set<() => void>()
-export const salirDeCargaMaxima = () => {
-  if (!maxima) return
-  maxima = false
+export const elegirSede = (nombre: string) => {
+  if (nombre === sede) return
+  sede = nombre
   avisos.forEach((f) => f())
 }
-export const useCargaMaxima = () =>
-  useSyncExternalStore((f) => { avisos.add(f); return () => { avisos.delete(f) } }, () => maxima)
+const useSede = () => useSyncExternalStore((f) => { avisos.add(f); return () => { avisos.delete(f) } }, () => sede)
+export const useCarga = (): Carga => {
+  const s = useSede()
+  return forzada ? 'normal' : CARGA_DE_SEDE[s] ?? 'normal'
+}
+
+/* Lo que cambia por paciente (Patient Dashboard y Documents) según la carga. */
+export const PACIENTE_DE_CARGA: Record<Exclude<Carga, 'normal'>, { turnos: number; tareas: number; pendientes: number; documentos: number }> = {
+  maxima: { turnos: 56, tareas: 15, pendientes: 48, documentos: 300 },
+  alta: { turnos: 30, tareas: 8, pendientes: 24, documentos: 120 },
+  media: { turnos: 14, tareas: 5, pendientes: 12, documentos: 36 },
+  picos: { turnos: 20, tareas: 10, pendientes: 6, documentos: 60 },
+}
 
 const NOMBRES = ['Mara', 'Elias', 'Ines', 'Noah', 'Sofia', 'Daniel', 'Lena', 'Thomas', 'Abril', 'John', 'Nadia', 'Tomas', 'Bruno',
   'Alma', 'Ciro', 'Lucia', 'Ruben', 'Emily', 'Robert', 'Sophia', 'Mark', 'Marco', 'Julia', 'Pablo', 'Valentina', 'Diego',

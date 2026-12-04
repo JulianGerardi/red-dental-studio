@@ -219,8 +219,8 @@ Lo que se arma tiene que estar **estrictamente alineado al design system y a su 
   (estados, métricas, botones, flujos). Lo nuevo se propone aparte y espera su ok.
 - **Listas largas** (muchas cards o mucha información): caja con unos pocos y el resto con scroll adentro y degradé, sin
   "Show N more" ni estirar la página (`ui/show-more`; filas en caja con `ui/list-group`). Turnos y tareas, con las filas
-  de `dashboard/DashboardRows` en vez de las cards grandes. La app arranca en carga máxima (cambiar de clínica
-  en Location vuelve a lo normal) para ver cuánto aguanta cada pantalla.
+  de `dashboard/DashboardRows` en vez de las cards grandes. Cada clínica de Location trae una agenda distinta
+  (Abril, la máxima; Alaska Medical, la normal) para ver cuánto aguanta cada pantalla.
 
 ## Design system
 

@@ -11,9 +11,9 @@ import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 import { aviso } from '@/components/ui/toaster'
 import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
-import { TASK_KINDS, TAREAS_PACIENTE, TAREAS_PACIENTE_MAX } from '@/components/dashboard/dashboard-data'
-import { useCargaMaxima } from '@/data/cargaMaxima'
-import { DOCS_PENDIENTES_MAX } from '@/data/pendingDocuments'
+import { TASK_KINDS, TAREAS_PACIENTE, TAREAS_PACIENTE_DE_CARGA } from '@/components/dashboard/dashboard-data'
+import { PACIENTE_DE_CARGA, useCarga } from '@/data/cargaMaxima'
+import { docsPendientes } from '@/data/pendingDocuments'
 import { creadosDe } from '@/components/clinical/registros'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
 import { ShowMore } from '@/components/ui/show-more'
@@ -44,8 +44,9 @@ export function Card({ className, children }: { className?: string; children: Re
 /* `turnos` sólo lo cambia el design system, para probar la columna con más o menos turnos. */
 export default function PatientDetail({ turnos = APPTS.length }: { turnos?: number }) {
   const { id = 'john-smith' } = useParams()
-  const maxima = useCargaMaxima()
-  const appts = Array.from({ length: maxima ? 56 : turnos }, (_, i) => APPTS[i % APPTS.length])
+  const carga = useCarga()
+  const cargado = carga === 'normal' ? null : PACIENTE_DE_CARGA[carga]
+  const appts = Array.from({ length: cargado?.turnos ?? turnos }, (_, i) => APPTS[i % APPTS.length])
   const navigate = useNavigate()
   const [section, setSection] = useState('Overview')
   const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
@@ -78,7 +79,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
   /* Las nueve del paciente, repartidas entre los cuatro tipos (patient-dashboard.md, 2026-10-28), con sus cambios. El ⋮
      de cada tarea no pide un encuentro abierto (dashboard.md, 2026-11-27). */
   /* Más lo que se creó en Clinical Mode con New para este paciente, mientras siga pendiente (clinical-mode.md, 2026-11-28). */
-  const TASKS = useTareasVivas([...creadosDe(id), ...(maxima ? TAREAS_PACIENTE_MAX : TAREAS_PACIENTE)])
+  const TASKS = useTareasVivas([...creadosDe(id), ...(carga === 'normal' ? TAREAS_PACIENTE : TAREAS_PACIENTE_DE_CARGA[carga])])
   const accionesTarea = useAccionesTarea({ paciente: id })
   const tareas = tipoTarea === 'All' ? TASKS : TASKS.filter((t) => t.kind === tipoTarea)
   const [apptTab, setApptTab] = useState<'Next' | 'Next appointments'>('Next')
@@ -151,7 +152,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   deja el menú -alto fijo, no se acomoda al total: no salta al cambiar de tab (Julián, 2026-10-29)- y
                   scrollean adentro pasado ese alto (patient-dashboard.md, 2026-10-25). */}
               <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
-                <PendingDocuments enCaja={enColumna} docs={maxima ? DOCS_PENDIENTES_MAX : undefined} />
+                <PendingDocuments enCaja={enColumna} docs={cargado ? docsPendientes(cargado.pendientes) : undefined} />
               </Card>
 
               <Card className="flex min-h-0 flex-col p-5 lg:flex-1">

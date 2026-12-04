@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
+### Carga por clínica: cada Location con su agenda
+- `src/data/cargaMaxima.ts`: `CARGA_DE_SEDE` (Abril máxima, Alaska Medical normal, Bayside Dental media, Northgate
+  Clinic alta, Riverside Care picos), `elegirSede()` (lo llama `LocationSelector`) y `useCarga()`; reemplazan a
+  `useCargaMaxima`/`salirDeCargaMaxima`. Volver a Abril vuelve a la agenda llena.
+- Datos por carga: `DIA_DE_CARGA` y `TAREAS_PACIENTE_DE_CARGA` (`dashboard-data.ts`), `EVENTOS_DE_CARGA`
+  (`calendar-data.ts`, con `generar`), `docsPendientes(n)` y `PACIENTE_DE_CARGA`.
+- Scheduling: el "+N" va uno por tramo de turnos ocultos, a su altura. Tabla en `figma/README.md`, *Carga por clínica*.
+
 ### La app arranca en carga máxima; cambiar de clínica vuelve a lo normal ([#350](https://github.com/JulianGerardi/red-dental-studio/pull/350))
 - Se fue `?load=max`: `useCargaMaxima()` (`src/data/cargaMaxima.ts`) arranca en `true` y `salirDeCargaMaxima()`, que
   llama `LocationSelector` al elegir otra clínica, la apaga hasta recargar. Dashboard y Scheduling vuelven a la demo al
