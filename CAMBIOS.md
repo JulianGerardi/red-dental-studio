@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-05
 
+### Confibot y Patients: en celular, siempre la pestaña
+- Abajo de 768 px los dos flotantes (`ConfibotLanzador`, `PatientInSessionPopup`) son siempre la pestaña recogida
+  pegada al borde, como en escritorio, aunque el navegador tenga guardado el círculo suelto. En escritorio sigue valiendo
+  lo guardado. Ver help.md, 2026-12-05.
+
 ### Scheduling: la pila queda abierta mientras se ve un turno ([#354](https://github.com/JulianGerardi/red-dental-studio/pull/354))
 - Tocar un turno de un "+N" (o de la pila de la semana en celular) ya no cierra la lista: queda con ese turno marcado y,
   al cerrar el detalle, se vuelve a ella. En escritorio el detalle sale al costado de la lista, a la altura de la fila.
