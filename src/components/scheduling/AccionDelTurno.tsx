@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ITEMS_MENU, RowActionsItems, type ItemMenu } from '@/components/ui/row-actions-menu'
 import { CancelAppointmentDialog, NoShowDialog } from '@/components/dashboard/AppointmentStatusDialogs'
+import { ACCION_TURNO, ANILLO_TURNO } from '@/components/dashboard/AppointmentCard'
 import type { ApptState } from './calendar-data'
 
 /* La acción del detalle del turno, como en red: un botón partido con el paso que sigue según el estado y, en la ⌄, el resto
@@ -18,8 +19,8 @@ type Principal = { label: string; icon: LucideIcon; variant: ButtonVariant; anil
 
 const PRINCIPAL: Partial<Record<ApptState, Principal>> = {
   Proposed: { label: 'Booked', icon: CalendarCheck, variant: 'primary', anillo: '[--anillo:var(--color-dash-blue)]', destino: 'Booked' },
-  Booked: { label: 'Check in', icon: LogIn, variant: 'success', anillo: '[--anillo:var(--color-dash-ok-fg)]', destino: 'Check-in' },
-  'Check-in': { label: 'Cancel', icon: CalendarX, variant: 'destructive', anillo: '[--anillo:var(--color-dash-bad-fg)]', destino: 'Cancelled', pregunta: true },
+  Booked: { label: 'Check in', icon: LogIn, variant: ACCION_TURNO['Check in'], anillo: ANILLO_TURNO['Check in'], destino: 'Check-in' },
+  'Check-in': { label: 'Cancel', icon: CalendarX, variant: ACCION_TURNO.Cancel, anillo: ANILLO_TURNO.Cancel, destino: 'Cancelled', pregunta: true },
 }
 
 export function AccionDelTurno({ estado, paciente, hora, empezado, onCambiar, onMenu, onDialogo }: {
@@ -27,7 +28,7 @@ export function AccionDelTurno({ estado, paciente, hora, empezado, onCambiar, on
   paciente: string
   /** "08:00 AM", para la pregunta de No-show. */
   hora: string
-  /** El turno ya arrancó: Cancel queda gris y dice por qué. */
+  /** El turno ya arrancó: Cancel queda gris y dice por qué; antes, No-show (como en el Dashboard). */
   empezado: boolean
   onCambiar: (destino: Destino, motivo?: string) => void
   /** Avisan al detalle para que Escape y el clic afuera no lo cierren con el menú o una pregunta abiertos. */
@@ -46,7 +47,7 @@ export function AccionDelTurno({ estado, paciente, hora, empezado, onCambiar, on
   const menu: ItemMenu[] = estado === 'Proposed'
     ? [{ label: 'Waiting list', icon: ListPlus, onSelect: () => setDialogo('Waiting list') }, cancelar]
     : estado === 'Booked'
-      ? [{ label: 'No-show', icon: UserX, onSelect: () => setDialogo('No-show') }, cancelar]
+      ? [{ label: 'No-show', icon: UserX, onSelect: () => setDialogo('No-show'), motivo: empezado ? undefined : 'Available once the appointment time has passed.' }, cancelar]
       : []
   const cerrarDialogo = () => setTimeout(() => setDialogo(null))
   const confirmar = (destino: Destino, motivo?: string) => { setDialogo(null); onCambiar(destino, motivo) }
@@ -54,16 +55,18 @@ export function AccionDelTurno({ estado, paciente, hora, empezado, onCambiar, on
 
   return (
     <>
-      <div className="flex min-w-0">
+      {/* El trazo del hover rodea las dos mitades, como el de las acciones del Dashboard. */}
+      <div className={cn('anillo flex min-w-0 rounded-md', p.anillo)}>
         <Button
           variant={p.variant}
-          className={cn('min-w-0 flex-1', menu.length ? 'rounded-r-none' : cn('anillo', p.anillo))}
+          className={cn('min-w-0 flex-1', menu.length > 0 && 'rounded-r-none')}
           onClick={() => (p.pregunta ? setDialogo(p.destino as Dialogo) : onCambiar(p.destino))}
         >
           <Icono /> {p.label}
         </Button>
+        {/* Cerrado, el menú avisa un tick después: el mismo Escape o clic no tiene que cerrar el detalle. */}
         {menu.length > 0 && (
-          <DropdownMenu onOpenChange={onMenu}>
+          <DropdownMenu onOpenChange={(abierto) => (abierto ? onMenu?.(true) : setTimeout(() => onMenu?.(false)))}>
             <DropdownMenuTrigger asChild>
               <Button variant={p.variant} aria-label="More options" className="w-9 shrink-0 rounded-l-none border-l border-white/30 px-0 [&_svg]:transition-transform data-[state=open]:[&_svg]:rotate-180">
                 <ChevronDown />

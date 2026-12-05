@@ -955,4 +955,16 @@ Lo pidió Julián ("fijate cómo está en red el tema del check in"). red.dev no
 
 Anomalía de red: en el `default` del switch, Cancelled también mostraría Check Out. No se copia.
 
+**Revisión contra las reglas de acciones (2026-12-05, Julián: "fijate que las actions cumplan la regla").** Contra
+"botoneras por entidad y estado", "menú ⋮ estándar" y "el tacho va en rojo" del README:
+
+- Check in y Cancel toman variante y trazo de `ACCION_TURNO` / `ANILLO_TURNO` del Dashboard (antes, copiados a mano).
+- **No-show gris hasta la hora del turno**, con *Available once the appointment time has passed.*, como en el ⋮ del
+  Dashboard (antes siempre habilitado).
+- El trazo del hover (`anillo`) rodea las dos mitades del botón partido; antes sólo aparecía sin menú.
+- Escape o clic que cierra la ⌄ ya no cierra también el detalle (se avisa un tick después, como la pregunta de borrar).
+- Cumplían: ítems por `RowActionsItems` (título *Actions*, 13 px, ícono gris, No-show y Cancel rojos al final, Cancel
+  último), ancho 200–280, Cancel gris con motivo después de la hora, Delete `secondary` + `BOTON_BORRAR`, la línea
+  `border-white/30` entre mitades (la de `ui/date-nav` sobre azul) y las mismas preguntas y avisos del Dashboard.
+
 e2e en `tests/scheduling-acciones.e2e.ts`.

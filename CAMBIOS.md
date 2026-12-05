@@ -14,7 +14,8 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `TurnoCalendario` bloque es `@container`: angosto saca AM/PM y, más angosto, la hora. Turnos lado a lado del mismo ancho.
   Ver scheduling.md, 2026-12-04.
 - Detalle del turno: botón partido como en red (`AccionDelTurno`): Proposed → Booked (⌄ Waiting list, Cancel), Booked →
-  Check in (⌄ No-show, Cancel), Check-in → Cancel. Color de cada acción como en el Dashboard. `onEstado` en
+  Check in (⌄ No-show, Cancel), Check-in → Cancel. Variante y trazo de `ACCION_TURNO` / `ANILLO_TURNO`; No-show gris
+  hasta la hora del turno y Cancel gris después, como en el Dashboard. `onEstado` en
   `AppointmentDetailsDrawer`; `ITEMS_MENU` sale de `row-actions-menu`. e2e en `tests/scheduling-acciones.e2e.ts`.
 - En celular, la hoja del detalle lleva la barra del estado arriba (`border-t-[3px]`) en vez de al costado.
 
