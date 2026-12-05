@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BNJ-Q2-j.js";e();
