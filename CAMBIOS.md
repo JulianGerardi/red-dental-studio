@@ -3,6 +3,15 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-05
+
+### Scheduling: la pila queda abierta mientras se ve un turno ([#354](https://github.com/JulianGerardi/red-dental-studio/pull/354))
+- Tocar un turno de un "+N" (o de la pila de la semana en celular) ya no cierra la lista: queda con ese turno marcado y,
+  al cerrar el detalle, se vuelve a ella. En escritorio el detalle sale al costado de la lista, a la altura de la fila.
+- `CalendarViews` › `onAbrir` acepta `HTMLElement | DOMRect`; `MasTurnos` retiene la lista con `onInteractOutside` /
+  `onEscapeKeyDown` mientras su turno está abierto.
+- En celular `DateNav` vuelve a su ancho, como en el Dashboard. Ver scheduling.md, 2026-12-05.
+
 ## 2026-12-04
 
 ### Scheduling: celular como Google Calendar y turnos alineados ([#353](https://github.com/JulianGerardi/red-dental-studio/pull/353))

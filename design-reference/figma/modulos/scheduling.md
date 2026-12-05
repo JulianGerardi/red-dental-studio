@@ -968,3 +968,19 @@ Anomalía de red: en el `default` del switch, Cancelled también mostraría Chec
   `border-white/30` entre mitades (la de `ui/date-nav` sobre azul) y las mismas preguntas y avisos del Dashboard.
 
 e2e en `tests/scheduling-acciones.e2e.ts`.
+
+## La pila queda abierta mientras se ve un turno; la fecha como en el Dashboard (2026-12-05)
+
+Julián, con un video del celular: al tocar un turno de una pila (el "5" de la semana, el "+N") la lista se cerraba y, al
+cerrar el detalle, había que volver a abrirla. *"Debería quedar activo ese que toqué… en desktop, que el detalle salga
+al costado, así no pierdo visión de lo que apreté y dónde estoy."*
+
+- **La lista del `MasTurnos` sigue abierta** con el turno abierto marcado (`seleccionado`). Escape y el clic afuera
+  cierran primero el detalle y dejan la lista; con otro Escape o tocando la pila se cierra la lista.
+- **En escritorio el detalle sale al costado de la lista**, a la altura de la fila tocada: se ancla a un rect con el
+  ancho de la lista y el alto de la fila (`onAbrir` acepta `HTMLElement | DOMRect`). En celular sigue la hoja de abajo;
+  al cerrarla queda la lista donde estaba.
+- **`DateNav` sin `fullWidth`** en celular: del ancho de su contenido, como en el Dashboard (Julián lo marcó estirado).
+  Day / Week / Month siguen a lo ancho en su renglón.
+
+e2e en `tests/scheduling-acciones.e2e.ts` (con la carga máxima, que es la que arma pilas).
