@@ -59,8 +59,8 @@ export default function Scheduling() {
   /* El detalle se queda con el turno entero: la hora y la fecha que muestra
      tienen que ser las del bloque que se clickeó, no un texto fijo. */
   const [detail, setDetail] = useState<{ ev: EventoConFecha; rect: DOMRect } | null>(null)
-  const abrirDetalle = (e: EventoConFecha, el: HTMLElement) =>
-    setDetail({ ev: e, rect: el.getBoundingClientRect() })
+  const abrirDetalle = (e: EventoConFecha, el: HTMLElement | DOMRect) =>
+    setDetail({ ev: e, rect: el instanceof DOMRect ? el : el.getBoundingClientRect() })
   const [panel, setPanel] = useState<'new' | null>(null)
   /* Lo que se guardó en View: el panel arranca de acá y Cancel lo deja como estaba. */
   const [vista, setVista] = useState<VistaCalendario>(VISTA_INICIAL)
@@ -236,7 +236,7 @@ export default function Scheduling() {
         <div className="flex flex-wrap items-center gap-2 max-md:contents">
           <div className="max-md:order-2"><ViewMenu valor={vista} onGuardar={setVista} /></div>
           <div className="max-md:order-1 max-md:basis-full">
-            <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} fullWidth={celular} />
+            <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 max-md:contents">

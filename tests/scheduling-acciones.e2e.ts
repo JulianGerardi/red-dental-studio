@@ -30,3 +30,19 @@ test('Waiting list saca el turno de la grilla', async ({ app, screen }) => {
   await expect(screen.getByText('Sofia Chen was moved to the waiting list.')).toBeVisible()
   await expect(screen.getByRole('button', /Sofia Chen/)).toHaveCount(0)
 })
+
+test('Un turno de la pila se abre sin cerrar la lista', async ({ app, screen, browser }) => {
+  // Las pilas salen con la carga máxima (Abril); el resto de los tests va con la normal.
+  await browser.addInitScript("sessionStorage.removeItem('carga')")
+  await app.open('/scheduling')
+  await screen.getByRole('tab', 'Week').tap()
+  await screen.getByRole('button', /more appointments/).first().tap()
+  const fila = screen.getByRole('button', /Fulfilled$/).first()
+  await fila.tap()
+  const detalle = screen.getByRole('dialog', /Appointment details for/)
+  await expect(detalle).toBeVisible()
+  await expect(fila).toBeVisible()
+  await detalle.press('Escape')
+  await expect(detalle).toHaveCount(0)
+  await expect(fila).toBeVisible()
+})

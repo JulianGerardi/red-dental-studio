@@ -26,7 +26,8 @@ type Props = {
   eventos: EventoConFecha[]
   fecha: Date
   onMover: (i: number, fecha: Date, start?: number) => void
-  onAbrir: (e: EventoConFecha, el: HTMLElement) => void
+  /** El rect, cuando el detalle se ancla a algo que no es un solo elemento (la fila de la lista del "+N"). */
+  onAbrir: (e: EventoConFecha, el: HTMLElement | DOMRect) => void
   /** El turno con el detalle abierto: se marca en la grilla, o su "+N" si está escondido. */
   abierto?: EventoConFecha | null
 }
@@ -77,13 +78,14 @@ function MasTurnos({ turnos, titulo, onAbrir, abierto, className, style, childre
   children: ReactNode
 }) {
   const [lista, setLista] = useState(false)
-  const boton = useRef<HTMLButtonElement>(null)
+  const caja = useRef<HTMLDivElement>(null)
   const activo = !!abierto && turnos.includes(abierto)
+  /* Con un turno de la lista abierto, la lista sigue a la vista: Escape y el clic afuera cierran primero el detalle. */
+  const retener = (ev: Event) => { if (activo) ev.preventDefault() }
   return (
     <Popover open={lista} onOpenChange={setLista}>
       <PopoverTrigger asChild>
         <button
-          ref={boton}
           type="button"
           aria-label={`${turnos.length} more appointments, ${titulo}`}
           onClick={(ev) => ev.stopPropagation()}
@@ -94,7 +96,7 @@ function MasTurnos({ turnos, titulo, onAbrir, abierto, className, style, childre
           {children}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 gap-2" onClick={(ev) => ev.stopPropagation()}>
+      <PopoverContent ref={caja} align="start" className="w-64 gap-2" onClick={(ev) => ev.stopPropagation()} onInteractOutside={retener} onEscapeKeyDown={retener}>
         <p className="px-1 text-xs font-semibold text-ink">{titulo}</p>
         <div className="flex max-h-72 flex-col gap-1 overflow-y-auto overscroll-contain">
           {turnos.map((e, k) => (
@@ -103,8 +105,11 @@ function MasTurnos({ turnos, titulo, onAbrir, abierto, className, style, childre
               evento={e}
               forma="fila"
               seleccionado={e === abierto}
-              /* El detalle se ancla al "+N", que es lo que queda a la vista al cerrarse la lista. */
-              onClick={() => { onAbrir(e, boton.current!); setLista(false) }}
+              /* El detalle sale al costado de la lista, a la altura de la fila (scheduling.md, 2026-12-05). */
+              onClick={(ev) => {
+                const l = caja.current!.getBoundingClientRect(), f = ev.currentTarget.getBoundingClientRect()
+                onAbrir(e, new DOMRect(l.left, f.top, l.width, f.height))
+              }}
             />
           ))}
         </div>
