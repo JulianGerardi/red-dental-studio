@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-05
 
-### Scheduling: la pila queda abierta mientras se ve un turno
+### Scheduling: la pila queda abierta mientras se ve un turno ([#354](https://github.com/JulianGerardi/red-dental-studio/pull/354))
 - Tocar un turno de un "+N" (o de la pila de la semana en celular) ya no cierra la lista: queda con ese turno marcado y,
   al cerrar el detalle, se vuelve a ella. En escritorio el detalle sale al costado de la lista, a la altura de la fila.
 - `CalendarViews` › `onAbrir` acepta `HTMLElement | DOMRect`; `MasTurnos` retiene la lista con `onInteractOutside` /
