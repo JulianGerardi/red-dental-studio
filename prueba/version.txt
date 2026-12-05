@@ -1,1 +1,1 @@
-claude/scheduling-pila-activa 51ac3acaf476d88b32b83da83233c43180e13ee2
+claude/confibot-celular 797bfa827711f8d15283d402aa40b5290b17c872
