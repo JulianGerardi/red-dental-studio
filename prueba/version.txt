@@ -1,1 +1,1 @@
-claude/scheduling-celular 7dc59e94c074b13f26e6db0c0fc031d04ba0a8b2
+claude/scheduling-pila-activa 7bac5bc671b46717d8c5c30499a4db773760aaa0
