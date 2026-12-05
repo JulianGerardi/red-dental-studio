@@ -21,7 +21,7 @@ const RECIEN = new WeakSet<object>()
 export const marcarRecien = <T extends object>(ev: T) => { RECIEN.add(ev); return ev }
 
 const FORMA: Record<FormaTurno, string> = {
-  bloque: 'cursor-grab overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
+  bloque: 'flex cursor-grab flex-col justify-start overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
   chip: 'flex cursor-grab items-center gap-1.5 overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
   fila: 'flex items-center gap-2 px-2.5 py-2',
 }
@@ -45,13 +45,16 @@ export function TurnoCalendario({
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) { RECIEN.delete(evento); e.currentTarget.removeAttribute('data-recien') } }}
       {...props}
       aria-current={seleccionado || undefined}
-      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], seleccionado && 'z-10 shadow-md', className)}
+      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], forma === 'bloque' && '@container', seleccionado && 'z-10 shadow-md', className)}
       style={{ backgroundColor: seleccionado ? s.fg : s.bg, borderLeftColor: s.bar, ...style }}
     >
       {forma === 'bloque' && (
         <>
-          <span className="block truncate text-[10px] font-medium" style={{ color: fg }}>{fmtExacta(evento.start)}</span>
-          <span className={cn('block truncate text-[11px]', nombre)}>{evento.patient}</span>
+          {/* Angosto, la hora va sin AM/PM; en la semana del celular sólo el nombre, partido en renglones (scheduling.md, 2026-12-04). */}
+          <span className="hidden truncate text-[10px] font-medium @min-[32px]:block" style={{ color: fg }}>
+            {fmtExacta(evento.start).slice(0, 5)}<span className="hidden @min-[48px]:inline">{fmtExacta(evento.start).slice(5)}</span>
+          </span>
+          <span className={cn('block truncate text-[11px] @max-[32px]:text-[10px] @max-[32px]:leading-tight @max-[32px]:whitespace-normal @max-[32px]:[overflow-wrap:anywhere]', nombre)}>{evento.patient}</span>
         </>
       )}
       {forma === 'chip' && (

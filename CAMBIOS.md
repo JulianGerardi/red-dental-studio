@@ -5,6 +5,20 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
+### Scheduling: celular como Google Calendar y turnos alineados ([#353](https://github.com/JulianGerardi/red-dental-studio/pull/353))
+- En celular la barra va en dos renglones de punta a punta (fecha; Filter, vista y leyenda con sólo el ícono). `DateNav`
+  suma `fullWidth`: se estira y la flecha de la fecha va a la punta.
+- En celular la semana entra sin scroll de costado: los turnos que se pisan van a una pila con la cantidad (`MasTurnos` a
+  lo ancho de la columna, `Puntos`).
+- Month en celular: hasta cuatro puntos; con más, tres y "+N"; la lista del día, en `ShowMore`.
+- `TurnoCalendario` bloque es `@container`: angosto saca AM/PM y, más angosto, la hora. Turnos lado a lado del mismo ancho.
+  Ver scheduling.md, 2026-12-04.
+- Detalle del turno: botón partido como en red (`AccionDelTurno`): Proposed → Booked (⌄ Waiting list, Cancel), Booked →
+  Check in (⌄ No-show, Cancel), Check-in → Cancel. Variante y trazo de `ACCION_TURNO` / `ANILLO_TURNO`; No-show gris
+  hasta la hora del turno y Cancel gris después, como en el Dashboard. `onEstado` en
+  `AppointmentDetailsDrawer`; `ITEMS_MENU` sale de `row-actions-menu`. e2e en `tests/scheduling-acciones.e2e.ts`.
+- En celular, la hoja del detalle lleva la barra del estado arriba (`border-t-[3px]`) en vez de al costado.
+
 ### Scheduling: el turno con el detalle abierto se marca ([#352](https://github.com/JulianGerardi/red-dental-studio/pull/352))
 - `TurnoCalendario` suma `seleccionado`: pleno en el color de texto de su estado, letra blanca y sombra. Las vistas reciben
   `abierto` (el turno del detalle). Si está en un "+N", el "+N" va con `SELECCIONADO` y el detalle se ancla a él.

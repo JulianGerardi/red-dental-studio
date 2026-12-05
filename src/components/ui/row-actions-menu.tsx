@@ -8,7 +8,8 @@ import { cn } from '@/lib/utils'
 /* El ⋮ de acciones, igual en toda la app: mismo botón, título "Actions", ítems de 13 px con ícono gris de 16 px y ancho
    mínimo de 200 px; hover gris azulado y, en los rojos, rosado (README, "menú ⋮ estándar" y "botoneras", 2026-12-01). */
 
-const ITEMS =
+/** Ítems de 13 px con ícono gris de 16 px: también para un menú que no abre un ⋮ (el botón partido del detalle del turno). */
+export const ITEMS_MENU =
   '[&_[data-slot=dropdown-menu-item]]:gap-2 [&_[data-slot=dropdown-menu-item]]:text-[13px] ' +
   '[&_[data-slot=dropdown-menu-item]_svg]:size-4 [&_[data-slot=dropdown-menu-item]:not([data-variant=destructive],[aria-disabled=true])_svg]:text-ink-muted ' +
   '[&_[data-slot=dropdown-menu-item]:not([aria-disabled=true])]:focus:bg-accent [&_[data-slot=dropdown-menu-item][data-variant=destructive]]:focus:bg-dash-bad-bg'
@@ -30,7 +31,7 @@ export function RowActionsMenu({
       <DropdownMenuTrigger aria-label={`Actions for ${label}`} className={cn(ICONO_SUELTO, 'data-[state=open]:bg-surface-muted', className)}>
         <MoreVertical className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn('w-max max-w-[280px] min-w-[200px]', ITEMS)}>
+      <DropdownMenuContent align="end" className={cn('w-max max-w-[280px] min-w-[200px]', ITEMS_MENU)}>
         <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
         {children}
       </DropdownMenuContent>

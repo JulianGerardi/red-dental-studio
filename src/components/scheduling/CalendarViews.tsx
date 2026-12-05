@@ -7,6 +7,7 @@ import {
 } from './calendar-data'
 import { TurnoCalendario } from './TurnoCalendario'
 import { SELECCIONADO } from '@/lib/estilos'
+import { ShowMore } from '@/components/ui/show-more'
 
 /* Las tres vistas de Scheduling sobre la misma agenda, como Google Calendar:
    Day es una columna, Week son siete y Month es la grilla del mes.
@@ -158,10 +159,12 @@ export function ColumnaDia({
     .map((e, i) => ({ e, i }))
     .filter(({ e }) => mismoDia(e.fecha, fecha))
   const lugares = lugaresSolapados(propios.map(({ e }) => e))
-  /* Si un grupo no entra, se ven las primeras columnas y el resto va al "+N" del grupo. */
+  /* Si un grupo no entra, se ven las primeras columnas y el resto va al "+N" del grupo. En una columna angosta (la semana
+     en celular) no entra un turno al lado del "+N": el grupo entero va a una pila con la cantidad (scheduling.md, 2026-12-04). */
+  const angosta = ancho > 0 && ancho < ANCHO_MIN + ANCHO_MAS + 10
   const entran = ancho ? Math.max(1, Math.floor((ancho - 8) / ANCHO_MIN)) : Infinity
   const conMas = ancho ? Math.max(1, Math.floor((ancho - 10 - ANCHO_MAS) / ANCHO_MIN)) : Infinity
-  const visibles = (l: Lugar) => (l.cols > entran ? conMas : l.cols)
+  const visibles = (l: Lugar) => (angosta ? (l.cols > 1 ? 0 : 1) : l.cols > entran ? conMas : l.cols)
   const ocultos = new Map<number, EventoConFecha[]>()
   propios.forEach(({ e }, k) => {
     const l = lugares[k]!
@@ -218,6 +221,8 @@ export function ColumnaDia({
         const { col } = l
         const span = Math.min(l.span, cols - col)
         const resto = ocultos.has(l.grupo) ? ANCHO_MAS + 2 : 0
+        /* Cada lugar mide lo mismo: 2px de aire entre turnos y ninguno sobra al final. */
+        const lugar = `(100% - 6px - ${resto}px) / ${cols}`
         return (
         <TurnoCalendario
           key={i}
@@ -239,8 +244,8 @@ export function ColumnaDia({
           className="absolute"
           style={{
             top: (e.start - START_HOUR) * HOUR_PX, height: e.duration * HOUR_PX,
-            left: `calc(4px + (100% - 8px - ${resto}px) * ${col / cols})`,
-            width: `calc((100% - 8px - ${resto}px) * ${span / cols} - ${col + span < cols ? 2 : 0}px)`,
+            left: `calc(4px + ${lugar} * ${col})`,
+            width: `calc(${lugar} * ${span} - 2px)`,
           }}
         />
         )
@@ -256,10 +261,18 @@ export function ColumnaDia({
             titulo={`${fmtExacta(desde)} – ${fmtExacta(hasta)}`}
             onAbrir={onAbrir}
             abierto={abierto}
-            className="absolute flex items-start justify-center pt-1"
-            style={{ top: (desde - START_HOUR) * HOUR_PX, height: (hasta - desde) * HOUR_PX, right: 4, width: ANCHO_MAS }}
+            className={cn('absolute flex justify-center pt-1', angosta ? 'flex-col items-center gap-1 overflow-hidden' : 'items-start')}
+            style={{
+              top: (desde - START_HOUR) * HOUR_PX, height: (hasta - desde) * HOUR_PX,
+              ...(angosta ? { left: 2, right: 2 } : { right: 4, width: ANCHO_MAS }),
+            }}
           >
-            +{turnos.length}
+            {angosta ? (
+              <>
+                {turnos.length}
+                <Puntos turnos={turnos.slice(0, 3)} tope={3} className="justify-center" />
+              </>
+            ) : `+${turnos.length}`}
           </MasTurnos>
         )
       })}
@@ -268,17 +281,20 @@ export function ColumnaDia({
 }
 
 export function Cabecera({ dias, hoy }: { dias: Date[]; hoy: Date }) {
+  /* La semana entra entera en el celular, como Google Calendar: el día va centrado y más chico. */
+  const semana = dias.length > 1
   return (
     <div className="flex border-b border-line-hair">
       <div className="w-[46px] shrink-0" />
       {dias.map((d, i) => (
-        <div key={i} className="flex min-w-0 flex-1 flex-col gap-1 border-l border-line-hair px-3 py-3">
+        <div key={i} className={cn('flex min-w-0 flex-1 flex-col gap-1 border-l border-line-hair px-3 py-3', semana && 'max-md:items-center max-md:px-0 max-md:py-2')}>
           <span className="text-[11px] font-semibold tracking-wide text-ink">
             {DIAS_CORTOS[d.getDay()]}
           </span>
           <span
             className={cn(
               'flex size-8 items-center justify-center rounded-full text-lg font-semibold',
+              semana && 'max-md:size-7 max-md:text-sm',
               /* Texto del calendario en negro; azul sólo hoy (scheduling.md, 2026-11-20). */
               mismoDia(d, hoy) ? 'bg-dash-blue text-white' : 'text-ink',
             )}
@@ -298,10 +314,10 @@ export function VistaHoras({ dias, ...props }: Props & { dias: Date[] }) {
   const [destino, setDestino] = useState<number | null>(null)
 
   return (
-    /* Una sola columna entra en cualquier pantalla; siete necesitan un ancho
-       mínimo y scroll propio. */
+    /* En celular la semana entra entera, sin scroll de costado, como Google Calendar; en tablet siete columnas piden un
+       ancho mínimo y scroll propio. */
     <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface">
-      <div className={dias.length > 1 ? 'min-w-[760px]' : 'min-w-0'}>
+      <div className={dias.length > 1 ? 'md:min-w-[760px]' : 'min-w-0'}>
         <Cabecera dias={dias} hoy={props.fecha} />
         <div className="relative flex">
           <ColumnaHoras />
@@ -331,6 +347,19 @@ export function VistaDia(props: Props) {
 export function VistaSemana(props: Props) {
   const inicio = inicioDeSemana(props.fecha)
   return <VistaHoras {...props} dias={Array.from({ length: 7 }, (_, i) => sumarDias(inicio, i))} />
+}
+
+/* Un punto por turno, del color de su estado; pasado el tope, "+N" (el mes en celular y la pila de la semana). */
+function Puntos({ turnos, tope, className }: { turnos: EventoConFecha[]; tope: number; className?: string }) {
+  const sobran = turnos.length > tope ? turnos.length - tope + 1 : 0
+  return (
+    <span aria-hidden className={cn('flex flex-wrap items-center gap-1', className)}>
+      {turnos.slice(0, sobran ? tope - 1 : tope).map((e, k) => (
+        <span key={k} className="size-1.5 rounded-full" style={{ backgroundColor: BLOCK_STYLE[e.state].bar }} />
+      ))}
+      {sobran > 0 && <span className="text-[9px] leading-none font-semibold text-ink-soft">+{sobran}</span>}
+    </span>
+  )
 }
 
 /* ── Month ───────────────────────────────────────────────────────────── */
@@ -401,18 +430,9 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir, abierto }: Props) {
                   {d.getDate()}
                 </span>
 
-                {/* Puntos en celular; el detalle va en la lista de abajo. */}
+                {/* Puntos en celular, con tope y "+N" para que la celda no se estire; el detalle va en la lista de abajo. */}
                 {propios.length > 0 && (
-                  <span className="flex flex-wrap gap-1 px-0.5 md:hidden">
-                    {propios.map(({ e, j }) => (
-                      <span
-                        key={j}
-                        title={`${fmtExacta(e.start)} · ${e.patient}`}
-                        className="size-1.5 rounded-full"
-                        style={{ backgroundColor: BLOCK_STYLE[e.state].bar }}
-                      />
-                    ))}
-                  </span>
+                  <Puntos turnos={propios.map(({ e }) => e)} tope={4} className="px-0.5 md:hidden" />
                 )}
 
                 <span className="hidden flex-col gap-1 md:flex">
@@ -458,16 +478,18 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir, abierto }: Props) {
             {delDia.length === 0 ? (
               <p className="mt-2 text-xs text-ink-muted">No appointments on this day.</p>
             ) : (
-              <div className="mt-2 flex flex-col gap-2">
-                {delDia.map(({ e, j }) => (
-                  <TurnoCalendario
-                    key={j}
-                    evento={e}
-                    forma="fila"
-                    seleccionado={e === abierto}
-                    onClick={(ev) => { ev.stopPropagation(); onAbrir(e, ev.currentTarget) }}
-                  />
-                ))}
+              <div className="mt-2">
+                <ShowMore total={delDia.length} limit={6} label="appointments" className="flex flex-col gap-2">
+                  {() => delDia.map(({ e, j }) => (
+                    <TurnoCalendario
+                      key={j}
+                      evento={e}
+                      forma="fila"
+                      seleccionado={e === abierto}
+                      onClick={(ev) => { ev.stopPropagation(); onAbrir(e, ev.currentTarget) }}
+                    />
+                  ))}
+                </ShowMore>
               </div>
             )}
           </div>
