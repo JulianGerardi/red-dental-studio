@@ -1,1 +1,1 @@
-claude/scheduling-pila-activa 7bac5bc671b46717d8c5c30499a4db773760aaa0
+claude/scheduling-pila-activa 51ac3acaf476d88b32b83da83233c43180e13ee2
