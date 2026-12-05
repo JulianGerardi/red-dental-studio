@@ -137,12 +137,13 @@ export function AppointmentDetailsDrawer({
       ref={ref}
       role="dialog"
       aria-label={`Appointment details for ${patient}`}
-      /* La barra del costado lleva el color del estado (ui/ficha-turno); las coordenadas sólo existen anclada a su bloque. */
-      style={chico ? { borderLeftColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar, ...origenFicha(anchor, left, top, ancho) }}
+      /* La barra lleva el color del estado (ui/ficha-turno): al costado en la ficha, arriba en la hoja del celular
+         (scheduling.md, 2026-12-04). Las coordenadas sólo existen anclada a su bloque. */
+      style={chico ? { borderTopColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar, ...origenFicha(anchor, left, top, ancho) }}
       className={cn(
         FICHA_TURNO,
         chico
-          ? 'fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          ? 'fixed inset-x-0 bottom-0 z-50 rounded-b-none border-t-[3px] border-l-0 shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
           : 'absolute z-50',
         saliendo && 'pointer-events-none',
         chico

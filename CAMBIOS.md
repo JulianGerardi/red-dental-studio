@@ -15,6 +15,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   Ver scheduling.md, 2026-12-04.
 - Detalle del turno: Check in pasa a `success` (verde) con `LogIn` y sin la flecha ⌄ que no abría nada; queda igual que
   Delete (ícono + texto).
+- En celular, la hoja del detalle lleva la barra del estado arriba (`border-t-[3px]`) en vez de al costado.
 
 ### Scheduling: el turno con el detalle abierto se marca ([#352](https://github.com/JulianGerardi/red-dental-studio/pull/352))
 - `TurnoCalendario` suma `seleccionado`: pleno en el color de texto de su estado, letra blanca y sombra. Las vistas reciben

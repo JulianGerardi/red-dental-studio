@@ -937,3 +937,5 @@ Pedido de Julián: que en celular la experiencia sea la de Google Calendar y que
   tacho + texto. Ahora Check in es como en el resto de la app (`success` verde y `LogIn`, como el ⋮ del Dashboard y la
   guía *Appointment popover*) y los dos llevan ícono + texto, mismo ancho y alto. Delete sigue secundario en rojo: la
   jerarquía la da el relleno de Check in.
+- **En la hoja del celular, la barra de estado va arriba** (Julián). La ficha anclada al bloque la sigue llevando al
+  costado; la hoja sale de abajo a todo el ancho y ahí el color se lee mejor como borde superior. 3 px, el mismo color.
