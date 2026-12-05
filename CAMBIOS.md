@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-04
 
-### Scheduling: celular como Google Calendar y turnos alineados
+### Scheduling: celular como Google Calendar y turnos alineados ([#353](https://github.com/JulianGerardi/red-dental-studio/pull/353))
 - En celular la barra va en dos renglones de punta a punta (fecha; Filter, vista y leyenda con sólo el ícono). `DateNav`
   suma `fullWidth`: se estira y la flecha de la fecha va a la punta.
 - En celular la semana entra sin scroll de costado: los turnos que se pisan van a una pila con la cantidad (`MasTurnos` a
