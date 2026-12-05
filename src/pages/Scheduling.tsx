@@ -26,6 +26,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
+import type { Destino } from '@/components/scheduling/AccionDelTurno'
 import { marcarRecien } from '@/components/scheduling/TurnoCalendario'
 import { useFabDePagina } from '@/components/help/HelpProvider'
 import { useCarga, type Carga } from '@/data/cargaMaxima'
@@ -170,6 +171,30 @@ export default function Scheduling() {
     return true
   }
 
+  /* El botón partido del detalle (scheduling.md, "Check in como en red"): el turno cambia de estado y el detalle queda
+     abierto con la acción que sigue. Waiting list lo saca de la grilla y lo suma a la lista de espera del panel. */
+  const cambiarEstado = (ev: EventoConFecha, destino: Destino, motivo?: string) => {
+    if (destino === 'Waiting list') {
+      const d = datosDeEvento(ev)
+      setEventos((prev) => prev.filter((e) => e !== ev))
+      setSolicitudes((prev) => [...prev, {
+        id: `espera-${Date.now()}`, tipo: 'Waiting list', patient: ev.patient, reason: ev.reason, date: d.date ?? '', start: d.start ?? '',
+        end: d.end ?? '', location: 'Los Angeles - 789 N Sunrise Street', provider: ev.provider, operatory: ev.room, espera: 'Waiting 0 days',
+      }])
+      setDetail(null)
+      aviso.ok(`${ev.patient} was moved to the waiting list.`)
+      return
+    }
+    const nuevo = marcarRecien({ ...ev, state: destino })
+    setEventos((prev) => prev.map((e) => (e === ev ? nuevo : e)))
+    setDetail((d) => (d && d.ev === ev ? { ...d, ev: nuevo } : d))
+    /* Los mismos avisos que el Dashboard. */
+    aviso.ok(destino === 'Cancelled' ? `The appointment status has been updated to Canceled.${motivo ? ` Reason: ${motivo}.` : ''}`
+      : destino === 'No-show' ? 'The appointment status has been updated to No show.'
+      : destino === 'Check-in' ? `${ev.patient} has been checked in.`
+      : `The appointment status has been updated to ${destino}.`)
+  }
+
   /* Delete (CON-2990): el turno sale de la grilla; la pregunta la hace el detalle. */
   const borrarTurno = (ev: EventoConFecha) => {
     setEventos((prev) => prev.filter((e) => e !== ev))
@@ -309,6 +334,7 @@ export default function Scheduling() {
           onClose={() => setDetail(null)}
           onDelete={() => borrarTurno(detail.ev)}
           onEdit={() => abrirEdicion(detail.ev)}
+          onEstado={(destino, motivo) => cambiarEstado(detail.ev, destino, motivo)}
         />
       )}
       {panel === 'new' && <NewAppointmentModal onGuardar={crearTurno} onClose={() => setPanel(null)} />}

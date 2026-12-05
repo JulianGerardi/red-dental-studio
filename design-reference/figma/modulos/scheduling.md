@@ -933,9 +933,26 @@ Pedido de Julián: que en celular la experiencia sea la de Google Calendar y que
 - **Turnos lado a lado del mismo ancho.** El último de cada grupo medía 2 px más que el resto (69 y 71 px); ahora cada
   lugar mide lo mismo y el aire de 2 px va entre todos. El texto del turno arranca arriba, a la altura de su hora, y no
   centrado en los turnos largos.
-- **Delete y Check in del detalle, con el mismo diseño.** Check in era azul con una flecha ⌄ que no abre nada; Delete,
-  tacho + texto. Ahora Check in es como en el resto de la app (`success` verde y `LogIn`, como el ⋮ del Dashboard y la
-  guía *Appointment popover*) y los dos llevan ícono + texto, mismo ancho y alto. Delete sigue secundario en rojo: la
-  jerarquía la da el relleno de Check in.
 - **En la hoja del celular, la barra de estado va arriba** (Julián). La ficha anclada al bloque la sigue llevando al
   costado; la hoja sale de abajo a todo el ancho y ahí el color se lee mejor como borde superior. 3 px, el mismo color.
+
+## Check in como en red: botón partido según el estado (2026-12-04)
+
+Lo pidió Julián ("fijate cómo está en red el tema del check in"). red.dev no cargó datos (error del backend de dev:
+*Field 'effectivePermissions' doesn't exist on type 'Query'*), así que la lógica sale del código de la pantalla.
+
+- **Cómo es en red.** Un botón partido a lo ancho: la acción que sigue y, en la ⌄ ("More options"), el resto. Proposed:
+  **Booked**, menú Cancel y Waiting list. Booked: **Check In**, menú Cancel y No Show. Check-in: **Cancel**, sin menú.
+  In progress: Check Out sólo con el encounter cerrado. Cancel se apaga cuando el turno ya arrancó ("Cancellation is
+  disabled after the appointment has started."). Cancel, No Show y Waiting list piden confirmación.
+- **Acá.** `AccionDelTurno` (botón + `DropdownMenu` con los ítems de `RowActionsItems`) a la derecha de Delete, del mismo
+  ancho. Color de la acción como en el resto de la app (Julián eligió esto sobre el azul de red): Booked azul, Check in
+  verde, Cancel rojo. Cancel con motivo y No-show usan las mismas preguntas que el Dashboard; Waiting list, el texto de
+  red. El estado cambia en la grilla y el detalle queda abierto con la acción que sigue; Waiting list saca el turno de la
+  grilla y lo suma a la lista de espera del panel. "Ya arrancó" se mide contra Today de la agenda (FECHA_ANCLA) a la
+  hora del reloj.
+- **Sin acción:** In progress (el encounter siempre figura abierto), Fulfilled, No-show y Cancelled; queda sólo Delete.
+
+Anomalía de red: en el `default` del switch, Cancelled también mostraría Check Out. No se copia.
+
+e2e en `tests/scheduling-acciones.e2e.ts`.
