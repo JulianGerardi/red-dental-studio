@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-05
 
-### Confibot y Patients: en celular, siempre la pestaña
+### Confibot y Patients: en celular, siempre la pestaña ([#355](https://github.com/JulianGerardi/red-dental-studio/pull/355))
 - Abajo de 768 px los dos flotantes (`ConfibotLanzador`, `PatientInSessionPopup`) son siempre la pestaña recogida
   pegada al borde, como en escritorio, aunque el navegador tenga guardado el círculo suelto. En escritorio sigue valiendo
   lo guardado. Ver help.md, 2026-12-05.
