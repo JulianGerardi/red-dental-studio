@@ -363,3 +363,15 @@ quedan en 145-211 y la hoja en 213-773.
 
 Pedido de Julián. El ítem *Confibot* del Sidebar se va: el chat se abre sólo desde su pestaña del borde derecho, que
 sigue igual (abre y cierra, `data-confibot-toggle`). El e2e de Confibot comprueba que el menú ya no lo tiene.
+
+## En celular, siempre la pestaña (2026-12-05)
+
+Julián, con una captura del teléfono: Confibot salía como el círculo suelto (con la flechita de recoger pegada a la
+pestaña de Patients) y tapaba los turnos; *"es como está en desktop"*. El teléfono tenía guardado el estado suelto
+(`confidentally.confibot-tucked` y `confidentally.patient-popup-tucked` en `0`, de antes de que recogido fuera el
+default).
+
+- **Abajo de 768 px, Confibot y Patients son siempre la pestaña recogida**, guarde lo que guarde el teléfono: el
+  círculo arrastrable tapa la agenda en una pantalla chica. En escritorio sigue valiendo lo guardado.
+- La pestaña abre la hoja del chat como siempre; lo guardado no se toca, así que al volver a escritorio queda como
+  estaba.
