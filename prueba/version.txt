@@ -1,1 +1,1 @@
-claude/confibot-celular cd528306f7622bd1ed8335dabd6191e09942399b
+claude/turno-provider c8d13577f5750c177048da1fff18a98738fe2f98
