@@ -1432,3 +1432,13 @@ página de 1866 a 3240 px, y To check in y Waiting room (`alPie`) se estiraban c
   salas abiertas pasan a vivir en `Dashboard` (`OperatoryList` suma `abiertas` / `onAbiertas`).
 
 e2e en `tests/dashboard.e2e.ts` (con la carga máxima, que tiene 11 salas).
+
+## Rooms: Filter por sala en vez de Collapse all / Expand all (2026-12-07)
+
+Julián, después de ver Collapse all / Expand all publicado: *"mejor ponele filtro así puedo filtrar por las room que
+quiero ver"*. En el encabezado no entran el Filter y los dos botones a la vez, así que el Filter los reemplaza.
+
+- `FilterMenu` como To check in y Waiting room: grupo *Room* con cada sala y cuántos turnos tiene en el día. Rooms muestra
+  sólo las elegidas (sin elegir, todas) y el número del título cuenta las que se ven.
+- La caja con scroll interno (`ShowMore` `acordeon`) queda igual; con pocas salas elegidas no hay scroll.
+- `OperatoryList` vuelve a manejar sola sus salas abiertas (se van `abiertas` / `onAbiertas`).
