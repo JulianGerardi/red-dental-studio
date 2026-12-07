@@ -299,7 +299,8 @@ fees* en vez de *vs UCR*, *Non-zero fees*, selección para Bulk Edit e *Informat
 | `/settings/finance/fee-schedule/new` | **New Fee Schedule**, página sin la lista |
 | `/settings/finance/fee-schedule/:id/edit` | **Edit Fee Schedule**: la lista de red.dev a la izquierda y el editor (`/:id` redirige acá) |
 | `/settings/finance/carriers` (`/new`) | **Carriers** (con el drawer New Carrier abierto) |
-| `/settings/finance/carriers/:id/edit` | **Edit Carrier**, pestaña *Information* (`/:id` redirige acá) |
+| `/settings/finance/carriers/:id` | **Detalle del carrier**, sólo lectura (2026-12-07) |
+| `/settings/finance/carriers/:id/edit` | **Edit Carrier**, pestaña *Information* |
 | `…/:id/edit/insurance-plans` (`/new`) | Pestaña *Insurance Plans / Employers* (con el drawer New Insurance Plan) |
 | `…/insurance-plans/:planId/edit?section=` | **Edit Insurance Plan**, siete pestañas; sin `section` es *Information* |
 | `/settings/finance/coverage-table` | **Search Coverage Table**: lista de plantillas y detalle vacío |
@@ -315,7 +316,7 @@ sección › ítem (› plan), como el resto de Settings (decisión 16).
    los placeholders que describen otro campo (se corrigen).
 2. **Information primero, en todas las pantallas** (Julián, 2026-10-09). Edit Carrier: *Information* | *Insurance Plans /
    Employers* (red.dev dice *Carrier*). Edit Insurance Plan: *Information* primero (red.dev dice *Detail*).
-3. **Carriers → Edit → plan**: la lista lleva a Edit Carrier; en *Insurance Plans / Employers*, *Edit* de un plan entra a
+3. **Carriers → Edit → plan**: la lista lleva al detalle del carrier desde el 2026-12-07 (ver abajo) y su ⋮ › *Edit* a Edit Carrier; en *Insurance Plans / Employers*, *Edit* de un plan entra a
    su página de siete pestañas para configurarlo todo (Information, Coverage Table, Predeterminations, Payment Table,
    Deductibles And Benefits, Coordination Of Benefits, Fee Schedule By Location), cada una con su Cancel · Save.
 4. **New Carrier y New Insurance Plan son drawers con pasos** (regla de pop ups; en red.dev son páginas). Carrier:
@@ -468,3 +469,28 @@ Guía de botoneras de Julián (punto 1.2: Edit siempre primero). El ⋮ de cada 
 `ContractedWith` muestra todas las aseguradoras (36 en la demo; antes 8 y "Show 28 more"). Es una lista de configuración
 con buscador, filtros y la cuenta "N of M carriers": se recorre entera. Regla en figma/README.md, "Listas largas con
 scroll interno".
+
+## 2026-12-07 · Detalle del carrier
+
+Sin historia de Jira. Pedido de Julián: sumar la pantalla de red `/settings/finance/carriers/:id` con su flujo. Relevado en
+`red-dev/settings-billing/README.md`; comparativo aprobado por Julián con las cinco recomendaciones.
+
+1. **Flujo de red:** el nombre del carrier en la lista (y el clic en la fila) lleva a `/carriers/:id`, que ya no redirige a
+   `/edit`. El ⋮ › *Edit* de la lista sigue yendo a Edit Carrier. La ficha tiene *Edit* (secundario, → `/edit`) y
+   *New insurance plan* (abre el drawer de siempre; guardar lleva a la Coverage table del plan, cerrar vuelve a la ficha).
+2. **Cancel de Edit Carrier vuelve a la ficha**, no a la lista. El nombre del carrier en el breadcrumb de un plan y en el
+   desglose de *Assignments* de un fee schedule también llevan a la ficha. En la ficha y en Edit Carrier el nombre es el
+   último tramo (sin link), como pide la regla de breadcrumb y título.
+3. **Sin el subtítulo del payer** (*Delta Dental* en red): en nuestro modelo el nombre del carrier es el payer elegido en
+   New Carrier, así que la card se titula *General information*, como en Edit.
+4. **Las casillas como dato Yes / No** (`DatoPerfil`), no con ✓ verde / ✕ rojo: el rojo en una opción apagada se lee
+   como error y ese ícono-estado no está en el design system. Los días van con unidad (*30 days*; red muestra *4*).
+5. **Una sola card**, como red (Julián lo corrigió el mismo día: "dejaría la información en la misma card de general
+   information"; primero eran dos cards lado a lado). Adentro, *General information* y *Contact information* (los títulos
+   de Edit) en dos columnas; en celular, una debajo de la otra. *Location number* es un `Chip` sin ✕ por locación con número
+   (*Abril : AET-1042*); sin ninguno, *No location numbers yet*. Teléfono con `textoTelefono`.
+6. **La tabla de planes lleva título**: *Insurance plans / employers* con la cuenta (`Globo`), el texto de la pestaña de
+   Edit. Es `CarrierPlans` tal cual (buscador, ⋮ Edit · Deactivate/Activate · Delete con Undo en vez de las
+   confirmaciones de red, como en la pestaña).
+7. Anomalía de red: el vacío de esa tabla dice *No carriers found in the system.*; acá queda el de la pestaña.
+

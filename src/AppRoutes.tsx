@@ -28,7 +28,7 @@ import { SettingsAccount } from '@/pages/settings/Account'
 import { SettingsConsents } from '@/pages/settings/Consents'
 import { SettingsLedgerOptions } from '@/pages/settings/LedgerOptions'
 import { SettingsFeeSchedules, SettingsNewFeeSchedule } from '@/pages/settings/finance/FeeSchedules'
-import { SettingsCarriers, SettingsCarrierEdit } from '@/pages/settings/finance/Carriers'
+import { SettingsCarriers, SettingsCarrierDetail, SettingsCarrierEdit } from '@/pages/settings/finance/Carriers'
 import { SettingsInsurancePlan } from '@/pages/settings/finance/InsurancePlan'
 import { SettingsCoverageTables, SettingsNewCoverageTable } from '@/pages/settings/finance/CoverageTables'
 import { FinanzasProvider } from '@/data/finanzasStore'
@@ -124,7 +124,7 @@ export function AppRoutes() {
           <Route path="finance/fee-schedule/:feeId" element={<RedirigirAEdit />} />
           <Route path="finance/carriers" element={<SettingsCarriers />} />
           <Route path="finance/carriers/new" element={<SettingsCarriers nuevo />} />
-          <Route path="finance/carriers/:carrierId" element={<RedirigirAEdit />} />
+          <Route path="finance/carriers/:carrierId" element={<SettingsCarrierDetail />} />
           <Route path="finance/carriers/:carrierId/edit" element={<SettingsCarrierEdit tab="carrier" />} />
           <Route path="finance/carriers/:carrierId/edit/insurance-plans" element={<SettingsCarrierEdit tab="plans" />} />
           <Route path="finance/carriers/:carrierId/edit/insurance-plans/new" element={<SettingsCarrierEdit tab="plans" nuevoPlan />} />

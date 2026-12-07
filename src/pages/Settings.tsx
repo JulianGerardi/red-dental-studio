@@ -48,7 +48,7 @@ function migasFinanzas(pathname: string, nombre: (seccion: string, id: string) =
   if (partes[0] === 'new') {
     if (NUEVO_FINANZAS[seccion]) migas.push({ label: NUEVO_FINANZAS[seccion] })
   } else if (partes[0] && !LISTA_Y_EDITOR.has(seccion)) {
-    migas.push({ label: nombre(seccion, partes[0]) ?? partes[0], to: `${lista}/${partes[0]}/edit/insurance-plans` })
+    migas.push({ label: nombre(seccion, partes[0]) ?? partes[0], to: `${lista}/${partes[0]}` })
     if (partes[2] === 'insurance-plans' && partes[3] && partes[3] !== 'new') migas.push({ label: nombre('planes', partes[3]) ?? partes[3] })
   }
   migas[migas.length - 1] = { label: migas[migas.length - 1].label }

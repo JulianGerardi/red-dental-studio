@@ -26,6 +26,22 @@ test('New carrier pide lo obligatorio y completa el Payer ID desde el buscador',
   await expect(screen.getByText('73288')).toBeVisible()
 })
 
+test('el nombre del carrier abre su detalle de sólo lectura, con Edit y la tabla de planes', async ({ app, screen }) => {
+  await app.open('/settings/finance/carriers')
+  await screen.getByRole('link', 'Aetna Dental Plans').tap()
+  await expect(screen.getByRole('heading', 'Aetna Dental Plans', { level: 1 })).toBeVisible()
+  await expect(screen.getByText('Do not bill insurance')).toBeVisible()
+  await expect(screen.getByText('Abril : AET-1042')).toBeVisible()
+  await expect(screen.getByText('+1 (800) 451-7715')).toBeVisible()
+  await expect(screen.getByRole('link', 'Acme Corp')).toBeVisible()
+
+  await screen.getByRole('button', 'Edit').tap()
+  await expect(screen.getByRole('button', 'Save')).toBeVisible()
+  await screen.getByRole('button', 'Cancel').tap()
+  await expect(screen.getByRole('button', 'Edit')).toBeVisible()
+  await expect(screen.getByRole('button', 'Save')).toHaveCount(0)
+})
+
 test('un plan nuevo se arma en cuatro pasos y sigue en su Coverage table', async ({ app, screen }) => {
   await app.open('/settings/finance/carriers/cigna/edit/insurance-plans')
   await screen.getByRole('button', 'New insurance plan').tap()
