@@ -7,7 +7,7 @@ import { resumenSala, type DiaDashboard } from './dashboard-data'
 /* Las salas del Dashboard como lista de acordeones (artifact de Julián, 2026-10-19): cada una se despliega sola y puede
    haber varias abiertas. Cada sala cuenta sus turnos del día; no filtra la Waiting Room, que es independiente.
    Ver design-reference/figma/modulos/dashboard.md. */
-export function OperatoryList({ rooms, turnos, dia, limit, abiertas: abiertasDeAfuera, onAbiertas, onSelect }: {
+export function OperatoryList({ rooms, turnos, dia, limit, onSelect }: {
   rooms: Operatory[]
   /** Los turnos del día, de todas las salas: cada card toma los suyos por nombre. */
   turnos: Appointment[]
@@ -15,18 +15,10 @@ export function OperatoryList({ rooms, turnos, dia, limit, abiertas: abiertasDeA
   dia?: DiaDashboard
   /** Cuántas salas cerradas entran en la caja; el resto, y lo que se despliega, con scroll adentro (README, listas largas). */
   limit?: number
-  /** Las salas abiertas, cuando las maneja quien tiene el Collapse all / Expand all (el panel); sin esto, la lista sola. */
-  abiertas?: string[]
-  onAbiertas?: (abiertas: string[]) => void
   onSelect?: (appt: Appointment, el: HTMLElement) => void
 }) {
-  const [propias, setPropias] = useState<string[]>([])
-  const abiertas = abiertasDeAfuera ?? propias
-  const alternar = (name: string) => {
-    const nuevas = abiertas.includes(name) ? abiertas.filter((x) => x !== name) : [...abiertas, name]
-    if (onAbiertas) onAbiertas(nuevas)
-    else setPropias(nuevas)
-  }
+  const [abiertas, setAbiertas] = useState<string[]>([])
+  const alternar = (name: string) => setAbiertas((a) => (a.includes(name) ? a.filter((x) => x !== name) : [...a, name]))
   if (rooms.length === 0) return null
   return (
     // Con el panel a lo ancho (tablet), las salas de a dos (README, Responsive, 2026-12-01).

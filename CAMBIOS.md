@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
+### Dashboard: Filter por sala en Rooms
+- Rooms suma el `FilterMenu` de los otros paneles, con un grupo *Room* (cada sala y sus turnos del día): se ven sólo las
+  salas elegidas y el número del título cuenta las que se ven. Reemplaza a Collapse all / Expand all (no entraban los
+  tres). `OperatoryList` vuelve a manejar sola sus salas abiertas. Ver dashboard.md, 2026-12-07.
+
 ### Dashboard: Rooms con scroll interno y Collapse all / Expand all ([#358](https://github.com/JulianGerardi/red-dental-studio/pull/358))
 - Las salas van en `ui/show-more` como To check in y Waiting room: caja de 6 salas cerradas (`TOPE.salas`), el resto y
   lo que se despliega con scroll adentro, y la página ya no cambia de largo al abrir una sala.

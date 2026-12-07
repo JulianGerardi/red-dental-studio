@@ -14,7 +14,6 @@ import { CancelAppointmentDialog, NoShowDialog } from '@/components/dashboard/Ap
 import { PatientDetailsPopover } from '@/components/dashboard/PatientDetailsPopover'
 import { DateNav } from '@/components/ui/date-nav'
 import { OperatoryList } from '@/components/dashboard/OperatoryList'
-import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
 import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
@@ -129,8 +128,8 @@ export default function Dashboard() {
   const [date, setDate] = useState(DEFAULT_DATE)
   /* Appointments: Provider y Room, combinados; sin elegir nada, todos (dashboard.md, 2026-11-19). */
   const [providers, setProviders] = useState<string[]>([])
-  /* Las salas abiertas viven acá: el Collapse all / Expand all va en el encabezado del panel. */
-  const [salasAbiertas, setSalasAbiertas] = useState<string[]>([])
+  /* Las salas que se ven en Rooms (Filter del panel, dashboard.md, 2026-12-07). Vacío = todas. */
+  const [salasVer, setSalasVer] = useState<string[]>([])
   const [salas, setSalas] = useState<string[]>([])
   /* Tabs en vez del embudo (Julián, 2026-10-29): vuelve lo que `dashboard.md` (2026-08-28) había sacado del Figma por
      redundante con el filtro -ahora el filtro se saca a favor de las tabs, en las dos pantallas que comparten
@@ -349,6 +348,7 @@ export default function Dashboard() {
   const tareas = tipoTarea === 'All' ? tareasDelProvider : tareasDelProvider.filter((t) => t.kind === tipoTarea)
   const providersDeTareas = [...new Set(todasLasTareas.map((t) => t.provider).filter((x): x is string => !!x))].sort()
   const enEspera = dia.waiting.filter((w) => etapas.length === 0 || etapas.includes(w.etapa))
+  const salasVistas = dia.rooms.filter((r) => salasVer.length === 0 || salasVer.includes(r.name))
 
   return (
     <div className={CONTENEDOR_PAGINA}>
@@ -442,22 +442,19 @@ export default function Dashboard() {
         </Panel>
 
         <Panel
-          title={<>Rooms <Globo n={dia.rooms.length} texto={['room', 'rooms']} /></>}
-          /* El Collapse all / Expand all del Ledger y las tablas, desde que hay una sala abierta (dashboard.md, 2026-12-07). */
+          title={<>Rooms <Globo n={salasVistas.length} texto={['room', 'rooms']} /></>}
           controls={
-            <BotonExpandirTodo
-              todasAbiertas={salasAbiertas.length === dia.rooms.length}
-              hayAlgunaAbierta={salasAbiertas.length > 0}
-              onExpandirTodo={() => setSalasAbiertas(dia.rooms.map((r) => r.name))}
-              onColapsarTodo={() => setSalasAbiertas([])}
+            <FilterMenu
+              label="Filter rooms" size="sm"
+              groups={[{
+                title: 'Room', value: salasVer, onChange: setSalasVer,
+                options: dia.rooms.map((r) => ({ value: r.name, count: dia.appointments.filter((a) => a.operatory === r.name).length })),
+              }]}
             />
           }
           className="md:max-[1279px]:col-span-2"
         >
-          <OperatoryList
-            rooms={dia.rooms} turnos={dia.appointments} dia={dia} limit={TOPE.salas}
-            abiertas={salasAbiertas} onAbiertas={setSalasAbiertas} onSelect={(a, el) => pick(a, el)}
-          />
+          <OperatoryList rooms={salasVistas} turnos={dia.appointments} dia={dia} limit={TOPE.salas} onSelect={(a, el) => pick(a, el)} />
         </Panel>
       </div>
 

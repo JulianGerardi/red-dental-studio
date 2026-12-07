@@ -220,13 +220,14 @@ test('Abrir salas no estira la página: el día se recorre adentro de la caja', 
   expect(await alto()).toBe(antes)
 })
 
-test('Rooms: Collapse all / Expand all desde que hay una sala abierta', async ({ app, screen, browser }) => {
+test('Rooms: el Filter deja ver sólo las salas elegidas', async ({ app, screen, browser }) => {
   await browser.addInitScript("sessionStorage.removeItem('carga')")
   await app.open('/')
-  await expect(screen.getByRole('button', 'Expand all')).toHaveCount(0)
-  await screen.getByRole('button', /^Operatory 1\D/).tap()
-  await screen.getByRole('button', 'Expand all').tap()
-  await expect(screen.getByRole('button', 'Expand all')).toHaveCount(0)
-  await screen.getByRole('button', 'Collapse all').tap()
-  await expect(screen.getByRole('button', 'Collapse all')).toHaveCount(0)
+  const salas = screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory \d+\D/)
+  await expect(salas).toHaveCount(10)
+  await screen.getByRole('button', /Filter rooms/).tap()
+  await screen.getByRole('menuitemcheckbox', /^Operatory 1\D/).tap()
+  await screen.getByRole('menuitemcheckbox', /^Operatory 4\D/).tap()
+  await screen.getByRole('menuitemcheckbox', /^Operatory 4\D/).press('Escape')
+  await expect(salas).toHaveCount(2)
 })
