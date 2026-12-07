@@ -1440,5 +1440,17 @@ quiero ver"*. En el encabezado no entran el Filter y los dos botones a la vez, a
 
 - `FilterMenu` como To check in y Waiting room: grupo *Room* con cada sala y cuántos turnos tiene en el día. Rooms muestra
   sólo las elegidas (sin elegir, todas) y el número del título cuenta las que se ven.
-- La caja con scroll interno (`ShowMore` `acordeon`) queda igual; con pocas salas elegidas no hay scroll.
+- La caja con scroll interno (`ShowMore` `acordeon`) queda igual; con pocas salas elegidas no hay scroll (corregido abajo).
+
+### Scroll interno también con el filtro puesto (2026-12-07)
+
+Julián: *"recorda que el scrol cuando filtro debe ser como tenemos en toda la app"*. Con 6 salas o menos (el filtro, o la
+agenda normal) `ShowMore` no armaba la caja, y abrir una sala estiraba la página (1443 → 3741 px con dos abiertas).
+
+- Con `acordeon` la caja siempre recorta: alto de las salas cerradas, y lo abierto crece adentro hasta el tope (6 salas
+  cerradas + lo que asoma); de ahí en más, scroll con degradé.
+- El tope se mide con la cabecera de cada sala (el primer hijo de la fila), no con lo abierto, y con filtro vale el que
+  se midió con la lista entera.
+- Escritorio: la página no cambia de largo al filtrar ni al abrir. Tablet y celular: filtrar achica la caja y abrir la
+  devuelve, como mucho, al alto que tenía sin filtro.
 - `OperatoryList` vuelve a manejar sola sus salas abiertas (se van `abiertas` / `onAbiertas`).
