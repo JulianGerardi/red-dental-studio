@@ -3,6 +3,13 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-07
+
+### Scheduling: el turno suma provider y room si entran ([#356](https://github.com/JulianGerardi/red-dental-studio/pull/356))
+- `TurnoCalendario` (bloque) muestra el provider y el room debajo del nombre cuando el alto lo deja: desde 1 h el
+  provider y desde ~1 h 15 también el room. Los de 30 y 45 min no cambian. El bloque pasa a `container-type: size`
+  (consultas por alto y por ancho). Ver scheduling.md, 2026-12-07.
+
 ## 2026-12-05
 
 ### Confibot y Patients: en celular, siempre la pestaña ([#355](https://github.com/JulianGerardi/red-dental-studio/pull/355))
