@@ -1,1 +1,1 @@
-claude/turno-provider c8d13577f5750c177048da1fff18a98738fe2f98
+claude/turno-provider 6b70b0eeef6b282892cf84f1e4fb7c5bbac36247
