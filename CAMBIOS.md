@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
+### Dashboard: Rooms con scroll interno también con el filtro puesto
+- Con 6 salas o menos (el Filter, o la agenda normal) abrir una sala estiraba la página. `ShowMore` con `acordeon` ahora
+  siempre recorta: la caja crece con lo abierto hasta el tope (6 salas cerradas + lo que asoma, medido con la cabecera
+  de cada fila y, con filtro, con la lista entera) y de ahí scrollea. Ver dashboard.md, 2026-12-07.
+
 ### Settings → Billing: detalle del carrier ([#360](https://github.com/JulianGerardi/red-dental-studio/pull/360))
 - Ruta nueva `/settings/finance/carriers/:id` (`SettingsCarrierDetail`), como en red.dev: antes redirigía a `/edit`. Una
   card de sólo lectura con *General information* y *Contact information* (`DatoPerfil`, Location numbers como `Chip`
