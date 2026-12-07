@@ -22,7 +22,7 @@ export const marcarRecien = <T extends object>(ev: T) => { RECIEN.add(ev); retur
 
 const FORMA: Record<FormaTurno, string> = {
   bloque: 'flex cursor-grab flex-col justify-start overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
-  chip: 'flex cursor-grab items-center gap-1.5 overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
+  chip: 'flex cursor-grab items-start gap-1.5 overflow-hidden px-1.5 py-1 transition-[filter] hover:brightness-[0.97] active:cursor-grabbing',
   fila: 'flex items-center gap-2 px-2.5 py-2',
 }
 
@@ -38,7 +38,8 @@ export function TurnoCalendario({
   const s = BLOCK_STYLE[evento.state]
   const fg = seleccionado ? '#fff' : s.fg
   const nombre = seleccionado ? 'text-white' : 'text-ink'
-  const dato = cn('hidden truncate text-[10px]', seleccionado ? 'text-white/70' : 'text-ink-muted')
+  const gris = seleccionado ? 'text-white/70' : 'text-ink-muted'
+  const dato = cn('hidden truncate text-[10px] leading-[13px]', gris)
   return (
     <button
       type="button"
@@ -52,25 +53,32 @@ export function TurnoCalendario({
       {forma === 'bloque' && (
         <>
           {/* Angosto, la hora va sin AM/PM; en la semana del celular sólo el nombre, partido en renglones (scheduling.md, 2026-12-04). */}
-          <span className="hidden truncate text-[10px] font-medium @min-[32px]:block" style={{ color: fg }}>
+          <span className="hidden truncate text-[10px] leading-[13px] font-medium @min-[32px]:block" style={{ color: fg }}>
             {fmtExacta(evento.start).slice(0, 5)}<span className="hidden @min-[48px]:inline">{fmtExacta(evento.start).slice(5)}</span>
           </span>
-          <span className={cn('block truncate text-[11px] @max-[32px]:text-[10px] @max-[32px]:leading-tight @max-[32px]:whitespace-normal @max-[32px]:[overflow-wrap:anywhere]', nombre)}>{evento.patient}</span>
-          {/* Si el alto lo deja, provider y room, como red muestra el provider (scheduling.md, 2026-12-07). */}
-          {evento.provider && <span className={cn(dato, '[@container(min-height:47px)_and_(min-width:48px)]:block')}>{evento.provider}</span>}
-          {evento.room && <span className={cn(dato, '[@container(min-height:62px)_and_(min-width:48px)]:block')}>{evento.room}</span>}
+          <span className={cn('block truncate text-[11px] leading-[13px] @max-[32px]:text-[10px] @max-[32px]:leading-tight @max-[32px]:whitespace-normal @max-[32px]:[overflow-wrap:anywhere]', nombre)}>{evento.patient}</span>
+          {/* Renglones de 13 px: en 45 min (los de una agenda llena) entra el provider; en 1 h, también el room (scheduling.md, 2026-12-07). */}
+          {evento.provider && <span className={cn(dato, '[@container(min-height:38px)_and_(min-width:40px)]:block')}>{evento.provider}</span>}
+          {evento.room && <span className={cn(dato, '[@container(min-height:51px)_and_(min-width:40px)]:block')}>{evento.room}</span>}
         </>
       )}
       {forma === 'chip' && (
         <>
           <span className="shrink-0 text-[10px] font-medium" style={{ color: fg }}>{fmtExacta(evento.start).slice(0, 5)}</span>
-          <span className={cn('truncate text-[10px]', nombre)}>{evento.patient}</span>
+          {/* El provider debajo del nombre, como en Day y Week (scheduling.md, 2026-12-07). */}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className={cn('truncate text-[10px]', nombre)}>{evento.patient}</span>
+            {evento.provider && <span className={cn('truncate text-[10px]', gris)}>{evento.provider}</span>}
+          </span>
         </>
       )}
       {forma === 'fila' && (
         <>
           <span className="shrink-0 text-[11px] font-semibold" style={{ color: fg }}>{fmtExacta(evento.start)}</span>
-          <span className={cn('min-w-0 flex-1 truncate text-[13px]', nombre)}>{evento.patient}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className={cn('truncate text-[13px]', nombre)}>{evento.patient}</span>
+            {evento.provider && <span className={cn('truncate text-[11px]', gris)}>{evento.provider}</span>}
+          </span>
           <span className="shrink-0 text-[11px]" style={{ color: fg }}>{evento.state}</span>
         </>
       )}

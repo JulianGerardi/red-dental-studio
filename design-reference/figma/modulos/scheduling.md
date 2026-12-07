@@ -996,3 +996,17 @@ información yo pondría también el provider o room"*.
   (hora y nombre); desde 1 h, el provider; desde ~1 h 15, también el room. Si el bloque es angosto (<48 px, la semana
   del celular), ninguno.
 - **Room en vez del motivo de red:** lo pidió Julián (provider o room). El motivo sigue en el detalle.
+
+**Segunda vuelta (2026-12-07, Julián: "debería estar también cuando hay varios appointments, ahora no se ve").** Con la
+agenda llena (Abril) los turnos son de 45 min (47 px) y sólo entraban hora y nombre.
+
+- Hora, nombre, provider y room van en renglones de 13 px (`leading-[13px]`): en 45 min entran los tres primeros sin
+  tocar el padding; desde 1 h, también el room.
+- Umbrales: provider con ≥38 px de alto útil, room con ≥51 px (1 px menos que la cuenta, porque el alto se redondea al
+  píxel en celular), y ≥40 px de ancho útil: en el Day del celular (47,5 px) el provider entra truncado; en la semana
+  del celular (18 px), no.
+- **Month y listas (Julián: "le agregaría también cuando está en month").** El chip del mes pasa a dos renglones: hora a
+  la izquierda y, en una columna, el nombre y el provider debajo (10 px gris). Con eso la celda del escritorio queda más
+  alta (dos chips + "+N more", como antes). La fila (lista del día en el celular y lista del "+N") suma el provider
+  debajo del nombre, en 11 px gris. Room sólo en los bloques de Day y Week.
+
