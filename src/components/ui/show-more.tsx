@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 export const ASOMA = 24
 
 export function ShowMore({
-  total, limit, llenarAlto, filas, cargarAlScroll, alPie, label = 'items', fade = 'from-surface', className, children,
+  total, limit, llenarAlto, filas, cargarAlScroll, alPie, acordeon, label = 'items', fade = 'from-surface', className, children,
 }: {
   /** Cuántos ítems hay en total. */
   total: number
@@ -25,6 +25,9 @@ export function ShowMore({
   cargarAlScroll?: boolean
   /** La caja se estira hasta el pie del panel: columnas que comparten fila (Dashboard) terminan parejas. */
   alPie?: boolean
+  /** Filas que se despliegan (las salas del Dashboard): la caja guarda el alto que midió con todas cerradas y lo abierto
+      se recorre adentro, sin estirar la página. Se vuelve a medir sólo si cambia el ancho. */
+  acordeon?: boolean
   /** Nombre de lo que se lista, para el lector de pantalla ("appointments"). */
   label?: string
   /** Color del fondo de abajo, para el degradé que avisa que hay más: el de la card (blanco) o el de la página. */
@@ -86,7 +89,11 @@ export function ShowMore({
     const caja = ref.current
     const contenido = contenidoRef.current
     if (llenarAlto || !scroll || !caja || !contenido) return
+    let ancho = -1
     const medir = () => {
+      const avisoFinal = () => setAlFinal(caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4)
+      if (acordeon && contenido.offsetWidth === ancho) return avisoFinal()
+      ancho = contenido.offsetWidth
       const siguiente = filasDe(contenido)[limit]
       if (!siguiente) return
       const estilo = getComputedStyle(caja)
@@ -98,7 +105,7 @@ export function ShowMore({
     const ro = new ResizeObserver(medir)
     ro.observe(contenido)
     return () => ro.disconnect()
-  }, [llenarAlto, scroll, filas, limit, total])
+  }, [llenarAlto, scroll, filas, limit, total, acordeon])
 
   /* Si todo entra sin scroll, no hay nada abajo que avisar: el degradé no va. */
   useLayoutEffect(() => {
