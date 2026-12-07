@@ -1,1 +1,1 @@
-claude/turno-provider-pila 8e322570546b4188def33c59152987cecf80828b
+claude/operatory-scroll 18e1292fa577bab0d73d7ae047637242661cee5f
