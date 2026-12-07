@@ -1,1 +1,1 @@
-claude/operatory-scroll 90c6d2d352155a9ad1c0faa4619d14cafac282b3
+claude/rooms-filtro 48970681b34a6d397da89ab7197f7692309d02f1
