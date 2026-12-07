@@ -16,7 +16,7 @@ import { useFinanzas } from '@/data/finanzasStore'
 import { PATIENTS } from '@/data/mock'
 import { EMPLEADOS } from '@/data/employees'
 import { LOCACIONES } from '@/pages/settings/Locations'
-import { rutaPlanes } from '@/pages/settings/finance/Carriers'
+import { rutaDetalle } from '@/pages/settings/finance/Carriers'
 import type { Arancel, Aseguradora, PlanSeguro } from '@/data/finanzas'
 
 /* Assignments de un fee schedule (pedido de Julián, no está en red.dev): a quién está linkeado directamente. Los
@@ -37,7 +37,7 @@ export function asignacionesDe(a: Arancel, planes: PlanSeguro[], aseguradoras: A
       return p ? [{ id, nombre: `${p.first} ${p.last}`, to: `/patients/${id}` }] : []
     }),
     Carriers: aseguradoras.filter((c) => suyos.some((p) => p.aseguradoraId === c.id)).map((c) => ({
-      id: c.id, nombre: c.nombre, to: rutaPlanes(c.id),
+      id: c.id, nombre: c.nombre, to: rutaDetalle(c.id),
       detalle: `Through ${suyos.filter((p) => p.aseguradoraId === c.id).map((p) => p.nombre).join(', ')}`,
     })),
     Providers: a.asignados.proveedores.flatMap((id) => {

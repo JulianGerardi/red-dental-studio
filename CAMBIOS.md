@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
+### Settings → Billing: detalle del carrier ([#360](https://github.com/JulianGerardi/red-dental-studio/pull/360))
+- Ruta nueva `/settings/finance/carriers/:id` (`SettingsCarrierDetail`), como en red.dev: antes redirigía a `/edit`. Una
+  card de sólo lectura con *General information* y *Contact information* (`DatoPerfil`, Location numbers como `Chip`
+  sin ✕), *Edit* y *New insurance plan* arriba, y debajo la tabla de planes (`CarrierPlans`, la misma de la pestaña).
+- El nombre del carrier en la lista y el clic en la fila llevan al detalle; el ⋮ › *Edit* sigue yendo a `/edit`. Cancel
+  de Edit Carrier, el breadcrumb de un plan y el link del carrier en *Assignments* vuelven al detalle (`rutaDetalle`).
+- `NuevoPlan` junta el drawer de New insurance plan del detalle y de Edit Carrier. Ver settings-billing.md, 2026-12-07.
+
 ### Dashboard: Filter por sala en Rooms ([#359](https://github.com/JulianGerardi/red-dental-studio/pull/359))
 - Rooms suma el `FilterMenu` de los otros paneles, con un grupo *Room* (cada sala y sus turnos del día): se ven sólo las
   salas elegidas y el número del título cuenta las que se ven. Reemplaza a Collapse all / Expand all (no entraban los

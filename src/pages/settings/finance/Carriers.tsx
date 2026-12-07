@@ -9,6 +9,11 @@ import { OptionCheckbox, SelectField, TextField } from '@/components/patients/fo
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
+import { Chip } from '@/components/ui/chip'
+import { Globo } from '@/components/ui/globo'
+import { DatoPerfil } from '@/components/settings/BillingProfile'
+import { LOCACIONES } from '@/pages/settings/Locations'
+import { textoTelefono } from '@/data/billingProfiles'
 import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
 import { RowActionsItems } from '@/components/ui/row-actions-menu'
@@ -22,11 +27,12 @@ import { FORMATOS_RECLAMO, TONO_ESTADO, cantidad, esNorteamerica, type Asegurado
 import { TABLA_LINK, PADDING_PAGINA } from '@/lib/estilos'
 import { OBLIGATORIO } from '@/lib/validacion'
 
-/* Settings → Billing → Carriers como en red.dev: la lista, Edit Carrier con las pestañas Carrier e Insurance Plans /
-   Employers, y los drawers New Carrier, New Insurance Plan y Location Number. Ver figma/modulos/settings-billing.md. */
+/* Settings → Billing → Carriers como en red.dev: la lista, el detalle, Edit Carrier con las pestañas Carrier e Insurance
+   Plans / Employers, y los drawers New Carrier, New Insurance Plan y Location Number. Ver figma/modulos/settings-billing.md. */
 
 export const LISTA_CARRIERS = '/settings/finance/carriers'
-export const rutaCarrier = (id: string) => `${LISTA_CARRIERS}/${id}/edit`
+export const rutaDetalle = (id: string) => `${LISTA_CARRIERS}/${id}`
+export const rutaCarrier = (id: string) => `${rutaDetalle(id)}/edit`
 export const rutaPlanes = (id: string) => `${rutaCarrier(id)}/insurance-plans`
 export const rutaPlan = (carrierId: string, planId: string, seccion?: string) =>
   `${rutaPlanes(carrierId)}/${planId}/edit${seccion ? `?section=${seccion}` : ''}`
@@ -62,7 +68,7 @@ export function SettingsCarriers({ nuevo = false }: { nuevo?: boolean }) {
   const planesDe = (c: Aseguradora) => planes.filter((p) => p.aseguradoraId === c.id).length
 
   const columnas: DataTableColumn<Aseguradora>[] = [
-    { key: 'nombre', header: 'Name', locked: true, cell: (c) => <Link to={rutaCarrier(c.id)} className={TABLA_LINK}>{c.nombre}</Link> },
+    { key: 'nombre', header: 'Name', locked: true, cell: (c) => <Link to={rutaDetalle(c.id)} className={TABLA_LINK}>{c.nombre}</Link> },
     { key: 'payer', header: 'Payer ID', width: 140, cell: (c) => <span className="tabular-nums">{c.payerId}</span> },
     { key: 'planes', header: 'Group plans #', width: 140, align: 'right', cell: (c) => <span className="tabular-nums">{planesDe(c)}</span> },
   ]
@@ -79,7 +85,7 @@ export function SettingsCarriers({ nuevo = false }: { nuevo?: boolean }) {
           rows={filas}
           rowKey={(c) => c.id}
           rowLabel={(c) => c.nombre}
-          onRowClick={(c) => navigate(rutaCarrier(c.id))}
+          onRowClick={(c) => navigate(rutaDetalle(c.id))}
           empty={q ? { icon: Landmark, title: `No carriers match “${q}”.`, detail: 'Search by carrier name or payer ID.' } : { icon: Landmark, title: 'No carriers yet', detail: 'Add the insurance companies you send claims to.' }}
           rowActions={(c) => (
             <RowActionsItems items={[
@@ -104,7 +110,7 @@ export function SettingsCarriers({ nuevo = false }: { nuevo?: boolean }) {
 }
 
 /* La pestaña Carrier: General Information y Contact Information. Nombre y Payer ID no se editan (red.dev). Save se
-   habilita con un cambio; sin lo obligatorio, el aviso de arriba y cada campo en rojo. Cancel vuelve a la lista. */
+   habilita con un cambio; sin lo obligatorio, el aviso de arriba y cada campo en rojo. Cancel vuelve al detalle. */
 export function CarrierForm({ carrier, onGuardar }: { carrier: Aseguradora; onGuardar: (c: Aseguradora) => void }) {
   const navigate = useNavigate()
   const [d, setD] = useState(carrier)
@@ -158,7 +164,7 @@ export function CarrierForm({ carrier, onGuardar }: { carrier: Aseguradora; onGu
         </div>
       </Card>
       <div className="flex justify-between gap-3">
-        <Button variant="secondary" onClick={() => navigate(LISTA_CARRIERS)}>Cancel</Button>
+        <Button variant="secondary" onClick={() => navigate(rutaDetalle(carrier.id))}>Cancel</Button>
         <Button onClick={guardar}>Save</Button>
       </div>
 
@@ -219,18 +225,102 @@ export function CarrierPlans({ carrier }: { carrier: Aseguradora }) {
 const TABS = ['Information', 'Insurance plans / employers'] as const
 type Tab = (typeof TABS)[number]
 
+/* New insurance plan: guardar abre la Coverage table del plan nuevo; cerrar sin guardar llama a onClose. */
+function NuevoPlan({ carrierId, onClose }: { carrierId: string; onClose: () => void }) {
+  const navigate = useNavigate()
+  const { guardar } = useFinanzas()
+  const guardado = useRef(false)
+  return (
+    <PlanDrawer
+      aseguradoraId={carrierId}
+      onClose={() => { if (!guardado.current) onClose() }}
+      onGuardar={(p) => {
+        guardado.current = true
+        guardar('planes', p)
+        aviso.ok(`${p.nombre} was added. Set up its coverage table next.`)
+        navigate(rutaPlan(carrierId, p.id, 'coverage-table'))
+      }}
+    />
+  )
+}
+
+/* Detalle del carrier (red.dev /carriers/:id): sólo lectura, Edit y New insurance plan, y la tabla de planes.
+   Ver settings-billing.md (2026-12-07). */
+export function SettingsCarrierDetail() {
+  const { carrierId = '' } = useParams()
+  const navigate = useNavigate()
+  const { aseguradoras, planes } = useFinanzas()
+  const [plan, setPlan] = useState(false)
+  const c = aseguradoras.find((x) => x.id === carrierId)
+  if (!c) return <Navigate to={LISTA_CARRIERS} replace />
+
+  const numeros = LOCACIONES.filter((l) => c.numerosLocacion[l.id])
+  const siNo = (v: boolean) => (v ? 'Yes' : 'No')
+
+  return (
+    <div className={PADDING_PAGINA}>
+      <SettingsPageHeader
+        titulo={c.nombre}
+        accion={(
+          <div className="flex flex-wrap gap-2">
+            <Button size="md" variant="secondary" onClick={() => navigate(rutaCarrier(c.id))}><Pencil /> Edit</Button>
+            <Button size="md" onClick={() => setPlan(true)}><Plus /> New insurance plan</Button>
+          </div>
+        )}
+      />
+      {/* Una sola card con General y Contact lado a lado, como red (Julián, 2026-12-07). */}
+      <Card className="mt-5">
+        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+          <section aria-label="General information">
+            <h2 className="text-sm font-bold text-ink">General information</h2>
+            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+              <DatoPerfil titulo="Payer ID"><span className="tabular-nums">{c.payerId}</span></DatoPerfil>
+              <DatoPerfil titulo="Printed claim format">{c.formato}</DatoPerfil>
+              <DatoPerfil titulo="Expected period of insurance claim resolution">{cantidad(c.diasResolucion, 'day')}</DatoPerfil>
+              <DatoPerfil titulo="Do not include dental diagnostic codes">{siNo(c.sinDiagnosticos)}</DatoPerfil>
+              <DatoPerfil titulo="Do not bill insurance">{siNo(c.noFacturar)}</DatoPerfil>
+              <DatoPerfil titulo="Location number">
+                {numeros.length ? (
+                  <span className="flex flex-wrap gap-1.5">
+                    {numeros.map((l) => <Chip key={l.id}>{l.nombre} : {c.numerosLocacion[l.id]}</Chip>)}
+                  </span>
+                ) : <span className="text-ink-muted">No location numbers yet</span>}
+              </DatoPerfil>
+            </dl>
+          </section>
+          <section aria-label="Contact information">
+            <h2 className="text-sm font-bold text-ink">Contact information</h2>
+            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+              <DatoPerfil titulo="Email">{c.email}</DatoPerfil>
+              <DatoPerfil titulo="Website">{c.sitio || <span className="text-ink-muted">—</span>}</DatoPerfil>
+              <DatoPerfil titulo="Phone"><span className="tabular-nums">{textoTelefono(c.telefono)}</span></DatoPerfil>
+            </dl>
+          </section>
+        </div>
+      </Card>
+      <section className="mt-6" aria-label="Insurance plans / employers">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+          Insurance plans / employers
+          <Globo n={planes.filter((p) => p.aseguradoraId === c.id).length} texto={['plan', 'plans']} />
+        </h2>
+        <CarrierPlans carrier={c} />
+      </section>
+
+      {plan && <NuevoPlan carrierId={c.id} onClose={() => setPlan(false)} />}
+    </div>
+  )
+}
+
 export function SettingsCarrierEdit({ tab, nuevoPlan = false }: { tab: 'carrier' | 'plans'; nuevoPlan?: boolean }) {
   const { carrierId = '' } = useParams()
   const navigate = useNavigate()
   const { aseguradoras, planes, guardar } = useFinanzas()
   const [plan, setPlan] = useState(nuevoPlan)
-  /* Guardar navega a la ficha del plan: cerrar el drawer después no tiene que volver a la lista. */
-  const guardado = useRef(false)
   const c = aseguradoras.find((x) => x.id === carrierId)
   if (!c) return <Navigate to={LISTA_CARRIERS} replace />
 
   const actual: Tab = tab === 'carrier' ? 'Information' : 'Insurance plans / employers'
-  const cerrarPlan = () => { setPlan(false); if (nuevoPlan && !guardado.current) navigate(rutaPlanes(c.id), { replace: true }) }
+  const cerrarPlan = () => { setPlan(false); if (nuevoPlan) navigate(rutaPlanes(c.id), { replace: true }) }
 
   return (
     <div className={PADDING_PAGINA}>
@@ -249,18 +339,7 @@ export function SettingsCarrierEdit({ tab, nuevoPlan = false }: { tab: 'carrier'
           : <CarrierPlans carrier={c} />}
       </div>
 
-      {plan && (
-        <PlanDrawer
-          aseguradoraId={c.id}
-          onClose={cerrarPlan}
-          onGuardar={(p) => {
-            guardado.current = true
-            guardar('planes', p)
-            aviso.ok(`${p.nombre} was added. Set up its coverage table next.`)
-            navigate(rutaPlan(c.id, p.id, 'coverage-table'))
-          }}
-        />
-      )}
+      {plan && <NuevoPlan carrierId={c.id} onClose={cerrarPlan} />}
     </div>
   )
 }
