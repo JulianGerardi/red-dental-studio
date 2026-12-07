@@ -1,1 +1,1 @@
-claude/operatory-scroll 18e1292fa577bab0d73d7ae047637242661cee5f
+claude/operatory-scroll 90c6d2d352155a9ad1c0faa4619d14cafac282b3
