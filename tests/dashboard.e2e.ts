@@ -219,3 +219,14 @@ test('Abrir salas no estira la página: el día se recorre adentro de la caja', 
   await screen.getByRole('button', /^Operatory 2\D/).tap()
   expect(await alto()).toBe(antes)
 })
+
+test('Rooms: Collapse all / Expand all desde que hay una sala abierta', async ({ app, screen, browser }) => {
+  await browser.addInitScript("sessionStorage.removeItem('carga')")
+  await app.open('/')
+  await expect(screen.getByRole('button', 'Expand all')).toHaveCount(0)
+  await screen.getByRole('button', /^Operatory 1\D/).tap()
+  await screen.getByRole('button', 'Expand all').tap()
+  await expect(screen.getByRole('button', 'Expand all')).toHaveCount(0)
+  await screen.getByRole('button', 'Collapse all').tap()
+  await expect(screen.getByRole('button', 'Collapse all')).toHaveCount(0)
+})

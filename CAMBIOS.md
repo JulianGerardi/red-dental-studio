@@ -5,11 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
-### Dashboard: Rooms con scroll interno
+### Dashboard: Rooms con scroll interno y Collapse all / Expand all
 - Las salas van en `ui/show-more` como To check in y Waiting room: caja de 6 salas cerradas (`TOPE.salas`), el resto y
   lo que se despliega con scroll adentro, y la página ya no cambia de largo al abrir una sala.
+- Collapse all / Expand all en el encabezado de Rooms (`BotonExpandirTodo`, como en el Ledger y las tablas), desde que
+  hay una sala abierta.
 - `ShowMore` suma `acordeon` (filas que se despliegan: guarda el alto medido con todas cerradas). `OperatoryList` suma
-  `limit`. Ver dashboard.md, 2026-12-07.
+  `limit` y `abiertas` / `onAbiertas` (las abiertas viven en `Dashboard`). Ver dashboard.md, 2026-12-07.
 
 ### Scheduling: el provider también con la agenda llena y en Month ([#357](https://github.com/JulianGerardi/red-dental-studio/pull/357))
 - Los turnos de 45 min (Abril) ahora muestran el provider: hora, nombre, provider y room van en renglones de 13 px, y

@@ -14,6 +14,7 @@ import { CancelAppointmentDialog, NoShowDialog } from '@/components/dashboard/Ap
 import { PatientDetailsPopover } from '@/components/dashboard/PatientDetailsPopover'
 import { DateNav } from '@/components/ui/date-nav'
 import { OperatoryList } from '@/components/dashboard/OperatoryList'
+import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
 import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
@@ -128,6 +129,8 @@ export default function Dashboard() {
   const [date, setDate] = useState(DEFAULT_DATE)
   /* Appointments: Provider y Room, combinados; sin elegir nada, todos (dashboard.md, 2026-11-19). */
   const [providers, setProviders] = useState<string[]>([])
+  /* Las salas abiertas viven acá: el Collapse all / Expand all va en el encabezado del panel. */
+  const [salasAbiertas, setSalasAbiertas] = useState<string[]>([])
   const [salas, setSalas] = useState<string[]>([])
   /* Tabs en vez del embudo (Julián, 2026-10-29): vuelve lo que `dashboard.md` (2026-08-28) había sacado del Figma por
      redundante con el filtro -ahora el filtro se saca a favor de las tabs, en las dos pantallas que comparten
@@ -438,8 +441,23 @@ export default function Dashboard() {
           )}
         </Panel>
 
-        <Panel title={<>Rooms <Globo n={dia.rooms.length} texto={['room', 'rooms']} /></>} className="md:max-[1279px]:col-span-2">
-          <OperatoryList rooms={dia.rooms} turnos={dia.appointments} dia={dia} limit={TOPE.salas} onSelect={(a, el) => pick(a, el)} />
+        <Panel
+          title={<>Rooms <Globo n={dia.rooms.length} texto={['room', 'rooms']} /></>}
+          /* El Collapse all / Expand all del Ledger y las tablas, desde que hay una sala abierta (dashboard.md, 2026-12-07). */
+          controls={
+            <BotonExpandirTodo
+              todasAbiertas={salasAbiertas.length === dia.rooms.length}
+              hayAlgunaAbierta={salasAbiertas.length > 0}
+              onExpandirTodo={() => setSalasAbiertas(dia.rooms.map((r) => r.name))}
+              onColapsarTodo={() => setSalasAbiertas([])}
+            />
+          }
+          className="md:max-[1279px]:col-span-2"
+        >
+          <OperatoryList
+            rooms={dia.rooms} turnos={dia.appointments} dia={dia} limit={TOPE.salas}
+            abiertas={salasAbiertas} onAbiertas={setSalasAbiertas} onSelect={(a, el) => pick(a, el)}
+          />
         </Panel>
       </div>
 

@@ -1426,4 +1426,9 @@ página de 1866 a 3240 px, y To check in y Waiting room (`alPie`) se estiraban c
   adentro; se vuelve a medir sólo si cambia el ancho. El grupo *Rooms* (rol y nombre) pasa al contenedor.
 - Tablet (salas de a dos): la caja son tres filas de salas. Celular: igual, apiladas.
 
+- **Collapse all / Expand all** (Julián: *"le agregaría los íconos para colapsar y descolapsar todo como tenemos en otros
+  lados"*): `BotonExpandirTodo`, la misma pieza del Ledger, Treatment plan, Permissions y las tablas, en el encabezado del
+  panel (`controls`). Igual que allá, aparece desde que hay una sala abierta y *Expand all* se va con todas abiertas. Las
+  salas abiertas pasan a vivir en `Dashboard` (`OperatoryList` suma `abiertas` / `onAbiertas`).
+
 e2e en `tests/dashboard.e2e.ts` (con la carga máxima, que tiene 11 salas).
