@@ -1,1 +1,1 @@
-claude/rooms-filtro 62714546c63443c529d01db1e39b67daf1cfb40b
+claude/rooms-filtro-scroll c83b93f60388e0bd275f6c51b633d6908b3c0d80
