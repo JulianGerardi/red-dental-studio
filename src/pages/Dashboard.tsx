@@ -94,7 +94,7 @@ const conDia = (dias: Record<string, DiaDashboard>, carga: keyof typeof DIA_DE_C
   carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'busy' ? DIA_CARGADO : DIA_DE_CARGA[carga] } : dias
 
 /* Cuántas filas se ven en cada panel antes de scrollear (ver ui/show-more): los de la comparativa del 2026-11-19. */
-const TOPE = { turnos: 6, espera: 6, tareas: 5 }
+const TOPE = { turnos: 6, espera: 6, tareas: 5, salas: 6 }
 
 /* Qué deja editar Edit appointment desde la Waiting Room, según la etapa (dashboard.md, 2026-11-19). Lo bloqueado se ve
    en sólo lectura. */
@@ -439,7 +439,7 @@ export default function Dashboard() {
         </Panel>
 
         <Panel title={<>Rooms <Globo n={dia.rooms.length} texto={['room', 'rooms']} /></>} className="md:max-[1279px]:col-span-2">
-          <OperatoryList rooms={dia.rooms} turnos={dia.appointments} dia={dia} onSelect={(a, el) => pick(a, el)} />
+          <OperatoryList rooms={dia.rooms} turnos={dia.appointments} dia={dia} limit={TOPE.salas} onSelect={(a, el) => pick(a, el)} />
         </Panel>
       </div>
 

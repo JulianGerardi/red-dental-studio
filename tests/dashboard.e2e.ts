@@ -207,3 +207,15 @@ test('Filtros sin resultados y menú de Booked con Edit patient', async ({ app, 
   // En cero el globo no se muestra (dashboard.md, 2026-11-28).
   await expect(screen.getByRole('heading', 'To check in', { exact: true })).toBeVisible()
 })
+
+test('Abrir salas no estira la página: el día se recorre adentro de la caja', async ({ app, screen, browser }) => {
+  // Once salas con la carga máxima (Abril); el resto de los tests va con la normal.
+  await browser.addInitScript("sessionStorage.removeItem('carga')")
+  await app.open('/')
+  await expect(screen.getByRole('region', 'All rooms')).toBeVisible()
+  const alto = () => browser.evaluate(() => document.documentElement.scrollHeight)
+  const antes = await alto()
+  await screen.getByRole('button', /^Operatory 1\D/).tap()
+  await screen.getByRole('button', /^Operatory 2\D/).tap()
+  expect(await alto()).toBe(antes)
+})

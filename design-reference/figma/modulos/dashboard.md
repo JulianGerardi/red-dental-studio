@@ -1413,3 +1413,17 @@ Regla en figma/README.md, "Listas largas con scroll interno".
 La carga máxima (con la que arranca la app; cambiar de clínica la apaga) reemplaza el día de la demo por `DIA_MAXIMO` (`dashboard-data.ts`): 160 turnos en 10 sillones, 40 en espera,
 100 tareas, Emergency + Operatory 1-10. Appointments, Waiting room y Pending task aguantan con el scroll adentro. Lo que
 no aguanta: **Rooms** no tiene tope y con 11 salas estira la fila (~1.080px). Tabla completa en el README, *Carga máxima*.
+
+## Rooms con scroll interno: abrir salas no estira la página (2026-12-07)
+
+Julián: *"en la parte de las operatory acordate de aplicar el scroll interno como tenemos en toda la app, así no cambia
+el largo de la pantalla"*. Las salas eran la única columna de la fila sin tope: con las 11 de Abril, abrir dos llevaba la
+página de 1866 a 3240 px, y To check in y Waiting room (`alPie`) se estiraban con ella.
+
+- `OperatoryList` va en `ui/show-more` como las otras dos columnas: caja de **6 salas cerradas** (`TOPE.salas`), el resto
+  con scroll adentro y degradé, y `alPie` para terminar pareja con la fila.
+- `ShowMore` suma **`acordeon`**: la caja guarda el alto medido con todas cerradas y lo que se despliega se recorre
+  adentro; se vuelve a medir sólo si cambia el ancho. El grupo *Rooms* (rol y nombre) pasa al contenedor.
+- Tablet (salas de a dos): la caja son tres filas de salas. Celular: igual, apiladas.
+
+e2e en `tests/dashboard.e2e.ts` (con la carga máxima, que tiene 11 salas).
