@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
+### Scheduling: el provider también con la agenda llena
+- Los turnos de 45 min (Abril) ahora muestran el provider: hora, nombre, provider y room van en renglones de 13 px, y
+  desde 1 h entra también el room. Umbrales de `TurnoCalendario`: alto útil ≥38 px (provider) y ≥51 px (room), ancho
+  ≥40 px (en el Day del celular entra truncado; en la semana del celular, no). Ver scheduling.md, 2026-12-07.
+
 ### Scheduling: el turno suma provider y room si entran ([#356](https://github.com/JulianGerardi/red-dental-studio/pull/356))
 - `TurnoCalendario` (bloque) muestra el provider y el room debajo del nombre cuando el alto lo deja: desde 1 h el
   provider y desde ~1 h 15 también el room. Los de 30 y 45 min no cambian. El bloque pasa a `container-type: size`
