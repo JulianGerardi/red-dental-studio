@@ -984,3 +984,15 @@ al costado, así no pierdo visión de lo que apreté y dónde estoy."*
   Day / Week / Month siguen a lo ancho en su renglón.
 
 e2e en `tests/scheduling-acciones.e2e.ts` (con la carga máxima, que es la que arma pilas).
+
+## El turno suma provider y room si entran (2026-12-07)
+
+Julián, con una captura de red (un turno de 1 h con la hora, el paciente, el provider y el motivo): *"si entra
+información yo pondría también el provider o room"*.
+
+- **`TurnoCalendario` (bloque) suma el provider y, debajo, el room**, en 10 px gris (`text-ink-muted`; blanco al 70 %
+  con el turno seleccionado). Cada renglón aparece sólo si entra entero: el bloque es contenedor de tamaño
+  (`container-type: size`) y cada dato tiene su consulta por alto. Con `HOUR_PX` 63: 30 y 45 min quedan como estaban
+  (hora y nombre); desde 1 h, el provider; desde ~1 h 15, también el room. Si el bloque es angosto (<48 px, la semana
+  del celular), ninguno.
+- **Room en vez del motivo de red:** lo pidió Julián (provider o room). El motivo sigue en el detalle.
