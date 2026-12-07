@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
-### Dashboard: Filter por sala en Rooms
+### Dashboard: Filter por sala en Rooms ([#359](https://github.com/JulianGerardi/red-dental-studio/pull/359))
 - Rooms suma el `FilterMenu` de los otros paneles, con un grupo *Room* (cada sala y sus turnos del día): se ven sólo las
   salas elegidas y el número del título cuenta las que se ven. Reemplaza a Collapse all / Expand all (no entraban los
   tres). `OperatoryList` vuelve a manejar sola sus salas abiertas. Ver dashboard.md, 2026-12-07.
