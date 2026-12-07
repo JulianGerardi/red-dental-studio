@@ -220,7 +220,7 @@ test('Abrir salas no estira la página: el día se recorre adentro de la caja', 
   expect(await alto()).toBe(antes)
 })
 
-test('Rooms: el Filter deja ver sólo las salas elegidas', async ({ app, screen, browser }) => {
+test('Rooms: el Filter deja ver sólo las salas elegidas, y abrirlas no estira la página', async ({ app, screen, browser }) => {
   await browser.addInitScript("sessionStorage.removeItem('carga')")
   await app.open('/')
   const salas = screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory \d+\D/)
@@ -230,4 +230,10 @@ test('Rooms: el Filter deja ver sólo las salas elegidas', async ({ app, screen,
   await screen.getByRole('menuitemcheckbox', /^Operatory 4\D/).tap()
   await screen.getByRole('menuitemcheckbox', /^Operatory 4\D/).press('Escape')
   await expect(salas).toHaveCount(2)
+  const alto = () => browser.evaluate(() => document.documentElement.scrollHeight)
+  const antes = await alto()
+  await screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory 1\D/).tap()
+  await screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory 4\D/).tap()
+  await expect(screen.getByRole('region', 'All rooms')).toBeVisible()
+  expect(await alto()).toBe(antes)
 })

@@ -25,8 +25,8 @@ export function ShowMore({
   cargarAlScroll?: boolean
   /** La caja se estira hasta el pie del panel: columnas que comparten fila (Dashboard) terminan parejas. */
   alPie?: boolean
-  /** Filas que se despliegan (las salas del Dashboard): la caja guarda el alto que midió con todas cerradas y lo abierto
-      se recorre adentro, sin estirar la página. Se vuelve a medir sólo si cambia el ancho. */
+  /** Filas que se despliegan (las salas del Dashboard): la caja mide con las filas cerradas (el primer hijo de cada fila es
+      su cabecera) y lo abierto se recorre adentro, sin estirar la página, también con el filtro puesto. */
   acordeon?: boolean
   /** Nombre de lo que se lista, para el lector de pantalla ("appointments"). */
   label?: string
@@ -45,8 +45,11 @@ export function ShowMore({
   const ref = useRef<HTMLDivElement>(null)
   const contenidoRef = useRef<HTMLDivElement>(null)
   const [limiteMedido, setLimiteMedido] = useState<number | null>(null)
+  const topeLista = useRef<{ columnas: number; total: number; alto: number } | null>(null)
   const limiteEfectivo = llenarAlto ? (limiteMedido ?? limit) : limit
-  const scroll = total > limiteEfectivo
+  /* acordeon: con pocas filas también hay scroll si lo abierto no entra en la caja. */
+  const [desborda, setDesborda] = useState(false)
+  const scroll = total > limiteEfectivo || (!!acordeon && desborda)
   /* Arranca con dos tandas: con una sola, si entra justa en la caja no asoma nada para scrollear. */
   const mostrando = cargarAlScroll ? Math.min(visiblesScroll ?? limiteEfectivo * 2, total) : total
 
@@ -88,22 +91,42 @@ export function ShowMore({
   useLayoutEffect(() => {
     const caja = ref.current
     const contenido = contenidoRef.current
-    if (llenarAlto || !scroll || !caja || !contenido) return
-    let ancho = -1
+    if (llenarAlto || !(scroll || acordeon) || !caja || !contenido) return
     const medir = () => {
-      const avisoFinal = () => setAlFinal(caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4)
-      if (acordeon && contenido.offsetWidth === ancho) return avisoFinal()
-      ancho = contenido.offsetWidth
+      const estilo = getComputedStyle(caja)
+      const aire = (parseFloat(estilo.paddingTop) || 0) + (parseFloat(estilo.paddingBottom) || 0)
+      if (acordeon) {
+        setDesborda(contenido.offsetHeight + aire > caja.clientHeight + 1)
+        setAlFinal(caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4)
+        const dibujadas = filasDe(contenido)
+        if (!dibujadas.length) return
+        const grilla = getComputedStyle(contenido)
+        const columnas = grilla.gridTemplateColumns.split(' ').length || 1
+        const gap = parseFloat(grilla.rowGap) || 0
+        const cerrada = (f: HTMLElement) =>
+          ((f.firstElementChild as HTMLElement | null)?.offsetHeight ?? f.offsetHeight) + f.offsetHeight - f.clientHeight
+        /* Las primeras `limit` filas cerradas, por renglón de la grilla (el más alto de cada uno), y lo que asoma. */
+        let alto = ASOMA + aire
+        for (let i = 0; i < Math.floor(limit / columnas); i++) {
+          const renglon = dibujadas.slice(i * columnas, (i + 1) * columnas)
+          alto += (renglon.length ? Math.max(...renglon.map(cerrada)) : Math.max(...dibujadas.map(cerrada))) + gap
+        }
+        /* Con filtro vale el tope que se midió con la lista más larga, y la caja crece con lo abierto hasta ahí. */
+        const previo = topeLista.current
+        if (!previo || previo.columnas !== columnas || total >= previo.total) topeLista.current = { columnas, total, alto }
+        else alto = previo.alto
+        const final = Math.ceil(total > limit ? alto : Math.min(contenido.offsetHeight + aire, alto))
+        return setAltoTope((previo) => (previo === final ? previo : final))
+      }
       const siguiente = filasDe(contenido)[limit]
       if (!siguiente) return
-      const estilo = getComputedStyle(caja)
-      const alto = Math.ceil(siguiente.getBoundingClientRect().top + ASOMA - contenido.getBoundingClientRect().top
-        + (parseFloat(estilo.paddingTop) || 0) + (parseFloat(estilo.paddingBottom) || 0))
+      const alto = Math.ceil(siguiente.getBoundingClientRect().top + ASOMA - contenido.getBoundingClientRect().top + aire)
       setAltoTope((previo) => (previo === alto ? previo : alto))
     }
     medir()
     const ro = new ResizeObserver(medir)
     ro.observe(contenido)
+    ro.observe(caja)
     return () => ro.disconnect()
   }, [llenarAlto, scroll, filas, limit, total, acordeon])
 
@@ -123,7 +146,7 @@ export function ShowMore({
   }
 
   /* alPie: el alto de `limit` filas es la base y la caja crece hasta el pie del panel. */
-  const alto = scroll && !llenarAlto && altoTope !== null
+  const alto = (scroll || acordeon) && !llenarAlto && altoTope !== null
     ? (alPie ? { flex: `1 0 ${altoTope}px`, height: 0 } : { maxHeight: `${altoTope}px` })
     : undefined
 
@@ -139,7 +162,7 @@ export function ShowMore({
         className={cn(
           '-m-1 p-1',
           /* relative: los sr-only de las filas (absolute) quedan dentro del scroll y no estiran la página. */
-          scroll && 'relative overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-dash-blue',
+          (scroll || acordeon) && 'relative overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-dash-blue',
           llenarAlto && 'min-h-0 flex-1',
           /* Redondeo de la cuenta de filas: si una mide una fracción de más, que se recorte en vez de asomar. */
           llenarAlto && !scroll && 'overflow-hidden',
