@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-07
 
-### Dashboard: Rooms con scroll interno y Collapse all / Expand all
+### Dashboard: Rooms con scroll interno y Collapse all / Expand all ([#358](https://github.com/JulianGerardi/red-dental-studio/pull/358))
 - Las salas van en `ui/show-more` como To check in y Waiting room: caja de 6 salas cerradas (`TOPE.salas`), el resto y
   lo que se despliega con scroll adentro, y la página ya no cambia de largo al abrir una sala.
 - Collapse all / Expand all en el encabezado de Rooms (`BotonExpandirTodo`, como en el Ledger y las tablas), desde que
