@@ -1,0 +1,3 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-DeHZSEgm.js";import{St as n,xt as r,yt as i}from"./iframe-Be1-vofS.js";var a,o,s,c;function l(){return(l=e((()=>{n(),a=t(),o={title:`Modules/Dashboard/StatStrip parts`,parameters:{layout:`padded`}},s={render:()=>(0,a.jsx)(r,{stats:i})},c=[`StackedVariant`],s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  render: () => <StatStripApilada stats={STATS} />
+}`,...s.parameters?.docs?.source}}}})))()}l();export{s as StackedVariant,c as __namedExportsOrder,o as default};
