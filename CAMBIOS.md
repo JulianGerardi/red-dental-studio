@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
-### Scheduling: la visita linkeada en el detalle del turno (CON-3698)
+### Scheduling: la visita linkeada en el detalle del turno (CON-3698, [#363](https://github.com/JulianGerardi/red-dental-studio/pull/363))
 - El detalle de un turno con visita del plan suma, como en red, "Visit N · caso · N procedures" en una caja gris. Es un
   botón: abre Edit Appointment en *Treatment plan* con esa visita elegida (`visitaInicial`); en turnos cerrados no abre
   y avisa como el lápiz. Nuevo `visita?` en los turnos de `calendar-data`; `VISITAS` y `PLANES` se exportan de
