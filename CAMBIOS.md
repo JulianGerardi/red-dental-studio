@@ -5,6 +5,26 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
+### Tablet: base táctil, Dashboard con Rooms arriba y Clinical Mode con el dedo ([#367](https://github.com/JulianGerardi/red-dental-studio/pull/367))
+- **Toque** (`pointer: coarse`): `ui/button` mide 36/40/44, `ui/tabs` 36/40, `ui/chip` 32 y los segmentos de la botonera
+  del odontograma 40. Con mouse no cambia nada. No hace falta pasar props: sale de las clases `pointer-coarse:`.
+- **Tiras de pestañas que se deslizan**: clase `tira-desliza` + `useTiraDeslizable(ref, selectorActiva, clave)`
+  (`lib/tiraDeslizable`): sin barra, con fundido del lado donde hay más y la activa centrada. Ya lo usan `ui/tabs`,
+  `TabLinks`, `ClinicalToolbar` y la nav del panel del paciente.
+- **Tablet (768–1279, `useModoTablet` en `lib/flotantesTablet`)**: Patients y Confibot dejan de ser pestañas del borde y
+  pasan a dos botones del Topbar (`FlotantesTablet`; `DockFlotantes fijo`); el sidebar expandido flota sobre el contenido y
+  se cierra al navegar; el banner de notificaciones se pliega solo a los 8 s, una vez por sesión.
+- **Dashboard hasta 1279**: Rooms arriba como tablero (`dashboard/TableroSalas` + `ResumenTablero`); tocar una sala abre
+  su día en un `ui/drawer` con `LineaDelDia`. Debajo de 1024, To check in y Waiting room en pestañas. Desde 1280, igual.
+- **Clinical Mode hasta 1279**: cabecera en dos filas (Exit de ícono, Allergy primero); pieza nueva `ui/barra-seleccion`
+  (`BarraSeleccion`: cuántos y cuáles, Clear y las acciones al pie) que arma `ExamLayout` con `regiones` o con la prop
+  nueva `elegido`; Extraoral e Intraoral muestran las regiones elegidas como chips.
+- **Odontograma**: con el dedo, tocar suma la pieza y volver a tocar la saca (se resuelve la lupa de la librería en
+  `BotoneraDientes`); arcadas, cuadrantes y Mouth en un menú *Select* y las vistas de la librería en un menú *View*. El
+  grupo elegido vive en `seleccionChart` (`useGrupoChart`, `useAreaElegida`, `limpiarArea`), ya no en estado local.
+- Pendiente: los nombres del menú View no se contrastaron con red.dev (sin credenciales en la sesión). Ver
+  `figma/README.md` (Responsive · Tablet táctil), `dashboard.md`, `header-sidebar.md` y `clinical-mode.md`, 2026-12-09.
+
 ### Permisos: cómo se ve lo que el usuario no puede hacer (CON-4218, CON-4131, [#366](https://github.com/JulianGerardi/red-dental-studio/pull/366))
 - Nuevo `src/lib/permisos.ts`: la política `canX` de la guía (`motivoDe`: sin dato se permite, `value: false` apaga con el
   `message`), `usePermiso(grant, mensaje)` → `{ cargando, permitido, motivo }` con *Loading permissions...* y el error, y
