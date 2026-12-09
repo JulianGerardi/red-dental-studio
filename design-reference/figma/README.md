@@ -307,9 +307,9 @@ Cómo se comporta cada pieza:
 
 | Pieza | < 768 | ≥ 768 | ≥ 1024 |
 |---|---|---|---|
-| Sidebar | panel sobre el contenido, con fondo oscuro y cierre al navegar | rail de 58 con iconos | igual, expandible a 176 |
+| Sidebar | panel sobre el contenido, con fondo oscuro y cierre al navegar | rail de 58; expandido, flota sobre el contenido (hasta 1279) | igual; desde 1280 expandido empuja |
 | Topbar | sólo buscador, campana y avatar | + locación | + saludo y nombre del perfil |
-| Dashboard | una columna | dos | tres |
+| Dashboard | Rooms arriba (tablero) y listas en pestañas | igual | hasta 1279, Rooms arriba y las listas de a dos; desde 1280, tres columnas |
 | Panel del paciente | arriba del contenido, avatar al lado del nombre y nav en tira horizontal | igual | columna de 218 a la izquierda |
 | Modales | una columna de campos, padding reducido | dos columnas | igual |
 | Columna de horarios del turno | al pie del modal, a lo ancho | igual | pegada al costado |
@@ -428,6 +428,30 @@ que no aprovechaba el ancho:
   `lg`.
 - ~~**Tablas en celular** como lista (#307)~~: **se vuelve atrás (2026-12-01, pedido de Julián).** Las tablas de
   `ui/data-table` vuelven a scrollear de costado en celular, con el ⋮ fijo a la derecha, como antes de #307.
+
+### Tablet táctil (2026-12-09)
+
+Pedido de Julián a partir de un video del iPad Air (820×1180): botones chicos y poco claros, Rooms abajo de todo y
+difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opción A. *Tablet* es 768–1279
+(`useModoTablet`, `md:max-xl:`); *táctil* es `pointer: coarse`, que también vale para un celular o un monitor táctil.
+
+- **Áreas de toque:** con el dedo, `ui/button` pasa a 36/40/44 (sm/md/lg) y las pestañas de `ui/tabs` a 36/40. Con
+  mouse no cambia nada. Los botones de ícono del Topbar suman padding (44px de toque).
+- **Tiras de pestañas que se deslizan** (`ui/tabs`, `TabLinks`, la barra de Clinical Mode, la nav del panel del
+  paciente): sin barra de scroll y con un fundido de 48px del lado donde hay más (`.tira-desliza`, `lib/tiraDeslizable`).
+  La pestaña elegida se centra sola. Antes las pestañas cortadas en el borde no avisaban que seguía habiendo más.
+- **Patients y Confibot en el Topbar:** en tablet las pestañas flotantes del borde derecho tapaban kebabs y botones de
+  las cards. Pasan a dos botones del Topbar (persona y bot, al lado de la campana) y el panel se abre colgado del
+  Topbar; abrir uno cierra el otro. El contenido recupera el margen derecho que les reservaba. Celular y escritorio
+  sin cambios.
+- **Sidebar expandido flota** sobre el contenido con fondo oscuro, y se cierra al navegar (hasta 1279): antes empujaba
+  y dejaba el Dashboard en ~560px.
+- **Banner de notificaciones:** en tablet se pliega solo a los 8 s, una vez por sesión; los botones del banner, 36px
+  con el dedo.
+- **Dashboard:** ver `modulos/dashboard.md` (2026-12-09).
+
+**A validar con usuarios:** si recepción encuentra Patients y Confibot en el Topbar sin la pestaña del borde; si el
+banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal.
 
 ## Regla: Cancel y Save van siempre juntos
 
