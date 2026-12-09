@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TextField } from '@/components/patients/form'
 import { Bloque, ConRotulo, Lienzo, Muestras, TablaPartes } from '@/design-system/kit'
+import { EnSede } from '@/design-system/sede'
 import { MOVIMIENTOS } from '@/data/ledger'
 import { opcionesAplicaA } from '@/lib/ledgerAplicacion'
 import { AccionesLedger } from '@/pages/patients/Ledger'
@@ -55,7 +56,7 @@ export const Parts: Story = {
     <Lienzo>
       <Bloque titulo="Parts">
         <TablaPartes partes={[
-          ['Acciones', 'Patient payment (-), Credit adjustment (-) y Charge adjustment (+), en la fila del título.', 'AccionesLedger'],
+          ['Acciones', 'Patient payment (-), Credit adjustment (-) y Charge adjustment (+), en la fila del título. Sin permiso de postear en la Location, los tres apagados con el motivo (CON-4218, CON-4131; ver Title actions · without permission).', 'AccionesLedger'],
           ['Drawer', 'Título, pasos (Payment / Apply) o todo junto, y el pie del sistema.', 'ShellLedger'],
           ['Card de datos', 'El título de red.dev (Payment information), sin ícono ni plegado.', 'SeccionLedger'],
           ['Fecha', 'Transaction date, la de hoy de entrada.', 'CampoFecha'],
@@ -82,6 +83,13 @@ export const States: Story = {
       </Bloque>
     </Lienzo>
   ),
+}
+
+/* Riverside Care no postea transacciones: los tres botones apagados, con el motivo del backend al pasar el mouse. */
+export const ActionsWithoutPermission: Story = {
+  name: 'Title actions · without permission',
+  parameters: { docs: { story: { inline: false, iframeHeight: 160 } } },
+  render: () => <EnSede sede="Riverside Care"><div className="p-4"><AccionesLedger onAccion={nada} /></div></EnSede>,
 }
 
 export const Drawer: Story = {

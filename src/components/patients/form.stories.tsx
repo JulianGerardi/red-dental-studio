@@ -45,6 +45,13 @@ export const Section: Story = {
 
 export const Footer: Story = { render: () => <FormFooter onCancel={() => {}} onSave={() => {}} /> }
 
+/* Sin permiso (o mientras cargan los permisos): Save apagado con el motivo en un tooltip y Back en vez de Cancel (CON-4131). */
+export const FooterSaveWithReason: Story = {
+  name: 'Footer · Save disabled with reason',
+  render: () => <FormFooter onCancel={() => {}} onSave={() => {}} cancelLabel="Back" saveMotivo="You do not have permission to update this referral." />,
+  play: async ({ canvasElement }) => { canvasElement.querySelector<HTMLElement>('span[tabindex="0"]')?.focus() },
+}
+
 export const Modal: Story = {
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   render: () => (

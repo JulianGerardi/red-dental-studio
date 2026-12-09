@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Bloque, ConRotulo, Lienzo, Muestras, SpecsMedidas, TablaPartes } from '@/design-system/kit'
+import { EnSede } from '@/design-system/sede'
 import { LABORATORIOS } from '@/data/laboratorios'
 import { RegistrosPanel } from './RegistrosPanel'
 import { LabOrderDetail } from './LabOrderDetail'
@@ -31,6 +32,8 @@ const meta = {
           '**Estados:** Lab order Pending → Requested → Delivered / Delayed / Rejected / Cancelled; Prescription Pending → Active → Expired / Cancelled; Referral Pending → Requested → Completed / Rejected / Cancelled. Sólo *Pending* se edita: fuera de Pending, *View* (sólo lectura) y *Edit* apagado con su motivo. *Delete* en el ⋮. A la ficha se entra sólo desde el ⋮ (sin clic en la fila). Ninguna pide encuentro abierto.',
           '',
           '**Documento:** cada registro abre su plantilla de `src/pdfs` completada con lo cargado; mientras no existe, el botón *PDF* se ve apagado con el motivo en un tooltip.',
+          '',
+          '**Permisos (CON-4218, CON-4131):** sin permiso de crear en la Location, *New* queda apagado con el motivo; el ⋮ de una fila pide los permisos al abrirse (spinner la primera vez) y las acciones que no se pueden quedan grises con su motivo, menos *Edit*, que abre la ficha de sólo lectura. En la ficha, el aviso *Update permission denied* (o *Access denied* en una nueva) arriba, *Save* apagado con el motivo y *Back* en vez de *Cancel*. La regla está en *Patterns / Permissions*; se ve en *Without permission* (Riverside Care).',
           '',
           '**Probalo:** en *Playground* elegí la pestaña desde *Controls* (Lab orders, Prescriptions, Referrals), filtrá, abrí el ⋮ de una fila y entrá a una ficha; *New* abre una vacía.',
         ].join('\n'),
@@ -125,7 +128,7 @@ export const Parts: Story = {
           <TablaPartes partes={[
             ['Panel', 'Tabla estándar con Filter (Status, Provider), New y el ⋮ por fila. El pie de todas las tablas.', 'RegistrosPanel'],
             ['Título de la ficha', 'Volver, título con el estado, quién y cuándo, el PDF y el ⋮.', 'EncabezadoFicha · BotonDocumento'],
-            ['Avisos', 'Por qué no se edita (fuera de Pending) y los campos que faltan al guardar.', 'AvisosFicha'],
+            ['Avisos', 'Por qué no se edita (fuera de Pending o sin permiso de update / create) y los campos que faltan al guardar.', 'AvisosFicha'],
             ['Procedimiento', 'Caso o Independent, diente y superficie; uno debajo del otro, cada uno con su tacho.', 'ProcedimientoResumen · ProcedimientosVinculados'],
             ['Teeth & surface', 'Las arcadas de red.dev y la rueda de superficies del diente elegido (Lab order).', 'ArcadaAnatomica · RuedaSuperficies'],
             ['Attachments', 'Soltar o elegir PDF, JPG o PNG hasta 10MB; cada archivo con su ✕.', 'Adjuntos'],
@@ -162,6 +165,8 @@ export const States: Story = {
           <ConRotulo rotulo="Read only (outside Pending)"><AvisosFicha editable={false} nombre="lab order" /></ConRotulo>
           <ConRotulo rotulo="Uncompleted fields"><AvisosFicha editable nombre="prescription" incompleto /></ConRotulo>
           <ConRotulo rotulo="Other error"><AvisosFicha editable nombre="referral" error="Date cannot be in the past." /></ConRotulo>
+          <ConRotulo rotulo="Update permission denied"><AvisosFicha editable nombre="referral" sinPermiso="You do not have permission to update this referral." /></ConRotulo>
+          <ConRotulo rotulo="Access denied (new record)"><AvisosFicha editable nombre="referral" nuevo sinPermiso="You don't have permission to create referrals." /></ConRotulo>
         </div>
       </Bloque>
       <Bloque titulo="Teeth & surface">
@@ -180,6 +185,21 @@ export const States: Story = {
       <Bloque titulo="Credentials with errors" nota="Después de intentar guardar con una fila incompleta."><div className="max-w-[640px]"><CredencialesVivo intento /></div></Bloque>
       <Bloque titulo="Linked procedures, read only"><div className="max-w-[520px]"><ProcedimientosVinculados items={PROCEDIMIENTOS_REFERRAL.slice(0, 2)} onRemove={nada} disabled /></div></Bloque>
     </Lienzo>
+  ),
+}
+
+/* En Riverside Care no se crean ni actualizan referrals: New apagado, el ⋮ carga y apaga, la ficha avisa. */
+export const WithoutPermission: Story = {
+  name: 'Without permission',
+  parameters: { controls: { disable: true }, docs: { story: { inline: false, iframeHeight: 1600 } } },
+  render: () => (
+    <EnSede sede="Riverside Care">
+      <Lienzo className="max-w-[1180px]">
+        <Bloque titulo="Panel: New disabled, ⋮ loads and disables" nota="Pasá el mouse por New y abrí el ⋮ de una fila: la primera vez muestra el spinner mientras pide los permisos; Request, Cancel y Delete quedan grises con el motivo, Edit abre la ficha de sólo lectura."><RegistrosPanel kind="Referrals" /></Bloque>
+        <Bloque titulo="New referral: Access denied" nota="El aviso arriba, los campos apagados, Save con el motivo y Back."><ReferralDetail registro={nuevoRegistro('Referrals')} nuevo onVolver={nada} onAccion={nada} /></Bloque>
+        <Bloque titulo="Pending referral: Update permission denied" nota="Pending, pero sin update.referral: mismo trato que una ficha de sólo lectura, con el motivo del backend."><ReferralDetail registro={de('Referrals', 'Pending')} onVolver={nada} onAccion={nada} /></Bloque>
+      </Lienzo>
+    </EnSede>
   ),
 }
 

@@ -1669,3 +1669,15 @@ de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
   para ver el spinner). Con esto `ds:check` deja de marcar `row-actions-menu.tsx: loading`.
 - *Components / Overlays / Tooltip*: story *Disabled with reason* con `ConMotivo`, la pieza que comparten Button, Switch
   y Save.
+- Lo mismo en cada módulo y pantalla que tocó el #366, para que el estado sin permiso se vea donde se usa (2026-12-09):
+  `src/design-system/sede.tsx` (`EnSede`) monta una story en otra Location y vuelve a Abril al salir; como los permisos son
+  globales, esas stories van en su propio iframe (`inline: false`). *Modules / Clinical / Lab order, Prescription and Referral*:
+  story *Without permission* (Riverside Care: New apagado, ⋮ que carga y apaga, New referral con *Access denied*, Pending con
+  *Update permission denied*) y los dos avisos nuevos en States. *Modules / Clinical / ExamLayout*: *Without permission*
+  (Add Procedure apagado). *Modules / Dashboard / Waiting room and task menu*: *Task menu · without permission*. *Modules /
+  Patients / Form layout*: *Footer · Save disabled with reason*. *Components / Text and data display / Tables*: bloque
+  *Loading row permissions* en States (`rowActionsLoad`) y la fila *Row actions* de Specs. *Modules / Ledger / Ledger drawers
+  parts*: *Title actions · without permission*. *Screens / Parts / Billing*: *Export CSV · without permission*. *Modules /
+  Layout / LocationSelector*: descripción (cambiar de Location vuelve a pedir los permisos). *Screens*: `pantallaEn(ruta, sede)`
+  y las variantes *PatientLedgerWithoutPermission*, *PatientLedgerPermissionsError* (fail closed), *BillingWithoutExport*,
+  *SettingsMyAccountReadOnly* y *SettingsLedgerOptionsWithoutPermission*.
