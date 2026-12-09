@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
-### Dashboard: halo en el turno en curso de cada sala
+### Dashboard: halo en el turno en curso de cada sala ([#362](https://github.com/JulianGerardi/red-dental-studio/pull/362))
 - En la línea del día de Rooms, el punto del turno *In progress* (`enCurso`) suma un halo azul que sale del aro y se apaga
   cada 1,8 s (`@keyframes en-curso` en `index.css`, `motion-safe`). Uno por sala, no un ping por fila; hechos y los que
   vienen quedan quietos. Ver dashboard.md, 2026-12-09.
