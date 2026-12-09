@@ -1200,3 +1200,10 @@ a dos hasta 896px y cuatro en fila desde ahí (con menú y ficha abiertos, a 102
 
 Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ver `design-reference/figma/README.md`
 (*Tablas estandarizadas v2*, 2026-11-24).
+
+## Permisos de posteo y de lectura (2026-12-09)
+
+**CON-4218, CON-3517.** Regla en README, "Regla: permisos". Sin `create.ledgerTransaction` (Riverside Care) los tres
+botones quedan apagados con *You do not have permission to post transactions on this ledger.* Sin `read.ledgerTransaction`,
+el aviso *Read permission denied* va arriba de la tabla, que sigue a la vista como dice la guía (pendiente de validar:
+ver la tabla con el aviso de que no se puede leer es contradictorio).

@@ -5671,3 +5671,11 @@ Regla de figma/README.md, "Listas largas con scroll interno". Reemplaza el `Show
 - **Workflows:** sin "Show N more". Caja de 4 cards con scroll adentro y el degradé (`ShowMore limit={4}`). Con el
   buscador o el filtro, se achica a lo que queda.
 - **Treatment plans:** se ven todos los activos (hoy 3; antes 2 y "Show 1 more").
+
+## Permisos en Lab order, Prescription, Referral y Add Procedure (2026-12-09)
+
+**CON-4218, CON-4131.** Regla en README, "Regla: permisos". *New lab order / prescription / referral* se apaga sin el grant
+de crear; el ⋮ de las tres tablas pide los permisos al abrir (spinner) y, sin `update`, deja *Edit* y apaga el resto con
+*You do not have permission to request this referral.* (y así cada acción). En la ficha, sin permiso: *Update permission
+denied* (o *Access denied* al crear) arriba, Save apagado con el motivo y *Back*. En los exámenes, *Add Procedure* se apaga
+sin `create.patientProcedure`. Para verlo: Location → Riverside Care.

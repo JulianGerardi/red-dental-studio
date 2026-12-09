@@ -1,5 +1,7 @@
-import { Fragment, type ReactNode } from 'react'
-import { MoreVertical, type LucideIcon } from 'lucide-react'
+import { Fragment, useState, type ReactNode } from 'react'
+import { Loader2, MoreVertical, type LucideIcon } from 'lucide-react'
+import { aviso } from '@/components/ui/toaster'
+import { ERROR_PERMISOS } from '@/lib/permisos'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ICONO_SUELTO } from '@/lib/estilos'
@@ -15,7 +17,7 @@ export const ITEMS_MENU =
   '[&_[data-slot=dropdown-menu-item]:not([aria-disabled=true])]:focus:bg-accent [&_[data-slot=dropdown-menu-item][data-variant=destructive]]:focus:bg-dash-bad-bg'
 
 export function RowActionsMenu({
-  label, className, abierto, onOpenChange, children,
+  label, className, abierto, onOpenChange, cargar, children,
 }: {
   label: string
   className?: string
@@ -23,13 +25,31 @@ export function RowActionsMenu({
   abierto?: boolean
   /** Avisa al abrir y cerrar: el Ledger apaga el tooltip de la fila mientras tanto. */
   onOpenChange?: (open: boolean) => void
+  /** Pide los permisos de la fila al abrir (fetch-on-open): spinner en el ⋮ y el menú se abre solo al llegar. */
+  cargar?: () => Promise<unknown>
   children: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+  const [cargando, setCargando] = useState(false)
+  const cambiar = (o: boolean) => {
+    if (o && cargar) {
+      if (cargando) return
+      setCargando(true)
+      cargar()
+        .then(() => { setOpen(true); onOpenChange?.(true) })
+        .catch(() => aviso.error(ERROR_PERMISOS))
+        .finally(() => setCargando(false))
+      return
+    }
+    setOpen(o)
+    onOpenChange?.(o)
+  }
+  const control = abierto ? { open: true, modal: false } : cargar ? { open, onOpenChange: cambiar } : { onOpenChange }
   return (
-    <DropdownMenu onOpenChange={onOpenChange} {...(abierto ? { open: true, modal: false } : {})}>
+    <DropdownMenu {...control}>
       {/* Abierto, el ⋮ queda marcado: se sabe de qué fila es el menú (relationships.md, 2026-11-12). */}
-      <DropdownMenuTrigger aria-label={`Actions for ${label}`} className={cn(ICONO_SUELTO, 'data-[state=open]:bg-surface-muted', className)}>
-        <MoreVertical className="size-4" />
+      <DropdownMenuTrigger aria-label={`Actions for ${label}`} aria-busy={cargando || undefined} className={cn(ICONO_SUELTO, 'data-[state=open]:bg-surface-muted', className)}>
+        {cargando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <MoreVertical className="size-4" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={cn('w-max max-w-[280px] min-w-[200px]', ITEMS_MENU)}>
         <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>

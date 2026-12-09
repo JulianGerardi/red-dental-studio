@@ -4,7 +4,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { cn } from '@/lib/utils'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
-import { buttonClasses } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { usePermiso } from '@/lib/permisos'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { ExamPanelHeader, MOTIVO_NO_FINDING_CON_CONDICIONES, MOTIVO_NO_FINDING_YA_MARCADO, MOTIVO_REVIEW_SIN_CONDICIONES, MOTIVO_REVIEW_YA_HECHO } from './dental/ExamPanelHeader'
 import { ReviewList, type ExamReview } from './dental/ReviewList'
@@ -233,6 +234,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
 
   const [procedureOpen, setProcedureOpen] = useState<'procedure' | 'condition' | null>(null)
   const [condicionOpen, setCondicionOpen] = useState(false)
+  const crearProcedimiento = usePermiso('create.patientProcedure', "You don't have permission to create patient procedures.")
   /* Lo elegido en el chart y las piezas ausentes, leídos al abrir el drawer. */
   const [area, setArea] = useState<AreaElegida>(SIN_AREA)
   const [ausentes, setAusentes] = useState<number[]>([])
@@ -336,9 +338,9 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
         <div className="bg-page-background sticky top-0 z-20 -my-1 flex flex-wrap items-center gap-2 py-1">
           {acciones ?? <>
           {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, icono: Icono, modo }) => (
-            <button key={label} type="button" onClick={() => abrir(modo)} className={buttonClasses({ variant: 'secondary', size: 'md' })}>
+            <Button key={label} variant="secondary" size="md" motivo={modo === 'procedure' ? crearProcedimiento.motivo : undefined} onClick={() => abrir(modo)}>
               <Icono /> {label}
-            </button>
+            </Button>
           ))}
           <ProblemListFlotante conTexto />
           </>}

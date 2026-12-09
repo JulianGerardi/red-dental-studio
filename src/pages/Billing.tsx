@@ -1,7 +1,7 @@
 import { SearchInput } from '@/components/ui/search-input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
-  CreditCard, X, Download, Wallet, MinusCircle, PlusCircle,
+  CreditCard, X, Download,
 } from 'lucide-react'
 import { PageTitle } from '@/components/ui/page-title'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -23,6 +23,8 @@ import { ShowMore, ASOMA } from '@/components/ui/show-more'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { StatCard } from '@/components/ui/stat-card'
 import { Button } from '@/components/ui/button'
+import { usePermiso } from '@/lib/permisos'
+import { AccionesLedger } from '@/pages/patients/Ledger'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/avatar'
 
@@ -356,13 +358,7 @@ export function AccionesPaciente({ onAccion }: {
   /** Ya no se usa: Export statement salió de Billing (no está en red.dev). */
   onExportar?: () => void
 }) {
-  return (
-    <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', ENTRADA)}>
-      <Button size="md" onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
-    </div>
-  )
+  return <AccionesLedger onAccion={onAccion} className={ENTRADA} />
 }
 
 /* `inicial` sólo lo usan las stories (Screens › Parts › Billing): la ruta abre en el resumen, sin paciente. */
@@ -377,6 +373,7 @@ export default function Billing({ inicial }: {
   const [filtro, setFiltro] = useState<FiltroActividad>(inicial?.filtro ?? 'All')
   const [busqueda, setBusqueda] = useState(inicial?.busqueda ?? '')
   const [seleccionado, setSeleccionado] = useState<string | null>(inicial?.seleccionado ?? null)
+  const exportar = usePermiso('export.billing', "You don't have permission to export billing.")
   const [vista, setVista] = useState<VistaPaciente>(inicial?.vista ?? 'Patient view')
   const [modal, setModal] = useState<TipoAjusteBilling | null>(null)
   const refElegido = useRef<HTMLDivElement>(null)
@@ -441,8 +438,7 @@ export default function Billing({ inicial }: {
           <Button
             variant="secondary"
             size="md"
-            disabled={!!seleccionado}
-            title={seleccionado ? 'Clear the selected patient to export all activity' : undefined}
+            motivo={exportar.motivo ?? (seleccionado ? 'Clear the selected patient to export all activity' : undefined)}
             onClick={() => { exportarCsv(filas); aviso.ok(`${filas.length} transactions exported.`) }}
           >
             <Download /> Export CSV

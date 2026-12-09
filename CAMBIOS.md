@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
+### Permisos: cómo se ve lo que el usuario no puede hacer (CON-4218, CON-4131)
+- Nuevo `src/lib/permisos.ts`: la política `canX` de la guía (`motivoDe`: sin dato se permite, `value: false` apaga con el
+  `message`), `usePermiso(grant, mensaje)` → `{ cargando, permitido, motivo }` con *Loading permissions...* y el error, y
+  `avisoDe` para los avisos (nunca mientras carga). Los grants del usuario mock dependen de la Location elegida
+  (`src/data/permisos.ts`): Bayside Dental y Riverside Care tienen menos; Abril, todo.
+- Piezas: `ConMotivo` pasa de ExamPanelHeader a `ui/tooltip` (lo usan `MotivoSinEncuentro` y *Create new version* de Fee
+  schedules, que tenían su copia), `Button motivo`, `Switch motivo`, `FormFooter saveMotivo`, `RowActionsMenu cargar` / `DataTable rowActionsLoad`
+  (fetch-on-open con spinner) y `AvisosFicha sinPermiso`.
+- Aplicado en Lab order / Prescription / Referral (New, ⋮ y ficha), Add Procedure, Ledger (posteos y lectura), Billing
+  (Export CSV; `AccionesPaciente` ahora usa `AccionesLedger`), Settings › Account (sólo lectura) y Settings › Ledger
+  (switches; *Insurance Write-off* del sistema). Regla en `design-reference/figma/README.md`, "Regla: permisos".
+
 ### Dashboard: la ficha del paciente muestra la visita linkeada del turno (CON-3602, [#364](https://github.com/JulianGerardi/red-dental-studio/pull/364))
 - `PatientDetailsPopover` deja de mostrar la misma visita para todos: *Reason for visit* es el motivo del turno y, si
   tiene visita, *Visit N · N Procedures*, el caso, la tabla y el total; sin visita, *No linked visit* (como red). Sólo

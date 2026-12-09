@@ -246,3 +246,8 @@ textos; la cuenta sin historial usa el vacío de la tabla (*No billing history*)
 Julián: el pie debajo de la tabla no estaba alineado con el resto. Subscription es de lectura: el *Cancel / Save* que
 quedaba suelto debajo de la tabla se va en esa pestaña, como en la pestaña Billing de un empleado. Sigue en Information y
 Owner.
+
+## Account de sólo lectura sin permiso (2026-12-09)
+
+**CON-4218.** Regla en README, "Regla: permisos" (variante E2). Sin `update.account` (Bayside Dental y Riverside Care):
+aviso *Read-only access* arriba, Information y Owner apagados en un `fieldset` y Save con el motivo. Subscription no cambia.

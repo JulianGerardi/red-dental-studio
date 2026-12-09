@@ -36,6 +36,8 @@ import { Tabs } from '@/components/ui/tabs'
 import { formatMDY } from '@/lib/fecha'
 import { ALCANCE_GUARANTOR } from '@/lib/ledgerAplicacion'
 import { useContenidoColumnas } from '@/lib/columnasParejas'
+import { avisoDe, usePermiso } from '@/lib/permisos'
+import { Alert } from '@/components/ui/alert'
 
 /* Figma 4582:28487 / 4588:84886. Ver design-reference/figma/modulos/ledger.md. */
 
@@ -183,12 +185,14 @@ const VISTAS = ['Patient view', 'Guarantor view'] as const
 type Vista = (typeof VISTAS)[number]
 
 /* Los tres botones de red.dev, en la fila del título y en azul; cada uno abre su drawer, el mismo de Billing (ledger.md, 2026-11-19). */
-export function AccionesLedger({ onAccion }: { onAccion: (tipo: TipoAjusteBilling) => void }) {
+/* Sin permiso de postear en la Location, los tres quedan apagados con el motivo (canCreatePayment / canCreateAdjustment). */
+export function AccionesLedger({ onAccion, className }: { onAccion: (tipo: TipoAjusteBilling) => void; className?: string }) {
+  const { motivo } = usePermiso('create.ledgerTransaction', 'You do not have permission to post transactions on this ledger.')
   return (
-    <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-      <Button size="md" onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
+    <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', className)}>
+      <Button size="md" motivo={motivo} onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
+      <Button size="md" motivo={motivo} onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
+      <Button size="md" motivo={motivo} onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
     </div>
   )
 }
@@ -198,6 +202,7 @@ type Metrica = { label: string; value: string; info: string; icon: LucideIcon }
 export default function Ledger() {
   const { id = 'john-smith' } = useParams()
   const [movs, setMovs] = useState(MOVIMIENTOS)
+  const sinLectura = avisoDe(usePermiso('read.ledgerTransaction', 'You do not have permission to view ledger transactions at this location.'))
   /* A qué cargo fue cada pago o ajuste: lo lee el detalle de la fila (Financial details, Applied transactions) y lo suma
      Apply credit. Ver ledger.md (2026-10-14). */
   const [aplicaciones, setAplicaciones] = useState(APLICACIONES)
@@ -360,6 +365,8 @@ export default function Ledger() {
               y al barrer la tabla el tooltip de la fila siguiente abre al
               instante -y alcanza a mostrar el contenido de la anterior-, que
               es el parpadeo que hacía imposible leerlo. */}
+          {/* Sin read.ledgerTransaction la tabla sigue a la vista, con el aviso arriba (guía de permisos, Ledger 3517). */}
+          {sinLectura && <Alert tone="warning" title="Read permission denied" className="mt-4">{sinLectura}</Alert>}
           <TooltipProvider delayDuration={500} skipDelayDuration={0}>
           {/* La tabla en su card, con Columns arriba a la derecha como red.dev; sin buscador ni filtro (no están en red.dev
               ni en CON-3753). Sin Export statement: no está en red.dev (ledger.md, 2026-11-20). */}

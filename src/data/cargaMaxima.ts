@@ -15,7 +15,8 @@ export const elegirSede = (nombre: string) => {
   sede = nombre
   avisos.forEach((f) => f())
 }
-const useSede = () => useSyncExternalStore((f) => { avisos.add(f); return () => { avisos.delete(f) } }, () => sede)
+/** La clínica elegida en Location: también decide los permisos (lib/permisos). */
+export const useSede = () => useSyncExternalStore((f) => { avisos.add(f); return () => { avisos.delete(f) } }, () => sede)
 export const useCarga = (): Carga => {
   const s = useSede()
   return forzada ? 'normal' : CARGA_DE_SEDE[s] ?? 'normal'

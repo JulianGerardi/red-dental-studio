@@ -19,6 +19,7 @@ import type { Denticion, Laboratorio } from '@/data/laboratorios'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
 import { formatMDY } from '@/lib/fecha'
+import { avisoDe, usePermiso } from '@/lib/permisos'
 
 /* La ficha de una Lab order: la misma para New lab order, Edit y la vista de una orden que ya no se edita. Mismos datos
    y acciones que red.dev (videos de Julián del 2026-11-20 al 27) con el armado de FichaClinica: quién la pide y cuándo
@@ -39,7 +40,10 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
 }) {
   const inicio = registro.lab ?? LAB_VACIO
   /* Sólo se edita en Pending (CON-2218, CON-3904); no pide un encuentro abierto (Julián, 2026-11-27). */
-  const editable = nuevo || esEditable(registro)
+  /* Sin permiso, aviso arriba y Save apagado con el motivo; mientras cargan, sólo el tooltip (README, "Regla: permisos"). */
+  const porEstado = nuevo || esEditable(registro)
+  const acceso = usePermiso(nuevo ? 'create.labOrder' : 'update.labOrder', nuevo ? "You don't have permission to create lab orders." : 'You do not have permission to update this lab order.')
+  const editable = porEstado && acceso.permitido
   const [vence, setVence] = useState<Date | null>(() => aFecha(registro.expiration))
   const [laboratorios, setLaboratorios] = useState<Laboratorio[]>(listaLaboratorios)
   const [lab, setLab] = useState(inicio.laboratorio)
@@ -127,7 +131,7 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
         </>}
       />
 
-      <AvisosFicha editable={editable} nombre="lab order" incompleto={Object.values(errores).includes(OBLIGATORIO)} error={otroError} />
+      <AvisosFicha editable={editable} sinPermiso={porEstado ? avisoDe(acceso) : undefined} nuevo={nuevo} nombre="lab order" incompleto={Object.values(errores).includes(OBLIGATORIO)} error={otroError} />
 
       {/* Una card debajo de la otra, con la misma diagramación que Prescription y Referral (Julián, 2026-11-27). */}
       <Card title="General information">
@@ -204,7 +208,7 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
       </Card>
 
       <div className="mt-1 flex justify-end">
-        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} cancelLabel={editable ? 'Cancel' : 'Back'} />
+        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
       </div>
 
       {nuevoLab && (

@@ -56,7 +56,7 @@ const GAP = 12
 const PADDING = 32
 
 export function DataTable<T>({
-  columns, rows, rowKey, rowLabel, selectable, rowActions, onRowClick, rowDetail, defaultExpanded, reorder,
+  columns, rows, rowKey, rowLabel, selectable, rowActions, rowActionsLoad, onRowClick, rowDetail, defaultExpanded, reorder,
   search, filter, columnPicker, hiddenColumns, resizable, actions, toolbarStart,
   llenar, pageSize: pageSizeInicial = 10, pageSizeOptions = FILAS_POR_PAGINA,
   density = 'regular', selected, onSelectedChange,
@@ -75,6 +75,8 @@ export function DataTable<T>({
   onSelectedChange?: (ids: string[]) => void
   /** Ítems del menú ⋮ de cada fila (DropdownMenuItem). */
   rowActions?: (row: T) => ReactNode
+  /** Pide los permisos de la fila al abrir su ⋮ (ver RowActionsMenu `cargar`). */
+  rowActionsLoad?: (row: T) => Promise<unknown>
   /** La fila entera es clickeable. */
   onRowClick?: (row: T) => void
   /** Detalle que se despliega al hacer clic en la fila, como en el Ledger. */
@@ -454,7 +456,7 @@ export function DataTable<T>({
                           elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'group-hover/fila:bg-surface-muted group-focus-visible/fila:bg-surface-muted'))}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {off ? <span className="w-8" aria-hidden /> : <RowActionsMenu label={nombre(r)}>{rowActions(r)}</RowActionsMenu>}
+                        {off ? <span className="w-8" aria-hidden /> : <RowActionsMenu label={nombre(r)} cargar={rowActionsLoad && (() => rowActionsLoad(r))}>{rowActions(r)}</RowActionsMenu>}
                       </div>
                     )}
                   </div>

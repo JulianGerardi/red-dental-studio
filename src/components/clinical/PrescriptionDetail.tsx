@@ -18,6 +18,7 @@ import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
 import { AvisosFicha, BotonDocumento, EncabezadoFicha } from './FichaClinica'
 import { guardarRegistro, hoy, type Registro } from './registros'
+import { avisoDe, usePermiso } from '@/lib/permisos'
 
 /* La ficha de una Prescription: la misma para New prescription, Edit y la vista de una receta que ya no se edita. Campos,
    listas y validaciones de red.dev (recorrido del 2026-11-27) y de CON-2230 / CON-2354 / CON-2337, con el armado de las
@@ -47,7 +48,10 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
   onAccion: (t: PendingTask, a: AccionUI) => void
 }) {
   /* Sólo se edita en Pending (CON-2354); no pide un encuentro abierto (Julián, 2026-11-27). */
-  const editable = nuevo || esEditable(registro)
+  /* Sin permiso, aviso arriba y Save apagado con el motivo; mientras cargan, sólo el tooltip (README, "Regla: permisos"). */
+  const porEstado = nuevo || esEditable(registro)
+  const acceso = usePermiso(nuevo ? 'create.prescription' : 'update.prescription', nuevo ? "You don't have permission to create prescriptions." : 'You do not have permission to update this prescription.')
+  const editable = porEstado && acceso.permitido
   const [vence, setVence] = useState<Date | null>(() => aFecha(registro.expiration))
   const [medicaciones, setMedicaciones] = useState<Medicacion[]>(() => registro.receta?.medicaciones.length ? registro.receta.medicaciones : [medicacionVacia()])
   const [actual, setActual] = useState(() => String(medicaciones[0]!.id))
@@ -144,7 +148,7 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
         </>}
       />
 
-      <AvisosFicha editable={editable} nombre="prescription" incompleto={incompleto} error={errorVence && errorVence !== OBLIGATORIO ? errorVence : undefined} />
+      <AvisosFicha editable={editable} sinPermiso={porEstado ? avisoDe(acceso) : undefined} nuevo={nuevo} nombre="prescription" incompleto={incompleto} error={errorVence && errorVence !== OBLIGATORIO ? errorVence : undefined} />
 
       {/* Una card debajo de la otra, como los formularios de la app: las medicaciones y, al final, las indicaciones. */}
       <Card title="Medications" action={editable && <Button size="md" onClick={agregar}><Plus /> New medication</Button>}>
@@ -216,7 +220,7 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
       </Card>
 
       <div className="mt-1 flex justify-end">
-        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} cancelLabel={editable ? 'Cancel' : 'Back'} />
+        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
       </div>
 
       {reusar && (

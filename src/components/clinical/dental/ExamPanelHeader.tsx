@@ -1,9 +1,9 @@
-import { useState, type ReactElement } from 'react'
+import { useState } from 'react'
 import { buttonClasses } from '@/components/ui/button'
 import { Check, Plus } from 'lucide-react'
 import { Tabs } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { ConMotivo } from '@/components/ui/tooltip'
 
 export const EXAM_PANEL_TABS = ['Findings', 'Review exam'] as const
 export type ExamPanelTab = (typeof EXAM_PANEL_TABS)[number]
@@ -14,18 +14,6 @@ export const MOTIVO_NO_FINDING_YA_MARCADO = 'You have already marked this exam a
 export const MOTIVO_REVIEW_SIN_CONDICIONES = 'This exam cannot be reviewed because no conditions are registered.'
 export const MOTIVO_REVIEW_YA_HECHO = 'You have already reviewed this exam.'
 
-/** Un botón apagado con el motivo en un tooltip (el span recibe el hover: un botón apagado no dispara eventos). */
-export function ConMotivo({ motivo, children }: { motivo?: string; children: ReactElement }) {
-  if (!motivo) return children
-  return (
-    <TooltipProvider delayDuration={150}>
-      <Tooltip>
-        <TooltipTrigger asChild><span tabIndex={0} className="inline-flex">{children}</span></TooltipTrigger>
-        <TooltipContent side="bottom" className="max-w-[240px]">{motivo}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  )
-}
 
 /* Header que comparten los exams: las dos mitades del panel como segmented control, más la acción de la mitad activa.
    Con `noFinding` y `review` siguen las reglas de red.dev; sin ellas, No finding queda apagado como antes. */

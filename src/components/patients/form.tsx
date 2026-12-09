@@ -9,6 +9,7 @@ import { DatePicker, PartesFecha, formatMDY } from '@/components/ui/date-picker'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { OPCIONES_CODIGO, paisDe } from '@/data/paises'
+import { ConMotivo } from '@/components/ui/tooltip'
 
 /* Primitivos de los formularios de Patients (Figma 3640:73356 y hermanos).
    Campo = label 12px + control de 36px, alto total 56 con gap.
@@ -845,7 +846,7 @@ export function ModalShell({
    no hay contenedor angosto, columna ni wrap que los separe. */
 /* En una pantalla, 32px como los botones del Ledger y Billing; en un drawer, 36px como los demás drawers (ModalShell). */
 export function FormFooter({
-  onCancel, onSave, cancelLabel = 'Cancel', saveLabel = 'Save', saveDisabled,
+  onCancel, onSave, cancelLabel = 'Cancel', saveLabel = 'Save', saveDisabled, saveMotivo,
 }: {
   onCancel: () => void
   onSave?: () => void
@@ -853,6 +854,8 @@ export function FormFooter({
   saveLabel?: string
   /** Save espera algo (los cargos de Patient Payment se están recargando). */
   saveDisabled?: boolean
+  /** Por qué no se puede guardar (sin permiso, cargando permisos): lo dice en un tooltip. */
+  saveMotivo?: string
 }) {
   return (
     <div data-form-footer className="flex shrink-0 flex-nowrap items-center justify-end gap-3">
@@ -863,14 +866,16 @@ export function FormFooter({
       >
         {cancelLabel}
       </button>
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={saveDisabled}
-        className={buttonClasses({ size: 'md', className: 'px-6' })}
-      >
-        {saveLabel}
-      </button>
+      <ConMotivo motivo={saveMotivo} side="top">
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saveDisabled || !!saveMotivo}
+          className={buttonClasses({ size: 'md', className: 'px-6' })}
+        >
+          {saveLabel}
+        </button>
+      </ConMotivo>
     </div>
   )
 }

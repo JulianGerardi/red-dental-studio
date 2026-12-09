@@ -15,7 +15,6 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { aviso } from '@/components/ui/toaster'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { RowActionsItems, type ItemMenu } from '@/components/ui/row-actions-menu'
@@ -300,18 +299,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     : modo === 'expired' ? { tono: 'neutral', titulo: `Expired${expiro ? ` on ${fechaMDA(expiro)}` : ''}. View only.` }
     : modo === 'archived' ? { tono: 'neutral', titulo: 'Archived. View only.', texto: 'Restore it from the list menu to edit.' }
     : undefined
-  const crearVersion = modo !== 'active' || !activa ? undefined : bloqueoNueva ? (
-    <TooltipProvider delayDuration={100}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span tabIndex={0} className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">
-            <Button disabled className="pointer-events-none"><Plus /> Create new version</Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-[270px] bg-tooltip leading-snug text-white">{bloqueoNueva.tip}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  ) : <Button onClick={() => cargar(activa.id, activa.precios, hoy, true)}><Plus /> Create new version</Button>
+  const crearVersion = modo !== 'active' || !activa ? undefined : bloqueoNueva ? <Button motivo={bloqueoNueva.tip}><Plus /> Create new version</Button> : <Button onClick={() => cargar(activa.id, activa.precios, hoy, true)}><Plus /> Create new version</Button>
 
   /* Current fee: lo que rige hoy, al lado de lo que se está cargando. */
   const referencia = (modo === 'newver' || modo === 'draft' || modo === 'scheduled') && activa ? activa.precios : undefined
