@@ -1653,3 +1653,19 @@ de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
   `focus:**:` del ítem le daba color a los trazos, que usan `currentColor`), el resalte animado (`ResalteDeMenu`) se
   posaba sobre él y, como el `TooltipTrigger` le cambia el `data-slot`, perdía el espaciado y la letra de los demás ítems.
   Ahora queda gris entero, sin fondo al pasar y alineado (*FindingActionsMenu › Treated blocked*).
+
+## Permisos: Patterns / Permissions y los estados con motivo (2026-12-09, CON-4218, CON-4131, #366)
+
+- **Patterns / Permissions** (`guias/PatternPermissions.stories.tsx`): la regla de `README.md`, "Regla: permisos", como
+  página de guía. Reglas (sin dato se permite, apagado y nunca escondido, el motivo es la frase del backend, aviso
+  arriba en una ficha o pantalla, nada de avisos mientras carga, el ⋮ pide al abrirse, el contexto también apaga), las
+  seis variantes de la guía con dónde están y con qué pieza, ejemplos vivos (New referral, Export CSV, Add Procedure,
+  los dos switches de Settings › Ledger, el ⋮ que carga, los tres avisos y Save apagado), la tabla de Locations del
+  mock para probarlo y dos Do / Don't.
+- *Components / Actions / Buttons*: `motivo` en Controls y la columna *Disabled with reason* en States.
+- *Components / Forms and input / Switch*: fila *Disabled with reason* en States (sin permiso y tipo del sistema).
+- *Components / Actions / RowActionsMenu*: entidad *Referral (no permission)*, la muestra *Without permission* en States,
+  la parte *Loading permissions* y la story *Loading permissions* (`cargar` que no resuelve y un `play` que toca el ⋮,
+  para ver el spinner). Con esto `ds:check` deja de marcar `row-actions-menu.tsx: loading`.
+- *Components / Overlays / Tooltip*: story *Disabled with reason* con `ConMotivo`, la pieza que comparten Button, Switch
+  y Save.

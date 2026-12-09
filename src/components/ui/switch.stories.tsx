@@ -34,7 +34,7 @@ const meta = {
     label: { control: 'text', description: 'Qué prende o apaga.' },
     checked: { control: 'boolean', description: 'Cómo arranca. Se puede tocar.' },
     size: { control: 'inline-radio', options: ['default', 'sm'], description: 'default en formularios y filas · sm en listas densas.' },
-    disabled: { control: 'boolean', description: 'Sin permiso o mientras falta otro dato.' },
+    disabled: { control: 'boolean', description: 'Mientras falta otro dato. Sin permiso, `motivo` (ver States).' },
     invalid: { control: 'boolean', description: 'Borde rojo cuando falta elegir.' },
   },
 } satisfies Meta<Args>
@@ -106,7 +106,8 @@ export const States: Story = {
     <Tabla encabezado={['State', 'Sample', 'What it means']} minimo={720}>
       <tr><td className="font-semibold">Off</td><td><Switch aria-label="Off" /></td><td className="text-ink-medium">Apagado.</td></tr>
       <tr><td className="font-semibold">On</td><td><Switch defaultChecked aria-label="On" /></td><td className="text-ink-medium">Prendido: el cambio ya se aplicó.</td></tr>
-      <tr><td className="font-semibold">Disabled</td><td><div className="flex gap-3"><Switch disabled aria-label="Disabled off" /><Switch disabled defaultChecked aria-label="Disabled on" /></div></td><td className="text-ink-medium">Sin permiso o falta otro dato; el rótulo baja al 60%.</td></tr>
+      <tr><td className="font-semibold">Disabled</td><td><div className="flex gap-3"><Switch disabled aria-label="Disabled off" /><Switch disabled defaultChecked aria-label="Disabled on" /></div></td><td className="text-ink-medium">Falta otro dato; el rótulo baja al 60%.</td></tr>
+      <tr><td className="font-semibold">Disabled with reason</td><td><div className="flex gap-3"><Switch defaultChecked motivo="You do not have permission to update payment methods." aria-label="No permission" /><Switch defaultChecked motivo="System adjustment types cannot be deactivated." aria-label="System type" /></div></td><td className="text-ink-medium">Sin permiso o un registro del sistema (<code>motivo</code>): apagado y el motivo en un tooltip. Settings › Ledger. Ver Patterns / Permissions.</td></tr>
       <tr><td className="font-semibold">Invalid</td><td><div className="flex gap-3"><Switch aria-invalid aria-label="Invalid off" /><Switch aria-invalid defaultChecked aria-label="Invalid on" /></div></td><td className="text-ink-medium">Falta elegir: borde rojo (aria-invalid).</td></tr>
     </Tabla>
   ),
