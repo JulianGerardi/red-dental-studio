@@ -824,6 +824,12 @@ body { font-family: var(--font-sans); }
   0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,.16), 0 0 0 0 rgba(30,152,80,.45); }
   50%      { box-shadow: 0 8px 24px rgba(0,0,0,.16), 0 0 14px 3px rgba(30,152,80,.55); }
 }
+/* El turno en curso de una sala (Rooms del Dashboard): un halo azul que sale del punto y se apaga, como session-live,
+   no un ping por fila. Ver dashboard.md, 2026-12-09. */
+@keyframes en-curso {
+  0%       { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-dash-blue) 55%, transparent); }
+  75%,100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-dash-blue) 0%, transparent); }
+}
 @keyframes tour-card-in {
   0%, 8%   { opacity: 0; transform: translateY(10px); }
   22%,100% { opacity: 1; transform: translateY(0); }
