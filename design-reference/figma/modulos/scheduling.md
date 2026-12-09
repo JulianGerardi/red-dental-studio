@@ -1028,3 +1028,13 @@ en el calendario", epic CON-3600) no tiene descripción.
   es la terapia del plan. Noah James Smith (Booked) trae Visit 3 y Elias Aguirre (Fulfilled) Visit 1; en las agendas por
   clínica, uno de cada cuatro turnos. Editar el turno conserva su visita.
 - CON-3602, la visita linkeada en el Dashboard: ver dashboard.md (2026-12-09).
+
+## Detalle del turno: la visita linkeada como card interna (2026-12-09)
+
+Julián: no le gustó cómo se veía "Visit 3 · 3 procedures" en el detalle (caja gris con la pill azul). Ahora es una
+`TARJETA_INTERNA` con la caja de ícono (`CAJA_ICONO`, como un documento linkeado), *Visit N* en negrita con el conteo en
+gris a la derecha, el caso abajo y la flecha. Al pasar el mouse, el anillo azul (`anillo`) en vez del fondo gris.
+
+- Se distingue de la caja gris del horario, que es un dato y no se toca; ésta es un objeto que se abre.
+- El conteo deja de ser pill, como en la ficha del Dashboard: una pill marca un estado, y esto sólo cuenta.
+- Cerrado: sin flecha ni anillo y con `cursor-not-allowed`; sigue avisando como el lápiz.
