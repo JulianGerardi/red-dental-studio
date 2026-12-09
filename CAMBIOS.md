@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
+### Dashboard: la ficha del paciente muestra la visita linkeada del turno (CON-3602, [#PR](PRURL))
+- `PatientDetailsPopover` deja de mostrar la misma visita para todos: *Reason for visit* es el motivo del turno y, si
+  tiene visita, *Visit N · N Procedures*, el caso, la tabla y el total; sin visita, *No linked visit* (como red). Sólo
+  lectura. Props nuevas `motivo` y `visita` (id de `VISITAS`); nuevo `visita?` en `Appointment` y en los turnos de
+  `dashboard-data`. Ver dashboard.md, 2026-12-09.
+
 ### Scheduling: la visita linkeada en el detalle del turno (CON-3698, [#363](https://github.com/JulianGerardi/red-dental-studio/pull/363))
 - El detalle de un turno con visita del plan suma, como en red, "Visit N · caso · N procedures" en una caja gris. Es un
   botón: abre Edit Appointment en *Treatment plan* con esa visita elegida (`visitaInicial`); en turnos cerrados no abre
