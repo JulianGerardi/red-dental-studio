@@ -1485,3 +1485,21 @@ Hasta hoy nuestra `PatientDetailsPopover` mostraba lo mismo para todos (Visit 1,
 - Mock: en el día de la demo, Noah James (v1), Henry Richardson (v3), Olivia Brooks (v4) y Gabriel Griffin (v5); en las
   agendas generadas, uno de cada cuatro (`visitaCarga`). v2 no se usa: ya está linkeada a otro turno.
 - Pendiente: la story de `PatientDetailsPopover` sigue sin visita (muestra *No linked visit*) hasta documentar.
+
+## Tablet: Rooms arriba como tablero y las listas en pestañas (2026-12-09)
+
+Sin historia de Jira: es de layout (pedido de Julián con el video del iPad, propuesta aprobada, opción A). Mismos datos,
+textos y acciones; sólo cambia el lugar. Regla general de tablet en `figma/README.md` (Responsive · Tablet táctil).
+
+- **Hasta 1279px, Rooms va arriba de todo** (`dashboard/TableroSalas`): es lo que cambia minuto a minuto y en el iPad
+  quedaba debajo de 80 turnos. Cada sala es un botón compacto con nombre, cantidad de turnos (`Globo`), estado
+  (`StatusPill`, colores de `OPERATORY_SURFACES`) y una línea: *Now: …*, si no *Next: hora · …*, si no *No appointments
+  today*. Grilla por `@container`: 2 columnas, 3 desde 28rem, 4 desde 48rem (iPad horizontal).
+- **Tocar una sala abre su día en un drawer** (`ui/drawer` con `LineaDelDia`); elegir un turno lo cierra y abre el
+  turno como desde las listas. Reemplaza al acordeón, que en tablet empujaba todo para abajo.
+- **El título del tablero cuenta las salas por estado** (*10 Busy · 1 No bookings*, sólo los estados presentes), al
+  lado del Filter de salas de siempre.
+- **Debajo de 1024, To check in y Waiting room van en pestañas** a lo ancho (`ui/tabs` con contador); el Filter es el de
+  la pestaña elegida. De 1024 a 1279, de a dos debajo del tablero.
+- **Desde 1280, sin cambios:** tres columnas con el acordeón de `OperatoryList`.
+- Celular: el mismo tablero de a dos y las pestañas.

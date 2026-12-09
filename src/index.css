@@ -1026,3 +1026,16 @@ body { font-family: var(--font-sans); }
   .fondo-clinico:has(> .entrada-puntos) > .contenido-clinico { animation: entrar-clinico 700ms var(--ease-fluido) 2350ms backwards; }
 }
 
+
+/* Tira con scroll de costado: degradé del lado donde quedan pestañas (lib/tiraDeslizable; README, Responsive · tablet). */
+@layer components {
+  .tira-desliza { scrollbar-width: none; }
+  .tira-desliza::-webkit-scrollbar { display: none; }
+  .tira-desliza:is([data-desborde-izq], [data-desborde-der]) {
+    --tira-fundido: linear-gradient(to right, var(--tira-ci, #000), #000 var(--tira-fi, 0px), #000 calc(100% - var(--tira-fd, 0px)), var(--tira-cd, #000));
+    -webkit-mask-image: var(--tira-fundido);
+    mask-image: var(--tira-fundido);
+  }
+  .tira-desliza[data-desborde-izq] { --tira-ci: transparent; --tira-fi: 48px; }
+  .tira-desliza[data-desborde-der] { --tira-cd: transparent; --tira-fd: 48px; }
+}

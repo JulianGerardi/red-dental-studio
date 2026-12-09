@@ -14,6 +14,8 @@ import { CancelAppointmentDialog, NoShowDialog } from '@/components/dashboard/Ap
 import { PatientDetailsPopover } from '@/components/dashboard/PatientDetailsPopover'
 import { DateNav } from '@/components/ui/date-nav'
 import { OperatoryList } from '@/components/dashboard/OperatoryList'
+import { ResumenTablero, TableroSalas } from '@/components/dashboard/TableroSalas'
+import { useMedia } from '@/lib/media'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
 import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
@@ -355,6 +357,90 @@ export default function Dashboard() {
   const providersDeTareas = [...new Set(todasLasTareas.map((t) => t.provider).filter((x): x is string => !!x))].sort()
   const enEspera = dia.waiting.filter((w) => etapas.length === 0 || etapas.includes(w.etapa))
   const salasVistas = dia.rooms.filter((r) => salasVer.length === 0 || salasVer.includes(r.name))
+  const tableroArriba = useMedia('(max-width: 1279px)')
+  const listasEnPestanas = useMedia('(max-width: 1023px)')
+  const [lista, setLista] = useState<'turnos' | 'espera'>('turnos')
+
+  const filtroTurnos = (
+    <FilterMenu
+      label="Filter appointments" size="sm" tour="dash-filter"
+      groups={[
+        { title: 'Provider', options: opciones('provider'), value: providers, onChange: setProviders },
+        { title: 'Room', options: opciones('operatory'), value: salas, onChange: setSalas },
+      ]}
+    />
+  )
+  const filtroEspera = (
+    <FilterMenu
+      label="Filter waiting room" size="sm"
+      groups={[{
+        title: 'Visit stage', value: etapas, onChange: setEtapas,
+        options: ETAPAS_ESPERA.map((e) => ({ value: e, count: dia.waiting.filter((w) => w.etapa === e).length })),
+      }]}
+    />
+  )
+  const filtroSalas = (
+    <FilterMenu
+      label="Filter rooms" size="sm"
+      groups={[{
+        title: 'Room', value: salasVer, onChange: setSalasVer,
+        options: dia.rooms.map((r) => ({ value: r.name, count: dia.appointments.filter((a) => a.operatory === r.name).length })),
+      }]}
+    />
+  )
+  const cuerpoTurnos = (
+    <>
+      {/* Los vacíos de CON-4176: sin citas en el día, o con citas pero ninguna que coincida con los filtros. */}
+      {turnos.length === 0 ? (
+        porLlegar.length > 0 ? (
+          <EmptyState icon={CalendarDays} title="No results match your filters" detail="Try other providers or rooms." />
+        ) : dia.appointments.some((a) => a.cerrado !== 'Cancelled') ? (
+          <EmptyState
+            icon={CalendarDays}
+            title="Everyone has checked in"
+            detail="All of this day's patients have arrived. Follow them in the Waiting Room."
+          />
+        ) : (
+          <EmptyState
+            icon={CalendarDays}
+            title="No appointments scheduled for today"
+            detail="Your schedule is clear. Add an appointment or check pending requests."
+            accion={{ label: 'New appointment', onClick: () => aviso.info('Use Scheduling to create an appointment.') }}
+          />
+        )
+      ) : (
+        <ListGroup limit={TOPE.turnos} alPie amplio label="appointments">
+          {turnos.map((a) => {
+            const id = `appt-${claveTurno(a)}`
+            return (
+              <AppointmentRow
+                key={id} appt={{ ...a, accion: 'Check in' }} id={id} activa={selected?.id === id}
+                onSelect={pick} onAccion={hacerCheckIn} acciones={accionesReservada(a)}
+              />
+            )
+          })}
+        </ListGroup>
+      )}
+    </>
+  )
+  const cuerpoEspera = (
+    <>
+      {enEspera.length === 0 ? (
+        /* CON-4178: vacía de verdad, o con visitas que el filtro deja afuera. */
+        dia.waiting.length > 0 ? (
+          <EmptyState icon={Clock} title="No results match your filters" detail="Try other visit stages." />
+        ) : (
+          <EmptyState icon={Clock} title="Waiting room is empty" detail="No patients have checked in for this day yet." />
+        )
+      ) : (
+        <WaitingRoomList
+          ahora={horaDelDia(date, reloj)}
+          pacientes={enEspera} limit={TOPE.espera} seleccionada={selected?.id}
+          onSelect={pick} onAccion={hacerCheckOut} acciones={accionesEspera}
+        />
+      )}
+    </>
+  )
 
   return (
     <div className={CONTENEDOR_PAGINA}>
@@ -369,100 +455,50 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Tres columnas con un tope por panel y el resto con scroll adentro: el total va en el
-          título y no hace falta recorrer la lista para saber si hay más (comparativa del 2026-11-19; antes, desde 1280px,
-          scroll interno sin tope). */}
-      {/* En tablet, Appointments y Waiting room de a dos y Rooms a lo ancho debajo (README, Responsive, 2026-12-01). */}
-      <div className="mt-4 grid gap-4 md:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3">
+      {/* Rooms: en tablet y celular, tablero arriba de todo (lo que cambia minuto a minuto, a la vista); desde 1280, la
+          tercera columna como hasta ahora. Abajo de 1024, To check in y Waiting room van en pestañas a lo ancho
+          (dashboard.md, 2026-12-09). */}
+      {tableroArriba && (
         <Panel
-          title={<>To check in <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>}
-          controls={
-            <FilterMenu
-              label="Filter appointments" size="sm" tour="dash-filter"
-              groups={[
-                { title: 'Provider', options: opciones('provider'), value: providers, onChange: setProviders },
-                { title: 'Room', options: opciones('operatory'), value: salas, onChange: setSalas },
+          title={<>Rooms <Globo n={salasVistas.length} texto={['room', 'rooms']} /></>}
+          controls={<span className="flex flex-wrap items-center gap-2"><ResumenTablero rooms={salasVistas} dia={dia} />{filtroSalas}</span>}
+          className="mt-4"
+        >
+          <TableroSalas rooms={salasVistas} turnos={dia.appointments} dia={dia} onSelect={(a, el) => pick(a, el)} />
+        </Panel>
+      )}
+
+      {listasEnPestanas ? (
+        <Panel
+          title={
+            <Tabs
+              aria-label="Patients today" size="sm" value={lista} onChange={setLista}
+              tabs={[
+                { value: 'turnos', label: 'To check in', count: turnos.length },
+                { value: 'espera', label: 'Waiting room', count: enEspera.length },
               ]}
             />
           }
+          controls={lista === 'turnos' ? filtroTurnos : filtroEspera}
+          className="mt-4"
         >
-          {/* Los vacíos de CON-4176: sin citas en el día, o con citas pero ninguna que coincida con los filtros. */}
-          {turnos.length === 0 ? (
-            porLlegar.length > 0 ? (
-              <EmptyState icon={CalendarDays} title="No results match your filters" detail="Try other providers or rooms." />
-            ) : dia.appointments.some((a) => a.cerrado !== 'Cancelled') ? (
-              <EmptyState
-                icon={CalendarDays}
-                title="Everyone has checked in"
-                detail="All of this day's patients have arrived. Follow them in the Waiting Room."
-              />
-            ) : (
-              <EmptyState
-                icon={CalendarDays}
-                title="No appointments scheduled for today"
-                detail="Your schedule is clear. Add an appointment or check pending requests."
-                accion={{ label: 'New appointment', onClick: () => aviso.info('Use Scheduling to create an appointment.') }}
-              />
-            )
-          ) : (
-            <ListGroup limit={TOPE.turnos} alPie amplio label="appointments">
-              {turnos.map((a) => {
-                const id = `appt-${claveTurno(a)}`
-                return (
-                  <AppointmentRow
-                    key={id} appt={{ ...a, accion: 'Check in' }} id={id} activa={selected?.id === id}
-                    onSelect={pick} onAccion={hacerCheckIn} acciones={accionesReservada(a)}
-                  />
-                )
-              })}
-            </ListGroup>
+          {lista === 'turnos' ? cuerpoTurnos : cuerpoEspera}
+        </Panel>
+      ) : (
+        <div className="mt-4 grid gap-4 md:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3">
+          <Panel title={<>To check in <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>} controls={filtroTurnos}>
+            {cuerpoTurnos}
+          </Panel>
+          <Panel title={<>Waiting room <Globo n={enEspera.length} texto={['patient in the waiting room', 'patients in the waiting room']} /></>} controls={filtroEspera}>
+            {cuerpoEspera}
+          </Panel>
+          {!tableroArriba && (
+            <Panel title={<>Rooms <Globo n={salasVistas.length} texto={['room', 'rooms']} /></>} controls={filtroSalas}>
+              <OperatoryList rooms={salasVistas} turnos={dia.appointments} dia={dia} limit={TOPE.salas} onSelect={(a, el) => pick(a, el)} />
+            </Panel>
           )}
-        </Panel>
-
-        <Panel
-          title={<>Waiting room <Globo n={enEspera.length} texto={['patient in the waiting room', 'patients in the waiting room']} /></>}
-          controls={
-            <FilterMenu
-              label="Filter waiting room" size="sm"
-              groups={[{
-                title: 'Visit stage', value: etapas, onChange: setEtapas,
-                options: ETAPAS_ESPERA.map((e) => ({ value: e, count: dia.waiting.filter((w) => w.etapa === e).length })),
-              }]}
-            />
-          }
-        >
-          {enEspera.length === 0 ? (
-            /* CON-4178: vacía de verdad, o con visitas que el filtro deja afuera. */
-            dia.waiting.length > 0 ? (
-              <EmptyState icon={Clock} title="No results match your filters" detail="Try other visit stages." />
-            ) : (
-              <EmptyState icon={Clock} title="Waiting room is empty" detail="No patients have checked in for this day yet." />
-            )
-          ) : (
-            <WaitingRoomList
-              ahora={horaDelDia(date, reloj)}
-              pacientes={enEspera} limit={TOPE.espera} seleccionada={selected?.id}
-              onSelect={pick} onAccion={hacerCheckOut} acciones={accionesEspera}
-            />
-          )}
-        </Panel>
-
-        <Panel
-          title={<>Rooms <Globo n={salasVistas.length} texto={['room', 'rooms']} /></>}
-          controls={
-            <FilterMenu
-              label="Filter rooms" size="sm"
-              groups={[{
-                title: 'Room', value: salasVer, onChange: setSalasVer,
-                options: dia.rooms.map((r) => ({ value: r.name, count: dia.appointments.filter((a) => a.operatory === r.name).length })),
-              }]}
-            />
-          }
-          className="md:max-[1279px]:col-span-2"
-        >
-          <OperatoryList rooms={salasVistas} turnos={dia.appointments} dia={dia} limit={TOPE.salas} onSelect={(a, el) => pick(a, el)} />
-        </Panel>
-      </div>
+        </div>
+      )}
 
       {/* Pending Task va abajo, a todo el ancho: arriba queda la fila de tres (Julián, 2026-10-19). */}
       {/* Pestañas y Filter por provider a la derecha del título, a la par de los Filter de los paneles de arriba

@@ -105,10 +105,12 @@ export function Sidebar({
       {expanded && (
         <div
           onClick={onClose}
-          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 md:top-0 xl:hidden"
           aria-hidden
         />
       )}
+      {/* En tablet el rail expandido va encima del contenido: este hueco de 58 le guarda el lugar (README, Responsive · tablet). */}
+      {expanded && <div aria-hidden className="hidden w-[58px] shrink-0 md:max-xl:block" />}
 
       <aside
         aria-label="App"
@@ -131,7 +133,7 @@ export function Sidebar({
              tapando. */
           'md:sticky md:z-40 md:shrink-0 md:translate-x-0',
           /* 200 expandido: con 176 el logo quedaba amontonado; con 234 le quitaba demasiado a la pantalla (header-sidebar.md). */
-          expanded ? 'md:w-[200px]' : 'md:w-[58px]',
+          expanded ? 'md:w-[200px] md:max-xl:fixed md:max-xl:top-0 md:max-xl:z-50 md:max-xl:shadow-floating' : 'md:w-[58px]',
         )}
       >
       {/* Bloque del logo, alto del header. px-6: logo y nombre en la columna del ícono y el texto de los ítems.

@@ -5,7 +5,7 @@ import { OdontogramEmbed } from '@/components/clinical/OdontogramEmbed'
 import { ExamLayout } from './ExamLayout'
 import { BotoneraDientes } from './dental/BotoneraDientes'
 import { CONDICIONES } from './dental/condiciones'
-import { leerArea } from './dental/seleccionChart'
+import { leerArea, limpiarArea, textoArea, useAreaElegida } from './dental/seleccionChart'
 import { medirDental } from './dental/altoExamen'
 
 /* Dental assessment como red.dev: la botonera de selección, el Dental chart de la librería (sin el sondaje, que es el examen
@@ -22,8 +22,10 @@ export function DentalAssessmentExam() {
     return () => ro.disconnect()
   }, [lienzo])
 
+  const elegido = textoArea(useAreaElegida(lienzo))
+
   return (
-    <ExamLayout examen="Dental assessment" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES['Dental assessment']}>
+    <ExamLayout examen="Dental assessment" findingsAlAlto seleccion={leerArea} elegido={elegido && { ...elegido, limpiar: limpiarArea }} condiciones={CONDICIONES['Dental assessment']}>
       <div ref={setLienzo} className={cn('relative flex h-full min-w-0 flex-col items-center gap-3 overflow-x-auto p-4', TARJETA_PANEL, LIENZO_CHART)} data-examen>
         <OdontogramEmbed vista="odontogram" controlesAbiertos={false} onCerrarControles={() => {}} accionesBarra={<BotoneraDientes raiz={lienzo} />} />
       </div>

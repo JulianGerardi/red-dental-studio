@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { CapaActiva } from '@/lib/movimiento'
@@ -19,6 +20,8 @@ export function ClinicalToolbar({
   if ((EXAMENES as readonly string[]).includes(pestana)) { ultimo.current.exams = pestana; juego.current = 'exams' }
   if ((REGISTROS as readonly string[]).includes(pestana)) { ultimo.current.records = pestana; juego.current = 'records' }
   const items: readonly Pestana[] = juego.current === 'records' ? REGISTROS : EXAMENES
+  const tira = useRef<HTMLDivElement>(null)
+  useTiraDeslizable(tira, '[aria-current="page"]', pestana)
 
   return (
     <div className="flex items-center gap-[10.64px]">
@@ -37,7 +40,7 @@ export function ClinicalToolbar({
 
       {/* Las opciones del switch y las pestañas miden lo mismo: 32 px, radio 8 y letra de 12 px; en desktop las pestañas
           se reparten el ancho hasta el borde de la card, en angosto scrollean (clinical-mode.md, 2026-11-28). */}
-      <div className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 py-1">
+      <div ref={tira} className="tira-desliza -mx-1 min-w-0 flex-1 overflow-x-auto px-1 py-1">
         {/* Todas blancas debajo; el azul de la elegida viaja con su texto (CapaActiva, README de movimiento). */}
         <div className="group/fila relative flex w-max items-center gap-2 lg:w-full">
           {items.map((p) => (

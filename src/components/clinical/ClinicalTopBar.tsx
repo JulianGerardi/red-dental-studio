@@ -26,8 +26,11 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { useModoTablet } from '@/lib/flotantesTablet'
 
 const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
+/* En tablet, Allergy primero: la alerta del sillón (clinical-mode.md, 2026-12-09). */
+const ORDEN_TABLET = ['allergies', 'medications', 'conditions', 'refs']
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 
 /* Exit usa la caja del botón expandible, con el texto siempre a la vista (clinical-mode.md, 2026-11-28). */
@@ -278,6 +281,8 @@ export function ClinicalTopBar({
 }) {
   const [flot, setFlot] = useState<Flot | null>(null)
   const [items, setItems] = useState(ITEMS_INICIALES)
+  const tablet = useModoTablet()
+  const contadores = tablet ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
   const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [nota, setNota] = useState(false)
   /* Complete Encounter cierra el encuentro y ofrece firmar la Clinical Note (Figma 4540:27072). Si el turno tiene
@@ -368,31 +373,49 @@ export function ClinicalTopBar({
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
     <div className="relative flex flex-wrap items-center gap-3 min-[1420px]:flex-nowrap">
-      {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
-      <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
-        <ChevronLeft className="size-[18px] shrink-0" />
-        <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
-      </Link>
-      <span className="h-8 w-px shrink-0 bg-line max-md:hidden" />
+      {/* Tablet: Exit en un botón de ícono y el paciente con sus constantes en dos líneas; la barra entra en una fila
+          (clinical-mode.md, 2026-12-09). */}
+      {tablet ? (
+        <>
+          <Link to={volverA} aria-label="Exit Clinical Mode" className={buttonClasses({ variant: 'secondary', size: 'lg', iconOnly: true, className: 'rounded-lg' })}>
+            <ChevronLeft />
+          </Link>
+          <dl className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <dt className="sr-only">Patient</dt>
+            <dd className="truncate text-[15px] leading-tight font-semibold text-ink">{paciente}</dd>
+            <dt className="sr-only">Age, sex, height and weight</dt>
+            <dd className="truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+          </dl>
+        </>
+      ) : (
+        <>
+          {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
+          <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
+            <ChevronLeft className="size-[18px] shrink-0" />
+            <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
+          </Link>
+          <span className="h-8 w-px shrink-0 bg-line max-md:hidden" />
 
-      {/* El paciente va con sus constantes, con la misma forma de rótulo y valor. */}
-      <dl className="flex shrink-0 items-center gap-3 max-md:flex-wrap">
-        {/* Sin avatar (clinical-mode.md, 2026-11-28). */}
-        <div className="flex flex-col">
-          <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">Patient</dt>
-          <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{paciente}</dd>
-        </div>
-        {CONSTANTES.map((c) => (
-          <div key={c.valor} className="flex flex-col">
-            <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">{ROTULO[c.icono]}</dt>
-            <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{c.valor}</dd>
-          </div>
-        ))}
-      </dl>
+          {/* El paciente va con sus constantes, con la misma forma de rótulo y valor. */}
+          <dl className="flex shrink-0 items-center gap-3 max-md:flex-wrap">
+            {/* Sin avatar (clinical-mode.md, 2026-11-28). */}
+            <div className="flex flex-col">
+              <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">Patient</dt>
+              <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{paciente}</dd>
+            </div>
+            {CONSTANTES.map((c) => (
+              <div key={c.valor} className="flex flex-col">
+                <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">{ROTULO[c.icono]}</dt>
+                <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{c.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
       <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
       {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
-      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">{CONTADORES.map(contadorBoton)}</span>
+      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">{contadores.map(contadorBoton)}</span>
 
       <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
         <span className="flex shrink-0 items-center gap-2">{pastillas}</span>

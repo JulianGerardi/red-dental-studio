@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import {
-  BellDot, ChevronDown,
+  BellDot, Bot, ChevronDown, UserRound,
   CircleUserRound, CreditCard, CircleHelp, Info, LogOut, EyeOff, ArrowRight, CheckCheck, Moon, Sun,
 } from 'lucide-react'
 import { LocationSelector } from './LocationSelector'
@@ -21,6 +21,11 @@ import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import { inicialesDe, nombreDe, usePerfil } from '@/data/perfil'
+import { useHelp } from '@/components/help/HelpProvider'
+import { setPacientesAbierto, useModoTablet, usePacientesAbierto } from '@/lib/flotantesTablet'
+
+/* Botón de ícono del Topbar (campana y, en tablet, Patients y Confibot): 28 con mouse, 40 con dedo. */
+const BOTON_TOPBAR = 'relative flex shrink-0 items-center justify-center rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink pointer-coarse:p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
 
 /* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco. Sin buscador global desde el
    2026-11-30 (header-sidebar.md). */
@@ -43,7 +48,7 @@ export function Topbar({
   onMarcarTodasLeidas?: () => void
 }) {
   return (
-    <header className="h-16 shrink-0 bg-surface sm:pr-6">
+    <header className="h-16 shrink-0 bg-surface sm:pr-6 md:max-xl:pr-0">
       {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4 md:px-6')}>
       {/* El saludo a la izquierda; la location, la campana y el perfil a la derecha (header-sidebar.md, 2026-11-30).
@@ -73,6 +78,7 @@ export function Topbar({
         <span className="hidden shrink-0 md:block">
           <LocationSelector />
         </span>
+        <FlotantesTablet />
         <Campana items={notificaciones} ocultas={ocultasDelBanner} onVolverAlBanner={onVolverAlBanner} onAbrir={onAbrirNotificacion} onMarcarTodasLeidas={onMarcarTodasLeidas} />
       </div>
 
@@ -87,6 +93,35 @@ export function Topbar({
   )
 }
 
+
+/* En tablet los disparadores de Patients y Confibot dejan el borde derecho, donde tapaban contenido, y vienen acá; sus
+   paneles se despliegan debajo (lib/flotantesTablet; README, Responsive · tablet, 2026-12-09). */
+function FlotantesTablet() {
+  const tablet = useModoTablet()
+  const pacientes = usePacientesAbierto()
+  const { confibotAbierto, openConfibot, closeConfibot } = useHelp()
+  if (!tablet) return null
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      <button
+        type="button" data-pacientes-toggle aria-expanded={pacientes} title="Currently being seen"
+        aria-label={pacientes ? 'Hide currently being seen list' : 'Open currently being seen'}
+        onClick={() => { setPacientesAbierto((v) => !v); closeConfibot() }}
+        className={cn(BOTON_TOPBAR, pacientes && 'bg-surface-muted text-ink')}
+      >
+        <UserRound className="size-5" />
+      </button>
+      <button
+        type="button" data-confibot-toggle aria-expanded={confibotAbierto} title="Confibot"
+        aria-label={confibotAbierto ? 'Hide Confibot chat' : 'Open Confibot'}
+        onClick={() => { if (confibotAbierto) closeConfibot(); else { setPacientesAbierto(false); openConfibot() } }}
+        className={cn(BOTON_TOPBAR, 'text-dash-blue', confibotAbierto && 'bg-surface-muted')}
+      >
+        <Bot className="size-5" />
+      </button>
+    </span>
+  )
+}
 
 /* Menú de cuenta (header-sidebar.md, 2026-09-08). Profile abre My profile, los datos de la persona (profile.md). */
 const CUENTA = [
@@ -173,7 +208,7 @@ export function Campana({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={sinLeer ? `Notifications (${sinLeer} unread)` : 'Notifications'}
-        className="relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
+        className={BOTON_TOPBAR}
       >
         <BellDot className="size-5" />
         <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso className="absolute -top-0.5 -right-0.5" />
