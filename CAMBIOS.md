@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
-### Permisos: cómo se ve lo que el usuario no puede hacer (CON-4218, CON-4131)
+### Permisos: cómo se ve lo que el usuario no puede hacer (CON-4218, CON-4131, [#366](https://github.com/JulianGerardi/red-dental-studio/pull/366))
 - Nuevo `src/lib/permisos.ts`: la política `canX` de la guía (`motivoDe`: sin dato se permite, `value: false` apaga con el
   `message`), `usePermiso(grant, mensaje)` → `{ cargando, permitido, motivo }` con *Loading permissions...* y el error, y
   `avisoDe` para los avisos (nunca mientras carga). Los grants del usuario mock dependen de la Location elegida
