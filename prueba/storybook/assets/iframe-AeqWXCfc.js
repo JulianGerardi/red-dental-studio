@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BZER-g1t.js";e();
