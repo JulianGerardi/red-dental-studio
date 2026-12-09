@@ -300,6 +300,12 @@ export default function Dashboard() {
     return { encounter: t?.enCurso ? 'In progress' : t?.completado ? 'Fulfilled' : null, iniciar: false }
   }
 
+  /* El motivo y la visita linkeada salen del turno de la agenda: la sala de espera y las salas muestran una copia. */
+  const motivoYVisita = (a: Appointment) => {
+    const t = dia.appointments.find((x) => claveTurno(x) === claveTurno(a)) ?? a
+    return { motivo: t.motivo, visita: t.visita }
+  }
+
   /* Los números salen de las listas del día, no de un mock aparte. Los ⓘ, de la propuesta v3 confirmados en Jira: CON-3912,
      CON-4178 y CON-2813 (dashboard.md, 2026-11-24). */
   const stats: Stat[] = useMemo(() => {
@@ -529,6 +535,7 @@ export default function Dashboard() {
         <PatientDetailsPopover
           key={`${selected.id ?? selected.appt.name}-${selected.rect.top}`}
           {...estadoVisita(selected.appt)}
+          {...motivoYVisita(selected.appt)}
           name={selected.appt.name}
           initials={selected.appt.initials}
           anchor={selected.rect}

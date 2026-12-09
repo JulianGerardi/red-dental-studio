@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { createPortal } from 'react-dom'
 import {
-  ChevronDown, Play, AArrowUp, ClipboardList, Smartphone, Eye, FileCheck2,
+  ChevronDown, Play, AArrowUp, ClipboardList, Smartphone, Eye, FileCheck2, Calendar,
   IdCard, Weight,
   type LucideIcon,
 } from 'lucide-react'
@@ -14,6 +14,7 @@ import { ICONO_DATO, TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } f
 import { Button, buttonClasses } from '@/components/ui/button'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { PLANES, VISITAS } from '@/components/scheduling/NewAppointmentModal'
 
 /* Figma 4430:57474 — rediseño del popup del paciente (357×488).
    Ya no es la tarjeta con barra azul y avatar montado: ahora es una card
@@ -39,19 +40,6 @@ const FILAS: Fila[] = [
   { icon: FileCheck2, label: 'Primary insurance plan', value: 'Osde' },
 ]
 
-/* Los ocho del plan. La tabla los muestra todos, con scroll: no hay "+N". */
-const PROCEDIMIENTOS = [
-  'D0274 – Bitewings – four radiographic images',
-  'D0120 – Periodic oral evaluation',
-  'D1110 – Prophylaxis – adult',
-  'D0210 – Intraoral complete series',
-  'D2740 – Crown – porcelain/ceramic',
-  'D6010 – Surgical placement of implant body',
-  'D4341 – Periodontal scaling and root planing',
-  'D9310 – Consultation',
-]
-
-
 const W_MAX = 360
 
 /* El color del estado del encounter, con los tonos de ui/pill. */
@@ -63,10 +51,16 @@ export function PatientDetailsPopover({
   anchor,
   encounter = 'Planned',
   iniciar = true,
+  motivo,
+  visita,
   onClose,
 }: {
   name: string
   initials: string
+  /** Reason for visit del turno. */
+  motivo?: string
+  /** Id de la visita linkeada; sin ella, "No linked visit" como en red (CON-3602). */
+  visita?: string
   /** Estado del encounter de la visita; null si todavía no hay (una cita Booked): sin pill. */
   encounter?: string | null
   /** Start Encounter sólo cuando el estado lo permite: encounter Planned (CON-4179). */
@@ -99,6 +93,7 @@ export function PatientDetailsPopover({
   /* La misma ficha que el detalle de Scheduling (ui/ficha-turno): barra del color del encounter al costado, cabecera con
      la ficha y Clinical Mode como íconos, datos en filas y Start encounter abajo (README, "Ficha del turno"). */
   const tono = encounter ? TONO_ENCOUNTER[encounter] ?? 'info' : 'info'
+  const v = VISITAS.find((x) => x.id === visita)
   return createPortal(
     <div
       ref={ref}
@@ -139,49 +134,47 @@ export function PatientDetailsPopover({
             <ClipboardList className={cn('mt-[3px]', ICONO_DATO)} />
             <span className="shrink-0 text-[13px] text-ink-muted">Reason for visit</span>
             <span className="ml-auto min-w-0 text-right text-[13px] leading-[1.4] text-ink">
-              Routine dental check-up appointment
+              {motivo}
             </span>
           </div>
 
-          <div className="px-3 py-2.5">
-            {/* El conteo dejó de ser pill: una pill marca un estado, y acá el
-                número sólo cuenta filas de la tabla que está justo abajo. La
-                negrita pasa al nombre de la visita, que es el dato. */}
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[13px] font-bold text-ink">Visit 1</span>
-              <span className="shrink-0 text-[11px] text-ink-muted">
-                {PROCEDIMIENTOS.length} Procedures
-              </span>
-            </div>
-            <p className="mt-0.5 text-[13px] text-ink">Comprehensive Implant Therapy</p>
-
-            {/* Misma tabla que Insurance y Documents: cabecera #f9f9f9 y filas
-                finas. Con scroll, así no hay ningún "+N" que no lleve a nada. */}
-            <div className="mt-2 overflow-hidden rounded-lg border border-line-row">
-              <div className={TABLA_MINI_ENCABEZADO}>
-                <span className="w-[52px] shrink-0">Code</span>
-                <span className="min-w-0 flex-1">Procedure</span>
+          {v ? (
+            <div className="px-3 py-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-bold text-ink">{v.name}</span>
+                <span className="shrink-0 text-[11px] text-ink-muted">
+                  {v.procedimientos.length} Procedures
+                </span>
               </div>
-              <div className="max-h-[132px] overflow-y-auto">
-                {PROCEDIMIENTOS.map((p) => {
-                  const [code, ...resto] = p.split(' – ')
-                  return (
-                    <div
-                      key={p}
-                      className={TABLA_MINI_FILA}
-                    >
-                      <span className="text-dash-blue w-[52px] shrink-0 font-medium">{code}</span>
-                      <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+              <p className="mt-0.5 text-[13px] text-ink">{PLANES[0]!.therapy}</p>
 
-            <p className="mt-2 text-right text-[13px] font-semibold text-ink">
-              Total: 1,270.00
-            </p>
-          </div>
+              {/* Misma tabla que Insurance y Documents, con scroll: ningún "+N" que no lleve a nada. */}
+              <div className="mt-2 overflow-hidden rounded-lg border border-line-row">
+                <div className={TABLA_MINI_ENCABEZADO}>
+                  <span className="w-[52px] shrink-0">Code</span>
+                  <span className="min-w-0 flex-1">Procedure</span>
+                </div>
+                <div className="max-h-[132px] overflow-y-auto">
+                  {v.procedimientos.map((p, i) => {
+                    const [code, ...resto] = p.split(' – ')
+                    return (
+                      <div key={`${p}-${i}`} className={TABLA_MINI_FILA}>
+                        <span className="text-dash-blue w-[52px] shrink-0 font-medium">{code}</span>
+                        <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <p className="mt-2 text-right text-[13px] font-semibold text-ink">Total: {v.total}</p>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-2.5">
+              <Calendar className={ICONO_DATO} />
+              <span className="text-[13px] text-ink-muted">No linked visit</span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col gap-2.5">

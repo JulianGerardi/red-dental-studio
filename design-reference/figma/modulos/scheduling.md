@@ -1027,4 +1027,4 @@ en el calendario", epic CON-3600) no tiene descripción.
 - Datos de ejemplo: `visita` en el turno (`'v1'`…, las visitas de New Appointment, ahora exportadas con `PLANES`); el caso
   es la terapia del plan. Noah James Smith (Booked) trae Visit 3 y Elias Aguirre (Fulfilled) Visit 1; en las agendas por
   clínica, uno de cada cuatro turnos. Editar el turno conserva su visita.
-- Pendiente: CON-3602, la visita linkeada en el Dashboard, no se miró en red.
+- CON-3602, la visita linkeada en el Dashboard: ver dashboard.md (2026-12-09).
