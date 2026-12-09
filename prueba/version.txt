@@ -1,1 +1,1 @@
-claude/visita-detalle 014e286df2e98218ba8071cc297b242dac8a438c
+claude/permisos-canx d131e40a7b4100475a20b6575b330670c5fb3247
