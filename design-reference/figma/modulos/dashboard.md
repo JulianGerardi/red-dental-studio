@@ -1464,3 +1464,24 @@ punto del turno *In progress* (`enCurso`) suma un halo azul (`dash-blue`) que sa
 - Uno por sala abierta, no por fila: el antecedente es *Currently being seen*, donde un `animate-ping` en cada avatar
   mareaba y se cambió por una respiración suave (`session-live`). Este va en la misma línea.
 - Hechos (tilde verde) y los que vienen (aro azul) quedan quietos. Con *reduce motion* no se anima.
+
+## CON-3602 · La ficha del paciente muestra la visita linkeada del turno (2026-12-09)
+
+Relevado en red (Dashboard → tocar el nombre de un turno en Rooms, 1 y 2/12/2026) y en la historia (diseño y captura de
+staging). En red las cards de Appointments y Rooms no muestran la visita; la muestra el popover del paciente:
+
+- Fila *Reason for Visit* con el motivo del turno.
+- Con visita: *Visit N* y *N Procedures*, el nombre del caso, la tabla Code / Procedure y *Total*. Sólo lectura.
+- Sin visita: una fila *No linked visit* con un ícono de calendario.
+
+Hasta hoy nuestra `PatientDetailsPopover` mostraba lo mismo para todos (Visit 1, 8 procedures, 1,270.00). Ahora:
+
+- `Appointment.visita` guarda el id de la visita (las `VISITAS` de Scheduling, como `CalendarEvent.visita` en CON-3698),
+  y el Dashboard pasa el motivo y la visita del turno de la agenda (`motivoYVisita`), también al abrirlo desde la sala
+  de espera.
+- Sólo lectura como red, sin el botón al Edit que tiene el detalle de Scheduling: para editar está *Edit appointment*
+  en el ⋮ de la card (decisión de Julián, 2026-12-09).
+- El total va con "$", como en la pestaña Treatment plan del Edit (red dice "Total: 0.00").
+- Mock: en el día de la demo, Noah James (v1), Henry Richardson (v3), Olivia Brooks (v4) y Gabriel Griffin (v5); en las
+  agendas generadas, uno de cada cuatro (`visitaCarga`). v2 no se usa: ya está linkeada a otro turno.
+- Pendiente: la story de `PatientDetailsPopover` sigue sin visita (muestra *No linked visit*) hasta documentar.

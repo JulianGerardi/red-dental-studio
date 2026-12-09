@@ -20,6 +20,8 @@ export type Appointment = {
   time: string
   /* Para qué viene: lo muestra la línea del día de cada sala (OperatoryCard). */
   motivo?: string
+  /* Id de la visita del plan linkeada (VISITAS de Scheduling); la muestra la ficha flotante (CON-3602). */
+  visita?: string
   /* Botón del pie. En el frame casi todas dicen "Check out" y una "Cancel"; Julián sumó "Check in" (2026-10-13). */
   accion?: AccionTurno
 }

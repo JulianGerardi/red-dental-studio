@@ -178,6 +178,19 @@ test('Tocar un turno abre la ficha flotante y Check in no', async ({ app, screen
   /* Una cita Booked todavía no tiene encounter: sin Start encounter (CON-4179). */
   await expect(screen.getByText('Start encounter')).toHaveCount(0)
   await expect(screen.getByText('Reason for visit')).toBeVisible()
+  /* Sin visita linkeada, lo dice como red (CON-3602). */
+  await expect(screen.getByText('No linked visit')).toBeVisible()
+})
+
+/* La ficha muestra el motivo y la visita linkeada de ese turno, con sus procedures y el total (CON-3602). */
+test('La ficha muestra la visita linkeada del turno', async ({ app, screen }) => {
+  await app.open('/')
+  await screen.getByText(/Dr\. Elena Martinez/).first().tap()
+  await expect(screen.getByRole('dialog', 'Details for Noah James')).toBeVisible()
+  await expect(screen.getByText('Visit 1')).toBeVisible()
+  await expect(screen.getByText('8 Procedures')).toBeVisible()
+  await expect(screen.getByText('Total: $1,270.00')).toBeVisible()
+  await expect(screen.getByText('No linked visit')).toHaveCount(0)
 })
 
 /* Start encounter sólo con el encounter Planned (Checked in); Waiting cuenta desde el check-in (CON-4178, CON-4179). */
