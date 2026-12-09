@@ -46,6 +46,8 @@ export type CalendarEvent = {
   provider: string
   room: string
   reason: string
+  /** La visita del plan linkeada al turno ('v1'…, las de New Appointment): el detalle la muestra (CON-3698). */
+  visita?: string
 }
 
 /* El Figma rotula los cuatro eventos "10:00 AM" aunque estén en franjas
@@ -60,8 +62,8 @@ export type CalendarEvent = {
 export const EVENTS: CalendarEvent[] = [
   { day: 1, start: 8.25,  duration: 2.5, patient: 'Maria Abril Viola', state: 'Check-in', provider: 'Dr. Elena Martinez', room: 'Operatory 2', reason: 'Routine cleaning appointment' },
   { day: 4, start: 8.25,  duration: 0.5, patient: 'John Smith', state: 'In progress', provider: 'Dr. Salgado', room: 'Operatory 1', reason: 'Prophylaxis - adult' },
-  { day: 4, start: 9.5,   duration: 1,   patient: 'Noah James Smith', state: 'Booked', provider: 'Dr. Emily Chen', room: 'Operatory 3', reason: 'Implant consultation' },
-  { day: 0, start: 13.0,  duration: 1,   patient: 'Elias Aguirre', state: 'Fulfilled', provider: 'Sarah Stone', room: 'Operatory 1', reason: 'Broken crown, in pain' },
+  { day: 4, start: 9.5,   duration: 1,   patient: 'Noah James Smith', state: 'Booked', provider: 'Dr. Emily Chen', room: 'Operatory 3', reason: 'Implant consultation', visita: 'v3' },
+  { day: 0, start: 13.0,  duration: 1,   patient: 'Elias Aguirre', state: 'Fulfilled', provider: 'Sarah Stone', room: 'Operatory 1', reason: 'Broken crown, in pain', visita: 'v1' },
 ]
 
 /* Franjas no disponibles (gris) del extremo derecho del frame. */
@@ -129,6 +131,8 @@ export const fmtExacta = (h: number) => {
    de cada uno y `duraciones` reparte el largo, así se pisan a medias como una agenda real. */
 const ESTADOS_MAX: ApptState[] = ['Booked', 'Booked', 'Check-in', 'Proposed', 'In progress', 'Fulfilled', 'No-show', 'Cancelled']
 const PROFESIONALES_MAX = ['Dr. Elena Martinez', 'Dr. Salgado', 'Dr. Emily Chen', 'Dr. Daniel Anderson', 'Sarah Stone']
+/* Uno de cada cuatro turnos trae una visita del plan linkeada (scheduling.md, 2026-12-09). */
+const VISITAS_MAX = ['v1', 'v3', 'v4', 'v5']
 const MOTIVOS_MAX = ['Routine cleaning appointment', 'Prophylaxis - adult', 'Implant consultation', 'Broken crown, in pain', 'Consultation', 'Filling']
 
 type Franjas = { aLaVez: number; desde: number; filas: number; paso: number; desfase?: number[]; duraciones: number[] }
@@ -145,6 +149,7 @@ const generar = (semilla: number, ...tramos: Franjas[]): EventoConFecha[] =>
           start: desde + fila * paso + (desfase[k] ?? 0), duration: duraciones[(fila + k) % duraciones.length]!,
           patient: nombreNumero(n), state: ESTADOS_MAX[n % ESTADOS_MAX.length]!, provider: PROFESIONALES_MAX[k % 5]!,
           room: `Operatory ${k + 1}`, reason: MOTIVOS_MAX[n % MOTIVOS_MAX.length]!, fecha,
+          ...(n % 4 === 1 && { visita: VISITAS_MAX[n % VISITAS_MAX.length]! }),
         }
       }).filter((e) => e.start + e.duration <= 18))
   }))

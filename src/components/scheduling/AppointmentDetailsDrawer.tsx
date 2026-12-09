@@ -4,7 +4,7 @@ import { BOTON_BORRAR, ICONO_DATO } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
+  Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil, CalendarCheck, ListChecks, ChevronRight,
 } from 'lucide-react'
 import { BLOCK_STYLE, FECHA_ANCLA, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
 import { AccionDelTurno, tieneAccion, type Destino } from './AccionDelTurno'
@@ -72,6 +72,8 @@ export function AppointmentDetailsDrawer({
   onDelete,
   onEdit,
   onEstado,
+  visita,
+  onVisita,
 }: {
   patient: string
   estado?: ApptState
@@ -90,6 +92,10 @@ export function AppointmentDetailsDrawer({
   onEdit?: () => void
   /** El paso que sigue del botón partido (Booked, Check in, Cancel, No-show, Waiting list), ya confirmado. */
   onEstado?: (destino: Destino, motivo?: string) => void
+  /** La visita del plan linkeada al turno (CON-3698): sin esto no hay bloque. */
+  visita?: { nombre: string; caso: string; procedimientos: number }
+  /** Abre Edit Appointment en la pestaña Treatment plan. */
+  onVisita?: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const chico = useEsChico()
@@ -220,6 +226,33 @@ export function AppointmentDetailsDrawer({
           <FichaFila icono={ClipboardList}>{reason}</FichaFila>
           <FichaFila icono={Activity}>Encounter open</FichaFila>
         </div>
+
+        {/* La visita linkeada, como en red, y como botón al Edit en Treatment plan (scheduling.md, 2026-12-09). */}
+        {visita && (
+          <button
+            type="button"
+            aria-disabled={!editable || undefined}
+            aria-label={`${visita.nombre}, ${visita.caso}, ${visita.procedimientos} ${visita.procedimientos === 1 ? 'procedure' : 'procedures'}. ${editable ? 'Edit linked visit' : BLOQUEO_EDITAR}`}
+            onClick={() => (editable ? onVisita?.() : aviso.info(BLOQUEO_EDITAR))}
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-lg bg-surface-muted px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+              editable ? 'transition-colors hover:bg-line-row' : 'cursor-not-allowed',
+            )}
+          >
+            <CalendarCheck className={ICONO_DATO} />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-ink">{visita.nombre}</span>
+                <Pill tone="info" size="sm" className="shrink-0 gap-1">
+                  <ListChecks className="size-3" aria-hidden />
+                  {visita.procedimientos} {visita.procedimientos === 1 ? 'procedure' : 'procedures'}
+                </Pill>
+              </span>
+              <span className="mt-0.5 block truncate text-[11px] text-ink-medium">{visita.caso}</span>
+            </span>
+            {editable && <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />}
+          </button>
+        )}
 
         <Alert tone="warning" title="Guarantor not assigned" />
 

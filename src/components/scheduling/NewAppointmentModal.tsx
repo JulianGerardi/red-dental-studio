@@ -63,7 +63,7 @@ const providerChips = (nombre: string): ChipPersona[] | undefined => {
   return e && [{ label: 'Role', value: e.cargo, tone: 'neutral' }, { label: 'Email', value: e.email }]
 }
 
-const VISITAS: Visita[] = [
+export const VISITAS: Visita[] = [
   {
     id: 'v1', name: 'Visit 1', total: '$1,270.00',
     procedimientos: [
@@ -115,7 +115,7 @@ const VISITAS: Visita[] = [
    escritos a mano, agregar una visita dejaba el plan diciendo "2 Visits". */
 const TOTAL_PROCEDIMIENTOS = VISITAS.reduce((a, v) => a + v.procedimientos.length, 0)
 
-const PLANES: Plan[] = [
+export const PLANES: Plan[] = [
   { id: 'p1', estado: 'Accepted', date: '27, August 2025', doctor: 'Dr. Emily Chen', therapy: 'Comprehensive Implant Therapy', visitas: VISITAS.length, procedimientos: TOTAL_PROCEDIMIENTOS },
   { id: 'p2', estado: 'Inprogress', date: '27, August 2025', doctor: 'Dr. Emily Chen', therapy: 'Comprehensive Implant Therapy', visitas: VISITAS.length, procedimientos: TOTAL_PROCEDIMIENTOS },
 ]
@@ -135,6 +135,7 @@ export function NewAppointmentModal({
   pestanaInicial = 'General',
   inicial,
   operatorios,
+  visitaInicial,
   bloqueados = [],
   nota,
   onGuardar,
@@ -151,6 +152,8 @@ export function NewAppointmentModal({
   pestanaInicial?: Pestana
   /** Las salas que se pueden elegir (las activas de la locación); sin esto, las de ejemplo. */
   operatorios?: string[]
+  /** La visita del plan ya linkeada al turno: Treatment plan arranca con ella elegida. */
+  visitaInicial?: string
   /** Los datos con que arranca: el turno a editar o la solicitud a agendar. */
   inicial?: DatosTurno
   /** Recibe los valores al guardar. Si devuelve true, ya mostró su propio
@@ -169,7 +172,7 @@ export function NewAppointmentModal({
   /* Al editar no se marca ASAP solo: el turno ya existe y no lo traía. */
   const [asap, setAsap] = useState(!edicion)
   const [plan, setPlan] = useState('p1')
-  const [visita, setVisita] = useState('v1')
+  const [visita, setVisita] = useState(visitaInicial ?? 'v1')
   const elegida = VISITAS.find((v) => v.id === visita)
   /* La pregunta de mover la visita, abierta sobre el drawer. */
   const [moviendo, setMoviendo] = useState(false)

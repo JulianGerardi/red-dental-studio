@@ -1010,3 +1010,21 @@ agenda llena (Abril) los turnos son de 45 min (47 px) y sólo entraban hora y no
   alta (dos chips + "+N more", como antes). La fila (lista del día en el celular y lista del "+N") suma el provider
   debajo del nombre, en 11 px gris. Room sólo en los bloques de Day y Week.
 
+
+## CON-3698 · Detalle del turno: la visita linkeada, como botón al Edit (2026-12-09)
+
+Julián: *"en la parte de scheduling dice visit 1 y 2 procedure ... por ahí deberíamos agregar ese botón"*. En red, el
+detalle de un turno con visita del plan linkeada suma, debajo de provider, room, motivo y encounter, una caja gris con
+ícono de calendario, "Visit 1", el caso ("testing betsy") y un chip "3 procedures" (de 33 turnos de noviembre, 5 la
+tenían). En red no hace nada al tocarlo; su Edit tiene el paso 2 "Link to treatment plan visit". CON-3698 ("Linked visit
+en el calendario", epic CON-3600) no tiene descripción.
+
+- **Decisión de Julián: botón al Edit.** Abre Edit Appointment en la pestaña *Treatment plan* con esa visita elegida
+  (`visitaInicial`). En Fulfilled, No-show y Cancelled se ve igual pero sin flecha, `aria-disabled`, y avisa lo mismo que
+  el lápiz (`BLOQUEO_EDITAR`).
+- Misma caja gris que la hora del turno; "Visit N" y el chip `Pill` info en el primer renglón, el caso abajo a todo el
+  ancho (con el chip al lado se cortaba "Comprehensive Im…").
+- Datos de ejemplo: `visita` en el turno (`'v1'`…, las visitas de New Appointment, ahora exportadas con `PLANES`); el caso
+  es la terapia del plan. Noah James Smith (Booked) trae Visit 3 y Elias Aguirre (Fulfilled) Visit 1; en las agendas por
+  clínica, uno de cada cuatro turnos. Editar el turno conserva su visita.
+- Pendiente: CON-3602, la visita linkeada en el Dashboard, no se miró en red.
