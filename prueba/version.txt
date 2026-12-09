@@ -1,1 +1,1 @@
-claude/permisos-storybook 349bc5065f4b7618e500bac209d725c83409eee4
+claude/tablet-ux 12abb1affde4b50c9976b6520480c67a80cf2c82
