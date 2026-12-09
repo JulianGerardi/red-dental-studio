@@ -1454,3 +1454,13 @@ agenda normal) `ShowMore` no armaba la caja, y abrir una sala estiraba la págin
 - Escritorio: la página no cambia de largo al filtrar ni al abrir. Tablet y celular: filtrar achica la caja y abrir la
   devuelve, como mucho, al alto que tenía sin filtro.
 - `OperatoryList` vuelve a manejar sola sus salas abiertas (se van `abiertas` / `onAbiertas`).
+
+## Rooms: el punto del turno en curso con halo (2026-12-09)
+
+Julián: *"los appointments activos se muestren con alguna animación los puntos"*. En la línea del día de cada sala, el
+punto del turno *In progress* (`enCurso`) suma un halo azul (`dash-blue`) que sale del aro y se apaga, cada 1,8 s
+(`@keyframes en-curso` en `index.css`).
+
+- Uno por sala abierta, no por fila: el antecedente es *Currently being seen*, donde un `animate-ping` en cada avatar
+  mareaba y se cambió por una respiración suave (`session-live`). Este va en la misma línea.
+- Hechos (tilde verde) y los que vienen (aro azul) quedan quietos. Con *reduce motion* no se anima.
