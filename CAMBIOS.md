@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
-### Scheduling: la visita linkeada del detalle como card interna
+### Scheduling: la visita linkeada del detalle como card interna ([#365](https://github.com/JulianGerardi/red-dental-studio/pull/365))
 - En el detalle del turno, "Visit N · caso · N procedures" deja la caja gris con pill azul: ahora es `TARJETA_INTERNA`
   con el calendario en `CAJA_ICONO`, *Visit N* en negrita con el conteo en gris a la derecha (sin pill, como en la ficha
   del Dashboard), el caso abajo y la flecha. Hover con el anillo azul (`anillo`); en turnos cerrados, sin flecha ni
