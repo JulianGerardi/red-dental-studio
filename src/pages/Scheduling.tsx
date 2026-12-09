@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Plus, CalendarCheck, Inbox } from 'lucide-react'
 import { AppointmentDetailsDrawer } from '@/components/scheduling/AppointmentDetailsDrawer'
 import { ViewMenu, VISTA_INICIAL, type VistaCalendario } from '@/components/scheduling/ViewFiltersPanel'
-import { NewAppointmentModal, type DatosTurno } from '@/components/scheduling/NewAppointmentModal'
+import { NewAppointmentModal, PLANES, VISITAS, type DatosTurno, type Pestana } from '@/components/scheduling/NewAppointmentModal'
 import { formatDMY } from '@/components/ui/date-picker'
 import {
   SOLICITUDES, datosDeSolicitud, fechaLegible, type Solicitud,
@@ -40,6 +40,11 @@ const PENDIENTES = false
 /* Cuánto mueven las flechas de la fecha en cada vista. */
 const PERIODO: Record<Vista, PeriodoFecha> = { Day: 'day', Week: 'week', Month: 'month' }
 
+/* La visita linkeada de un turno, con lo que muestra el detalle (CON-3698): nombre, caso del plan y procedimientos. */
+const visitaDe = (id?: string) => {
+  const v = VISITAS.find((x) => x.id === id)
+  return v && { nombre: v.name, caso: PLANES[0]!.therapy, procedimientos: v.procedimientos.length }
+}
 const agendaDe = (c: Carga) => (c === 'normal' ? EVENTOS_INICIALES : EVENTOS_DE_CARGA[c])
 
 export default function Scheduling() {
@@ -69,7 +74,7 @@ export default function Scheduling() {
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>(SOLICITUDES)
   const [agendando, setAgendando] = useState<Solicitud | null>(null)
   /* Edit appointment desde el detalle: el turno y lo que el drawer recibe cargado. */
-  const [editando, setEditando] = useState<{ ev: EventoConFecha; datos: DatosTurno } | null>(null)
+  const [editando, setEditando] = useState<{ ev: EventoConFecha; datos: DatosTurno; pestana?: Pestana } | null>(null)
 
   /* Los turnos se pueden arrastrar a otro día y hora. El Figma no lo muestra
      —es un frame estático— pero es lo que se espera de un calendario. */
@@ -155,14 +160,14 @@ export default function Scheduling() {
       date: formatDMY(ev.fecha), start: desde, end: hasta,
     }
   }
-  const abrirEdicion = (ev: EventoConFecha) => {
+  const abrirEdicion = (ev: EventoConFecha, pestana?: Pestana) => {
     setDetail(null)
-    setEditando({ ev, datos: datosDeEvento(ev) })
+    setEditando({ ev, datos: datosDeEvento(ev), pestana })
   }
   /* Guardar la edición (CON-3249): el turno se actualiza en su lugar. Si no se tocaron las horas, conserva las exactas
      (08:15 no pasa a 08:00 por guardar otro dato). */
   const guardarEdicion = (ev: EventoConFecha, inicial: DatosTurno, d: DatosGuardado) => {
-    const nuevo = construirEvento(d)
+    const nuevo = { ...construirEvento(d), visita: ev.visita }
     const mismasHoras = d.start === inicial.start && d.end === inicial.end
     const actualizado = marcarRecien(mismasHoras ? { ...nuevo, start: ev.start, duration: ev.duration } : nuevo)
     setEventos((prev) => prev.map((e) => (e === ev ? actualizado : e)))
@@ -335,12 +340,16 @@ export default function Scheduling() {
           onDelete={() => borrarTurno(detail.ev)}
           onEdit={() => abrirEdicion(detail.ev)}
           onEstado={(destino, motivo) => cambiarEstado(detail.ev, destino, motivo)}
+          visita={visitaDe(detail.ev.visita)}
+          onVisita={() => abrirEdicion(detail.ev, 'Treatment plan')}
         />
       )}
       {panel === 'new' && <NewAppointmentModal onGuardar={crearTurno} onClose={() => setPanel(null)} />}
       {editando && (
         <NewAppointmentModal
           edicion
+          pestanaInicial={editando.pestana}
+          visitaInicial={editando.ev.visita}
           inicial={editando.datos}
           onGuardar={(d) => guardarEdicion(editando.ev, editando.datos, d)}
           onClose={() => setEditando(null)}

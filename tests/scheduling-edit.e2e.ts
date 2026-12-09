@@ -48,3 +48,21 @@ test('el nombre del paciente en el detalle del turno abre su ficha', async ({ ap
   await screen.getByRole('dialog', /Appointment details for Noah James Smith/).getByRole('link', 'Noah James Smith').tap()
   await expect(screen.getByRole('link', 'Patients').first()).toBeVisible()
 })
+
+/* La visita linkeada en el detalle (CON-3698): botón al Edit en Treatment plan, con esa visita elegida
+   (scheduling.md, 2026-12-09). En un turno cerrado sólo avisa por qué no se edita. */
+test('la visita linkeada del detalle abre Edit en Treatment plan', async ({ app, screen }) => {
+  await app.open('/scheduling')
+  await screen.getByRole('button', /Noah James Smith/).first().tap()
+  await screen.getByRole('dialog', /Appointment details for Noah James Smith/).getByRole('button', /^Visit 3, .*3 procedures/).tap()
+  const drawer = screen.getByRole('dialog', 'Edit appointment')
+  await expect(drawer.getByRole('tab', 'Treatment plan')).toHaveAttribute('aria-selected', 'true')
+  await expect(drawer.getByRole('radio', /^Visit 3/)).toHaveAttribute('aria-checked', 'true')
+})
+
+test('en un turno cerrado, la visita linkeada no abre el Edit', async ({ app, screen }) => {
+  await app.open('/scheduling')
+  await screen.getByRole('button', /Elias Aguirre/).first().tap()
+  const visita = screen.getByRole('dialog', /Appointment details for Elias Aguirre/).getByRole('button', /^Visit 1, /)
+  await expect(visita).toHaveAttribute('aria-disabled', 'true')
+})
