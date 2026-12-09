@@ -3,6 +3,13 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-09
+
+### Dashboard: halo en el turno en curso de cada sala
+- En la línea del día de Rooms, el punto del turno *In progress* (`enCurso`) suma un halo azul que sale del aro y se apaga
+  cada 1,8 s (`@keyframes en-curso` en `index.css`, `motion-safe`). Uno por sala, no un ping por fila; hechos y los que
+  vienen quedan quietos. Ver dashboard.md, 2026-12-09.
+
 ## 2026-12-07
 
 ### Dashboard: Rooms con scroll interno también con el filtro puesto ([#361](https://github.com/JulianGerardi/red-dental-studio/pull/361))
