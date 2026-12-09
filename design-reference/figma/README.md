@@ -1530,3 +1530,68 @@ diferentes variaciones de agendas llenas". Cada clínica de Location trae su age
 - Scheduling: con turnos encadenados (Northgate) el grupo de solapados puede ser el día entero; el "+N" va uno por tramo
   de ocultos que se pisan, a su altura, no uno de punta a punta.
 - e2e y Storybook siguen con la normal (`sessionStorage` `carga=normal`).
+
+## Regla: permisos, cómo se ve lo que el usuario no puede hacer (2026-12-09)
+
+**CON-4218** (contrato del backend: cada registro trae `can*` con `{ value, message }`, y `currentUser.permissions(locationId)`
+da los grants sin registro) y **CON-4131** (revisar cómo se ve cada permiso que falta). Sale de la guía visual que pasó
+Julián (*Doc 05 — Permission-driven Actions*, `~/Desktop/doc-05-permissions-guide.html`): se aplica su funcionamiento con
+las piezas de la app. El tooltip es el nuestro (oscuro), no el celeste de la guía; los avisos, `ui/alert`.
+
+**Política** (`motivoDe` en `src/lib/permisos.ts`):
+
+| `canX` | Se ve |
+| --- | --- |
+| no viene (`undefined`) | habilitado, sin tooltip |
+| `value: true` | habilitado; sólo lo apaga un motivo del contexto (sin encuentro, el turno ya empezó) |
+| `value: false` | apagado, con `message` del backend en el tooltip (o *You do not have permission to perform this action.*) |
+
+**Grants sin registro** (crear, exportar, páginas `/new`): `usePermiso(grant, mensaje)` devuelve `{ cargando, permitido, motivo }`.
+
+| Estado | Botón | Aviso en la pantalla |
+| --- | --- | --- |
+| Cargando | apagado, *Loading permissions...* | ninguno: no es una negación |
+| Error al pedirlos | apagado, *Unable to verify permissions. Please try again.* | sí (fail closed) |
+| Con el grant | habilitado | ninguno |
+| Sin el grant | apagado, con su mensaje | sí, con el mismo mensaje |
+
+El aviso nunca lee el motivo crudo: `avisoDe(...accesos)` lo devuelve sólo cuando ya cargó y falta el permiso
+(`resolveCreateBannerMessage` de la guía).
+
+**Piezas** (todas con el motivo en el tooltip de `ConMotivo`, `ui/tooltip`):
+
+- `Button motivo` y `Switch motivo`: lo apagan y dicen por qué. `ConMotivo` pasa de ExamPanelHeader a `ui/tooltip`: lo usan
+  `MotivoSinEncuentro` y *Create new version* de Fee schedules, que tenían su copia.
+- Ítems del ⋮: el `motivo` de `ItemMenu` (ya existía). En Lab order, Prescription y Referral, *Edit* queda siempre (abre
+  la ficha de sólo lectura: alcanza con poder leer) y el resto se apaga sin `update`.
+- ⋮ que pide los permisos al abrir (fetch-on-open): `RowActionsMenu cargar` / `DataTable rowActionsLoad`. Spinner en el ⋮
+  y el menú se abre solo al llegar; si falla, toast de error y se reintenta en el próximo clic. Cambiar de Location vacía
+  la caché.
+- Formularios: `FormFooter saveMotivo` y, en las fichas clínicas, `AvisosFicha sinPermiso` (*Access denied* al crear,
+  *Update permission denied* al editar; reemplaza al *Read-only mode*). Sin permiso el botón de la izquierda dice *Back*.
+
+**El usuario mock** (`src/data/permisos.ts`): los grants dependen de la Location elegida, con los roles que muestra el
+selector. Cambiar de Location vuelve a pedirlos (400 ms de *Loading permissions...*). En el backend los grants de cuenta
+(Account) no dependen de la Location; en el mock, sí, para poder verlos.
+
+| Location | Rol | Le falta |
+| --- | --- | --- |
+| Abril, Alaska Medical, Northgate Clinic | Administrator | nada |
+| Bayside Dental | Dentist | editar la cuenta, exportar billing, catálogos del Ledger (adjustment types y payment methods) |
+| Riverside Care | Hygienist | lo de Bayside, más crear y mover Lab orders, Prescriptions y Referrals, crear procedimientos, postear y leer el Ledger |
+
+**Dónde se aplica** (las variantes A–E de la guía):
+
+- **A · ⋮ de una tabla** — Lab order, Prescription y Referral en Clinical Mode, el ⋮ de sus fichas y Pending Task del
+  Dashboard: fetch-on-open y transiciones apagadas sin `update`.
+- **B · botón partido** — ya cumplía: *Cancel* apagado con motivo cuando el turno empezó (`AccionDelTurno`). *Start
+  encounter* sólo para providers es un gate de rol, fuera de `canX` (guía, sección 5).
+- **C · crear desde un examen** — *Add Procedure* (`create.patientProcedure`). La app no tiene FAB: es el botón de la barra.
+- **D · botón suelto y switches** — *New lab order / prescription / referral*; *Export CSV* de Billing
+  (`Location.canExportBilling`); los switches de Settings › Ledger (sin grant, y *Insurance Write-off* es del sistema:
+  *System adjustment types cannot be deactivated.*).
+- **E · formularios** — E1, sólo Save apagado con aviso: las fichas de Lab order, Prescription y Referral. E2, todo de
+  sólo lectura: Settings › Account (*Read-only access*, campos apagados en un `fieldset`, Save con motivo).
+- **Ledger (3517)** — los tres botones de posteo apagados (Ledger del paciente y Billing con paciente, ahora la misma
+  `AccionesLedger`); sin `read.ledgerTransaction`, el aviso *Read permission denied* arriba y la tabla sigue a la vista,
+  como dice la guía.

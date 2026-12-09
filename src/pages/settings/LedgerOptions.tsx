@@ -7,13 +7,14 @@ import { FilterMenu } from '@/components/ui/filter-menu'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { Tabs } from '@/components/ui/tabs'
 import { Switch as SwitchUI } from '@/components/ui/switch'
+import { usePermiso } from '@/lib/permisos'
 
 /* Settings → Ledger. Figma 4293:57917.
    Ver design-reference/figma/modulos/settings-ledger.md. */
 
-export function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
+export function Switch({ on, onChange, label, motivo }: { on: boolean; onChange: () => void; label: string; motivo?: string }) {
   return (
-    <SwitchUI checked={on} onCheckedChange={() => onChange()} aria-label={label} />
+    <SwitchUI checked={on} onCheckedChange={() => onChange()} aria-label={label} motivo={motivo} />
   )
 }
 
@@ -24,11 +25,13 @@ type Ajuste = {
   categoria: 'Insurance' | 'Patient'
   direccion: 'Credit' | 'Charge'
   impacto: 'Production' | 'Collections'
+  /** Del sistema: el backend no deja desactivarlo (canDeactivate, guía de permisos). */
+  sistema?: boolean
 }
 
 const AJUSTES: Ajuste[] = [
   { id: 'a1', tipo: 'Insurance Adjustment', descripcion: 'Credit returned to the patient after', categoria: 'Insurance', direccion: 'Credit', impacto: 'Production' },
-  { id: 'a2', tipo: 'Insurance Write-off', descripcion: 'Balance the carrier will not pay', categoria: 'Insurance', direccion: 'Credit', impacto: 'Production' },
+  { id: 'a2', tipo: 'Insurance Write-off', descripcion: 'Balance the carrier will not pay', categoria: 'Insurance', direccion: 'Credit', impacto: 'Production', sistema: true },
   { id: 'a3', tipo: 'Courtesy Discount', descripcion: 'Goodwill discount applied at the desk', categoria: 'Patient', direccion: 'Credit', impacto: 'Collections' },
   { id: 'a4', tipo: 'Family Discount', descripcion: 'Discount for a second family member', categoria: 'Patient', direccion: 'Credit', impacto: 'Collections' },
   { id: 'a5', tipo: 'Late Cancellation Fee', descripcion: 'Charge for a visit cancelled same day', categoria: 'Patient', direccion: 'Charge', impacto: 'Production' },
@@ -73,6 +76,8 @@ export function SettingsLedgerOptions() {
   const [direccion, setDireccion] = useState('All')
   const [impacto, setImpacto] = useState('All')
   const [tipoMetodo, setTipoMetodo] = useState('All')
+  const editarAjustes = usePermiso('update.ledgerAdjustmentType', 'You do not have permission to update adjustment types.')
+  const editarMetodos = usePermiso('update.ledgerPaymentMethod', 'You do not have permission to update payment methods.')
   const [apagados, setApagados] = useState<string[]>([])
 
   const alternar = (id: string) =>
@@ -135,7 +140,7 @@ export function SettingsLedgerOptions() {
               { key: 'categoria', header: 'Category', width: 120, cell: (a) => a.categoria },
               { key: 'direccion', header: 'Direction', width: 120, hideOnTablet: true, cell: (a) => a.direccion },
               { key: 'impacto', header: 'Impact', width: 120, hideOnTablet: true, cell: (a) => a.impacto },
-              { key: 'enabled', header: 'Enabled', width: 80, cell: (a) => <Switch on={!apagados.includes(a.id)} onChange={() => alternar(a.id)} label={`Enable ${a.tipo}`} /> },
+              { key: 'enabled', header: 'Enabled', width: 80, cell: (a) => <Switch on={!apagados.includes(a.id)} onChange={() => alternar(a.id)} label={`Enable ${a.tipo}`} motivo={editarAjustes.motivo ?? (a.sistema ? 'System adjustment types cannot be deactivated.' : undefined)} /> },
             ]}
             rows={filas as Ajuste[]}
             rowKey={(a) => a.id}
@@ -151,7 +156,7 @@ export function SettingsLedgerOptions() {
               { key: 'estado', header: 'Status', width: 90, cell: () => 'Active' },
               /* El switch es un estado editable, no una acción: la columna se llama Enabled en las dos pestañas
                  (propuesta de consistencia, 2026-11-20). */
-              { key: 'enabled', header: 'Enabled', width: 80, cell: (m) => <Switch on={!apagados.includes(m.id)} onChange={() => alternar(m.id)} label={`Enable ${m.nombre}`} /> },
+              { key: 'enabled', header: 'Enabled', width: 80, cell: (m) => <Switch on={!apagados.includes(m.id)} onChange={() => alternar(m.id)} label={`Enable ${m.nombre}`} motivo={editarMetodos.motivo} /> },
             ]}
             rows={filas as Metodo[]}
             rowKey={(m) => m.id}

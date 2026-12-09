@@ -583,3 +583,9 @@ pestañas **All / Payments / Adjustments / Today** (`ui/tabs` sm, sin cantidades
 
 **A validar con usuarios:** si recepción usa *Today* como vista diaria; si es así, conviene que recuerde la última
 pestaña elegida.
+
+## Export CSV y posteos con permiso (2026-12-09)
+
+**CON-4218, CON-4057.** Regla en README, "Regla: permisos". *Export CSV* se apaga sin `export.billing` (Bayside Dental y
+Riverside Care) con *You don't have permission to export billing.*; el motivo de tener un paciente elegido pasó del
+`title` al tooltip. Los tres botones del paciente son ahora `AccionesLedger` (la misma del Ledger), con su permiso.

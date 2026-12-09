@@ -64,4 +64,24 @@ function TooltipContent({
   )
 }
 
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }
+/** Un control apagado con el motivo en un tooltip: el span recibe el hover y el foco, porque un control apagado no dispara
+    eventos. Sin motivo, el control queda como está (README, "Regla: permisos", 2026-12-09). */
+function ConMotivo({ motivo, side = "bottom", children }: {
+  motivo?: string
+  side?: React.ComponentProps<typeof TooltipPrimitive.Content>["side"]
+  children: React.ReactElement
+}) {
+  if (!motivo) return children
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="inline-flex rounded-md *:flex-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">{children}</span>
+        </TooltipTrigger>
+        <TooltipContent side={side} className="max-w-[260px] leading-snug">{motivo}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+
+export { ConMotivo, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }

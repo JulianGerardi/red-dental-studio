@@ -124,8 +124,11 @@ export function BotonDocumento({ registro, onAccion }: { registro: PendingTask; 
 
 /** Los avisos de arriba de la ficha, iguales en Lab order, Prescription y Referral: por qué no se puede editar (fuera de
  *  Pending: CON-2218, CON-2354, CON-2323) y, al guardar con faltantes, el de Jira. */
-export function AvisosFicha({ editable, nombre, incompleto, error }: {
+export function AvisosFicha({ editable, nombre, incompleto, error, sinPermiso, nuevo }: {
   editable: boolean
+  /** El motivo cuando el usuario no tiene permiso de crear o actualizar: reemplaza al aviso de sólo lectura. */
+  sinPermiso?: string
+  nuevo?: boolean
   /** "lab order", "prescription", "referral". */
   nombre: string
   /** Se intentó guardar con campos obligatorios vacíos. */
@@ -137,7 +140,8 @@ export function AvisosFicha({ editable, nombre, incompleto, error }: {
   useEffect(() => { if (incompleto || error) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [incompleto, error])
   return (
     <>
-      {!editable && <Alert tone="warning" title="Read-only mode">{`This ${nombre} cannot be edited because it is not in an editable state.`}</Alert>}
+      {sinPermiso && <Alert tone="warning" title={nuevo ? 'Access denied' : 'Update permission denied'}>{sinPermiso}</Alert>}
+      {!editable && !sinPermiso && <Alert tone="warning" title="Read-only mode">{`This ${nombre} cannot be edited because it is not in an editable state.`}</Alert>}
       {(incompleto || error) && (
         <div ref={ref} className="scroll-mt-4">
           <Alert tone="danger" title={incompleto ? 'Uncompleted fields' : 'Check the form'}>

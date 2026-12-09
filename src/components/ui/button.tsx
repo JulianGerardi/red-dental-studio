@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ConMotivo } from '@/components/ui/tooltip'
 
 /* Botón estándar de la app. Cada variante es el look más usado en el código
    para ese tipo de botón, y los tamaños son las tres alturas más usadas
@@ -44,6 +45,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   iconOnly?: boolean
   /** Muestra un spinner y deshabilita el botón mientras dura la acción. */
   loading?: boolean
+  /** Por qué no se puede (sin permiso, o el estado no lo deja): lo apaga y lo dice en un tooltip. */
+  motivo?: string
 }
 
 /** Las clases del botón, para dar el mismo aspecto a un link (`<Link>`). */
@@ -62,18 +65,20 @@ export function buttonClasses({ variant = 'primary', size = 'lg', iconOnly, clas
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'lg', iconOnly, loading, disabled, children, type = 'button', ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className={buttonClasses({ variant, size, iconOnly, className })}
-      {...props}
-    >
-      {loading && <Loader2 className="animate-spin" aria-hidden />}
-      {loading && iconOnly ? null : children}
-    </button>
+  ({ className, variant = 'primary', size = 'lg', iconOnly, loading, disabled, motivo, children, type = 'button', ...props }, ref) => (
+    <ConMotivo motivo={motivo}>
+      <button
+        ref={ref}
+        type={type}
+        disabled={disabled || loading || !!motivo}
+        aria-busy={loading || undefined}
+        className={buttonClasses({ variant, size, iconOnly, className })}
+        {...props}
+      >
+        {loading && <Loader2 className="animate-spin" aria-hidden />}
+        {loading && iconOnly ? null : children}
+      </button>
+    </ConMotivo>
   ),
 )
 Button.displayName = 'Button'

@@ -16,6 +16,8 @@ import { CUENTAS, ESTADO_TONO as ESTADO_TONO_CUENTA } from '@/pages/settings/Acc
 import { Tabs } from '@/components/ui/tabs'
 import { Avatar } from '@/components/ui/avatar'
 import { StatCard } from '@/components/ui/stat-card'
+import { Alert } from '@/components/ui/alert'
+import { avisoDe, usePermiso } from '@/lib/permisos'
 
 /* Settings → Account. Calcado de red.dev.confidentally.com/settings/account
    -la referencia de flujo real, no el Figma-, tab por tab, tras poder
@@ -101,6 +103,9 @@ export function SettingsAccount() {
   const [duenioDomicilio, setDuenioDomicilio] = useState({ linea1: '', linea2: '', pais: '', region: '', ciudad: '', cp: '' })
 
   const sinDuenio = !!cuenta && cuenta.duenos === '—'
+  /* Sin update.account, todo de sólo lectura: aviso arriba, campos apagados y Save con el motivo (README, "Regla: permisos"). */
+  const editar = usePermiso('update.account', 'You do not have permission to update account settings.')
+  const sinPermiso = avisoDe(editar)
 
   return (
     <div className={PADDING_PAGINA}>
@@ -109,7 +114,9 @@ export function SettingsAccount() {
 
       <Tabs size="sm" className="mt-4" aria-label="Account sections" tabs={TABS} value={tab} onChange={setTab} />
 
-      <div className="mt-4 flex flex-col gap-4">
+      {sinPermiso && tab !== 'Subscription' && <Alert tone="warning" title="Read-only access" className="mt-4">{sinPermiso}</Alert>}
+
+      <fieldset disabled={!!sinPermiso && tab !== 'Subscription'} className="mt-4 flex min-w-0 flex-col gap-4">
         {tab === 'Information' && (
           <>
             <Card title="General information">
@@ -282,7 +289,7 @@ export function SettingsAccount() {
             )}
           </>
         )}
-      </div>
+      </fieldset>
 
       {/* Subscription es de lectura: sin Cancel / Save debajo de la tabla, como Billing en Employee (settings-accounts.md, 2026-11-25). */}
       {tab !== 'Subscription' && (
@@ -290,6 +297,7 @@ export function SettingsAccount() {
           <FormFooter
             onCancel={() => aviso.info('Changes discarded.')}
             onSave={() => aviso.ok('Account information saved.')}
+            saveMotivo={editar.motivo}
           />
         </div>
       )}

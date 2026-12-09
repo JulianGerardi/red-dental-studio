@@ -6,7 +6,7 @@ import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
 import { SearchInput } from '@/components/ui/search-input'
-import { elegirSede } from '@/data/cargaMaxima'
+import { setSede, useSede } from '@/lib/permisos'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
 
@@ -110,7 +110,8 @@ export function LocationSelector({ locations = LOCATIONS }: {
   locations?: Location[]
 }) {
   const [open, setOpen] = useState(false)
-  const [actual, setActual] = useState(locations[0].name)
+  const { sede } = useSede()
+  const actual = locations.some((l) => l.name === sede) ? sede : locations[0].name
   const [favoritas, setFavoritas] = useState<string[]>([locations[0].name])
   const [q, setQ] = useState('')
   const ref = useRef<HTMLDivElement>(null)
@@ -152,8 +153,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
     setOpen(false)
     setQ('')
     if (loc.name === actual) return
-    setActual(loc.name)
-    elegirSede(loc.name)
+    setSede(loc.name)
     aviso.ok(`Switched to ${loc.name} - ${loc.ciudad}.`)
   }
 
