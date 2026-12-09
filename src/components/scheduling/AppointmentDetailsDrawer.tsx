@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils'
 import { useEffect, useId, useRef, useState } from 'react'
-import { BOTON_BORRAR, ICONO_DATO } from '@/lib/estilos'
+import { BOTON_BORRAR, CAJA_ICONO, ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil, CalendarCheck, ListChecks, ChevronRight,
+  Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil, CalendarCheck, ChevronRight,
 } from 'lucide-react'
 import { BLOCK_STYLE, FECHA_ANCLA, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
 import { AccionDelTurno, tieneAccion, type Destino } from './AccionDelTurno'
@@ -235,20 +235,21 @@ export function AppointmentDetailsDrawer({
             aria-label={`${visita.nombre}, ${visita.caso}, ${visita.procedimientos} ${visita.procedimientos === 1 ? 'procedure' : 'procedures'}. ${editable ? 'Edit linked visit' : BLOQUEO_EDITAR}`}
             onClick={() => (editable ? onVisita?.() : aviso.info(BLOQUEO_EDITAR))}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-lg bg-surface-muted px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
-              editable ? 'transition-colors hover:bg-line-row' : 'cursor-not-allowed',
+              TARJETA_INTERNA,
+              'flex w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+              editable ? 'anillo [--anillo:var(--color-dash-blue)] transition-[outline-color,outline-offset]' : 'cursor-not-allowed',
             )}
           >
-            <CalendarCheck className={ICONO_DATO} />
+            {/* Card interna con caja de ícono, como un documento linkeado; el conteo en gris, como en la ficha del Dashboard (scheduling.md, 2026-12-09). */}
+            <span aria-hidden className={cn(CAJA_ICONO, 'size-8')}><CalendarCheck className="size-4" /></span>
             <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2">
+              <span className="flex items-baseline justify-between gap-2">
                 <span className="text-[13px] font-semibold text-ink">{visita.nombre}</span>
-                <Pill tone="info" size="sm" className="shrink-0 gap-1">
-                  <ListChecks className="size-3" aria-hidden />
+                <span className="shrink-0 text-[11px] text-ink-muted">
                   {visita.procedimientos} {visita.procedimientos === 1 ? 'procedure' : 'procedures'}
-                </Pill>
+                </span>
               </span>
-              <span className="mt-0.5 block truncate text-[11px] text-ink-medium">{visita.caso}</span>
+              <span className="mt-0.5 block truncate text-[12px] text-ink-medium">{visita.caso}</span>
             </span>
             {editable && <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />}
           </button>
