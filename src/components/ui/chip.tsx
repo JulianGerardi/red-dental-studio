@@ -29,7 +29,7 @@ export function Chip({ children, onRemove, removeLabel, disabled, className, ton
     <span
       title={title}
       className={cn(
-        'inline-flex h-6 max-w-full items-center gap-1 rounded-full pl-2.5 text-[12px] font-medium',
+        'inline-flex h-6 max-w-full items-center gap-1 rounded-full pl-2.5 text-[12px] font-medium pointer-coarse:h-8',
         CHIP_TONES[tone],
         onRemove ? 'pr-1' : 'pr-2.5',
         disabled && 'opacity-60',
@@ -40,7 +40,7 @@ export function Chip({ children, onRemove, removeLabel, disabled, className, ton
       {onRemove && (
         <button
           type="button" aria-label={removeLabel ?? 'Remove'} onClick={onRemove} disabled={disabled}
-          className="flex size-4 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-dash-blue disabled:pointer-events-none"
+          className="flex size-4 shrink-0 items-center pointer-coarse:size-6 justify-center rounded-full transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-dash-blue disabled:pointer-events-none"
         >
           <X className="size-3" />
         </button>

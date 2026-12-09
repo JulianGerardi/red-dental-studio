@@ -449,9 +449,15 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Banner de notificaciones:** en tablet se pliega solo a los 8 s, una vez por sesión; los botones del banner, 36px
   con el dedo.
 - **Dashboard:** ver `modulos/dashboard.md` (2026-12-09).
+- **Barra de selección** (`ui/barra-seleccion`): con algo elegido en un gráfico, una barra fija al pie dice cuántos y
+  cuáles y trae Clear y las acciones a 44px. Hoy en los exámenes de Clinical Mode; sirve para cualquier selección
+  múltiple en tablet. Hasta 1279px.
+- **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
+  `modulos/clinical-mode.md` (2026-12-09).
 
 **A validar con usuarios:** si recepción encuentra Patients y Confibot en el Topbar sin la pestaña del borde; si el
-banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal.
+banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
+asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.
 
 ## Regla: Cancel y Save van siempre juntos
 
