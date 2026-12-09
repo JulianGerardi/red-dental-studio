@@ -1,8 +1,9 @@
 /* Permisos (canX). Ver design-reference/figma/README.md, "Regla: permisos". */
 import { clic, pasos } from './_util.mjs'
 
-/* Los permisos dependen de la Location y recargar vuelve a Abril: se elige desde la app y se navega sin recargar. */
-const sede = (nombre) => pasos(clic(/^Location:/), (p) => p.getByText(nombre, { exact: true }).first().click(), (p) => p.waitForTimeout(700))
+/* Los permisos dependen de la Location y recargar vuelve a Abril: se elige desde la app y se navega sin recargar.
+   Se espera a que se vaya el toast "Switched to …" (3 s) para que no entre en la primera pantalla del flujo. */
+const sede = (nombre) => pasos(clic(/^Location:/), (p) => p.getByText(nombre, { exact: true }).first().click(), (p) => p.waitForTimeout(3600))
 const ir = (ruta) => async (p) => {
   await p.evaluate((r) => { history.pushState({}, '', r); dispatchEvent(new PopStateEvent('popstate')) }, ruta)
   await p.waitForTimeout(800)
