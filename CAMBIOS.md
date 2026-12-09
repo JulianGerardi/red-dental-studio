@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-09
 
+### Scheduling: la visita linkeada del detalle como card interna
+- En el detalle del turno, "Visit N · caso · N procedures" deja la caja gris con pill azul: ahora es `TARJETA_INTERNA`
+  con el calendario en `CAJA_ICONO`, *Visit N* en negrita con el conteo en gris a la derecha (sin pill, como en la ficha
+  del Dashboard), el caso abajo y la flecha. Hover con el anillo azul (`anillo`); en turnos cerrados, sin flecha ni
+  anillo. Ver scheduling.md, 2026-12-09.
+
 ### Dashboard: la ficha del paciente muestra la visita linkeada del turno (CON-3602, [#364](https://github.com/JulianGerardi/red-dental-studio/pull/364))
 - `PatientDetailsPopover` deja de mostrar la misma visita para todos: *Reason for visit* es el motivo del turno y, si
   tiene visita, *Visit N · N Procedures*, el caso, la tabla y el total; sin visita, *No linked visit* (como red). Sólo
