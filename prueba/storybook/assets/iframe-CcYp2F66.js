@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-BGpcsw-P.js";e();
