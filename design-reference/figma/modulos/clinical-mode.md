@@ -5725,11 +5725,14 @@ alineación y consistencia: sale del design system, sin comparativo de red.dev. 
 2. **Overview apilado (debajo de 1024): View Problem List primero**, arriba de Treatment plan, como en los exámenes; y
    hasta 1279 el botón lleva su texto (antes era sólo el ícono, suelto entre Treatment plan y el chart). En escritorio
    sigue el ícono solo.
-3. **Extraoral en dos filas de dos vistas** hasta 1279 (perfil + frente, nuca + perfil), con el ancho del gráfico
-   limitado a 560 px: cada cabeza mide como el dibujo de Intraoral. Antes las cuatro iban en una fila de ~130 px de alto.
-   Las regiones y los colores son los mismos (dos `RegionDiagram` con el mismo PNG y otro `viewBox`); cada forma va sólo
-   en la vista donde se ve, así no quedan botones duplicados fuera de cuadro. Una región que está en las dos filas (Left
-   posterior head) se marca en ambas.
+3. **Extraoral en grilla de 2 × 2** hasta 1279, con el gráfico limitado a 560 px: cada cabeza mide como el dibujo de
+   Intraoral (antes las cuatro iban en una fila de ~130 px de alto). Corrección de Julián el mismo día: "que las imágenes
+   queden una abajo de la otra perfectamente y un poco separadas". Cada vista es su propio `RegionDiagram` (mismo PNG,
+   otro `viewBox`; `VISTAS`), en dos columnas proporcionales al dibujo (660 : 1172): los perfiles en la primera y frente
+   y nuca en la segunda, que miden lo mismo de a pares, así cada vista cae justo debajo de la otra; 32 px entre columnas
+   y 40 px entre filas. Por eso la segunda fila va perfil izquierdo + nuca (en la fila única de escritorio el orden sigue
+   siendo perfil, frente, nuca, perfil). Regiones y colores, los mismos; cada forma va sólo en su vista y una región que
+   está en dos vistas (Left posterior head) se marca en ambas.
 4. **ROS y Physical:** Description crece con el texto (`field-sizing: content`) y debajo de 1024 arranca en dos
    renglones: antes el texto guardado y el placeholder se cortaban a la mitad. Negative / Positive (`CHIP_OPCION`, también
    las respuestas de Treatment) pasan a 36 px con el dedo. **Save a la derecha y `md`**, como el pie de Periodontal (era
