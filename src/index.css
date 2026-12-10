@@ -749,10 +749,7 @@ body { font-family: var(--font-sans); }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(button, a):hover > .lucide-sparkles { animation: chispa 520ms var(--ease-fluido); }
-  /* Las cruces de cerrar giran un cuarto de vuelta con el mouse encima y se achican al apretar. */
-  .lucide-x { transition: transform var(--duracion-lenta) var(--ease-fluido); }
-  :is(button, a):hover > .lucide-x { transform: rotate(90deg); }
-  :is(button, a):active > .lucide-x { transform: rotate(90deg) scale(.8); transition-duration: var(--duracion-rapida); }
+  /* Las cruces de cerrar no se mueven: llevan el tooltip "Close" (README de figma, 22; Julián, 2026-12-10). */
   :is(button, a):hover .lucide-star { transform: rotate(-14deg) scale(1.1); }
   .lucide-star { transition: transform var(--duracion-rapida) var(--ease-fluido); }
   /* Botones con flecha →: avanza y vuelve mientras el mouse está encima (los de `anillo` no). */

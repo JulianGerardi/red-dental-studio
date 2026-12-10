@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { ConNombre } from "@/components/ui/tooltip"
 
 /* Dialog: una ventana sobre la pantalla para confirmar o completar algo
    antes de seguir (confirmar un procedimiento, revisar un examen). Ver
@@ -80,17 +81,14 @@ function DialogContent({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-2 right-2"
-              iconOnly
-            >
-              <XIcon
-              />
-              <span className="sr-only">Close</span>
-            </Button>
-          </DialogPrimitive.Close>
+          <ConNombre nombre="Close">
+            <DialogPrimitive.Close data-slot="dialog-close" asChild>
+              <Button variant="ghost" className="absolute top-2 right-2" iconOnly>
+                <XIcon />
+                <span className="sr-only">Close</span>
+              </Button>
+            </DialogPrimitive.Close>
+          </ConNombre>
         )}
       </DialogPrimitive.Content>
     </DialogPortal>

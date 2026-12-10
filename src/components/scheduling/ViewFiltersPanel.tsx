@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ConNombre } from '@/components/ui/tooltip'
 import { ICONO_SUELTO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Radio } from './TreatmentPlanPicker'
 import { Avatar } from '@/components/ui/avatar'
@@ -174,9 +175,11 @@ export function ViewFiltersPanel({
         <div>
           <h2 id={idTitulo} className="text-[18px] leading-tight font-bold text-ink">View</h2>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className={cn(ICONO_SUELTO, '-mt-1 -mr-1 size-8')}>
-          <X className="size-5" />
-        </button>
+        <ConNombre nombre="Close">
+          <button type="button" onClick={onClose} aria-label="Close" className={cn(ICONO_SUELTO, '-mt-1 -mr-1 size-8')}>
+            <X className="size-5" />
+          </button>
+        </ConNombre>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-5 @2xl:px-6">

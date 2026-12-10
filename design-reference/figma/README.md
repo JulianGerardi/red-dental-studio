@@ -1328,8 +1328,8 @@ y frenada 4x), lo que se veía trabado era:
 
 **Cierres y despliegues (2026-11-30, mismo día):**
 
-22. **Las cruces de cerrar** giran un cuarto de vuelta con el mouse encima y se achican al apretar (toda `.lucide-x` dentro
-    de un botón o link, en `index.css`).
+22. **Las cruces de cerrar** no se mueven (giraban un cuarto de vuelta hasta el 2026-12-10; Julián pidió sacarlo) y llevan
+    el tooltip "Close" (`ConNombre`, `ui/tooltip`): drawer, dialog, panel View, toast, Confibot, coach mark y odontograma.
 23. **Drawer:** entra desde el borde derecho entero (240 ms) y sale hacia él (160 ms); sus secciones suben de a una detrás
     del panel (`desplegar`, 40 ms entre sí). Cada paso conserva su propia entrada.
 24. **La ficha del turno** (Dashboard y Scheduling): crece desde el borde de la card que la abrió, a la altura de su centro
