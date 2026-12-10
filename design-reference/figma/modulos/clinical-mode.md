@@ -5679,3 +5679,34 @@ de crear; el ⋮ de las tres tablas pide los permisos al abrir (spinner) y, sin 
 *You do not have permission to request this referral.* (y así cada acción). En la ficha, sin permiso: *Update permission
 denied* (o *Access denied* al crear) arriba, Save apagado con el motivo y *Back*. En los exámenes, *Add Procedure* se apaga
 sin `create.patientProcedure`. Para verlo: Location → Riverside Care.
+
+## Tablet: cabecera compacta, barra de selección y odontograma con el dedo (2026-12-09)
+
+Sin historia de Jira: es de layout y de toque (pedido de Julián con el video del iPad; tercera tanda de la propuesta,
+"seguí con Clinical Mode y el odontograma"). Mismos datos y acciones. Regla general en `figma/README.md` (Responsive ·
+Tablet táctil). No se pudo recorrer red.dev: la sesión no tenía `RED_DEV_EMAIL` / `RED_DEV_PASSWORD`.
+
+- **Cabecera en tablet (768–1279):** Exit pasa a un botón de ícono (44px con el dedo, `aria-label` *Exit Clinical
+  Mode*); el paciente va en dos líneas (nombre y `34 yrs · Male · 1.68 m · 85 kg`) y CC, TR y el botón del encuentro
+  quedan en esa misma fila. Los contadores, en la fila de abajo, con **Allergy primero** (como en la ficha del
+  paciente). De tres filas a dos: el examen empieza ~40px más arriba. Desde 1280, sin cambios.
+  - La propuesta mostraba Allergy en rojo: **no se hizo**, cambia el color de una pieza que ya existe; espera el ok.
+- **Barra de selección** (`ui/barra-seleccion`, pieza nueva aprobada en la propuesta): hasta 1279px, con algo elegido
+  aparece al pie una barra con cuántos y cuáles (*2 regions selected · Soft palate, Tongue*; *3 teeth selected · Teeth
+  3, 4, 5*; con un grupo, *Upper arch selected · 16 teeth*), Clear y Add Procedure / Add Condition a 44px. Abren los
+  mismos drawers. Sin nada elegido no aparece y las acciones de arriba siguen como siempre. La arma `ExamLayout` para
+  Extraoral, Intraoral, Dental assessment y Periodontal.
+- **Extraoral e Intraoral:** arriba del gráfico, las regiones elegidas como `ui/chip` (la X la saca) o la ayuda *Tap a
+  region to select it.*
+- **Odontograma, tocar suma:** con el dedo la librería abría una lupa por pieza con Select / Deselect (dos toques por
+  diente). Ahora el toque resuelve esa lupa ahí mismo (`BotoneraDientes`, listener de `touchend`): tocar suma la pieza y
+  volver a tocarla la saca. El toque largo sigue abriendo el menú de la librería. Con mouse, igual que antes
+  (Ctrl/Cmd + clic). La ayuda dice *Tap teeth to select them. Tap again to remove one.* y la de la librería se oculta.
+- **Menú Select** (hasta 1279px): arcadas, cuadrantes y Mouth entran en un desplegable con el nombre completo
+  (*Q1 · Upper right*…), que antes sólo explicaba un tooltip. Con un grupo elegido, el botón muestra su nombre en azul.
+- **Menú View** (hasta 1279px, Dental assessment): los cuatro interruptores de vista de la librería (Occlusal view,
+  Wisdom teeth, Bone, Pulp; el nombre es el `title` de la librería sin "visibility") pasan a un menú con tilde. El
+  quinto ícono era *Clear selection*, que ya está en la botonera. **Pendiente:** confirmar esos nombres contra red.dev.
+- El grupo elegido en la botonera pasó de estado local a un store (`seleccionChart`: `useGrupoChart`,
+  `useAreaElegida`), para que la barra y la botonera digan lo mismo.
+- Con el dedo, los segmentos de la botonera miden 40px y los chips 32 (la X, 24).

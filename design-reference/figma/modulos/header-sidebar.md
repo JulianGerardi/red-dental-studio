@@ -446,3 +446,9 @@ redondeado y el logo de Confidentally en negro".
 - **Favicons negros** (`favicon-negro.svg`, `favicon-negro-32.png`; los usan Emails, PDFs y Storybook): cuadrado blanco con
   las puntas redondeadas (radio 28 de 128) y la "C" negra oficial. `apple-touch-icon-negro.png` va con fondo blanco lleno
   porque iOS redondea solo.
+
+## Tablet: Patients y Confibot en el Topbar; sidebar expandido flota (2026-12-09)
+
+Detalle y porqué en `figma/README.md` (Responsive · Tablet táctil). De 768 a 1279: las pestañas flotantes del borde
+pasan a dos botones del Topbar (`FlotantesTablet`, estado en `lib/flotantesTablet`), con el panel colgado del Topbar
+(`DockFlotantes fijo`); el sidebar expandido va encima del contenido con fondo oscuro y se cierra al navegar.

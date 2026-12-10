@@ -872,3 +872,12 @@
     max-width: 100%;
   }
 }
+
+/* Tablet y celular, en los exámenes: las vistas van al menú View de la botonera y la ayuda la da la botonera
+   (clinical-mode.md, 2026-12-09). */
+@media (max-width: 1279px) {
+  [data-examen] .odonto-embed :is(#btnOcclView, #btnWisdomVisible, #btnBoneVisible, #btnPulpVisible, #btnSelectNoneChart) { display: none; }
+}
+@media (pointer: coarse) {
+  [data-examen] .odonto-embed .chart-hint { display: none; }
+}

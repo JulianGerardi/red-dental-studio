@@ -5,6 +5,8 @@ import { aviso } from '@/components/ui/toaster'
 import { ExamFindingsProvider, ExamLayout, useFindingsEstado } from './ExamLayout'
 import { RegionConditionDrawer, type RegionConditionDraft } from './dental/RegionConditionDrawer'
 import { textoDescriptores } from './dental/DescriptorFields'
+import { Chip } from '@/components/ui/chip'
+import { useMedia } from '@/lib/media'
 
 const HOY = '05/14/2026'
 
@@ -35,6 +37,8 @@ export function RegionExamInterno<R extends string>({ examen, diagrama }: { exam
   const [pending, setPending] = useState<R[]>([])
   const [open, setOpen] = useState(false)
   const estado = useFindingsEstado()!
+  const angosto = useMedia('(max-width: 1279px)')
+  const tactil = useMedia('(pointer: coarse)')
 
   function alternar(region: R) {
     setPending((prev) => (prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]))
@@ -86,6 +90,14 @@ export function RegionExamInterno<R extends string>({ examen, diagrama }: { exam
       regiones={{ elegidas: pending, quitar: (r) => alternar(r as R), limpiar: () => setPending([]), tipo: examen === 'Extraoral' ? 'Extraoral' : 'Intraoral' }}
     >
       <div className={cn('flex h-full flex-col justify-center p-6', TARJETA_PANEL, LIENZO_CHART)}>
+        {/* Tablet y celular: lo elegido a la vista, arriba del gráfico (clinical-mode.md, 2026-12-09). */}
+        {angosto && (
+          <div className="mb-3 flex min-h-7 flex-wrap items-center gap-2">
+            {pending.length
+              ? pending.map((r) => <Chip key={r} removeLabel={`Remove ${r}`} onRemove={() => alternar(r)}>{r}</Chip>)
+              : <span className="text-xs font-medium text-ink-muted">{tactil ? 'Tap' : 'Click'} a region to select it.</span>}
+          </div>
+        )}
         {diagrama({ pending, active: [...activas] as R[], onToggle: alternar })}
       </div>
 

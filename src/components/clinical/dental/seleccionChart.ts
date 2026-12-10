@@ -1,4 +1,5 @@
-import { getOdontogramSummary } from 'react-advanced-odontogram'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { clearSelection, getOdontogramSummary } from 'react-advanced-odontogram'
 import { UNIVERSAL_A_FDI } from './estadoOdontograma'
 
 /* Lo elegido en el chart (Dental assessment y Periodontal) es el "Selected area" de New Procedure y New Condition, como en
@@ -9,7 +10,9 @@ export type AreaElegida = { chips: string[]; piezas: number[]; grupo: GrupoChart
 
 let grupo: GrupoChart = null
 /** La botonera avisa qué eligió (Mouth, una arcada, un cuadrante); un clic en una pieza lo borra. */
-export const marcarGrupo = (g: GrupoChart) => { grupo = g }
+const oyentes = new Set<() => void>()
+export const marcarGrupo = (g: GrupoChart) => { grupo = g; oyentes.forEach((f) => f()) }
+export const useGrupoChart = () => useSyncExternalStore((f) => { oyentes.add(f); return () => { oyentes.delete(f) } }, () => grupo)
 
 const NOMBRE: Record<Exclude<GrupoChart, null>, string> = {
   mouth: 'Mouth', upper: 'Upper arch', lower: 'Lower arch', q1: 'Q1', q2: 'Q2', q3: 'Q3', q4: 'Q4',
@@ -36,3 +39,27 @@ export function piezasAusentes(): number[] {
   const lista = (getOdontogramSummary().missingList ?? '').split(':')[1] ?? ''
   return [...lista.matchAll(/\d+/g)].map((m) => Number(m[0]))
 }
+
+/** Lo elegido en el chart, al día: mira las piezas de la librería y el grupo de la botonera (barra de selección). */
+export function useAreaElegida(raiz: HTMLElement | null): AreaElegida {
+  const [area, setArea] = useState<AreaElegida>({ chips: [], piezas: [], grupo: null })
+  const g = useGrupoChart()
+  useEffect(() => {
+    if (!raiz) return
+    const leer = () => setArea((antes) => { const a = leerArea(); return JSON.stringify(a) === JSON.stringify(antes) ? antes : a })
+    leer()
+    const mo = new MutationObserver(leer)
+    mo.observe(raiz, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected'] })
+    return () => mo.disconnect()
+  }, [raiz, g])
+  return area
+}
+
+/** Cómo lo dice la barra: "3 teeth selected" y "Teeth 3, 4, 5"; con un grupo, su nombre. */
+export function textoArea(a: AreaElegida): { titulo: string; detalle: string } | null {
+  if (!a.grupo && !a.piezas.length) return null
+  if (a.grupo) return { titulo: `${NOMBRE[a.grupo]} selected`, detalle: `${a.piezas.length} teeth` }
+  return { titulo: `${a.piezas.length} ${a.piezas.length === 1 ? 'tooth' : 'teeth'} selected`, detalle: `${a.piezas.length === 1 ? 'Tooth' : 'Teeth'} ${a.piezas.join(', ')}` }
+}
+
+export const limpiarArea = () => { clearSelection(); marcarGrupo(null) }

@@ -12,7 +12,7 @@ import { OdontogramEmbed } from '@/components/clinical/OdontogramEmbed'
 import { ExamLayout } from './ExamLayout'
 import { BotoneraDientes } from './dental/BotoneraDientes'
 import { CONDICIONES } from './dental/condiciones'
-import { leerArea } from './dental/seleccionChart'
+import { leerArea, limpiarArea, textoArea, useAreaElegida } from './dental/seleccionChart'
 import { altoDental } from './dental/altoExamen'
 import { descartarBorrador, elegirExamen, empezarBorrador, examenElegido, guardarBorrador, listaExamenes } from './dental/examenesPerio'
 
@@ -68,6 +68,7 @@ function etiquetarPerio(raiz: HTMLElement) {
 
 export function PeriodontalExam() {
   const [lienzo, setLienzo] = useState<HTMLDivElement | null>(null)
+  const elegidoChart = textoArea(useAreaElegida(lienzo))
   const [examenes, setExamenes] = useState(listaExamenes)
   const [elegido, setElegido] = useState(examenElegido)
   const [arcada, setArcada] = useState<(typeof ARCADAS)[number]>('Maxilar')
@@ -119,7 +120,7 @@ export function PeriodontalExam() {
   }, [bloque])
 
   return (
-    <ExamLayout examen="Periodontal" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador}>
+    <ExamLayout examen="Periodontal" findingsAlAlto seleccion={leerArea} elegido={elegidoChart && { ...elegidoChart, limpiar: limpiarArea }} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador}>
       <div ref={setBloque} className="flex min-w-0 flex-col gap-3">
         {!borrador && (
           <Alert tone="info" title="To record findings, a periodontal exam must exist.">

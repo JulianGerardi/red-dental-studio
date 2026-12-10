@@ -2,6 +2,7 @@ import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Deslizador, useHoverFluido, useIndicadorEntreRutas } from '@/lib/movimiento'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
@@ -159,6 +160,8 @@ export function PatientSidePanel({
   const { estado: indicador, ir, viaje } = useIndicadorEntreRutas(lista, '[aria-current="page"]', `${section}${colapsado}`, 'menu-paciente')
   const hover = useHoverFluido(lista, '[data-fluido]')
   const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
+  /* En angosto la tira avisa de qué lado sigue y centra la sección activa (README, Responsive · tablet). */
+  useTiraDeslizable(lista, '[aria-current="page"]', section)
   const abrirInfo = () => {
     if (cierre.current) window.clearTimeout(cierre.current)
     setInfo(true)
@@ -292,11 +295,11 @@ export function PatientSidePanel({
 
       {/* Apilado el panel ocupa toda la pantalla antes del contenido. En
           angosto la nav pasa a una tira horizontal —con altura de toque real
-          y un degradado a la derecha que avisa que sigue— y los bloques de
+          y degradé del lado donde sigue (tira-desliza)— y los bloques de
           datos van a dos columnas. */}
       <div className="relative mt-3 lg:mt-0">
       <nav aria-label="Patient record" ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
-        'relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
+        'tira-desliza relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
         colapsado && 'lg:mt-2 lg:items-center lg:gap-1',
       )}>
         <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
@@ -332,11 +335,6 @@ export function PatientSidePanel({
           return <div key={key} className="contents">{conTooltip(key, item)}</div>
         })}
       </nav>
-      {/* Degradado que avisa que la tira sigue. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden"
-      />
       </div>
 
       {/* Por debajo de lg General y Contact van plegados: abiertos empujaban el título de la sección debajo del primer
