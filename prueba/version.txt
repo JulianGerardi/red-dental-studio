@@ -1,1 +1,1 @@
-claude/permisos-storybook 3ccecf245f9e32f14474480a0e647ac0a06edf64
+claude/permisos-storybook cb9ee0836aa3ee64ee9e5e0d6d517e526bfb59c6
