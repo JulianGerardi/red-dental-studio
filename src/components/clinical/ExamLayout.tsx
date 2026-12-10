@@ -5,8 +5,6 @@ import { cn } from '@/lib/utils'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
-import { BarraSeleccion } from '@/components/ui/barra-seleccion'
-import { useMedia } from '@/lib/media'
 import { usePermiso } from '@/lib/permisos'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { ExamPanelHeader, MOTIVO_NO_FINDING_CON_CONDICIONES, MOTIVO_NO_FINDING_YA_MARCADO, MOTIVO_REVIEW_SIN_CONDICIONES, MOTIVO_REVIEW_YA_HECHO } from './dental/ExamPanelHeader'
@@ -198,7 +196,7 @@ export function noFindingDe(examen?: string, extra?: Partial<Finding>): Finding 
   }
 }
 
-export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, elegido, condiciones, sinCondicion, sinNoFinding, soloDelExamen, findingsAlAlto: alAlto, acciones, children }: {
+export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, sinNoFinding, soloDelExamen, findingsAlAlto: alAlto, acciones, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
   /** El examen, como lo nombra la Problem List: es el Source exam de lo que se carga acá. */
@@ -213,8 +211,6 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   regiones?: RegionesElegidas
   /** Dental assessment y Periodontal: lo elegido en el chart es el Selected area de los drawers (red.dev). */
   seleccion?: () => AreaElegida
-  /** Lo elegido en el chart, para la barra de selección de tablet: cuántos y cuáles. */
-  elegido?: { titulo: string; detalle: string; limpiar: () => void } | null
   /** Con lista propia, Add Condition abre New Condition de red.dev en vez del drawer por código. */
   condiciones?: Condicion[]
   /** Sin Add Condition (el borrador de un examen periodontal, como red.dev). */
@@ -243,13 +239,6 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   const [area, setArea] = useState<AreaElegida>(SIN_AREA)
   const [ausentes, setAusentes] = useState<number[]>([])
   const { menu, dialogos } = useGestionFindings({ findings, setFindings })
-  /* Tablet y celular: con algo elegido, las acciones bajan a una barra al pie (clinical-mode.md, 2026-12-09). */
-  const angosto = useMedia('(max-width: 1279px)')
-  const n = regiones?.elegidas.length ?? 0
-  const barra = !angosto ? null : regiones && n
-    ? { titulo: `${n} ${n === 1 ? 'region' : 'regions'} selected`, detalle: regiones.elegidas.join(', '), limpiar: regiones.limpiar }
-    : elegido ?? null
-
   function saveProcedure(draft: ProcedureDraft) {
     const id = `F-${Date.now()}`
     const tooth = regiones ? null : draft.tooth
@@ -312,7 +301,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
   }
 
   return (
-    <div className={cn('flex w-full flex-col gap-4 lg:flex-row lg:items-stretch', barra && 'pb-20')}>
+    <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-stretch">
       {conFindings && (
         <div className={cn(TARJETA_PANEL, 'order-2 flex w-full shrink-0 flex-col gap-3 p-3 lg:order-1 lg:w-[300px]', !alAlto && 'lg:self-start')}>
           <ExamPanelHeader
@@ -377,18 +366,6 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
 
       {condiciones && (
         <NewConditionDrawer open={condicionOpen} area={area} ausentes={ausentes} condiciones={condiciones} onClose={() => setCondicionOpen(false)} onSave={saveCondicion} />
-      )}
-
-      {barra && (
-        <>
-          <BarraSeleccion titulo={barra.titulo} detalle={barra.detalle} onLimpiar={barra.limpiar}>
-            {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, icono: Icono, modo }) => (
-              <Button key={label} variant="secondary" size="lg" motivo={modo === 'procedure' ? crearProcedimiento.motivo : undefined} onClick={() => abrir(modo)}>
-                <Icono /> {label}
-              </Button>
-            ))}
-          </BarraSeleccion>
-        </>
       )}
 
       <ReviewExamDialog open={reviewState.dialogOpen} onCancel={reviewState.closeDialog} onConfirm={reviewState.confirm} />

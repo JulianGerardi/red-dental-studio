@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-10
 
+### Selección de los exámenes sólo arriba y números del Dashboard al ancho de Rooms ([#372](https://github.com/JulianGerardi/red-dental-studio/pull/372))
+- Se va la barra flotante del pie de los exámenes (tablet). `ui/barra-seleccion` ahora es una bandeja arriba del gráfico,
+  en todos los anchos: `titulo?`, `ayuda`, `onLimpiar` y los chips como `children`; no lleva acciones ni es un portal.
+- Extraoral e Intraoral la muestran siempre (también en escritorio). En Dental assessment y Periodontal, la línea de ayuda
+  de `BotoneraDientes` dice lo elegido. `ExamLayout` ya no recibe `elegido`; `limpiarArea` se fue de `seleccionChart`.
+- Dashboard hasta 1279 px: `StatStrip` con `llena` ocupa el mismo ancho que el panel de Rooms, en tres partes iguales.
+- Detalle en `modulos/clinical-mode.md` y `modulos/dashboard.md` (2026-12-10).
+
 ### Cruz de cerrar: sin animación y con tooltip "Close" ([#371](https://github.com/JulianGerardi/red-dental-studio/pull/371))
 - Se quitó el giro y el achicado de toda `.lucide-x` dentro de un botón (`index.css`); la cruz queda quieta.
 - `ConNombre` (`ui/tooltip`): el nombre de un botón que es sólo un ícono, al pasar el mouse o llegar con Tab, no con el

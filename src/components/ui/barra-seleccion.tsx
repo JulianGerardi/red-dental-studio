@@ -1,34 +1,32 @@
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 
-/* Barra de acción contextual: con algo elegido, dice cuántos y cuáles y deja Clear y las acciones al pie, al alcance del
-   pulgar. Ver design-reference/figma/README.md (Responsive · Tablet táctil, 2026-12-09). */
-export function BarraSeleccion({ titulo, detalle, onLimpiar, children }: {
-  /** Cuántos hay elegidos: "2 regions selected". */
-  titulo: string
-  /** Cuáles: "Soft palate, Tongue". */
-  detalle?: string
+/* Lo elegido en un gráfico, arriba del gráfico y en todos los anchos: cuántos, cuáles (chips) y Clear. Las acciones son
+   las de la barra del examen: ya no hay barra al pie. Ver design-reference/figma/README.md (Selección en un gráfico,
+   2026-12-10). */
+export function BarraSeleccion({ titulo, ayuda, onLimpiar, children }: {
+  /** Cuántos hay elegidos: "2 regions selected". Sin nada elegido no va. */
+  titulo?: string
+  /** Sin nada elegido, cómo se elige: "Click a region to select it." */
+  ayuda: string
   onLimpiar: () => void
-  /** Las acciones, con `ui/button` lg. */
-  children: ReactNode
+  /** Lo elegido, como `ui/chip` con su ✕. */
+  children?: ReactNode
 }) {
-  return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div
-        role="region" aria-label="Selection"
-        className="pointer-events-auto flex w-full max-w-[720px] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-surface p-3 shadow-floating ring-1 ring-foreground/10 motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)]"
-      >
-        <div className="min-w-0 flex-1 basis-40" aria-live="polite">
-          <p className="text-[13px] font-semibold text-ink">{titulo}</p>
-          {detalle && <p className="truncate text-[12px] text-ink-muted">{detalle}</p>}
-        </div>
-        <span className="flex flex-wrap items-center gap-2">
-          <Button variant="ghost" size="lg" onClick={onLimpiar}>Clear</Button>
-          {children}
-        </span>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <div
+      role="region" aria-label="Selection" aria-live="polite"
+      className="flex min-h-10 w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-line bg-surface py-1 pr-1 pl-3 shadow-xs pointer-coarse:min-h-12"
+    >
+      {titulo ? (
+        <>
+          <p className="shrink-0 text-[13px] font-semibold text-ink">{titulo}</p>
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{children}</span>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={onLimpiar}>Clear</Button>
+        </>
+      ) : (
+        <p className="text-[13px] text-ink-muted">{ayuda}</p>
+      )}
+    </div>
   )
 }

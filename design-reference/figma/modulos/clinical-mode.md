@@ -5748,3 +5748,26 @@ Referral ya seguían estas reglas (acciones arriba, tabla con Actions fija).
 
 **A validar con odontólogos:** si en Extraoral horizontal (1180 px) prefieren las cuatro vistas en una fila aunque queden
 más chicas.
+
+## Selección en los exámenes: una sola barra, arriba, en todos los anchos (2026-12-10)
+
+Pedido de Julián sobre la tanda de tablet: "en modo tablet me gusta cómo pusiste el tema de la selección, lo sumaría a la
+parte de desktop, pero armaría nuevo diseño de eso; sacaría la barra de tarea que aparece abajo cuando selecciona una
+location porque puede tender a confundir, dejemos sólo la de arriba". Es de layout: sale del design system, sin
+comparativo de red.dev. Reemplaza la *Barra de selección* al pie del 2026-12-09.
+
+1. **Se va la barra flotante del pie** (hasta 1279 px repetía Add Procedure / Add Condition con otro tamaño y en otro
+   lugar). Las acciones quedan sólo en la barra del examen, arriba, que ya queda fija al scrollear.
+2. **Extraoral e Intraoral: `ui/barra-seleccion` pasa a ser una bandeja arriba del gráfico, en todos los anchos**
+   (antes los chips sueltos se veían sólo hasta 1279 px). Blanca, con línea y sombra como los controles de la botonera
+   de dientes: *2 regions selected*, las regiones como `ui/chip` (la ✕ saca una) y **Clear** a la derecha (`ui/button`
+   ghost `sm`). Sin nada elegido, la misma bandeja con la ayuda *Click a region to select it.* (*Tap* con el dedo), así
+   el gráfico no salta al elegir. 40 px de alto, 48 con el dedo.
+3. **Dental assessment y Periodontal:** la botonera ya está arriba y trae Clear. La línea de ayuda de la botonera pasa a
+   decir lo elegido cuando hay algo (*2 teeth selected · Teeth 3, 4*; con un grupo, *Upper arch selected · 16 teeth*),
+   que era lo único que la barra del pie agregaba; sin nada elegido, la ayuda de siempre. Sin cambio de alto.
+4. `ExamLayout` ya no recibe `elegido` ni arma la barra; `limpiarArea` se fue de `seleccionChart`.
+
+**A validar con odontólogos:** si en Dental assessment hace falta ver las piezas elegidas como chips, igual que las
+regiones, o alcanza con la línea de texto y el resaltado del chart.
+
