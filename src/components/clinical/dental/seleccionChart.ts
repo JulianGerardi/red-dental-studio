@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { clearSelection, getOdontogramSummary } from 'react-advanced-odontogram'
+import { getOdontogramSummary } from 'react-advanced-odontogram'
 import { UNIVERSAL_A_FDI } from './estadoOdontograma'
 
 /* Lo elegido en el chart (Dental assessment y Periodontal) es el "Selected area" de New Procedure y New Condition, como en
@@ -40,7 +40,7 @@ export function piezasAusentes(): number[] {
   return [...lista.matchAll(/\d+/g)].map((m) => Number(m[0]))
 }
 
-/** Lo elegido en el chart, al día: mira las piezas de la librería y el grupo de la botonera (barra de selección). */
+/** Lo elegido en el chart, al día: mira las piezas de la librería y el grupo de la botonera. */
 export function useAreaElegida(raiz: HTMLElement | null): AreaElegida {
   const [area, setArea] = useState<AreaElegida>({ chips: [], piezas: [], grupo: null })
   const g = useGrupoChart()
@@ -55,11 +55,10 @@ export function useAreaElegida(raiz: HTMLElement | null): AreaElegida {
   return area
 }
 
-/** Cómo lo dice la barra: "3 teeth selected" y "Teeth 3, 4, 5"; con un grupo, su nombre. */
+/** Cómo lo dice la botonera: "3 teeth selected" y "Teeth 3, 4, 5"; con un grupo, su nombre. */
 export function textoArea(a: AreaElegida): { titulo: string; detalle: string } | null {
   if (!a.grupo && !a.piezas.length) return null
   if (a.grupo) return { titulo: `${NOMBRE[a.grupo]} selected`, detalle: `${a.piezas.length} teeth` }
   return { titulo: `${a.piezas.length} ${a.piezas.length === 1 ? 'tooth' : 'teeth'} selected`, detalle: `${a.piezas.length === 1 ? 'Tooth' : 'Teeth'} ${a.piezas.join(', ')}` }
 }
 
-export const limpiarArea = () => { clearSelection(); marcarGrupo(null) }

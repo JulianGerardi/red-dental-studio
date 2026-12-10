@@ -449,9 +449,9 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Banner de notificaciones:** en tablet se pliega solo a los 8 s, una vez por sesión; los botones del banner, 36px
   con el dedo.
 - **Dashboard:** ver `modulos/dashboard.md` (2026-12-09).
-- **Barra de selección** (`ui/barra-seleccion`): con algo elegido en un gráfico, una barra fija al pie dice cuántos y
-  cuáles y trae Clear y las acciones a 44px. Hoy en los exámenes de Clinical Mode; sirve para cualquier selección
-  múltiple en tablet. Hasta 1279px.
+- **Selección en un gráfico** (`ui/barra-seleccion`, 2026-12-10): una bandeja arriba del gráfico, en todos los anchos,
+  dice cuántos hay elegidos, cuáles (`ui/chip`) y trae Clear; sin nada elegido, la ayuda. Las acciones van una sola vez,
+  en la barra de la pantalla. Reemplaza la barra fija al pie del 2026-12-09, que repetía las acciones y confundía.
 - **Controles de una barra, del mismo alto con el dedo** (2026-12-10): `ui/filter-menu`, `ui/search-input` y
   `ui/date-nav` siguen a `ui/button` (36/40/44), y los chips de opción (`CHIP_OPCION`) pasan a 36 px.
 - **Tabla propia que no entra:** la columna Actions queda fija a la derecha con su línea, igual que en `ui/data-table`

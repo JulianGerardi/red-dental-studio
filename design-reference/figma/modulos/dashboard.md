@@ -1503,3 +1503,12 @@ textos y acciones; sólo cambia el lugar. Regla general de tablet en `figma/READ
   la pestaña elegida. De 1024 a 1279, de a dos debajo del tablero.
 - **Desde 1280, sin cambios:** tres columnas con el acordeón de `OperatoryList`.
 - Celular: el mismo tablero de a dos y las pestañas.
+
+## Tablet: los números coinciden con el panel de Rooms (2026-12-10)
+
+Pedido de Julián: "el contenedor de los appointment, waiting room y open encounter lo haría coincidir con el contenedor de
+las rooms". Hasta 1279 px, con el tablero de Rooms arriba, la tira de números (`StatStrip`, prop `llena`) ocupa todo el
+ancho, igual que el panel de Rooms, con las tres métricas en partes iguales; antes medía lo que su contenido y quedaba
+más corta que el panel de abajo. Desde 1280, sin cambios (a la derecha de la fecha, al ancho de su contenido). Celular,
+sin cambios (apilada).
+

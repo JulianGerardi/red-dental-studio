@@ -5,7 +5,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { UNIVERSAL_A_FDI } from './estadoOdontograma'
-import { marcarGrupo, useGrupoChart, type GrupoChart } from './seleccionChart'
+import { marcarGrupo, textoArea, useAreaElegida, useGrupoChart, type GrupoChart } from './seleccionChart'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useMedia } from '@/lib/media'
 import { SELECCIONADO } from '@/lib/estilos'
@@ -37,6 +37,8 @@ export function BotoneraDientes({ raiz, denticion: conDenticion = true }: {
 }) {
   const [denticion, setDenticion] = useState<'permanent' | 'primary'>('permanent')
   const grupo = useGrupoChart()
+  /* Con algo elegido, la línea de ayuda dice cuántos y cuáles (clinical-mode.md, 2026-12-10). */
+  const elegido = textoArea(useAreaElegida(raiz))
   /* Tablet y celular: arcadas, cuadrantes y Mouth en un menú Select y las vistas en un menú View; con el dedo, tocar
      suma (clinical-mode.md, 2026-12-09). */
   const angosto = useMedia('(max-width: 1279px)')
@@ -169,8 +171,10 @@ export function BotoneraDientes({ raiz, denticion: conDenticion = true }: {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <span className="w-full text-right text-[11px] text-ink-muted">
-          {tactil ? 'Tap teeth to select them. Tap again to remove one.' : 'Click: one tooth · Ctrl/Cmd + click: multiple'}
+        <span className="w-full text-right text-[11px] text-ink-muted" aria-live="polite">
+          {elegido
+            ? <><span className="font-semibold text-ink">{elegido.titulo}</span> · {elegido.detalle}</>
+            : tactil ? 'Tap teeth to select them. Tap again to remove one.' : 'Click: one tooth · Ctrl/Cmd + click: multiple'}
         </span>
 
         {/* La librería no tiene "volver a permanente": vuelve con su reinicio, que también borra lo marcado. Se avisa. */}

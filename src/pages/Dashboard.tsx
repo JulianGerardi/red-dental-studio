@@ -450,8 +450,9 @@ export default function Dashboard() {
       <PageTitle>Dashboard</PageTitle>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <FiltroFecha value={date} onChange={setDate} marked={diasConDatos} />
-        <div data-tour="dash-stats" className="w-full md:w-auto">
-          <StatStrip stats={stats} />
+        {/* Con el tablero de Rooms arriba, los números ocupan el mismo ancho que ese panel (dashboard.md, 2026-12-10). */}
+        <div data-tour="dash-stats" className={cn('w-full', !tableroArriba && 'md:w-auto')}>
+          <StatStrip stats={stats} llena={tableroArriba} />
         </div>
       </div>
 
