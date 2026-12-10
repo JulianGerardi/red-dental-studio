@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-10
 
+### Cruz de cerrar: sin animación y con tooltip "Close" ([#371](https://github.com/JulianGerardi/red-dental-studio/pull/371))
+- Se quitó el giro y el achicado de toda `.lucide-x` dentro de un botón (`index.css`); la cruz queda quieta.
+- `ConNombre` (`ui/tooltip`): el nombre de un botón que es sólo un ícono, al pasar el mouse o llegar con Tab, no con el
+  foco automático del drawer. Aplicado a las cruces de cerrar del drawer, el dialog, el panel View, el toast, Confibot,
+  el coach mark y el odontograma. Usalo en cualquier cruz de cerrar nueva.
+
 ### Clinical Mode en tablet: mismas reglas en la cabecera, el Overview y los exámenes ([#370](https://github.com/JulianGerardi/red-dental-studio/pull/370))
 - Hasta 1279 px (la cabecera, hasta 1419); escritorio no cambia. Cabecera en dos filas: el botón del encuentro con los
   datos del paciente, y CC / TR con los contadores. Overview apilado: View Problem List arriba de Treatment plan, con texto.

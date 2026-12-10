@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { X, ArrowRight, ArrowLeft, ChevronDown, BookOpen } from 'lucide-react'
+import { ConNombre } from '@/components/ui/tooltip'
 import type { Topic } from './topics'
 import { Button } from '@/components/ui/button'
 
@@ -86,12 +87,14 @@ export function CoachMark({
               >
                 <ChevronDown className={`size-3.5 transition-transform ${plegado ? '' : 'rotate-180'}`} />
               </button>
-              <button
-                type="button" aria-label="Close the explanation" onClick={onClose}
-                className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
-              >
-                <X className="size-3.5" />
-              </button>
+              <ConNombre nombre="Close">
+                <button
+                  type="button" aria-label="Close the explanation" onClick={onClose}
+                  className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </ConNombre>
             </span>
           </div>
 

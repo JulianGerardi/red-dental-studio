@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { StepIndicator } from '@/components/ui/step-indicator'
+import { ConNombre } from '@/components/ui/tooltip'
 
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
@@ -123,9 +124,11 @@ export function Drawer({
                   {description ?? title}
                 </DialogPrimitive.Description>
               </div>
-              <DialogPrimitive.Close aria-label="Close" className="-mt-1 -mr-1 shrink-0 rounded-md p-1 text-ink hover:bg-surface-muted">
-                <XIcon className="size-5" />
-              </DialogPrimitive.Close>
+              <ConNombre nombre="Close">
+                <DialogPrimitive.Close aria-label="Close" className="-mt-1 -mr-1 shrink-0 rounded-md p-1 text-ink hover:bg-surface-muted">
+                  <XIcon className="size-5" />
+                </DialogPrimitive.Close>
+              </ConNombre>
             </div>
             {/* Cada paso con su nombre: el usuario ve qué está haciendo y qué le falta. */}
             {conPasos && <StepIndicator total={steps.length} current={step + 1} labels={steps} className="px-6 pt-6" />}

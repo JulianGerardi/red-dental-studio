@@ -84,4 +84,28 @@ function ConMotivo({ motivo, side = "bottom", children }: {
   )
 }
 
-export { ConMotivo, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }
+/** El nombre de un botón que es sólo un ícono (la cruz de cerrar, "Close"), al pasar el mouse o llegar con el teclado. */
+function ConNombre({ nombre, side = "bottom", children }: {
+  nombre: string
+  side?: React.ComponentProps<typeof TooltipPrimitive.Content>["side"]
+  children: React.ReactElement
+}) {
+  const [abierto, setAbierto] = React.useState(false)
+  /* El foco que pone el propio drawer al abrirse no es del teclado: sin tooltip. `:focus-visible` se resuelve recién
+     después del evento, por eso se mira en el frame siguiente. */
+  const alEnfocar = (e: React.FocusEvent<HTMLElement>) => {
+    e.preventDefault()
+    const el = e.currentTarget
+    requestAnimationFrame(() => { if (el.matches(":focus-visible")) setAbierto(true) })
+  }
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip open={abierto} onOpenChange={setAbierto}>
+        <TooltipTrigger asChild onFocus={alEnfocar}>{children}</TooltipTrigger>
+        <TooltipContent side={side}>{nombre}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+
+export { ConMotivo, ConNombre, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }
