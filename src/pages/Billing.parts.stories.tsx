@@ -4,6 +4,7 @@ import { userEvent, within } from 'storybook/test'
 import Billing from './Billing'
 import { AccionesPaciente, ActividadReciente, coincideFiltro, BuscarPaciente, PacienteElegido, ResultadoPaciente, Stat } from './Billing'
 import { Bloque, Forzar, Lienzo, Tabla, Token, medidasDe, type Medidas } from '@/design-system/kit'
+import { EnSede } from '@/design-system/sede'
 import {
   ACTIVIDAD_RECIENTE, FILTROS_ACTIVIDAD, PACIENTES_BILLING, STATS_BILLING, STATS_HOY, VISTAS_PACIENTE, grupoDeGarante, saldoDe,
   type FiltroActividad, type VistaPaciente,
@@ -34,6 +35,8 @@ const meta = {
           '',
           '- **Resumen** (sin paciente): los cinco números, **Recent Billing Activity** de toda la clínica con las Tabs de red.dev (All, Payments, Adjustments, Today), **Columns** y **Export CSV** (CON-4147), **Find Patient** y **Today**. No hay botones de pago.',
           '- **Paciente** (elegido desde una fila o desde Find Patient): su card baja arriba de Find Patient con una animación corta, el título dice su nombre, las Tabs pasan a **Patient View / Guarantor View**, la tabla muestra **sólo sus movimientos** (o los de todo su garante) y aparecen los botones de pago. **Cada fila se despliega** con el detalle del Ledger según el tipo: contexto, *Location*, *Financial details* y las transacciones relacionadas (2026-10-14; *Modules / Ledger / LedgerRowDetail*). La X de la card vuelve al resumen.',
+          '',
+          '**Permisos (CON-4218, CON-4131):** sin `export.billing` en la Location, *Export CSV* queda apagado con el motivo del backend en el tooltip (igual que con un paciente elegido, con otro motivo): ver *Export CSV · without permission* y *Patterns / Permissions*.',
           '',
           '**Cards:** los paneles son `Panel` (título de 15px sin ícono, como Patients y el Dashboard); lo que va adentro (resultados y números de Today) es `InnerCard`. La pantalla completa está en *Screens*.',
           '',
@@ -226,6 +229,16 @@ export const States: Story = {
       </div>
     </Fondo>
   ),
+}
+
+/* Bayside Dental no exporta billing: Export CSV apagado, con el motivo al pasar el mouse. */
+export const ExportWithoutPermission: Story = {
+  name: 'Export CSV · without permission',
+  parameters: { ...sinControles, layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 420 } } },
+  render: () => <EnSede sede="Bayside Dental"><div className="bg-page-background min-h-screen"><Billing /></div></EnSede>,
+  play: async (c) => {
+    await userEvent.hover(await within(c.canvasElement).findByRole('button', { name: /Export CSV/i }))
+  },
 }
 
 /* ── Specs ─────────────────────────────────────────────────────────── */

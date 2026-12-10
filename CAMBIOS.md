@@ -3,6 +3,17 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-10
+
+### Documentación de permisos en Storybook y Figma (CON-4218, CON-4131, [#368](https://github.com/JulianGerardi/red-dental-studio/pull/368))
+- Storybook: página *Patterns / Permissions* (regla, variantes, ejemplos vivos, Locations del mock, Do / Don't) y el estado
+  *Disabled with reason* en Buttons, Switch y Tooltip; en RowActionsMenu, *Without permission* y *Loading permissions*.
+- Cada módulo y pantalla del #366 muestra su estado sin permiso en su propia página: Lab order / Prescription / Referral,
+  ExamLayout, el ⋮ de tareas, Form layout (Save con motivo), Tables (`rowActionsLoad`), Ledger drawers parts, Billing
+  (Export CSV), LocationSelector y cinco variantes en *Screens* (Ledger sin permiso y con error, Billing, Account, Ledger
+  options). `src/design-system/sede.tsx` (`EnSede`) monta una story en otra Location; sólo para stories.
+- Figma: página 🔒 Permissions en *Screens & Flows* (`scripts/figma/flujos/permissions.mjs`). Sin cambios en la app.
+
 ## 2026-12-09
 
 ### Tablet: base táctil, Dashboard con Rooms arriba y Clinical Mode con el dedo ([#367](https://github.com/JulianGerardi/red-dental-studio/pull/367))

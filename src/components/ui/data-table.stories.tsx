@@ -126,7 +126,7 @@ function Detalle({ p }: { p: Paciente }) {
   )
 }
 
-function Armada({ columns, rows, search, filter, columnPicker, resizable, expandable, reorderable, selectable, rowActions, primaryAction, clickableRows, density, pageSize, state = 'ready', disabledRows = false }: Args) {
+function Armada({ columns, rows, search, filter, columnPicker, resizable, expandable, reorderable, selectable, rowActions, primaryAction, clickableRows, density, pageSize, state = 'ready', disabledRows = false, permisosAlAbrir = false }: Args & { permisosAlAbrir?: boolean }) {
   const [reintentos, setReintentos] = useState(0)
   const [abierta, setAbierta] = useState<string | null>(null)
   const [orden, setOrden] = useState(PACIENTES)
@@ -161,6 +161,7 @@ function Armada({ columns, rows, search, filter, columnPicker, resizable, expand
             <DropdownMenuItem variant="destructive"><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
           </>
         ) : undefined}
+        rowActionsLoad={permisosAlAbrir ? () => new Promise((ok) => setTimeout(ok, 1500)) : undefined}
         onRowClick={clickableRows ? (p) => setAbierta(p.nombre) : undefined}
         density={density}
         pageSize={pageSize}
@@ -295,6 +296,9 @@ export const States: Story = {
       <Bloque titulo="Compact" nota="44px por fila, para listas largas dentro de un panel.">
         <Armada {...BASE} rows={4} density="compact" />
       </Bloque>
+      <Bloque titulo="Loading row permissions" nota="Con rowActionsLoad, el ⋮ pide los permisos de la fila al abrirse (fetch-on-open, CON-4218): spinner en el botón mientras llegan y el menú se abre solo; la fila no cambia. Abrí uno. Regla en Patterns / Permissions.">
+        <Armada {...BASE} rows={4} rowActions permisosAlAbrir />
+      </Bloque>
       <Bloque titulo="Doesn't fit: fixed ⋮" nota="Si la tabla es más ancha que su caja, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea (#305). Sólo cuando desborda; si entra, va en su columna como siempre. En celular igual: la tabla scrollea de costado con el ⋮ fijo, no se arma como lista (#307 lo probó y #311 lo revirtió).">
         <div className="w-[560px] max-w-full"><Armada {...BASE} rows={4} rowActions /></div>
       </Bloque>
@@ -372,7 +376,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Header</td><td>Banda <Token nombre="surface-alt" />, 11px Semibold <Token nombre="ink-muted" /></td><td className="font-mono text-xs">TABLA_ENCABEZADO</td></tr>
           <tr><td className="font-semibold">Cell</td><td>13px Regular <Token nombre="ink-soft" />, también códigos, montos y descripciones: nada en negrita, negro ni gris claro</td><td className="font-mono text-xs">TABLA_TEXTO · TABLA_FILA</td></tr>
           <tr><td className="font-semibold">Link</td><td>Sólo lo que navega: <Token nombre="dash-blue" /> Semibold, subrayado al pasar el mouse (el nombre que abre la ficha, como en Patients). En Settings (Locations, Employees, Accounts) el nombre es texto: a la ficha se entra sólo por el ⋮ (2026-11-18)</td><td className="font-mono text-xs">TABLA_LINK · PersonCell (sin <code>to</code>: texto)</td></tr>
-          <tr><td className="font-semibold">Row actions</td><td>Cada ítem del ⋮ lleva ícono de 16px a la izquierda y un nombre corto sin repetir la entidad: <i>Edit</i> (lápiz) primero, <i>Delete</i> (tacho), lo destructivo en rojo (Julián, 2026-11-18)</td><td className="font-mono text-xs">DropdownMenuItem</td></tr>
+          <tr><td className="font-semibold">Row actions</td><td>Cada ítem del ⋮ lleva ícono de 16px a la izquierda y un nombre corto sin repetir la entidad: <i>Edit</i> (lápiz) primero, <i>Delete</i> (tacho), lo destructivo en rojo (Julián, 2026-11-18). Lo que no se puede hacer queda gris con el motivo en un tooltip (<code>motivo</code>), nunca escondido; con <code>rowActionsLoad</code> el ⋮ pide los permisos de la fila al abrirse (ver States)</td><td className="font-mono text-xs">DropdownMenuItem · RowActionsItems</td></tr>
           <tr><td className="font-semibold">Box</td><td>Borde <Token nombre="line-row" />, radius 8px, línea entre filas. No recorta (sin overflow-hidden): un select de una celda se abre por encima</td><td className="font-mono text-xs">TABLA_MARCO</td></tr>
           <tr><td className="font-semibold">Row that unfolds</td><td>Flecha al inicio que gira al abrir, clic en toda la fila, <i>Collapse all / Expand all</i> desde que hay una abierta y el detalle alineado con la primera columna. Igual en todas las tablas (Julián, 2026-10-18)</td><td className="font-mono text-xs">rowDetail · RowChevron</td></tr>
           <tr><td className="font-semibold">Exceptions</td><td>El color semántico de un dato (crédito en verde, vencido en rojo) y las pills de estado</td><td>—</td></tr>

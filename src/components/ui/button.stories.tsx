@@ -55,6 +55,7 @@ const meta = {
     iconOnly: { control: 'boolean', description: 'Botón cuadrado con sólo el ícono. Necesita aria-label.' },
     disabled: { control: 'boolean' },
     loading: { control: 'boolean', description: 'Spinner y deshabilitado mientras dura la acción.' },
+    motivo: { control: 'text', description: 'Por qué no se puede (sin permiso, falta algo): lo apaga y lo dice en un tooltip. Ver Patterns / Permissions.' },
     state: { control: 'inline-radio', options: ['default', 'hover', 'pressed', 'focus'], description: 'Fuerza un estado para verlo sin interactuar.', table: { category: 'Preview' } },
     children: { table: { disable: true } },
     className: { table: { disable: true } },
@@ -114,22 +115,22 @@ export const Sizes: Story = {
   ),
 }
 
-const COLUMNAS_ESTADO: [string, Estado | 'disabled' | 'loading'][] = [
-  ['Default', 'default'], ['Hover', 'hover'], ['Pressed', 'pressed'], ['Focus (keyboard)', 'focus'], ['Disabled', 'disabled'], ['Loading', 'loading'],
+const COLUMNAS_ESTADO: [string, Estado | 'disabled' | 'loading' | 'motivo'][] = [
+  ['Default', 'default'], ['Hover', 'hover'], ['Pressed', 'pressed'], ['Focus (keyboard)', 'focus'], ['Disabled', 'disabled'], ['Loading', 'loading'], ['Disabled with reason', 'motivo'],
 ]
 
 export const States: Story = {
   parameters: { controls: { include: ['size'] } },
   render: ({ size }) => (
     <Lienzo>
-      <Tabla encabezado={['Variant', ...COLUMNAS_ESTADO.map(([n]) => n)]} minimo={820}>
+      <Tabla encabezado={['Variant', ...COLUMNAS_ESTADO.map(([n]) => n)]} minimo={940}>
         {VARIANTES.map((v) => (
           <tr key={v}>
             <td className="font-semibold capitalize">{v}</td>
             {COLUMNAS_ESTADO.map(([n, e]) => (
               <td key={n}>
-                <div className={e === 'disabled' || e === 'loading' ? '' : PSEUDO[e]}>
-                  <Button variant={v} size={size} disabled={e === 'disabled'} loading={e === 'loading'}>{TEXTO[v] ?? 'Save'}</Button>
+                <div className={e === 'disabled' || e === 'loading' || e === 'motivo' ? '' : PSEUDO[e]}>
+                  <Button variant={v} size={size} disabled={e === 'disabled'} loading={e === 'loading'} motivo={e === 'motivo' ? 'You do not have permission to perform this action.' : undefined}>{TEXTO[v] ?? 'Save'}</Button>
                 </div>
               </td>
             ))}
@@ -199,6 +200,7 @@ export const Specs: Story = {
           <li>Radius 6px and Medium weight on every size.</li>
           <li>Focus with the keyboard: 2px ring, 2px away from the button, in the variant’s color.</li>
           <li>Disabled and loading: 40% opacity and no pointer events.</li>
+          <li>Disabled with a reason (<code>motivo</code>): same look, and the reason in a tooltip on hover or Tab. Never disabled without saying why when it is a permission.</li>
         </ul>
       </Bloque>
     </Lienzo>

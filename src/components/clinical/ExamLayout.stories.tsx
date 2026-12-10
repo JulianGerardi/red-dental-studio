@@ -4,6 +4,7 @@ import { Stethoscope } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 import { esperar } from '@/design-system/play'
+import { EnSede } from '@/design-system/sede'
 import { ExamFindingsProvider, ExamLayout } from './ExamLayout'
 
 const meta = {
@@ -13,7 +14,7 @@ const meta = {
     layout: 'padded',
     docs: {
       story: { inline: false, iframeHeight: 620 },
-      description: { component: 'Lo que comparten todos los exámenes de Clinical Mode: el panel de **Findings** a la izquierda (menos en Vitals) y arriba del contenido **Add Procedure**, **Add Condition** y **View Problem List**, blancas y con el texto que se abre al pasar el mouse. Add Procedure y Add Condition abren el drawer de New Procedure; View Problem List, la tabla flotante, ancha como para que entren todas las columnas y con scroll adentro si una fila abierta la hace más alta que la pantalla. El ⋮ de cada finding es la botonera de Condition, la misma de la Problem List (Modules / Clinical / Dental / FindingActionsMenu): *Edit* primero y sin *View* (README, *botoneras por entidad y estado*, 2026-12-01). El registro completo de una condición se abre desde su fila en View Problem List. **Probalo:** pasá el mouse por las acciones y abrí el menú de un finding.' },
+      description: { component: 'Lo que comparten todos los exámenes de Clinical Mode: el panel de **Findings** a la izquierda (menos en Vitals) y arriba del contenido **Add Procedure**, **Add Condition** y **View Problem List**, blancas y con el texto que se abre al pasar el mouse. Add Procedure y Add Condition abren el drawer de New Procedure; View Problem List, la tabla flotante, ancha como para que entren todas las columnas y con scroll adentro si una fila abierta la hace más alta que la pantalla. El ⋮ de cada finding es la botonera de Condition, la misma de la Problem List (Modules / Clinical / Dental / FindingActionsMenu): *Edit* primero y sin *View* (README, *botoneras por entidad y estado*, 2026-12-01). El registro completo de una condición se abre desde su fila en View Problem List. **Sin permiso** de crear procedimientos en la Location (CON-4218, CON-4131), *Add Procedure* queda apagado con el motivo en el tooltip, sin esconderse: ver *Without permission* y *Patterns / Permissions*. **Probalo:** pasá el mouse por las acciones y abrí el menú de un finding.' },
     },
   },
   args: { findings: true, children: null },
@@ -66,6 +67,15 @@ export const FindingMenuOpen: Story = {
   play: async (c) => {
     await userEvent.click(await within(c.canvasElement).findByRole('button', { name: 'Actions for Tooth 20' }))
     await esperar(/Patient declined/)(c)
+  },
+}
+
+/* Riverside Care no crea procedimientos: Add Procedure apagado con el motivo; Add Condition y View Problem List siguen. */
+export const WithoutPermission: Story = {
+  name: 'Without permission',
+  render: () => <EnSede sede="Riverside Care"><ExamLayout findings={false}>{contenido}</ExamLayout></EnSede>,
+  play: async (c) => {
+    await userEvent.hover(await within(c.canvasElement).findByRole('button', { name: /Add procedure/i }))
   },
 }
 
