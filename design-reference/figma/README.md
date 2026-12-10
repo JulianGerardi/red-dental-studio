@@ -1371,7 +1371,8 @@ y frenada 4x), lo que se veía trabado era:
 33. **Clinical Mode (`degradado-ia`, 2026-12-01):** con el mouse encima, el fondo del botón tonal del menú del paciente
     (abierto y colapsado) es un degradado que corre, estilo IA, en los azules del mismo botón (`info-bg`,
     `info-strong-bg`, `info-line` y un toque de `dash-blue`): el más fuerte es `info-line`, para que el texto azul no
-    baje de 4,5:1. Sin colores nuevos; con movimiento reducido queda quieto.
+    baje de 4,5:1. Sin colores nuevos; con movimiento reducido queda quieto. **Con el dedo** (`pointer: coarse`, tablet
+    y celular) no hay hover, así que corre siempre (Julián, 2026-12-10); en escritorio sigue sólo con el mouse encima.
 
 
 ## Lo elegido en un buscador, con la regla *Seleccionado* (2026-11-30)

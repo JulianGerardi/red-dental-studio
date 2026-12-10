@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-10
 
+### Clinical Mode: el degradado corre siempre con el dedo ([#369](https://github.com/JulianGerardi/red-dental-studio/pull/369))
+- `degradado-ia` (`src/index.css`): con `pointer: coarse` (tablet y celular) no hay hover, así que el degradado del botón
+  Clinical Mode queda visible y animado siempre; en escritorio sigue sólo con el mouse encima y con *Reduce motion* queda
+  quieto. Sin colores nuevos ni cambios en los componentes. README de figma, punto 33.
+
 ### Documentación de permisos en Storybook y Figma (CON-4218, CON-4131, [#368](https://github.com/JulianGerardi/red-dental-studio/pull/368))
 - Storybook: página *Patterns / Permissions* (regla, variantes, ejemplos vivos, Locations del mock, Do / Don't) y el estado
   *Disabled with reason* en Buttons, Switch y Tooltip; en RowActionsMenu, *Without permission* y *Loading permissions*.
