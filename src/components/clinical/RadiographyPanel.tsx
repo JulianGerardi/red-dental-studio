@@ -128,7 +128,7 @@ export function RadiographyPanel() {
     <>
       <SearchInput className="w-full sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
       <MotivoSinEncuentro activo={!conEncuentro}>
-        <Button variant="secondary" size="lg" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
+        <Button variant="secondary" size="md" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
       </MotivoSinEncuentro>
     </>
   )

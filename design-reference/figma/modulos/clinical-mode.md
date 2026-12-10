@@ -5710,3 +5710,41 @@ Tablet táctil). No se pudo recorrer red.dev: la sesión no tenía `RED_DEV_EMAI
 - El grupo elegido en la botonera pasó de estado local a un store (`seleccionChart`: `useGrupoChart`,
   `useAreaElegida`), para que la barra y la botonera digan lo mismo.
 - Con el dedo, los segmentos de la botonera miden 40px y los chips 32 (la X, 24).
+
+## Tablet: mismas reglas en la cabecera, el Overview y todos los exámenes (2026-12-10)
+
+Pedido de Julián mirando el iPad (820 px): "el header está como partido", el botón de tabla del Overview "debe estar
+arriba de los treatments", ROS "lo veo mal", Extraoral "lo veo chico y no alineado a como mostrás el intraoral", y "las
+mismas reglas para todos: botones arriba, mismo tamaño, tablas que se comporten igual, Treatment igual". Es posición,
+alineación y consistencia: sale del design system, sin comparativo de red.dev. Escritorio (1280 en adelante) no cambia.
+
+1. **Cabecera en dos filas con cada cosa en su fila** (hasta 1419 px, donde la barra ya se partía): arriba, salir + datos
+   del paciente y, a la derecha, el botón del encuentro; abajo, los contadores (Allergy, Medications, Conditions,
+   Referrals) y, a la derecha, CC y TR. Antes CC y TR iban arriba, pegados al botón, y la fila de contadores quedaba
+   coja. Desde 1420 sigue en una sola fila.
+2. **Overview apilado (debajo de 1024): View Problem List primero**, arriba de Treatment plan, como en los exámenes; y
+   hasta 1279 el botón lleva su texto (antes era sólo el ícono, suelto entre Treatment plan y el chart). En escritorio
+   sigue el ícono solo.
+3. **Extraoral en grilla de 2 × 2** hasta 1279, con el gráfico limitado a 560 px: cada cabeza mide como el dibujo de
+   Intraoral (antes las cuatro iban en una fila de ~130 px de alto). Corrección de Julián el mismo día: "que las imágenes
+   queden una abajo de la otra perfectamente y un poco separadas". Cada vista es su propio `RegionDiagram` (mismo PNG,
+   otro `viewBox`; `VISTAS`), en dos columnas proporcionales al dibujo (660 : 1172): los perfiles en la primera y frente
+   y nuca en la segunda, que miden lo mismo de a pares, así cada vista cae justo debajo de la otra; 32 px entre columnas
+   y 40 px entre filas. Por eso la segunda fila va perfil izquierdo + nuca (en la fila única de escritorio el orden sigue
+   siendo perfil, frente, nuca, perfil). Regiones y colores, los mismos; cada forma va sólo en su vista y una región que
+   está en dos vistas (Left posterior head) se marca en ambas.
+4. **ROS y Physical:** Description crece con el texto (`field-sizing: content`) y debajo de 1024 arranca en dos
+   renglones: antes el texto guardado y el placeholder se cortaban a la mitad. Negative / Positive (`CHIP_OPCION`, también
+   las respuestas de Treatment) pasan a 36 px con el dedo. **Save a la derecha y `md`**, como el pie de Periodontal (era
+   `lg` y centrado).
+5. **Botones de acción arriba y todos `md`** (40 px con el dedo): Add Exam de Radiographic (era `lg`) y New treatment
+   group / New alternative case / Move to de Treatment plan (eran `lg` por defecto). Con el dedo, Filter (`ui/filter-menu`),
+   el buscador (`ui/search-input`) y el selector de fechas (`ui/date-nav`) miden lo mismo que el botón de al lado.
+6. **La tabla de procedimientos de Treatment plan se comporta como `ui/data-table`:** si no entra, Actions queda fija a
+   la derecha con su línea y el resto se desliza por debajo. Antes Status y Actions quedaban cortados en el borde.
+
+Sin cambios: Vitals, Intraoral, Dental assessment, Periodontal, Treatment, Patient summary, Lab order, Prescription y
+Referral ya seguían estas reglas (acciones arriba, tabla con Actions fija).
+
+**A validar con odontólogos:** si en Extraoral horizontal (1180 px) prefieren las cuatro vistas en una fila aunque queden
+más chicas.

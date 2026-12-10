@@ -452,6 +452,10 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Barra de selección** (`ui/barra-seleccion`): con algo elegido en un gráfico, una barra fija al pie dice cuántos y
   cuáles y trae Clear y las acciones a 44px. Hoy en los exámenes de Clinical Mode; sirve para cualquier selección
   múltiple en tablet. Hasta 1279px.
+- **Controles de una barra, del mismo alto con el dedo** (2026-12-10): `ui/filter-menu`, `ui/search-input` y
+  `ui/date-nav` siguen a `ui/button` (36/40/44), y los chips de opción (`CHIP_OPCION`) pasan a 36 px.
+- **Tabla propia que no entra:** la columna Actions queda fija a la derecha con su línea, igual que en `ui/data-table`
+  (tabla de procedimientos de Treatment plan). Detalle en `modulos/clinical-mode.md` (2026-12-10).
 - **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
   `modulos/clinical-mode.md` (2026-12-09).
 

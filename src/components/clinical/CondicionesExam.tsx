@@ -154,7 +154,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
                         placeholder={`Add description (Max. ${MAX_DESCRIPCION} characters)`}
                         onChange={(e) => responder(c, { nota: e.target.value })}
                         onBlur={(e) => { if (e.target.value.trim() && !r.resultado) responder(c, { resultado: 'Positive' }) }}
-                        className={cn(control(), 'h-9 min-h-9 resize-y px-3 py-2 leading-[18px]')}
+                        className={cn(control(), 'h-auto min-h-9 [field-sizing:content] resize-y px-3 py-2 leading-[18px] max-lg:min-h-[54px]')}
                       />
                     </div>
                   </div>
@@ -163,9 +163,10 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
             </div>
           </div>
 
-          <div className="mt-auto flex justify-center pt-2">
+          {/* Save a la derecha y md, como el pie de Periodontal (clinical-mode.md, 2026-12-10). */}
+          <div className="mt-auto flex justify-end pt-2">
             <ConMotivo motivo={motivo}>
-              <Button size="lg" disabled={!!motivo} onClick={guardar}>Save</Button>
+              <Button size="md" disabled={!!motivo} onClick={guardar}>Save</Button>
             </ConMotivo>
           </div>
         </div>

@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
    (auditoría de normalización, 2026-11-20, figma/README.md): `md` en la barra de una página, debajo del título, con
    SearchButton al lado; `sm` dentro de una card. Filtra mientras se escribe. */
 const TAMANO = {
-  sm: { caja: 'h-7 pl-8 text-[12px]', lupa: 'left-2.5 size-3.5' },
-  md: { caja: 'h-8 pl-9 text-[13px]', lupa: 'left-3 size-4' },
-  lg: { caja: 'h-9 pl-9 text-[13px]', lupa: 'left-3 size-4' },
+  sm: { caja: 'h-7 pointer-coarse:h-9 pl-8 text-[12px]', lupa: 'left-2.5 size-3.5' },
+  md: { caja: 'h-8 pointer-coarse:h-10 pl-9 text-[13px]', lupa: 'left-3 size-4' },
+  lg: { caja: 'h-9 pointer-coarse:h-11 pl-9 text-[13px]', lupa: 'left-3 size-4' },
 } as const
 
 export type SearchInputSize = keyof typeof TAMANO

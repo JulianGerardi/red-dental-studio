@@ -112,7 +112,7 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
       aria-label={label}
       data-tour={tour}
       className={cn(
-        'inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-md border text-[13px] shadow-xs transition-colors',
+        'inline-flex h-8 pointer-coarse:h-10 shrink-0 items-stretch overflow-hidden rounded-md border text-[13px] shadow-xs transition-colors',
         fullWidth && 'w-full',
         /* En hoy, todo el bloque queda seleccionado como un filtro aplicado: azul pleno y texto blanco (README, 2026-11-28). */
         enHoy ? 'border-dash-blue bg-dash-blue [&_button]:text-white [&_button:hover]:bg-dash-blue-hover' : 'border-line bg-surface',

@@ -17,6 +17,7 @@ import { IntraOralExam } from '@/components/clinical/IntraOralExam'
 import { TreatmentPlanList } from '@/components/clinical/TreatmentPlanList'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { NavegacionClinica, examenDePestana, type DestinoClinico } from '@/components/clinical/RecordDetail'
+import { useMedia } from '@/lib/media'
 import { VitalsPanel } from '@/components/clinical/VitalsPanel'
 import { RegistrosPanel } from '@/components/clinical/RegistrosPanel'
 import { PatientSummaryPanel } from '@/components/clinical/PatientSummaryPanel'
@@ -66,6 +67,7 @@ export default function ClinicalMode() {
   const [pestana, setPestana] = useState<Pestana>(casoPedido ? 'Treatment plan' : tabPedida ?? 'Vitals')
   const [encuentro, setEncuentro] = useEstadoEncuentro()
   const [ampliado, setAmpliado] = useState(false)
+  const angosto = useMedia('(max-width: 1279px)')
   /* El caso que se abrió desde una card del Overview; sin caso, Treatment Plan entra por Unassigned. */
   const [casoAbierto, setCasoAbierto] = useState<string | undefined>(casoPedido)
   /* Desde el Total amount de una card: el caso abre en Estimate details. */
@@ -87,7 +89,7 @@ export default function ClinicalMode() {
           el final de la tabla sin estirar la fila: el alto lo marca la columna
           de al lado (2026-10-18). */}
       {!ampliado && (
-        <div className="relative shrink-0 lg:w-[360px]">
+        <div className="relative shrink-0 max-lg:order-2 lg:w-[360px]">
           <TreatmentPlanList
             llena
             onAbrir={(id) => { setCasoAbierto(id); irA('Treatment plan') }}
@@ -95,11 +97,13 @@ export default function ClinicalMode() {
           />
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
+      {/* Apilado (debajo de lg), View Problem List va primero, arriba de Treatment plan, como en los exámenes
+          (clinical-mode.md, 2026-12-10). */}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 max-lg:contents">
         {/* La Problem List flota desde el mismo botón que en los exámenes: el Overview entra en la pantalla sin scroll
             (clinical-mode.md, 2026-10-29). */}
-        <div><ProblemListFlotante procedimientoInicial={procedimientoPedido} /></div>
-        <OdontogramaOverview ampliado={ampliado} onAmpliar={() => setAmpliado((v) => !v)} onDetalle={irA} />
+        <div className="max-lg:order-1"><ProblemListFlotante conTexto={angosto} procedimientoInicial={procedimientoPedido} /></div>
+        <div className="flex min-w-0 flex-1 flex-col max-lg:order-3"><OdontogramaOverview ampliado={ampliado} onAmpliar={() => setAmpliado((v) => !v)} onDetalle={irA} /></div>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import cabezas from '@/assets/extraoral-heads.png'
+import { useMedia } from '@/lib/media'
 import { RegionDiagram, type Forma } from './RegionDiagram'
 import type { ExtraOralRegion } from './data'
 
@@ -29,6 +30,15 @@ const FORMAS: Forma<ExtraOralRegion>[] = [
   { region: 'Left forehead', d: 'M3770 369L3748 435L3736 451L3710 470L3636 490L3510 506L3514 452L3530 405Z' },
 ]
 
+/* Las cuatro vistas por separado para la grilla de tablet: [desde x, ancho] en el PNG. Perfiles y frente/nuca miden lo
+   mismo de a pares, así quedan uno debajo del otro (clinical-mode.md, 2026-12-10). */
+const VISTAS = [
+  { nombre: 'right profile', x: 130, ancho: 660 },
+  { nombre: 'front', x: 890, ancho: 1172 },
+  { nombre: 'left profile', x: 3428, ancho: 660 },
+  { nombre: 'back', x: 2174, ancho: 1172 },
+]
+
 export function ExtraOralDiagram({
   pending, active, onToggle,
 }: {
@@ -38,10 +48,22 @@ export function ExtraOralDiagram({
   active: ExtraOralRegion[]
   onToggle: (region: ExtraOralRegion) => void
 }) {
-  return (
+  /* Tablet y celular: las cuatro vistas de a dos, para que cada cabeza mida como el gráfico de Intraoral
+     (clinical-mode.md, 2026-12-10). */
+  const angosto = useMedia('(max-width: 1279px)')
+  const vista = (viewBox: string, titulo: string, formas = FORMAS) => (
     <RegionDiagram
-      titulo="Extra oral diagram" imagen={cabezas} ancho={4096} alto={1283} viewBox="100 210 3990 880"
-      formas={FORMAS} pending={pending} active={active} onToggle={onToggle}
+      key={viewBox} titulo={titulo} imagen={cabezas} ancho={4096} alto={1283} viewBox={viewBox}
+      formas={formas} pending={pending} active={active} onToggle={onToggle}
     />
   )
+  if (angosto) return (
+    <div className="mx-auto grid w-full max-w-[560px] grid-cols-[660fr_1172fr] items-end gap-x-8 gap-y-10">
+      {VISTAS.map((v) => vista(
+        `${v.x} 210 ${v.ancho} 880`, `Extra oral diagram, ${v.nombre}`,
+        FORMAS.filter((f) => { const x = parseFloat(f.d.slice(1)); return x >= v.x && x < v.x + v.ancho }),
+      ))}
+    </div>
+  )
+  return vista('100 210 3990 880', 'Extra oral diagram')
 }

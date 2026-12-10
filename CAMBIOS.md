@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-10
 
+### Clinical Mode en tablet: mismas reglas en la cabecera, el Overview y los exámenes ([#370](https://github.com/JulianGerardi/red-dental-studio/pull/370))
+- Hasta 1279 px (la cabecera, hasta 1419); escritorio no cambia. Cabecera en dos filas: el botón del encuentro con los
+  datos del paciente, y CC / TR con los contadores. Overview apilado: View Problem List arriba de Treatment plan, con texto.
+- `ExtraOralDiagram`: en tablet, un `RegionDiagram` por vista en grilla de 2 × 2 (`VISTAS`); cada forma va sólo en su vista.
+- ROS / Physical: Description crece con el texto y Save pasa a la derecha en `md`. Botones de acción de los exámenes, todos `md`.
+- Con el dedo (`pointer-coarse:`, toda la app): `ui/filter-menu`, `ui/search-input` y `ui/date-nav` miden como `ui/button`
+  (36/40/44) y `CHIP_OPCION` pasa a 36 px. Con mouse, igual que antes.
+- Tabla de procedimientos de Treatment plan: si no entra, Actions queda fija a la derecha, como `ui/data-table`.
+- Detalle en `modulos/clinical-mode.md` (2026-12-10).
+
 ### Clinical Mode: el degradado corre siempre con el dedo ([#369](https://github.com/JulianGerardi/red-dental-studio/pull/369))
 - `degradado-ia` (`src/index.css`): con `pointer: coarse` (tablet y celular) no hay hover, así que el degradado del botón
   Clinical Mode queda visible y animado siempre; en escritorio sigue sólo con el mouse encima y con *Reduce motion* queda
