@@ -789,6 +789,13 @@ body { font-family: var(--font-sans); }
   .degradado-ia::before { transition: opacity var(--duracion-media) var(--ease-fluido); }
   .degradado-ia:hover::before { animation: degradado-corre 2400ms linear infinite; }
 }
+/* Con el dedo no hay hover: corre siempre (README de figma, 33; Julián, 2026-12-10). */
+@media (pointer: coarse) {
+  .degradado-ia::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .degradado-ia::before { animation: degradado-corre 2400ms linear infinite; }
+  }
+}
 
 /* Menú del paciente: mientras el azul del activo viaja, el texto del que llega pasa a blanco y el del que deja vuelve a
    oscuro con él (patient-dashboard.md, 2026-12-02). */
