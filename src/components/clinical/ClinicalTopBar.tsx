@@ -27,6 +27,7 @@ import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 import { useModoTablet } from '@/lib/flotantesTablet'
+import { useMedia } from '@/lib/media'
 
 const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
 /* En tablet, Allergy primero: la alerta del sillón (clinical-mode.md, 2026-12-09). */
@@ -282,6 +283,8 @@ export function ClinicalTopBar({
   const [flot, setFlot] = useState<Flot | null>(null)
   const [items, setItems] = useState(ITEMS_INICIALES)
   const tablet = useModoTablet()
+  /* Con la barra partida en dos filas: el encuentro con el paciente y CC / TR con los contadores (clinical-mode.md, 2026-12-10). */
+  const partida = useMedia('(max-width: 1419px)')
   const contadores = tablet ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
   const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [nota, setNota] = useState(false)
@@ -415,10 +418,13 @@ export function ClinicalTopBar({
       <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
       {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
-      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">{contadores.map(contadorBoton)}</span>
+      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">
+        {contadores.map(contadorBoton)}
+        {partida && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
+      </span>
 
       <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
-        <span className="flex shrink-0 items-center gap-2">{pastillas}</span>
+        {!partida && <span className="flex shrink-0 items-center gap-2">{pastillas}</span>}
         {/* El mismo botón que la ficha del paciente (BotonEncuentro), como red.dev. */}
         <BotonEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />
       </span>

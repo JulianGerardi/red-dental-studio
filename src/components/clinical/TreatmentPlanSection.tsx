@@ -655,6 +655,19 @@ export function TablaProcedimientos({
   const abiertasDe = abiertas ?? propias.abiertas
   const alternar = onAlternar ?? propias.alternar
   const refVisible = useAnchoVisible<HTMLDivElement>()
+  /* Si la tabla no entra, Actions queda fija a la derecha con su línea, como en ui/data-table (clinical-mode.md, 2026-12-10). */
+  const [desborda, setDesborda] = useState(false)
+  useEffect(() => {
+    const el = refVisible.current
+    if (!el) return
+    const medir = () => setDesborda(el.scrollWidth > el.clientWidth + 1)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [refVisible])
+  const fija = desborda && 'sticky right-0 z-[1] border-l border-line-row'
   const total = columnas.length + (arrastrable ? 1 : 0) + (detalle ? 1 : 0) + (conCasillas ? 1 : 0)
   /* La fila se abre con un clic en cualquier lado menos en sus controles (casilla, menú, íconos). */
   const alClic = (id: string) => (e: React.MouseEvent) => {
@@ -681,7 +694,7 @@ export function TablaProcedimientos({
               </th>
             )}
             {columnas.map((c) => (
-              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left')}>
+              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left', c === 'Actions' && fija && cn(fija, 'bg-surface-alt'))}>
                 {c}
               </th>
             ))}
@@ -700,7 +713,7 @@ export function TablaProcedimientos({
               onDragStart={arrastrable ? (e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move' } : undefined}
               onClick={detalle ? alClic(p.id) : undefined}
               className={cn(
-                'border-b border-line-soft last:border-0',
+                'group/fila border-b border-line-soft last:border-0',
                 elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
                 detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-within:bg-surface-muted',
                 arrastrable && 'cursor-grab active:cursor-grabbing',
@@ -747,7 +760,7 @@ export function TablaProcedimientos({
                   {p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
                 </td>
               )}
-              <td className="px-3">
+              <td className={cn('px-3', fija && cn(fija, elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : 'bg-surface', detalle && 'transition-colors group-focus-within/fila:bg-surface-muted group-hover/fila:bg-surface-muted'))}>
                 <span className="flex items-center justify-end gap-1">
                   {grupos.length > 0 && (
                     <RowActionsMenu label={p.codigo}>
@@ -990,14 +1003,14 @@ export function VistaCaso({
               {/* Como red.dev: New Alternative Case y Move to piden filas marcadas y un encuentro en curso. */}
               <AyudaSi texto={!conEncuentro ? SIN_ENCUENTRO : 'Select procedures first.'} activo={!(planificando && conEncuentro && seleccion.length > 0)}>
                 <span>
-                  <Button disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
+                  <Button size="md" disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
                     New alternative case
                   </Button>
                 </span>
               </AyudaSi>
               <AyudaSi texto={SIN_ENCUENTRO} activo={planificando && !conEncuentro}>
                 <span>
-                  <Button disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
+                  <Button size="md" disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
                 </span>
               </AyudaSi>
               <RowActionsMenu label="this case">
@@ -1465,7 +1478,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 const activo = conEncuentroSeccion && seleccion.length > 0
                 return (
                   <AyudaSi key={t} texto={conEncuentroSeccion ? 'Select procedures first.' : SIN_ENCUENTRO} activo={!activo}>
-                    <span><Button disabled={!activo} onClick={f}>{t}</Button></span>
+                    <span><Button size="md" disabled={!activo} onClick={f}>{t}</Button></span>
                   </AyudaSi>
                 )
               })}

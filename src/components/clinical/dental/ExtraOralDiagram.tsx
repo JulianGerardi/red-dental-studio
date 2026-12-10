@@ -1,4 +1,5 @@
 import cabezas from '@/assets/extraoral-heads.png'
+import { useMedia } from '@/lib/media'
 import { RegionDiagram, type Forma } from './RegionDiagram'
 import type { ExtraOralRegion } from './data'
 
@@ -29,6 +30,9 @@ const FORMAS: Forma<ExtraOralRegion>[] = [
   { region: 'Left forehead', d: 'M3770 369L3748 435L3736 451L3710 470L3636 490L3510 506L3514 452L3530 405Z' },
 ]
 
+/* El corte entre las dos filas de tablet (x = 2110 del PNG): cada forma va sólo en la vista donde se ve. */
+const ANTES_DEL_CORTE = (f: Forma<ExtraOralRegion>) => parseFloat(f.d.slice(1)) < 2110
+
 export function ExtraOralDiagram({
   pending, active, onToggle,
 }: {
@@ -38,10 +42,20 @@ export function ExtraOralDiagram({
   active: ExtraOralRegion[]
   onToggle: (region: ExtraOralRegion) => void
 }) {
-  return (
+  /* Tablet y celular: las cuatro vistas de a dos, para que cada cabeza mida como el gráfico de Intraoral
+     (clinical-mode.md, 2026-12-10). */
+  const angosto = useMedia('(max-width: 1279px)')
+  const vista = (viewBox: string, titulo: string, formas = FORMAS) => (
     <RegionDiagram
-      titulo="Extra oral diagram" imagen={cabezas} ancho={4096} alto={1283} viewBox="100 210 3990 880"
-      formas={FORMAS} pending={pending} active={active} onToggle={onToggle}
+      key={viewBox} titulo={titulo} imagen={cabezas} ancho={4096} alto={1283} viewBox={viewBox}
+      formas={formas} pending={pending} active={active} onToggle={onToggle}
     />
   )
+  if (angosto) return (
+    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4">
+      {vista('100 210 2010 880', 'Extra oral diagram, right profile and front', FORMAS.filter(ANTES_DEL_CORTE))}
+      {vista('2110 210 1980 880', 'Extra oral diagram, back and left profile', FORMAS.filter((f) => !ANTES_DEL_CORTE(f)))}
+    </div>
+  )
+  return vista('100 210 3990 880', 'Extra oral diagram')
 }
