@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-10
 
-### Documentación de permisos en Storybook y Figma (CON-4218, CON-4131, [#367](https://github.com/JulianGerardi/red-dental-studio/pull/367))
+### Documentación de permisos en Storybook y Figma (CON-4218, CON-4131, [#368](https://github.com/JulianGerardi/red-dental-studio/pull/368))
 - Storybook: página *Patterns / Permissions* (regla, variantes, ejemplos vivos, Locations del mock, Do / Don't) y el estado
   *Disabled with reason* en Buttons, Switch y Tooltip; en RowActionsMenu, *Without permission* y *Loading permissions*.
 - Cada módulo y pantalla del #366 muestra su estado sin permiso en su propia página: Lab order / Prescription / Referral,
