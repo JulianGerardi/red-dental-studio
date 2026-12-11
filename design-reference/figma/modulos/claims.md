@@ -109,11 +109,17 @@ Código: `pages/BillingClaims.tsx`; `PestanasBilling` en `components/claims/piez
 3. **Búsqueda** por paciente o número; **filtros** `Status` e `Insurance` en el `FilterMenu` y el rango de fechas con
    `DateFilter`, sobre `Created`. HU-13 no dice sobre qué fecha: a confirmar.
 4. **Orden por columna: pieza nueva en `DataTable`** (`sortValue` por columna y `defaultSort`), porque HU-13 lo pide y
-   ninguna tabla de la app ordenaba. El encabezado es un botón con su flecha y `aria-sort`; arranca por `Created`, lo
-   más nuevo arriba. Es opcional: las demás tablas no cambian. **Espera el ok de Julián** para entrar al design system.
+   ninguna tabla de la app ordenaba. El título es un botón con `aria-sort` y **sólo la columna ordenada muestra su
+   flecha** (Julián, 2026-12-11: sin flechas al lado de cada título); arranca por `Created`, lo más nuevo arriba. Es
+   opcional: las demás tablas no cambian.
 5. **Vacíos**: `No claims found.` sin claims y `No claims match your filters.` con búsqueda o filtros. El criterio 5 de
    HU-13 dice `No claims found.` también para el filtro; seguimos la regla de negocio de la misma historia.
 6. **`Manage Claim` implica `Read Claim`** (`IMPLICA`): al tildarlo se tilda `Read Claim`, y al destildar `Read Claim`
    se destilda. Vale también para el switch `All permissions`.
-7. **Datos de prueba**: los claims de otros pacientes usan pacientes de la app (Marco Rivera, Sofia Chen…). Abril tiene
+7. **`Delete draft` va en el ⋮ de `Actions`** (`rowActions` + `RowActionsItems`), como en las demás tablas, en este
+   listado y en el del paciente (Julián, 2026-12-11: nada que las tablas no tengan; el tacho suelto quedaba pegado al
+   borde). Un claim generado no tiene acciones: su ⋮ dice `No actions available`. Los anchos de las columnas están
+   ajustados para que la tabla entre sin scroll: el manager desde 1260 px y el listado del paciente a 1440 px con el
+   panel abierto. Más angosto, la tabla scrollea con `Actions` fija, como todas.
+8. **Datos de prueba**: los claims de otros pacientes usan pacientes de la app (Marco Rivera, Sofia Chen…). Abril tiene
    once (se ve la paginación); Bayside Dental, dos, en sólo lectura (sin tacho); Riverside Care no entra.

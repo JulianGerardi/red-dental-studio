@@ -7,9 +7,9 @@ import { Alert } from '@/components/ui/alert'
 import { SearchInput } from '@/components/ui/search-input'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { DateFilter, inRange, type DateRange } from '@/components/ui/date-filter'
-import { ConNombre } from '@/components/ui/tooltip'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { BorrarBorrador, PestanasBilling, PillClaim, RUTA_MANAGER, usePermisosClaims } from '@/components/claims/piezas'
-import { CONTENEDOR_PAGINA, ICONO_TACHO, TABLA_LINK } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, TABLA_LINK } from '@/lib/estilos'
 import { useSede } from '@/lib/permisos'
 import { slug } from '@/data/patientsStore'
 import { useClaims } from '@/data/claimsStore'
@@ -45,30 +45,22 @@ export default function BillingClaims() {
 
   const columnas: DataTableColumn<Claim>[] = [
     {
-      key: 'numero', header: 'Number', width: 130, sortValue: (c) => c.numero ?? 0,
+      key: 'numero', header: 'Number', width: 110, sortValue: (c) => c.numero ?? 0,
       cell: (c) => <button type="button" className={TABLA_LINK} onClick={(e) => { e.stopPropagation(); abrir(c) }}>{numeroClaim(c.numero) || 'Draft'}</button>,
     },
     {
       key: 'paciente', header: 'Patient', sortValue: (c) => c.paciente,
       cell: (c) => <Link to={`/patients/${slug(c.paciente)}`} className={TABLA_LINK} onClick={(e) => e.stopPropagation()}>{c.paciente}</Link>,
     },
-    { key: 'estado', header: 'Status', width: 120, sortValue: (c) => c.estado, cell: (c) => <PillClaim estado={c.estado} /> },
-    { key: 'seguro', header: 'Insurance', width: 170, sortValue: carrier, cell: (c) => <TextCell>{carrier(c)}</TextCell> },
-    { key: 'orden', header: 'Coverage order', width: 140, hideOnTablet: true, sortValue: () => 'Primary', cell: () => 'Primary' },
-    { key: 'total', header: 'Total fee', width: 110, align: 'right', sortValue: totalDe, cell: (c) => <span className="tabular-nums">{plata(totalDe(c))}</span> },
-    { key: 'creado', header: 'Created', width: 110, sortValue: (c) => c.creado, cell: (c) => fechaUS(c.creado) },
-    { key: 'generado', header: 'Generated', width: 120, hideOnTablet: true, sortValue: (c) => c.generado ?? '', cell: (c) => fechaUS(c.generado) || '—' },
-    ...(puedeGestionar ? [{
-      key: 'borrar', header: '', width: 52, locked: true,
-      cell: (c: Claim) => c.estado === 'DRAFT' && (
-        <ConNombre nombre="Delete draft">
-          <button type="button" aria-label={`Delete draft of ${c.paciente} created on ${fechaUS(c.creado)}`} className={ICONO_TACHO} onClick={(e) => { e.stopPropagation(); setBorrando(c) }}>
-            <Trash2 className="size-4" />
-          </button>
-        </ConNombre>
-      ),
-    } satisfies DataTableColumn<Claim>] : []),
+    { key: 'estado', header: 'Status', width: 100, sortValue: (c) => c.estado, cell: (c) => <PillClaim estado={c.estado} /> },
+    { key: 'seguro', header: 'Insurance', width: 150, sortValue: carrier, cell: (c) => <TextCell>{carrier(c)}</TextCell> },
+    { key: 'orden', header: 'Coverage order', width: 120, hideOnTablet: true, sortValue: () => 'Primary', cell: () => 'Primary' },
+    { key: 'total', header: 'Total fee', width: 100, align: 'right', sortValue: totalDe, cell: (c) => <span className="tabular-nums">{plata(totalDe(c))}</span> },
+    { key: 'creado', header: 'Created', width: 100, sortValue: (c) => c.creado, cell: (c) => fechaUS(c.creado) },
+    { key: 'generado', header: 'Generated', width: 100, hideOnTablet: true, sortValue: (c) => c.generado ?? '', cell: (c) => fechaUS(c.generado) || '—' },
   ]
+  /* Delete draft va en el ⋮ de Actions, como en las demás tablas (claims.md, 2026-12-11). */
+  const acciones = (c: Claim) => <RowActionsItems items={c.estado === 'DRAFT' ? [{ label: 'Delete draft', icon: Trash2, onSelect: () => setBorrando(c) }] : []} />
 
   return (
     <div className={CONTENEDOR_PAGINA}>
@@ -87,6 +79,7 @@ export default function BillingClaims() {
             rowLabel={(c) => `${numeroClaim(c.numero) || 'Draft'} of ${c.paciente}`}
             onRowClick={abrir}
             defaultSort={{ key: 'creado', dir: 'desc' }}
+            rowActions={puedeGestionar ? acciones : undefined}
             pageSize={10}
             toolbarStart={<SearchInput clearable value={q} onChange={setQ} placeholder="Search by patient or claim number" aria-label="Search claims" className="sm:w-[300px] sm:flex-none" />}
             actions={(

@@ -7,10 +7,10 @@ import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { ConNombre } from '@/components/ui/tooltip'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { CreateClaimDrawer } from '@/components/claims/CreateClaimDrawer'
 import { BorrarBorrador, PillClaim, usePermisosClaims } from '@/components/claims/piezas'
-import { CONTENEDOR_PAGINA, ICONO_TACHO, TABLA_LINK } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, TABLA_LINK } from '@/lib/estilos'
 import { useClaims } from '@/data/claimsStore'
 import { SEGUROS, fechaUS, numeroClaim, plata, totalDe, type Claim } from '@/data/claims'
 
@@ -33,27 +33,19 @@ export default function PatientClaims() {
 
   const columnas: DataTableColumn<Claim>[] = [
     {
-      key: 'numero', header: 'Number', width: 130,
+      key: 'numero', header: 'Number', width: 104,
       cell: (c) => <button type="button" className={TABLA_LINK} onClick={(e) => { e.stopPropagation(); abrir(c) }}>{numeroClaim(c.numero) || 'Draft'}</button>,
     },
-    { key: 'estado', header: 'Status', width: 120, cell: (c) => <PillClaim estado={c.estado} /> },
+    { key: 'estado', header: 'Status', width: 96, cell: (c) => <PillClaim estado={c.estado} /> },
     { key: 'seguro', header: 'Insurance', cell: (c) => <TextCell>{SEGUROS[c.seguro]!.carrier}</TextCell> },
-    { key: 'orden', header: 'Coverage order', width: 130, hideOnTablet: true, cell: () => 'Primary' },
-    { key: 'total', header: 'Total fee', width: 110, align: 'right', cell: (c) => <span className="tabular-nums">{plata(totalDe(c))}</span> },
-    { key: 'creado', header: 'Created', width: 110, cell: (c) => fechaUS(c.creado) },
-    { key: 'generado', header: 'Generated', width: 110, hideOnTablet: true, cell: (c) => fechaUS(c.generado) || '—' },
-    { key: 'sede', header: 'Location', width: 150, hideOnTablet: true, cell: (c) => <TextCell>{c.sede}</TextCell> },
-    ...(puedeGestionar ? [{
-      key: 'borrar', header: '', width: 52, locked: true,
-      cell: (c: Claim) => c.estado === 'DRAFT' && (
-        <ConNombre nombre="Delete draft">
-          <button type="button" aria-label={`Delete draft created on ${fechaUS(c.creado)}`} className={ICONO_TACHO} onClick={(e) => { e.stopPropagation(); setBorrando(c) }}>
-            <Trash2 className="size-4" />
-          </button>
-        </ConNombre>
-      ),
-    } satisfies DataTableColumn<Claim>] : []),
+    { key: 'orden', header: 'Coverage order', width: 110, hideOnTablet: true, cell: () => 'Primary' },
+    { key: 'total', header: 'Total fee', width: 96, align: 'right', cell: (c) => <span className="tabular-nums">{plata(totalDe(c))}</span> },
+    { key: 'creado', header: 'Created', width: 96, cell: (c) => fechaUS(c.creado) },
+    { key: 'generado', header: 'Generated', width: 96, hideOnTablet: true, cell: (c) => fechaUS(c.generado) || '—' },
+    { key: 'sede', header: 'Location', width: 120, hideOnTablet: true, cell: (c) => <TextCell>{c.sede}</TextCell> },
   ]
+  /* Delete draft va en el ⋮ de Actions, como en las demás tablas (claims.md, 2026-12-11). */
+  const acciones = (c: Claim) => <RowActionsItems items={c.estado === 'DRAFT' ? [{ label: 'Delete draft', icon: Trash2, onSelect: () => setBorrando(c) }] : []} />
 
   return (
     <div className={CONTENEDOR_PAGINA}>
@@ -78,6 +70,7 @@ export default function PatientClaims() {
                 rowKey={(c) => String(c.id)}
                 rowLabel={(c) => numeroClaim(c.numero) || `Draft created on ${fechaUS(c.creado)}`}
                 onRowClick={abrir}
+                rowActions={puedeGestionar ? acciones : undefined}
                 pageSize={10}
                 empty={{ icon: FileText, title: 'No claims found.' }}
               />
