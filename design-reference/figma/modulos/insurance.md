@@ -260,3 +260,21 @@ Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ve
 
 El switch de la fila del título pasa a *Show plan history* y después el switch, como toda opción suelta (README, *Los
 switches, en dos formas*). Sigue en la fila del título: la pantalla no tiene acción principal y es una opción de vista.
+
+## Tablet: el orden de los planes se cambia desde el ⋮ (2026-12-11)
+
+Recorrido de tablet con Julián ("pensá siempre que esto está pensado para la tablet"). La manija de la tabla usa el
+arrastre nativo del navegador y las flechas del teclado: con el dedo no hay flechas y, probado con toque emulado a 820,
+el arrastre no mueve la fila; además la manija mide 20 × 16 px. Sin esto, en tablet no se podía cambiar la coordinación.
+
+- Con puntero táctil (`pointer: coarse`) `DataTable reorder` no dibuja la manija: suma la columna *Actions* con el ⋮
+  estándar (`RowActionsMenu`) y dos ítems, **Move up** y **Move down**. El que no corresponde queda deshabilitado (la
+  primera fila no sube; la última vigente no baja). Si la tabla ya tiene `rowActions`, los dos ítems van al final, tras
+  una línea.
+- Los planes del historial (*Show plan history*) siguen fijos: su fila no lleva ⋮.
+- Con mouse nada cambia: manija, arrastre y ↑ ↓.
+- Piezas: las del menú ⋮ de toda la app; nada nuevo. El aviso *Plan order updated.* es el mismo.
+
+**No se pudo probar en un iPad real** (esta Mac no tiene Xcode completo para el simulador): queda verificado con toque
+emulado en Chromium. **A validar:** si recepción busca el orden en el ⋮ o espera arrastrar.
+
