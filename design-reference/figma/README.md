@@ -458,6 +458,12 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
   `modulos/clinical-mode.md` (2026-12-09).
 
+- **Tablas con el dedo** (2026-12-11, recorrido de tablet con Julián: "pensá siempre que esto está pensado para la
+  tablet"). Con `pointer: coarse`: la casilla de selección de `ui/data-table` se toca en 40 px (mide 16); y una tabla con `reorder` cambia la manija por *Move up* / *Move down* en el ⋮
+  (`insurance.md`). **Pendiente:** el texto cortado con "…" no se puede leer entero sin mouse (no hay tooltip). Pasarlo a
+  dos renglones rompe la medición de *tablas parejas* (`anchoContenido` mide el texto ya partido y angosta la columna):
+  se probó y se deshizo. Lo que no se puede probar con toque emulado (un iPad real) se anota en el `.md` del módulo.
+
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
 asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.

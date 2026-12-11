@@ -45,6 +45,8 @@ export type DataTableColumn<T> = {
 }
 
 /* Alto mínimo: una celda con dos líneas agranda la fila en vez de cortarse. */
+/* Con el dedo la casilla de 16 px se toca en 40 (README, Tablet táctil, 2026-12-11). */
+const TOQUE_CASILLA = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3'
 const ALTO_FILA = { regular: 'min-h-14 py-2', compact: 'min-h-11 py-1.5' } as const
 /* El ⋮ fijo tapa también el padding vertical de la fila. */
 const FIJO_ALTO = { regular: '-my-2 self-stretch', compact: '-my-1.5 self-stretch' } as const
@@ -330,7 +332,7 @@ export function DataTable<T>({
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
             {manija && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
-            {selectable && <span role="columnheader" className="flex"><Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} /></span>}
+            {selectable && <span role="columnheader" className="flex"><Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} className={TOQUE_CASILLA} /></span>}
             {visiblesCols.map((c, i) => (
               <div key={c.key} role="columnheader" data-col={c.key} data-elastica={elastica(c) || undefined} className={celda(c)} style={ancho(c)}>
                 <span className="truncate">{c.header}</span>
@@ -448,7 +450,7 @@ export function DataTable<T>({
                     )}
                     {selectable && (
                       <span role="cell" onClick={(e) => e.stopPropagation()} className="flex">
-                        <Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} />
+                        <Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} className={TOQUE_CASILLA} />
                       </span>
                     )}
                     {visiblesCols.map((c) => <div key={c.key} role="cell" data-col={c.key} inert={off || undefined} className={celda(c)} style={ancho(c)}>{c.cell(r)}</div>)}

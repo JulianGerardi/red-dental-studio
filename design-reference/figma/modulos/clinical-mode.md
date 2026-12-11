@@ -5780,7 +5780,8 @@ cards una al lado de la otra". Es de layout: sale del design system, sin compara
 Findings y la lista de planes ya van al costado) nada cambia, salvo el punto 4, que llega hasta 1279.
 
 1. **Findings de los exámenes, de a dos por fila** (640 a 1023, donde el panel va debajo del gráfico). Intraoral pasó de
-   ~3900 a ~2450 px de alto. Review exam sigue en una columna.
+   ~3900 a ~2450 px de alto. Review exam sigue en una columna. El visor de Radiographic arma su propio panel
+   (`RadiographyViewer`) y había quedado afuera: sumado el mismo día a pedido de Julián.
 2. **Overview: las cards de Treatment plan de a dos** (640 a 1023) y la caja baja a 340 px: se ve una fila entera y el
    asomo de la siguiente, con el scroll adentro. El Dental chart sube ~300 px.
 3. **Treatment plan: la lista de planes se pliega** (debajo de 1024). Queda una barra con lo elegido (*Unassigned items ·
