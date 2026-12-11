@@ -21,7 +21,8 @@ export function useTiraDeslizable(ref: RefObject<HTMLElement | null>, activa: st
       el.removeEventListener('scroll', marcar)
       observador.disconnect()
     }
-  }, [ref])
+    /* Con `clave`: la tira puede aparecer después de montar (la lista plegada de ListaEditor). */
+  }, [ref, clave])
 
   useLayoutEffect(() => {
     const el = ref.current

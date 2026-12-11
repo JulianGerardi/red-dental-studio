@@ -314,3 +314,8 @@ clínica (`data/clinica.ts`).
 ## Feedback de Abril: Title (2026-12-03)
 
 - El campo del editor de plantillas se llama **Title** (antes "Current title": "Current" no agregaba nada).
+
+## La lista de templates se pliega (2026-12-11)
+
+Misma pieza que Fee schedules y Coverage tables (`PanelLista`): se pliega en una tira de chips y debajo de 1024
+arranca plegada. Detalle en `settings-billing.md` (misma fecha).

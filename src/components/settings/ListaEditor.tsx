@@ -1,6 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Pencil, Power, PowerOff, Search, Trash2 } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, PanelTopClose, PanelTopOpen, Pencil, Power, PowerOff, Search, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -8,12 +8,27 @@ import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { useMedia } from '@/lib/media'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 
 /* Patrón común de Coverage tables y Consent templates: lista a la izquierda y editor a la derecha, en dos cards. Ver
    settings-billing.md y consents.md (2026-11-24, estandarización). */
 
-/* Lista de 340 px y el editor con el resto; en angosto, una debajo de la otra. Va dentro de un `@container`. */
-export const GRILLA_LISTA_EDITOR = 'mt-5 grid grid-cols-1 items-start gap-5 @3xl:grid-cols-[340px_minmax(0,1fr)]'
+/* Lista de 340 px y el editor con el resto; en angosto, o con la lista plegada, una debajo de la otra. Va dentro de un
+   `@container`. */
+export const GRILLA_LISTA_EDITOR = 'mt-5 grid grid-cols-1 items-start gap-5 @3xl:[&:not(:has([data-lista-plegada]))]:grid-cols-[340px_minmax(0,1fr)]'
+
+/* La lista se pliega en una tira de cards compactas: el editor gana el ancho y se sigue pasando de una card a otra.
+   Arranca plegada debajo de 1024 y lo elegido a mano se recuerda mientras dure la sesión (settings-billing.md, 2026-12-11). */
+const plegadas = new Map<string, boolean>()
+const oyentes = new Set<() => void>()
+export function useListaPlegada(clave: string) {
+  const angosto = useMedia('(max-width: 1023px)')
+  const guardada = useSyncExternalStore((f) => { oyentes.add(f); return () => { oyentes.delete(f) } }, () => plegadas.get(clave))
+  const plegar = (v?: boolean) => { if (v === undefined) plegadas.delete(clave); else plegadas.set(clave, v); oyentes.forEach((f) => f()) }
+  return [guardada ?? angosto, plegar, angosto] as const
+}
+const ListaPlegada = createContext({ compacto: false, alElegir: () => {} })
 /* La card del editor: el pie (PieEditor) cuenta con este padding. */
 export const TARJETA_EDITOR = cn(TARJETA_PANEL, 'flex min-w-0 flex-col gap-4 p-4 sm:p-5')
 /* "Nada elegido" sólo con las dos columnas: apilado, abajo de la lista, decía "from the list on the left" (README, Responsive, 2026-12-01). */
@@ -47,17 +62,39 @@ export function PanelLista({ titulo, q, onQ, placeholder, filtro, pestanas, vaci
   vacio: boolean
   children: ReactNode
 }) {
+  const [plegada, plegar, angosto] = useListaPlegada(titulo)
+  const tira = useRef<HTMLUListElement>(null)
+  useTiraDeslizable(tira, '[aria-current]', plegada)
+  /* Apilada, elegir un ítem de la lista abierta la vuelve a plegar: si no, el editor queda debajo de toda la lista. */
+  const ctx = { compacto: plegada, alElegir: () => { if (angosto) { onQ(''); plegar() } } }
+  const Abrir = angosto ? PanelTopOpen : PanelLeftOpen
+  const Cerrar = angosto ? PanelTopClose : PanelLeftClose
+  if (plegada) return (
+    <ListaPlegada.Provider value={ctx}>
+      <section aria-label={titulo} data-lista-plegada className={cn(TARJETA_PANEL, 'flex min-w-0 items-center gap-2 p-2 sm:px-3')}>
+        <Button variant="secondary" size="lg" aria-expanded={false} aria-label={`Show the ${titulo.toLowerCase()} list`} onClick={() => plegar(false)} className="shrink-0 px-3">
+          <Abrir /> <span className="max-sm:hidden">List</span>
+        </Button>
+        <ul ref={tira} aria-label={titulo} className="tira-desliza flex min-w-0 flex-1 items-center gap-2 overflow-x-auto p-1">
+          {vacio ? <li className="px-2 text-[13px] text-ink-muted">No matching results</li> : children}
+        </ul>
+      </section>
+    </ListaPlegada.Provider>
+  )
   return (
-    <section aria-label={titulo} className={cn(TARJETA_PANEL, 'flex flex-col gap-3 p-4 sm:p-5')}>
-      <div className="flex items-center gap-2">
-        <SearchInput size="sm" value={q} onChange={onQ} placeholder={placeholder} aria-label={placeholder} clearable className="sm:max-w-none" />
-        {filtro}
-      </div>
-      {pestanas}
-      <ul aria-label={titulo} className="-m-1 flex max-h-[560px] flex-col gap-2 overflow-y-auto p-1">
-        {vacio ? <li><EmptyState icon={Search} title="No matching results" className="py-6" /></li> : children}
-      </ul>
-    </section>
+    <ListaPlegada.Provider value={ctx}>
+      <section aria-label={titulo} className={cn(TARJETA_PANEL, 'flex flex-col gap-3 p-4 sm:p-5')}>
+        <div className="flex items-center gap-2">
+          <SearchInput size="sm" value={q} onChange={onQ} placeholder={placeholder} aria-label={placeholder} clearable className="sm:max-w-none" />
+          {filtro}
+          <Button variant="secondary" size="lg" iconOnly aria-expanded aria-label={`Collapse the ${titulo.toLowerCase()} list`} onClick={() => { onQ(''); plegar(true) }}><Cerrar /></Button>
+        </div>
+        {pestanas}
+        <ul aria-label={titulo} className="-m-1 flex max-h-[560px] flex-col gap-2 overflow-y-auto p-1">
+          {vacio ? <li><EmptyState icon={Search} title="No matching results" className="py-6" /></li> : children}
+        </ul>
+      </section>
+    </ListaPlegada.Provider>
   )
 }
 
@@ -95,6 +132,28 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
   /** Antes del nombre (el marcador del caso en Treatment plan). */
   icono?: ReactNode
 }) {
+  const { compacto, alElegir } = useContext(ListaPlegada)
+  /* En la tira, la elegida queda a la vista. */
+  const item = useRef<HTMLLIElement>(null)
+  useLayoutEffect(() => {
+    const li = item.current, t = li?.parentElement
+    if (compacto && elegido && li && t) t.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - t.clientWidth / 2, behavior: 'smooth' })
+  }, [compacto, elegido])
+  if (compacto) {
+    /* Plegada: una card de un renglón, sin ⋮ (las acciones están en la lista abierta). */
+    const chip = cn(
+      'flex h-9 max-w-[280px] items-center pointer-coarse:h-10 gap-2 rounded-lg border px-3 text-[13px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue',
+      elegido ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted', activo ? 'text-ink' : 'text-ink-muted',
+    )
+    const dentro = <><span className="contents *:mt-0">{icono}</span><span className="truncate">{nombre}</span><Pill tone={pillEstado(activo, estado).tono} size="sm">{pillEstado(activo, estado).nombre}</Pill></>
+    return (
+      <li ref={item} className="shrink-0">
+        {to
+          ? <Link to={to} aria-current={elegido ? 'page' : undefined} aria-label={etiqueta} className={chip}>{dentro}</Link>
+          : <button type="button" onClick={onElegir} aria-current={elegido || undefined} aria-label={etiqueta} className={chip}>{dentro}</button>}
+      </li>
+    )
+  }
   const contenido = (
     <>
       <span className={cn('flex w-full items-start gap-2 text-sm font-semibold', activo ? 'text-ink' : 'text-ink-muted')}>{icono}<span className="line-clamp-2 min-w-0 flex-1">{nombre}</span></span>
@@ -107,15 +166,16 @@ export function ItemLista({ nombre, activo, estado, elegido, to, onElegir, extra
   const area = 'flex min-w-0 flex-1 flex-col items-start gap-1.5 text-left focus-visible:outline-none'
   return (
     <li
+      ref={item}
       className={cn(
         'flex items-start gap-2 rounded-lg border py-2.5 pr-2 pl-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-dash-blue/40',
         elegido ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted',
       )}
     >
       {to ? (
-        <Link to={to} aria-current={elegido ? 'page' : undefined} aria-label={etiqueta} className={area}>{contenido}</Link>
+        <Link to={to} onClick={alElegir} aria-current={elegido ? 'page' : undefined} aria-label={etiqueta} className={area}>{contenido}</Link>
       ) : (
-        <button type="button" onClick={onElegir} aria-current={elegido || undefined} aria-label={etiqueta} className={area}>{contenido}</button>
+        <button type="button" onClick={() => { onElegir?.(); alElegir() }} aria-current={elegido || undefined} aria-label={etiqueta} className={area}>{contenido}</button>
       )}
       {!sinMenu && <RowActionsMenu label={nombre} abierto={abierto} className="-my-0.5">
         {acciones ?? <>

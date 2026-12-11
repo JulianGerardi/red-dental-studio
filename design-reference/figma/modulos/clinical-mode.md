@@ -5832,3 +5832,22 @@ Prescription y Referral (Expiration date y PDF) se deslizan de costado con Actio
 Sin probar: reordenar procedimientos entre visitas arrastrando (HTML5 `draggable`, pide un iPad real) y el selector de
 piezas de *New lab order*, cuyas piezas miden unos 20 px.
 
+
+## Treatment plan: la lista plegada es una tira de casos (2026-12-11)
+
+Pedido de Julián el mismo día ("el treatment en el clinical mode quedó mal y poco intuitivo, arreglalo"). Reemplaza el
+punto 3 de *Tablet: menos scroll*: la barra con lo elegido y *Treatment plans · 11* no decía que ahí se cambiaba de
+caso, y cambiar eran tres toques (abrir, buscar la fecha, elegir).
+
+- Plegada, la lista es **una tira con todos los casos** (`PanelLista` plegado, `settings/ListaEditor`; regla en el
+  README, *Tablet táctil*): *Unassigned items* primero y después cada caso con su marcador y su estado, agrupados por
+  la fecha, que va como rótulo entre ellos. Se desliza de costado, el elegido queda centrado y resaltado, y un toque
+  cambia de caso sin abrir nada.
+- El botón *List*, a la izquierda, abre la lista de siempre (buscador, Collapse / Expand all, fechas con su decisión,
+  el ⋮ de cada caso). Debajo de 1024 elegir un caso la vuelve a plegar.
+- **Desde 1024 también se puede plegar** (botón al lado del buscador): la tabla de procedimientos pasa de 728 a
+  1084 px a 1180 y la columna Fee deja de cortarse. Arranca abierta; lo elegido se recuerda mientras dure la sesión.
+- En la tira no van la decisión de la fecha (*Accepted*, *Pending decision*), la cantidad de procedimientos ni el ⋮:
+  están en la lista abierta.
+
+**A validar con odontólogos:** si con muchos casos (11 en el mock) la tira alcanza o terminan abriendo siempre la lista.

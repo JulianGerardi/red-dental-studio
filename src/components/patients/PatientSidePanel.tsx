@@ -85,27 +85,35 @@ export function InfoBlock({
   items,
   onEdit,
   className,
+  compacto,
 }: {
   title: string
   items: { icon: LucideIcon; label: string; value: string }[]
   onEdit: () => void
   className?: string
+  /** Rótulo y valor en el mismo renglón, sin ícono: la ficha en tablet, al lado del nombre (patient-dashboard.md, 2026-12-11). */
+  compacto?: boolean
 }) {
   return (
     <div className={cn('mt-5', className)}>
-      <div className="flex items-center justify-between border-b border-line pb-1.5">
+      <div className={cn('flex items-center justify-between border-b border-line', compacto ? 'pb-1' : 'pb-1.5')}>
         <span className="text-[13px] font-semibold text-ink">{title}</span>
         <button
           type="button"
           onClick={onEdit}
           aria-label={`Edit ${title}`}
-          className="text-ink-muted transition-colors hover:text-ink"
+          className="relative text-ink-muted transition-colors hover:text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
         >
           <Pencil className="size-3.5" />
         </button>
       </div>
-      <dl className="mt-3 flex flex-col gap-3">
-        {items.map(({ icon: Icon, label, value }) => (
+      <dl className={cn('flex flex-col', compacto ? 'mt-1.5 gap-0.5' : 'mt-3 gap-3')}>
+        {items.map(({ icon: Icon, label, value }) => compacto ? (
+          <div key={label} className="flex items-baseline gap-2">
+            <dt className={cn(ROTULO_DATO, 'w-14 shrink-0')}>{label}</dt>
+            <dd className="min-w-0 truncate text-[13px] text-ink" title={value}>{value}</dd>
+          </div>
+        ) : (
           <div key={label}>
             <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}>
               <Icon className={ICONO_DATO} /> {label}
@@ -232,12 +240,17 @@ export function PatientSidePanel({
             />
           ))}
         </div>
-        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
-          <p className="truncate text-lg font-bold text-ink">{name}</p>
+        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 md:max-lg:flex-1 lg:items-center', colapsado && 'lg:hidden')}>
+          <p className="max-w-full truncate text-lg font-bold text-ink">{name}</p>
           <Pill tone="success">
             Active
           </Pill>
           <p className="text-[11px] text-ink-muted">50 years</p>
+        </div>
+        {/* Tablet: General y Contact al lado del nombre, siempre a la vista (patient-dashboard.md, 2026-12-11). */}
+        <div className="hidden w-[27rem] max-w-[64%] shrink-0 grid-cols-[2fr_3fr] gap-x-4 md:max-lg:grid">
+          <InfoBlock compacto className="mt-0" title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
+          <InfoBlock compacto className="mt-0" title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
         </div>
       </div>
 
@@ -343,19 +356,19 @@ export function PatientSidePanel({
       </nav>
       </div>
 
-      {/* Por debajo de lg General y Contact van plegados: abiertos empujaban el título de la sección debajo del primer
-          scroll (auditoría de normalización, patient-dashboard.md, 2026-11-20). En desktop siempre se ven. */}
+      {/* En celular General y Contact van plegados: abiertos empujaban el título de la sección debajo del primer scroll
+          (patient-dashboard.md, 2026-11-20). En tablet van al lado del nombre y en desktop siempre se ven. */}
       <button
         type="button"
         onClick={() => setDatosAbiertos((v) => !v)}
         aria-expanded={datosAbiertos}
         aria-controls="datos-paciente"
-        className={cn('mt-3 flex h-9 w-full items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-ink hover:bg-surface-muted lg:hidden', FOCO)}
+        className={cn('mt-3 flex h-9 w-full items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-ink hover:bg-surface-muted md:hidden', FOCO)}
       >
         Patient information
         <ChevronDown aria-hidden className={cn('size-4 text-ink-muted transition-transform', datosAbiertos && 'rotate-180')} />
       </button>
-      <div id="datos-paciente" className={cn('aparecer gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datosAbiertos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
+      <div id="datos-paciente" className={cn('aparecer gap-x-6 sm:grid-cols-2 md:max-lg:hidden lg:grid lg:grid-cols-1', datosAbiertos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
         <InfoBlock title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
         <InfoBlock title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
       </div>
