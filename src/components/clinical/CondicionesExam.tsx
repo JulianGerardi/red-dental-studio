@@ -112,11 +112,11 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
 
         <div className={cn(TARJETA_PANEL, 'flex min-h-0 flex-1 flex-col gap-3 p-4')}>
           <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2">
-            <label className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
+            <label className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex items-center gap-2 text-[13px] font-medium text-ink-muted">
               <Checkbox label="Mark Category as Negative" on={todasNegativas(actual)} onChange={(v) => negativas(actual, v)} />
               Mark Category as Negative
             </label>
-            <label className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
+            <label className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex items-center gap-2 text-[13px] font-medium text-ink-muted">
               <Checkbox label="Negative All Categories" on={todasNegativas(todas)} onChange={(v) => negativas(todas, v)} />
               Negative All Categories
             </label>

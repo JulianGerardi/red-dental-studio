@@ -443,7 +443,7 @@ export function DataTable<T>({
                         {/* La fila se abre con el mouse en toda su superficie y con teclado desde este botón (WCAG 4.1.2). */}
                         <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${nombre(r)}`} disabled={off}
                           onClick={(e) => { e.stopPropagation(); alHacerClic?.() }}
-                          className="-m-1 flex rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                          className="relative -m-1 flex rounded p-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
                           <RowChevron open={abierta} />
                         </button>
                       </span>

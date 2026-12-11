@@ -83,7 +83,7 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
 /** "All treatment ›": lleva a Treatment plan. Va en el encabezado del panel de planes (Overview y Treatment). */
 export function AllTreatment({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="text-dash-blue flex shrink-0 items-center gap-0.5 text-[12px] font-semibold hover:underline">
+    <button type="button" onClick={onClick} className="text-dash-blue relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2.5 flex shrink-0 items-center gap-0.5 text-[12px] font-semibold hover:underline">
       All treatment <ChevronRight className="size-3.5" />
     </button>
   )

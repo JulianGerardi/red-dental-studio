@@ -881,3 +881,19 @@
 @media (pointer: coarse) {
   [data-examen] .odonto-embed .chart-hint { display: none; }
 }
+
+/* Periodontal con el dedo: celdas de 28 × 32 (eran 15 × 23) y casillas de 22; la grilla se desliza de costado con el
+   rótulo fijo (clinical-mode.md, 2026-12-11). */
+@media (pointer: coarse) {
+  .odonto-embed .perio-tabs-cuerpo .perio-fullgrid-arch { min-width: 1500px; }
+  .odonto-embed .perio-fullgrid-input { height: 32px; font-size: 14px; }
+  .odonto-embed .perio-fullgrid-bop { width: 22px; height: 22px; }
+  .odonto-embed .perio-fullgrid-furc { width: 26px; height: 26px; font-size: 12px; }
+  .odonto-embed .perio-fullgrid-plaque-quad { grid-template-columns: repeat(2, 22px); grid-template-rows: repeat(3, 22px); gap: 2px; }
+  .odonto-embed .perio-fullgrid-plaque-quad > button { width: 22px; height: 22px; }
+  .odonto-embed .perio-info-btn { position: relative; }
+  .odonto-embed .perio-info-btn::after { content: ''; position: absolute; inset: -10px; }
+  /* Un solo scroll vertical, el de la página, también en horizontal. */
+  .odonto-embed .perio-tabs-cuerpo { max-height: none; overflow-y: hidden; }
+}
+

@@ -480,6 +480,10 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   la ficha de un turno) usa `AREA_TOQUE`. El paginador (`Pagination`) pasa a botones de 36 px y el select de *Rows
   per page* a 36 de alto; la ✕ de `ui/search-input` y la del aviso (`ui/toaster`) suman área de toque. `TextField`
   acepta también `teclado="decimal"` (importes).
+- **Gestos de mouse que escriben datos** (arrastrar sobre el periodontograma): con el dedo no corren, porque el mismo
+  gesto es el que desliza. Se filtra por `pointerType === 'mouse'` (clinical-mode.md, 2026-12-11).
+- **Grillas densas de una librería** (periodontograma): con `pointer: coarse` las celdas crecen y la grilla se desliza de
+  costado con el rótulo fijo; el scroll vertical es el de la página, sin caja de alto fijo.
 
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o

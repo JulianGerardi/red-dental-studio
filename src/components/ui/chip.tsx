@@ -61,7 +61,7 @@ export function ChipMas({ n, label, onClick, className }: {
   return (
     <button
       type="button" onClick={onClick} aria-label={label}
-      className={cn('inline-flex h-6 shrink-0 items-center rounded-full bg-dash-count-bg px-2.5 text-[12px] font-medium text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue', className)}
+      className={cn('relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-1.5 inline-flex h-6 shrink-0 items-center rounded-full bg-dash-count-bg px-2.5 text-[12px] font-medium text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue', className)}
     >
       +{n}
     </button>
