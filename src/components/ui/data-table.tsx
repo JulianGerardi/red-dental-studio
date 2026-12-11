@@ -40,6 +40,8 @@ export type DataTableColumn<T> = {
   hidden?: boolean
   /** Explicación de la columna: suma el ⓘ (InfoTip) al lado del encabezado. */
   headerInfo?: string
+  /** Con esto la columna se ordena desde su encabezado: el valor por el que se compara. */
+  sortValue?: (row: T) => string | number
   /** Secundaria: oculta debajo de 1024px para que entren Status y el ⋮; con Columns se vuelve a mostrar. */
   hideOnTablet?: boolean
 }
@@ -63,11 +65,13 @@ export function DataTable<T>({
   search, filter, columnPicker, hiddenColumns, resizable, actions, toolbarStart,
   llenar, pageSize: pageSizeInicial = 10, pageSizeOptions = FILAS_POR_PAGINA,
   density = 'regular', selected, onSelectedChange,
-  loading, error, disabled, isRowDisabled,
+  loading, error, disabled, isRowDisabled, defaultSort,
   empty = { title: 'No results', detail: 'Try a different search or filter.' },
 }: {
   columns: DataTableColumn<T>[]
   rows: T[]
+  /** Orden con el que arranca (las columnas con `sortValue` se ordenan desde el encabezado). */
+  defaultSort?: { key: string; dir: 'asc' | 'desc' }
   rowKey: (row: T) => string
   /** Nombre de la fila para lectores de pantalla (casilla y menú). */
   rowLabel?: (row: T) => string
@@ -205,9 +209,17 @@ export function DataTable<T>({
   }
 
   /* Buscar y filtrar primero; paginar después. */
+  const [orden, setOrden] = useState(defaultSort ?? null)
+  const ordenarPor = (key: string) => { setOrden((o) => ({ key, dir: o?.key === key && o.dir === 'asc' ? 'desc' : 'asc' })); setPagina(1) }
   const filtradas = useMemo(
-    () => rows.filter((r) => (!search || !q.trim() || search.match(r, q.trim())) && (!filter || filtro.length === 0 || filter.match(r, filtro))),
-    [rows, search, q, filter, filtro],
+    () => {
+      const f = rows.filter((r) => (!search || !q.trim() || search.match(r, q.trim())) && (!filter || filtro.length === 0 || filter.match(r, filtro)))
+      const valor = orden && columns.find((c) => c.key === orden.key)?.sortValue
+      if (!valor) return f
+      const signo = orden.dir === 'asc' ? 1 : -1
+      return [...f].sort((a, b) => { const x = valor(a), y = valor(b); return signo * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) })
+    },
+    [rows, search, q, filter, filtro, orden, columns],
   )
   const visiblesCols = columns.filter((c) => !ocultas.includes(c.key))
 
@@ -334,8 +346,17 @@ export function DataTable<T>({
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
             {selectable && <span role="columnheader" className="flex"><Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} className={TOQUE_CASILLA} /></span>}
             {visiblesCols.map((c, i) => (
-              <div key={c.key} role="columnheader" data-col={c.key} data-elastica={elastica(c) || undefined} className={celda(c)} style={ancho(c)}>
-                <span className="truncate">{c.header}</span>
+              <div
+                key={c.key} role="columnheader" data-col={c.key} data-elastica={elastica(c) || undefined} className={celda(c)} style={ancho(c)}
+                aria-sort={c.sortValue ? (orden?.key !== c.key ? 'none' : orden.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+              >
+                {c.sortValue ? (
+                  <button type="button" onClick={() => ordenarPor(c.key)} className="-mx-1 inline-flex min-w-0 items-center gap-1 rounded px-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue">
+                    <span className="truncate">{c.header}</span>
+                    {/* Sólo la columna ordenada lleva flecha (Julián, 2026-12-11). */}
+                    {orden?.key === c.key && (orden.dir === 'asc' ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : <ArrowDown aria-hidden className="size-3 shrink-0" />)}
+                  </button>
+                ) : <span className="truncate">{c.header}</span>}
                 {c.headerInfo && <InfoTip title={c.header} className="ml-0.5 [&>svg]:size-3.5">{c.headerInfo}</InfoTip>}
                 {resizable && <ManijaResize id={c.key} label={c.header} estado={anchos} indice={i} />}
               </div>
@@ -490,8 +511,9 @@ export function DataTable<T>({
           {filtradas.length > 0 && !loading && !error && (
             <PieTabla
               /* Fijo al ancho que se ve: con la tabla más ancha que la pantalla (celular), Rows per page y el paginador no
-                 quedan escondidos a la derecha del scroll. */
-              className={cn('sticky left-0 w-[var(--tabla-visible,100%)]', llenar && 'lg:mt-auto')}
+                 quedan escondidos a la derecha del scroll.  Con manija de reordenar, el texto arranca
+                 donde arranca la primera columna, como en toda tabla. */
+              className={cn('sticky left-0 w-[var(--tabla-visible,100%)]', llenar && 'lg:mt-auto', reorder && 'pl-12')}
               desde={desde} hasta={hasta} total={filtradas.length}
               prefijo={selectable && elegidas.length > 0 ? `${elegidas.length} selected · ` : undefined}
               nota={filtradas.length !== rows.length ? `(filtered from ${rows.length})` : undefined}
@@ -518,7 +540,7 @@ export function DataTable<T>({
 export const FILAS_POR_PAGINA = [10, 25, 50]
 
 /** El pie de toda tabla: a la izquierda "Showing 1 to 10 of 339 results" (siempre "results"); a la derecha "Rows per
-    page" y el paginador, que sólo aparece con más de una página. Lo usan DataTable y las tablas propias (Ledger, Treatment
+    page" y el paginador, siempre a la vista. Lo usan DataTable y las tablas propias (Ledger, Treatment
     Plan). Ver design-system.md (patrón de tablas). */
 export function PieTabla({
   desde, hasta, total, pagina, paginas, onPagina, filasPorPagina, opciones = FILAS_POR_PAGINA, onFilasPorPagina,

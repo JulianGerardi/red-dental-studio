@@ -8,6 +8,9 @@ import Patients from '@/pages/Patients'
 import EditPatientPage from '@/pages/patients/EditPatient'
 import Treatments from '@/pages/patients/Treatments'
 import PatientDocuments from '@/pages/patients/Documents'
+import PatientClaims from '@/pages/patients/Claims'
+import BillingClaims from '@/pages/BillingClaims'
+import ClaimDraft from '@/pages/patients/ClaimDraft'
 import Relationships from '@/pages/patients/Relationships'
 import Insurance from '@/pages/patients/Insurance'
 import Ledger from '@/pages/patients/Ledger'
@@ -81,10 +84,13 @@ export function AppRoutes() {
         <Route path="patients/:id/documents" element={<PatientDocuments />} />
         <Route path="patients/:id/insurance" element={<Insurance />} />
         <Route path="patients/:id/ledger" element={<Ledger />} />
+        <Route path="patients/:id/claims" element={<PatientClaims />} />
+        <Route path="patients/:id/claims/:claimId" element={<ClaimDraft />} />
         <Route path="patients/:id/relationships" element={<Relationships />} />
         <Route path="patients/:id/relationships/new" element={<Relationships nuevo />} />
         <Route path="scheduling" element={<Scheduling />} />
         <Route path="billing" element={<Billing />} />
+        <Route path="billing/claims" element={<BillingClaims />} />
 
         {/* Las tres comparten el mismo placeholder en el original.
             /reports va al mismo sitio: en el original es un monitor de latencia

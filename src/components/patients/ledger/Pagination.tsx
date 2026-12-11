@@ -8,8 +8,8 @@ export function Pagination({
   paginas: number
   onChange: (p: number) => void
 }) {
-  if (paginas < 2) return null
-  /* Con el dedo cada botón mide 36 px (README, Tablet táctil, 2026-12-11). */
+  /* Siempre a la vista: con una sola página, las flechas van apagadas (README, 2026-12-11). Con el dedo cada botón mide
+     36 px (README, Tablet táctil). */
   const mover = (delta: number) => onChange(Math.min(paginas, Math.max(1, pagina + delta)))
   /* Con más de 7 páginas: la primera, la última y las vecinas de la actual, con "…" en el medio; si no, la fila de
      números se sale de la tabla en tablet (README, Tablet táctil, 2026-12-11). */

@@ -19,6 +19,7 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { AmountCell, DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { CONTENEDOR_PAGINA, ICONO_SUELTO, TARJETA_INTERNA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
+import { PestanasBilling, RUTA_BILLING } from '@/components/claims/piezas'
 import { ShowMore, ASOMA } from '@/components/ui/show-more'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { StatCard } from '@/components/ui/stat-card'
@@ -445,6 +446,8 @@ export default function Billing({ inicial }: {
           </Button>
         </div>
       </div>
+
+      <PestanasBilling actual={RUTA_BILLING} />
 
       {/* Los cinco números de borde a borde, como red.dev y las métricas del Ledger. */}
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-6 xl:grid-cols-5">

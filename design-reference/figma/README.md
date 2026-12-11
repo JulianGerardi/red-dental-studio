@@ -863,6 +863,14 @@ Propuestas funcionales de la misma revisión, **no implementadas** (cambian comp
   más que contar. Decidir si se saca o si se define la acción.
 - **Fecha con formato en el encabezado ("Date of birth (MM/DD/YYYY)")**: no se aplicó; el formato ya se ve en los datos.
 
+## Paginador siempre a la vista (2026-12-11)
+
+Sin historia de Jira: pedido de Julián mirando Insurance ("el pie debería tener las flechas azules que tenemos en todas
+las tablas"; después, "pasalo a todas"). Cambia el punto 1 de *Tablas estandarizadas v2*: el paginador ya no se esconde
+con una sola página. `Pagination` se dibuja siempre: "‹ 1 ›", la página en azul y las dos flechas apagadas. El pie tiene
+la misma forma en toda tabla, tenga 4 filas o 400, y no cambia de forma al filtrar. Alcanza a todo lo que usa `PieTabla`:
+`DataTable`, Ledger y el Unassigned del Treatment Plan.
+
 ## Tablas estandarizadas v2 (2026-11-24)
 
 Sin historia de Jira: pedido de Julián con el HTML *Tablas estandarizadas v2* (13 tablas). Reglas para todas:
@@ -870,7 +878,7 @@ Sin historia de Jira: pedido de Julián con el HTML *Tablas estandarizadas v2* (
 1. **Pie** (`PieTabla` en `ui/data-table`, el mismo en DataTable, Ledger y Treatment Plan): a la izquierda "Showing 1 to
    10 of 339 results", siempre *results* (se fue la prop `itemLabel`: "patients", "documents", "entries", "active
    prescriptions", "insurances"); a la derecha *Rows per page* (10 / 25 / 50, `FILAS_POR_PAGINA`) y el paginador, que
-   sólo aparece con más de una página. Toda tabla arranca en 10 filas: Problem list y Procedures (antes 5), Billing
+   sólo aparece con más de una página (desde el 2026-12-11, siempre: ver arriba). Toda tabla arranca en 10 filas: Problem list y Procedures (antes 5), Billing
    (antes 8, que entraba sin scroll a 1440 × 900), Ledger (antes 8), Ledger options (antes 6), Employees y Locations
    (antes todo en una página). Las tablas propias paginan con `usePaginas`.
 2. **Alineación:** texto, fechas, códigos, badges y toggles a la izquierda; importes, balances y cantidades a la derecha,

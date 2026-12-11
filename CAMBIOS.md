@@ -5,6 +5,38 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-11
 
+### Claims: fecha del Dashboard en el Claims Manager e ícono propio ([#378](https://github.com/JulianGerardi/red-dental-studio/pull/378))
+- El filtro de fecha de `/billing/claims` pasa de `DateFilter` a `DateNav` (`rango`, `vacio="All dates"`, `onClear`), como
+  Dashboard y Notifications. `ui/date-filter` ya no lo usa ninguna pantalla: para filtrar por fecha, `ui/date-nav`.
+- Ícono de Claims: `ReceiptText` en el menú del paciente y en los vacíos de los listados (antes `FileText`).
+- En el celular, la búsqueda del manager ocupa su fila. Detalle en `modulos/claims.md` (segunda entrega, puntos 3 y 8).
+
+### Tablas: paginador siempre a la vista e Insurance alineada como las demás ([#377](https://github.com/JulianGerardi/red-dental-studio/pull/377))
+- `Pagination` se dibuja también con una sola página: "‹ 1 ›", la página en azul y las flechas apagadas. Alcanza a todo
+  lo que usa `PieTabla` (`DataTable`, Ledger, Unassigned del Treatment Plan). Sin props nuevas.
+- `ui/data-table` con `reorder`: el texto del pie arranca en la primera columna, no en la manija (`pl-12`).
+- Insurance: los períodos no se parten (filas de 56 px), anchos mínimos al contenido y la caja comparte borde con el
+  título. Regla en `figma/README.md` (*Paginador siempre a la vista*) y detalle en `modulos/insurance.md`.
+
+### Claims: tablas como las de la app ([#375](https://github.com/JulianGerardi/red-dental-studio/pull/375))
+- `Delete draft` va en el ⋮ de `Actions` (`rowActions` + `RowActionsItems`) en el Claims Manager y en Claims del
+  paciente; se fue el tacho suelto como columna. Las acciones de fila de una `DataTable` van siempre ahí.
+- `ui/data-table`: con orden por columna, sólo la columna ordenada muestra su flecha (antes, una flecha doble en cada
+  título). Anchos de columna de las dos tablas ajustados para que entren sin scroll.
+- Detalle en `modulos/claims.md` (segunda entrega, puntos 4 y 7).
+
+### Claims: claims del paciente, Claims Manager en Billing y permisos en Roles ([#374](https://github.com/JulianGerardi/red-dental-studio/pull/374))
+- Épica CON-4056. Paciente: `Create claim` en el Ledger y en el ítem nuevo `Claims` del menú (`/patients/:id/claims`);
+  drawer de dos pasos que agrupa lo elegido en borradores. El claim es una pantalla (`/patients/:id/claims/:claimId`)
+  con el formato de Edit Patient: se guarda, se borra, se genera y muestra su PDF (ADA) en `ui/document-viewer`.
+- Claims Manager en `/billing/claims` (CON-4261): pestañas `Overview · Claims` en Billing (`PestanasBilling`), búsqueda,
+  filtros, orden y paginación. Roles (CON-4224): categoría `Claims`; `Manage Claim` implica `Read Claim` (`IMPLICA`).
+- Código en `components/claims/`, `pages/patients/Claims.tsx`, `ClaimDraft.tsx` y `pages/BillingClaims.tsx`; reglas y
+  mock en `data/claims.ts`, estado en `data/claimsStore.ts`. Grants `read.claim` y `manage.claim` por Location.
+- `ui/data-table`: orden por columna opcional (`sortValue` en la columna y `defaultSort`); sin eso, la tabla no cambia.
+  `ArcadaAnatomica`: prop `habilitados`, para que sólo algunos dientes se puedan marcar.
+- Afuera: `signature_on_file` (CON-4262) y la etiqueta en el Ledger (épica 2). Detalle en `modulos/claims.md`.
+
 ### Tablet: Patients y Confibot al costado, cards de a dos, Treatment plan plegable y datos en la fila del título ([#373](https://github.com/JulianGerardi/red-dental-studio/pull/373))
 - Patients y Confibot vuelven al borde derecho en tablet. Se fueron `FlotantesTablet`, el estado de `lib/flotantesTablet`
   (queda `useModoTablet`) y `DockFlotantes fijo`; `<main>` y el Topbar recuperan `sm:pr-6`. No los uses más.

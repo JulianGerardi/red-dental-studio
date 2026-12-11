@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  Receipt, Wallet, HandCoins, MoveHorizontal, FileText, MinusCircle, PlusCircle, House, UserRound, ShieldCheck, type LucideIcon,
+  Receipt, Wallet, HandCoins, MoveHorizontal, FileText, MinusCircle, Plus, PlusCircle, House, UserRound, ShieldCheck, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -38,6 +38,8 @@ import { ALCANCE_GUARANTOR } from '@/lib/ledgerAplicacion'
 import { useContenidoColumnas } from '@/lib/columnasParejas'
 import { avisoDe, usePermiso } from '@/lib/permisos'
 import { Alert } from '@/components/ui/alert'
+import { CreateClaimDrawer } from '@/components/claims/CreateClaimDrawer'
+import { usePermisosClaims } from '@/components/claims/piezas'
 
 /* Figma 4582:28487 / 4588:84886. Ver design-reference/figma/modulos/ledger.md. */
 
@@ -187,13 +189,14 @@ type Vista = (typeof VISTAS)[number]
 
 /* Los tres botones de red.dev, en la fila del título y en azul; cada uno abre su drawer, el mismo de Billing (ledger.md, 2026-11-19). */
 /* Sin permiso de postear en la Location, los tres quedan apagados con el motivo (canCreatePayment / canCreateAdjustment). */
-export function AccionesLedger({ onAccion, className }: { onAccion: (tipo: TipoAjusteBilling) => void; className?: string }) {
+export function AccionesLedger({ onAccion, className, children }: { onAccion: (tipo: TipoAjusteBilling) => void; className?: string; /** Otra acción de la pantalla, después de las tres (Create claim). */ children?: React.ReactNode }) {
   const { motivo } = usePermiso('create.ledgerTransaction', 'You do not have permission to post transactions on this ledger.')
   return (
     <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', className)}>
       <Button size="md" motivo={motivo} onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
       <Button size="md" motivo={motivo} onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
       <Button size="md" motivo={motivo} onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
+      {children}
     </div>
   )
 }
@@ -209,6 +212,9 @@ export default function Ledger() {
   const [aplicaciones, setAplicaciones] = useState(APLICACIONES)
   const [vista, setVista] = useState<Vista>('Patient view')
   const [accion, setAccion] = useState<TipoAjusteBilling | null>(null)
+  /* Create claim, sólo con Manage Claim (CON-4224, CON-4225; claims.md). */
+  const { puedeGestionar } = usePermisosClaims()
+  const [creandoClaim, setCreandoClaim] = useState(false)
   const [pagina, setPagina] = useState(1)
   const [tamPagina, setTamPagina] = useState(10)
   const [expandidas, setExpandidas] = useState<string[]>([])
@@ -365,7 +371,9 @@ export default function Ledger() {
           {/* Al lado del título, sólo las acciones; la vista va en la barra de la tabla (ledger.md, 2026-11-20). */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <PageTitle>Ledger</PageTitle>
-            <AccionesLedger onAccion={setAccion} />
+            <AccionesLedger onAccion={setAccion}>
+              {puedeGestionar && <Button size="md" onClick={() => setCreandoClaim(true)}><Plus /> Create claim</Button>}
+            </AccionesLedger>
           </div>
 
           {/* Una card por métrica, como Billing y Edit Account (`ui/stat-card`). El ancho lo decide el contenedor: con el
@@ -542,6 +550,7 @@ export default function Ledger() {
         />
       )}
       {enModal && <LedgerRowModal key={enModal.id} m={enModal} aplicaciones={aplicaciones} movimientos={movs} onVerTransaccion={verTransaccion} onAbrirClinica={abrirClinica} onClose={() => setEnModal(null)} />}
+      {creandoClaim && <CreateClaimDrawer onClose={() => setCreandoClaim(false)} />}
       {enCredito && (
         <AplicarCreditoModal
           m={enCredito}

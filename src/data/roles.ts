@@ -100,6 +100,11 @@ export const CATEGORIAS_PERMISOS: CategoriaPermisos[] = [
     p('Update Ledger Transactions', 'Allows the user to update ledger transaction records and transaction details.'),
     p('Export Billing', 'Allows the user to export the Billing tables and metrics to a CSV file.'),
   ] },
+  /* CON-4224: Manage Claim implica Read Claim (IMPLICA, abajo). */
+  { nombre: 'Claims', permisos: [
+    p('Read Claim', 'Allows the user to view the claim lists, open a claim and view or download its PDF.'),
+    p('Manage Claim', 'Allows the user to create, edit, save, delete and generate claims. Includes Read Claim.'),
+  ] },
   { nombre: 'Exam', permisos: [
     p('Create Finding', 'Allows the user to create findings during patient exams.'),
     p('Delete Finding', 'Allows the user to delete findings.'),
@@ -198,6 +203,9 @@ export const CATEGORIAS_PERMISOS: CategoriaPermisos[] = [
   ] },
 ]
 
+/* Un permiso que trae otro: al tildarlo se tilda el segundo, y al destildar el segundo se destilda el primero. */
+export const IMPLICA: Record<string, string> = { 'manage-claim': 'read-claim' }
+
 export const TODOS_LOS_PERMISOS = CATEGORIAS_PERMISOS.flatMap((c) => c.permisos.map((x) => x.id))
 
 const deCategoria = (nombre: string) => CATEGORIAS_PERMISOS.find((c) => c.nombre === nombre)?.permisos.map((x) => x.id) ?? []
@@ -230,7 +238,7 @@ export const ROLES_INICIALES: Rol[] = [
   rol('provioder-test', 'provioder-test', 'provider test description', true, '08/07/2026', LISTAS),
   rol('director-general', 'Director General', 'Director general', false, '08/04/2026', LISTAS),
   rol('test', 'Test', 'Test descriptio', false, '08/04/2026', ['list-appointment', 'read-appointment']),
-  rol('administrador-de-seguros', 'Administrador de Seguros', 'Administrador de Seguros', true, '07/29/2026', [...deCategoria('Insurance & Coverage'), ...deCategoria('Billing')], 1),
+  rol('administrador-de-seguros', 'Administrador de Seguros', 'Administrador de Seguros', true, '07/29/2026', [...deCategoria('Insurance & Coverage'), ...deCategoria('Billing'), ...deCategoria('Claims')], 1),
   rol('test-001', 'test 001', 'Es el ayudante del dentista principal', true, '07/29/2026', LISTAS),
   rol('auxiliar-dental-i', 'Auxiliar Dental I', 'Es el ayudante del dentista principal', false, '07/24/2026', LISTAS),
   rol('patient-services-coordinator', 'Patient Services Coordinator', 'Manages appointments and insurance verification.', true, '05/29/2025', [...deCategoria('Appointment'), ...deCategoria('Insurance & Coverage')], 2),

@@ -2,10 +2,11 @@ import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Deslizador, useHoverFluido, useIndicadorEntreRutas } from '@/lib/movimiento'
+import { usePermiso } from '@/lib/permisos'
 import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
+  ChevronDown, Eye, Pencil, PanelTop, FileText, ReceiptText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -29,6 +30,8 @@ const NAV: { key: string; icon: LucideIcon; to?: string }[] = [
   { key: 'Treatments', icon: Archive, to: '/treatments' },
   { key: 'Insurance', icon: Shield, to: '/insurance' },
   { key: 'Ledger', icon: BookOpen, to: '/ledger' },
+  /* Claims del paciente (CON-4244; claims.md). */
+  { key: 'Claims', icon: ReceiptText, to: '/claims' },
   { key: 'Documents', icon: ClipboardList, to: '/documents' },
   /* Handshake: la relación con otras personas y quién se hace cargo de pagar. Antes era Ban, el de "prohibido"
      (patient-dashboard.md, 2026-11-06). */
@@ -138,6 +141,9 @@ export function PatientSidePanel({
   const navigate = useNavigate()
   const vista = useContext(PatientMenuPreview)
   const [contacto, setContacto] = useState(false)
+  /* Sin Read Claim, el ítem Claims no aparece (CON-4224). */
+  const leerClaims = usePermiso('read.claim')
+  const verClaims = leerClaims.cargando || leerClaims.permitido
   const [foto, setFoto] = usePhoto(`patient-photo:${basePath}`)
   /* Sólo colapsa en desktop -en angosto el panel ya es compacto por su
      cuenta-, para liberar ancho cuando el contenido lo necesita (p.ej. las
@@ -304,7 +310,7 @@ export function PatientSidePanel({
       )}>
         <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
         <Deslizador estado={indicador} viaje={viaje} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
-        {NAV.map(({ key, icon: Icon, to }) => {
+        {NAV.filter((n) => n.key !== 'Claims' || verClaims).map(({ key, icon: Icon, to }) => {
           const clase = cn(
             'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
             FOCO,
