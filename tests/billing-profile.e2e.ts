@@ -24,7 +24,7 @@ test('Location: se habilita sólo al guardar datos válidos, y deshabilitarla la
   await expect(screen.getByRole('heading', 'Contracted with')).toBeVisible()
 
   await screen.getByRole('checkbox', 'Aetna Dental Plans contracted').tap()
-  await screen.getByRole('button', 'Save carrier contracts').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('1 contracted')).toBeVisible()
 
   await screen.getByRole('switch', 'Use this location as a billing provider').tap()
@@ -50,7 +50,7 @@ test('Provider: guardar Primary provider prepara el perfil y suma la pestaña', 
   await screen.getByRole('tab', 'Information').tap()
   await expect(screen.getByRole('dialog', 'Discard unsaved changes?')).toBeVisible()
   await screen.getByRole('button', 'Keep editing').tap()
-  await screen.getByRole('button', 'Save carrier contracts').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('1 contracted')).toBeVisible()
 })
 

@@ -42,7 +42,7 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
   const subida = PLACAS_SUBIDAS.get(id)
   if (subida?.tipo === 'application/pdf') {
     return (
-      <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-muted text-ink-muted">
+      <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-muted text-ink-medium">
         <FileText className={chica ? 'size-5' : 'size-10'} strokeWidth={1.5} />
         {!chica && <span className="text-[12px] font-medium">PDF document</span>}
       </span>
@@ -467,7 +467,8 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
         />
         {/* Del alto del bloque de la placa, como Dental assessment (findingsAlAlto): la lista scrollea adentro. */}
         <div className="relative w-full lg:min-h-[420px] lg:flex-1">
-        <div className="flex w-full flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto lg:p-1">
+        {/* Apilado (tablet), las cards van de a dos por fila, como en ExamLayout (clinical-mode.md, 2026-12-11). */}
+        <div className={cn('flex w-full flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto lg:p-1', tab === 'Findings' && 'sm:max-lg:grid sm:max-lg:grid-cols-2')}>
           {tab === 'Review exam' ? (
             <ReviewList reviews={reviews} />
           ) : puntos.some((p) => p.finding) || generales.length ? (
@@ -482,7 +483,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
               />
             ))]
           ) : (
-<EmptyState icon={Stethoscope} title="No findings" detail="No findings on this image. Use Add finding to mark one." className="px-4" />
+<EmptyState icon={Stethoscope} title="No findings" detail="No findings on this image. Use Add finding to mark one." className="px-4 sm:max-lg:col-span-2" />
           )}
         </div>
         </div>

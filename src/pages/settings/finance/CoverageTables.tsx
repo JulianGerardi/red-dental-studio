@@ -43,7 +43,6 @@ export function CoverageTableEditor({ tabla, abrirExcepciones = false }: { tabla
     setNuevo(r.id)
     aviso.info('A new range was added at the end. Complete it and Save.')
   }
-  const cambiado = !tabla || nombre.trim() !== tabla.nombre || JSON.stringify(rangos) !== JSON.stringify(tabla.rangos)
   const repetido = !!nombre.trim() && coberturas.some((c) => c.id !== tabla?.id && c.nombre.toLowerCase() === nombre.trim().toLowerCase())
 
   const guardarTabla = () => {
@@ -83,7 +82,7 @@ export function CoverageTableEditor({ tabla, abrirExcepciones = false }: { tabla
         <Button onClick={agregarRango}><Plus /> Add range</Button>
       </div>
       <RangesTable tipo={tipo} rangos={rangos} onChange={setRangos} excepciones={tabla?.excepciones} intentado={intentado} nuevo={nuevo} />
-      <PieEditor onCancelar={() => navigate(LISTA_COBERTURAS)} onGuardar={guardarTabla} guardarDeshabilitado={!cambiado} />
+      <PieEditor onCancelar={() => navigate(LISTA_COBERTURAS)} onGuardar={guardarTabla} />
 
       {excepciones && tabla && (
         <ExceptionsDrawer

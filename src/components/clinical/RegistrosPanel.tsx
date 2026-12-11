@@ -13,6 +13,8 @@ import { nombreMedicacion } from '@/data/recetas'
 import { LabOrderDetail } from './LabOrderDetail'
 import { PrescriptionDetail } from './PrescriptionDetail'
 import { ReferralDetail } from './ReferralDetail'
+import { cargarPermisos, usePermiso, useSede } from '@/lib/permisos'
+import type { Grant } from '@/data/permisos'
 import { asegurarRegistro, nuevoRegistro, proveedoresDerivacion, urge, useRegistros, type Registro, type TipoRegistro } from './registros'
 
 /* Las pestañas Lab order, Prescription y Referral de Clinical Mode son el mismo panel: la tabla estándar (sólo *Filter*
@@ -65,16 +67,17 @@ const CONFIG: Record<TipoRegistro, {
   columnas: DataTableColumn<Registro>[]
   /** Qué nombra a la fila para el lector de pantalla. */
   rotulo: (r: Registro) => string
+  crear: Grant
 }> = {
   'Lab orders': {
-    nombre: 'lab order', plural: 'lab orders', icono: FlaskConical, Ficha: LabOrderDetail,
+    nombre: 'lab order', plural: 'lab orders', icono: FlaskConical, Ficha: LabOrderDetail, crear: 'create.labOrder',
     grupoExtra: { titulo: 'Laboratory', de: (r) => r.lab?.laboratorio ?? '' },
     estados: ['Pending', 'Requested', 'Delayed', 'Delivered', 'Rejected', 'Cancelled'],
     columnas: [proveedor('Provider'), { key: 'laboratorio', header: 'Laboratory', cell: (r) => <TextCell>{r.lab?.laboratorio || '—'}</TextCell> }, columnaEstado, ...columnasFecha()],
     rotulo: (r) => `lab order for ${r.lab?.laboratorio || r.person}, ${r.state}, created ${r.register}`,
   },
   Prescriptions: {
-    nombre: 'prescription', plural: 'prescriptions', icono: IconoPastilla, Ficha: PrescriptionDetail,
+    nombre: 'prescription', plural: 'prescriptions', icono: IconoPastilla, Ficha: PrescriptionDetail, crear: 'create.prescription',
     estados: ['Pending', 'Active', 'Expired', 'Cancelled'],
     columnas: [
       proveedor('Provider'),
@@ -84,7 +87,7 @@ const CONFIG: Record<TipoRegistro, {
     rotulo: (r) => `prescription of ${r.receta?.medicaciones.map(nombreMedicacion).join(', ') || r.person}, ${r.state}, created ${r.register}`,
   },
   Referrals: {
-    nombre: 'referral', plural: 'referrals', icono: ArrowRightLeft, Ficha: ReferralDetail,
+    nombre: 'referral', plural: 'referrals', icono: ArrowRightLeft, Ficha: ReferralDetail, crear: 'create.referral',
     estados: ['Pending', 'Requested', 'Completed', 'Rejected', 'Cancelled'],
     columnas: [
       proveedor('Referring provider'),
@@ -124,6 +127,8 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
   const todos = useRegistros(kind)
   const registros = maximo === undefined ? todos : todos.slice(0, maximo)
   const acciones = useAccionesTarea({ paciente: tarea?.patientId })
+  const { sede } = useSede()
+  const crear = usePermiso(c.crear, `You don't have permission to create ${c.plural}.`)
   const aLista = () => setVista({ modo: 'lista' })
   /* Edit abre la ficha acá mismo; el resto pasa por la pregunta de su acción. */
   const hacer = (t: PendingTask, a: AccionUI) => (a === 'Edit' && t.id ? setVista({ modo: 'ficha', id: t.id }) : acciones.hacer(t, a))
@@ -144,7 +149,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
   }
 
   /* En Clinical Mode nada de esto pide un encuentro abierto: ni New, ni editar, ni las acciones (Julián, 2026-11-27). */
-  const nuevo = <Button size="md" onClick={() => setVista({ modo: 'nuevo', borrador: nuevoRegistro(kind, tarea ? { person: tarea.person, initials: tarea.initials, patientId: tarea.patientId } : paciente ? { person: paciente, patientId: pacienteId, initials: paciente.split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase() } : undefined) })}><Plus /> New {c.nombre}</Button>
+  const nuevo = <Button size="md" motivo={crear.motivo} onClick={() => setVista({ modo: 'nuevo', borrador: nuevoRegistro(kind, tarea ? { person: tarea.person, initials: tarea.initials, patientId: tarea.patientId } : paciente ? { person: paciente, patientId: pacienteId, initials: paciente.split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase() } : undefined) })}><Plus /> New {c.nombre}</Button>
   const visibles = registros.filter((r) =>
     (!estados.length || estados.includes(r.state))
     && (!proveedores.length || proveedores.includes(r.provider ?? ''))
@@ -178,6 +183,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
         rowLabel={c.rotulo}
         toolbarStart={<FilterMenu label={`Filter ${c.plural}`} groups={grupos} align="start" />}
         actions={nuevo}
+        rowActionsLoad={(r) => cargarPermisos(`${sede}:${r.id}`)}
         rowActions={(r) => (
           /* A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28): Edit siempre, fuera de Pending en sólo lectura (README, botoneras). */
           <ItemsTarea task={r} onAccion={hacer} />

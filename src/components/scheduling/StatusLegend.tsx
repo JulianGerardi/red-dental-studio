@@ -35,16 +35,17 @@ export function StatusLegend() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={cn(
-          'flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-[13px] font-medium text-ink shadow-xs transition-colors [&_svg]:size-4',
+          'flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-[13px] max-md:w-8 max-md:justify-center max-md:px-0 font-medium text-ink shadow-xs transition-colors [&_svg]:size-4',
           open ? 'border-dash-blue' : 'hover:bg-surface-muted',
         )}
       >
-        <Palette /> Status legend
-        <ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
+        {/* En celular, sólo el ícono: entra en el renglón de Filter y la vista. */}
+        <Palette /> <span className="max-md:sr-only">Status legend</span>
+        <ChevronDown className={cn('size-3.5 transition-transform max-md:hidden', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+6px)] left-0 z-40 w-[228px] rounded-lg border border-line bg-surface p-2 shadow-lg">
+        <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+6px)] left-0 z-40 max-md:right-0 max-md:left-auto w-[228px] rounded-lg border border-line bg-surface p-2 shadow-lg">
           {LEGEND.map(({ state, dot }) => {
             const s = BLOCK_STYLE[state]
             return (
@@ -56,7 +57,7 @@ export function StatusLegend() {
                 <span className="text-[13px] text-ink">{state}</span>
                 {/* En el Figma "No-show" es el único sin punto (anomalía 24). */}
                 {dot === null && (
-                  <span className="ml-auto text-[10px] text-ink-faint">sin punto</span>
+                  <span className="ml-auto text-[10px] text-ink-muted">sin punto</span>
                 )}
               </div>
             )

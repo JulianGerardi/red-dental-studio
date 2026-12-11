@@ -2,9 +2,11 @@ import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
 import { Deslizador, useHoverFluido, useIndicadorEntreRutas } from '@/lib/movimiento'
+import { usePermiso } from '@/lib/permisos'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
+  ChevronDown, Eye, Pencil, PanelTop, FileText, ReceiptText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -28,6 +30,8 @@ const NAV: { key: string; icon: LucideIcon; to?: string }[] = [
   { key: 'Treatments', icon: Archive, to: '/treatments' },
   { key: 'Insurance', icon: Shield, to: '/insurance' },
   { key: 'Ledger', icon: BookOpen, to: '/ledger' },
+  /* Claims del paciente (CON-4244; claims.md). */
+  { key: 'Claims', icon: ReceiptText, to: '/claims' },
   { key: 'Documents', icon: ClipboardList, to: '/documents' },
   /* Handshake: la relación con otras personas y quién se hace cargo de pagar. Antes era Ban, el de "prohibido"
      (patient-dashboard.md, 2026-11-06). */
@@ -137,6 +141,9 @@ export function PatientSidePanel({
   const navigate = useNavigate()
   const vista = useContext(PatientMenuPreview)
   const [contacto, setContacto] = useState(false)
+  /* Sin Read Claim, el ítem Claims no aparece (CON-4224). */
+  const leerClaims = usePermiso('read.claim')
+  const verClaims = leerClaims.cargando || leerClaims.permitido
   const [foto, setFoto] = usePhoto(`patient-photo:${basePath}`)
   /* Sólo colapsa en desktop -en angosto el panel ya es compacto por su
      cuenta-, para liberar ancho cuando el contenido lo necesita (p.ej. las
@@ -159,6 +166,8 @@ export function PatientSidePanel({
   const { estado: indicador, ir, viaje } = useIndicadorEntreRutas(lista, '[aria-current="page"]', `${section}${colapsado}`, 'menu-paciente')
   const hover = useHoverFluido(lista, '[data-fluido]')
   const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
+  /* En angosto la tira avisa de qué lado sigue y centra la sección activa (README, Responsive · tablet). */
+  useTiraDeslizable(lista, '[aria-current="page"]', section)
   const abrirInfo = () => {
     if (cierre.current) window.clearTimeout(cierre.current)
     setInfo(true)
@@ -188,7 +197,7 @@ export function PatientSidePanel({
         2026-10-13). */}
     {/* Al colapsar o expandir, el ancho se anima y lo que aparece entra con fade cuando el panel ya se abrió (`aparecer`,
         index.css): un elemento que deja de estar oculto vuelve a correr su animación. */}
-    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    <aside aria-label="Patient" data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
         onClick={() => { setAlterno(true); setColapsado((v) => !v) }}
@@ -292,16 +301,16 @@ export function PatientSidePanel({
 
       {/* Apilado el panel ocupa toda la pantalla antes del contenido. En
           angosto la nav pasa a una tira horizontal —con altura de toque real
-          y un degradado a la derecha que avisa que sigue— y los bloques de
+          y degradé del lado donde sigue (tira-desliza)— y los bloques de
           datos van a dos columnas. */}
       <div className="relative mt-3 lg:mt-0">
-      <nav ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
-        'relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
+      <nav aria-label="Patient record" ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
+        'tira-desliza relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
         colapsado && 'lg:mt-2 lg:items-center lg:gap-1',
       )}>
         <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
         <Deslizador estado={indicador} viaje={viaje} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
-        {NAV.map(({ key, icon: Icon, to }) => {
+        {NAV.filter((n) => n.key !== 'Claims' || verClaims).map(({ key, icon: Icon, to }) => {
           const clase = cn(
             'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
             FOCO,
@@ -332,11 +341,6 @@ export function PatientSidePanel({
           return <div key={key} className="contents">{conTooltip(key, item)}</div>
         })}
       </nav>
-      {/* Degradado que avisa que la tira sigue. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden"
-      />
       </div>
 
       {/* Por debajo de lg General y Contact van plegados: abiertos empujaban el título de la sección debajo del primer

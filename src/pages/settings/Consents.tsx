@@ -27,7 +27,7 @@ import { Alert } from '@/components/ui/alert'
    Opción 1 de las tres que planteó Julián para el flujo de consentimientos
    -la única con diseño de Figma-. Reusa piezas del sistema: Pill para los
    estados, el mismo anillo azul de fila seleccionada que usa `Seleccionable`
-   en TreatmentPlanPicker.tsx, y SelectField para "Current title" -mismo
+   en TreatmentPlanPicker.tsx, y SelectField para "Title" -mismo
    quirk que "First name" en Employees.tsx: acá los campos son choices, no
    texto libre-.
 
@@ -198,7 +198,7 @@ export function ToolbarFormato({ aplica = false }: { aplica?: boolean }) {
                 aria-label={f.label}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => (aplica ? aplicarFormato(f.comando, 'valor' in f ? f.valor : undefined) : aviso.info('Rich text formatting is not available in this release.'))}
-                className="rounded p-1.5 text-ink-medium hover:bg-surface-muted"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 rounded p-1.5 text-ink-medium hover:bg-surface-muted"
               >
                 <f.icono className="size-3.5" />
               </button>
@@ -207,7 +207,7 @@ export function ToolbarFormato({ aplica = false }: { aplica?: boolean }) {
           </Tooltip>
         ))}
       </TooltipProvider>
-      <span className="ml-auto pr-1 text-[11px] text-ink-faint max-sm:hidden">Basic formatting only</span>
+      <span className="ml-auto pr-1 text-[11px] text-ink-muted max-sm:hidden">Basic formatting only</span>
     </div>
   )
 }
@@ -308,7 +308,7 @@ export function SelectorProcedimientos({ elegidos, onCambiar, error }: {
           placeholder="Search procedures"
           aria-invalid={error || undefined}
           className={cn(
-            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none',
+            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none',
             q ? 'pr-9' : 'pr-3',
             error ? 'border-field-error' : 'focus:border-dash-blue border-line',
           )}
@@ -407,7 +407,7 @@ function TextoConsentimientoUnico({ texto, onTexto }: { texto: string; onTexto: 
         <ToolbarFormato aplica />
         <div className="relative">
           {!textoPlano(texto) && (
-            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-[13px] text-ink-faint">
+            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-[13px] text-ink-muted">
               Write the consent text the patient will read and sign...
             </span>
           )}
@@ -451,7 +451,7 @@ export function EditorTemplate({ actual, borrador, onBorrador, intentado, onCanc
       )}
 
       <SelectField
-        label="Current title"
+        label="Title"
         required
         options={TITULOS_SUGERIDOS}
         value={borrador.titulo}

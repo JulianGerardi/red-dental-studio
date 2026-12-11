@@ -14,6 +14,7 @@ import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/
 import { NewProviderDrawer } from './NewProviderDrawer'
 import { Adjuntos, AvisosFicha, BotonDocumento, EncabezadoFicha, ProcedimientoResumen, ProcedimientosVinculados, type Adjunto } from './FichaClinica'
 import { PROCEDIMIENTOS_REFERRAL, agregarProveedor, guardarRegistro, hoy, proveedoresDerivacion, urge, type Registro } from './registros'
+import { avisoDe, usePermiso } from '@/lib/permisos'
 
 /* La ficha de una Referral: la misma para New referral, Edit y la vista de una derivación que ya no se edita. Mismos datos
    y acciones que red.dev (videos de Julián del 2026-11-25 y 27), con el armado de FichaClinica: quién deriva y cuándo en
@@ -41,7 +42,10 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
   const [nuevoProveedor, setNuevoProveedor] = useState(false)
 
   /* Sólo se edita en Pending (CON-2323); no pide un encuentro abierto (Julián, 2026-11-27). */
-  const editable = nuevo || esEditable(registro)
+  /* Sin permiso, aviso arriba y Save apagado con el motivo; mientras cargan, sólo el tooltip (README, "Regla: permisos"). */
+  const porEstado = nuevo || esEditable(registro)
+  const acceso = usePermiso(nuevo ? 'create.referral' : 'update.referral', nuevo ? "You don't have permission to create referrals." : 'You do not have permission to update this referral.')
+  const editable = porEstado && acceso.permitido
   const elegidos = PROCEDIMIENTOS_REFERRAL.filter((p) => procedimientos.includes(p.id))
 
   /* El provider se elige de la lista; escrito a mano vale si coincide con uno. Los errores se muestran después del
@@ -86,7 +90,7 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
         </>}
       />
 
-      <AvisosFicha editable={editable} nombre="referral" incompleto={Object.values(errores).includes(OBLIGATORIO)} error={errores.proveedor !== OBLIGATORIO ? errores.proveedor : undefined} />
+      <AvisosFicha editable={editable} sinPermiso={porEstado ? avisoDe(acceso) : undefined} nuevo={nuevo} nombre="referral" incompleto={Object.values(errores).includes(OBLIGATORIO)} error={errores.proveedor !== OBLIGATORIO ? errores.proveedor : undefined} />
 
       {/* Una card debajo de la otra, como los formularios de la app. */}
       <Card title="General information">
@@ -138,7 +142,7 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
       </Card>
 
       <div className="mt-1 flex justify-end">
-        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} cancelLabel={editable ? 'Cancel' : 'Back'} />
+        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
       </div>
 
       {nuevoProveedor && (

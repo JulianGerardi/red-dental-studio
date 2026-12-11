@@ -310,3 +310,7 @@ Propuesta B (regla en `figma/README.md` › *Hoja de documentos*). El preview vu
 (*Search, pestañas y Preview como red.dev*, punto 5): se va `HojaConsentimientoPdf`, el formato de cards del PDF de
 red.dev. Los datos de ejemplo vuelven a ser los de `ConsentDocument` (Sarah Stone, John Lorem); el membrete es el de la
 clínica (`data/clinica.ts`).
+
+## Feedback de Abril: Title (2026-12-03)
+
+- El campo del editor de plantillas se llama **Title** (antes "Current title": "Current" no agregaba nada).

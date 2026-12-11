@@ -9,7 +9,6 @@ import { Pill } from '@/components/ui/pill'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
-import { ShowMore } from '@/components/ui/show-more'
 import { DrawerActions, DrawerSection } from '@/components/ui/drawer'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
@@ -143,7 +142,7 @@ export function ReplaceContactDrawer({
             <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={falta('pais')} />
             <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estado} onChange={set('estado')} error={falta('estado')} />
             <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(v.replace(/\D/g, '').slice(0, 10))} error={falta('zip')} />
+            <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(v.replace(/\D/g, '').slice(0, 10))} error={falta('zip')} />
           </div>
         </DrawerSection>
       ) : (
@@ -171,9 +170,9 @@ export function CamposCredenciales({
   const digitos = (k: 'npi' | 'fiscal', max: number) => (v: string) => onChange({ ...valor, [k]: v.replace(/\D/g, '').slice(0, max) })
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <TextField label="NPI" required placeholder="10 digits" value={valor.npi} onChange={digitos('npi', 10)} error={errores?.npi} />
+      <TextField teclado="numeric" label="NPI" required placeholder="10 digits" value={valor.npi} onChange={digitos('npi', 10)} error={errores?.npi} />
       <SelectField className="sm:col-start-1" label="Tax identification type" required options={TIPOS_FISCALES} value={valor.tipoFiscal} onChange={(v) => onChange({ ...valor, tipoFiscal: v as TipoFiscal })} />
-      <TextField label="Tax identification number" required placeholder="9 digits" value={valor.fiscal} onChange={digitos('fiscal', 9)} error={errores?.fiscal} />
+      <TextField teclado="numeric" label="Tax identification number" required placeholder="9 digits" value={valor.fiscal} onChange={digitos('fiscal', 9)} error={errores?.fiscal} />
     </div>
   )
 }
@@ -195,7 +194,7 @@ export function CredentialsDrawer({
       description="The NPI and tax identification this location bills with. They're saved apart from the name and contacts."
       onClose={onClose}
       width="max-w-[480px]"
-      actions={<DrawerActions onCancel={onClose} onSave={guardar} saveLabel="Save credentials" />}
+      actions={<DrawerActions onCancel={onClose} onSave={guardar} />}
     >
       <DrawerSection title="Credentials">
         <CamposCredenciales valor={c} onChange={setC} errores={errores} />
@@ -256,7 +255,7 @@ export function ContractedWith({
             className={cn('min-w-0 flex-1 text-[13px] text-ink', editable && 'cursor-pointer')}
           >
             <span className="block truncate">{a.nombre}</span>
-            <span className="block text-[11px] text-ink-faint">Payer ID {a.payerId}</span>
+            <span className="block text-[11px] text-ink-muted">Payer ID {a.payerId}</span>
           </span>
           <Pill tone={on ? 'success' : 'neutral'} size="sm" className="shrink-0">{on ? 'Contracted' : 'Not contracted'}</Pill>
         </div>
@@ -307,7 +306,7 @@ export function ContractedWith({
                   disabled={vacia}
                   onClick={() => setLetra(l === 'All' ? '' : l)}
                   className={cn(
-                    'focus-visible:outline-dash-blue flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[12px] font-medium transition-colors',
+                    'focus-visible:outline-dash-blue relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[12px] font-medium transition-colors',
                     /* Como Tabs: gris y seleccionada sólo la activa; en azul suelto parecían links (billing-profile.md, 2026-11-20). */
                     activa ? SELECCIONADO : 'text-ink-slate hover:bg-surface-muted hover:text-ink-soft',
                     'disabled:pointer-events-none disabled:text-ink-faint/60',
@@ -327,9 +326,8 @@ export function ContractedWith({
           {visibles.length === 0 ? (
             <EmptyState title="No carriers match your search or filters." className="py-10" />
           ) : (
-            <ShowMore total={visibles.length} limit={8} label="carriers" className="mt-3">
-              {(n) => visibles.slice(0, n).map((a, i, lista) => fila(a, i, lista))}
-            </ShowMore>
+            /* Sin tope: lista de configuración con buscador y contador (dashboard.md, 2026-12-03). */
+            <div className="mt-3">{visibles.map((a, i, lista) => fila(a, i, lista))}</div>
           )}
         </>
       )}
@@ -344,7 +342,6 @@ export function ContractedWith({
           aviso="Unsaved contract changes"
           onCancel={() => setBorrador(guardados)}
           onSave={() => { if (onGuardar(borrador)) setBorrador(borrador) }}
-          saveLabel="Save carrier contracts"
         />
       )}
     </section>
@@ -353,13 +350,12 @@ export function ContractedWith({
 
 /* El pie de una card del perfil: aviso de cambios sin guardar, Cancel y Save. */
 export function AccionesGuardado({
-  sucio, aviso, onCancel, onSave, saveLabel, siempre = true,
+  sucio, aviso, onCancel, onSave, siempre = true,
 }: {
   sucio: boolean
   aviso: string
   onCancel: () => void
   onSave: () => void
-  saveLabel: string
   /** false: sólo aparece con cambios. */
   siempre?: boolean
 }) {
@@ -368,7 +364,7 @@ export function AccionesGuardado({
     <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line-row pt-4">
       {sucio && <span className="mr-auto text-xs font-medium text-warn-fg">{aviso}</span>}
       <Button variant="secondary" onClick={onCancel} disabled={!sucio}>Cancel</Button>
-      <Button onClick={onSave}>{saveLabel}</Button>
+      <Button onClick={onSave}>Save</Button>
     </div>
   )
 }

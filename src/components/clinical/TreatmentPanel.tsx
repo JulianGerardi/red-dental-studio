@@ -195,7 +195,7 @@ export function WorkflowProgress({
       <div>
         <p className="truncate text-[13px] font-bold text-ink">{wf.nombre}</p>
         <span className="mt-2.5 block"><BarraAvance valor={Math.round((hechos / wf.pasos.length) * 100)} label={`${wf.nombre} progress`} /></span>
-        <p className="mt-1.5 text-[11px] text-ink-faint">{hechos} of {wf.pasos.length} steps completed</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">{hechos} of {wf.pasos.length} steps completed</p>
       </div>
       <ol className="flex flex-col gap-1">
         {wf.pasos.map((p, i) => {
@@ -264,9 +264,10 @@ export function TreatmentPlansCard({ onTreatmentPlan, onEstimado }: { onTreatmen
       controls={<AllTreatment onClick={() => onTreatmentPlan?.()} />} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0"
     >
       {planes.length ? (
-        <ShowMore total={planes.length} limit={2} label="treatment plans" enCaja className="flex flex-col gap-3">
-          {(n) => planes.slice(0, n).map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
-        </ShowMore>
+        /* Sin tope: son pocos planes activos (dashboard.md, 2026-12-03). */
+        <div className="flex flex-col gap-3">
+          {planes.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onTreatmentPlan?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
+        </div>
       ) : (
         <EmptyState icon={ClipboardList} title="No active treatment plans" detail="Please ensure the patient has an accepted plan to view it here." className="py-6" />
       )}
@@ -280,6 +281,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
   const [q, setQ] = useState('')
   const [abiertoPor, setAbiertoPor] = useState<Record<string, string | null>>({})
   const [ocultosPor, setOcultosPor] = useState<Record<string, string[]>>({})
+  const [intento, setIntento] = useState<string | null>(null)
   const [verOcultos, setVerOcultos] = useState(false)
   const [editor, setEditor] = useState(false)
   const [encuentro] = useEstadoEncuentro()
@@ -298,6 +300,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
   const abrir = (paso: string | null) => setAbiertoPor((a) => ({ ...a, [wf.id]: paso }))
   const guardar = () => {
     if (!pasoAbierto) return
+    if (!pasoListo(pasoAbierto, r)) return setIntento(pasoAbierto.id)
     guardarPaso(wf.id, pasoAbierto.id)
     aviso.ok('Step Saved')
     const siguiente = wf.pasos.find((p) => p.id !== pasoAbierto.id && !estado.guardados.includes(p.id))
@@ -331,7 +334,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a section by Name" aria-label="Search a section by Name"
-                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
+                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none"
               />
             </div>
 
@@ -381,15 +384,19 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
           </div>
 
           <footer className="mt-auto flex flex-wrap justify-end gap-2 px-4 pb-4">
-            <ConAyuda texto={sinEncuentro ? 'Start an encounter for this patient before saving workflow answers.' : !pasoAbierto ? 'Open a step to save it' : pasoListo(pasoAbierto, r) ? `Save ${pasoAbierto.nombre}` : 'Answer the required questions to save this step'}>
+            {/* Save no se deshabilita por respuestas que faltan: al tocarlo, el aviso lo dice (figma/README.md, "Botón Save e íconos", 2026-12-03). */}
+            {pasoAbierto && intento === pasoAbierto.id && !pasoListo(pasoAbierto, r) && (
+              <Alert tone="danger" title="Uncompleted fields" className="w-full">Answer the required questions to save this step.</Alert>
+            )}
+            <ConAyuda texto={sinEncuentro ? 'Start an encounter for this patient before saving workflow answers.' : !pasoAbierto ? 'Open a step to save it' : `Save ${pasoAbierto.nombre}`}>
               <span className="inline-flex">
-                <Button size="md" disabled={sinEncuentro || !pasoAbierto || !pasoListo(pasoAbierto, r)} onClick={guardar}>Save Step</Button>
+                <Button size="md" disabled={sinEncuentro || !pasoAbierto} onClick={guardar}>Save</Button>
               </span>
             </ConAyuda>
           </footer>
         </section>
 
-        <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
+        <aside aria-label="Workflows" className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
           <Panel title={<>Workflows <Globo n={WORKFLOWS.length} texto={['workflow', 'workflows']} /></>} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<FilterMenu
               label="Filter workflows" size="sm"
               groups={[{
@@ -406,7 +413,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
             {lista.length === 0 ? (
               <EmptyState icon={Search} title="No workflows found" detail="Try another code, description or type." accion={{ label: 'Clear filters', onClick: () => setFiltros({ categorias: [], q: '' }) }} className="py-6" />
             ) : (
-              <ShowMore total={lista.length} limit={4} label="workflows" enCaja className="flex flex-col gap-2">
+              <ShowMore total={lista.length} limit={4} label="workflows" className="flex flex-col gap-2">
                 {(n) => lista.slice(0, n).map((w) => (
                   <WorkflowCard key={w.id} wf={w} seleccionado={w.id === wf.id} estado={estadoWorkflow(w, progreso[w.id])} onElegir={() => { elegir(w.id); setQ('') }} />
                 ))}

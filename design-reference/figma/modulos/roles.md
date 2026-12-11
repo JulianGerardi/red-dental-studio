@@ -113,3 +113,15 @@ Julián: Description, Permissions y Status seguían desproporcionadas; *"todo de
 Subscription history"*. Las cinco columnas quedan sin ancho fijo y se reparten el ancho por igual (corrige el punto 1 de
 arriba). *Permissions* va a la izquierda, como el resto: con columnas iguales, el número a la derecha quedaba pegado a
 *Last updated* (misma excepción que *Assignments* en Fee schedules).
+
+## Feedback de Abril: una sola pantalla (2026-12-03)
+
+- Sin pestañas General / Permissions: son dos campos, así que *General information* y *Permissions* van en cards
+  apiladas en la misma pantalla. Si falta algo, el aviso *Uncompleted fields* arriba y el error en el campo.
+- **Save** siempre activo, también sin cambios (antes "Save changes" deshabilitado hasta tocar algo). Ver
+  `figma/README.md`, "Feedback de Abril", 2026-12-03.
+
+## Contador de cada categoría al tamaño del nombre (2026-12-04) · CON-3411
+
+- El "· 1/6" de cada categoría de Permissions heredaba los 16 px del botón y quedaba más grande que el nombre (12 px).
+  Los 12 px van en el botón, así el `Globo` toma la letra del texto que acompaña, como en el resto de la app.

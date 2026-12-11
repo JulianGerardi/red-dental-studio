@@ -157,7 +157,7 @@ export function AddRelationshipDrawer({
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="First name" required placeholder="First name" value={d.first} onChange={set('first')} error={falta('first')} />
               <TextField label="Last name" required placeholder="Last name" value={d.last} onChange={set('last')} error={falta('last')} />
-              <TextField className="sm:col-span-2" label="Email" placeholder="Placeholder@gmail.com" value={d.emailNueva} onChange={set('emailNueva')} />
+              <TextField teclado="email" className="sm:col-span-2" label="Email" placeholder="Placeholder@gmail.com" value={d.emailNueva} onChange={set('emailNueva')} />
             </div>
           )}
         </DrawerSection>
@@ -167,9 +167,9 @@ export function AddRelationshipDrawer({
         <DrawerSection title="General information">
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField label="Country" required value={d.country} onChange={set('country')} error={falta('country')} />
-            <TextField label="Number" required placeholder="408-XXX-XXXX" value={d.number} onChange={set('number')} error={falta('number')} />
+            <TextField teclado="tel" label="Number" required placeholder="408-XXX-XXXX" value={d.number} onChange={set('number')} error={falta('number')} />
           </div>
-          <TextField label="Email" required placeholder="Placeholder@gmail.com" value={d.email} onChange={set('email')} error={falta('email')} />
+          <TextField teclado="email" label="Email" required placeholder="Placeholder@gmail.com" value={d.email} onChange={set('email')} error={falta('email')} />
         </DrawerSection>
         {/* "Adress" sin doble D y las dos líneas como select: los dos salen del Figma. Anomalías 37 y 38. */}
         <DrawerSection title="Address information">
@@ -179,7 +179,7 @@ export function AddRelationshipDrawer({
             <SelectField label="Country" required value={d.paisDir} onChange={set('paisDir')} error={falta('paisDir')} />
             <SelectField label="Region" required options={['Arizona', 'California', 'Florida', 'New York']} value={d.region} onChange={set('region')} error={falta('region')} />
             <SelectField label="City" required options={['Phoenix', 'Los Angeles', 'Miami', 'New York']} value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="Postal code" required placeholder="5678" value={d.postal} onChange={set('postal')} error={falta('postal')} />
+            <TextField teclado="numeric" label="Postal code" required placeholder="5678" value={d.postal} onChange={set('postal')} error={falta('postal')} />
           </div>
         </DrawerSection>
       </DrawerStep>}

@@ -1,6 +1,7 @@
 import { Toaster as Sonner, toast } from 'sonner'
 import { Check, X, TriangleAlert, Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ConNombre } from '@/components/ui/tooltip'
 
 /* Toast del sistema: pastilla blanca, icono circular a la izquierda, texto y
    una X para cerrar. Se usa para confirmar o rechazar cada acción. */
@@ -71,9 +72,11 @@ export function TarjetaAviso({ tipo, mensaje, accion, onCerrar }: {
           {boton}
         </>
       )}
-      <button onClick={onCerrar} aria-label="Close" className="shrink-0 text-ink-muted hover:text-ink">
-        <X className="size-4" />
-      </button>
+      <ConNombre nombre="Close">
+        <button onClick={onCerrar} aria-label="Close" className="relative shrink-0 text-ink-muted pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 hover:text-ink">
+          <X className="size-4" />
+        </button>
+      </ConNombre>
     </div>
   )
 }

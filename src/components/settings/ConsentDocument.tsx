@@ -93,7 +93,7 @@ export type FirmaHoja = { fecha: string; nombre: string; imagen?: string; texto?
 /* Una línea de firma del documento: el trazo (o el nombre escrito, o el nombre) sobre la línea, quién firma y la fecha. */
 export function LineaFirma({ rol, nombre, firma }: { rol: string; nombre: string; firma?: FirmaHoja }) {
   return (
-    <div className="grid grid-cols-[1fr_96px] items-end gap-4 text-[11px] text-ink-faint">
+    <div className="grid grid-cols-[1fr_96px] items-end gap-4 text-[11px] text-ink-muted">
       <div>
         <div className="flex h-14 items-end pb-1">
           {firma?.imagen
@@ -122,7 +122,7 @@ export function LineaFirma({ rol, nombre, firma }: { rol: string; nombre: string
 export function ConsentDocument({ titulo, procedimiento, naturaleza, riesgos, texto, vistaPaciente, paciente = 'Sarah Stone', proveedor = 'John Lorem', firmas, reconocidos, onReconocer, className }: Props) {
   const firmaPaciente = firmas?.paciente
   const lineasRiesgo = riesgos.split('\n').filter(Boolean)
-  const vacio = <p className="text-ink-faint">No content yet.</p>
+  const vacio = <p className="text-ink-muted">No content yet.</p>
   const firmada = (f?: FirmaHoja) => f && { date: f.fecha, image: f.imagen, text: `${f.texto || f.nombre}${f.iniciales ? ` (${f.iniciales})` : ''}` }
 
   const secciones = [

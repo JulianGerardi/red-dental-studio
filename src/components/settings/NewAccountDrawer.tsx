@@ -63,9 +63,9 @@ export function NewAccountDrawer({ onClose, onGuardar }: { onClose: () => void; 
         <DrawerSection title="Contact information">
           <div className="grid gap-4 sm:grid-cols-2">
             <CountryCodeField required value={d.codigo} onChange={set('codigo')} error={falta('codigo')} />
-            <TextField label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={set('area')} error={falta('area')} />
-            <TextField label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={set('numero')} error={falta('numero')} />
-            <TextField label="Email" placeholder="example@example.com" value={d.email} onChange={set('email')} />
+            <TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={set('area')} error={falta('area')} />
+            <TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={set('numero')} error={falta('numero')} />
+            <TextField teclado="email" label="Email" placeholder="example@example.com" value={d.email} onChange={set('email')} />
             <TextField label="Website" placeholder="https://" value={d.sitio} onChange={set('sitio')} />
           </div>
         </DrawerSection>
@@ -79,7 +79,7 @@ export function NewAccountDrawer({ onClose, onGuardar }: { onClose: () => void; 
             <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={falta('pais')} />
             <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estado} onChange={set('estado')} error={falta('estado')} />
             <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={set('zip')} error={falta('zip')} />
+            <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={set('zip')} error={falta('zip')} />
             <SelectField label="Time zone" required placeholder="Select your time zone" options={ZONAS} value={d.zona} onChange={set('zona')} error={falta('zona')} />
           </div>
         </DrawerSection>
@@ -92,7 +92,7 @@ export function NewAccountDrawer({ onClose, onGuardar }: { onClose: () => void; 
             <TextField label="Middle name" placeholder="Middle name" value={d.middle} onChange={set('middle')} />
             <TextField label="Last name" required placeholder="Last name" value={d.last} onChange={set('last')} error={falta('last')} />
             <DateField label="Birthdate" required placeholder="Select" onChange={set('nacimiento')} error={falta('nacimiento')} />
-            <TextField label="Email" required placeholder="owner@clinic.com" value={d.ownerEmail} onChange={set('ownerEmail')} error={falta('ownerEmail')} />
+            <TextField teclado="email" label="Email" required placeholder="owner@clinic.com" value={d.ownerEmail} onChange={set('ownerEmail')} error={falta('ownerEmail')} />
           </div>
         </DrawerSection>
         <DrawerSection title="Contact information">
@@ -100,8 +100,8 @@ export function NewAccountDrawer({ onClose, onGuardar }: { onClose: () => void; 
           {!copiarContacto && (
             <div className="grid gap-4 sm:grid-cols-2">
               <CountryCodeField required value={d.ownerCodigo} onChange={set('ownerCodigo')} error={falta('ownerCodigo')} />
-              <TextField label="Area code (3 digits)" required placeholder="555" value={d.ownerArea} onChange={set('ownerArea')} error={falta('ownerArea')} />
-              <TextField label="Number (7 digits)" required placeholder="000-0000" value={d.ownerNumero} onChange={set('ownerNumero')} error={falta('ownerNumero')} />
+              <TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.ownerArea} onChange={set('ownerArea')} error={falta('ownerArea')} />
+              <TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.ownerNumero} onChange={set('ownerNumero')} error={falta('ownerNumero')} />
             </div>
           )}
         </DrawerSection>
@@ -114,7 +114,7 @@ export function NewAccountDrawer({ onClose, onGuardar }: { onClose: () => void; 
               <SelectField label="Country" required options={PAISES} value={d.ownerPais} onChange={set('ownerPais')} error={falta('ownerPais')} />
               <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.ownerEstado} onChange={set('ownerEstado')} error={falta('ownerEstado')} />
               <TextField label="City" required placeholder="Your city" value={d.ownerCiudad} onChange={set('ownerCiudad')} error={falta('ownerCiudad')} />
-              <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.ownerZip} onChange={set('ownerZip')} error={falta('ownerZip')} />
+              <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.ownerZip} onChange={set('ownerZip')} error={falta('ownerZip')} />
             </div>
           )}
         </DrawerSection>

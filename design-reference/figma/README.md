@@ -307,9 +307,9 @@ Cómo se comporta cada pieza:
 
 | Pieza | < 768 | ≥ 768 | ≥ 1024 |
 |---|---|---|---|
-| Sidebar | panel sobre el contenido, con fondo oscuro y cierre al navegar | rail de 58 con iconos | igual, expandible a 176 |
+| Sidebar | panel sobre el contenido, con fondo oscuro y cierre al navegar | rail de 58; expandido, flota sobre el contenido (hasta 1279) | igual; desde 1280 expandido empuja |
 | Topbar | sólo buscador, campana y avatar | + locación | + saludo y nombre del perfil |
-| Dashboard | una columna | dos | tres |
+| Dashboard | Rooms arriba (tablero) y listas en pestañas | igual | hasta 1279, Rooms arriba y las listas de a dos; desde 1280, tres columnas |
 | Panel del paciente | arriba del contenido, avatar al lado del nombre y nav en tira horizontal | igual | columna de 218 a la izquierda |
 | Modales | una columna de campos, padding reducido | dos columnas | igual |
 | Columna de horarios del turno | al pie del modal, a lo ancho | igual | pegada al costado |
@@ -428,6 +428,81 @@ que no aprovechaba el ancho:
   `lg`.
 - ~~**Tablas en celular** como lista (#307)~~: **se vuelve atrás (2026-12-01, pedido de Julián).** Las tablas de
   `ui/data-table` vuelven a scrollear de costado en celular, con el ⋮ fijo a la derecha, como antes de #307.
+
+### Tablet táctil (2026-12-09)
+
+Pedido de Julián a partir de un video del iPad Air (820×1180): botones chicos y poco claros, Rooms abajo de todo y
+difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opción A. *Tablet* es 768–1279
+(`useModoTablet`, `md:max-xl:`); *táctil* es `pointer: coarse`, que también vale para un celular o un monitor táctil.
+
+- **Áreas de toque:** con el dedo, `ui/button` pasa a 36/40/44 (sm/md/lg) y las pestañas de `ui/tabs` a 36/40. Con
+  mouse no cambia nada. Los botones de ícono del Topbar suman padding (44px de toque).
+- **Tiras de pestañas que se deslizan** (`ui/tabs`, `TabLinks`, la barra de Clinical Mode, la nav del panel del
+  paciente): sin barra de scroll y con un fundido de 48px del lado donde hay más (`.tira-desliza`, `lib/tiraDeslizable`).
+  La pestaña elegida se centra sola. Antes las pestañas cortadas en el borde no avisaban que seguía habiendo más.
+- **Patients y Confibot, al costado como en escritorio** (2026-12-11): la prueba de llevarlos al Topbar en tablet
+  (2026-12-09) se deshizo a pedido de Julián ("lo dejaría al costado como todo"). Siguen siendo las pestañas del borde
+  derecho, y el contenido les reserva su margen (`sm:pr-6`) para que no tapen kebabs ni botones.
+- **Sidebar expandido flota** sobre el contenido con fondo oscuro, y se cierra al navegar (hasta 1279): antes empujaba
+  y dejaba el Dashboard en ~560px.
+- **Banner de notificaciones:** en tablet se pliega solo a los 8 s, una vez por sesión; los botones del banner, 36px
+  con el dedo.
+- **Dashboard:** ver `modulos/dashboard.md` (2026-12-09).
+- **Selección en un gráfico** (`ui/barra-seleccion`, 2026-12-10): una bandeja arriba del gráfico, en todos los anchos,
+  dice cuántos hay elegidos, cuáles (`ui/chip`) y trae Clear; sin nada elegido, la ayuda. Las acciones van una sola vez,
+  en la barra de la pantalla. Reemplaza la barra fija al pie del 2026-12-09, que repetía las acciones y confundía.
+- **Controles de una barra, del mismo alto con el dedo** (2026-12-10): `ui/filter-menu`, `ui/search-input` y
+  `ui/date-nav` siguen a `ui/button` (36/40/44), y los chips de opción (`CHIP_OPCION`) pasan a 36 px.
+- **Tabla propia que no entra:** la columna Actions queda fija a la derecha con su línea, igual que en `ui/data-table`
+  (tabla de procedimientos de Treatment plan). Detalle en `modulos/clinical-mode.md` (2026-12-10).
+- **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
+  `modulos/clinical-mode.md` (2026-12-09).
+
+- **Tablas con el dedo** (2026-12-11, recorrido de tablet con Julián: "pensá siempre que esto está pensado para la
+  tablet"). Con `pointer: coarse`: la casilla de selección de `ui/data-table` se toca en 40 px (mide 16); y una tabla con `reorder` cambia la manija por *Move up* / *Move down* en el ⋮
+  (`insurance.md`). El paginador (`Pagination`) con más de 7 páginas muestra la primera, la última y las vecinas de
+  la actual con "…" (*1 … 4 5 6 … 30*): con la carga de Abril listaba las 30 y se salía 348 px de la tabla a 820. Vale
+  en todos los anchos. **Pendiente:** el texto cortado con "…" no se puede leer entero sin mouse (no hay tooltip). Pasarlo a
+  dos renglones rompe la medición de *tablas parejas* (`anchoContenido` mide el texto ya partido y angosta la columna):
+  se probó y se deshizo. Lo que no se puede probar con toque emulado (un iPad real) se anota en el `.md` del módulo.
+
+- **Formularios con el dedo** (2026-12-11, mismo recorrido). `TextField` suma `teclado` (`email` | `tel` | `numeric`):
+  elige el teclado en pantalla con `inputMode`, sin validar ni cambiar nada a la vista; `email` además saca la mayúscula
+  inicial y el autocorrector. Quedó puesto en los 60 campos de mail, teléfono, ZIP, NPI y Tax ID de la app; un campo con
+  `numero` (importes) abre el decimal. Un campo nuevo de esos tipos lo lleva. La ✕ de `ui/drawer` se toca en 36 px
+  (`AREA_TOQUE`). **Un toque fuera del drawer no lo cierra** (Julián, "Sí, aplicalo"): se perdía lo cargado
+  y en tablet la franja libre mide 260 px, fácil de tocar sin querer. Con el dedo o el lápiz sólo lo cierran la ✕,
+  *Cancel* y Escape; con mouse la capa lo sigue cerrando. Se decide por el toque (`pointerType`), no por el ancho. Las
+  listas de adentro (select, buscador) se siguen cerrando al tocar afuera. `ui/confirm-dialog` no cambia.
+
+- **Menús con el dedo** (2026-12-11, mismo recorrido). Los ítems de `ui/dropdown-menu` (también los de casilla, radio
+  y submenú) miden 40 px con `pointer: coarse`; a 28, *Edit* y *Delete* quedaban pegados. `FICHA_ACCION` (el lápiz de
+  la ficha de un turno) usa `AREA_TOQUE`. El paginador (`Pagination`) pasa a botones de 36 px y el select de *Rows
+  per page* a 36 de alto; la ✕ de `ui/search-input` y la del aviso (`ui/toaster`) suman área de toque. `TextField`
+  acepta también `teclado="decimal"` (importes).
+- **Links con el dedo:** el nombre azul de una fila (`TABLA_LINK`) se toca en 36 px de alto, con padding y margen
+  negativo (el `truncate` recorta un `::after`); las migas (`ui/breadcrumb`) y *Review* del aviso de arriba suman área
+  de toque.
+- **Settings, recorrido con el dedo (2026-12-11):** las 21 pantallas entran a 820 y 1180 sin scroll de costado. Sumaron
+  área de toque el índice A–Z y las casillas de Billing profile e Insurance defaults, las flechas de los roles de un
+  empleado, la barra del editor de Consents, el switch *All permissions* de un rol y las flechas de los campos numéricos
+  de `finance/fields` (32 px); el precio editable de un fee schedule mide 36 de alto. Queda como está la ✕ de 24 px de
+  los chips (horarios de una Location, procedimientos de un consentimiento). Sin probar: subir una foto y el teclado en
+  pantalla sobre el pie de los drawers.
+- **Nada que sólo aparezca con hover:** una acción que se muestra al pasar el mouse se oculta sólo con `pointer-fine`;
+  con el dedo queda a la vista (el ojo *Mark as read* de Notifications era invisible en la tablet).
+- **La capa de la pestaña activa mide por sus ítems** (`lib/movimiento`, `useCajas`): tomaba el `scrollWidth` de la
+  tira, donde cuenta ella misma, y no volvía a achicarse; al acortarse una etiqueta (un contador que baja) la tira
+  creía que desbordaba y velaba la última pestaña.
+- **Calendario (`ui/date-picker`):** las flechas de mes y año suman área de toque (32 × 36) y el año editable mide 34.
+- **Gestos de mouse que escriben datos** (arrastrar sobre el periodontograma): con el dedo no corren, porque el mismo
+  gesto es el que desliza. Se filtra por `pointerType === 'mouse'` (clinical-mode.md, 2026-12-11).
+- **Grillas densas de una librería** (periodontograma): con `pointer: coarse` las celdas crecen y la grilla se desliza de
+  costado con el rótulo fijo; el scroll vertical es el de la página, sin caja de alto fijo.
+
+**A validar con usuarios:** si el
+banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
+asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.
 
 ## Regla: Cancel y Save van siempre juntos
 
@@ -788,6 +863,14 @@ Propuestas funcionales de la misma revisión, **no implementadas** (cambian comp
   más que contar. Decidir si se saca o si se define la acción.
 - **Fecha con formato en el encabezado ("Date of birth (MM/DD/YYYY)")**: no se aplicó; el formato ya se ve en los datos.
 
+## Paginador siempre a la vista (2026-12-11)
+
+Sin historia de Jira: pedido de Julián mirando Insurance ("el pie debería tener las flechas azules que tenemos en todas
+las tablas"; después, "pasalo a todas"). Cambia el punto 1 de *Tablas estandarizadas v2*: el paginador ya no se esconde
+con una sola página. `Pagination` se dibuja siempre: "‹ 1 ›", la página en azul y las dos flechas apagadas. El pie tiene
+la misma forma en toda tabla, tenga 4 filas o 400, y no cambia de forma al filtrar. Alcanza a todo lo que usa `PieTabla`:
+`DataTable`, Ledger y el Unassigned del Treatment Plan.
+
 ## Tablas estandarizadas v2 (2026-11-24)
 
 Sin historia de Jira: pedido de Julián con el HTML *Tablas estandarizadas v2* (13 tablas). Reglas para todas:
@@ -795,7 +878,7 @@ Sin historia de Jira: pedido de Julián con el HTML *Tablas estandarizadas v2* (
 1. **Pie** (`PieTabla` en `ui/data-table`, el mismo en DataTable, Ledger y Treatment Plan): a la izquierda "Showing 1 to
    10 of 339 results", siempre *results* (se fue la prop `itemLabel`: "patients", "documents", "entries", "active
    prescriptions", "insurances"); a la derecha *Rows per page* (10 / 25 / 50, `FILAS_POR_PAGINA`) y el paginador, que
-   sólo aparece con más de una página. Toda tabla arranca en 10 filas: Problem list y Procedures (antes 5), Billing
+   sólo aparece con más de una página (desde el 2026-12-11, siempre: ver arriba). Toda tabla arranca en 10 filas: Problem list y Procedures (antes 5), Billing
    (antes 8, que entraba sin scroll a 1440 × 900), Ledger (antes 8), Ledger options (antes 6), Employees y Locations
    (antes todo en una página). Las tablas propias paginan con `usePaginas`.
 2. **Alineación:** texto, fechas, códigos, badges y toggles a la izquierda; importes, balances y cantidades a la derecha,
@@ -1294,8 +1377,8 @@ y frenada 4x), lo que se veía trabado era:
 
 **Cierres y despliegues (2026-11-30, mismo día):**
 
-22. **Las cruces de cerrar** giran un cuarto de vuelta con el mouse encima y se achican al apretar (toda `.lucide-x` dentro
-    de un botón o link, en `index.css`).
+22. **Las cruces de cerrar** no se mueven (giraban un cuarto de vuelta hasta el 2026-12-10; Julián pidió sacarlo) y llevan
+    el tooltip "Close" (`ConNombre`, `ui/tooltip`): drawer, dialog, panel View, toast, Confibot, coach mark y odontograma.
 23. **Drawer:** entra desde el borde derecho entero (240 ms) y sale hacia él (160 ms); sus secciones suben de a una detrás
     del panel (`desplegar`, 40 ms entre sí). Cada paso conserva su propia entrada.
 24. **La ficha del turno** (Dashboard y Scheduling): crece desde el borde de la card que la abrió, a la altura de su centro
@@ -1337,7 +1420,8 @@ y frenada 4x), lo que se veía trabado era:
 33. **Clinical Mode (`degradado-ia`, 2026-12-01):** con el mouse encima, el fondo del botón tonal del menú del paciente
     (abierto y colapsado) es un degradado que corre, estilo IA, en los azules del mismo botón (`info-bg`,
     `info-strong-bg`, `info-line` y un toque de `dash-blue`): el más fuerte es `info-line`, para que el texto azul no
-    baje de 4,5:1. Sin colores nuevos; con movimiento reducido queda quieto.
+    baje de 4,5:1. Sin colores nuevos; con movimiento reducido queda quieto. **Con el dedo** (`pointer: coarse`, tablet
+    y celular) no hay hover, así que corre siempre (Julián, 2026-12-10); en escritorio sigue sólo con el mouse encima.
 
 
 ## Lo elegido en un buscador, con la regla *Seleccionado* (2026-11-30)
@@ -1440,3 +1524,158 @@ Julián: el campo de fecha (ícono gris pegado al texto) tenía que tener el est
 su función. Las fechas de formulario (`DatePicker`) y el `DateField` vacío de los formularios usan ahora las partes de `DateNav` (`PartesFecha`): calendario en azul, el texto y
 ⌄ al final, que gira al abrir. Conservan su tamaño y su estado (h-9, borde azul al abrir). Notifications ya usa el `DateNav` mismo
 (#329, #330). Sin ‹ Today ›: eso es navegación de una pantalla, no un campo.
+
+## Feedback de Abril: contadores, Save e íconos (2026-12-03)
+
+Revisión de diseño de Abril Viola (video de Teams que pasó Julián). Decisiones de Julián entre paréntesis.
+
+- **Contadores sin tooltip.** El globo negro repetía lo que ya dice el título ("9 appointments to check in" al lado de
+  "Appointments · 9"). `ui/globo` ya no lleva tooltip ni la prop `sinTooltip`; el lector de pantalla sigue diciendo qué se
+  cuenta. Si un número necesita explicación, el problema es el rótulo: se cambia el rótulo, no se agrega un tooltip.
+- **ⓘ sólo cuando el indicador necesita una definición.** Se sacó el de *Appointments* en el Dashboard (se entiende solo);
+  quedan los de *Waiting room* y *Open encounters*, que cuentan algo que no es obvio.
+- **Botón Save e íconos** (Julián: "Sí, tal cual" y "ninguno, salvo flechas"):
+  - El texto es siempre **Save**: nada de "Save changes", "Save room", "Save Step", "Save measures", "Save credentials"…
+    Lo que es otra acción conserva su verbo (Save as draft, Publish, Apply credit, Sign, Confirm).
+  - **Save y Next step nunca se deshabilitan por validación.** Al tocarlos con algo pendiente, no avanzan y dicen qué
+    falta: en un drawer, el aviso *Uncompleted fields* arriba del contenido (`DrawerActions` con `saveMissing` /
+    `nextMissing`, que reemplazan a `saveDisabled` / `nextDisabled` para validar); en `ConfirmDialog`, `confirmMissing`
+    (texto en rojo sobre los botones); en las pantallas y la ventana de firma, el mismo aviso al lado del botón.
+  - **Sin cambios, Save igual está activo**: en un drawer cierra; en una pantalla guarda lo mismo o, si no hay nada que
+    guardar (ROS/Physical), avisa "No changes to save.".
+  - Sigue deshabilitado sólo lo que no es validación: mientras guarda (`saveDisabled`, evita el doble envío), una
+    precondición con su motivo a la vista (sin encuentro en curso) o un registro de sólo lectura.
+  - **Botones sin íconos**, en drawers y en pantallas por igual. La única excepción son las flechas de **Return** y
+    **Next step**, que dicen hacia dónde se va. Se sacaron la ✕ de Cancel/Close, el ✓ de Save y los íconos de Edit, Sign,
+    Download, Apply changes y Regenerate en los pies.
+- **Tablas:** la medición de columnas (`anchoContenido`) cuenta el avatar entero (`data-slot="avatar"`), no sus iniciales:
+  antes faltaban ~8px y el nombre más largo de Patients ("Sophia Johnson") quedaba cortado con "…".
+
+## Regla: listas largas con scroll interno, sin "Show N more" (2026-12-03)
+
+Julián, sobre Pending task del Dashboard: "no sé si sirve", y después de revisar cada lugar: "yo volaría el show more de
+todos lados, que sea con scroll interno, queda mucho mejor". `ui/show-more` ya no tiene botón:
+
+- **Caja con scroll adentro:** mide las primeras `limit` filas y asoma el borde de la siguiente (24px, `ASOMA`) bajo el
+  degradé de abajo, que se va al llegar al final. Si todo entra, no hay scroll ni degradé. La caja se alcanza con Tab y
+  se mueve con las flechas (`role="region"`, *All {label}*).
+- **`alPie`:** el alto de `limit` filas es la base y la caja se estira hasta el pie del panel. Las columnas del Dashboard
+  terminan parejas.
+- **`llenarAlto` + `cargarAlScroll`:** paneles con alto propio (Patient Dashboard, Pending task del Dashboard en 400px):
+  cuenta las filas que entran y suma tandas al scrollear. Sin cambios.
+- Se fueron `enCaja` (ahora es lo de siempre), `maxHeight` y `SHOW_MORE_ALTO`.
+- Sin tope, se ven todos: Treatment plans de Clinical mode (3 activos) y Carriers del billing profile (Settings), que es
+  una lista de configuración con buscador y contador.
+
+El "+N" de Medications en Records (`Show 1 more medications`) no es una lista con tope, es la cuenta de lo que no entra en
+la celda, y sigue igual. Detalle en dashboard.md, clinical-mode.md y settings-billing.md, 2026-12-03.
+
+## Carga máxima: la app arranca así (2026-12-04)
+
+Julián: "un scheduling colapsado de appointments, un dashboard colapsado, el pending task, los documents, cómo ver la
+cantidad de información que soporta cada cosa". La app carga, con los mismos campos de siempre, mucho más de lo que tiene un
+día normal. Los nombres salen de `nombreNumero` (`src/data/cargaMaxima.ts`, 1.440 sin repetir) y
+`useCargaMaxima()` lee el parámetro. `?day=busy` (35 turnos) sigue igual.
+
+| Pantalla | Qué carga | Cómo aguanta (1440×900) |
+| --- | --- | --- |
+| Dashboard (`/`) | 160 turnos en 10 sillones, 40 en espera, 100 tareas, 11 salas | Appointments, Waiting y Pending task scrollean adentro. **Rooms no tiene tope**: con 11 salas la fila mide ~1.080px y arrastra a Appointments y Waiting. |
+| Scheduling (`/scheduling`) | 65 turnos por día hábil, 5 a la vez cada 45 min, 5 semanas | Como Google Calendar: los simultáneos van lado a lado y lo que no entra se junta en un "+N" que abre la lista. Day muestra los 5; Week, 2 y "+3"; Month, 2 por celda y "+63 more" (la página pasó de ~7.700px a ~980px). Antes se apilaban y se veía 1 de cada 5. |
+| Patient Dashboard (`/patients/1`) | 48 documentos pendientes, 60 tareas, 56 turnos | Bien: las tres cajas scrollean adentro y la página no crece. |
+| Documents del paciente (`/patients/john-smith/documents`) | 300 documentos | Como todas las tablas: de a 10 (10/25/50) y el pie pegado a la última fila. Antes se estiraba al alto del menú (`llenar`) y quedaban ~110px de blanco antes del pie. El paginador dibuja todos los números sin "…": con más documentos se desborda. |
+
+Arreglado en el camino: la caja de `ui/show-more` ahora es `relative`. Los `sr-only` de las filas (absolute) quedaban
+afuera del scroll y estiraban la página: con 160 turnos el Dashboard medía 2.795px con 1.866 de contenido (un blanco
+enorme abajo). Con `?day=busy` eran 13px y no se notaba.
+
+**Por defecto, sin link especial** (Julián, mismo día: "no quiero poner link de load max, que cargue directamente; cuando
+cambio de clínica en Location, que vuelva a estado normal"). Se fue `?load=max`: la app arranca en carga máxima y
+elegir otra clínica en Location (`LocationSelector` → `salirDeCargaMaxima`) vuelve a los datos de la demo hasta recargar
+la página. `useCargaMaxima()` lee ese estado (`useSyncExternalStore`). Los e2e y el Storybook arrancan normales:
+`sessionStorage` `carga=normal` (`initScripts` de `e2e.config.ts` y `.storybook/preview.tsx`).
+
+## Carga por clínica (2026-12-04)
+
+Julián: "cuando vuelvo a Abril - Los Angeles no aparece de nuevo la agenda llena; podés variar también entre location y
+diferentes variaciones de agendas llenas". Cada clínica de Location trae su agenda (`CARGA_DE_SEDE`,
+`src/data/cargaMaxima.ts`) y volver a una la vuelve a mostrar; recargar vuelve a Abril.
+
+| Clínica | Carga | Dashboard | Scheduling | Paciente (turnos · tareas por tipo · pendientes · documentos) |
+| --- | --- | --- | --- | --- |
+| Abril · Los Angeles | máxima | 10 sillones, 160 turnos, 40 en espera, 100 tareas por tipo | 5 a la vez cada 45 min | 56 · 15 · 48 · 300 |
+| Alaska Medical · Anchorage | normal | el día de la demo | la agenda de la demo | la ficha de la demo |
+| Bayside Dental · Miami | media | el día cargado de `?day=busy` (35 turnos) | 3 a la vez cada hora, de 30 a 60 min | 14 · 5 · 12 · 36 |
+| Northgate Clinic · Seattle | alta | 6 sillones, 84 turnos, 20 en espera, 30 por tipo | 4 sillones cada hora, corridos un cuarto, de 30 a 90 min: se pisan a medias | 30 · 8 · 24 · 120 |
+| Riverside Care · Austin | picos | 8 sillones, 64 turnos, 28 en espera (el pico es ahora), 20 por tipo | mañana llena (6 a la vez cada media hora, de 8 a 12) y tarde casi vacía | 20 · 10 · 6 · 60 |
+
+- `useCarga()` lee la clínica elegida (`elegirSede`, que llama `LocationSelector`). Dashboard (`DIA_DE_CARGA`),
+  Scheduling (`EVENTOS_DE_CARGA`, armadas con `generar`), Patient Dashboard y Documents (`PACIENTE_DE_CARGA`) cambian
+  al instante, también en la pantalla abierta.
+- Scheduling: con turnos encadenados (Northgate) el grupo de solapados puede ser el día entero; el "+N" va uno por tramo
+  de ocultos que se pisan, a su altura, no uno de punta a punta.
+- e2e y Storybook siguen con la normal (`sessionStorage` `carga=normal`).
+
+## Regla: permisos, cómo se ve lo que el usuario no puede hacer (2026-12-09)
+
+**CON-4218** (contrato del backend: cada registro trae `can*` con `{ value, message }`, y `currentUser.permissions(locationId)`
+da los grants sin registro) y **CON-4131** (revisar cómo se ve cada permiso que falta). Sale de la guía visual que pasó
+Julián (*Doc 05 — Permission-driven Actions*, `~/Desktop/doc-05-permissions-guide.html`): se aplica su funcionamiento con
+las piezas de la app. El tooltip es el nuestro (oscuro), no el celeste de la guía; los avisos, `ui/alert`.
+
+**Política** (`motivoDe` en `src/lib/permisos.ts`):
+
+| `canX` | Se ve |
+| --- | --- |
+| no viene (`undefined`) | habilitado, sin tooltip |
+| `value: true` | habilitado; sólo lo apaga un motivo del contexto (sin encuentro, el turno ya empezó) |
+| `value: false` | apagado, con `message` del backend en el tooltip (o *You do not have permission to perform this action.*) |
+
+**Grants sin registro** (crear, exportar, páginas `/new`): `usePermiso(grant, mensaje)` devuelve `{ cargando, permitido, motivo }`.
+
+| Estado | Botón | Aviso en la pantalla |
+| --- | --- | --- |
+| Cargando | apagado, *Loading permissions...* | ninguno: no es una negación |
+| Error al pedirlos | apagado, *Unable to verify permissions. Please try again.* | sí (fail closed) |
+| Con el grant | habilitado | ninguno |
+| Sin el grant | apagado, con su mensaje | sí, con el mismo mensaje |
+
+El aviso nunca lee el motivo crudo: `avisoDe(...accesos)` lo devuelve sólo cuando ya cargó y falta el permiso
+(`resolveCreateBannerMessage` de la guía).
+
+**Piezas** (todas con el motivo en el tooltip de `ConMotivo`, `ui/tooltip`):
+
+- `Button motivo` y `Switch motivo`: lo apagan y dicen por qué. `ConMotivo` pasa de ExamPanelHeader a `ui/tooltip`: lo usan
+  `MotivoSinEncuentro` y *Create new version* de Fee schedules, que tenían su copia.
+- Ítems del ⋮: el `motivo` de `ItemMenu` (ya existía). En Lab order, Prescription y Referral, *Edit* queda siempre (abre
+  la ficha de sólo lectura: alcanza con poder leer) y el resto se apaga sin `update`.
+- ⋮ que pide los permisos al abrir (fetch-on-open): `RowActionsMenu cargar` / `DataTable rowActionsLoad`. Spinner en el ⋮
+  y el menú se abre solo al llegar; si falla, toast de error y se reintenta en el próximo clic. Cambiar de Location vacía
+  la caché.
+- Formularios: `FormFooter saveMotivo` y, en las fichas clínicas, `AvisosFicha sinPermiso` (*Access denied* al crear,
+  *Update permission denied* al editar; reemplaza al *Read-only mode*). Sin permiso el botón de la izquierda dice *Back*.
+
+**El usuario mock** (`src/data/permisos.ts`): los grants dependen de la Location elegida, con los roles que muestra el
+selector. Cambiar de Location vuelve a pedirlos (400 ms de *Loading permissions...*). En el backend los grants de cuenta
+(Account) no dependen de la Location; en el mock, sí, para poder verlos.
+
+| Location | Rol | Le falta |
+| --- | --- | --- |
+| Abril, Alaska Medical, Northgate Clinic | Administrator | nada |
+| Bayside Dental | Dentist | editar la cuenta, exportar billing, catálogos del Ledger (adjustment types y payment methods) |
+| Riverside Care | Hygienist | lo de Bayside, más crear y mover Lab orders, Prescriptions y Referrals, crear procedimientos, postear y leer el Ledger |
+
+**Dónde se aplica** (las variantes A–E de la guía):
+
+- **A · ⋮ de una tabla** — Lab order, Prescription y Referral en Clinical Mode, el ⋮ de sus fichas y Pending Task del
+  Dashboard: fetch-on-open y transiciones apagadas sin `update`.
+- **B · botón partido** — ya cumplía: *Cancel* apagado con motivo cuando el turno empezó (`AccionDelTurno`). *Start
+  encounter* sólo para providers es un gate de rol, fuera de `canX` (guía, sección 5).
+- **C · crear desde un examen** — *Add Procedure* (`create.patientProcedure`). La app no tiene FAB: es el botón de la barra.
+- **D · botón suelto y switches** — *New lab order / prescription / referral*; *Export CSV* de Billing
+  (`Location.canExportBilling`); los switches de Settings › Ledger (sin grant, y *Insurance Write-off* es del sistema:
+  *System adjustment types cannot be deactivated.*).
+- **E · formularios** — E1, sólo Save apagado con aviso: las fichas de Lab order, Prescription y Referral. E2, todo de
+  sólo lectura: Settings › Account (*Read-only access*, campos apagados en un `fieldset`, Save con motivo).
+- **Ledger (3517)** — los tres botones de posteo apagados (Ledger del paciente y Billing con paciente, ahora la misma
+  `AccionesLedger`); sin `read.ledgerTransaction`, el aviso *Read permission denied* arriba y la tabla sigue a la vista,
+  como dice la guía.

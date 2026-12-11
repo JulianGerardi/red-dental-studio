@@ -81,7 +81,7 @@ export function AplicarCreditoModal({
       title="Apply unapplied credit"
       onClose={onClose}
       width="max-w-[820px]"
-      actions={<DrawerActions onCancel={onClose} onSave={aplicar} saveLabel="Apply credit" saveDisabled={totalAplicado <= 0} />}
+      actions={<DrawerActions onCancel={onClose} onSave={aplicar} saveLabel="Apply credit" saveMissing={totalAplicado <= 0 && 'Enter an amount to apply to at least one charge.'} />}
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-4 rounded-lg border border-info-line bg-info-bg px-4 py-3">
@@ -159,7 +159,7 @@ export function AplicarCreditoModal({
                           inputMode="decimal"
                           placeholder="0.00"
                           aria-label={`Applied to ${c.descripcion}`}
-                          className="focus:border-dash-blue h-7 w-full rounded-md border border-line bg-surface px-2 text-right text-[12px] tabular-nums placeholder:text-ink-faint focus:outline-none disabled:bg-surface-muted disabled:text-ink-faint"
+                          className="focus:border-dash-blue h-7 w-full rounded-md border border-line bg-surface px-2 text-right text-[12px] tabular-nums placeholder:text-ink-muted focus:outline-none disabled:bg-surface-muted disabled:text-ink-faint"
                         />
                       </span>
                       <span className="w-[96px] shrink-0 text-right font-medium tabular-nums">{moneda(despues)}</span>

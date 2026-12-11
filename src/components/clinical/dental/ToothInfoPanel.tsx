@@ -127,7 +127,7 @@ export function ToothInfoPanel({ nodo, perioNodo }: { nodo: HTMLElement | null; 
             {perio.map((l) => (
               <div key={l.rotulo} className="flex items-center justify-between gap-2">
                 <dt className="text-[12px] text-ink-soft">{l.rotulo}</dt>
-                <dd className={cn('text-[12px] tabular-nums', l.vacio ? 'text-ink-faint' : 'font-semibold text-ink')}>
+                <dd className={cn('text-[12px] tabular-nums', l.vacio ? 'text-ink-muted' : 'font-semibold text-ink')}>
                   {l.valor}
                 </dd>
               </div>
@@ -155,7 +155,7 @@ export function ToothInfoPanel({ nodo, perioNodo }: { nodo: HTMLElement | null; 
           {resumen.lineas.map((l) => (
             <div key={l.rotulo} className="min-w-0">
               <dt className="text-[11px] font-medium text-ink-muted">{l.rotulo}</dt>
-              <dd className={cn('text-[12px] leading-snug', l.vacio ? 'text-ink-faint' : 'font-medium text-ink')}>
+              <dd className={cn('text-[12px] leading-snug', l.vacio ? 'text-ink-muted' : 'font-medium text-ink')}>
                 {l.valor || '—'}
               </dd>
             </div>

@@ -65,8 +65,8 @@ export function OdontogramaOverview({ ampliado = false, onAmpliar, onDetalle, ul
   return (
     <div className={cn(TARJETA_PANEL, 'relative overflow-hidden')}>
       {/* Fondo blanco: sobre el gris de la página se leía transparente (clinical-mode.md, 2026-11-28). */}
-      <div className={cn('overflow-x-auto p-4 pb-16', LIENZO_CHART)}>
-        <div className={cn('mx-auto', ampliado ? 'max-w-[1100px] min-w-[900px]' : 'min-w-[720px]')}>
+      <div tabIndex={0} aria-label="Odontogram" className={cn('overflow-x-auto p-4 pb-16 focus-visible:outline-2 focus-visible:outline-dash-blue', LIENZO_CHART)}>
+        <div className={cn('mx-auto', 'min-w-[676px]', ampliado && 'max-w-[1100px]')}>
           <OdontogramaLectura pieza={ultima.pieza} />
         </div>
       </div>
@@ -76,7 +76,7 @@ export function OdontogramaOverview({ ampliado = false, onAmpliar, onDetalle, ul
         onClick={onAmpliar}
         aria-label={ampliado ? 'Collapse chart' : 'Expand chart'}
         aria-pressed={ampliado}
-        className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-lg border border-line bg-surface shadow-xs hover:bg-surface-muted"
+        className="absolute top-3 right-3 flex size-8 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 items-center justify-center rounded-lg border border-line bg-surface shadow-xs hover:bg-surface-muted"
       >
         {ampliado ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
       </button>

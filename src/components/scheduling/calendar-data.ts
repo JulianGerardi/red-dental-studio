@@ -1,3 +1,4 @@
+import { nombreNumero } from '@/data/cargaMaxima'
 /* Figma 3847:166205 "Scheduling — Calendar". Colores muestreados del frame. */
 
 export type ApptState =
@@ -45,6 +46,8 @@ export type CalendarEvent = {
   provider: string
   room: string
   reason: string
+  /** La visita del plan linkeada al turno ('v1'…, las de New Appointment): el detalle la muestra (CON-3698). */
+  visita?: string
 }
 
 /* El Figma rotula los cuatro eventos "10:00 AM" aunque estén en franjas
@@ -59,8 +62,8 @@ export type CalendarEvent = {
 export const EVENTS: CalendarEvent[] = [
   { day: 1, start: 8.25,  duration: 2.5, patient: 'Maria Abril Viola', state: 'Check-in', provider: 'Dr. Elena Martinez', room: 'Operatory 2', reason: 'Routine cleaning appointment' },
   { day: 4, start: 8.25,  duration: 0.5, patient: 'John Smith', state: 'In progress', provider: 'Dr. Salgado', room: 'Operatory 1', reason: 'Prophylaxis - adult' },
-  { day: 4, start: 9.5,   duration: 1,   patient: 'Noah James Smith', state: 'Booked', provider: 'Dr. Emily Chen', room: 'Operatory 3', reason: 'Implant consultation' },
-  { day: 0, start: 13.0,  duration: 1,   patient: 'Elias Aguirre', state: 'Fulfilled', provider: 'Sarah Stone', room: 'Operatory 1', reason: 'Broken crown, in pain' },
+  { day: 4, start: 9.5,   duration: 1,   patient: 'Noah James Smith', state: 'Booked', provider: 'Dr. Emily Chen', room: 'Operatory 3', reason: 'Implant consultation', visita: 'v3' },
+  { day: 0, start: 13.0,  duration: 1,   patient: 'Elias Aguirre', state: 'Fulfilled', provider: 'Sarah Stone', room: 'Operatory 1', reason: 'Broken crown, in pain', visita: 'v1' },
 ]
 
 /* Franjas no disponibles (gris) del extremo derecho del frame. */
@@ -121,4 +124,45 @@ export const fmtExacta = (h: number) => {
   const hh = Math.floor(h)
   const mm = Math.round((h - hh) * 60)
   return `${String(hh > 12 ? hh - 12 : hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`
+}
+
+/* Agendas por clínica (figma/README.md, "Carga por clínica"), de lunes a viernes, dos semanas antes y dos después de la
+   de la demo. Cada franja empieza `paso` horas después de la anterior y tiene `aLaVez` turnos; `desfase` corre el comienzo
+   de cada uno y `duraciones` reparte el largo, así se pisan a medias como una agenda real. */
+const ESTADOS_MAX: ApptState[] = ['Booked', 'Booked', 'Check-in', 'Proposed', 'In progress', 'Fulfilled', 'No-show', 'Cancelled']
+const PROFESIONALES_MAX = ['Dr. Elena Martinez', 'Dr. Salgado', 'Dr. Emily Chen', 'Dr. Daniel Anderson', 'Sarah Stone']
+/* Uno de cada cuatro turnos trae una visita del plan linkeada (scheduling.md, 2026-12-09). */
+const VISITAS_MAX = ['v1', 'v3', 'v4', 'v5']
+const MOTIVOS_MAX = ['Routine cleaning appointment', 'Prophylaxis - adult', 'Implant consultation', 'Broken crown, in pain', 'Consultation', 'Filling']
+
+type Franjas = { aLaVez: number; desde: number; filas: number; paso: number; desfase?: number[]; duraciones: number[] }
+const generar = (semilla: number, ...tramos: Franjas[]): EventoConFecha[] =>
+  [-2, -1, 0, 1, 2].flatMap((semana) => [1, 2, 3, 4, 5].flatMap((dia) => {
+    const fecha = sumarDias(inicioDeSemana(FECHA_ANCLA), semana * 7 + dia)
+    let n = semilla + ((semana + 2) * 5 + dia) * 80
+    return tramos.flatMap(({ aLaVez, desde, filas, paso, desfase = [], duraciones }) =>
+      Array.from({ length: filas * aLaVez }, (_, i) => {
+        const fila = Math.floor(i / aLaVez)
+        const k = i % aLaVez
+        n++
+        return {
+          start: desde + fila * paso + (desfase[k] ?? 0), duration: duraciones[(fila + k) % duraciones.length]!,
+          patient: nombreNumero(n), state: ESTADOS_MAX[n % ESTADOS_MAX.length]!, provider: PROFESIONALES_MAX[k % 5]!,
+          room: `Operatory ${k + 1}`, reason: MOTIVOS_MAX[n % MOTIVOS_MAX.length]!, fecha,
+          ...(n % 4 === 1 && { visita: VISITAS_MAX[n % VISITAS_MAX.length]! }),
+        }
+      }).filter((e) => e.start + e.duration <= 18))
+  }))
+
+export const EVENTOS_DE_CARGA: Record<'maxima' | 'alta' | 'media' | 'picos', EventoConFecha[]> = {
+  /* Cinco a la vez cada 45 minutos, de 8 a 17:15. */
+  maxima: generar(0, { aLaVez: 5, desde: 8, filas: 13, paso: 0.75, duraciones: [0.75] }),
+  /* Cuatro sillones cada hora, corridos un cuarto y de 30 a 90 minutos: se pisan a medias. */
+  alta: generar(3000, { aLaVez: 4, desde: 8, filas: 9, paso: 1, desfase: [0, 0.25, 0.5, 0], duraciones: [0.5, 1, 1.5, 0.75] }),
+  /* Tres sillones cada hora, de 30 a 60 minutos. */
+  media: generar(6000, { aLaVez: 3, desde: 8, filas: 9, paso: 1, desfase: [0, 0, 0.5], duraciones: [1, 0.5, 1] }),
+  /* La mañana llena (seis a la vez cada media hora, de 8 a 12) y la tarde casi vacía (uno por hora). */
+  picos: generar(9000,
+    { aLaVez: 6, desde: 8, filas: 8, paso: 0.5, duraciones: [0.5] },
+    { aLaVez: 1, desde: 13, filas: 5, paso: 1, duraciones: [0.75] }),
 }

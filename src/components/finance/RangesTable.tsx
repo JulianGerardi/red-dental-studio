@@ -47,7 +47,7 @@ export function RangesTable({
 
   return (
     <div ref={tabla} role="table" aria-label="Coverage ranges" className={cn('@container', TABLA_MARCO)}>
-      <div role="row" className={cn('hidden gap-3 @3xl:grid', TABLA_ENCABEZADO, COLUMNAS)}>
+      <div role="row" className={cn('sr-only gap-3 @3xl:not-sr-only @3xl:grid', TABLA_ENCABEZADO, COLUMNAS)}>
         <span role="columnheader">Code ranges<span className="text-required">*</span></span>
         <span role="columnheader">Category<span className="text-required">*</span></span>
         <span role="columnheader">Deductible type<span className="text-required">*</span></span>
@@ -66,7 +66,7 @@ export function RangesTable({
           >
             <div role="cell" className="col-span-2 flex items-start gap-2 @3xl:col-span-1">
               <TextField hideLabel label={`Range ${i + 1} from`} placeholder="R. min" value={r.desde} onChange={(v) => cambiar(r.id, { desde: codigo(v) })} error={falta(r.desde)} className="min-w-0 flex-1" />
-              <span className="pt-2 text-ink-faint">-</span>
+              <span className="pt-2 text-ink-muted">-</span>
               <TextField hideLabel label={`Range ${i + 1} to`} placeholder="R. max" value={r.hasta} onChange={(v) => cambiar(r.id, { hasta: codigo(v) })} error={falta(r.hasta)} className="min-w-0 flex-1" />
             </div>
             <div role="cell" className="col-span-2 @3xl:col-span-1">

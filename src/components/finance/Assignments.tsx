@@ -16,7 +16,7 @@ import { useFinanzas } from '@/data/finanzasStore'
 import { PATIENTS } from '@/data/mock'
 import { EMPLEADOS } from '@/data/employees'
 import { LOCACIONES } from '@/pages/settings/Locations'
-import { rutaPlanes } from '@/pages/settings/finance/Carriers'
+import { rutaDetalle } from '@/pages/settings/finance/Carriers'
 import type { Arancel, Aseguradora, PlanSeguro } from '@/data/finanzas'
 
 /* Assignments de un fee schedule (pedido de Julián, no está en red.dev): a quién está linkeado directamente. Los
@@ -37,7 +37,7 @@ export function asignacionesDe(a: Arancel, planes: PlanSeguro[], aseguradoras: A
       return p ? [{ id, nombre: `${p.first} ${p.last}`, to: `/patients/${id}` }] : []
     }),
     Carriers: aseguradoras.filter((c) => suyos.some((p) => p.aseguradoraId === c.id)).map((c) => ({
-      id: c.id, nombre: c.nombre, to: rutaPlanes(c.id),
+      id: c.id, nombre: c.nombre, to: rutaDetalle(c.id),
       detalle: `Through ${suyos.filter((p) => p.aseguradoraId === c.id).map((p) => p.nombre).join(', ')}`,
     })),
     Providers: a.asignados.proveedores.flatMap((id) => {
@@ -59,7 +59,7 @@ export function AssignmentsCount({ asignaciones, onVer }: { asignaciones: Asigna
   const porMouse = useRef(false)
   const espera = useRef<number | undefined>(undefined)
   const total = totalAsignaciones(asignaciones)
-  if (total === 0) return <span className="text-ink-faint tabular-nums" aria-label="No assignments">0</span>
+  if (total === 0) return <span className="text-ink-muted tabular-nums" aria-label="No assignments">0</span>
 
   const entrar = () => { window.clearTimeout(espera.current); if (!abierto) porMouse.current = true; setAbierto(true) }
   const salir = () => { window.clearTimeout(espera.current); if (porMouse.current) espera.current = window.setTimeout(() => setAbierto(false), 150) }
@@ -93,7 +93,7 @@ export function AssignmentsCount({ asignaciones, onVer }: { asignaciones: Asigna
               <div key={t} className="flex items-center gap-2">
                 <Icono className={ICONO_DATO} />
                 <dt className="flex-1 text-ink-muted">{t}</dt>
-                <dd className={cn('tabular-nums', asignaciones[t].length ? 'font-semibold text-ink' : 'text-ink-faint')}>{asignaciones[t].length}</dd>
+                <dd className={cn('tabular-nums', asignaciones[t].length ? 'font-semibold text-ink' : 'text-ink-muted')}>{asignaciones[t].length}</dd>
               </div>
             )
           })}
@@ -122,7 +122,7 @@ export function AssignmentsDrawer({ arancel, asignaciones, onClose }: { arancel:
           return (
             <DrawerSection key={t} title={`${t} (${asignaciones[t].length})`}>
               {asignaciones[t].length === 0
-                ? <p className="text-[13px] text-ink-faint">No {t.toLowerCase()} use this fee schedule.</p>
+                ? <p className="text-[13px] text-ink-muted">No {t.toLowerCase()} use this fee schedule.</p>
                 : (
                   <ul className="flex flex-col gap-2">
                     {asignaciones[t].map((x) => (

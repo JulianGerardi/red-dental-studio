@@ -94,7 +94,8 @@ test('Complete this Task abre la Clinical Note; se firma con el login y Back to 
 
   await screen.getByRole('button', 'Sign clinical note').tap()
   const login = screen.getByRole('dialog', 'Login to sign document')
-  await expect(login.getByRole('button', 'Sign')).toBeDisabled()
+  await login.getByRole('button', 'Sign').tap()
+  await expect(login.getByText('Enter your email and password to sign.')).toBeVisible()
   await login.getByPlaceholder('example@example.com').fill('sarah@example.com')
   await login.getByPlaceholder('Enter password').fill('secret')
   await login.getByRole('button', 'Sign').tap()
@@ -166,4 +167,14 @@ test('Referral Requested: Complete pregunta y la saca de Pending Task', async ({
   await screen.getByRole('menuitem', 'Complete').tap()
   await screen.getByRole('dialog', 'Complete referral').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The referral has been successfully completed.')).toBeVisible()
+})
+
+/* Sin la pill Expired date: debajo de la fecha, Expired o Expires, y el tooltip dice cuántos días (dashboard.md, 2026-12-03). */
+test('El vencimiento dice Expired o Expires y el tooltip cuenta los días', async ({ app, screen }) => {
+  await app.open('/')
+  await screen.getByRole('tab', /^Lab orders/).tap()
+  await expect(screen.getByText('Expired date')).toHaveCount(0)
+  await expect(screen.getByText('Expiration date')).toHaveCount(0)
+  await screen.getByText(/^Expire[sd]$/).first().hover()
+  await expect(screen.getByText(/^(Expired \d+ days? ago|Expires today|Expires in \d+ days?)$/).first()).toBeVisible()
 })

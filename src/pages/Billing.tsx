@@ -1,7 +1,7 @@
 import { SearchInput } from '@/components/ui/search-input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
-  CreditCard, X, Download, Wallet, MinusCircle, PlusCircle,
+  CreditCard, X, Download,
 } from 'lucide-react'
 import { PageTitle } from '@/components/ui/page-title'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -19,10 +19,13 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { AmountCell, DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { CONTENEDOR_PAGINA, ICONO_SUELTO, TARJETA_INTERNA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
-import { ShowMore } from '@/components/ui/show-more'
+import { PestanasBilling, RUTA_BILLING } from '@/components/claims/piezas'
+import { ShowMore, ASOMA } from '@/components/ui/show-more'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { StatCard } from '@/components/ui/stat-card'
 import { Button } from '@/components/ui/button'
+import { usePermiso } from '@/lib/permisos'
+import { AccionesLedger } from '@/pages/patients/Ledger'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/avatar'
 
@@ -87,7 +90,7 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
   monto: { key: 'monto', header: 'Amount', width: 84, align: 'right', locked: true, cell: (m) => <AmountCell value={m.monto} /> },
   pendiente: {
     key: 'pendiente', header: 'Trans. bal.', width: 80, align: 'right',
-    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-faint">—</span>),
+    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-muted">—</span>),
   },
   estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'}>{m.estado}</Pill> },
 }
@@ -146,7 +149,7 @@ export function ResultadoPaciente({ paciente, saldo, elegido, onElegir }: {
         <span className="truncate text-[11px] text-ink-muted">Las payment {paciente.ultimoPago}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-[11px] text-ink-faint">Balance</span>
+        <span className="block text-[11px] text-ink-muted">Balance</span>
         <span className="text-dash-blue block text-[12px] font-semibold tabular-nums">{moneda(saldo)}</span>
       </span>
     </button>
@@ -206,7 +209,7 @@ export function ActividadReciente({
   /* Columns va en el encabezado, al lado de las pestañas del tipo, como red.dev: la tabla recibe las ocultas de afuera. */
   /* En tablet arrancan ocultas las secundarias, para que entren Amount y Status; Columns las vuelve a mostrar (README,
      Responsive, 2026-12-01). */
-  const [ocultas, setOcultas] = useState<string[]>(() => (window.matchMedia('(max-width: 1023px)').matches ? OCULTAS_TABLET : []))
+  const [ocultas, setOcultas] = useState<string[]>(() => (window.matchMedia('(max-width: 1279px)').matches ? OCULTAS_TABLET : []))
   const columnas = columnasDe(!!paciente && vista === 'Patient view')
   const elegibles = columnas.filter((c) => !c.locked)
   const ver = (x: Movimiento) => setEnModal(filas.find((f) => f.id === x.id) ?? ACTIVIDAD_RECIENTE.find((f) => f.id === x.id) ?? null)
@@ -239,7 +242,7 @@ export function ActividadReciente({
         hiddenColumns={ocultas}
         rows={filas}
         rowKey={(m) => m.id}
-        rowLabel={(m) => m.paciente}
+        rowLabel={(m) => (paciente ? `${m.descripcion}, ${m.fecha}` : m.paciente)}
         onRowClick={paciente ? undefined : (m) => onElegir(m.paciente)}
         defaultExpanded={paciente && abierta ? [abierta] : undefined}
         rowDetail={paciente ? (m) => (
@@ -263,14 +266,14 @@ export function ActividadReciente({
    lateral de Patients. */
 
 /* El título más cerca de lo que sigue (Patients y Billing; billing.md, 2026-10-19). */
-/** Pacientes de Find Patient antes de "Show N more" en el celular y la tablet, y el mínimo desde 1024px, donde los
+/** Pacientes de Find Patient antes de scrollear en el celular y la tablet, y el mínimo desde 1024px, donde los
     cuenta `usePacientesQueEntran`. */
 const LIMITE_PACIENTES = 3
 /** Alto mínimo de las tres cards de Today en fila (56 + 8 + 56 + 8 + 56): lo que Find Patient le deja siempre. */
 const MINIMO_HOY = 184
 
 /** Desde 1024px la columna derecha mide lo mismo que la tabla: Find Patient muestra los pacientes enteros que entran
-    dejándole a Today su mínimo, con "Show N more" pegado a la última fila, y Today se queda con el resto hasta el final
+    dejándole a Today su mínimo, y Today se queda con el resto hasta el final
     de la tabla (billing.md, 2026-11-24). Cuenta con lo que mide la columna izquierda, que no se estira. */
 function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefObject<HTMLElement | null>, hoy: RefObject<HTMLElement | null>) {
   const [cuantos, setCuantos] = useState(LIMITE_PACIENTES)
@@ -287,11 +290,11 @@ function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefOb
       const paso = fila.offsetHeight + gap
       /* Encabezado, buscador y aire de Find Patient, sin la lista; y lo de Today sin sus cards. */
       const fijo = b.offsetHeight - lista.offsetHeight
-      const boton = (b.querySelector<HTMLElement>('[data-show-more]')?.offsetHeight ?? 18) + 8
       const hoyMinimo = c.offsetHeight - cajaHoy.offsetHeight + MINIMO_HOY
-      const libre = a.offsetHeight - 16 - hoyMinimo - fijo - boton
-      /* Nunca menos de tres: con un paciente elegido la tabla queda corta y el elegido no puede esconderse detrás de
-         "Show N more". Ahí la columna derecha queda más larga que la tabla. */
+      /* Lo que asoma del siguiente paciente bajo el degradé (ui/show-more). */
+      const libre = a.offsetHeight - 16 - hoyMinimo - fijo - gap - ASOMA
+      /* Nunca menos de tres: con un paciente elegido la tabla queda corta y el elegido no puede quedar
+         escondido en el scroll. Ahí la columna derecha queda más larga que la tabla. */
       const n = Math.max(LIMITE_PACIENTES, Math.floor((libre + gap) / paso))
       setCuantos((p) => (p === n ? p : n))
     }
@@ -305,7 +308,7 @@ function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefOb
 
 export function BuscarPaciente({ busqueda, onBusqueda, paciente, saldoDe, onElegir, onCerrar, filas = LIMITE_PACIENTES, className }: {
   className?: string
-  /** Cuántos pacientes se ven antes de "Show N more". */
+  /** Cuántos pacientes se ven antes de scrollear. */
   filas?: number
   busqueda: string
   onBusqueda: (q: string) => void
@@ -331,9 +334,9 @@ export function BuscarPaciente({ busqueda, onBusqueda, paciente, saldoDe, onEleg
       {resultados.length === 0 ? (
         <EmptyState title="No recent patients/guarantors to show yet." className="py-6" />
       ) : (
-        /* Se ven los que entran y "Show N more" abre el resto con scroll adentro, sin estirar el panel: la regla de las
+        /* Se ven los que entran y el resto con scroll adentro, sin estirar el panel: la regla de las
            listas largas (ui/show-more, como Patients). Al buscar, el scroll vuelve a cero. */
-        <ShowMore key={`${busqueda}:${filas}`} total={resultados.length} limit={filas} enCaja label="patients" className="flex flex-col gap-3">
+        <ShowMore key={`${busqueda}:${filas}`} total={resultados.length} limit={filas} label="patients" className="flex flex-col gap-3">
           {(cuantos) => resultados.slice(0, cuantos).map((p) => (
             <ResultadoPaciente
               key={p.nombre}
@@ -356,13 +359,7 @@ export function AccionesPaciente({ onAccion }: {
   /** Ya no se usa: Export statement salió de Billing (no está en red.dev). */
   onExportar?: () => void
 }) {
-  return (
-    <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', ENTRADA)}>
-      <Button size="md" onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
-    </div>
-  )
+  return <AccionesLedger onAccion={onAccion} className={ENTRADA} />
 }
 
 /* `inicial` sólo lo usan las stories (Screens › Parts › Billing): la ruta abre en el resumen, sin paciente. */
@@ -377,6 +374,7 @@ export default function Billing({ inicial }: {
   const [filtro, setFiltro] = useState<FiltroActividad>(inicial?.filtro ?? 'All')
   const [busqueda, setBusqueda] = useState(inicial?.busqueda ?? '')
   const [seleccionado, setSeleccionado] = useState<string | null>(inicial?.seleccionado ?? null)
+  const exportar = usePermiso('export.billing', "You don't have permission to export billing.")
   const [vista, setVista] = useState<VistaPaciente>(inicial?.vista ?? 'Patient view')
   const [modal, setModal] = useState<TipoAjusteBilling | null>(null)
   const refElegido = useRef<HTMLDivElement>(null)
@@ -441,14 +439,15 @@ export default function Billing({ inicial }: {
           <Button
             variant="secondary"
             size="md"
-            disabled={!!seleccionado}
-            title={seleccionado ? 'Clear the selected patient to export all activity' : undefined}
+            motivo={exportar.motivo ?? (seleccionado ? 'Clear the selected patient to export all activity' : undefined)}
             onClick={() => { exportarCsv(filas); aviso.ok(`${filas.length} transactions exported.`) }}
           >
             <Download /> Export CSV
           </Button>
         </div>
       </div>
+
+      <PestanasBilling actual={RUTA_BILLING} />
 
       {/* Los cinco números de borde a borde, como red.dev y las métricas del Ledger. */}
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-6 xl:grid-cols-5">

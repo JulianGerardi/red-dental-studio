@@ -5,7 +5,8 @@ import { web } from '@e2e-dev/web'
    levanta. Sin modelo todavía: corren sólo los tests con locators (sin `agent.act`). Ver design-reference/e2e.md. */
 export default {
   targets: [{
-    engine: web({ viewport: { width: 1440, height: 900 } }),
+    /* La app arranca en carga máxima; los tests, con los datos normales (src/data/cargaMaxima.ts). */
+    engine: web({ viewport: { width: 1440, height: 900 }, initScripts: ["sessionStorage.setItem('carga', 'normal')"] }),
     app: {
       url: process.env.APP_URL ?? 'http://localhost:5182',
       command: {

@@ -188,7 +188,7 @@ export function LocationInsuranceDefaults({ locId, onDirtyChange }: { locId: str
       {/* Un solo guardado para toda la pestaña, al final, como Information. */}
       <div className="flex flex-wrap items-center justify-end gap-3">
         {sucio && <span className="mr-auto text-xs font-medium text-warn-fg">Unsaved changes</span>}
-        <FormFooter onCancel={cancelar} onSave={guardar} saveLabel="Save changes" />
+        <FormFooter onCancel={cancelar} onSave={guardar} />
       </div>
 
       {eligiendo === 'billing' && (
@@ -238,7 +238,7 @@ export function Opciones<T extends string>({ etiqueta, valor, opciones, onChange
 /* Casilla con su texto al lado: el label hace clickeable todo el renglón. */
 export function Casilla({ on, onChange, children, className }: { on: boolean; onChange: (v: boolean) => void; children: string; className?: string }) {
   return (
-    <label className={cn('flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink', className)}>
+    <label className={cn('relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink', className)}>
       <Checkbox on={on} onChange={onChange} label={children} />
       {children}
     </label>
@@ -284,7 +284,7 @@ export function Seleccion({ id, rotulo, requerido, vacio, error, onElegir, onQui
             )}
           </span>
         </div>
-        {lleno ? children : <p className="text-[13px] text-ink-faint">{vacio}</p>}
+        {lleno ? children : <p className="text-[13px] text-ink-muted">{vacio}</p>}
       </InnerCard>
       <FieldError>{error}</FieldError>
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Copy, FileSearch, Filter, Plus, Search, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { Card } from '@/components/settings/primitives'
 import { SearchField, SelectField, control } from '@/components/patients/form'
@@ -53,12 +54,12 @@ function useBorrador<T>(inicial: T, onSucio?: (sucio: boolean) => void) {
   return { d, setD, cambiado, guardado: () => setBase(d) }
 }
 
-/* Cancel vuelve a la lista de planes; Save, recién con un cambio. */
-function pie(cambiado: boolean, onCancelar: () => void, onGuardar: () => void) {
+/* Cancel vuelve a la lista de planes; Save siempre activo (figma/README.md, "Botón Save e íconos", 2026-12-03). */
+function pie(onCancelar: () => void, onGuardar: () => void) {
   return (
     <div className="mt-4 flex justify-between gap-3">
       <Button variant="secondary" onClick={onCancelar}>Cancel</Button>
-      <Button disabled={!cambiado} onClick={onGuardar}>Save</Button>
+      <Button onClick={onGuardar}>Save</Button>
     </div>
   )
 }
@@ -90,14 +91,14 @@ export function PlanDetail({ plan, onGuardar, onSucio }: PropsSeccion) {
       <Card title="Contact information"><PlanContactFields {...props} codigo={codigo} onCodigo={setCodigo} /></Card>
       <Card title="Address information"><PlanAddressFields {...props} /></Card>
       <Card title="Configurations"><PlanConfigurationFields {...props} aranceles={aranceles} /></Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), guardar)}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), guardar)}
     </div>
   )
 }
 
 export function PlanCoverage({ plan, onGuardar, onSucio }: PropsSeccion) {
   const navigate = useNavigate()
-  const { d, setD, cambiado, guardado } = useBorrador(plan.cobertura, onSucio)
+  const { d, setD, guardado } = useBorrador(plan.cobertura, onSucio)
   const [intentado, setIntentado] = useState(false)
   const [copiando, setCopiando] = useState(false)
   const [nuevo, setNuevo] = useState<string>()
@@ -129,7 +130,7 @@ export function PlanCoverage({ plan, onGuardar, onSucio }: PropsSeccion) {
           <RangesTable tipo={d.tipo} rangos={d.rangos} onChange={(rangos) => setD({ ...d, rangos })} intentado={intentado} nuevo={nuevo} />
         </div>
       </Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), guardar)}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), guardar)}
       {copiando && (
         <CopyFromDrawer
           planId={plan.id}
@@ -154,21 +155,22 @@ const coincide = (codigo: string, q: string) => `${codigo} ${descripcionDe(codig
 
 export function PlanPredeterminations({ plan, onGuardar, onSucio }: PropsSeccion) {
   const navigate = useNavigate()
-  const { d, setD, cambiado, guardado } = useBorrador(plan.predeterminaciones, onSucio)
+  const { d, setD, guardado } = useBorrador(plan.predeterminaciones, onSucio)
   const [q, setQ] = useState('')
   const filas = PROCEDIMIENTOS.filter((p) => coincide(p.code, q))
+  const pareja = useGridParejo([{ min: 90 }, { min: 80 }, { min: 120, achica: true }])
   return (
     <>
       <Card title="Predetermination">
         <div className="flex flex-col gap-4">
           <p className="text-[13px] text-ink-muted">By selecting procedures from this list, you will be warned to generate a predetermination claim and submit it to the payer while planning the patient's treatment in the Treatment Planner.</p>
           {buscador(q, setQ, 'Search for CDT code o description..')}
-          <div role="table" aria-label="Predeterminations" className={cn(TABLA_MARCO, 'max-h-[480px] overflow-y-auto')}>
-            <div role="row" className={cn('sticky top-0 z-10 grid grid-cols-[90px_80px_1fr] gap-3', TABLA_ENCABEZADO)}>
+          <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Predeterminations" className={cn(TABLA_MARCO, 'max-h-[480px] overflow-y-auto')}>
+            <div role="row" data-fila-pareja className={cn('sticky top-0 z-10 grid grid-cols-[var(--cols,90px_80px_1fr)] gap-3', TABLA_ENCABEZADO)}>
               <span role="columnheader">Requierd</span><span role="columnheader">Code</span><span role="columnheader">Description</span>
             </div>
             {filas.map((p) => (
-              <div key={p.code} role="row" className={cn('grid grid-cols-[90px_80px_1fr] gap-3', TABLA_FILA)}>
+              <div key={p.code} role="row" data-fila-pareja className={cn('grid grid-cols-[var(--cols,90px_80px_1fr)] gap-3', TABLA_FILA)}>
                 <span role="cell">
                   <Switch
                     aria-label={`${p.code} requires predetermination`} checked={d.includes(p.code)}
@@ -183,17 +185,18 @@ export function PlanPredeterminations({ plan, onGuardar, onSucio }: PropsSeccion
           </div>
         </div>
       </Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, predeterminaciones: d }) })}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, predeterminaciones: d }) })}
     </>
   )
 }
 
 export function PlanPaymentTable({ plan, onGuardar, onSucio }: PropsSeccion) {
   const navigate = useNavigate()
-  const { d, setD, cambiado, guardado } = useBorrador(plan.tablaPagos, onSucio)
+  const { d, setD, guardado } = useBorrador(plan.tablaPagos, onSucio)
   const [agregar, setAgregar] = useState('')
   const [q, setQ] = useState('')
   const filas = d.filter((f) => coincide(f.codigo, q))
+  const pareja = useGridParejo([{ min: 80 }, { min: 120, achica: true }, { min: 130 }, { min: 32 }])
   const elegir = (v: string) => {
     setAgregar(v)
     const codigo = codigoDeOpcion(v)
@@ -212,14 +215,14 @@ export function PlanPaymentTable({ plan, onGuardar, onSucio }: PropsSeccion) {
               {buscador(q, setQ, 'Filter for CDT code o description', Filter)}
             </label>
           </div>
-          <div role="table" aria-label="Payment table" className={TABLA_MARCO}>
-            <div role="row" className={cn('grid grid-cols-[80px_1fr_130px_32px] gap-3', TABLA_ENCABEZADO)}>
+          <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Payment table" className={TABLA_MARCO}>
+            <div role="row" data-fila-pareja className={cn('grid grid-cols-[var(--cols,80px_1fr_130px_32px)] gap-3', TABLA_ENCABEZADO)}>
               <span role="columnheader">Code</span><span role="columnheader">Description</span><span role="columnheader" className="text-right">Value</span><span role="columnheader"><span className="sr-only">Actions</span></span>
             </div>
             {filas.length === 0 ? (
               <EmptyState icon={FileSearch} title="No procedures found" detail={d.length ? `No procedures match “${q}”.` : 'Add a new procedure to the payment table'} className="py-10" />
             ) : filas.map((f) => (
-              <div key={f.codigo} role="row" className={cn('grid grid-cols-[80px_1fr_130px_32px] gap-3', TABLA_FILA)}>
+              <div key={f.codigo} role="row" data-fila-pareja className={cn('grid grid-cols-[var(--cols,80px_1fr_130px_32px)] gap-3', TABLA_FILA)}>
                 <span role="cell" className="tabular-nums">{f.codigo}</span>
                 <span role="cell">{descripcionDe(f.codigo)}</span>
                 <span role="cell"><MoneyInput label={`${f.codigo} value`} value={f.valor} onChange={(v) => setD(d.map((x) => (x.codigo === f.codigo ? { ...x, valor: v ?? 0 } : x)))} /></span>
@@ -231,7 +234,7 @@ export function PlanPaymentTable({ plan, onGuardar, onSucio }: PropsSeccion) {
           </div>
         </div>
       </Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, tablaPagos: d }) })}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, tablaPagos: d }) })}
     </>
   )
 }
@@ -252,7 +255,7 @@ function filaMontos(nombre: string, montos: Montos, columnas: readonly string[],
 
 export function PlanDeductibles({ plan, onGuardar, onSucio }: PropsSeccion) {
   const navigate = useNavigate()
-  const { d, setD, cambiado, guardado } = useBorrador({ deducibles: plan.deducibles, beneficios: plan.beneficios }, onSucio)
+  const { d, setD, guardado } = useBorrador({ deducibles: plan.deducibles, beneficios: plan.beneficios }, onSucio)
   const DEDUCIBLES = ['Annual individual', 'Annual family', 'Lifetime individual'] as const
   const BENEFICIOS = ['Annual individual', 'Annual family', 'Lifetime ortho'] as const
   const encabezado = (cols: readonly string[]) => (
@@ -281,14 +284,14 @@ export function PlanDeductibles({ plan, onGuardar, onSucio }: PropsSeccion) {
           </section>
         </div>
       </Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, ...d }) })}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, ...d }) })}
     </>
   )
 }
 
 export function PlanCoordination({ plan, onGuardar, onSucio }: PropsSeccion) {
   const navigate = useNavigate()
-  const { d, setD, cambiado, guardado } = useBorrador(plan.coordinacion, onSucio)
+  const { d, setD, guardado } = useBorrador(plan.coordinacion, onSucio)
   return (
     <>
       <Card title="Coordination of benefits">
@@ -307,7 +310,7 @@ export function PlanCoordination({ plan, onGuardar, onSucio }: PropsSeccion) {
           </div>
         </div>
       </Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, coordinacion: d }) })}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, coordinacion: d }) })}
     </>
   )
 }
@@ -318,7 +321,7 @@ const POR_DEFECTO = 'Use the plan default'
 export function PlanFeeByLocation({ plan, onGuardar, onSucio }: PropsSeccion) {
   const navigate = useNavigate()
   const { aranceles } = useFinanzas()
-  const { d, setD, cambiado, guardado } = useBorrador(plan.arancelPorLocacion, onSucio)
+  const { d, setD, guardado } = useBorrador(plan.arancelPorLocacion, onSucio)
   const activos = aranceles.filter((a) => a.estado === 'Active')
   const nombre = (id?: string) => aranceles.find((a) => a.id === id)?.nombre ?? ''
   const elegir = (loc: string, v: string) => {
@@ -348,7 +351,7 @@ export function PlanFeeByLocation({ plan, onGuardar, onSucio }: PropsSeccion) {
           </div>
         </div>
       </Card>
-      {pie(cambiado, () => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, arancelPorLocacion: d }) })}
+      {pie(() => navigate(rutaPlanes(plan.aseguradoraId)), () => { guardado(); onGuardar({ ...plan, arancelPorLocacion: d }) })}
     </>
   )
 }

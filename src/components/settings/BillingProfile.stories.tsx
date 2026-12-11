@@ -132,8 +132,8 @@ export const States: Story = {
       </Bloque>
       <Bloque titulo="Save bar">
         <div className="grid gap-4">
-          <Muestra titulo="No changes" nota="Save queda apagado."><AccionesGuardado sucio={false} aviso="You have unsaved changes." onCancel={nada} onSave={nada} saveLabel="Save" /></Muestra>
-          <Muestra titulo="Unsaved changes"><AccionesGuardado sucio aviso="You have unsaved changes." onCancel={nada} onSave={nada} saveLabel="Save carrier contracts" /></Muestra>
+          <Muestra titulo="No changes" nota="Save queda apagado."><AccionesGuardado sucio={false} aviso="You have unsaved changes." onCancel={nada} onSave={nada} /></Muestra>
+          <Muestra titulo="Unsaved changes"><AccionesGuardado sucio aviso="You have unsaved changes." onCancel={nada} onSave={nada} /></Muestra>
         </div>
       </Bloque>
       <Bloque titulo="Provider contacts · read only"><ContactosDelProvider editable={false} /></Bloque>
@@ -157,7 +157,7 @@ export const Specs: Story = {
       { nombre: 'Profile field', children: <DatoPerfil titulo="NPI">1234567890</DatoPerfil> },
       { nombre: 'Contact card', children: <ContactoCard titulo="Billing phone" valor="+1 (305) 555-0142" onReemplazar={nada} /> },
       { nombre: 'Replace button', selector: 'button', children: <ContactoCard titulo="Billing phone" valor="+1 (305) 555-0142" onReemplazar={nada} /> },
-      { nombre: 'Save button', selector: 'button:last-of-type', children: <AccionesGuardado sucio aviso="You have unsaved changes." onCancel={nada} onSave={nada} saveLabel="Save" /> },
+      { nombre: 'Save button', selector: 'button:last-of-type', children: <AccionesGuardado sucio aviso="You have unsaved changes." onCancel={nada} onSave={nada} /> },
     ]} />
   ),
 }

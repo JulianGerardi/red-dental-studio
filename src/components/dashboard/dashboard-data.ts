@@ -1,6 +1,7 @@
 import type { Appointment } from '@/components/dashboard/AppointmentCard'
 import type { Operatory } from '@/components/dashboard/OperatoryCard'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
+import { PACIENTE_DE_CARGA, nombreNumero } from '@/data/cargaMaxima'
 
 /* Todo el dashboard cuelga del filtro de fecha del panel de Appointments:
    el encabezado, la tira de stats, la sala de espera, las salas y las tareas.
@@ -85,8 +86,8 @@ const tareas = (clave: string, porTipo: number, register: string, vence: string 
 /* Las salas de la clínica (Figma 476:66770: Emergency y cinco operatorios). El estado que se ve no sale de acá: el
    Dashboard lo calcula con los turnos de cada sala (`resumenSala`). */
 const SALAS = ['Emergency', 'Operatory 1', 'Operatory 2', 'Operatory 3', 'Operatory 4', 'Operatory 5']
-const salas = (): Operatory[] =>
-  SALAS.map((name) => ({ name, status: 'Available', patientsToday: 0, provider: '' }))
+const salas = (nombres = SALAS): Operatory[] =>
+  nombres.map((name) => ({ name, status: 'Available', patientsToday: 0, provider: '' }))
 
 const turno = (
   name: string, initials: string, provider: string, operatory: string, time: string,
@@ -96,7 +97,7 @@ const turno = (
 /* El que llegó sigue en la agenda y además pasa a la sala de espera con su etapa. */
 /* `hace`: cuántos minutos antes de la hora de la demo (10:42) fue el check-in o empezó la pausa. */
 const espera = (t: Turno, etapa: EtapaEspera, hace?: number, nuevo?: boolean): EnEspera => ({
-  name: t.name, initials: t.initials, provider: t.provider, operatory: t.operatory, time: t.time, motivo: t.motivo,
+  name: t.name, initials: t.initials, provider: t.provider, operatory: t.operatory, time: t.time, motivo: t.motivo, visita: t.visita,
   etapa, desde: hace === undefined ? undefined : aHora(aMin(HORA_DEMO) - hace), nuevo,
 })
 
@@ -107,7 +108,7 @@ const CHEN = 'Dr. Emily Chen'
 const ANDERSON = 'Dr. Daniel Anderson'
 const LLEGARON = {
   zoe: turno('Zoe Phillips', 'ZP', ANDERSON, 'Operatory 1', '10:30', { motivo: 'Cleaning' }),
-  henry: turno('Henry Richardson', 'HR', MARTINEZ, 'Operatory 2', '09:30', { motivo: 'Filling' }),
+  henry: turno('Henry Richardson', 'HR', MARTINEZ, 'Operatory 2', '09:30', { motivo: 'Filling', visita: 'v3' }),
   ethan: turno('Ethan Carter', 'EC', SALGADO, 'Operatory 3', '09:45', { motivo: 'Consultation' }),
   matthew: turno('Matthew Jenkins', 'MJ', SALGADO, 'Operatory 3', '08:30', { motivo: 'Check-up' }),
   ava: turno('Ava Collins', 'AC', ANDERSON, 'Operatory 1', '08:45', { motivo: 'Cleaning' }),
@@ -123,14 +124,14 @@ export const DIAS: Record<string, DiaDashboard> = {
       turno('Lucia Vidal', 'LV', ANDERSON, 'Operatory 1', '08:00', { completado: true, motivo: 'Cleaning' }),
       turno('Tomas Vidal', 'TV', CHEN, 'Operatory 4', '08:15', { completado: true, motivo: 'Check-up' }),
       ...Object.values(LLEGARON),
-      turno('Olivia Brooks', 'OB', MARTINEZ, 'Operatory 2', '10:00', { enCurso: true, motivo: 'Filling' }),
+      turno('Olivia Brooks', 'OB', MARTINEZ, 'Operatory 2', '10:00', { enCurso: true, motivo: 'Filling', visita: 'v4' }),
       turno('Charlotte Reed', 'CR', SALGADO, 'Operatory 3', '10:00', { enCurso: true, motivo: 'Cleaning' }),
       turno('Samuel Ross', 'SR', CHEN, 'Operatory 4', '10:15', { enCurso: true, motivo: 'Consultation' }),
       /* Todavía no llegaron: son los de Appointments. */
-      turno('Noah James', 'NJ', MARTINEZ, 'Operatory 5', '10:00', { motivo: 'Consultation' }),
+      turno('Noah James', 'NJ', MARTINEZ, 'Operatory 5', '10:00', { motivo: 'Consultation', visita: 'v1' }),
       turno('Sophia Collins', 'SC', MARTINEZ, 'Operatory 2', '11:30', { motivo: 'Cleaning' }),
       turno('James Foster', 'JF', SALGADO, 'Operatory 3', '11:30', { motivo: 'Check-up' }),
-      turno('Gabriel Griffin', 'GG', CHEN, 'Operatory 4', '11:30', { motivo: 'Filling' }),
+      turno('Gabriel Griffin', 'GG', CHEN, 'Operatory 4', '11:30', { motivo: 'Filling', visita: 'v5' }),
       turno('Mara Otero', 'MO', SALGADO, 'Operatory 1', '12:00', { motivo: 'Cleaning' }),
       turno('Elias Aguirre', 'EA', SALGADO, 'Operatory 3', '13:00', { motivo: 'Check-up' }),
       turno('Ines Bermudez', 'IB', MARTINEZ, 'Operatory 1', '16:00', { motivo: 'Consultation' }),
@@ -159,12 +160,12 @@ export const DIAS: Record<string, DiaDashboard> = {
 
   '03-03-2026': {
     appointments: [
-      turno('Mara Otero', 'MO', 'Dr. Elena Martinez', 'Operatory 1', '09:00'),
-      turno('Elias Aguirre', 'EA', 'Dr. Salgado', 'Operatory 3', '16:15'),
-      turno('John Smith', 'JS', 'Dr. Emily Chen', 'Operatory 2', '12:00', { completado: true }),
+      turno('Mara Otero', 'MO', 'Dr. Elena Martinez', 'Operatory 1', '09:00', { motivo: 'Cleaning' }),
+      turno('Elias Aguirre', 'EA', 'Dr. Salgado', 'Operatory 3', '16:15', { motivo: 'Check-up', visita: 'v1' }),
+      turno('John Smith', 'JS', 'Dr. Emily Chen', 'Operatory 2', '12:00', { completado: true, motivo: 'Consultation' }),
     ],
     waiting: [
-      espera(turno('Mara Otero', 'MO', 'Dr. Elena Martinez', 'Operatory 1', '09:00'), 'Checked in', 5, true),
+      espera(turno('Mara Otero', 'MO', 'Dr. Elena Martinez', 'Operatory 1', '09:00', { motivo: 'Cleaning' }), 'Checked in', 5, true),
     ],
     rooms: salas(),
     tasks: tareas('03-03', 1, '03/20/2025', '03/18/2025'),
@@ -173,8 +174,8 @@ export const DIAS: Record<string, DiaDashboard> = {
 
   '10-03-2026': {
     appointments: [
-      turno('Ines Bermudez', 'IB', 'Dr. Salgado', 'Operatory 2', '08:30'),
-      turno('Maria Abril Viola', 'AV', 'Dr. Emily Chen', 'Operatory 1', '14:00'),
+      turno('Ines Bermudez', 'IB', 'Dr. Salgado', 'Operatory 2', '08:30', { motivo: 'Filling', visita: 'v3' }),
+      turno('Maria Abril Viola', 'AV', 'Dr. Emily Chen', 'Operatory 1', '14:00', { motivo: 'Consultation' }),
     ],
     waiting: [],
     rooms: salas(),
@@ -341,6 +342,9 @@ const iniciales = (n: string) => n.split(' ').map((x) => x[0]).slice(0, 2).join(
 const hora = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
 const MOTIVOS = ['Check-up', 'Cleaning', 'Consultation', 'Filling']
+/* Uno de cada cuatro turnos con visita linkeada, como en Scheduling (dashboard.md, 2026-12-09). v2 ya está linkeada a otro. */
+const VISITAS_CARGA = ['v1', 'v3', 'v4', 'v5']
+const visitaCarga = (i: number) => (i % 4 === 1 ? { visita: VISITAS_CARGA[Math.floor(i / 4) % 4]! } : {})
 
 /* Cinco operatorios, un turno cada 45 minutos desde las 8: los doce primeros completados, tres en el sillón, ocho en la
    sala de espera repartidos en sus tres etapas y el resto todavía por llegar. */
@@ -348,7 +352,7 @@ const AGENDA_CARGADA = NOMBRES.slice(0, 35).map((name, i) =>
   turno(
     name, iniciales(name), PROVIDERS[i % 5]!, `Operatory ${(i % 5) + 1}`,
     hora(480 + Math.floor(i / 5) * 45 + [0, 15, 30, 0, 15][i % 5]!),
-    { motivo: MOTIVOS[i % 4], ...(i < 12 ? { completado: true } : i < 15 ? { enCurso: true } : {}) },
+    { motivo: MOTIVOS[i % 4], ...visitaCarga(i), ...(i < 12 ? { completado: true } : i < 15 ? { enCurso: true } : {}) },
   ))
 
 export const DIA_CARGADO: DiaDashboard = {
@@ -360,6 +364,44 @@ export const DIA_CARGADO: DiaDashboard = {
   encuentros: { abiertos: 6, promedio: '21 min avg.' },
 }
 
+/* Agendas por clínica (figma/README.md, "Carga por clínica"): `sillones` operatorios con un turno cada 45 minutos desde
+   las 8 (`filas` por sillón), los de las tres primeras filas completados y la cuarta en el sillón; después, `espera` en la
+   sala y `porTipo` tareas de cada tipo. Media es el día cargado de `?day=busy`. */
+const diaGenerado = (clave: string, sillones: number, filas: number, espera_: number, porTipo: number, abiertos: number, desde: number): DiaDashboard => {
+  const agenda = Array.from({ length: sillones * filas }, (_, i) => {
+    const name = nombreNumero(desde + i)
+    const fila = Math.floor(i / sillones)
+    return turno(
+      name, iniciales(name), PROVIDERS[i % PROVIDERS.length]!, `Operatory ${(i % sillones) + 1}`,
+      hora(480 + fila * 45 + [0, 15, 30][i % 3]!),
+      { motivo: MOTIVOS[i % 4], ...visitaCarga(i), ...(fila < 3 ? { completado: true } : fila === 3 ? { enCurso: true } : {}) },
+    )
+  })
+  return {
+    appointments: agenda,
+    waiting: agenda.slice(sillones * 4, sillones * 4 + espera_).map((t, i) =>
+      espera(t, ETAPAS_ESPERA[i % 3]!, i % 3 === 2 ? undefined : 2 + (i % 40), i % 7 === 0)),
+    rooms: salas(['Emergency', ...Array.from({ length: sillones }, (_, i) => `Operatory ${i + 1}`)]),
+    tasks: tareas(clave, porTipo, '03/17/2025', ['03/15/2025', '03/20/2025', '04/02/2025'],
+      Array.from({ length: 120 }, (_, i) => ({ name: nombreNumero(desde + i), provider: PROVIDERS[i % PROVIDERS.length]! }))),
+    encuentros: { abiertos, promedio: `${20 + abiertos / 2} min avg.` },
+  }
+}
+
+export const DIA_DE_CARGA: Record<'maxima' | 'alta' | 'media' | 'picos', DiaDashboard> = {
+  maxima: diaGenerado('maximo', 10, 16, 40, 100, 24, 0),
+  alta: diaGenerado('alta', 6, 14, 20, 30, 14, 300),
+  media: DIA_CARGADO,
+  picos: diaGenerado('picos', 8, 8, 28, 20, 18, 600),
+}
+
+/* Las tareas del paciente de la ficha, con la cantidad de cada clínica (`PACIENTE_DE_CARGA`). */
+const tareasPaciente = (porTipo: number) =>
+  tareas(`paciente-${porTipo}`, porTipo, '10/02/2026', ['11/14/2026', '12/05/2026', '11/28/2026', '09/30/2026'], [{ name: 'John Smith', provider: MARTINEZ }])
+export const TAREAS_PACIENTE_DE_CARGA = Object.fromEntries(
+  Object.entries(PACIENTE_DE_CARGA).map(([c, v]) => [c, tareasPaciente(v.tareas)]),
+) as Record<keyof typeof PACIENTE_DE_CARGA, PendingTask[]>
+
 /* Las tareas del Patient Dashboard: todas del paciente de la ficha (CON-2643, CA9). Tres Lab Orders, una por estado, y
    dos de cada uno de los otros tipos: las mismas nueve de antes. */
 export const TAREAS_PACIENTE: PendingTask[] = tareas('paciente', 3, '10/02/2026', ['11/14/2026', '12/05/2026', '11/28/2026'], [{ name: 'John Smith', provider: MARTINEZ }])
@@ -367,4 +409,4 @@ export const TAREAS_PACIENTE: PendingTask[] = tareas('paciente', 3, '10/02/2026'
 
 /* Para Clinical Mode: la tarea que abrió Complete this Task, venga del Dashboard o del Patient Dashboard. */
 export const buscarTarea = (id: string) =>
-  [...Object.values(DIAS).flatMap((d) => d.tasks), ...DIA_CARGADO.tasks, ...TAREAS_PACIENTE].find((t) => t.id === id)
+  [...Object.values(DIAS).flatMap((d) => d.tasks), ...Object.values(DIA_DE_CARGA).flatMap((d) => d.tasks), ...TAREAS_PACIENTE, ...Object.values(TAREAS_PACIENTE_DE_CARGA).flat()].find((t) => t.id === id)

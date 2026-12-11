@@ -683,3 +683,20 @@ visual).
    entero al aparecer (Web Animations, 320 ms). El texto del ítem que llega pasa a blanco y el del que deja vuelve a
    oscuro con el mismo ritmo (`texto-llega` / `texto-deja`). En celular la tira horizontal sigue igual.
 4. **Ojo con las duraciones leídas desde JS:** el build minifica `320ms` a `.32s`; `Deslizador` convierte la unidad.
+
+## Carga máxima (2026-12-04)
+
+`/patients/1` en carga máxima (con la que arranca la app): 48 documentos pendientes (`DOCS_PENDIENTES_MAX`), 60 tareas (`TAREAS_PACIENTE_MAX`, 15 por tipo)
+y 56 turnos. Las tres cajas scrollean adentro y la página no crece. Documents del paciente en carga máxima: 300 filas;
+el paginador de `ui/data-table` dibuja los 30 números sin "…" (README, *Carga máxima*).
+
+## Documents en tablet: casilla de 40 px (2026-12-11)
+
+Recorrido de tablet con Julián. En Documents todo pasa por elegir filas y tocar *Download*, y la casilla medía 16 px para
+el dedo: en `ui/data-table` ahora se toca en 40 con `pointer: coarse` (README, *Tablet táctil · Tablas con el dedo*). Con
+mouse nada cambia. **Pendiente:** los nombres largos se cortan con "…" y en tablet no hay tooltip para leerlos enteros;
+la salida de dos renglones se probó y se deshizo (rompe el reparto de columnas). Ver la nota del README.
+
+El paginador de Documents con la clínica Abril (30 páginas) se salía de la tabla en tablet y obligaba a deslizarla de
+costado: ahora es una ventana de páginas (README, mismo punto).
+

@@ -117,8 +117,8 @@ export function AddPatientDemo() {
         <Plus className="size-3" /> New patient
       </span>
       <div className="w-[150px] space-y-1.5 overflow-hidden" style={{ animation: 'tour-expand 4s ease-in-out infinite' }}>
-        <div className="h-5 rounded-md border border-line bg-surface px-1.5 text-[8px] leading-5 text-ink-faint">First name</div>
-        <div className="h-5 rounded-md border border-line bg-surface px-1.5 text-[8px] leading-5 text-ink-faint">Last name</div>
+        <div className="h-5 rounded-md border border-line bg-surface px-1.5 text-[8px] leading-5 text-ink-muted">First name</div>
+        <div className="h-5 rounded-md border border-line bg-surface px-1.5 text-[8px] leading-5 text-ink-muted">Last name</div>
       </div>
     </Stage>
   )
@@ -180,7 +180,7 @@ export function CalendarOverviewDemo() {
     <Stage>
       <div className="absolute inset-0 flex bg-surface">
         <div className="w-8 shrink-0 pt-1">
-          {['08', '09', '10', '11'].map((h) => <div key={h} className="h-9 pr-1.5 text-right text-[8px] text-ink-faint">{h}</div>)}
+          {['08', '09', '10', '11'].map((h) => <div key={h} className="h-9 pr-1.5 text-right text-[8px] text-ink-muted">{h}</div>)}
         </div>
         {[0, 1, 2].map((c) => (
           <div key={c} className="relative flex-1 border-l border-line">

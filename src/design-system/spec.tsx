@@ -142,7 +142,7 @@ export type Tipo = {
 export type Columna = 'default' | 'hover' | 'focus' | 'active' | 'disabled' | 'error'
 
 const TITULO: Record<Columna, string> = { default: 'Default', hover: 'Hover', focus: 'Focus', active: 'Active', disabled: 'Disabled', error: 'Error' }
-const NO_HAY = <span className="text-[11px] text-ink-faint">—</span>
+const NO_HAY = <span className="text-[11px] text-ink-muted">—</span>
 
 function Celda({ t, c }: { t: Tipo; c: Columna }) {
   const r = t.look
@@ -168,7 +168,7 @@ export function TiposConEstados({ tipos, columnas }: { tipos: Tipo[]; columnas: 
               <td className="w-[210px] px-4 py-4">
                 <p className="text-[13px] font-semibold">{t.nombre}</p>
                 <p className="mt-0.5 text-ink-muted">{t.uso}</p>
-                {t.look && <p className="mt-1 text-[11px] text-ink-faint">{elementosDe([t.look])} in the app · most common look</p>}
+                {t.look && <p className="mt-1 text-[11px] text-ink-muted">{elementosDe([t.look])} in the app · most common look</p>}
               </td>
               {columnas.map((c) => <td key={c} className="px-3 py-4"><Celda t={t} c={c} /></td>)}
             </tr>
@@ -219,7 +219,7 @@ export function MedidasDeTipos({ tipos }: { tipos: Tipo[] }) {
     <span className="inline-flex items-center gap-1.5">
       {valor.startsWith('#') || valor === 'none' ? <Muestrario color={valor} /> : null}
       <span className="tabular-nums">{valor === 'none' ? 'none' : valor}</span>
-      {token && valor !== 'none' && <span className="text-ink-faint">{token}</span>}
+      {token && valor !== 'none' && <span className="text-ink-muted">{token}</span>}
     </span>
   )
   return (
@@ -247,10 +247,10 @@ export function MedidasDeTipos({ tipos }: { tipos: Tipo[] }) {
                   x.casilla ? (
                     <>
                       <td className="px-3 py-3 tabular-nums" colSpan={2}>{x.ancho} × {x.alto}</td>
-                      <td className="px-3 py-3 text-ink-faint">—</td>
+                      <td className="px-3 py-3 text-ink-muted">—</td>
                       <td className="px-3 py-3 tabular-nums">{x.radio}</td>
                       <td className="px-3 py-3">{dato(x.fondo)}</td>
-                      <td className="px-3 py-3 text-ink-faint">—</td>
+                      <td className="px-3 py-3 text-ink-muted">—</td>
                       <td className="px-3 py-3">{dato(x.borde === 'none' ? 'none' : x.bordeColor, x.borde === 'none' ? undefined : tokenDe(t.look, 'border-'))}</td>
                     </>
                   ) : (
@@ -265,7 +265,7 @@ export function MedidasDeTipos({ tipos }: { tipos: Tipo[] }) {
                     </>
                   )
                 ) : (
-                  <td className="px-3 py-3 text-ink-faint" colSpan={7}>—</td>
+                  <td className="px-3 py-3 text-ink-muted" colSpan={7}>—</td>
                 )}
               </tr>
             )
@@ -295,10 +295,10 @@ export function TamanosEnUso({ looks, total }: { looks: Receta[]; total: number 
                 <li key={v} className="flex items-center gap-2">
                   <span className="w-[76px] shrink-0 font-medium tabular-nums">{v}</span>
                   <span className="h-2 rounded-full bg-dash-blue" style={{ width: `${Math.max(3, (n / max) * 220)}px` }} />
-                  <span className="text-ink-muted tabular-nums">{n} <span className="text-ink-faint">of {total}</span></span>
+                  <span className="text-ink-muted tabular-nums">{n} <span className="text-ink-muted">of {total}</span></span>
                 </li>
               ))}
-              {resto.length > 0 && <li className="text-ink-faint">+ {resto.length} more values, used by {resto.reduce((n, [, c]) => n + c, 0)} {resto.reduce((n, [, c]) => n + c, 0) === 1 ? 'element' : 'elements'} in total</li>}
+              {resto.length > 0 && <li className="text-ink-muted">+ {resto.length} more values, used by {resto.reduce((n, [, c]) => n + c, 0)} {resto.reduce((n, [, c]) => n + c, 0) === 1 ? 'element' : 'elements'} in total</li>}
             </ul>
           </div>
         )
@@ -320,10 +320,10 @@ export function ColoresEnUso({ looks, roles = ROLES_COLOR, max = 6 }: { looks: R
               <li key={c.clase} className="flex items-center gap-1.5">
                 <Muestrario color={c.hex} />
                 <span className="font-mono text-[11px]">{c.clase.replace(/^(?:bg|text|border)-/, '')}</span>
-                <span className="text-ink-faint tabular-nums">{c.hex === 'none' ? '' : c.hex} · {c.n}</span>
+                <span className="text-ink-muted tabular-nums">{c.hex === 'none' ? '' : c.hex} · {c.n}</span>
               </li>
             ))}
-            {colores.length > max && <li className="text-ink-faint">+ {colores.length - max} more</li>}
+            {colores.length > max && <li className="text-ink-muted">+ {colores.length - max} more</li>}
           </ul>
         </div>
       ))}
@@ -374,9 +374,9 @@ export function EstadosDeLaApp({ looks, total, filas }: { looks: Receta[]; total
                 <td className="px-3 py-3">
                   {top.length ? (
                     <ul className="flex flex-wrap gap-1.5">
-                      {top.map((t) => <li key={t.clase}><Codigo>{t.clase}</Codigo> <span className="text-ink-faint">×{t.n}</span></li>)}
+                      {top.map((t) => <li key={t.clase}><Codigo>{t.clase}</Codigo> <span className="text-ink-muted">×{t.n}</span></li>)}
                     </ul>
-                  ) : <span className="text-ink-faint">nothing</span>}
+                  ) : <span className="text-ink-muted">nothing</span>}
                 </td>
                 <td className="max-w-[320px] px-3 py-3 text-ink-medium">{f.faltante(Math.max(0, total - n), sin)}</td>
               </tr>

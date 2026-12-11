@@ -3,13 +3,382 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
-## 2026-12-02
+## 2026-12-11
 
 ### Figma: las pestañas ya no salen todas azules ([#334](https://github.com/JulianGerardi/red-dental-studio/pull/334))
 - `scripts/figma/serializar.mjs`: un `clip-path: inset(<px>)` (la `CapaActiva` de `ui/tabs` y `ClinicalToolbar`) pasa a
   una caja del tamaño del recorte con `overflow: hidden`. Las capturas nuevas muestran sólo la pestaña elegida en azul.
 - En el Figma *Screens & Flows* se corrigieron en el lugar las 445 capas de las 13 páginas con pestañas. Sin cambios en
   la app. Detalle en `design-reference/figma-docs.md` (*Recorte de `CapaActiva`*).
+
+### Tablet: recorrido de toda la app con el dedo ([#379](https://github.com/JulianGerardi/red-dental-studio/pull/379))
+- Cada pantalla probada a 820 y 1180 px con toque. Con mouse nada cambia. Reglas en `figma/README.md` (*Tablet táctil*)
+  y el detalle en cada `modulos/<módulo>.md` (2026-12-11).
+- `lib/estilos`: `AREA_TOQUE` agranda el área tocable sólo con `pointer: coarse`; usalo en todo control de menos de
+  36 px. `TABLA_LINK` ya mide 36 de alto con el dedo.
+- `TextField teclado` (`email | tel | numeric | decimal`) pone el `inputMode`: va en todo campo de mail, teléfono o número.
+- `DataTable reorder` con el dedo: sin manija, el orden se cambia con *Move up* / *Move down* del ⋮. Casilla de
+  selección de 40 px. `Pagination` en ventana (1 … 4 5 6 … 30) con más de 7 páginas.
+- `ui/drawer`: con toque o lápiz no cierra al tocar afuera (✕, Cancel o Escape); con mouse sí.
+- `ui/tabs` y `lib/movimiento`: la capa de la activa mide por sus ítems; la última pestaña ya no queda velada.
+- Ledger y Billing: columnas secundarias ocultas hasta 1279 px y el ⋮ fijo a la derecha.
+- Scheduling: nombre del turno en dos renglones con el dedo, horas fijas al deslizar y Month sin scroll de costado.
+- Periodontal: el arrastre que carga PD es sólo del mouse; con toque, celdas de 28 × 32 y scroll de la página.
+- Regla nueva: nada que sólo aparezca con hover (se oculta con `pointer-fine`); el ojo de Notifications era invisible.
+
+### Claims: fecha del Dashboard en el Claims Manager e ícono propio ([#378](https://github.com/JulianGerardi/red-dental-studio/pull/378))
+- El filtro de fecha de `/billing/claims` pasa de `DateFilter` a `DateNav` (`rango`, `vacio="All dates"`, `onClear`), como
+  Dashboard y Notifications. `ui/date-filter` ya no lo usa ninguna pantalla: para filtrar por fecha, `ui/date-nav`.
+- Ícono de Claims: `ReceiptText` en el menú del paciente y en los vacíos de los listados (antes `FileText`).
+- En el celular, la búsqueda del manager ocupa su fila. Detalle en `modulos/claims.md` (segunda entrega, puntos 3 y 8).
+
+### Tablas: paginador siempre a la vista e Insurance alineada como las demás ([#377](https://github.com/JulianGerardi/red-dental-studio/pull/377))
+- `Pagination` se dibuja también con una sola página: "‹ 1 ›", la página en azul y las flechas apagadas. Alcanza a todo
+  lo que usa `PieTabla` (`DataTable`, Ledger, Unassigned del Treatment Plan). Sin props nuevas.
+- `ui/data-table` con `reorder`: el texto del pie arranca en la primera columna, no en la manija (`pl-12`).
+- Insurance: los períodos no se parten (filas de 56 px), anchos mínimos al contenido y la caja comparte borde con el
+  título. Regla en `figma/README.md` (*Paginador siempre a la vista*) y detalle en `modulos/insurance.md`.
+
+### Claims: tablas como las de la app ([#375](https://github.com/JulianGerardi/red-dental-studio/pull/375))
+- `Delete draft` va en el ⋮ de `Actions` (`rowActions` + `RowActionsItems`) en el Claims Manager y en Claims del
+  paciente; se fue el tacho suelto como columna. Las acciones de fila de una `DataTable` van siempre ahí.
+- `ui/data-table`: con orden por columna, sólo la columna ordenada muestra su flecha (antes, una flecha doble en cada
+  título). Anchos de columna de las dos tablas ajustados para que entren sin scroll.
+- Detalle en `modulos/claims.md` (segunda entrega, puntos 4 y 7).
+
+### Claims: claims del paciente, Claims Manager en Billing y permisos en Roles ([#374](https://github.com/JulianGerardi/red-dental-studio/pull/374))
+- Épica CON-4056. Paciente: `Create claim` en el Ledger y en el ítem nuevo `Claims` del menú (`/patients/:id/claims`);
+  drawer de dos pasos que agrupa lo elegido en borradores. El claim es una pantalla (`/patients/:id/claims/:claimId`)
+  con el formato de Edit Patient: se guarda, se borra, se genera y muestra su PDF (ADA) en `ui/document-viewer`.
+- Claims Manager en `/billing/claims` (CON-4261): pestañas `Overview · Claims` en Billing (`PestanasBilling`), búsqueda,
+  filtros, orden y paginación. Roles (CON-4224): categoría `Claims`; `Manage Claim` implica `Read Claim` (`IMPLICA`).
+- Código en `components/claims/`, `pages/patients/Claims.tsx`, `ClaimDraft.tsx` y `pages/BillingClaims.tsx`; reglas y
+  mock en `data/claims.ts`, estado en `data/claimsStore.ts`. Grants `read.claim` y `manage.claim` por Location.
+- `ui/data-table`: orden por columna opcional (`sortValue` en la columna y `defaultSort`); sin eso, la tabla no cambia.
+  `ArcadaAnatomica`: prop `habilitados`, para que sólo algunos dientes se puedan marcar.
+- Afuera: `signature_on_file` (CON-4262) y la etiqueta en el Ledger (épica 2). Detalle en `modulos/claims.md`.
+
+### Tablet: Patients y Confibot al costado, cards de a dos, Treatment plan plegable y datos en la fila del título ([#373](https://github.com/JulianGerardi/red-dental-studio/pull/373))
+- Patients y Confibot vuelven al borde derecho en tablet. Se fueron `FlotantesTablet`, el estado de `lib/flotantesTablet`
+  (queda `useModoTablet`) y `DockFlotantes fijo`; `<main>` y el Topbar recuperan `sm:pr-6`. No los uses más.
+- Findings de los exámenes y cards de Treatment plan del Overview: de a dos por fila de 640 a 1023 px.
+- Treatment plan (`Rail`): debajo de 1024 la lista de planes se pliega en una barra con lo elegido (`aria-expanded`).
+- `EncabezadoFicha` con `campo` (Lab order, Prescription): desde 800 px todo en la fila del título, como Referral.
+  `BotonDocumento compacto` muestra sólo el ícono hasta 1279.
+- `StatStrip llena` reparte el ancho según el contenido. Escritorio (desde 1280) no cambia.
+- Detalle en `modulos/clinical-mode.md` y `modulos/header-sidebar.md` (2026-12-11).
+
+## 2026-12-10
+
+### Selección de los exámenes sólo arriba y números del Dashboard al ancho de Rooms ([#372](https://github.com/JulianGerardi/red-dental-studio/pull/372))
+- Se va la barra flotante del pie de los exámenes (tablet). `ui/barra-seleccion` ahora es una bandeja arriba del gráfico,
+  en todos los anchos: `titulo?`, `ayuda`, `onLimpiar` y los chips como `children`; no lleva acciones ni es un portal.
+- Extraoral e Intraoral la muestran siempre (también en escritorio). En Dental assessment y Periodontal, la línea de ayuda
+  de `BotoneraDientes` dice lo elegido. `ExamLayout` ya no recibe `elegido`; `limpiarArea` se fue de `seleccionChart`.
+- Dashboard hasta 1279 px: `StatStrip` con `llena` ocupa el mismo ancho que el panel de Rooms, en tres partes iguales.
+- Detalle en `modulos/clinical-mode.md` y `modulos/dashboard.md` (2026-12-10).
+
+### Cruz de cerrar: sin animación y con tooltip "Close" ([#371](https://github.com/JulianGerardi/red-dental-studio/pull/371))
+- Se quitó el giro y el achicado de toda `.lucide-x` dentro de un botón (`index.css`); la cruz queda quieta.
+- `ConNombre` (`ui/tooltip`): el nombre de un botón que es sólo un ícono, al pasar el mouse o llegar con Tab, no con el
+  foco automático del drawer. Aplicado a las cruces de cerrar del drawer, el dialog, el panel View, el toast, Confibot,
+  el coach mark y el odontograma. Usalo en cualquier cruz de cerrar nueva.
+
+### Clinical Mode en tablet: mismas reglas en la cabecera, el Overview y los exámenes ([#370](https://github.com/JulianGerardi/red-dental-studio/pull/370))
+- Hasta 1279 px (la cabecera, hasta 1419); escritorio no cambia. Cabecera en dos filas: el botón del encuentro con los
+  datos del paciente, y CC / TR con los contadores. Overview apilado: View Problem List arriba de Treatment plan, con texto.
+- `ExtraOralDiagram`: en tablet, un `RegionDiagram` por vista en grilla de 2 × 2 (`VISTAS`); cada forma va sólo en su vista.
+- ROS / Physical: Description crece con el texto y Save pasa a la derecha en `md`. Botones de acción de los exámenes, todos `md`.
+- Con el dedo (`pointer-coarse:`, toda la app): `ui/filter-menu`, `ui/search-input` y `ui/date-nav` miden como `ui/button`
+  (36/40/44) y `CHIP_OPCION` pasa a 36 px. Con mouse, igual que antes.
+- Tabla de procedimientos de Treatment plan: si no entra, Actions queda fija a la derecha, como `ui/data-table`.
+- Detalle en `modulos/clinical-mode.md` (2026-12-10).
+
+### Clinical Mode: el degradado corre siempre con el dedo ([#369](https://github.com/JulianGerardi/red-dental-studio/pull/369))
+- `degradado-ia` (`src/index.css`): con `pointer: coarse` (tablet y celular) no hay hover, así que el degradado del botón
+  Clinical Mode queda visible y animado siempre; en escritorio sigue sólo con el mouse encima y con *Reduce motion* queda
+  quieto. Sin colores nuevos ni cambios en los componentes. README de figma, punto 33.
+
+### Documentación de permisos en Storybook y Figma (CON-4218, CON-4131, [#368](https://github.com/JulianGerardi/red-dental-studio/pull/368))
+- Storybook: página *Patterns / Permissions* (regla, variantes, ejemplos vivos, Locations del mock, Do / Don't) y el estado
+  *Disabled with reason* en Buttons, Switch y Tooltip; en RowActionsMenu, *Without permission* y *Loading permissions*.
+- Cada módulo y pantalla del #366 muestra su estado sin permiso en su propia página: Lab order / Prescription / Referral,
+  ExamLayout, el ⋮ de tareas, Form layout (Save con motivo), Tables (`rowActionsLoad`), Ledger drawers parts, Billing
+  (Export CSV), LocationSelector y cinco variantes en *Screens* (Ledger sin permiso y con error, Billing, Account, Ledger
+  options). `src/design-system/sede.tsx` (`EnSede`) monta una story en otra Location; sólo para stories.
+- Figma: página 🔒 Permissions en *Screens & Flows* (`scripts/figma/flujos/permissions.mjs`). Sin cambios en la app.
+
+## 2026-12-09
+
+### Tablet: base táctil, Dashboard con Rooms arriba y Clinical Mode con el dedo ([#367](https://github.com/JulianGerardi/red-dental-studio/pull/367))
+- **Toque** (`pointer: coarse`): `ui/button` mide 36/40/44, `ui/tabs` 36/40, `ui/chip` 32 y los segmentos de la botonera
+  del odontograma 40. Con mouse no cambia nada. No hace falta pasar props: sale de las clases `pointer-coarse:`.
+- **Tiras de pestañas que se deslizan**: clase `tira-desliza` + `useTiraDeslizable(ref, selectorActiva, clave)`
+  (`lib/tiraDeslizable`): sin barra, con fundido del lado donde hay más y la activa centrada. Ya lo usan `ui/tabs`,
+  `TabLinks`, `ClinicalToolbar` y la nav del panel del paciente.
+- **Tablet (768–1279, `useModoTablet` en `lib/flotantesTablet`)**: Patients y Confibot dejan de ser pestañas del borde y
+  pasan a dos botones del Topbar (`FlotantesTablet`; `DockFlotantes fijo`); el sidebar expandido flota sobre el contenido y
+  se cierra al navegar; el banner de notificaciones se pliega solo a los 8 s, una vez por sesión.
+- **Dashboard hasta 1279**: Rooms arriba como tablero (`dashboard/TableroSalas` + `ResumenTablero`); tocar una sala abre
+  su día en un `ui/drawer` con `LineaDelDia`. Debajo de 1024, To check in y Waiting room en pestañas. Desde 1280, igual.
+- **Clinical Mode hasta 1279**: cabecera en dos filas (Exit de ícono, Allergy primero); pieza nueva `ui/barra-seleccion`
+  (`BarraSeleccion`: cuántos y cuáles, Clear y las acciones al pie) que arma `ExamLayout` con `regiones` o con la prop
+  nueva `elegido`; Extraoral e Intraoral muestran las regiones elegidas como chips.
+- **Odontograma**: con el dedo, tocar suma la pieza y volver a tocar la saca (se resuelve la lupa de la librería en
+  `BotoneraDientes`); arcadas, cuadrantes y Mouth en un menú *Select* y las vistas de la librería en un menú *View*. El
+  grupo elegido vive en `seleccionChart` (`useGrupoChart`, `useAreaElegida`, `limpiarArea`), ya no en estado local.
+- Pendiente: los nombres del menú View no se contrastaron con red.dev (sin credenciales en la sesión). Ver
+  `figma/README.md` (Responsive · Tablet táctil), `dashboard.md`, `header-sidebar.md` y `clinical-mode.md`, 2026-12-09.
+
+### Permisos: cómo se ve lo que el usuario no puede hacer (CON-4218, CON-4131, [#366](https://github.com/JulianGerardi/red-dental-studio/pull/366))
+- Nuevo `src/lib/permisos.ts`: la política `canX` de la guía (`motivoDe`: sin dato se permite, `value: false` apaga con el
+  `message`), `usePermiso(grant, mensaje)` → `{ cargando, permitido, motivo }` con *Loading permissions...* y el error, y
+  `avisoDe` para los avisos (nunca mientras carga). Los grants del usuario mock dependen de la Location elegida
+  (`src/data/permisos.ts`): Bayside Dental y Riverside Care tienen menos; Abril, todo.
+- Piezas: `ConMotivo` pasa de ExamPanelHeader a `ui/tooltip` (lo usan `MotivoSinEncuentro` y *Create new version* de Fee
+  schedules, que tenían su copia), `Button motivo`, `Switch motivo`, `FormFooter saveMotivo`, `RowActionsMenu cargar` / `DataTable rowActionsLoad`
+  (fetch-on-open con spinner) y `AvisosFicha sinPermiso`.
+- Aplicado en Lab order / Prescription / Referral (New, ⋮ y ficha), Add Procedure, Ledger (posteos y lectura), Billing
+  (Export CSV; `AccionesPaciente` ahora usa `AccionesLedger`), Settings › Account (sólo lectura) y Settings › Ledger
+  (switches; *Insurance Write-off* del sistema). Regla en `design-reference/figma/README.md`, "Regla: permisos".
+
+### Scheduling: la visita linkeada del detalle como card interna ([#365](https://github.com/JulianGerardi/red-dental-studio/pull/365))
+- En el detalle del turno, "Visit N · caso · N procedures" deja la caja gris con pill azul: ahora es `TARJETA_INTERNA`
+  con el calendario en `CAJA_ICONO`, *Visit N* en negrita con el conteo en gris a la derecha (sin pill, como en la ficha
+  del Dashboard), el caso abajo y la flecha. Hover con el anillo azul (`anillo`); en turnos cerrados, sin flecha ni
+  anillo. Ver scheduling.md, 2026-12-09.
+
+### Dashboard: la ficha del paciente muestra la visita linkeada del turno (CON-3602, [#364](https://github.com/JulianGerardi/red-dental-studio/pull/364))
+- `PatientDetailsPopover` deja de mostrar la misma visita para todos: *Reason for visit* es el motivo del turno y, si
+  tiene visita, *Visit N · N Procedures*, el caso, la tabla y el total; sin visita, *No linked visit* (como red). Sólo
+  lectura. Props nuevas `motivo` y `visita` (id de `VISITAS`); nuevo `visita?` en `Appointment` y en los turnos de
+  `dashboard-data`. Ver dashboard.md, 2026-12-09.
+
+### Scheduling: la visita linkeada en el detalle del turno (CON-3698, [#363](https://github.com/JulianGerardi/red-dental-studio/pull/363))
+- El detalle de un turno con visita del plan suma, como en red, "Visit N · caso · N procedures" en una caja gris. Es un
+  botón: abre Edit Appointment en *Treatment plan* con esa visita elegida (`visitaInicial`); en turnos cerrados no abre
+  y avisa como el lápiz. Nuevo `visita?` en los turnos de `calendar-data`; `VISITAS` y `PLANES` se exportan de
+  `NewAppointmentModal`. Ver scheduling.md, 2026-12-09.
+
+### Dashboard: halo en el turno en curso de cada sala ([#362](https://github.com/JulianGerardi/red-dental-studio/pull/362))
+- En la línea del día de Rooms, el punto del turno *In progress* (`enCurso`) suma un halo azul que sale del aro y se apaga
+  cada 1,8 s (`@keyframes en-curso` en `index.css`, `motion-safe`). Uno por sala, no un ping por fila; hechos y los que
+  vienen quedan quietos. Ver dashboard.md, 2026-12-09.
+
+## 2026-12-07
+
+### Dashboard: Rooms con scroll interno también con el filtro puesto ([#361](https://github.com/JulianGerardi/red-dental-studio/pull/361))
+- Con 6 salas o menos (el Filter, o la agenda normal) abrir una sala estiraba la página. `ShowMore` con `acordeon` ahora
+  siempre recorta: la caja crece con lo abierto hasta el tope (6 salas cerradas + lo que asoma, medido con la cabecera
+  de cada fila y, con filtro, con la lista entera) y de ahí scrollea. Ver dashboard.md, 2026-12-07.
+
+### Settings → Billing: detalle del carrier ([#360](https://github.com/JulianGerardi/red-dental-studio/pull/360))
+- Ruta nueva `/settings/finance/carriers/:id` (`SettingsCarrierDetail`), como en red.dev: antes redirigía a `/edit`. Una
+  card de sólo lectura con *General information* y *Contact information* (`DatoPerfil`, Location numbers como `Chip`
+  sin ✕), *Edit* y *New insurance plan* arriba, y debajo la tabla de planes (`CarrierPlans`, la misma de la pestaña).
+- El nombre del carrier en la lista y el clic en la fila llevan al detalle; el ⋮ › *Edit* sigue yendo a `/edit`. Cancel
+  de Edit Carrier, el breadcrumb de un plan y el link del carrier en *Assignments* vuelven al detalle (`rutaDetalle`).
+- `NuevoPlan` junta el drawer de New insurance plan del detalle y de Edit Carrier. Ver settings-billing.md, 2026-12-07.
+
+### Dashboard: Filter por sala en Rooms ([#359](https://github.com/JulianGerardi/red-dental-studio/pull/359))
+- Rooms suma el `FilterMenu` de los otros paneles, con un grupo *Room* (cada sala y sus turnos del día): se ven sólo las
+  salas elegidas y el número del título cuenta las que se ven. Reemplaza a Collapse all / Expand all (no entraban los
+  tres). `OperatoryList` vuelve a manejar sola sus salas abiertas. Ver dashboard.md, 2026-12-07.
+
+### Dashboard: Rooms con scroll interno y Collapse all / Expand all ([#358](https://github.com/JulianGerardi/red-dental-studio/pull/358))
+- Las salas van en `ui/show-more` como To check in y Waiting room: caja de 6 salas cerradas (`TOPE.salas`), el resto y
+  lo que se despliega con scroll adentro, y la página ya no cambia de largo al abrir una sala.
+- Collapse all / Expand all en el encabezado de Rooms (`BotonExpandirTodo`, como en el Ledger y las tablas), desde que
+  hay una sala abierta.
+- `ShowMore` suma `acordeon` (filas que se despliegan: guarda el alto medido con todas cerradas). `OperatoryList` suma
+  `limit` y `abiertas` / `onAbiertas` (las abiertas viven en `Dashboard`). Ver dashboard.md, 2026-12-07.
+
+### Scheduling: el provider también con la agenda llena y en Month ([#357](https://github.com/JulianGerardi/red-dental-studio/pull/357))
+- Los turnos de 45 min (Abril) ahora muestran el provider: hora, nombre, provider y room van en renglones de 13 px, y
+  desde 1 h entra también el room. Umbrales de `TurnoCalendario`: alto útil ≥38 px (provider) y ≥51 px (room), ancho
+  ≥40 px (en el Day del celular entra truncado; en la semana del celular, no).
+- `TurnoCalendario` `chip` (Month) y `fila` (lista del día en celular y lista del "+N") suman el provider debajo del
+  nombre; el chip pasa a dos renglones. Ver scheduling.md, 2026-12-07.
+
+### Scheduling: el turno suma provider y room si entran ([#356](https://github.com/JulianGerardi/red-dental-studio/pull/356))
+- `TurnoCalendario` (bloque) muestra el provider y el room debajo del nombre cuando el alto lo deja: desde 1 h el
+  provider y desde ~1 h 15 también el room. Los de 30 y 45 min no cambian. El bloque pasa a `container-type: size`
+  (consultas por alto y por ancho). Ver scheduling.md, 2026-12-07.
+
+## 2026-12-05
+
+### Confibot y Patients: en celular, siempre la pestaña ([#355](https://github.com/JulianGerardi/red-dental-studio/pull/355))
+- Abajo de 768 px los dos flotantes (`ConfibotLanzador`, `PatientInSessionPopup`) son siempre la pestaña recogida
+  pegada al borde, como en escritorio, aunque el navegador tenga guardado el círculo suelto. En escritorio sigue valiendo
+  lo guardado. Ver help.md, 2026-12-05.
+
+### Scheduling: la pila queda abierta mientras se ve un turno ([#354](https://github.com/JulianGerardi/red-dental-studio/pull/354))
+- Tocar un turno de un "+N" (o de la pila de la semana en celular) ya no cierra la lista: queda con ese turno marcado y,
+  al cerrar el detalle, se vuelve a ella. En escritorio el detalle sale al costado de la lista, a la altura de la fila.
+- `CalendarViews` › `onAbrir` acepta `HTMLElement | DOMRect`; `MasTurnos` retiene la lista con `onInteractOutside` /
+  `onEscapeKeyDown` mientras su turno está abierto.
+- En celular `DateNav` vuelve a su ancho, como en el Dashboard. Ver scheduling.md, 2026-12-05.
+
+## 2026-12-04
+
+### Scheduling: celular como Google Calendar y turnos alineados ([#353](https://github.com/JulianGerardi/red-dental-studio/pull/353))
+- En celular la barra va en dos renglones de punta a punta (fecha; Filter, vista y leyenda con sólo el ícono). `DateNav`
+  suma `fullWidth`: se estira y la flecha de la fecha va a la punta.
+- En celular la semana entra sin scroll de costado: los turnos que se pisan van a una pila con la cantidad (`MasTurnos` a
+  lo ancho de la columna, `Puntos`).
+- Month en celular: hasta cuatro puntos; con más, tres y "+N"; la lista del día, en `ShowMore`.
+- `TurnoCalendario` bloque es `@container`: angosto saca AM/PM y, más angosto, la hora. Turnos lado a lado del mismo ancho.
+  Ver scheduling.md, 2026-12-04.
+- Detalle del turno: botón partido como en red (`AccionDelTurno`): Proposed → Booked (⌄ Waiting list, Cancel), Booked →
+  Check in (⌄ No-show, Cancel), Check-in → Cancel. Variante y trazo de `ACCION_TURNO` / `ANILLO_TURNO`; No-show gris
+  hasta la hora del turno y Cancel gris después, como en el Dashboard. `onEstado` en
+  `AppointmentDetailsDrawer`; `ITEMS_MENU` sale de `row-actions-menu`. e2e en `tests/scheduling-acciones.e2e.ts`.
+- En celular, la hoja del detalle lleva la barra del estado arriba (`border-t-[3px]`) en vez de al costado.
+
+### Scheduling: el turno con el detalle abierto se marca ([#352](https://github.com/JulianGerardi/red-dental-studio/pull/352))
+- `TurnoCalendario` suma `seleccionado`: pleno en el color de texto de su estado, letra blanca y sombra. Las vistas reciben
+  `abierto` (el turno del detalle). Si está en un "+N", el "+N" va con `SELECCIONADO` y el detalle se ancla a él.
+- Excepción a *Seleccionado* (`TARJETA_SELECCIONADA`): en el calendario no se distingue del fondo de Booked. Ver
+  scheduling.md, 2026-12-04.
+
+### Carga por clínica: cada Location con su agenda ([#351](https://github.com/JulianGerardi/red-dental-studio/pull/351))
+- `src/data/cargaMaxima.ts`: `CARGA_DE_SEDE` (Abril máxima, Alaska Medical normal, Bayside Dental media, Northgate
+  Clinic alta, Riverside Care picos), `elegirSede()` (lo llama `LocationSelector`) y `useCarga()`; reemplazan a
+  `useCargaMaxima`/`salirDeCargaMaxima`. Volver a Abril vuelve a la agenda llena.
+- Datos por carga: `DIA_DE_CARGA` y `TAREAS_PACIENTE_DE_CARGA` (`dashboard-data.ts`), `EVENTOS_DE_CARGA`
+  (`calendar-data.ts`, con `generar`), `docsPendientes(n)` y `PACIENTE_DE_CARGA`.
+- Scheduling: el "+N" va uno por tramo de turnos ocultos, a su altura. Tabla en `figma/README.md`, *Carga por clínica*.
+
+### La app arranca en carga máxima; cambiar de clínica vuelve a lo normal ([#350](https://github.com/JulianGerardi/red-dental-studio/pull/350))
+- Se fue `?load=max`: `useCargaMaxima()` (`src/data/cargaMaxima.ts`) arranca en `true` y `salirDeCargaMaxima()`, que
+  llama `LocationSelector` al elegir otra clínica, la apaga hasta recargar. Dashboard y Scheduling vuelven a la demo al
+  instante.
+- e2e y Storybook arrancan normales con `sessionStorage` `carga=normal` (`initScripts` en `e2e.config.ts`,
+  `.storybook/preview.tsx`). Ver `figma/README.md`, *Carga máxima*.
+
+### Carga máxima (`?load=max`), "+N" en Scheduling y Documents sin blanco antes del pie ([#349](https://github.com/JulianGerardi/red-dental-studio/pull/349))
+- `src/data/cargaMaxima.ts`: `useCargaMaxima()` lee `?load=max` y `nombreNumero(i)` da nombres sin repetir. Datos:
+  `DIA_MAXIMO` y `TAREAS_PACIENTE_MAX` (`dashboard-data.ts`), `EVENTOS_MAXIMOS` (`calendar-data.ts`),
+  `DOCS_PENDIENTES_MAX` (`pendingDocuments.ts`) y 300 filas en Documents del paciente.
+- `ui/show-more`: la caja con scroll es `relative`, así los `sr-only` de las filas no estiran la página.
+- Scheduling, como Google Calendar: en Day y Week los turnos que se pisan van lado a lado (`lugaresSolapados`) y lo que
+  no entra (60px mínimo por turno) va a un "+N"; Month muestra 3 renglones por celda y "+N more". El "+N" abre la lista
+  (`MasTurnos`, popover) y cada fila abre el detalle. Ver scheduling.md, 2026-12-04.
+- Documents del paciente sin `llenar`: de a 10 y el pie pegado a la última fila, como todas las tablas. Ver
+  treatments.md, 2026-12-04.
+- Lo que sigue sin aguantar (Rooms del Dashboard, paginador sin "…"), en `figma/README.md`, *Carga máxima*.
+
+### Roles: el contador de cada categoría de Permissions al tamaño del nombre ([#348](https://github.com/JulianGerardi/red-dental-studio/pull/348))
+- `PermissionsPicker`: los 12 px van en el botón de la categoría y no en el nombre, así el `Globo` ("· 1/6") hereda la
+  letra del texto que acompaña en vez de los 16 px del botón. Regla del `Globo`: nunca le pongas tamaño propio; ponelo en
+  el contenedor. Ver roles.md, 2026-12-04 (CON-3411).
+
+## 2026-12-03
+
+### Sin "Show N more": todas las listas largas con scroll interno y degradé ([#347](https://github.com/JulianGerardi/red-dental-studio/pull/347))
+- `ui/show-more` ya no tiene botón: caja de `limit` filas, asoma el borde de la siguiente (`ASOMA`, 24px) bajo el degradé
+  y el resto scrollea adentro. `alPie` estira la caja hasta el pie del panel. Se van `enCaja`, `maxHeight` y
+  `SHOW_MORE_ALTO`; `filas` sirve también sin `llenarAlto` (`ListGroup`, `PendingTaskList` y `WaitingRoomList` lo pasan).
+- Dashboard: Pending task en caja de 400px (`llenarAlto` + `cargarAlScroll`), como el Patient Dashboard.
+  `WaitingRoomList` sin `repartir`.
+- Billing: Find patient reserva lo que asoma en vez del botón. Clinical mode: Treatment plans sin tope. Settings: Carriers
+  sin tope.
+- e2e de Dashboard y Billing sin "Show N more". Story de Show more: sólo lo justo para compilar; se documenta al final.
+  Regla en `figma/README.md`, "Listas largas con scroll interno".
+
+### Logo negro con la estructura de marca en el design system, Emails y PDFs; favicons con fondo blanco ([#346](https://github.com/JulianGerardi/red-dental-studio/pull/346))
+- `logo-horizontal-negro.png` / `public/logo-confidentally-negro.png`: la geometría del horizontal a color en #303030, a 28 px
+  de alto. Design system (`Sitio.tsx`, `Foco.tsx`): logo, línea y "Design system".
+- Emails y PDFs: logo, línea y "Design emails" / "Design PDF" (es el `h1`); sin título ni bajada.
+- `favicon-negro.svg` / `favicon-negro-32.png`: fondo blanco redondeado con la "C" negra. Ver header-sidebar.md, 2026-12-03.
+
+### Pending task: sin la pill Expired date, Expired / Expires con tooltip y Fulfilled en verde ([#345](https://github.com/JulianGerardi/red-dental-studio/pull/345))
+- `TaskRow` y `PendingTaskCard`: se saca la pill *Expired date*. Debajo de la fecha (sigue en rojo) dice *Expired* o *Expires*
+  según la fecha (`diasParaVencer`), y el tooltip dice cuántos días (*Expired 256 days ago*, *Expires in 17 days*).
+- `TONO_ESTADO.Fulfilled` pasa de `danger` a `success`. Ver dashboard.md, 2026-12-03.
+
+### Menú y login con el logo según la estructura de marca; menú abierto a 200 px ([#344](https://github.com/JulianGerardi/red-dental-studio/pull/344))
+- Sidebar abierto: la "C" de 28 px y el nombre oficial en blanco como imagen (`nombre-confidentally-blanco.png`, 123 px), con
+  las proporciones del logo horizontal; la "C" sigue siendo el botón de plegar. Ancho abierto `md:w-[200px]` (antes 176).
+- Login: `MarcaConfidentally` usa el horizontal a color (`logo-horizontal-color.png`, 40 px de alto). Ver header-sidebar.md y
+  login.md, 2026-12-03.
+
+### Feedback de Abril: contadores, Save siempre activo y botones sin íconos ([#343](https://github.com/JulianGerardi/red-dental-studio/pull/343))
+- Contadores (`ui/globo`) sin tooltip: se saca `sinTooltip`. Dashboard: la columna es **To check in · N** y sin el ⓘ de
+  Appointments. Edit Patient: *Patient portal account · Linked* en el encabezado. Consents: **Title**. Roles: sin
+  pestañas, General y Permissions apiladas.
+- **Save** siempre dice Save y nunca se deshabilita por validación: `DrawerActions` usa `saveMissing` / `nextMissing`
+  (el Drawer muestra *Uncompleted fields*), `ConfirmDialog` usa `confirmMissing`, `VentanaFirma` usa `falta`.
+  `saveDisabled` / `confirmDisabled` quedan sólo para "guardando" o una acción bloqueada. Sin `guardarDeshabilitado` en
+  `PieEditor` ni `saveLabel` en `AccionesGuardado`.
+- Botones sin íconos (salvo las flechas de Return y Next step). Tablas: `anchoContenido` cuenta el avatar entero
+  (`data-slot="avatar"`), el nombre más largo ya no se corta. Ver figma/README.md, "Feedback de Abril", 2026-12-03.
+
+### Logos oficiales de Confidentally y el del login más abajo ([#342](https://github.com/JulianGerardi/red-dental-studio/pull/342))
+- Logos y favicons salen de los archivos de marca tal cual: el "negro" es gris oscuro (#303030). Nuevo
+  `src/assets/logo-horizontal-negro.png`; se borró `nombre-confidentally.png`.
+- Login: `MarcaConfidentally` es el horizontal oficial, al pie del panel (más abajo, sin pisar las barras en pantallas bajas).
+- Design system: la cabecera (`Sitio.tsx`) usa el horizontal oficial + "Design system" en vez de "Confidentally UI" escrito;
+  `Foco.tsx`, la "C" + "Design system". El sidebar de la app no cambia. Ver login.md y header-sidebar.md, 2026-12-03.
+
+### Logo de Confidentally en negro: login, Storybook y páginas de Emails y PDFs ([#341](https://github.com/JulianGerardi/red-dental-studio/pull/341))
+- Login: debajo de la animación, la "C" y el nombre "CONFIDENTALLY" en negro (`MarcaConfidentally` en `Login.tsx`,
+  máscara sobre `bg-ink`). Ver login.md, 2026-12-03.
+- Storybook: logo del sidebar, cabecera del sitio del DS (`Sitio.tsx`, `Foco.tsx`) y favicon en negro.
+- Páginas Emails y PDFs: logo del encabezado y favicon en negro (`favicon-negro.svg`); el logo **dentro** de los mails
+  sigue a color. La app mantiene el favicon de color. Ver header-sidebar.md, 2026-12-03.
+
+### Logo de Confidentally en el menú y favicon a color ([#340](https://github.com/JulianGerardi/red-dental-studio/pull/340))
+- El bloque azul del Sidebar muestra el logo en blanco (`src/assets/logo-confidentally-blanco.png`) en vez de
+  `GalleryVerticalEnd`, a 20 px; al pasar el mouse sigue el ícono de plegar/desplegar.
+- Favicon con el logo de color (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). Ver header-sidebar.md, 2026-12-03.
+
+### My profile: Profile del menú de cuenta abre los datos de la persona ([#339](https://github.com/JulianGerardi/red-dental-studio/pull/339))
+- Ruta nueva `/profile` ("My profile"): foto editable, nombre y cargo (sólo lectura), General, Contact y Address con un
+  solo *Save changes*, y una card *Password* aparte con "Update password" (reglas de CON-2899). El menú ya no lleva a
+  `/settings/account` (esa es la ficha de la clínica).
+- Store del usuario de la sesión en `src/data/perfil.ts` (`usePerfil`, `guardarPerfil`): el header y el saludo leen de
+  ahí. `Saludo` cambia `SALUDO` por `saludoDe(cargo, nombre)`.
+- `TextField` suma `clave` (contraseña) y `autoComplete`. Decisiones en `design-reference/figma/modulos/profile.md`.
+
+### Tablas: el sobrante se reparte entre los huecos (Locations) ([#338](https://github.com/JulianGerardi/red-dental-studio/pull/338))
+- `DataTable` reparte lo que sobra entre los huecos que separan las columnas (mitad de cada lado, con `padding`), no
+  entre las columnas: una columna alineada a la derecha ya no se lleva todo su aire a la izquierda. En Locations,
+  Employees y Rooms dejan de quedar en huecos grandes y Rooms ya no queda pegado a Address.
+- Si falta lugar, cada columna con `width` baja hasta su contenido antes de cortar la que no tiene `width`.
+- `lib/columnasParejas.ts` vuelve a medir cuando termina de cargar la fuente (si no, un texto podía quedar cortado).
+
+## 2026-12-02
+
+### Working hours: Edit hours a la derecha ([#337](https://github.com/JulianGerardi/red-dental-studio/pull/337))
+- *Edit hours* deja la línea de las franjas y va en su propia columna a la derecha, como *Edit room* en Rooms (160 px en
+  escritorio; en el celular, sólo el lápiz junto al switch). Los días cerrados dejan la columna vacía.
+- `FranjasDia` ya no recibe `onEditar` ni dibuja el botón: mide sólo los chips y el "+N". La fila usa `FILA_DIA`.
+
+### Accesibilidad WCAG 2.2 AA en toda la app y tablas con columnas parejas ([#336](https://github.com/JulianGerardi/red-dental-studio/pull/336))
+- Reglas para código nuevo en `design-reference/accesibilidad.md` (linkeado desde CLAUDE.md): un solo `<main>`, título
+  de pestaña por `h1`, patrón ARIA de tablas, chevron `Toggle details for …` con `aria-expanded`, menús sólo con ítems,
+  foco visible, objetivos de 24 px y cómo se audita con axe.
+- Colores: `ink-faint` deja de ser color de texto (pasa a `ink-muted`; queda para íconos, bordes y deshabilitado); texto
+  secundario sobre fondos teñidos en `ink-medium`; blanco sobre `green-deep` en claro (`lib/encuentro.ts`, badge
+  clínico `ok`); en oscuro `--color-dash-blue` pasa a `#3474b5`, `appt-booked-fg` a `dash-ring` y el ítem destructivo
+  del menú a `dash-bad-fg`. Grilla periodontal: pd, cal y pi más oscuros y texto oscuro en los chips claros.
+- Topbar: *Mark all as read* es un ítem del menú y el Switch de Dark mode va en `inert`. `LocationSelector`: el foco
+  entra al buscador, Escape cierra y lo devuelve al botón.
+- Tablas parejas (`lib/columnasParejas.ts`): cada columna mide su contenido más largo y el sobrante se reparte igual.
+  `DataTable` y Ledger con `useContenidoColumnas`; las tablas en CSS grid con `useGridParejo` (filas con
+  `data-fila-pareja` y plantilla `grid-cols-[var(--cols,…)]`). Excepciones y detalle en `design-system.md` → Tablas.
+- e2e: Billing con paciente elegido nombra cada fila con descripción y fecha. Excepción documentada: el tamaño de
+  objetivo de la grilla periodontal.
+
+### Login: una pantalla de la app por slide ([#335](https://github.com/JulianGerardi/red-dental-studio/pull/335))
+- Cada slide muestra su pantalla, en fundido: Dashboard (check in), odontograma (`ArcadaAnatomica` con la pieza 19 y
+  el `DetalleMovimiento` de la corona) y Ledger (`StatStrip apilada` y el detalle del pago con tarjeta). El aviso
+  confirma lo que pasa en cada una.
+- Cards de Appointments animadas: entran en cascada; en cada ronda la de arriba hace check in y se va, y la lista sube.
+  El aviso nombra a ese paciente.
+- El texto, la pantalla y las barras van juntos y centrados (28px entre la bajada y la pantalla); el aviso se achica
+  con `scale` (252–295px). Keyframes nuevos `login-fila-*` y `login-check-in`, apagados con reduced motion.
 
 ### Login: el panel muestra el Dashboard de la app con un aviso por slide ([#333](https://github.com/JulianGerardi/red-dental-studio/pull/333))
 - El panel de la izquierda pasa a celeste (`info-subtle` → `info-strong-bg`) y muestra el Dashboard real (`StatStrip` +

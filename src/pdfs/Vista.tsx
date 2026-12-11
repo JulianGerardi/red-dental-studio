@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Braces, Download, Eye, FileText, PenLine, PenOff } from 'lucide-react'
-import { PageTitle } from '@/components/ui/page-title'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
@@ -16,7 +15,7 @@ import { CATEGORIAS, PDFS, ejemploDe, htmlDe, llevaFirmas, sinFirmas, type Pdf }
 
 /* Las plantillas, el pdfs.json, los PDF y las imágenes de ejemplo están en public/pdfs/, la carpeta del backend. */
 const ASSETS = new URL(`${import.meta.env.BASE_URL}pdfs`, window.location.origin).href
-const LOGO = `${import.meta.env.BASE_URL}emails/confidentally-logo.png`
+const LOGO = `${import.meta.env.BASE_URL}logo-confidentally-negro.png`
 const JIRA = 'https://confidetally.atlassian.net/browse/'
 /* Ancho de la hoja en pantalla: 210 mm más el margen gris de la plantilla (24 px por lado). */
 const ANCHO_HOJA = 842
@@ -40,11 +39,12 @@ export default function Pdfs() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8">
-      <img src={LOGO} alt="Confidentally" className="mb-5 h-11 w-auto" />
-      <PageTitle>PDFs</PageTitle>
-      <p className="mt-[9px] max-w-[720px] text-xs leading-[17px] text-ink-faint">
-        The documents the platform generates as PDF. They all share one A4 sheet; only the sections and the {'{{variables}}'} change.
-      </p>
+      {/* Como la cabecera del design system: logo, línea y nombre (header-sidebar.md, 2026-12-03). */}
+      <div className="mb-5 flex items-center gap-3">
+        <img src={LOGO} alt="Confidentally" className="h-7 w-auto" />
+        <span aria-hidden className="h-5 w-px bg-line" />
+        <h1 className="text-[14px] font-normal whitespace-nowrap text-ink-muted">Design PDF</h1>
+      </div>
       <Ultimos />
 
       {/* En celular la lista se vuelve un select, como en la página de mails. */}
@@ -67,7 +67,7 @@ export default function Pdfs() {
         <nav aria-label="PDFs" className={cn(TARJETA_PANEL, 'sticky top-4 hidden w-[264px] shrink-0 p-2 lg:block')}>
           {CATEGORIAS.map((c) => (
             <div key={c} className="mb-1 last:mb-0">
-              <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">{c}</p>
+              <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{c}</p>
               {PDFS.filter((p) => p.categoria === c).map((p) => (
                 <a
                   key={p.id}
@@ -151,7 +151,7 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
   return (
     <section className={cn(TARJETA_PANEL, 'p-5')} aria-label="Document details">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">{pdf.categoria}</p>
+        <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{pdf.categoria}</p>
         {pdf.origen === 'propuesta'
           ? <Pill tone="warning">Proposal · pending approval</Pill>
           : <Pill tone="success">Same as the app</Pill>}
@@ -171,7 +171,7 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
           </>
         )}
       </dl>
-      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Changes</p>
+      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Changes</p>
       <ol className="flex flex-col gap-1.5">
         {pdf.cambios.map(([fecha, que], i) => (
           <li key={`${fecha}-${i}`} className="grid grid-cols-[96px_1fr] gap-x-3 text-[13px]">
@@ -180,11 +180,11 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
           </li>
         ))}
       </ol>
-      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Variables ({variables.length})</p>
+      <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Variables ({variables.length})</p>
       <ul className="flex flex-wrap gap-1.5">{variables.map((v) => chip(`{{${v}}}`))}</ul>
       {Object.keys(listas).length > 0 && (
         <>
-          <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Lists ({Object.keys(listas).length})</p>
+          <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Lists ({Object.keys(listas).length})</p>
           <ul className="flex flex-col gap-1.5">
             {Object.entries(listas).map(([lista, campos]) => (
               <li key={lista} className="flex flex-wrap items-center gap-1.5">

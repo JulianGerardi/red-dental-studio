@@ -35,6 +35,8 @@ import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-tur
 import { BLOCK_STYLE } from '@/components/scheduling/calendar-data'
 import { slug } from '@/data/patientsStore'
 import { Pill, type PillTone } from '@/components/ui/pill'
+import { Globo } from '@/components/ui/globo'
+import { useMedia } from '@/lib/media'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
@@ -472,7 +474,7 @@ export function DialogoBorrarCaso({ nombre, plan, onConfirm, onClose }: { nombre
       confirmLabel="Delete"
       tone="danger"
       icon="delete"
-      confirmDisabled={!op}
+      confirmMissing={!op && 'Select a deletion type.'}
       onCancel={onClose}
       onConfirm={() => { if (op) { onConfirm(op); onClose() } }}
     >
@@ -527,11 +529,34 @@ export function Rail({
   const filtrados = casos.filter((c) => !q.trim() || c.nombre.toLowerCase().includes(q.trim().toLowerCase()))
   const fechas = [...new Set(filtrados.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
   const procedimientos = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed').length
+  /* Apilado (debajo de 1024) la lista va plegada en una barra con lo elegido; se abre al tocarla y elegir la vuelve a
+     plegar (clinical-mode.md, 2026-12-11). */
+  const apilado = useMedia('(max-width: 1023px)')
+  const [plegado, setPlegado] = useState(true)
+  const actual = vista === 'caso' ? casos.find((c) => c.id === casoId) : undefined
+  const cuantos = actual ? procedimientos(actual) : sueltos
   return (
     /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
        la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
-    <nav aria-label="Treatment plans" className="w-full shrink-0 self-start lg:w-[340px]">
-      <PanelLista
+    <nav aria-label="Treatment plans" className="flex w-full shrink-0 flex-col gap-3 self-start lg:w-[340px]">
+      {apilado && (
+        <button
+          type="button" onClick={() => setPlegado((v) => !v)} aria-expanded={!plegado}
+          aria-label={`${actual?.nombre ?? 'Unassigned items'}. ${plegado ? 'Show' : 'Hide'} all treatment plans`}
+          className={cn(TARJETA_PANEL, 'flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
+        >
+          {actual
+            ? <span className="flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>
+            : <Captions className="size-4 shrink-0 text-ink-muted" aria-hidden />}
+          <span className="min-w-0 truncate text-[13px] font-semibold text-ink">{actual?.nombre ?? 'Unassigned items'}</span>
+          <Pill tone={actual ? TONO_CASO[actual.estado] : 'neutral'} size="sm">{actual?.estado ?? 'Unassigned'}</Pill>
+          <span className="text-[12px] text-ink-muted">{cuantos} {cuantos === 1 ? 'procedure' : 'procedures'}</span>
+          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-ink-soft">
+            Treatment plans <Globo n={casos.length} texto={['case', 'cases']} /> <RowChevron open={!plegado} />
+          </span>
+        </button>
+      )}
+      {(!apilado || !plegado) && <PanelLista
         titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}
         /* El Collapse all / Expand all del Ledger para las fechas; buscando, todo queda abierto. */
         pestanas={!q.trim() && fechas.some((f) => abiertas.includes(f)) && (
@@ -552,7 +577,7 @@ export function Rail({
             estado={{ nombre: 'Unassigned', tono: 'neutral' }}
             extra={<span className="text-[12px] text-ink-muted">{sueltos} {sueltos === 1 ? 'procedure' : 'procedures'}</span>}
             elegido={vista === 'unassigned'}
-            onElegir={onUnassigned}
+            onElegir={() => { onUnassigned(); setPlegado(true) }}
             etiqueta="Unassigned items"
             icono={<Captions className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden />}
             sinMenu
@@ -588,7 +613,7 @@ export function Rail({
                     estado={{ nombre: c.estado, tono: TONO_CASO[c.estado] }}
                     extra={<span className="text-[12px] text-ink-muted">{procedimientos(c)} {procedimientos(c) === 1 ? 'procedure' : 'procedures'}</span>}
                     elegido={vista === 'caso' && c.id === casoId}
-                    onElegir={() => onCaso(c.id)}
+                    onElegir={() => { onCaso(c.id); setPlegado(true) }}
                     etiqueta={`${c.nombre}, ${c.estado}`}
                     icono={<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>}
                     acciones={<ItemsCaso estado={c.estado} onElegir={(a) => onAccion?.(c.id, a)} />}
@@ -598,7 +623,7 @@ export function Rail({
             </Fragment>
           )
         })}
-      </PanelLista>
+      </PanelLista>}
     </nav>
   )
 }
@@ -615,7 +640,7 @@ export function Casilla({ on, onChange, label }: { on: boolean; onChange: (v: bo
       aria-label={label}
       onClick={() => onChange(!on)}
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+        'relative flex size-4 shrink-0 items-center justify-center rounded border transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5',
         on ? 'border-dash-blue bg-dash-blue text-white' : 'border-line-strong bg-surface hover:border-ink-faint',
       )}
     >
@@ -655,6 +680,19 @@ export function TablaProcedimientos({
   const abiertasDe = abiertas ?? propias.abiertas
   const alternar = onAlternar ?? propias.alternar
   const refVisible = useAnchoVisible<HTMLDivElement>()
+  /* Si la tabla no entra, Actions queda fija a la derecha con su línea, como en ui/data-table (clinical-mode.md, 2026-12-10). */
+  const [desborda, setDesborda] = useState(false)
+  useEffect(() => {
+    const el = refVisible.current
+    if (!el) return
+    const medir = () => setDesborda(el.scrollWidth > el.clientWidth + 1)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [refVisible])
+  const fija = desborda && 'sticky right-0 z-[1] border-l border-line-row'
   const total = columnas.length + (arrastrable ? 1 : 0) + (detalle ? 1 : 0) + (conCasillas ? 1 : 0)
   /* La fila se abre con un clic en cualquier lado menos en sus controles (casilla, menú, íconos). */
   const alClic = (id: string) => (e: React.MouseEvent) => {
@@ -669,7 +707,7 @@ export function TablaProcedimientos({
       <table className="w-full min-w-[860px] border-collapse">
         <thead>
           <tr className="border-y border-line-soft bg-surface-alt">
-            {arrastrable && <th className="w-8" aria-label="Drag" />}
+            {arrastrable && <th className="w-8"><span className="sr-only">Drag</span></th>}
             {detalle && <th className="w-7" aria-hidden />}
             {conCasillas && (
               <th className="w-10 px-3">
@@ -681,7 +719,7 @@ export function TablaProcedimientos({
               </th>
             )}
             {columnas.map((c) => (
-              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left')}>
+              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left', c === 'Actions' && fija && cn(fija, 'bg-surface-alt'))}>
                 {c}
               </th>
             ))}
@@ -698,22 +736,26 @@ export function TablaProcedimientos({
             <tr
               draggable={arrastrable}
               onDragStart={arrastrable ? (e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move' } : undefined}
-              tabIndex={detalle ? 0 : undefined}
-              aria-expanded={detalle ? abierta : undefined}
               onClick={detalle ? alClic(p.id) : undefined}
-              onKeyDown={detalle ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(p.id) } } : undefined}
               className={cn(
-                'border-b border-line-soft last:border-0',
+                'group/fila border-b border-line-soft last:border-0',
                 elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
-                detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none',
+                detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-within:bg-surface-muted',
                 arrastrable && 'cursor-grab active:cursor-grabbing',
               )}
             >
               {arrastrable && (
-                <td className="pl-3 text-ink-faint" aria-label={`Drag ${p.codigo} to another visit`}><GripVertical className="size-4" /></td>
+                <td className="pl-3 text-ink-muted" aria-label={`Drag ${p.codigo} to another visit`}><GripVertical className="size-4" /></td>
               )}
               {detalle && (
-                <td className="pl-3"><RowChevron open={abierta} /></td>
+                <td className="pl-3">
+                  {/* Con teclado la fila se abre desde este botón: un <tr> no admite aria-expanded (WCAG 4.1.2). */}
+                  <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`}
+                    onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
+                    className="relative -m-1 flex rounded p-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                    <RowChevron open={abierta} />
+                  </button>
+                </td>
               )}
               {conCasillas && (
                 <td className="px-3">
@@ -743,7 +785,7 @@ export function TablaProcedimientos({
                   {p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
                 </td>
               )}
-              <td className="px-3">
+              <td className={cn('px-3', fija && cn(fija, elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : 'bg-surface', detalle && 'transition-colors group-focus-within/fila:bg-surface-muted group-hover/fila:bg-surface-muted'))}>
                 <span className="flex items-center justify-end gap-1">
                   {grupos.length > 0 && (
                     <RowActionsMenu label={p.codigo}>
@@ -986,14 +1028,14 @@ export function VistaCaso({
               {/* Como red.dev: New Alternative Case y Move to piden filas marcadas y un encuentro en curso. */}
               <AyudaSi texto={!conEncuentro ? SIN_ENCUENTRO : 'Select procedures first.'} activo={!(planificando && conEncuentro && seleccion.length > 0)}>
                 <span>
-                  <Button disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
+                  <Button size="md" disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
                     New alternative case
                   </Button>
                 </span>
               </AyudaSi>
               <AyudaSi texto={SIN_ENCUENTRO} activo={planificando && !conEncuentro}>
                 <span>
-                  <Button disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
+                  <Button size="md" disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
                 </span>
               </AyudaSi>
               <RowActionsMenu label="this case">
@@ -1461,7 +1503,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 const activo = conEncuentroSeccion && seleccion.length > 0
                 return (
                   <AyudaSi key={t} texto={conEncuentroSeccion ? 'Select procedures first.' : SIN_ENCUENTRO} activo={!activo}>
-                    <span><Button disabled={!activo} onClick={f}>{t}</Button></span>
+                    <span><Button size="md" disabled={!activo} onClick={f}>{t}</Button></span>
                   </AyudaSi>
                 )
               })}

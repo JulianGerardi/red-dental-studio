@@ -5,6 +5,9 @@ import { aviso } from '@/components/ui/toaster'
 import { ExamFindingsProvider, ExamLayout, useFindingsEstado } from './ExamLayout'
 import { RegionConditionDrawer, type RegionConditionDraft } from './dental/RegionConditionDrawer'
 import { textoDescriptores } from './dental/DescriptorFields'
+import { Chip } from '@/components/ui/chip'
+import { BarraSeleccion } from '@/components/ui/barra-seleccion'
+import { useMedia } from '@/lib/media'
 
 const HOY = '05/14/2026'
 
@@ -35,6 +38,7 @@ export function RegionExamInterno<R extends string>({ examen, diagrama }: { exam
   const [pending, setPending] = useState<R[]>([])
   const [open, setOpen] = useState(false)
   const estado = useFindingsEstado()!
+  const tactil = useMedia('(pointer: coarse)')
 
   function alternar(region: R) {
     setPending((prev) => (prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]))
@@ -85,8 +89,16 @@ export function RegionExamInterno<R extends string>({ examen, diagrama }: { exam
       examen={examen} onCondicion={() => setOpen(true)}
       regiones={{ elegidas: pending, quitar: (r) => alternar(r as R), limpiar: () => setPending([]), tipo: examen === 'Extraoral' ? 'Extraoral' : 'Intraoral' }}
     >
-      <div className={cn('flex h-full flex-col justify-center p-6', TARJETA_PANEL, LIENZO_CHART)}>
-        {diagrama({ pending, active: [...activas] as R[], onToggle: alternar })}
+      <div className={cn('flex h-full flex-col gap-4 p-6', TARJETA_PANEL, LIENZO_CHART)}>
+        {/* Lo elegido a la vista, arriba del gráfico, en todos los anchos (clinical-mode.md, 2026-12-10). */}
+        <BarraSeleccion
+          titulo={pending.length ? `${pending.length} ${pending.length === 1 ? 'region' : 'regions'} selected` : undefined}
+          ayuda={`${tactil ? 'Tap' : 'Click'} a region to select it.`}
+          onLimpiar={() => setPending([])}
+        >
+          {pending.map((r) => <Chip key={r} removeLabel={`Remove ${r}`} onRemove={() => alternar(r)}>{r}</Chip>)}
+        </BarraSeleccion>
+        <div className="flex flex-1 flex-col justify-center">{diagrama({ pending, active: [...activas] as R[], onToggle: alternar })}</div>
       </div>
 
       <RegionConditionDrawer open={open} regions={pending} onRemoveRegion={(r) => alternar(r as R)} onClose={cerrar} onSave={guardar} />

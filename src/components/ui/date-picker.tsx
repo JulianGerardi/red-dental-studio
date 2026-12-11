@@ -139,7 +139,7 @@ export function MonthCalendar({
                 media === 'right' && 'rounded-none bg-[linear-gradient(to_right,transparent_50%,var(--color-accent)_50%)]',
                 media === 'left' && 'rounded-none bg-[linear-gradient(to_left,transparent_50%,var(--color-accent)_50%)]',
                 !extremo && sameDay(d, new Date()) && 'font-semibold text-dash-blue',
-                !extremo && !medio && fuera && 'text-muted-foreground opacity-50',
+                !extremo && !medio && fuera && 'text-ink-muted',
               )}
             >
               {media && <span aria-hidden className="absolute inset-0 rounded-md bg-primary" />}
@@ -185,7 +185,7 @@ export function AnioEditable({ month, onMonthChange, tope }: { month: Date; onMo
       }}
       onBlur={() => setTexto(String(anio))}
       onFocus={(e) => e.target.select()}
-      className="w-[52px] rounded-md border border-transparent px-1.5 py-0.5 text-center text-sm font-medium tabular-nums hover:border-line focus:border-dash-blue focus:outline-none"
+      className="w-[52px] rounded-md border border-transparent px-1.5 py-0.5 pointer-coarse:py-1.5 text-center text-sm font-medium tabular-nums hover:border-line focus:border-dash-blue focus:outline-none"
     />
   )
 }
@@ -238,7 +238,7 @@ export function DatePicker({
           disabled={disabled}
           className={cn(
             fechaTriggerClasses(variant),
-            !value && 'text-ink-faint',
+            !value && 'text-ink-muted',
             error && 'border-field-error focus-visible:border-field-error data-[state=open]:border-field-error',
             className,
           )}
@@ -285,7 +285,7 @@ export function NavBtn({
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={cn(
-        'border-input hover:bg-surface-muted hover:text-ink inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
+        'border-input hover:bg-surface-muted hover:text-ink relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[3px] pointer-coarse:after:-inset-y-[5px] inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
         hidden && 'invisible',
       )}
     >

@@ -38,9 +38,8 @@ export function useAnchoColumnas<T extends string>(base: Record<T, number>) {
     const scroll = header?.closest('[data-tabla-scroll]') as HTMLElement | null
     if (!header || !scroll) return Infinity
     const libre = scroll.clientWidth - header.getBoundingClientRect().width
-    const elastica = header.querySelector('[data-elastica]') as HTMLElement | null
-    if (!elastica || elastica === celda) return w0 + libre
-    const cede = Math.max(0, elastica.getBoundingClientRect().width - (parseFloat(getComputedStyle(elastica).minWidth) || 0))
+    const cede = [...header.querySelectorAll<HTMLElement>('[data-elastica]')].filter((e) => e !== celda)
+      .reduce((a, e) => a + Math.max(0, e.getBoundingClientRect().width - (parseFloat(getComputedStyle(e).minWidth) || 0)), 0)
     return w0 + libre + cede
   }
 
@@ -160,6 +159,8 @@ export function ManijaResize<T extends string>({
       role="separator"
       aria-orientation="vertical"
       aria-label={`Resize ${label} column`}
+      aria-valuenow={Math.round(estado.ancho(id) ?? 0)}
+      aria-valuemin={MINIMO}
       title={`Drag to resize ${label}${tocada ? ' · Double-click to reset' : ''}`}
       tabIndex={0}
       onPointerDown={(e) => estado.empezar(id, e)}

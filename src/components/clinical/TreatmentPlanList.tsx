@@ -59,7 +59,7 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
         <p className="truncate text-[11px] font-medium text-ink-muted">{p.grupo} · {p.procedimientos} procedures</p>
         <p className="group-hover:underline mt-1 text-[13px] font-bold text-dash-blue">{p.nombre}</p>
         <span className="mt-2.5 block"><BarraAvance valor={progreso} label={`${p.nombre} progress`} tono={cerrado(p) ? 'caido' : undefined} /></span>
-        <p className="mt-1.5 text-[11px] text-ink-faint">Overall completion: {progreso}% · {p.completados} of {p.procedimientos} completed</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">Overall completion: {progreso}% · {p.completados} of {p.procedimientos} completed</p>
       </div>
 
       <footer className="flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
@@ -83,7 +83,7 @@ export function PlanCard({ p, onAbrir, onEstimado }: { p: Plan; onAbrir?: () => 
 /** "All treatment ›": lleva a Treatment plan. Va en el encabezado del panel de planes (Overview y Treatment). */
 export function AllTreatment({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="text-dash-blue flex shrink-0 items-center gap-0.5 text-[12px] font-semibold hover:underline">
+    <button type="button" onClick={onClick} className="text-dash-blue relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2.5 flex shrink-0 items-center gap-0.5 text-[12px] font-semibold hover:underline">
       All treatment <ChevronRight className="size-3.5" />
     </button>
   )
@@ -98,7 +98,8 @@ export function TreatmentPlanList({ onAbrir, onEstimado, llena }: {
 }) {
   /* El Panel de la app; la lista scrollea adentro para no estirar la página hasta el doble del alto del odontograma. */
   return (
-    <Panel title="Treatment plan" controls={<AllTreatment onClick={() => onAbrir?.()} />} scroll className={cn(TITULO_PEGADO, 'max-h-[640px]', llena && 'lg:absolute lg:inset-0 lg:max-h-none')} bodyClassName="pt-0">
+    /* Apilado (tablet), las cards van de a dos y la caja muestra una fila y el asomo de la siguiente (clinical-mode.md, 2026-12-11). */
+    <Panel title="Treatment plan" controls={<AllTreatment onClick={() => onAbrir?.()} />} scroll className={cn(TITULO_PEGADO, 'max-h-[640px] sm:max-lg:max-h-[340px]', llena && 'lg:absolute lg:inset-0 lg:max-h-none')} bodyClassName="pt-0 sm:max-lg:[&>div]:grid sm:max-lg:[&>div]:grid-cols-2">
       {PLANES.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onAbrir?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
     </Panel>
   )

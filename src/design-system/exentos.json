@@ -18,7 +18,7 @@
   "components/dashboard/primitives.tsx#CuerpoConScroll": "El cuerpo del Panel con scroll interior (control scroll). Se ve en Modules / Dashboard / Panel and StatusPill, estado Scrolling body.",
   "components/patients/form.tsx#PersonaLineas": "Nombre + líneas de abajo de cada card de PersonSearchField (sugerencia o elegida). Se ve en Components / Fields, States → Person search.",
   "components/clinical/ExtraOralExam.tsx#ExtraOralExamInterno": "El examen en sí, una vez que hay `ExamFindingsProvider` (propio o heredado de ClinicalMode). Se ve en Modules / Clinical / ExtraOralExam.",
-  "components/patients/PacienteCampos.tsx#CuentaPortal": "La cuenta del portal ya vinculada, arriba de General en Edit Patient. Se ve en Screens / Parts / Patient modals → Edit Patient.",
+  "components/patients/PacienteCampos.tsx#CuentaPortal": "La cuenta del portal ya vinculada, al lado del nombre y el estado en Edit Patient. Se ve en Screens / Parts / Patient modals → Edit Patient.",
   "components/patients/RelationshipDialogs.tsx#AvisoCuentaDesactivada": "La línea de la cuenta que se desactiva, dentro de los pop ups de archivar y quitar Guardian. Se ve en Screens / Parts / Relationships → Archive — last guardian relationship.",
   "emails/Vista.tsx": "Página aparte para el backend (/emails/), fuera de la app: la vista previa de los mails. Se arma con piezas del design system; ver design-reference/figma/modulos/emails.md.",
   "emails/main.tsx": "Entrada de la página de mails (/emails/), sin interfaz propia.",
@@ -47,5 +47,6 @@
   "components/clinical/TreatmentPanel.tsx#Respuesta": "Interna de QuestionBlock: se ve en sus stories.",
   "components/clinical/TreatmentPlanList.tsx#BarraAvance": "Parte de PlanCard y de Progress en Treatment (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
   "components/clinical/TreatmentPlanList.tsx#AllTreatment": "Encabezado del panel de planes (Overview y Treatment, 2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
-  "components/ui/date-picker.tsx#PartesFecha": "Partes internas del trigger de DatePicker, DateFilter y DateField: se ven en sus stories."
+  "components/ui/date-picker.tsx#PartesFecha": "Partes internas del trigger de DatePicker, DateFilter y DateField: se ven en sus stories.",
+  "components/ui/tabs.tsx#TabsInterno": "El cuerpo de Tabs, que lo monta de nuevo cuando cambia su juego de pestañas. Se ve en las stories de Tabs."
 }

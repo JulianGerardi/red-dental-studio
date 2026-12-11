@@ -484,11 +484,13 @@ body { font-family: var(--font-sans); }
   --sidebar: 0 0% 12%;
 
   /* El azul de la guía para rellenos (blanco encima a 4,5:1); el texto azul, un tono más claro (text-dash-blue, abajo). */
-  --color-dash-blue: #357abd;
+  --color-dash-blue: #3474b5;
   --color-dash-blue-hover: #2f6ca8;
   --color-dash-blue-active: #2a6096;
   --color-dash-ring: #86a9d9;
   --color-dash-blue-glow: #4a86c8;
+  /* El texto del turno booked va en el azul de texto de oscuro, no en el de rellenos (accesibilidad.md). */
+  --color-appt-booked-fg: var(--color-dash-ring);
   --color-dash-name: #ededed;
   --color-dash-muted: #a3a3a3;
   --color-dash-delta: #5c5c5c;
@@ -747,10 +749,7 @@ body { font-family: var(--font-sans); }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(button, a):hover > .lucide-sparkles { animation: chispa 520ms var(--ease-fluido); }
-  /* Las cruces de cerrar giran un cuarto de vuelta con el mouse encima y se achican al apretar. */
-  .lucide-x { transition: transform var(--duracion-lenta) var(--ease-fluido); }
-  :is(button, a):hover > .lucide-x { transform: rotate(90deg); }
-  :is(button, a):active > .lucide-x { transform: rotate(90deg) scale(.8); transition-duration: var(--duracion-rapida); }
+  /* Las cruces de cerrar no se mueven: llevan el tooltip "Close" (README de figma, 22; Julián, 2026-12-10). */
   :is(button, a):hover .lucide-star { transform: rotate(-14deg) scale(1.1); }
   .lucide-star { transition: transform var(--duracion-rapida) var(--ease-fluido); }
   /* Botones con flecha →: avanza y vuelve mientras el mouse está encima (los de `anillo` no). */
@@ -762,6 +761,8 @@ body { font-family: var(--font-sans); }
 @layer components {
   .anillo { outline: 2px solid transparent; outline-offset: 0; }
   .anillo:not(:disabled):hover { outline-color: color-mix(in srgb, var(--anillo, var(--color-green)) 55%, transparent); outline-offset: 2px; }
+  /* Sin utilidad de foco propia (CC/TR del encuentro), el teclado ve el mismo trazo, entero (accesibilidad.md). */
+  .anillo:focus-visible { outline-color: var(--anillo, var(--color-green)); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     .anillo { transition: outline-color var(--duracion-media) var(--ease-fluido), outline-offset var(--duracion-media) var(--ease-fluido), background-color var(--duracion-rapida); }
   }
@@ -784,6 +785,13 @@ body { font-family: var(--font-sans); }
 @media (prefers-reduced-motion: no-preference) {
   .degradado-ia::before { transition: opacity var(--duracion-media) var(--ease-fluido); }
   .degradado-ia:hover::before { animation: degradado-corre 2400ms linear infinite; }
+}
+/* Con el dedo no hay hover: corre siempre (README de figma, 33; Julián, 2026-12-10). */
+@media (pointer: coarse) {
+  .degradado-ia::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .degradado-ia::before { animation: degradado-corre 2400ms linear infinite; }
+  }
 }
 
 /* Menú del paciente: mientras el azul del activo viaja, el texto del que llega pasa a blanco y el del que deja vuelve a
@@ -819,6 +827,12 @@ body { font-family: var(--font-sans); }
 @keyframes session-live {
   0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,.16), 0 0 0 0 rgba(30,152,80,.45); }
   50%      { box-shadow: 0 8px 24px rgba(0,0,0,.16), 0 0 14px 3px rgba(30,152,80,.55); }
+}
+/* El turno en curso de una sala (Rooms del Dashboard): un halo azul que sale del punto y se apaga, como session-live,
+   no un ping por fila. Ver dashboard.md, 2026-12-09. */
+@keyframes en-curso {
+  0%       { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-dash-blue) 55%, transparent); }
+  75%,100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-dash-blue) 0%, transparent); }
 }
 @keyframes tour-card-in {
   0%, 8%   { opacity: 0; transform: translateY(10px); }
@@ -903,10 +917,29 @@ body { font-family: var(--font-sans); }
   from { width: 0; }
   to   { width: 100%; }
 }
+/* Las cards de Appointments: entran en cascada; en cada ronda la de arriba se resalta, su Check in late y se va, y la
+   lista sube (login.md). */
+@keyframes login-fila-entra {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes login-fila-resalta {
+  0%, 100% { background-color: transparent; }
+  25%, 70% { background-color: var(--color-info-subtle); }
+}
+@keyframes login-check-in {
+  0%   { transform: none; box-shadow: 0 0 0 0 rgba(26,128,77,.45); }
+  20%  { transform: scale(.94); }
+  45%  { transform: scale(1.04); }
+  100% { transform: none; box-shadow: 0 0 0 8px rgba(26,128,77,0); }
+}
+@keyframes login-fila-sale {
+  from { grid-template-rows: 1fr; opacity: 1; transform: none; }
+  to   { grid-template-rows: 0fr; opacity: 0; transform: translateX(-12px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   [class*="tour-"], [style*="tour-"], [style*="coach-spotlight"],
-  [style*="col-hint"], [class*="col-grip-in"], [class*="login-barra"], [class*="login-aviso-ciclo"], [class*="login-deriva-lenta"], [class*="confibot-sheen"] {
+  [style*="col-hint"], [class*="col-grip-in"], [class*="login-barra"], [class*="login-fila-"], [class*="login-check-in"], [class*="login-aviso-ciclo"], [class*="login-deriva-lenta"], [class*="confibot-sheen"] {
     animation: none !important;
   }
 }
@@ -997,3 +1030,16 @@ body { font-family: var(--font-sans); }
   .fondo-clinico:has(> .entrada-puntos) > .contenido-clinico { animation: entrar-clinico 700ms var(--ease-fluido) 2350ms backwards; }
 }
 
+
+/* Tira con scroll de costado: degradé del lado donde quedan pestañas (lib/tiraDeslizable; README, Responsive · tablet). */
+@layer components {
+  .tira-desliza { scrollbar-width: none; }
+  .tira-desliza::-webkit-scrollbar { display: none; }
+  .tira-desliza:is([data-desborde-izq], [data-desborde-der]) {
+    --tira-fundido: linear-gradient(to right, var(--tira-ci, #000), #000 var(--tira-fi, 0px), #000 calc(100% - var(--tira-fd, 0px)), var(--tira-cd, #000));
+    -webkit-mask-image: var(--tira-fundido);
+    mask-image: var(--tira-fundido);
+  }
+  .tira-desliza[data-desborde-izq] { --tira-ci: transparent; --tira-fi: 48px; }
+  .tira-desliza[data-desborde-der] { --tira-cd: transparent; --tira-fd: 48px; }
+}

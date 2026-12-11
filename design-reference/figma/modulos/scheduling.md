@@ -880,3 +880,185 @@ el Dashboard. Detalle en `dashboard.md` (2026-11-26).
 Sin historia de Jira: regla transversal del Filter (README, *Regla: el Filter, siempre a la izquierda con el
 buscador*). La barra queda Filter + ‹ Today › y el período a la izquierda, y Day / Week / Month + Status legend en la otra
 punta. El panel de View se abre alineado al borde izquierdo del botón.
+
+## Carga máxima (2026-12-04)
+
+En carga máxima (con la que arranca la app), `/scheduling` usa `EVENTOS_MAXIMOS` (`calendar-data.ts`): de dos semanas antes a dos después de la fecha de la
+demo, 65 turnos por día hábil, 5 a la vez (Operatory 1-5) cada 45 min de 8 a 17. Lo que muestra:
+
+- **Day y Week:** los turnos simultáneos iban todos a `left-1 right-1`, uno encima del otro; se veía 1 de cada 5.
+- **Month:** la celda no tenía tope y dibujaba los 65; la página medía ~7.700px.
+
+### Simultáneos lado a lado y "+N", como Google Calendar (2026-12-04)
+
+Julián: "en el día podés tener más appointments, la lógica es un poco como hace Google Calendar", y con los cinco lado a
+lado en Week: "es un caos, ponele un +2 como se suele hacer".
+
+- `lugaresSolapados` (`CalendarViews.tsx`) arma grupos de turnos que se pisan y los reparte en columnas: el que empieza
+  antes (y, si empiezan juntos, el más largo) va a la izquierda, y cada uno se estira a la derecha mientras no choque.
+  Un turno sin solapados sigue a todo el ancho.
+- **Tope por ancho:** cada turno lado a lado mide por lo menos 60px (`ANCHO_MIN`). Si el grupo no entra, se ven las
+  primeras columnas y el resto va a un "+N" de 28px a la derecha, del alto de lo que esconde. Week (1440px): 2 y "+3";
+  Day: los 5 enteros.
+- **Month:** 3 renglones por celda (`TOPE_MES`); con más, 2 turnos y "+N more".
+- **El "+N"** abre un popover con los turnos (en Month, el día entero) como filas con hora, nombre y estado; tocar uno
+  abre su detalle, como tocarlo en la grilla. La agenda de la demo no llega al tope (2 por día como mucho).
+
+## El turno abierto se marca (2026-12-04)
+
+Julián: "cuando abro un appointment y veo el detalle, no sé de qué appointment viene cuando son varios". Mientras el
+detalle está abierto, su turno va **pleno en el color de texto de su estado, con letra blanca y sombra** (como Google
+Calendar), en Day, Week y Month (`TurnoCalendario`, `seleccionado`). El celeste de *Seleccionado*
+(`TARJETA_SELECCIONADA`) se probó primero y no sirve acá: es casi el mismo color que el fondo de Booked (#e8ecf7 contra
+#e8eef8). Si el turno está escondido en un "+N", el "+N" queda en azul pleno (`SELECCIONADO`) y el detalle se abre pegado
+a él, que es lo que queda a la vista al cerrarse la lista; en la lista, el turno abierto va pleno.
+
+## Celular como Google Calendar y turnos alineados (2026-12-04)
+
+Pedido de Julián: que en celular la experiencia sea la de Google Calendar y que los turnos queden alineados.
+
+- **Barra en dos renglones parejos (< 768 px).** Antes eran cuatro renglones de anchos distintos (Filter, fecha, vista,
+  leyenda). Ahora: la fecha arriba y abajo Filter, Day / Week / Month y la leyenda. Los dos renglones van de punta a
+  punta, alineados con New appointment y la grilla: la fecha se estira (`DateNav fullWidth`, la flecha a la punta) y
+  Day / Week / Month ocupa lo que queda entre Filter y la leyenda (`Tabs fullWidth`). La leyenda queda
+  sólo con el ícono (el nombre sigue para el lector de pantalla) y su panel se abre hacia la izquierda para no salirse
+  de la pantalla.
+- **La semana entra entera, sin scroll de costado.** Siete columnas de ~40 px con el día centrado y más chico. Un turno
+  solo muestra el nombre partido en renglones (sin hora, como Google Calendar). Los que se pisan no entran al lado de un
+  "+N": van a una **pila** del ancho de la columna con la cantidad y un punto por estado (los primeros tres); al tocarla
+  abre la misma lista del "+N". En tablet sigue el ancho mínimo de 760 px con scroll.
+- **Day en celular:** la hora va sin AM/PM cuando el turno es angosto ("08:00" en vez de "08:00 …").
+- **Month en celular:** hasta cuatro puntos por día; con más, tres y "+N", para que la celda no se estire con la agenda llena. La lista del
+  día elegido va en caja con scroll interno (`ui/show-more`, *Listas largas*).
+- **Turnos lado a lado del mismo ancho.** El último de cada grupo medía 2 px más que el resto (69 y 71 px); ahora cada
+  lugar mide lo mismo y el aire de 2 px va entre todos. El texto del turno arranca arriba, a la altura de su hora, y no
+  centrado en los turnos largos.
+- **En la hoja del celular, la barra de estado va arriba** (Julián). La ficha anclada al bloque la sigue llevando al
+  costado; la hoja sale de abajo a todo el ancho y ahí el color se lee mejor como borde superior. 3 px, el mismo color.
+
+## Check in como en red: botón partido según el estado (2026-12-04)
+
+Lo pidió Julián ("fijate cómo está en red el tema del check in"). red.dev no cargó datos (error del backend de dev:
+*Field 'effectivePermissions' doesn't exist on type 'Query'*), así que la lógica sale del código de la pantalla.
+
+- **Cómo es en red.** Un botón partido a lo ancho: la acción que sigue y, en la ⌄ ("More options"), el resto. Proposed:
+  **Booked**, menú Cancel y Waiting list. Booked: **Check In**, menú Cancel y No Show. Check-in: **Cancel**, sin menú.
+  In progress: Check Out sólo con el encounter cerrado. Cancel se apaga cuando el turno ya arrancó ("Cancellation is
+  disabled after the appointment has started."). Cancel, No Show y Waiting list piden confirmación.
+- **Acá.** `AccionDelTurno` (botón + `DropdownMenu` con los ítems de `RowActionsItems`) a la derecha de Delete, del mismo
+  ancho. Color de la acción como en el resto de la app (Julián eligió esto sobre el azul de red): Booked azul, Check in
+  verde, Cancel rojo. Cancel con motivo y No-show usan las mismas preguntas que el Dashboard; Waiting list, el texto de
+  red. El estado cambia en la grilla y el detalle queda abierto con la acción que sigue; Waiting list saca el turno de la
+  grilla y lo suma a la lista de espera del panel. "Ya arrancó" se mide contra Today de la agenda (FECHA_ANCLA) a la
+  hora del reloj.
+- **Sin acción:** In progress (el encounter siempre figura abierto), Fulfilled, No-show y Cancelled; queda sólo Delete.
+
+Anomalía de red: en el `default` del switch, Cancelled también mostraría Check Out. No se copia.
+
+**Revisión contra las reglas de acciones (2026-12-05, Julián: "fijate que las actions cumplan la regla").** Contra
+"botoneras por entidad y estado", "menú ⋮ estándar" y "el tacho va en rojo" del README:
+
+- Check in y Cancel toman variante y trazo de `ACCION_TURNO` / `ANILLO_TURNO` del Dashboard (antes, copiados a mano).
+- **No-show gris hasta la hora del turno**, con *Available once the appointment time has passed.*, como en el ⋮ del
+  Dashboard (antes siempre habilitado).
+- El trazo del hover (`anillo`) rodea las dos mitades del botón partido; antes sólo aparecía sin menú.
+- Escape o clic que cierra la ⌄ ya no cierra también el detalle (se avisa un tick después, como la pregunta de borrar).
+- Cumplían: ítems por `RowActionsItems` (título *Actions*, 13 px, ícono gris, No-show y Cancel rojos al final, Cancel
+  último), ancho 200–280, Cancel gris con motivo después de la hora, Delete `secondary` + `BOTON_BORRAR`, la línea
+  `border-white/30` entre mitades (la de `ui/date-nav` sobre azul) y las mismas preguntas y avisos del Dashboard.
+
+e2e en `tests/scheduling-acciones.e2e.ts`.
+
+## La pila queda abierta mientras se ve un turno; la fecha como en el Dashboard (2026-12-05)
+
+Julián, con un video del celular: al tocar un turno de una pila (el "5" de la semana, el "+N") la lista se cerraba y, al
+cerrar el detalle, había que volver a abrirla. *"Debería quedar activo ese que toqué… en desktop, que el detalle salga
+al costado, así no pierdo visión de lo que apreté y dónde estoy."*
+
+- **La lista del `MasTurnos` sigue abierta** con el turno abierto marcado (`seleccionado`). Escape y el clic afuera
+  cierran primero el detalle y dejan la lista; con otro Escape o tocando la pila se cierra la lista.
+- **En escritorio el detalle sale al costado de la lista**, a la altura de la fila tocada: se ancla a un rect con el
+  ancho de la lista y el alto de la fila (`onAbrir` acepta `HTMLElement | DOMRect`). En celular sigue la hoja de abajo;
+  al cerrarla queda la lista donde estaba.
+- **`DateNav` sin `fullWidth`** en celular: del ancho de su contenido, como en el Dashboard (Julián lo marcó estirado).
+  Day / Week / Month siguen a lo ancho en su renglón.
+
+e2e en `tests/scheduling-acciones.e2e.ts` (con la carga máxima, que es la que arma pilas).
+
+## El turno suma provider y room si entran (2026-12-07)
+
+Julián, con una captura de red (un turno de 1 h con la hora, el paciente, el provider y el motivo): *"si entra
+información yo pondría también el provider o room"*.
+
+- **`TurnoCalendario` (bloque) suma el provider y, debajo, el room**, en 10 px gris (`text-ink-muted`; blanco al 70 %
+  con el turno seleccionado). Cada renglón aparece sólo si entra entero: el bloque es contenedor de tamaño
+  (`container-type: size`) y cada dato tiene su consulta por alto. Con `HOUR_PX` 63: 30 y 45 min quedan como estaban
+  (hora y nombre); desde 1 h, el provider; desde ~1 h 15, también el room. Si el bloque es angosto (<48 px, la semana
+  del celular), ninguno.
+- **Room en vez del motivo de red:** lo pidió Julián (provider o room). El motivo sigue en el detalle.
+
+**Segunda vuelta (2026-12-07, Julián: "debería estar también cuando hay varios appointments, ahora no se ve").** Con la
+agenda llena (Abril) los turnos son de 45 min (47 px) y sólo entraban hora y nombre.
+
+- Hora, nombre, provider y room van en renglones de 13 px (`leading-[13px]`): en 45 min entran los tres primeros sin
+  tocar el padding; desde 1 h, también el room.
+- Umbrales: provider con ≥38 px de alto útil, room con ≥51 px (1 px menos que la cuenta, porque el alto se redondea al
+  píxel en celular), y ≥40 px de ancho útil: en el Day del celular (47,5 px) el provider entra truncado; en la semana
+  del celular (18 px), no.
+- **Month y listas (Julián: "le agregaría también cuando está en month").** El chip del mes pasa a dos renglones: hora a
+  la izquierda y, en una columna, el nombre y el provider debajo (10 px gris). Con eso la celda del escritorio queda más
+  alta (dos chips + "+N more", como antes). La fila (lista del día en el celular y lista del "+N") suma el provider
+  debajo del nombre, en 11 px gris. Room sólo en los bloques de Day y Week.
+
+
+## CON-3698 · Detalle del turno: la visita linkeada, como botón al Edit (2026-12-09)
+
+Julián: *"en la parte de scheduling dice visit 1 y 2 procedure ... por ahí deberíamos agregar ese botón"*. En red, el
+detalle de un turno con visita del plan linkeada suma, debajo de provider, room, motivo y encounter, una caja gris con
+ícono de calendario, "Visit 1", el caso ("testing betsy") y un chip "3 procedures" (de 33 turnos de noviembre, 5 la
+tenían). En red no hace nada al tocarlo; su Edit tiene el paso 2 "Link to treatment plan visit". CON-3698 ("Linked visit
+en el calendario", epic CON-3600) no tiene descripción.
+
+- **Decisión de Julián: botón al Edit.** Abre Edit Appointment en la pestaña *Treatment plan* con esa visita elegida
+  (`visitaInicial`). En Fulfilled, No-show y Cancelled se ve igual pero sin flecha, `aria-disabled`, y avisa lo mismo que
+  el lápiz (`BLOQUEO_EDITAR`).
+- Misma caja gris que la hora del turno; "Visit N" y el chip `Pill` info en el primer renglón, el caso abajo a todo el
+  ancho (con el chip al lado se cortaba "Comprehensive Im…").
+- Datos de ejemplo: `visita` en el turno (`'v1'`…, las visitas de New Appointment, ahora exportadas con `PLANES`); el caso
+  es la terapia del plan. Noah James Smith (Booked) trae Visit 3 y Elias Aguirre (Fulfilled) Visit 1; en las agendas por
+  clínica, uno de cada cuatro turnos. Editar el turno conserva su visita.
+- CON-3602, la visita linkeada en el Dashboard: ver dashboard.md (2026-12-09).
+
+## Detalle del turno: la visita linkeada como card interna (2026-12-09)
+
+Julián: no le gustó cómo se veía "Visit 3 · 3 procedures" en el detalle (caja gris con la pill azul). Ahora es una
+`TARJETA_INTERNA` con la caja de ícono (`CAJA_ICONO`, como un documento linkeado), *Visit N* en negrita con el conteo en
+gris a la derecha, el caso abajo y la flecha. Al pasar el mouse, el anillo azul (`anillo`) en vez del fondo gris.
+
+- Se distingue de la caja gris del horario, que es un dato y no se toca; ésta es un objeto que se abre.
+- El conteo deja de ser pill, como en la ficha del Dashboard: una pill marca un estado, y esto sólo cuenta.
+- Cerrado: sin flecha ni anillo y con `cursor-not-allowed`; sigue avisando como el lápiz.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 con toque (agenda llena de Abril). Day y el iPad horizontal ya se leían
+bien; lo que se corrigió es del iPad vertical y del dedo:
+
+- **Nombre entero en los turnos angostos.** En Week a 820 el bloque mide 63 px y mostraba *Elias S…* y *Dr. Elen…*; en
+  Month, *Elias …*. Sin mouse no hay forma de leer el resto. Con `pointer: coarse`, un bloque de 40 a 76 px útiles (y
+  alto para tres renglones) y un chip de menos de 90 px parten el nombre en dos renglones y sacan el provider, que no
+  entraba entero (regla del 2026-12-07: cada renglón aparece sólo si entra). Nombres cortados en Week a 820: de 65 a 7
+  (apellidos largos). Con mouse no cambia: en el escritorio Julián pidió el provider aunque el bloque sea angosto.
+  Julián lo confirmó el mismo día ("Dejalo así").
+- **La columna de horas queda fija** al deslizar la semana de costado (`sticky left-0`, también el hueco de la
+  cabecera): antes se iba con el scroll y no se sabía a qué hora correspondía cada fila.
+- **Month sin scroll de costado en tablet:** el mínimo baja de 700 a 636 px; a 820 la grilla se movía 12 px y a 768, 64.
+- **"+N more" del mes** mide 32 px de alto con el dedo (22 con mouse).
+- **Detalle del turno:** el lápiz usa `AREA_TOQUE` (36 px) y los ítems de *More options* miden 40 px (README, *Tablet
+  táctil · Menús con el dedo*).
+
+Sin cambios: la semana a 820 sigue con mínimo de 760 px y 72 px de scroll (con menos, cada columna cae a la pila del
+celular y se pierden los nombres); el "+N" de Week mide 28 px de ancho. Sin probar: arrastrar un turno para
+reprogramarlo (`draggable` de HTML5; el toque emulado no lo dispara, necesita un iPad real). La alternativa con el dedo
+es *Edit appointment*.
+

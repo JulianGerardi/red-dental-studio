@@ -251,6 +251,23 @@ Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con
     (`pageSizeOptions`), `reorder` (manija para
     reordenar arrastrando o con ↑ ↓; Insurance), filas clickeables con teclado
     (Billing) y filas que crecen si una celda tiene dos líneas.
+    **Anchos (2026-12-02):** como una tabla HTML, cada columna mide lo de su
+    contenido más largo y lo que sobra se reparte igual entre los huecos que
+    separan las columnas (mitad de cada lado), así el espacio entre contenidos
+    es el mismo aunque una columna esté alineada a la derecha (Locations,
+    2026-12-03). Si falta lugar, cada columna baja hasta su contenido y sólo se
+    achica la que no tiene `width`, hasta 160 px; una columna arrastrada a mano
+    queda fija. Rige para todas las tablas de la app, con
+    `lib/columnasParejas.ts`: `DataTable` y Ledger (`useContenidoColumnas`;
+    en Ledger, si falta lugar, cede cada columna en proporción a lo que le sobra
+    sobre su encabezado) y las tablas armadas con CSS grid (`useGridParejo`:
+    filas con `data-fila-pareja` y plantilla `grid-cols-[var(--cols,…)]`; hoy
+    Fee schedules, Compare fees, Predeterminations, Payment table, historial de
+    consentimientos, ROS/Physical y Execution history). Quedan fuera las tablas
+    de formulario, donde el campo llena la celda (Ranges, Deductibles, Benefits,
+    Coordination, Fee by location, Location numbers), Exceptions (texto que
+    baja de renglón) y las `<table>` nativas (Treatment plan, Estimate, detalle
+    del Ledger), que el navegador ya reparte por contenido.
     **Estados:** `loading` (filas grises con la forma de las columnas),
     `error` (motivo + *Try again*), `disabled` (toda la tabla de sólo lectura, al
     60%) e `isRowDisabled` (filas atenuadas, sin casilla ni menú; *seleccionar
@@ -1636,3 +1653,31 @@ de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
   `focus:**:` del ítem le daba color a los trazos, que usan `currentColor`), el resalte animado (`ResalteDeMenu`) se
   posaba sobre él y, como el `TooltipTrigger` le cambia el `data-slot`, perdía el espaciado y la letra de los demás ítems.
   Ahora queda gris entero, sin fondo al pasar y alineado (*FindingActionsMenu › Treated blocked*).
+
+## Permisos: Patterns / Permissions y los estados con motivo (2026-12-09, CON-4218, CON-4131, #366)
+
+- **Patterns / Permissions** (`guias/PatternPermissions.stories.tsx`): la regla de `README.md`, "Regla: permisos", como
+  página de guía. Reglas (sin dato se permite, apagado y nunca escondido, el motivo es la frase del backend, aviso
+  arriba en una ficha o pantalla, nada de avisos mientras carga, el ⋮ pide al abrirse, el contexto también apaga), las
+  seis variantes de la guía con dónde están y con qué pieza, ejemplos vivos (New referral, Export CSV, Add Procedure,
+  los dos switches de Settings › Ledger, el ⋮ que carga, los tres avisos y Save apagado), la tabla de Locations del
+  mock para probarlo y dos Do / Don't.
+- *Components / Actions / Buttons*: `motivo` en Controls y la columna *Disabled with reason* en States.
+- *Components / Forms and input / Switch*: fila *Disabled with reason* en States (sin permiso y tipo del sistema).
+- *Components / Actions / RowActionsMenu*: entidad *Referral (no permission)*, la muestra *Without permission* en States,
+  la parte *Loading permissions* y la story *Loading permissions* (`cargar` que no resuelve y un `play` que toca el ⋮,
+  para ver el spinner). Con esto `ds:check` deja de marcar `row-actions-menu.tsx: loading`.
+- *Components / Overlays / Tooltip*: story *Disabled with reason* con `ConMotivo`, la pieza que comparten Button, Switch
+  y Save.
+- Lo mismo en cada módulo y pantalla que tocó el #366, para que el estado sin permiso se vea donde se usa (2026-12-09):
+  `src/design-system/sede.tsx` (`EnSede`) monta una story en otra Location y vuelve a Abril al salir; como los permisos son
+  globales, esas stories van en su propio iframe (`inline: false`). *Modules / Clinical / Lab order, Prescription and Referral*:
+  story *Without permission* (Riverside Care: New apagado, ⋮ que carga y apaga, New referral con *Access denied*, Pending con
+  *Update permission denied*) y los dos avisos nuevos en States. *Modules / Clinical / ExamLayout*: *Without permission*
+  (Add Procedure apagado). *Modules / Dashboard / Waiting room and task menu*: *Task menu · without permission*. *Modules /
+  Patients / Form layout*: *Footer · Save disabled with reason*. *Components / Text and data display / Tables*: bloque
+  *Loading row permissions* en States (`rowActionsLoad`) y la fila *Row actions* de Specs. *Modules / Ledger / Ledger drawers
+  parts*: *Title actions · without permission*. *Screens / Parts / Billing*: *Export CSV · without permission*. *Modules /
+  Layout / LocationSelector*: descripción (cambiar de Location vuelve a pedir los permisos). *Screens*: `pantallaEn(ruta, sede)`
+  y las variantes *PatientLedgerWithoutPermission*, *PatientLedgerPermissionsError* (fail closed), *BillingWithoutExport*,
+  *SettingsMyAccountReadOnly* y *SettingsLedgerOptionsWithoutPermission*.

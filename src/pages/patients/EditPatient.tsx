@@ -4,7 +4,7 @@ import { PageTitle } from '@/components/ui/page-title'
 import { FormFooter } from '@/components/patients/form'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import {
-  CamposContacto, CamposDemography, CamposDireccion, CamposGeneral, duplicadoDe, useFormPaciente,
+  CamposContacto, CamposDemography, CamposDireccion, CamposGeneral, CuentaPortal, duplicadoDe, useFormPaciente,
 } from '@/components/patients/PacienteCampos'
 import { DrawerSection, useEnDrawer } from '@/components/ui/drawer'
 import { Card } from '@/components/settings/primitives'
@@ -30,7 +30,7 @@ export function Section({ title, children }: { title: string; children: React.Re
 
 /* Edit Patient con el formato de la ficha de un empleado (Settings → Employees): una sola pantalla, sin pestañas, con la
    foto editable, el nombre y su estado arriba, y General, Contact, Address y Demographic en cards apiladas (CON-1329).
-   Sin Guardian ni el buscador de personas: la edición no vincula a nadie. Un solo Save Changes; si falta algo, lleva al
+   Sin Guardian ni el buscador de personas: la edición no vincula a nadie. Un solo Save; si falta algo, lleva al
    campo. Cuelga de la tabla: migas, Cancel y Save vuelven a Patients. Ver patients.md, 2026-11-18. */
 /* `pacienteId` es para Storybook: abrir la pantalla con un paciente sin pasar por la ruta. */
 export default function EditPatientPage({ pacienteId = 'john-smith' }: { pacienteId?: string }) {
@@ -67,12 +67,13 @@ export default function EditPatientPage({ pacienteId = 'john-smith' }: { pacient
       <div className="mt-4 flex flex-col gap-4">
         {duplicado && <Alert tone="danger" title={duplicado}>Check the name and email, or find the existing patient in the list.</Alert>}
         <Card>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <EditableAvatar foto={foto} iniciales={(fila?.initials ?? nombre.split(' ').map((p) => p[0]).join('')).toUpperCase()} onChange={setFoto} label={nombre} size={56} />
             <span className="min-w-0">
               <span className="block truncate text-xl font-bold text-ink">{nombre}</span>
               <Pill tone={estado === 'Active' ? 'success' : 'neutral'} className="mt-1">{estado}</Pill>
             </span>
+            {portalVinculado && <span className="sm:ml-auto"><CuentaPortal /></span>}
           </div>
           <h2 className="mt-5 mb-4 text-sm font-bold text-ink">General information</h2>
           <CamposGeneral {...comunes} portalVinculado={portalVinculado} />
@@ -82,7 +83,7 @@ export default function EditPatientPage({ pacienteId = 'john-smith' }: { pacient
         <Card title="Demographic information"><CamposDemography {...comunes} /></Card>
       </div>
       <div className="mt-4 flex justify-end gap-3">
-        <FormFooter onCancel={volver} onSave={guardar} saveLabel="Save changes" />
+        <FormFooter onCancel={volver} onSave={guardar} />
       </div>
     </div>
   )

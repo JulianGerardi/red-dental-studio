@@ -67,6 +67,7 @@ una al lado de la otra.
 | ⚙️ Settings — Billing & Ledger | `7:19` | `settings-billing.mjs` | `settings-billing.md`, `settings-ledger.md` |
 | 🔔 Notifications | `7:20` | `notifications.mjs` | `notifications.md` |
 | ❓ Help | `7:21` | `help.mjs` | `help.md` |
+| 🔒 Permissions | `1073:4` | `permissions.mjs` | `figma/README.md` ("Regla: permisos") |
 | 📧 Email | `138:4` | `emails.mjs` | `emails.md` |
 | 📄 PDFs | `597:4` | `pdfs.mjs` | `pdfs.md` |
 
@@ -325,3 +326,13 @@ pintaba entera: todas las pestañas salían azules.
   de las otras pantallas de su flujo, que es la misma. Las listas de una sola pestaña (*Medications*) ya se veían bien.
 - 🔔 Notifications se había corregido antes de otra forma: la pestaña elegida tomó el relleno y los textos de la capa, y
   la capa se borró. Se ve igual. La próxima recaptura la deja como las demás.
+
+2026-12-09 (permisos, #366; CON-4218, CON-4131): página nueva **🔒 Permissions** (`1073:4`, después de ❓ Help), porque la
+regla cruza módulos. 5 flujos y 10 pantallas (`flujos/permissions.mjs`): Referral (New, el ⋮ y la ficha de sólo lectura),
+Add Procedure, el Ledger del paciente, Export CSV de Billing y Settings (Account de sólo lectura y los switches del Ledger,
+con *Insurance Write-off* del sistema). Dos cosas del proceso:
+
+- **Los permisos dependen de la Location y recargar vuelve a Abril:** cada flujo abre `/`, elige la Location desde el
+  selector (`sede()`) y navega sin recargar (`ir()`, `pushState`). El motivo se captura con `hover` sobre lo apagado: el
+  tooltip entra porque es un elemento aparte.
+- Capturado contra el worktree (`APP_URL=http://localhost:5213`), Liberation Mono pasado a Roboto Mono antes de subir.

@@ -77,14 +77,14 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
           {sinLeer && <span className="sr-only"> (unread)</span>}
         </span>
         <span className={cn('mt-0.5 block text-[13px] leading-snug transition-colors duration-(--duracion-media)', sinLeer ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-faint">
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-muted">
           <span>{haceCuanto(n.hace)}</span>
           {n.autor && <><span aria-hidden>·</span><span>{n.autor}</span></>}
           <span aria-hidden>·</span>
           <span className="font-medium text-dash-blue group-hover:underline">{n.accion}</span>
         </span>
       </button>
-      <span className="mt-1 flex shrink-0 items-center sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      <span className="mt-1 flex shrink-0 items-center sm:pointer-fine:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
         <Accion label={sinLeer ? 'Mark as read' : 'Mark as unread'} icon={sinLeer ? Eye : EyeOff} onClick={() => onMarcar(n, sinLeer ? 'read' : 'unread')} />
       </span>
     </li>

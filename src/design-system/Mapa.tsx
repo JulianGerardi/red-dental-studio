@@ -86,7 +86,7 @@ export function Mapa({ buscador = true }: { buscador?: boolean }) {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Find a page: button, sidebar, ledger…"
           aria-label="Find a page"
-          className="h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
+          className="h-9 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:border-dash-blue focus:outline-none"
         />
       </div>}
       {SECCIONES.map((s) => {

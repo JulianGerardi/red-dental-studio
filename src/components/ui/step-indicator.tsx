@@ -29,7 +29,7 @@ export function Insignia({ estado, numero, label = 'Step', alinear = 'centro', s
     : estado === 'active' ? cn('bg-dash-blue', encender && 'motion-safe:animate-[paso-activo_420ms_var(--ease-fluido)_both]')
     : 'bg-line-strong'
   const retraso = encender && sentido === 1 ? `${LLEGADA}ms` : undefined
-  const color = estado === 'complete' ? 'text-dash-ok-fg' : estado === 'active' ? 'text-dash-blue' : 'text-ink-faint'
+  const color = estado === 'complete' ? 'text-dash-ok-fg' : estado === 'active' ? 'text-dash-blue' : 'text-ink-muted'
   return (
     <div className="relative flex shrink-0 flex-col items-center gap-1">
       {/* Con label '' va sola, sin el renglón del rótulo (los pasos de Progress en Treatment). */}

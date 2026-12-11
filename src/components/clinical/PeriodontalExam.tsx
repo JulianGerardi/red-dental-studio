@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChartColumn, Check, Plus, X } from 'lucide-react'
+import { ChartColumn, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LIENZO_CHART, TARJETA_PANEL } from '@/lib/estilos'
 import { Alert } from '@/components/ui/alert'
@@ -55,6 +55,17 @@ function Resumen() {
   )
 }
 
+/* La grilla de la librería sólo trae `title`: cada campo recibe su nombre con el diente (design-reference/accesibilidad.md). */
+const CAMPOS_PERIO: Record<string, string> = { pd: 'Probing depth', gm: 'Gingival margin', bop: 'Bleeding on probing', kg: 'Keratinized gingiva', mobility: 'Mobility' }
+function etiquetarPerio(raiz: HTMLElement) {
+  raiz.querySelectorAll('main').forEach((m) => m.setAttribute('role', 'presentation'))
+  for (const el of raiz.querySelectorAll<HTMLElement>('[id^="perio-fg-"]:is(input, select):not([aria-label])')) {
+    const [, , campo, diente] = el.id.split('-')
+    const sitio = campo === 'kg' || campo === 'mobility' ? '' : ` ${el.title}`
+    el.setAttribute('aria-label', `${CAMPOS_PERIO[campo] ?? el.title}${sitio}, tooth ${diente}`)
+  }
+}
+
 export function PeriodontalExam() {
   const [lienzo, setLienzo] = useState<HTMLDivElement | null>(null)
   const [examenes, setExamenes] = useState(listaExamenes)
@@ -93,12 +104,13 @@ export function PeriodontalExam() {
       const cuerpos = [...bloque.querySelectorAll<HTMLElement>('.perio-tabs-cuerpo')]
       const visible = cuerpos.find((c) => c.offsetHeight > 0)
       if (!visible) return
-      if (window.innerWidth < 1024) { cuerpos.forEach((c) => c.style.removeProperty('max-height')); return }
+      /* Con el dedo tampoco: scrollea la página, no una caja chica (clinical-mode.md, 2026-12-11). */
+      if (window.innerWidth < 1024 || window.matchMedia('(pointer: coarse)').matches) { cuerpos.forEach((c) => c.style.removeProperty('max-height')); return }
       const sobra = bloque.offsetHeight - altoDental(bloque.offsetWidth)
       const alto = `${Math.max(160, Math.round(visible.offsetHeight - sobra))}px`
       cuerpos.forEach((c) => { if (c.style.maxHeight !== alto) c.style.maxHeight = alto })
     }
-    const pedir = () => { clearTimeout(pedido); pedido = setTimeout(ajustar) }
+    const pedir = () => { clearTimeout(pedido); pedido = setTimeout(() => { ajustar(); etiquetarPerio(bloque) }) }
     const ro = new ResizeObserver(pedir)
     ro.observe(bloque)
     const mo = new MutationObserver(pedir)
@@ -136,8 +148,8 @@ export function PeriodontalExam() {
 
         {borrador && (
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="md" onClick={cancelar}><X /> Cancel</Button>
-            <Button size="md" onClick={guardar}><Check /> Save measures</Button>
+            <Button variant="secondary" size="md" onClick={cancelar}>Cancel</Button>
+            <Button size="md" onClick={guardar}>Save</Button>
           </div>
         )}
       </div>

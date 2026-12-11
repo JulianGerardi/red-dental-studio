@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ShowMore, SHOW_MORE_ALTO } from './show-more'
+import { ShowMore } from './show-more'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
 import { OperatoryCard } from '@/components/dashboard/OperatoryCard'
 import { DIA_CARGADO } from '@/components/dashboard/dashboard-data'
@@ -16,7 +16,7 @@ const filas = (n: number) => (
   </ul>
 )
 
-type Args = { total: number; limit: number; enCaja: boolean }
+type Args = { total: number; limit: number }
 
 const meta = {
   title: 'Components/Text and data display/Show more',
@@ -38,11 +38,10 @@ const meta = {
       },
     },
   },
-  args: { total: 20, limit: 5, enCaja: false },
+  args: { total: 20, limit: 5 },
   argTypes: {
     total: { control: { type: 'range', min: 0, max: 35 }, description: 'Cuántos ítems hay.' },
     limit: { control: { type: 'range', min: 1, max: 12 }, description: 'Cuántos se ven cerrado. Si el total no lo pasa, no hay botón.' },
-    enCaja: { control: 'boolean', description: 'Abierta mide lo mismo que cerrada y scrollea adentro (el panel no crece).' },
   },
 } satisfies Meta<Args>
 
@@ -53,7 +52,7 @@ const sinControles = { controls: { disable: true } }
 export const Playground: Story = {
   render: (a) => (
     <div className={cn(TARJETA_PANEL, 'max-w-[420px] p-4')}>
-      <ShowMore key={`${a.total}-${a.limit}-${a.enCaja}`} total={a.total} limit={a.limit} enCaja={a.enCaja} label="appointments">{filas}</ShowMore>
+      <ShowMore key={`${a.total}-${a.limit}`} total={a.total} limit={a.limit} label="appointments">{filas}</ShowMore>
     </div>
   ),
 }
@@ -95,7 +94,7 @@ export const States: Story = {
         </Muestra>
         <Muestra titulo="Open, in a box" nota="enCaja: abierta mide lo mismo que cerrada y scrollea adentro; el panel no crece.">
           <Forzar selector="[data-show-more]" estado="click" className={cn(TARJETA_PANEL, 'p-4')}>
-            <ShowMore total={20} limit={5} enCaja label="appointments">{filas}</ShowMore>
+            <ShowMore total={20} limit={5} label="appointments">{filas}</ShowMore>
           </Forzar>
         </Muestra>
         <Muestra titulo="Fits: no button" nota="Si no pasa el tope, no hay botón ni scroll.">
@@ -125,7 +124,7 @@ export const States: Story = {
               {/* Sin el <ul> de `filas`: llenarAlto mide el primer hijo del div de contenido -tiene que ser una fila,
                   no una lista entera- así que acá el array de filas va directo, como en Recent Patients y Find
                   Patient (PatientCard, ResultadoPaciente), sin envolverlas en un <ul>. */}
-              <ShowMore total={20} limit={3} enCaja llenarAlto label="appointments" className="flex flex-col gap-3">
+              <ShowMore total={20} limit={3} llenarAlto label="appointments" className="flex flex-col gap-3">
                 {(n) => TURNOS.slice(0, n).map((a, i) => <div key={i} className={TARJETA_INTERNA}><AppointmentRow appt={a} /></div>)}
               </ShowMore>
             </div>
@@ -149,8 +148,7 @@ export const Specs: Story = {
     <Lienzo>
       <Bloque titulo="Behavior" nota="De show-more.tsx.">
         <Tabla encabezado={['Part', 'Value']} minimo={480}>
-          <tr><td className="font-semibold">Open height</td><td className="font-mono text-[12px]">max(closed height, {SHOW_MORE_ALTO})</td></tr>
-          <tr><td className="font-semibold">Open height, enCaja</td><td className="font-mono text-[12px]">closed height (no growth)</td></tr>
+          <tr><td className="font-semibold">Height</td><td className="font-mono text-[12px]">down to the bottom of row `limit`; the rest scrolls inside</td></tr>
           <tr><td className="font-semibold">Closed height, llenarAlto</td><td className="font-mono text-[12px]">floor((caja + gap) / (fila + gap)) filas, no `limit`</td></tr>
           <tr><td className="font-semibold">Fade</td><td>32px, from the background color (white in a card, page-background on the page) to transparent</td></tr>
           <tr><td className="font-semibold">Button</td><td>12px Medium, dash-blue, chevron 14px; underline on hover</td></tr>

@@ -707,3 +707,13 @@ botoneras de acciones (menú ⋮)*. La guía lo resuelve (punto 2.15) y reemplaz
    en `ui/row-actions-menu`.
 3. **Mismo ícono para la misma acción (1.8):** *Edit patient* lleva `UserPen` en los tres menús (Recent patients tenía
    el lápiz).
+
+## Feedback de Abril: la cuenta del portal y la tabla (2026-12-03)
+
+- **Edit Patient:** *Patient portal account · Linked* sube al encabezado, a la derecha del nombre y el estado (en el
+  celular, debajo). Antes ocupaba una franja verde entera debajo de General information. Sin cuenta, sigue la opción
+  *Create a patient portal account using this email address* en el formulario.
+- **Tabla de Patients:** el nombre más largo ("Sophia Johnson") salía cortado con "…" aunque había lugar. La medición de
+  columnas contaba desde las iniciales del avatar y no desde su borde; ahora cuenta el avatar entero (afecta a todas las
+  tablas con avatar).
+- *Today appointments · 11* sin tooltip; Edit Patient guarda con **Save**.

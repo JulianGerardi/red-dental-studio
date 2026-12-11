@@ -72,16 +72,18 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
 /* Variante compacta del Metric (Dashboard): un bloque blanco con sombra, divisores finos, ícono en caja celeste, rótulo en
    sentence case, número y ⓘ en la misma línea. En celular las métricas se apilan, una por fila, con el ⓘ a la derecha
    (estructura de la propuesta v3, estilo de la app: dashboard.md, 2026-11-24). La estándar es `ui/stat-card`. En tablet
-   achica el padding para no salirse a 768px (README, Responsive, 2026-12-01). */
-export function StatStrip({ stats = STATS, apilada = false }: { stats?: Stat[]; apilada?: boolean }) {
+   achica el padding para no salirse a 768px (README, Responsive, 2026-12-01). `llena`: ocupa todo el ancho,
+   repartido entre las métricas, para coincidir con el panel de abajo (Rooms en tablet, dashboard.md 2026-12-10). */
+export function StatStrip({ stats = STATS, apilada = false, llena = false }: { stats?: Stat[]; apilada?: boolean; llena?: boolean }) {
   if (apilada) return <StatStripApilada stats={stats} />
   return (
-    <div className="shadow-panel flex w-full flex-col rounded-xl bg-surface md:w-fit md:max-w-full md:flex-row md:items-center md:px-2">
+    <div className={cn('shadow-panel flex w-full flex-col rounded-xl bg-surface md:max-w-full md:flex-row md:items-center md:px-2', !llena && 'md:w-fit')}>
       {stats.map(({ label, value, info, icon: Icon }, i) => (
         <div
           key={label}
           className={cn(
             'flex min-w-0 items-center gap-2.5 px-4 py-3 md:shrink-0 md:gap-3 md:max-lg:shrink md:max-lg:gap-2 md:max-lg:px-3',
+            llena && 'md:flex-auto',
             i > 0 && 'border-t border-line-hair md:border-t-0 md:border-l',
           )}
         >

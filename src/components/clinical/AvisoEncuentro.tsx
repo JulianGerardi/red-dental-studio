@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { ConMotivo } from '@/components/ui/tooltip'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 
 /* El motivo de red.dev para las acciones apagadas sin encuentro en curso: lo muestra en cada control, en un tooltip
@@ -14,14 +14,5 @@ export function useConEncuentro() {
 
 /** Envuelve un botón apagado sin encuentro con el tooltip del motivo; con encuentro, lo deja como está. */
 export function MotivoSinEncuentro({ activo, children }: { activo: boolean; children: ReactElement }) {
-  if (!activo) return children
-  return (
-    <TooltipProvider delayDuration={150}>
-      <Tooltip>
-        {/* El span recibe el hover: un botón apagado no dispara eventos. */}
-        <TooltipTrigger asChild><span tabIndex={0} className="inline-flex">{children}</span></TooltipTrigger>
-        <TooltipContent side="bottom">{SIN_ENCUENTRO_ACCIONES}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  )
+  return <ConMotivo motivo={activo ? SIN_ENCUENTRO_ACCIONES : undefined}>{children}</ConMotivo>
 }

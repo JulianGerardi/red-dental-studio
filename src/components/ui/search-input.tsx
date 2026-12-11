@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
    (auditoría de normalización, 2026-11-20, figma/README.md): `md` en la barra de una página, debajo del título, con
    SearchButton al lado; `sm` dentro de una card. Filtra mientras se escribe. */
 const TAMANO = {
-  sm: { caja: 'h-7 pl-8 text-[12px]', lupa: 'left-2.5 size-3.5' },
-  md: { caja: 'h-8 pl-9 text-[13px]', lupa: 'left-3 size-4' },
-  lg: { caja: 'h-9 pl-9 text-[13px]', lupa: 'left-3 size-4' },
+  sm: { caja: 'h-7 pointer-coarse:h-9 pl-8 text-[12px]', lupa: 'left-2.5 size-3.5' },
+  md: { caja: 'h-8 pointer-coarse:h-10 pl-9 text-[13px]', lupa: 'left-3 size-4' },
+  lg: { caja: 'h-9 pointer-coarse:h-11 pl-9 text-[13px]', lupa: 'left-3 size-4' },
 } as const
 
 export type SearchInputSize = keyof typeof TAMANO
@@ -38,7 +38,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           placeholder={placeholder}
           aria-label={ariaLabel ?? placeholder}
           className={cn(
-            'focus:border-dash-blue w-full rounded-md border border-line bg-surface shadow-xs placeholder:text-ink-faint focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted',
+            'focus:border-dash-blue w-full rounded-md border border-line bg-surface shadow-xs placeholder:text-ink-muted focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted',
             t.caja, clearable && value ? 'pr-8' : 'pr-3',
           )}
           {...props}
@@ -48,7 +48,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             type="button"
             aria-label="Clear search"
             onClick={() => onChange('')}
-            className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
+            className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-muted pointer-coarse:after:absolute pointer-coarse:after:-inset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
           >
             <X className="size-3.5" />
           </button>

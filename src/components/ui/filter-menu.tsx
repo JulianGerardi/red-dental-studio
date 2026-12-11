@@ -31,9 +31,9 @@ export type FilterSearch = { label: string; placeholder?: string; value: string;
 /* Mismos nombres y altos que Button (sm 28 · md 32 · lg 36): antes "md" medía 36 acá y 32 en Button, y un filtro "md" no
    quedaba alineado con un botón "md". md es el default: es el de la barra de una página (auditoría de normalización). */
 const TAMANO = {
-  sm: 'h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5',
-  md: 'h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-4',
-  lg: 'h-9 gap-2 px-3 text-[13px] [&_svg]:size-4',
+  sm: 'h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5 pointer-coarse:h-9',
+  md: 'h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-4 pointer-coarse:h-10',
+  lg: 'h-9 gap-2 px-3 text-[13px] [&_svg]:size-4 pointer-coarse:h-11',
 } as const
 
 /* El aspecto del botón del filtro. Lo comparten los otros botones de herramientas de una tabla (Columns), para que la
@@ -61,7 +61,7 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
   >
     <ListFilter aria-hidden />
     Filter
-    <Globo n={count} texto={['filter applied', 'filters applied']} invertido sinTooltip />
+    <Globo n={count} texto={['filter applied', 'filters applied']} invertido />
   </button>
 ))
 FilterTrigger.displayName = 'FilterTrigger'
@@ -76,7 +76,7 @@ export function FilterOptionLabel({ o, reservar }: { o: Exclude<FilterOption, st
       {Icono ? <Icono className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
         : reservar ? <span aria-hidden className="size-3.5 shrink-0" /> : null}
       <span className="min-w-0 flex-1 truncate">{o.label ?? o.value}</span>
-      {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', o.count ? 'text-ink-muted' : 'text-ink-faint')}>{o.count}</span>}
+      {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', o.count ? 'text-ink-muted' : 'text-ink-muted')}>{o.count}</span>}
     </>
   )
 }
@@ -135,7 +135,7 @@ export function FilterMenu({
                   /* El menú busca por la letra que se toca: acá las teclas son del campo. */
                   onKeyDown={(e) => e.stopPropagation()}
                   placeholder={search.placeholder ?? 'Search...'}
-                  className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[12px] placeholder:text-ink-faint focus:outline-none"
+                  className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[12px] placeholder:text-ink-muted focus:outline-none"
                 />
               </span>
             </label>

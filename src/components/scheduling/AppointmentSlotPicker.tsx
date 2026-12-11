@@ -51,6 +51,7 @@ export function AppointmentSlotPicker({
     /* El alto y el ancho los pone quien lo usa: al costado del modal va
        pegado y a toda la altura; adentro, a lo ancho y con scroll. */
     <aside
+      aria-label="Available times"
       className={cn(
         'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex flex-col overflow-hidden rounded-xl border border-line bg-surface',
         className,
@@ -65,7 +66,7 @@ export function AppointmentSlotPicker({
           </span>
         </div>
         <p className="mt-2 text-[11px] text-ink-muted">{fecha}</p>
-        <p className="text-[11px] text-ink-faint">
+        <p className="text-[11px] text-ink-muted">
           {seleccion ? 'Drag the card to move it' : 'Click on available time to schedule'}
         </p>
       </header>

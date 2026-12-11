@@ -5647,3 +5647,188 @@ se recomendaron.
   profesional (`FichaFila`, ícono `User`). 336 px, como la de Scheduling. Sin fin ni duración: la visita no los tiene.
 - **La ficha de turno pierde la ✕** (Julián: redundante) en Scheduling y el Dashboard: `FichaCabecera` ya no la dibuja.
   Se cierra con Escape, tocando afuera (o el velo en el celular) o desde lo que la abrió.
+
+## Feedback de Abril: Save siempre activo y sin íconos (2026-12-03)
+
+Aplicación en Clinical Mode de la regla de `figma/README.md` ("Feedback de Abril", 2026-12-03):
+
+- New Condition, New Procedure y la condición por región: Next step / Save avisan qué falta ("Select a condition.",
+  "Select a procedure.", "Select at least one surface.", "Select at least one area on the chart.").
+- Review exam (Confirm), Cancel encounter (Confirm, "A reason is required."), Vitals ("Enter at least one measurement to
+  save."), subida de radiografías ("Add at least one image to save the exam."), firma del paciente y del proveedor, Login
+  to sign y Add addendum: el botón ya no se deshabilita; al tocarlo, el aviso dice qué falta.
+- Treatment: **Save** (antes "Save Step") avisa "Answer the required questions to save this step."; sin encuentro sigue
+  deshabilitado con su motivo (precondición, no validación). ROS/Physical: sin cambios, "No changes to save.".
+- Textos: *Save* en vez de "Save measures" (Periodontal), "Save Step", "Save addendum" y "Save notes". **Anomalía con
+  red.dev:** red dice "Save measures" y "Save addendum"; se unifica por pedido de diseño.
+- Sin íconos en los pies: Cancel, Close, Save, Edit, Sign clinical note, Patient signature, Download, Apply changes y
+  Regenerate.
+
+## Treatment: Workflows con scroll adentro y Treatment plans sin tope (2026-12-03)
+
+Regla de figma/README.md, "Listas largas con scroll interno". Reemplaza el `ShowMore enCaja` de 2026-12-02.
+
+- **Workflows:** sin "Show N more". Caja de 4 cards con scroll adentro y el degradé (`ShowMore limit={4}`). Con el
+  buscador o el filtro, se achica a lo que queda.
+- **Treatment plans:** se ven todos los activos (hoy 3; antes 2 y "Show 1 more").
+
+## Permisos en Lab order, Prescription, Referral y Add Procedure (2026-12-09)
+
+**CON-4218, CON-4131.** Regla en README, "Regla: permisos". *New lab order / prescription / referral* se apaga sin el grant
+de crear; el ⋮ de las tres tablas pide los permisos al abrir (spinner) y, sin `update`, deja *Edit* y apaga el resto con
+*You do not have permission to request this referral.* (y así cada acción). En la ficha, sin permiso: *Update permission
+denied* (o *Access denied* al crear) arriba, Save apagado con el motivo y *Back*. En los exámenes, *Add Procedure* se apaga
+sin `create.patientProcedure`. Para verlo: Location → Riverside Care.
+
+## Tablet: cabecera compacta, barra de selección y odontograma con el dedo (2026-12-09)
+
+Sin historia de Jira: es de layout y de toque (pedido de Julián con el video del iPad; tercera tanda de la propuesta,
+"seguí con Clinical Mode y el odontograma"). Mismos datos y acciones. Regla general en `figma/README.md` (Responsive ·
+Tablet táctil). No se pudo recorrer red.dev: la sesión no tenía `RED_DEV_EMAIL` / `RED_DEV_PASSWORD`.
+
+- **Cabecera en tablet (768–1279):** Exit pasa a un botón de ícono (44px con el dedo, `aria-label` *Exit Clinical
+  Mode*); el paciente va en dos líneas (nombre y `34 yrs · Male · 1.68 m · 85 kg`) y CC, TR y el botón del encuentro
+  quedan en esa misma fila. Los contadores, en la fila de abajo, con **Allergy primero** (como en la ficha del
+  paciente). De tres filas a dos: el examen empieza ~40px más arriba. Desde 1280, sin cambios.
+  - La propuesta mostraba Allergy en rojo: **no se hizo**, cambia el color de una pieza que ya existe; espera el ok.
+- **Barra de selección** (`ui/barra-seleccion`, pieza nueva aprobada en la propuesta): hasta 1279px, con algo elegido
+  aparece al pie una barra con cuántos y cuáles (*2 regions selected · Soft palate, Tongue*; *3 teeth selected · Teeth
+  3, 4, 5*; con un grupo, *Upper arch selected · 16 teeth*), Clear y Add Procedure / Add Condition a 44px. Abren los
+  mismos drawers. Sin nada elegido no aparece y las acciones de arriba siguen como siempre. La arma `ExamLayout` para
+  Extraoral, Intraoral, Dental assessment y Periodontal.
+- **Extraoral e Intraoral:** arriba del gráfico, las regiones elegidas como `ui/chip` (la X la saca) o la ayuda *Tap a
+  region to select it.*
+- **Odontograma, tocar suma:** con el dedo la librería abría una lupa por pieza con Select / Deselect (dos toques por
+  diente). Ahora el toque resuelve esa lupa ahí mismo (`BotoneraDientes`, listener de `touchend`): tocar suma la pieza y
+  volver a tocarla la saca. El toque largo sigue abriendo el menú de la librería. Con mouse, igual que antes
+  (Ctrl/Cmd + clic). La ayuda dice *Tap teeth to select them. Tap again to remove one.* y la de la librería se oculta.
+- **Menú Select** (hasta 1279px): arcadas, cuadrantes y Mouth entran en un desplegable con el nombre completo
+  (*Q1 · Upper right*…), que antes sólo explicaba un tooltip. Con un grupo elegido, el botón muestra su nombre en azul.
+- **Menú View** (hasta 1279px, Dental assessment): los cuatro interruptores de vista de la librería (Occlusal view,
+  Wisdom teeth, Bone, Pulp; el nombre es el `title` de la librería sin "visibility") pasan a un menú con tilde. El
+  quinto ícono era *Clear selection*, que ya está en la botonera. **Pendiente:** confirmar esos nombres contra red.dev.
+- El grupo elegido en la botonera pasó de estado local a un store (`seleccionChart`: `useGrupoChart`,
+  `useAreaElegida`), para que la barra y la botonera digan lo mismo.
+- Con el dedo, los segmentos de la botonera miden 40px y los chips 32 (la X, 24).
+
+## Tablet: mismas reglas en la cabecera, el Overview y todos los exámenes (2026-12-10)
+
+Pedido de Julián mirando el iPad (820 px): "el header está como partido", el botón de tabla del Overview "debe estar
+arriba de los treatments", ROS "lo veo mal", Extraoral "lo veo chico y no alineado a como mostrás el intraoral", y "las
+mismas reglas para todos: botones arriba, mismo tamaño, tablas que se comporten igual, Treatment igual". Es posición,
+alineación y consistencia: sale del design system, sin comparativo de red.dev. Escritorio (1280 en adelante) no cambia.
+
+1. **Cabecera en dos filas con cada cosa en su fila** (hasta 1419 px, donde la barra ya se partía): arriba, salir + datos
+   del paciente y, a la derecha, el botón del encuentro; abajo, los contadores (Allergy, Medications, Conditions,
+   Referrals) y, a la derecha, CC y TR. Antes CC y TR iban arriba, pegados al botón, y la fila de contadores quedaba
+   coja. Desde 1420 sigue en una sola fila.
+2. **Overview apilado (debajo de 1024): View Problem List primero**, arriba de Treatment plan, como en los exámenes; y
+   hasta 1279 el botón lleva su texto (antes era sólo el ícono, suelto entre Treatment plan y el chart). En escritorio
+   sigue el ícono solo.
+3. **Extraoral en grilla de 2 × 2** hasta 1279, con el gráfico limitado a 560 px: cada cabeza mide como el dibujo de
+   Intraoral (antes las cuatro iban en una fila de ~130 px de alto). Corrección de Julián el mismo día: "que las imágenes
+   queden una abajo de la otra perfectamente y un poco separadas". Cada vista es su propio `RegionDiagram` (mismo PNG,
+   otro `viewBox`; `VISTAS`), en dos columnas proporcionales al dibujo (660 : 1172): los perfiles en la primera y frente
+   y nuca en la segunda, que miden lo mismo de a pares, así cada vista cae justo debajo de la otra; 32 px entre columnas
+   y 40 px entre filas. Por eso la segunda fila va perfil izquierdo + nuca (en la fila única de escritorio el orden sigue
+   siendo perfil, frente, nuca, perfil). Regiones y colores, los mismos; cada forma va sólo en su vista y una región que
+   está en dos vistas (Left posterior head) se marca en ambas.
+4. **ROS y Physical:** Description crece con el texto (`field-sizing: content`) y debajo de 1024 arranca en dos
+   renglones: antes el texto guardado y el placeholder se cortaban a la mitad. Negative / Positive (`CHIP_OPCION`, también
+   las respuestas de Treatment) pasan a 36 px con el dedo. **Save a la derecha y `md`**, como el pie de Periodontal (era
+   `lg` y centrado).
+5. **Botones de acción arriba y todos `md`** (40 px con el dedo): Add Exam de Radiographic (era `lg`) y New treatment
+   group / New alternative case / Move to de Treatment plan (eran `lg` por defecto). Con el dedo, Filter (`ui/filter-menu`),
+   el buscador (`ui/search-input`) y el selector de fechas (`ui/date-nav`) miden lo mismo que el botón de al lado.
+6. **La tabla de procedimientos de Treatment plan se comporta como `ui/data-table`:** si no entra, Actions queda fija a
+   la derecha con su línea y el resto se desliza por debajo. Antes Status y Actions quedaban cortados en el borde.
+
+Sin cambios: Vitals, Intraoral, Dental assessment, Periodontal, Treatment, Patient summary, Lab order, Prescription y
+Referral ya seguían estas reglas (acciones arriba, tabla con Actions fija).
+
+**A validar con odontólogos:** si en Extraoral horizontal (1180 px) prefieren las cuatro vistas en una fila aunque queden
+más chicas.
+
+## Selección en los exámenes: una sola barra, arriba, en todos los anchos (2026-12-10)
+
+Pedido de Julián sobre la tanda de tablet: "en modo tablet me gusta cómo pusiste el tema de la selección, lo sumaría a la
+parte de desktop, pero armaría nuevo diseño de eso; sacaría la barra de tarea que aparece abajo cuando selecciona una
+location porque puede tender a confundir, dejemos sólo la de arriba". Es de layout: sale del design system, sin
+comparativo de red.dev. Reemplaza la *Barra de selección* al pie del 2026-12-09.
+
+1. **Se va la barra flotante del pie** (hasta 1279 px repetía Add Procedure / Add Condition con otro tamaño y en otro
+   lugar). Las acciones quedan sólo en la barra del examen, arriba, que ya queda fija al scrollear.
+2. **Extraoral e Intraoral: `ui/barra-seleccion` pasa a ser una bandeja arriba del gráfico, en todos los anchos**
+   (antes los chips sueltos se veían sólo hasta 1279 px). Blanca, con línea y sombra como los controles de la botonera
+   de dientes: *2 regions selected*, las regiones como `ui/chip` (la ✕ saca una) y **Clear** a la derecha (`ui/button`
+   ghost `sm`). Sin nada elegido, la misma bandeja con la ayuda *Click a region to select it.* (*Tap* con el dedo), así
+   el gráfico no salta al elegir. 40 px de alto, 48 con el dedo.
+3. **Dental assessment y Periodontal:** la botonera ya está arriba y trae Clear. La línea de ayuda de la botonera pasa a
+   decir lo elegido cuando hay algo (*2 teeth selected · Teeth 3, 4*; con un grupo, *Upper arch selected · 16 teeth*),
+   que era lo único que la barra del pie agregaba; sin nada elegido, la ayuda de siempre. Sin cambio de alto.
+4. `ExamLayout` ya no recibe `elegido` ni arma la barra; `limpiarArea` se fue de `seleccionChart`.
+
+**A validar con odontólogos:** si en Dental assessment hace falta ver las piezas elegidas como chips, igual que las
+regiones, o alcanza con la línea de texto y el resaltado del chart.
+
+## Tablet: menos scroll en Clinical Mode (2026-12-11)
+
+Pedido de Julián mirando el iPad: "haría que las cards estén una al lado de la otra, dos por fila, así no hacemos tanto
+scroll"; "la parte de treatment plan buscaría la manera de que se esconda… más integrado, sin perder funcionalidad";
+"lab order, prescription, que la data no quede abajo sino alineada al texto, como hiciste en referral"; "el overview, las
+cards una al lado de la otra". Es de layout: sale del design system, sin comparativo de red.dev. Desde 1024 (el panel de
+Findings y la lista de planes ya van al costado) nada cambia, salvo el punto 4, que llega hasta 1279.
+
+1. **Findings de los exámenes, de a dos por fila** (640 a 1023, donde el panel va debajo del gráfico). Intraoral pasó de
+   ~3900 a ~2450 px de alto. Review exam sigue en una columna. El visor de Radiographic arma su propio panel
+   (`RadiographyViewer`) y había quedado afuera: sumado el mismo día a pedido de Julián.
+2. **Overview: las cards de Treatment plan de a dos** (640 a 1023) y la caja baja a 340 px: se ve una fila entera y el
+   asomo de la siguiente, con el scroll adentro. El Dental chart sube ~300 px.
+3. **Treatment plan: la lista de planes se pliega** (debajo de 1024). Queda una barra con lo elegido (*Unassigned items ·
+   Unassigned · 15 procedures*, o el caso con su estado) y, a la derecha, *Treatment plans · 11* con el chevron. Tocarla
+   abre la lista de siempre (buscador, Collapse / Expand all, fechas, el ⋮ de cada caso); elegir un caso o Unassigned la
+   vuelve a plegar. La tabla de procedimientos queda a la vista sin scrollear (la página pasó de ~1630 a 1180 px).
+4. **Lab order y Prescription: los datos en la fila del título**, como Referral (desde 800 px; antes caían debajo, a la
+   derecha). `EncabezadoFicha` con `campo` no parte la fila: hasta 1279 achica separaciones, el campo de fecha mide 144 px
+   y el botón PDF muestra sólo el ícono (`BotonDocumento compacto`, con `title` y el texto para lector de pantalla). Si un
+   nombre no entra, se corta el valor con puntos suspensivos (el `title` lo muestra entero). Referral, sin cambios.
+
+**A validar con odontólogos:** si la lista de planes plegada se encuentra sin ayuda, y si en Prescription alcanza el
+ícono del PDF sin el texto.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 con toque, las quince pestañas. Sin historia de Jira: es de layout y de
+toque. Regla general en `figma/README.md` (*Tablet táctil*). Con mouse nada cambia, salvo los puntos 3 y 4.
+
+1. **Periodontal: el dibujo ya no carga valores con el dedo.** Arrastrar sobre el gráfico carga *PD* de un trazo
+   (`PerioPdArrastre`); con el dedo, tocar o deslizar el dibujo para ver más piezas escribía una profundidad sin querer
+   (medido: un toque dejó un 6 y un deslizamiento un 1). Ahora el arrastre es sólo del mouse; con el dedo o el lápiz el
+   dibujo desliza la grilla y los valores se cargan tocando la celda (el foco sigue saltando solo al sitio siguiente).
+2. **Periodontal: celdas para el dedo** (`@media (pointer: coarse)` en `odontogram-theme.css`). Las de sondaje pasan de
+   15 × 23 a 28 × 32 px, las casillas de BOP de 12 a 22, las de placa de 13 a 22, furcación de 17 a 26 y la ⓘ de cada
+   fila suma área de toque. Para eso cada arcada mide 1500 px: se ven unas seis piezas y el resto se desliza de costado
+   con el rótulo de la fila fijo. En horizontal la grilla quedaba además en una caja de ~280 px con scroll propio: con el
+   dedo scrollea la página, como en vertical (`PeriodontalExam`). Julián lo confirmó el mismo día ("Celdas grandes").
+   **A validar con odontólogos:** si prefieren ver las 16 piezas juntas aunque las celdas queden chicas.
+3. **Overview: el chart entra en el iPad horizontal.** A 1180 la pieza 16 quedaba cortada (708 px de caja, 752 de
+   chart) y, ampliado a 820, se cortaban la 14, 15 y 16 (pedía 900 px). El mínimo del chart pasa a 676 px en los dos
+   estados; ampliado sigue llegando a 1100. **Pendiente:** entre 1024 y 1179 px (iPad de 9,7" y 10,2" en horizontal) el
+   chart sigue cortado al lado de Treatment plan; la salida es apilar hasta 1180, como debajo de 1024.
+4. **Problem list flotante: fechas enteras.** A 820 las fechas salían como *08/20/20…*: el panel entra con una escala y
+   las columnas se medían un 4 % más chicas (`lib/columnasParejas`, vale para toda tabla dentro de un panel animado).
+5. **Áreas de toque** (36 px o más, sin mover nada): CC y TR, el desplegable de *Start encounter*, *All treatment*,
+   *Expand chart*, los − / + de Vitals, *Mark Category as Negative* y *Negative All Categories*, la flecha y la casilla
+   de las filas de Treatment plan, el *+N* de procedimientos de Patient summary y el de medicaciones de Prescription
+   (`ChipMas`), y la flecha de detalle de `ui/data-table`.
+
+Funciona con el dedo sin cambios: la cabecera (contadores, CC, TR, *Start / Complete encounter*), las tres pestañas y la
+tira de exámenes (se desliza), Problem list, *Show details*, Vitals, ROS y Physical, las regiones de Extraoral e
+Intraoral, el odontograma (tocar suma, tocar de nuevo saca; menús *Select* y *View*), Add Procedure / Add Condition, el
+visor de Radiographic, la barra plegada de Treatment plan, las filas que se despliegan y los ⋮.
+
+Queda como está: las tablas de Treatment plan (Fee y Status), Patient summary (de Provider en adelante) y Lab order,
+Prescription y Referral (Expiration date y PDF) se deslizan de costado con Actions fija, que es la regla del 2026-12-10.
+Sin probar: reordenar procedimientos entre visitas arrastrando (HTML5 `draggable`, pide un iPad real) y el selector de
+piezas de *New lab order*, cuyas piezas miden unos 20 px.
+

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, TriangleAlert, X } f
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { OdontogramShell, clearSelection, setPerioRowVisibility, type OdontogramThemeConfig, type PerioRowId } from 'react-advanced-odontogram'
 import { cn } from '@/lib/utils'
+import { ConNombre } from '@/components/ui/tooltip'
 import { OdontogramPanel } from '@/components/clinical/dental/OdontogramPanel'
 import { ToothInfoTrigger } from '@/components/clinical/dental/ToothInfoTrigger'
 import { ToothInfoPanel } from '@/components/clinical/dental/ToothInfoPanel'
@@ -386,7 +387,7 @@ export function OdontogramEmbed({
                 ? (tocados.length > 0 ? `Set: ${tocados.slice(0, 3).join(' · ')}${tocados.length > 3 ? ` +${tocados.length - 3}` : ''}` : 'Nothing set yet')
                 : actual?.titulo}
             </span>
-            <span className="block truncate text-[11px] text-ink-faint" title={minimizado ? pendientes.join(' · ') : undefined}>
+            <span className="block truncate text-[11px] text-ink-muted" title={minimizado ? pendientes.join(' · ') : undefined}>
               {minimizado
                 ? (pendientes.length > 0 ? `${pendientes.length} left: ${pendientes.slice(0, 2).join(' · ')}${pendientes.length > 2 ? '…' : ''}` : 'All sections visited')
                 : `${paso + 1} of ${pasos.length}`}
@@ -403,14 +404,16 @@ export function OdontogramEmbed({
             {minimizado ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </button>
 
-          <button
-            type="button"
-            aria-label="Close controls"
-            onClick={() => setConfirmandoCierre(true)}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-ink-muted hover:bg-surface-muted"
-          >
-            <X className="size-3.5" />
-          </button>
+          <ConNombre nombre="Close">
+            <button
+              type="button"
+              aria-label="Close controls"
+              onClick={() => setConfirmandoCierre(true)}
+              className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-ink-muted hover:bg-surface-muted"
+            >
+              <X className="size-3.5" />
+            </button>
+          </ConNombre>
         </div>
       )}
     </div>

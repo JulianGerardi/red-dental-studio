@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Bloque, ConRotulo, Lienzo, Muestras, TablaPartes } from '@/design-system/kit'
+import { pulsar } from '@/design-system/play'
+import { EnSede } from '@/design-system/sede'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { CancelAppointmentDialog, NoShowDialog } from './AppointmentStatusDialogs'
 import { DIAS, claveTurno } from './dashboard-data'
@@ -21,7 +23,7 @@ const meta = {
         component: [
           '**Waiting room** del Dashboard, alineada con Appointments: las visitas agrupadas por etapa (*Checked in*, *On hold*, *Ready to check out*) con el rótulo de cada una y su contador (`· n`), los minutos de espera en una pill y *Check out* en la última etapa. Vacía de verdad o vaciada por el filtro, con su `EmptyState` (CON-4178).',
           '',
-          '**El ⋮ de una tarea** (`MenuTarea` / `ItemsTarea`): *Edit* primero (fuera de Pending abre la ficha de sólo lectura) y las acciones de su estado en los bloques de toda botonera (README, 2026-12-01), iguales en el Dashboard, el Patient Dashboard y Clinical Mode; funciona siempre, sin encuentro abierto. Un estado final no tiene menú.',
+          '**El ⋮ de una tarea** (`MenuTarea` / `ItemsTarea`): *Edit* primero (fuera de Pending abre la ficha de sólo lectura) y las acciones de su estado en los bloques de toda botonera (README, 2026-12-01), iguales en el Dashboard, el Patient Dashboard y Clinical Mode; funciona siempre, sin encuentro abierto. Un estado final no tiene menú. **Sin permiso de update** en la Location (CON-4218, CON-4131), las acciones del estado quedan grises con el motivo del backend y *Edit* sigue, porque abre la ficha de sólo lectura: ver *Task menu · without permission* y *Patterns / Permissions*.',
           '',
           '**Cancel** y **No-show** de un turno (CON-1827, CON-1828): Cancel pide el motivo; No show sólo en Booked y no libera el lugar.',
           '',
@@ -84,6 +86,18 @@ export const States: Story = {
       </Bloque>
     </Lienzo>
   ),
+}
+
+/* Riverside Care no actualiza lab orders: Request, Cancel y Delete grises con su motivo; Edit sigue. */
+export const TaskMenuWithoutPermission: Story = {
+  name: 'Task menu · without permission',
+  parameters: { controls: { disable: true }, docs: { story: { inline: false, iframeHeight: 320 } } },
+  render: () => (
+    <EnSede sede="Riverside Care">
+      <div className="flex justify-end pr-2" style={{ height: 260 }}><MenuTarea task={tarea} onAccion={nada} /></div>
+    </EnSede>
+  ),
+  play: pulsar(/^Actions for Lab order/),
 }
 
 export const CancelDialog: Story = {

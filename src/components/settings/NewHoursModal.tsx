@@ -105,7 +105,7 @@ export function NewHoursModal({ onClose }: { onClose: () => void }) {
                     'flex size-8 items-center justify-center rounded-md border text-[13px] font-semibold transition-colors',
                     on
                       ? SELECCIONADO
-                      : 'border-transparent text-ink-faint hover:bg-surface-muted',
+                      : 'border-transparent text-ink-muted hover:bg-surface-muted',
                   )}
                 >
                   {d}

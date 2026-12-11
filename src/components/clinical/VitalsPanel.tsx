@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Alert } from '@/components/ui/alert'
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -142,7 +143,7 @@ export function Lectura({ texto, unidad, chica }: { texto: string | null; unidad
 }
 
 /** Un campo con -/+ y las validaciones de Jira: sólo números y dentro del rango; si no, el mensaje y no se aplica. */
-const PASO = 'mx-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-medium hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4'
+const PASO = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 mx-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-medium hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4'
 
 export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, unidad, nombre: nombreProp }: {
   campo: CampoVital
@@ -186,7 +187,7 @@ export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, uni
         <input
           value={texto} onChange={(e) => escribir(e.target.value)} inputMode="decimal" aria-label={nombre} aria-invalid={!!error}
           placeholder={sinBotones ? '0' : undefined}
-          className="h-full w-full min-w-0 bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums placeholder:font-normal placeholder:text-ink-faint focus:outline-none"
+          className="h-full w-full min-w-0 bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums placeholder:font-normal placeholder:text-ink-muted focus:outline-none"
         />
         {unidad && <span className="shrink-0 pr-3 text-[12px] text-ink-muted">{unidad}</span>}
         {!sinBotones && (
@@ -261,6 +262,7 @@ export function VitalsPanel() {
   }
 
   const hayAlgo = Object.values(v).some((x) => x !== null)
+  const [intentado, setIntentado] = useState(false)
   const guardar = () => {
     guardarRegistro({
       sistolica: v.systolic ?? undefined, diastolica: v.diastolic ?? undefined, respiracion: v.respiration ?? undefined,
@@ -390,14 +392,15 @@ export function VitalsPanel() {
           <span className="block text-[12px] text-ink-medium">Observations for this vitals session</span>
           <textarea
             value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Add notes" rows={4} aria-label="Note"
-            className="focus:border-dash-blue mt-3 w-full flex-1 resize-none rounded-md border border-line p-2.5 text-[13px] placeholder:text-ink-faint focus:outline-none"
+            className="focus:border-dash-blue mt-3 w-full flex-1 resize-none rounded-md border border-line p-2.5 text-[13px] placeholder:text-ink-muted focus:outline-none"
           />
         </section>
       </div>
 
-      {/* Se guarda con al menos una medición (CON-1575). */}
-      <div className="mt-4 flex justify-end">
-        <Button size="md" disabled={!hayAlgo} onClick={guardar}>Save</Button>
+      {/* Se guarda con al menos una medición (CON-1575); Save no se deshabilita (figma/README.md, "Botón Save e íconos", 2026-12-03). */}
+      <div className="mt-4 flex flex-col items-end gap-3">
+        {intentado && !hayAlgo && <Alert tone="danger" title="Uncompleted fields" className="w-full">Enter at least one measurement to save.</Alert>}
+        <Button size="md" onClick={() => { setIntentado(!hayAlgo); if (hayAlgo) guardar() }}>Save</Button>
       </div>
 
     </ExamLayout>

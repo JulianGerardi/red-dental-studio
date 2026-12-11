@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-  EXAM_PANEL_TABS, ExamPanelHeader, ConMotivo, type ExamPanelTab,
+  EXAM_PANEL_TABS, ExamPanelHeader, type ExamPanelTab,
   MOTIVO_NO_FINDING_CON_CONDICIONES, MOTIVO_NO_FINDING_YA_MARCADO, MOTIVO_REVIEW_SIN_CONDICIONES, MOTIVO_REVIEW_YA_HECHO,
 } from './ExamPanelHeader'
 import { Button } from '@/components/ui/button'
+import { ConMotivo } from '@/components/ui/tooltip'
 import { Bloque, Forzar, Lienzo, Muestra, SpecsMedidas, Tabla, TablaPartes, Token } from '@/design-system/kit'
 
 /* Estructura de Buttons (design-system.md, 2026-12-01). Reglas de red.dev en clinical-mode.md (#280). */

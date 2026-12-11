@@ -4,6 +4,7 @@ import { CapaActiva, Deslizador, useHoverFluido, type Etiqueta } from '@/lib/mov
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Globo } from '@/components/ui/globo'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 
 /* Tabs de la app: un control segmentado -caja gris con la pestaña activa en
    azul-, el mismo que ya usaban a mano Ledger, Billing, Account, Employees,
@@ -39,7 +40,7 @@ export type TabItem<T extends string> =
 /* La activa no pinta su fondo: lo pinta CapaActiva, que viaja de una a otra con el texto blanco recortado a su forma, y el
    hover es otro fondo que sigue al puntero (lib/movimiento). */
 const PESTANA = 'relative flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent font-medium whitespace-nowrap transition-colors duration-(--duracion-media) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
-const TIRA = 'relative flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1'
+const TIRA = 'tira-desliza relative flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1'
 
 function useFondos(tira: React.RefObject<HTMLElement | null>, todos: string, item: string, activa: string, clave: unknown, etiquetas: Etiqueta[]) {
   const hover = useHoverFluido(tira, item, 'x')
@@ -63,11 +64,17 @@ function useFondos(tira: React.RefObject<HTMLElement | null>, todos: string, ite
 }
 
 const TAMANO = {
-  sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5',
-  md: 'h-8 px-3 text-xs [&_svg]:size-3.5',
+  sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5 pointer-coarse:h-9',
+  md: 'h-8 px-3 text-xs [&_svg]:size-3.5 pointer-coarse:h-10',
 } as const
 
-export function Tabs<T extends string>({
+/* Si cambia el juego de pestañas en el mismo lugar (Billing: tipo → Patient / Guarantor view), se monta de nuevo: la
+   capa de la activa quedaba con el ancho del juego anterior y el degradé tapaba la última (billing.md, 2026-12-11). */
+export function Tabs<T extends string>(props: React.ComponentProps<typeof TabsInterno<T>>) {
+  return <TabsInterno key={props.tabs.map((t) => (typeof t === 'string' ? t : t.value)).join('|')} {...props} />
+}
+
+function TabsInterno<T extends string>({
   tabs,
   value,
   onChange,
@@ -95,7 +102,7 @@ export function Tabs<T extends string>({
       <>
         {Icono && <Icono aria-hidden />}
         {t.label ?? t.value}
-        {t.count !== undefined && <Globo n={t.count} texto={['item', 'items']} invertido={activa} sinTooltip />}
+        {t.count !== undefined && <Globo n={t.count} texto={['item', 'items']} invertido={activa} />}
         {t.alerta && <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', activa ? 'bg-surface ring-2 ring-field-error' : 'bg-field-error')} />}
       </>
     )
@@ -104,6 +111,7 @@ export function Tabs<T extends string>({
     tira, '[role="tab"]', '[role="tab"]:not(:disabled)', '[aria-selected="true"]', value,
     items.map((t) => ({ contenido: contenido(t, true), className: cn(TAMANO[size], t.className) })),
   )
+  useTiraDeslizable(tira, '[aria-selected="true"]', value)
   const habilitados = items.map((t, i) => (t.disabled ? -1 : i)).filter((i) => i >= 0)
 
   const mover = (desde: number, paso: number | 'inicio' | 'fin') => {
@@ -179,6 +187,7 @@ export function TabLinks({ items, actual, size = 'md', className, 'aria-label': 
   const tira = useRef<HTMLElement>(null)
   const { handlers, fondos, blanco } = useFondos(tira, 'a', 'a', '[aria-current="page"]', actual,
     items.map((t) => ({ contenido: t.label, className: TAMANO[size] })))
+  useTiraDeslizable(tira, '[aria-current="page"]', actual)
   return (
     <nav ref={tira} aria-label={ariaLabel} {...handlers} className={cn(TIRA, 'w-fit', className)}>
       {fondos}

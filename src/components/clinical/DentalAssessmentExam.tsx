@@ -22,6 +22,7 @@ export function DentalAssessmentExam() {
     return () => ro.disconnect()
   }, [lienzo])
 
+
   return (
     <ExamLayout examen="Dental assessment" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES['Dental assessment']}>
       <div ref={setLienzo} className={cn('relative flex h-full min-w-0 flex-col items-center gap-3 overflow-x-auto p-4', TARJETA_PANEL, LIENZO_CHART)} data-examen>

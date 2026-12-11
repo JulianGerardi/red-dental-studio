@@ -46,7 +46,7 @@ const conCompletado = (id: string, procs: ProcedimientoPaciente[]) =>
 
 /* La nota de la fila: el ícono violeta con el texto en tooltip, o un guion si no hay. */
 export function NoteCell({ nota }: { nota?: string }) {
-  if (!nota) return <span aria-label="No note" className="text-[13px] text-ink-faint">—</span>
+  if (!nota) return <span aria-label="No note" className="text-[13px] text-ink-muted">—</span>
   return (
     <ConAyuda texto={nota}>
       <button type="button" aria-label={`Note: ${nota}`} className="bg-purple-bg text-purple-fg flex size-6 items-center justify-center rounded-full">
@@ -194,7 +194,7 @@ export function ProblemList({ procedimientoInicial }: {
       key: 'consentimiento', header: 'Consent', width: 88,
       cell: (r) => {
         const c = consentimientoDe(r)
-        if (!c) return <span aria-label="No consent" className="text-[13px] text-ink-faint">—</span>
+        if (!c) return <span aria-label="No consent" className="text-[13px] text-ink-muted">—</span>
         return <EstadoConsentimiento estado={c.estado} de={r.codigo} nombre={`${r.codigo} ${r.nombre}`} onAbrir={() => tocarConsentimiento(c)} />
       },
     },
@@ -211,7 +211,7 @@ export function ProblemList({ procedimientoInicial }: {
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problem list" aria-label="Search problem list"
-                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-faint focus:outline-none"
+                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none"
               />
             </div>
             {pestana === 'Problem list' ? (

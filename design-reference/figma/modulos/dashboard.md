@@ -1070,8 +1070,8 @@ pieza (`PendingTaskList` → `TaskRow`) sirve al Dashboard y al Patient Dashboar
   teclado. El detalle de la Lab Order se ve en *Read-only mode*.
 - **Encuentro abierto** = In progress u On hold. En el Dashboard sale del día: el paciente en el sillón (`enCurso`) o en
   pausa en la Waiting Room. En el Patient Dashboard es el encuentro de la ficha (`lib/encuentro`).
-- **Colores de red.dev:** Pending naranja, Requested azul, Fulfilled rojo. *Expired date* cuando la fecha ya pasó, salvo
-  en la Clinical Note; la fecha de vencimiento va siempre en rojo. La Clinical Note dice *Completed* en lugar de
+- **Colores:** Pending naranja, Requested azul, Fulfilled verde (en red.dev es rojo; cambió el 2026-12-03, ver abajo). Sin
+  pill *Expired date*: debajo de la fecha dice *Expired* o *Expires*; la fecha de vencimiento va siempre en rojo. La Clinical Note dice *Completed* en lugar de
   *Register*.
 - **Datos:** cada tarea tiene id, paciente, provider y estado de su tipo. En el día de la demo hay tareas de Olivia
   Brooks y Charlotte Reed (en el sillón), Henry Richardson (en pausa), Sophia Collins y James Foster (no llegaron): se ven
@@ -1373,3 +1373,142 @@ nombre (como `ui/fecha`). Eligió **A**.
 - Los accesos eran dos íconos sueltos (ficha y estetoscopio) en la esquina. Pasan a los del Patient dashboard
   (`PatientSidePanel`): una fila de dos botones del mismo ancho debajo de la cabecera, *Patient file* (secundario) y
   *Clinical Mode* (tonal con el degradado de IA y el ojo), para que el usuario los reconozca.
+
+## Feedback de Abril: rótulos en vez de tooltips (2026-12-03)
+
+- La columna de turnos por llegar pasa a llamarse **To check in · N** (antes "Appointments · 9"). Arriba sigue
+  *Appointments 22*, el total del día: con dos rótulos iguales y dos números distintos parecía un error (Julián eligió
+  renombrar la columna).
+- Los contadores ya no tienen tooltip (ver `figma/README.md`, "Feedback de Abril", 2026-12-03).
+- Se sacó el ⓘ de *Appointments* en la tira de arriba: se entiende solo. Quedan los de *Waiting room* y *Open encounters*.
+- El mismo rótulo en el Dashboard de fondo del Login.
+
+## Pending task: sin la pill Expired date, Expired / Expires y Fulfilled en verde (2026-12-03)
+
+Propuesta de Julián, con una maqueta HTML para el funcionamiento (los filtros, las pestañas y la estética quedan como estaban).
+
+- **Sin la pill *Expired date*** en la línea del título (`TaskRow`) ni en `PendingTaskCard`: repetía lo que dice la fecha en
+  rojo, y no es un estado como Pending o Fulfilled.
+- **Debajo de la fecha**, que sigue en rojo: *Expired* si ya venció, *Expires* si no (antes *Expiration date*). Se mide por
+  la fecha para todos los tipos, la Clinical Note incluida (`diasParaVencer`, contra el día del Dashboard).
+- **Tooltip** al pasar el mouse o llegar con el teclado: *Expired 256 days ago*, *Expires today*, *Expires in 17 days*.
+  Siempre en días. Es el `ui/tooltip` de la app.
+- **Fulfilled en verde** (`TONO_ESTADO`): el rojo queda para estados negativos (Rejected, Cancelled). Es el mismo verde que
+  Fulfilled en los turnos.
+- El hueco del documento y el del ⋮ ya estaban reservados en todas las filas (2026-11-24).
+
+## Sin "Show N more": columnas y Pending task con scroll interno (2026-12-03)
+
+Julián: "el show more no se muestra como está ahí", "no sé si sirve" y al final "volaría el show more de todos lados".
+Regla en figma/README.md, "Listas largas con scroll interno".
+
+- **Appointments y Waiting room:** 6 filas de base (`TOPE`), la caja se estira hasta el pie de la columna (`alPie`) y el
+  resto scrollea adentro con el degradé. Las dos columnas terminan parejas.
+- **Pending task:** caja de 400px con scroll adentro, carga de a tandas al scrollear (`llenarAlto` + `cargarAlScroll`),
+  igual que el Pending task del Patient Dashboard.
+- `WaitingRoomList` ya no reparte el tope entre etapas (`repartir`): con scroll, todas las filas están dibujadas.
+
+## Carga máxima (2026-12-04)
+
+La carga máxima (con la que arranca la app; cambiar de clínica la apaga) reemplaza el día de la demo por `DIA_MAXIMO` (`dashboard-data.ts`): 160 turnos en 10 sillones, 40 en espera,
+100 tareas, Emergency + Operatory 1-10. Appointments, Waiting room y Pending task aguantan con el scroll adentro. Lo que
+no aguanta: **Rooms** no tiene tope y con 11 salas estira la fila (~1.080px). Tabla completa en el README, *Carga máxima*.
+
+## Rooms con scroll interno: abrir salas no estira la página (2026-12-07)
+
+Julián: *"en la parte de las operatory acordate de aplicar el scroll interno como tenemos en toda la app, así no cambia
+el largo de la pantalla"*. Las salas eran la única columna de la fila sin tope: con las 11 de Abril, abrir dos llevaba la
+página de 1866 a 3240 px, y To check in y Waiting room (`alPie`) se estiraban con ella.
+
+- `OperatoryList` va en `ui/show-more` como las otras dos columnas: caja de **6 salas cerradas** (`TOPE.salas`), el resto
+  con scroll adentro y degradé, y `alPie` para terminar pareja con la fila.
+- `ShowMore` suma **`acordeon`**: la caja guarda el alto medido con todas cerradas y lo que se despliega se recorre
+  adentro; se vuelve a medir sólo si cambia el ancho. El grupo *Rooms* (rol y nombre) pasa al contenedor.
+- Tablet (salas de a dos): la caja son tres filas de salas. Celular: igual, apiladas.
+
+- **Collapse all / Expand all** (Julián: *"le agregaría los íconos para colapsar y descolapsar todo como tenemos en otros
+  lados"*): `BotonExpandirTodo`, la misma pieza del Ledger, Treatment plan, Permissions y las tablas, en el encabezado del
+  panel (`controls`). Igual que allá, aparece desde que hay una sala abierta y *Expand all* se va con todas abiertas. Las
+  salas abiertas pasan a vivir en `Dashboard` (`OperatoryList` suma `abiertas` / `onAbiertas`).
+
+e2e en `tests/dashboard.e2e.ts` (con la carga máxima, que tiene 11 salas).
+
+## Rooms: Filter por sala en vez de Collapse all / Expand all (2026-12-07)
+
+Julián, después de ver Collapse all / Expand all publicado: *"mejor ponele filtro así puedo filtrar por las room que
+quiero ver"*. En el encabezado no entran el Filter y los dos botones a la vez, así que el Filter los reemplaza.
+
+- `FilterMenu` como To check in y Waiting room: grupo *Room* con cada sala y cuántos turnos tiene en el día. Rooms muestra
+  sólo las elegidas (sin elegir, todas) y el número del título cuenta las que se ven.
+- La caja con scroll interno (`ShowMore` `acordeon`) queda igual; con pocas salas elegidas no hay scroll (corregido abajo).
+
+### Scroll interno también con el filtro puesto (2026-12-07)
+
+Julián: *"recorda que el scrol cuando filtro debe ser como tenemos en toda la app"*. Con 6 salas o menos (el filtro, o la
+agenda normal) `ShowMore` no armaba la caja, y abrir una sala estiraba la página (1443 → 3741 px con dos abiertas).
+
+- Con `acordeon` la caja siempre recorta: alto de las salas cerradas, y lo abierto crece adentro hasta el tope (6 salas
+  cerradas + lo que asoma); de ahí en más, scroll con degradé.
+- El tope se mide con la cabecera de cada sala (el primer hijo de la fila), no con lo abierto, y con filtro vale el que
+  se midió con la lista entera.
+- Escritorio: la página no cambia de largo al filtrar ni al abrir. Tablet y celular: filtrar achica la caja y abrir la
+  devuelve, como mucho, al alto que tenía sin filtro.
+- `OperatoryList` vuelve a manejar sola sus salas abiertas (se van `abiertas` / `onAbiertas`).
+
+## Rooms: el punto del turno en curso con halo (2026-12-09)
+
+Julián: *"los appointments activos se muestren con alguna animación los puntos"*. En la línea del día de cada sala, el
+punto del turno *In progress* (`enCurso`) suma un halo azul (`dash-blue`) que sale del aro y se apaga, cada 1,8 s
+(`@keyframes en-curso` en `index.css`).
+
+- Uno por sala abierta, no por fila: el antecedente es *Currently being seen*, donde un `animate-ping` en cada avatar
+  mareaba y se cambió por una respiración suave (`session-live`). Este va en la misma línea.
+- Hechos (tilde verde) y los que vienen (aro azul) quedan quietos. Con *reduce motion* no se anima.
+
+## CON-3602 · La ficha del paciente muestra la visita linkeada del turno (2026-12-09)
+
+Relevado en red (Dashboard → tocar el nombre de un turno en Rooms, 1 y 2/12/2026) y en la historia (diseño y captura de
+staging). En red las cards de Appointments y Rooms no muestran la visita; la muestra el popover del paciente:
+
+- Fila *Reason for Visit* con el motivo del turno.
+- Con visita: *Visit N* y *N Procedures*, el nombre del caso, la tabla Code / Procedure y *Total*. Sólo lectura.
+- Sin visita: una fila *No linked visit* con un ícono de calendario.
+
+Hasta hoy nuestra `PatientDetailsPopover` mostraba lo mismo para todos (Visit 1, 8 procedures, 1,270.00). Ahora:
+
+- `Appointment.visita` guarda el id de la visita (las `VISITAS` de Scheduling, como `CalendarEvent.visita` en CON-3698),
+  y el Dashboard pasa el motivo y la visita del turno de la agenda (`motivoYVisita`), también al abrirlo desde la sala
+  de espera.
+- Sólo lectura como red, sin el botón al Edit que tiene el detalle de Scheduling: para editar está *Edit appointment*
+  en el ⋮ de la card (decisión de Julián, 2026-12-09).
+- El total va con "$", como en la pestaña Treatment plan del Edit (red dice "Total: 0.00").
+- Mock: en el día de la demo, Noah James (v1), Henry Richardson (v3), Olivia Brooks (v4) y Gabriel Griffin (v5); en las
+  agendas generadas, uno de cada cuatro (`visitaCarga`). v2 no se usa: ya está linkeada a otro turno.
+- Pendiente: la story de `PatientDetailsPopover` sigue sin visita (muestra *No linked visit*) hasta documentar.
+
+## Tablet: Rooms arriba como tablero y las listas en pestañas (2026-12-09)
+
+Sin historia de Jira: es de layout (pedido de Julián con el video del iPad, propuesta aprobada, opción A). Mismos datos,
+textos y acciones; sólo cambia el lugar. Regla general de tablet en `figma/README.md` (Responsive · Tablet táctil).
+
+- **Hasta 1279px, Rooms va arriba de todo** (`dashboard/TableroSalas`): es lo que cambia minuto a minuto y en el iPad
+  quedaba debajo de 80 turnos. Cada sala es un botón compacto con nombre, cantidad de turnos (`Globo`), estado
+  (`StatusPill`, colores de `OPERATORY_SURFACES`) y una línea: *Now: …*, si no *Next: hora · …*, si no *No appointments
+  today*. Grilla por `@container`: 2 columnas, 3 desde 28rem, 4 desde 48rem (iPad horizontal).
+- **Tocar una sala abre su día en un drawer** (`ui/drawer` con `LineaDelDia`); elegir un turno lo cierra y abre el
+  turno como desde las listas. Reemplaza al acordeón, que en tablet empujaba todo para abajo.
+- **El título del tablero cuenta las salas por estado** (*10 Busy · 1 No bookings*, sólo los estados presentes), al
+  lado del Filter de salas de siempre.
+- **Debajo de 1024, To check in y Waiting room van en pestañas** a lo ancho (`ui/tabs` con contador); el Filter es el de
+  la pestaña elegida. De 1024 a 1279, de a dos debajo del tablero.
+- **Desde 1280, sin cambios:** tres columnas con el acordeón de `OperatoryList`.
+- Celular: el mismo tablero de a dos y las pestañas.
+
+## Tablet: los números coinciden con el panel de Rooms (2026-12-10)
+
+Pedido de Julián: "el contenedor de los appointment, waiting room y open encounter lo haría coincidir con el contenedor de
+las rooms". Hasta 1279 px, con el tablero de Rooms arriba, la tira de números (`StatStrip`, prop `llena`) ocupa todo el
+ancho, igual que el panel de Rooms, con las tres métricas repartiendo el ancho; antes medía lo que su contenido y quedaba
+más corta que el panel de abajo. Desde 1280, sin cambios (a la derecha de la fecha, al ancho de su contenido). Celular,
+sin cambios (apilada).
+

@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from '@/lib/utils'
 import { BOTON_ENCUENTRO, MOTIVOS_CANCELACION, NOMBRE_ESTADO, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
 import { SelectField } from '@/components/patients/form'
-import { BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
+import { AREA_TOQUE, BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
 import { ENCUENTRO_HOY } from '@/data/historial'
@@ -26,8 +26,12 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { useModoTablet } from '@/lib/flotantesTablet'
+import { useMedia } from '@/lib/media'
 
 const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
+/* En tablet, Allergy primero: la alerta del sillón (clinical-mode.md, 2026-12-09). */
+const ORDEN_TABLET = ['allergies', 'medications', 'conditions', 'refs']
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 
 /* Exit usa la caja del botón expandible, con el texto siempre a la vista (clinical-mode.md, 2026-11-28). */
@@ -242,7 +246,7 @@ export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, anch
         </button>
         {conMenu && (
           <DropdownMenu {...(abierto ? { open: true, modal: false } : {})}>
-            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group rounded-r-lg px-2 py-2 opacity-80 hover:opacity-100', FOCO)}>
+            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group relative pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:-right-1 pointer-coarse:after:left-0 rounded-r-lg px-2 py-2 opacity-80 pointer-coarse:px-3 hover:opacity-100', FOCO)}>
               <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-[200px]">
@@ -254,7 +258,7 @@ export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, anch
       {/* Cancel Encounter de red.dev: el motivo es obligatorio. */}
       {cancelando && (
         <ConfirmDialog
-          title="Cancel encounter" tone="danger" icon="warning" confirmLabel="Confirm" confirmDisabled={!motivo}
+          title="Cancel encounter" tone="danger" icon="warning" confirmLabel="Confirm" confirmMissing={!motivo && 'A reason is required.'}
           onCancel={() => setCancelando(false)}
           onConfirm={() => { setCancelando(false); onCambiar('sinEncuentro', avisoEstado('Cancelled')) }}
         >
@@ -278,6 +282,10 @@ export function ClinicalTopBar({
 }) {
   const [flot, setFlot] = useState<Flot | null>(null)
   const [items, setItems] = useState(ITEMS_INICIALES)
+  const tablet = useModoTablet()
+  /* Con la barra partida en dos filas: el encuentro con el paciente y CC / TR con los contadores (clinical-mode.md, 2026-12-10). */
+  const partida = useMedia('(max-width: 1419px)')
+  const contadores = tablet ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
   const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [nota, setNota] = useState(false)
   /* Complete Encounter cierra el encuentro y ofrece firmar la Clinical Note (Figma 4540:27072). Si el turno tiene
@@ -312,7 +320,7 @@ export function ClinicalTopBar({
       >
         <span className={cn(CAJA_ICONO, '-ml-1 size-5 rounded-[5px]', on && 'bg-white/20 text-white')}><Icono className="size-3.5" /></span>
         {c.titulo}
-        <Globo n={n} texto={['item on record', 'items on record']} invertido={on} sinTooltip />
+        <Globo n={n} texto={['item on record', 'items on record']} invertido={on} />
       </button>
     )
   }
@@ -353,7 +361,7 @@ export function ClinicalTopBar({
         aria-label={`${nombre}: ${listo(k) ? 'completed' : 'not completed'}`}
         title={`${nombre} · ${listo(k) ? 'Completed' : 'Not completed'}`}
         className={cn(
-          'anillo shrink-0 rounded-full',
+          AREA_TOQUE, 'anillo shrink-0 rounded-full',
           listo(k) ? '[--anillo:var(--color-green)]' : '[--anillo:var(--color-required)]',
           on && (listo(k) ? 'outline-offset-2 outline-green' : 'outline-offset-2 outline-required'),
         )}
@@ -368,34 +376,55 @@ export function ClinicalTopBar({
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
     <div className="relative flex flex-wrap items-center gap-3 min-[1420px]:flex-nowrap">
-      {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
-      <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
-        <ChevronLeft className="size-[18px] shrink-0" />
-        <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
-      </Link>
-      <span className="h-8 w-px shrink-0 bg-line max-md:hidden" />
+      {/* Tablet: Exit en un botón de ícono y el paciente con sus constantes en dos líneas; la barra entra en una fila
+          (clinical-mode.md, 2026-12-09). */}
+      {tablet ? (
+        <>
+          <Link to={volverA} aria-label="Exit Clinical Mode" className={buttonClasses({ variant: 'secondary', size: 'lg', iconOnly: true, className: 'rounded-lg' })}>
+            <ChevronLeft />
+          </Link>
+          <dl className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <dt className="sr-only">Patient</dt>
+            <dd className="truncate text-[15px] leading-tight font-semibold text-ink">{paciente}</dd>
+            <dt className="sr-only">Age, sex, height and weight</dt>
+            <dd className="truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+          </dl>
+        </>
+      ) : (
+        <>
+          {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
+          <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
+            <ChevronLeft className="size-[18px] shrink-0" />
+            <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
+          </Link>
+          <span className="h-8 w-px shrink-0 bg-line max-md:hidden" />
 
-      {/* El paciente va con sus constantes, con la misma forma de rótulo y valor. */}
-      <dl className="flex shrink-0 items-center gap-3 max-md:flex-wrap">
-        {/* Sin avatar (clinical-mode.md, 2026-11-28). */}
-        <div className="flex flex-col">
-          <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">Patient</dt>
-          <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{paciente}</dd>
-        </div>
-        {CONSTANTES.map((c) => (
-          <div key={c.valor} className="flex flex-col">
-            <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">{ROTULO[c.icono]}</dt>
-            <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{c.valor}</dd>
-          </div>
-        ))}
-      </dl>
+          {/* El paciente va con sus constantes, con la misma forma de rótulo y valor. */}
+          <dl className="flex shrink-0 items-center gap-3 max-md:flex-wrap">
+            {/* Sin avatar (clinical-mode.md, 2026-11-28). */}
+            <div className="flex flex-col">
+              <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">Patient</dt>
+              <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{paciente}</dd>
+            </div>
+            {CONSTANTES.map((c) => (
+              <div key={c.valor} className="flex flex-col">
+                <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">{ROTULO[c.icono]}</dt>
+                <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{c.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
       <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
       {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
-      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">{CONTADORES.map(contadorBoton)}</span>
+      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">
+        {contadores.map(contadorBoton)}
+        {partida && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
+      </span>
 
       <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
-        <span className="flex shrink-0 items-center gap-2">{pastillas}</span>
+        {!partida && <span className="flex shrink-0 items-center gap-2">{pastillas}</span>}
         {/* El mismo botón que la ficha del paciente (BotonEncuentro), como red.dev. */}
         <BotonEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />
       </span>

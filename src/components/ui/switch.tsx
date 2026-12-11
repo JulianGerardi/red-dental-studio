@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { ConMotivo } from "@/components/ui/tooltip"
 import { Switch as SwitchPrimitive } from "radix-ui"
 
 /* Switch: prende o apaga algo que tiene efecto enseguida (un template de
@@ -18,12 +19,18 @@ import { Switch as SwitchPrimitive } from "radix-ui"
 function Switch({
   className,
   size = "default",
+  motivo,
+  disabled,
   ...props
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & {
   size?: "sm" | "default"
+  /** Por qué no se puede cambiar (sin permiso, un registro System): lo apaga y lo dice en un tooltip. */
+  motivo?: string
 }) {
   return (
+    <ConMotivo motivo={motivo} side="left">
     <SwitchPrimitive.Root
+      disabled={disabled || !!motivo}
       data-slot="switch"
       data-size={size}
       className={cn(
@@ -37,6 +44,7 @@ function Switch({
         className="pointer-events-none block rounded-full bg-surface ring-0 transition-[translate,width] duration-(--duracion-media) ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-4 group-data-[size=sm]/switch:data-checked:translate-x-3 data-unchecked:translate-x-0 group-data-[size=default]/switch:group-active/switch:w-5 group-data-[size=sm]/switch:group-active/switch:w-4 group-data-[size=default]/switch:group-active/switch:data-checked:translate-x-3 group-data-[size=sm]/switch:group-active/switch:data-checked:translate-x-2"
       />
     </SwitchPrimitive.Root>
+    </ConMotivo>
   )
 }
 

@@ -9,6 +9,8 @@ import type { PendingTask } from './PendingTaskCard'
 import { abrirDocumento, abrirHoja, documentoTarea } from './documentoTarea'
 /* Ciclo a propósito (registros usa tareaViva): se llaman sólo dentro de funciones. */
 import { hojaDeRegistro } from '@/components/clinical/registros'
+import { canEn, motivoDe, useSede } from '@/lib/permisos'
+import type { Grant } from '@/data/permisos'
 
 /* Lo que hacen los botones de una tarea de Pending Task, en el Dashboard, en el Patient Dashboard y en el detalle de la
    orden en Clinical Mode. Sale de los videos de red.dev de Julián (sólo lo que muestran); ver
@@ -26,7 +28,7 @@ export const PESTANA_TAREA: Record<string, string> = { 'Lab orders': 'Lab order'
 
 /* Un color por estado, el mismo en Pending Task, en las tres tablas de Clinical Mode y en sus fichas. */
 export const TONO_ESTADO: Record<string, PillTone> = {
-  Pending: 'warning', Requested: 'info', Delayed: 'warning', Fulfilled: 'danger', Active: 'success', Delivered: 'success',
+  Pending: 'warning', Requested: 'info', Delayed: 'warning', Fulfilled: 'success', Active: 'success', Delivered: 'success',
   Completed: 'success', Rejected: 'danger', Cancelled: 'danger', Expired: 'neutral',
 }
 
@@ -205,9 +207,21 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
    de las tablas de Clinical Mode. Ninguna pide un encuentro abierto (dashboard.md, 2026-11-27). */
 type PropsMenu = { task: PendingTask; onAccion: (t: PendingTask, a: AccionUI) => void; sin?: AccionTarea[] }
 
+/* Sin permiso de update, Edit sigue (abre la ficha de sólo lectura: canRead) y el resto queda gris con el motivo. */
+const GRANT_UPDATE: Record<string, Grant> = { 'Lab orders': 'update.labOrder', Prescriptions: 'update.prescription', Referrals: 'update.referral' }
+const VERBO: Partial<Record<AccionTarea, string>> = { Deliver: 'mark as delivered', Delay: 'mark as delayed', Finish: 'complete' }
+
+/** El motivo por el que el usuario no puede hacer esa acción sobre el registro en la Location actual. */
+export function motivoAccion(sede: string, t: PendingTask, a: AccionTarea) {
+  const grant = GRANT_UPDATE[t.kind]
+  if (!grant || a === 'Edit') return undefined
+  return motivoDe(canEn(sede, grant, `You do not have permission to ${VERBO[a] ?? a.toLowerCase()} this ${nombreTarea(t).toLowerCase()}.`))
+}
+
 export function ItemsTarea({ task, onAccion, sin = [] }: PropsMenu) {
+  const { sede } = useSede()
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
-  return <RowActionsItems items={acciones.map((a) => ({ label: ETIQUETA[a] ?? a, icon: ICONO[a], onSelect: () => onAccion(task, a) }))} />
+  return <RowActionsItems items={acciones.map((a) => ({ label: ETIQUETA[a] ?? a, icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))} />
 }
 
 /** El ⋮ de un registro: no se dibuja si no tiene acciones. */

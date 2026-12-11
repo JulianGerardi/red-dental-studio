@@ -1,12 +1,13 @@
 import { cn } from '@/lib/utils'
 import { useEffect, useId, useRef, useState } from 'react'
-import { BOTON_BORRAR, ICONO_DATO } from '@/lib/estilos'
+import { BOTON_BORRAR, CAJA_ICONO, ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  ChevronDown, Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil,
+  Clock, User, DoorOpen, ClipboardList, Activity, Trash2, Pencil, CalendarCheck, ChevronRight,
 } from 'lucide-react'
-import { BLOCK_STYLE, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
+import { BLOCK_STYLE, FECHA_ANCLA, esEditable, esEliminable, fmtExacta, type ApptState } from './calendar-data'
+import { AccionDelTurno, tieneAccion, type Destino } from './AccionDelTurno'
 import { origenFicha, useAnclaje } from '@/lib/anclaje'
 import { useSalida } from '@/lib/movimiento'
 import { useEsChico } from '@/lib/media'
@@ -70,6 +71,9 @@ export function AppointmentDetailsDrawer({
   onClose,
   onDelete,
   onEdit,
+  onEstado,
+  visita,
+  onVisita,
 }: {
   patient: string
   estado?: ApptState
@@ -86,6 +90,12 @@ export function AppointmentDetailsDrawer({
   onDelete?: () => void
   /** Abre Edit Appointment con el turno cargado. Sin esto el detalle no muestra el lápiz. */
   onEdit?: () => void
+  /** El paso que sigue del botón partido (Booked, Check in, Cancel, No-show, Waiting list), ya confirmado. */
+  onEstado?: (destino: Destino, motivo?: string) => void
+  /** La visita del plan linkeada al turno (CON-3698): sin esto no hay bloque. */
+  visita?: { nombre: string; caso: string; procedimientos: number }
+  /** Abre Edit Appointment en la pestaña Treatment plan. */
+  onVisita?: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const chico = useEsChico()
@@ -93,13 +103,16 @@ export function AppointmentDetailsDrawer({
   const { saliendo, salir } = useSalida(onClose, chico ? 220 : 160)
   const { left, top, ancho } = useAnclaje(ref, anchor, W)
   const [confirmando, setConfirmando] = useState(false)
+  /* El menú de la ⌄ y sus preguntas viven fuera de la card: mientras están abiertos, Escape y el clic son de ellos. */
+  const [ocupado, setOcupado] = useState({ menu: false, dialogo: false })
+  const tapado = confirmando || ocupado.menu || ocupado.dialogo
   const idBloqueo = useId()
   const eliminable = esEliminable(estado)
   const editable = esEditable(estado)
 
   useEffect(() => {
     /* Con la pregunta de borrar abierta, Escape y el click afuera son de la pregunta. */
-    if (confirmando) return
+    if (tapado) return
 
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && salir()
     const onDown = (e: MouseEvent) => {
@@ -125,11 +138,16 @@ export function AppointmentDetailsDrawer({
       document.removeEventListener('mousedown', onDown)
       window.removeEventListener('resize', onResize)
     }
-  }, [onClose, salir, confirmando])
+  }, [onClose, salir, tapado])
 
   const initials = patient.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   const s = BLOCK_STYLE[estado] ?? BLOCK_STYLE.Booked
   const fin = Math.round((inicio + duracion) * 60) / 60
+  const accion = tieneAccion(estado)
+  /* "Hoy" en la agenda es FECHA_ANCLA, a la hora del reloj: con eso se sabe si el turno ya arrancó (Cancel, como en red). */
+  const ahora = new Date(FECHA_ANCLA); ahora.setHours(new Date().getHours(), new Date().getMinutes())
+  const comienzo = new Date(fecha); comienzo.setHours(0, Math.round(inicio * 60))
+  const empezado = comienzo <= ahora
   const rotuloFecha = fecha.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 
   const cuerpo = (
@@ -137,12 +155,13 @@ export function AppointmentDetailsDrawer({
       ref={ref}
       role="dialog"
       aria-label={`Appointment details for ${patient}`}
-      /* La barra del costado lleva el color del estado (ui/ficha-turno); las coordenadas sólo existen anclada a su bloque. */
-      style={chico ? { borderLeftColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar, ...origenFicha(anchor, left, top, ancho) }}
+      /* La barra lleva el color del estado (ui/ficha-turno): al costado en la ficha, arriba en la hoja del celular
+         (scheduling.md, 2026-12-04). Las coordenadas sólo existen anclada a su bloque. */
+      style={chico ? { borderTopColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar, ...origenFicha(anchor, left, top, ancho) }}
       className={cn(
         FICHA_TURNO,
         chico
-          ? 'fixed inset-x-0 bottom-0 z-50 rounded-b-none shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          ? 'fixed inset-x-0 bottom-0 z-50 rounded-b-none border-t-[3px] border-l-0 shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
           : 'absolute z-50',
         saliendo && 'pointer-events-none',
         chico
@@ -169,7 +188,7 @@ export function AppointmentDetailsDrawer({
                     aria-label="Edit appointment"
                     aria-disabled={!editable || undefined}
                     onClick={() => (editable ? onEdit() : aviso.info(BLOQUEO_EDITAR))}
-                    className={cn(FICHA_ACCION, !editable && 'cursor-not-allowed text-ink-faint hover:bg-transparent')}
+                    className={cn(FICHA_ACCION, !editable && 'cursor-not-allowed text-ink-muted hover:bg-transparent')}
                   >
                     <Pencil className="size-4" />
                   </button>
@@ -208,9 +227,38 @@ export function AppointmentDetailsDrawer({
           <FichaFila icono={Activity}>Encounter open</FichaFila>
         </div>
 
+        {/* La visita linkeada, como en red, y como botón al Edit en Treatment plan (scheduling.md, 2026-12-09). */}
+        {visita && (
+          <button
+            type="button"
+            aria-disabled={!editable || undefined}
+            aria-label={`${visita.nombre}, ${visita.caso}, ${visita.procedimientos} ${visita.procedimientos === 1 ? 'procedure' : 'procedures'}. ${editable ? 'Edit linked visit' : BLOQUEO_EDITAR}`}
+            onClick={() => (editable ? onVisita?.() : aviso.info(BLOQUEO_EDITAR))}
+            className={cn(
+              TARJETA_INTERNA,
+              'flex w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+              editable ? 'anillo [--anillo:var(--color-dash-blue)] transition-[outline-color,outline-offset]' : 'cursor-not-allowed',
+            )}
+          >
+            {/* Card interna con caja de ícono, como un documento linkeado; el conteo en gris, como en la ficha del Dashboard (scheduling.md, 2026-12-09). */}
+            <span aria-hidden className={cn(CAJA_ICONO, 'size-8')}><CalendarCheck className="size-4" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-semibold text-ink">{visita.nombre}</span>
+                <span className="shrink-0 text-[11px] text-ink-muted">
+                  {visita.procedimientos} {visita.procedimientos === 1 ? 'procedure' : 'procedures'}
+                </span>
+              </span>
+              <span className="mt-0.5 block truncate text-[12px] text-ink-medium">{visita.caso}</span>
+            </span>
+            {editable && <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />}
+          </button>
+        )}
+
         <Alert tone="warning" title="Guarantor not assigned" />
 
-        <div className={onDelete ? 'grid grid-cols-2 gap-2' : 'grid'}>
+        {(onDelete || (onEstado && accion)) && (
+        <div className={onDelete && onEstado && accion ? 'grid grid-cols-2 gap-2' : 'grid'}>
           {/* Delete (CON-2990): sólo Proposed; en el resto se ve apagado y dice por qué. Los dos botones, del mismo ancho. */}
           {onDelete && (eliminable ? (
             <Button variant="secondary" className={BOTON_BORRAR} onClick={() => setConfirmando(true)}>
@@ -235,10 +283,19 @@ export function AppointmentDetailsDrawer({
               <span id={idBloqueo} className="sr-only">{BLOQUEO_BORRAR}</span>
             </TooltipProvider>
           ))}
-          <Button className="anillo [--anillo:var(--color-dash-blue)]" onClick={() => aviso.ok(`${patient} has been checked in.`)}>
-            Check in <ChevronDown />
-          </Button>
+          {onEstado && accion && (
+            <AccionDelTurno
+              estado={estado}
+              paciente={patient}
+              hora={fmtExacta(inicio)}
+              empezado={empezado}
+              onCambiar={onEstado}
+              onMenu={(menu) => setOcupado((o) => ({ ...o, menu }))}
+              onDialogo={(dialogo) => setOcupado((o) => ({ ...o, dialogo }))}
+            />
+          )}
         </div>
+        )}
       </div>
     </div>
   )

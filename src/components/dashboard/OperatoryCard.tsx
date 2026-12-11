@@ -97,8 +97,8 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 }
 
-/* La línea de la sala: a la izquierda la hora y el punto (tilde verde si ya se atendió, aro azul si viene), unidos por una
-   línea; a la derecha el turno. Los que vienen van resaltados en azul. */
+/* La línea de la sala: a la izquierda la hora y el punto (tilde verde si ya se atendió, aro azul si viene, con halo si está
+   en curso), unidos por una línea; a la derecha el turno. Los que vienen van resaltados en azul. */
 export function LineaDelDia({ room, turnos, onSelect }: {
   room: Operatory
   turnos: Appointment[]
@@ -138,7 +138,7 @@ export function LineaDelDia({ room, turnos, onSelect }: {
               <span className="text-dash-name text-[11px] leading-none font-semibold tabular-nums">{t.time}</span>
               <span
                 aria-hidden
-                className={cn('z-10 mt-1.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-surface', hecho ? 'bg-dash-ok-fg text-white dark:bg-green' : 'border-dash-blue border-[3px]')}
+                className={cn('z-10 mt-1.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-surface', hecho ? 'bg-dash-ok-fg text-white dark:bg-green' : 'border-dash-blue border-[3px]', enCurso && !hecho && 'motion-safe:animate-[en-curso_1.8s_ease-out_infinite]')}
               >
                 {hecho && <Check className="size-2.5" strokeWidth={3} />}
               </span>

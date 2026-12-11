@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, GalleryVerticalEnd } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useIndice } from './Mapa'
 import { Enlace } from './navegar'
+import logoNegro from '@/assets/logo-horizontal-negro.png'
 
 /* Una historia sola, a pantalla completa (un Playground abierto con "Full
    screen", una pantalla de Screens, un ejemplo encontrado con el buscador):
@@ -23,11 +24,12 @@ export function Foco({ id, titulo, nombre, layout, children }: { id: string; tit
         <Enlace id={volverA} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[14px] font-medium text-ink no-underline hover:bg-surface-muted">
           <ArrowLeft className="size-4" /> {pagina}
         </Enlace>
-        <span className="text-ink-faint">/</span>
+        <span className="text-ink-muted">/</span>
         <span className="truncate text-[14px] text-ink-muted">{nombre}</span>
-        <Enlace id="welcome--docs" className="ml-auto flex items-center gap-2 text-[14px] font-semibold text-ink no-underline">
-          <span className="flex size-6 items-center justify-center rounded-md bg-dash-blue text-white"><GalleryVerticalEnd className="size-3.5" /></span>
-          <span className="hidden sm:inline">Confidentally UI</span>
+        <Enlace id="welcome--docs" className="ml-auto flex items-center gap-3 text-ink no-underline">
+          <img src={logoNegro} alt="Confidentally" className="h-7 w-auto" />
+          <span aria-hidden className="hidden h-5 w-px bg-line sm:block" />
+          <span className="hidden text-[14px] whitespace-nowrap text-ink-muted sm:inline">Design system</span>
         </Enlace>
       </header>
       <div className={cn('flex-1', layout === 'centered' && 'flex items-center justify-center p-6', layout === 'padded' && 'p-6', !layout && 'flex items-center justify-center p-6')}>

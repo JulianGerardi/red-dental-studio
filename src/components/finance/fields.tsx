@@ -22,7 +22,7 @@ export function UnitField({
 }) {
   const id = useId()
   const cambiar = (n: number) => onChange(Math.max(min, Number.isFinite(n) ? n : min))
-  const flecha = 'flex size-5 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40'
+  const flecha = 'relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-0.5 flex size-6 pointer-coarse:size-8 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40'
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={id}><FieldLabel required={required}>{label}</FieldLabel></label>
@@ -45,7 +45,7 @@ export function UnitField({
           <button type="button" aria-label={`Increase ${label}`} disabled={disabled} onClick={() => cambiar(value + 1)} className={flecha}>
             <ChevronUp className="size-3.5" />
           </button>
-          <span className="ml-1 text-xs text-ink-faint">{unit}</span>
+          <span className="ml-1 text-xs text-ink-muted">{unit}</span>
         </span>
       </div>
       <FieldError>{error}</FieldError>
@@ -71,7 +71,7 @@ export function PhoneFields({
     <div className={cn('grid gap-4 sm:grid-cols-2', className)}>
       <CountryCodeField required={required} value={value.codigo} onChange={(codigo) => onChange({ ...value, codigo })} />
       {nanp && (
-        <TextField label="Area code (3 digits)" required={required} placeholder="555" value={value.area} onChange={digitos('area', 3)} error={errores?.area} />
+        <TextField teclado="tel" label="Area code (3 digits)" required={required} placeholder="555" value={value.area} onChange={digitos('area', 3)} error={errores?.area} />
       )}
       <TextField
         label={nanp ? 'Number (7 digits)' : 'Number'} required={required} placeholder={nanp ? '000-0000' : '11 1234 5678'}
@@ -112,7 +112,7 @@ export function MoneyInput({
         onChange(limpio === '' ? null : Number(limpio))
       }}
       onBlur={() => setEditando(null)}
-      className={cn(control(invalid ? 'error' : undefined), 'h-8 px-2.5 text-right tabular-nums', comoTexto && !invalid && '-mr-2.5 h-7 w-[calc(100%+10px)] border-transparent bg-transparent shadow-none hover:border-line focus:border-dash-blue focus:bg-surface', className)}
+      className={cn(control(invalid ? 'error' : undefined), 'h-8 px-2.5 text-right tabular-nums', comoTexto && !invalid && '-mr-2.5 h-7 pointer-coarse:h-9 w-[calc(100%+10px)] border-transparent bg-transparent shadow-none hover:border-line focus:border-dash-blue focus:bg-surface', className)}
     />
   )
 }

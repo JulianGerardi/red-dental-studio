@@ -18,7 +18,7 @@ export function ReviewExamDialog({
   return (
     <Drawer
       open={open} onClose={onCancel} title="Review exam" description="Are you sure you want to review this exam?"
-      footer={<DrawerActions onCancel={onCancel} onSave={() => onConfirm(nota.trim())} saveLabel="Confirm" saveDisabled={!nota.trim()} />}
+      footer={<DrawerActions onCancel={onCancel} onSave={() => onConfirm(nota.trim())} saveLabel="Confirm" saveMissing={!nota.trim() && 'Add a review.'} />}
     >
       <div className="flex flex-col gap-3 pt-2">
         <Alert tone="info" title="The review is signed with your name and stays in the exam history." />

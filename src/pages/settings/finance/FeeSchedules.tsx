@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Archive, ArchiveRestore, ChevronDown, Copy, GitCompareArrows, Pencil, Plus, Power, ReceiptText, Search, SearchX, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { BillingHeader } from '@/components/finance/BillingHeader'
 import { FieldError, FieldHint, FieldLabel, SelectField, TextField, control } from '@/components/patients/form'
@@ -14,7 +15,6 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { aviso } from '@/components/ui/toaster'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { RowActionsItems, type ItemMenu } from '@/components/ui/row-actions-menu'
@@ -299,27 +299,17 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     : modo === 'expired' ? { tono: 'neutral', titulo: `Expired${expiro ? ` on ${fechaMDA(expiro)}` : ''}. View only.` }
     : modo === 'archived' ? { tono: 'neutral', titulo: 'Archived. View only.', texto: 'Restore it from the list menu to edit.' }
     : undefined
-  const crearVersion = modo !== 'active' || !activa ? undefined : bloqueoNueva ? (
-    <TooltipProvider delayDuration={100}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span tabIndex={0} className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">
-            <Button disabled className="pointer-events-none"><Plus /> Create new version</Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-[270px] bg-tooltip leading-snug text-white">{bloqueoNueva.tip}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  ) : <Button onClick={() => cargar(activa.id, activa.precios, hoy, true)}><Plus /> Create new version</Button>
+  const crearVersion = modo !== 'active' || !activa ? undefined : bloqueoNueva ? <Button motivo={bloqueoNueva.tip}><Plus /> Create new version</Button> : <Button onClick={() => cargar(activa.id, activa.precios, hoy, true)}><Plus /> Create new version</Button>
 
   /* Current fee: lo que rige hoy, al lado de lo que se está cargando. */
   const referencia = (modo === 'newver' || modo === 'draft' || modo === 'scheduled') && activa ? activa.precios : undefined
   /* Sin casillas y con New fee como texto que se edita al tocarlo, como red.dev (settings-billing.md, 2026-11-25). */
-  const columnas = cn('grid items-center gap-3', referencia ? 'grid-cols-[52px_1fr_72px_88px] sm:grid-cols-[64px_1fr_96px_120px]' : 'grid-cols-[52px_1fr_88px] sm:grid-cols-[64px_1fr_120px]')
+  const columnas = cn('grid items-center gap-3', referencia ? 'grid-cols-[var(--cols,52px_1fr_72px_88px)] sm:grid-cols-[var(--cols,64px_1fr_96px_120px)]' : 'grid-cols-[var(--cols,52px_1fr_88px)] sm:grid-cols-[var(--cols,64px_1fr_120px)]')
+  const pareja = useGridParejo(referencia ? [{ min: 52 }, { min: 120, achica: true }, { min: 72 }, { min: 88 }] : [{ min: 52 }, { min: 120, achica: true }, { min: 88 }])
   const filas = PROCEDIMIENTOS.filter((p) => `${p.code} ${p.label}`.toLowerCase().includes(q.trim().toLowerCase()))
 
   const pie = !edita || pestana === 'Assignments' ? null
-    : modo === 'scheduled' ? <PieEditor onCancelar={cancelar} onGuardar={guardarProgramada} etiquetaGuardar="Save changes" guardarDeshabilitado={!cambiado} />
+    : modo === 'scheduled' ? <PieEditor onCancelar={cancelar} onGuardar={guardarProgramada} />
     : (
       <PieEditor
         izquierda={modo === 'draft' && arancel && arancel.versiones.length > 0 && <Button variant="ghost" className={BOTON_BORRAR} onClick={() => setPregunta('descartar')}><Trash2 /> Discard draft</Button>}
@@ -364,7 +354,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
                     : dia && dia < hoy ? <FieldError>{FECHA_PASADA}</FieldError>
                     : modo !== 'scheduled' && <FieldHint>Used when you publish. Saving as a draft doesn’t keep a date.</FieldHint>}
                 </>
-              ) : <span className={cn(control(), 'flex h-9 items-center bg-surface-muted px-3 text-ink-muted tabular-nums')}>{version ? fechaMDA(version.desde) : 'No date'}</span>}
+              ) : <span className={cn(control(), 'flex h-9 items-center bg-surface-muted px-3 text-ink-medium tabular-nums')}>{version ? fechaMDA(version.desde) : 'No date'}</span>}
             </div>
             {/* Al lado de la fecha, a la altura del campo. En una Scheduled sólo si se cambió la fecha: sin cambios, el aviso de
                 arriba ya dice cuándo empieza. */}
@@ -393,18 +383,18 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
           </div>
 
           {/* La tabla scrollea adentro con el encabezado fijo, así el pie queda a la vista (red.dev). */}
-          <div role="table" aria-label="Fees" className={cn(TABLA_MARCO, 'flex flex-col overflow-hidden')}>
-            <div role="row" className={cn(columnas, TABLA_ENCABEZADO, 'shrink-0')}>
+          <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Fees" className={cn(TABLA_MARCO, 'flex flex-col overflow-hidden')}>
+            <div role="row" data-fila-pareja className={cn(columnas, TABLA_ENCABEZADO, 'shrink-0')}>
               <span role="columnheader">Code</span><span role="columnheader">Description</span>
               {referencia && <span role="columnheader" className="text-right">Current fee</span>}
               <span role="columnheader" className="text-right">{referencia ? 'New fee' : 'Fee'}</span>
             </div>
-            <div role="rowgroup" className="max-h-[min(480px,60vh)] overflow-y-auto">
+            <div role="rowgroup" tabIndex={0} aria-label="Procedure fees" className="max-h-[min(480px,60vh)] overflow-y-auto focus-visible:outline-2 focus-visible:outline-dash-blue">
               {filas.map((p) => {
                 const actual = referencia?.[p.code]
                 const valor = nuevos[p.code] ?? null
                 return (
-                  <div key={p.code} role="row" className={cn(columnas, TABLA_FILA)}>
+                  <div key={p.code} role="row" data-fila-pareja className={cn(columnas, TABLA_FILA)}>
                     <span role="cell" className="tabular-nums">{p.code}</span>
                     <span role="cell" className="min-w-0">{p.label}</span>
                     {referencia && <span role="cell" className="text-right tabular-nums">{actual !== undefined ? dinero(actual) : '—'}</span>}

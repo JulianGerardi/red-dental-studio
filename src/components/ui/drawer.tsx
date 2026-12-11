@@ -1,9 +1,12 @@
 import * as React from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { ArrowLeft, ArrowRight, Check, X, XIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, XIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { AREA_TOQUE } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
+import { Alert } from '@/components/ui/alert'
 import { StepIndicator } from '@/components/ui/step-indicator'
+import { ConNombre } from '@/components/ui/tooltip'
 
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
@@ -18,8 +21,8 @@ import { StepIndicator } from '@/components/ui/step-indicator'
    - Pie con dos botones del mismo ancho: a la izquierda Cancel o Return, a la derecha Next Step o Save.
    - Un panel de apoyo (`aside`, el calendario de horarios de New Appointment) se despliega al costado del drawer.
    - Al editar algo que ya existe, las secciones van en pestañas (`tabs`) en vez de pasos: se entra directo a la que hace
-     falta y un solo "Save changes" guarda todo (Edit Appointment; Julián, 2026-11-17).
-   Radix Dialog por dentro: el foco queda adentro, Escape y la capa lo cierran. */
+     falta y un solo "Save" guarda todo (Edit Appointment; Julián, 2026-11-17).
+   Radix Dialog por dentro: el foco queda adentro, Escape y la capa lo cierran (la capa, sólo con mouse). */
 
 /* Bug: con poca altura de ventana, un paso con muchos campos (New Appointment, paso 1) quedaba cortado a mitad del
    último campo contra el pie, sin ningún aviso de que seguía con scroll (Julián, 2026-10-19). El resto de la app avisa
@@ -32,6 +35,10 @@ export type DrawerSize = keyof typeof ANCHO
 /* Dentro de un drawer las secciones no llevan caja (SectionCard la deja). */
 const EnDrawer = React.createContext(false)
 export const useEnDrawer = () => React.useContext(EnDrawer)
+
+/* Lo que falta para seguir: Save y Next step nunca se deshabilitan por validación; al tocarlos, el aviso arriba del
+   contenido dice qué falta (figma/README.md, "Botón Save e íconos", 2026-12-03). */
+const Falta = React.createContext<(texto: string | null) => void>(() => {})
 
 /* Hacia dónde se movió el paso: el contenido nuevo entra desde ese lado. */
 const Sentido = React.createContext<1 | -1>(1)
@@ -70,6 +77,8 @@ export function Drawer({
     setSaliendo(true)
     window.setTimeout(onClose, 220)
   }
+  const [falta, setFalta] = React.useState<string | null>(null)
+  React.useEffect(() => { setFalta(null) }, [open, step])
   const anterior = React.useRef(step)
   const sentido: 1 | -1 = step < anterior.current ? -1 : 1
   React.useEffect(() => { anterior.current = step }, [step])
@@ -98,10 +107,12 @@ export function Drawer({
   }, [medir, contenido, open])
 
   return (
+    <Falta.Provider value={setFalta}>
     <DialogPrimitive.Root open={open && !saliendo} onOpenChange={(v) => !v && !saliendo && salir()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-open:duration-(--duracion-lenta) data-closed:animate-out data-closed:fade-out-0 data-closed:duration-(--duracion-salida-lenta)" />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
+        {/* Con el dedo un toque afuera no lo cierra (se perdía lo cargado): sólo la ✕ o Cancel (README, Tablet táctil, 2026-12-11). */}
+        <DialogPrimitive.Content onPointerDownOutside={(e) => { if (e.detail.originalEvent.pointerType !== 'mouse') e.preventDefault() }} className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
           {aside && (
             <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}
@@ -115,9 +126,11 @@ export function Drawer({
                   {description ?? title}
                 </DialogPrimitive.Description>
               </div>
-              <DialogPrimitive.Close aria-label="Close" className="-mt-1 -mr-1 shrink-0 rounded-md p-1 text-ink hover:bg-surface-muted">
-                <XIcon className="size-5" />
-              </DialogPrimitive.Close>
+              <ConNombre nombre="Close">
+                <DialogPrimitive.Close aria-label="Close" className={cn(AREA_TOQUE, '-mt-1 -mr-1 shrink-0 rounded-md p-1 text-ink hover:bg-surface-muted')}>
+                  <XIcon className="size-5" />
+                </DialogPrimitive.Close>
+              </ConNombre>
             </div>
             {/* Cada paso con su nombre: el usuario ve qué está haciendo y qué le falta. */}
             {conPasos && <StepIndicator total={steps.length} current={step + 1} labels={steps} className="px-6 pt-6" />}
@@ -127,6 +140,7 @@ export function Drawer({
               <div ref={setScroll} onScroll={medir} className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
                 {/* Las secciones suben de a una detrás del panel (`desplegar`, index.css). */}
                 <div ref={setContenido} className="desplegar">
+                  {falta && <Alert tone="danger" title="Uncompleted fields" className="mb-5">{falta}</Alert>}
                   {children}
                   {aside && <div className="mt-6 lg:hidden">{aside}</div>}
                 </div>
@@ -148,6 +162,7 @@ export function Drawer({
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+    </Falta.Provider>
   )
 }
 
@@ -185,9 +200,9 @@ export function DrawerStep({ index, step, children, className }: { index: number
 }
 
 /* El pie de un drawer, como en 2.0: a la izquierda Cancel (primer paso) o Return; a la derecha Next Step o, en el
-   último paso, Save. */
+   último paso, Save. Sin íconos salvo las flechas de Return y Next step (figma/README.md, "Botón Save e íconos", 2026-12-03). */
 export function DrawerActions({
-  step = 0, total = 1, onNext, onBack, onCancel, onSave, nextDisabled, saveDisabled, saveLabel = 'Save', cancelLabel = 'Cancel', nextLabel = 'Next step',
+  step = 0, total = 1, onNext, onBack, onCancel, onSave, nextMissing, saveMissing, saveDisabled, saveLabel = 'Save', cancelLabel = 'Cancel', nextLabel = 'Next step',
 }: {
   step?: number
   total?: number
@@ -195,7 +210,11 @@ export function DrawerActions({
   onBack?: () => void
   onCancel: () => void
   onSave: () => void
-  nextDisabled?: boolean
+  /** Lo que falta para avanzar: Next step no avanza y el aviso del drawer lo dice. Nunca se deshabilita. */
+  nextMissing?: string | false | null
+  /** Lo que falta para guardar: Save no guarda y el aviso del drawer lo dice. Nunca se deshabilita. */
+  saveMissing?: string | false | null
+  /** Sólo mientras se está guardando (evita el doble envío); no para validar. */
   saveDisabled?: boolean
   saveLabel?: string
   cancelLabel?: string
@@ -203,17 +222,26 @@ export function DrawerActions({
   nextLabel?: string
 }) {
   const ultimo = step >= total - 1
+  const avisar = React.useContext(Falta)
+  /* Resuelto lo que faltaba, el aviso se va solo. */
+  const pendiente = ultimo ? saveMissing : nextMissing
+  React.useEffect(() => { if (!pendiente) avisar(null) }, [pendiente, avisar])
+  const intentar = (falta: string | false | null | undefined, seguir?: () => void) => () => {
+    if (falta) return avisar(falta)
+    avisar(null)
+    seguir?.()
+  }
   return (
     <>
       {step === 0 ? (
-        <Button variant="secondary" onClick={onCancel}><X /> {cancelLabel}</Button>
+        <Button variant="secondary" onClick={onCancel}>{cancelLabel}</Button>
       ) : (
         <Button variant="secondary" onClick={onBack}><ArrowLeft /> Return</Button>
       )}
       {ultimo ? (
-        <Button disabled={saveDisabled} onClick={onSave}><Check /> {saveLabel}</Button>
+        <Button disabled={saveDisabled} onClick={intentar(saveMissing, onSave)}>{saveLabel}</Button>
       ) : (
-        <Button disabled={nextDisabled} onClick={onNext}>{nextLabel} <ArrowRight /></Button>
+        <Button onClick={intentar(nextMissing, onNext)}>{nextLabel} <ArrowRight /></Button>
       )}
     </>
   )

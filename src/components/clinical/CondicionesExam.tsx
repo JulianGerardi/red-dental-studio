@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useGridParejo } from '@/lib/columnasParejas'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Tabs } from '@/components/ui/tabs'
-import { ConMotivo } from './dental/ExamPanelHeader'
+import { ConMotivo } from '@/components/ui/tooltip'
 import { ExamLayout, HOY, PROFESIONAL_SESION, esDelExamen, useFindingsPaciente } from './ExamLayout'
 import type { Finding, FindingStatus } from './dental/data'
 import { useEstadoEncuentro } from '@/lib/encuentro'
@@ -22,7 +23,7 @@ const RESULTADOS: Resultado[] = ['Negative', 'Positive']
 /* Lo que el formulario muestra como Positive; In treatment y Externally treated no se tocan desde acá (red.dev). */
 const POSITIVOS: FindingStatus[] = ['Active', 'Monitoring', 'No treatment needed', 'Patient declined', 'Clinic declined']
 const BLOQUEADOS: FindingStatus[] = ['In treatment', 'Externally treated']
-const GRILLA = 'grid grid-cols-[minmax(140px,1fr)_176px_minmax(200px,1.6fr)] gap-3'
+const GRILLA = 'grid grid-cols-[var(--cols,minmax(140px,1fr)_176px_minmax(200px,1.6fr))] gap-3'
 const SIN_ENCUENTRO = 'Start an encounter for this patient before saving the exam.'
 const OTRO: Record<ExamenCondiciones, ExamenCondiciones> = { ROS: 'Physical', Physical: 'ROS' }
 
@@ -66,9 +67,12 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
   }
 
   const actual = [...condicionesDe(categoria)].sort((a, b) => a.localeCompare(b))
-  const motivo = encuentro !== 'enCurso' ? SIN_ENCUENTRO : !cambiadas.length ? 'Mark a condition or change a description to save.' : undefined
+  /* Sin encuentro no se puede guardar (precondición, con su motivo); sin cambios, Save avisa en vez de deshabilitarse
+     (figma/README.md, "Botón Save e íconos", 2026-12-03). */
+  const motivo = encuentro !== 'enCurso' ? SIN_ENCUENTRO : undefined
 
   function guardar() {
+    if (!cambiadas.length) return aviso.info('No changes to save.')
     setFindings((lista) => {
       let nueva = [...lista]
       for (const c of cambiadas) {
@@ -100,6 +104,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
     aviso.ok('The condition has been successfully saved to the exam.')
   }
 
+  const pareja = useGridParejo([{ min: 140, achica: true }, { min: 176 }, { min: 200, achica: true }])
   return (
     <ExamLayout examen={examen} sinCondicion sinNoFinding soloDelExamen findingsAlAlto>
       <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -107,19 +112,19 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
 
         <div className={cn(TARJETA_PANEL, 'flex min-h-0 flex-1 flex-col gap-3 p-4')}>
           <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2">
-            <label className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
+            <label className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex items-center gap-2 text-[13px] font-medium text-ink-muted">
               <Checkbox label="Mark Category as Negative" on={todasNegativas(actual)} onChange={(v) => negativas(actual, v)} />
               Mark Category as Negative
             </label>
-            <label className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
+            <label className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex items-center gap-2 text-[13px] font-medium text-ink-muted">
               <Checkbox label="Negative All Categories" on={todasNegativas(todas)} onChange={(v) => negativas(todas, v)} />
               Negative All Categories
             </label>
           </div>
 
           <div className="overflow-x-auto">
-            <div role="table" aria-label={`${examen} · ${categoria}`} className={cn(TABLA_MARCO, 'min-w-[560px]')}>
-              <div role="row" className={cn(GRILLA, TABLA_ENCABEZADO)}>
+            <div ref={pareja.ref} style={pareja.style} role="table" aria-label={`${examen} · ${categoria}`} className={cn(TABLA_MARCO, 'min-w-[560px]')}>
+              <div role="row" data-fila-pareja className={cn(GRILLA, TABLA_ENCABEZADO)}>
                 <span role="columnheader">Conditions</span>
                 <span role="columnheader">Results</span>
                 <span role="columnheader">Description</span>
@@ -127,7 +132,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
               {actual.map((c) => {
                 const r = respuesta(c)
                 return (
-                  <div key={c} role="row" className={cn(GRILLA, TABLA_FILA)}>
+                  <div key={c} role="row" data-fila-pareja className={cn(GRILLA, TABLA_FILA)}>
                     <span role="cell" className="text-ink">{c}</span>
                     <div role="cell">
                       <div role="radiogroup" aria-label={`${c} result`} className="flex gap-1.5">
@@ -149,7 +154,7 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
                         placeholder={`Add description (Max. ${MAX_DESCRIPCION} characters)`}
                         onChange={(e) => responder(c, { nota: e.target.value })}
                         onBlur={(e) => { if (e.target.value.trim() && !r.resultado) responder(c, { resultado: 'Positive' }) }}
-                        className={cn(control(), 'h-9 min-h-9 resize-y px-3 py-2 leading-[18px]')}
+                        className={cn(control(), 'h-auto min-h-9 [field-sizing:content] resize-y px-3 py-2 leading-[18px] max-lg:min-h-[54px]')}
                       />
                     </div>
                   </div>
@@ -158,9 +163,10 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
             </div>
           </div>
 
-          <div className="mt-auto flex justify-center pt-2">
+          {/* Save a la derecha y md, como el pie de Periodontal (clinical-mode.md, 2026-12-10). */}
+          <div className="mt-auto flex justify-end pt-2">
             <ConMotivo motivo={motivo}>
-              <Button size="lg" disabled={!!motivo} onClick={guardar}>Save</Button>
+              <Button size="md" disabled={!!motivo} onClick={guardar}>Save</Button>
             </ConMotivo>
           </div>
         </div>

@@ -55,9 +55,11 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
       </div>
     )
   }
+  /* Con un campo, desde 800 (iPad vertical) todo va en la fila del título, como en Referral: en tablet se achican las separaciones y, si
+     no entra, se corta el valor del dato, no la fila (clinical-mode.md, 2026-12-11). */
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <div className="flex min-h-8 items-center gap-3">
+    <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-3', campo && 'min-[800px]:flex-nowrap min-[800px]:max-xl:gap-x-3')}>
+      <div className="flex min-h-8 shrink-0 items-center gap-3">
         {onVolver && (
           <button type="button" onClick={onVolver} aria-label={`Back to ${volverA ?? 'the list'}`} title={`Back to ${volverA ?? 'the list'}`} className={cn(ICONO_SUELTO, '-ml-1')}>
             <ArrowLeft className="size-4" />
@@ -67,27 +69,29 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
         {estado && <Pill tone={tono ?? 'info'}>{estado}</Pill>}
       </div>
       {(datos?.length || campo || acciones) && (
-        <div className={cn('ml-auto flex flex-wrap justify-end gap-x-5 gap-y-3', campo ? 'items-start' : 'items-center')}>
+        <div className={cn('ml-auto flex flex-wrap justify-end gap-x-5 gap-y-3', campo ? 'min-w-0 items-start min-[800px]:flex-nowrap min-[800px]:max-xl:gap-x-3' : 'items-center')}>
           {/* Con un campo al lado, los datos toman su misma grilla: el rótulo arriba, a 8 px, y el valor a la altura del
               campo; así los tres se leen como una fila de formulario y no como texto pegado a un input. El campo va
               fuera del <dl> (no es un dato): su línea divisoria aparece desde 640 px, donde entran en una fila. */}
           {(!!datos?.length || campo) && (
-            <div className="flex flex-wrap items-stretch gap-x-4 gap-y-3">
+            <div className={cn('flex flex-wrap items-stretch gap-x-4 gap-y-3', campo && 'min-w-0 min-[800px]:flex-nowrap min-[800px]:max-xl:gap-x-3')}>
               {!!datos?.length && (
-                <dl className="flex flex-wrap items-stretch gap-y-3 divide-x divide-line">
+                <dl className={cn('flex flex-wrap items-stretch gap-y-3 divide-x divide-line', campo && 'min-w-0 min-[800px]:flex-nowrap')}>
                   {datos.map(([rotulo, valor]) => (
-                    <div key={rotulo} className={cn('flex flex-col px-4 first:pl-0 last:pr-0', campo ? 'gap-2' : 'gap-0.5')}>
-                      <dt className={campo ? 'text-xs leading-4 font-medium text-ink' : 'text-[11px] leading-4 text-ink-muted'}>{rotulo}</dt>
-                      <dd className={cn('text-[13px] font-medium text-ink', campo ? 'flex h-9 items-center' : 'leading-5')}>{valor}</dd>
+                    <div key={rotulo} className={cn('flex flex-col px-4 first:pl-0 last:pr-0', campo ? 'min-w-0 gap-2 min-[800px]:max-xl:px-3' : 'gap-0.5')}>
+                      <dt className={campo ? 'truncate text-xs leading-4 font-medium text-ink' : 'text-[11px] leading-4 text-ink-muted'}>{rotulo}</dt>
+                      <dd className={cn('text-[13px] font-medium text-ink', campo ? 'flex h-9 min-w-0 items-center' : 'leading-5')}>
+                        {campo ? <span className="truncate" title={typeof valor === 'string' ? valor : undefined}>{valor}</span> : valor}
+                      </dd>
                     </div>
                   ))}
                 </dl>
               )}
-              {campo && <div className={cn(!!datos?.length && 'sm:border-l sm:border-line sm:pl-4')}>{campo}</div>}
+              {campo && <div className={cn('shrink-0', !!datos?.length && 'sm:border-l sm:border-line sm:pl-4 min-[800px]:max-xl:pl-3')}>{campo}</div>}
             </div>
           )}
           {/* Las acciones, a la altura del campo (24 px = rótulo + separación) aunque debajo aparezca su error. */}
-          {acciones && <span className={cn('flex items-center gap-2', campo && 'h-9 sm:mt-6')}>{acciones}</span>}
+          {acciones && <span className={cn('flex shrink-0 items-center gap-2', campo && 'h-9 sm:mt-6')}>{acciones}</span>}
         </div>
       )}
     </div>
@@ -107,14 +111,20 @@ const DOCUMENTO_EN_FICHA: Record<string, string[]> = { Prescriptions: ['Active',
 
 /** El documento en el título de la ficha, como red.dev: siempre a la vista al editar o ver un registro; apagado (con el
  *  motivo en un tooltip, también con el teclado) mientras no existe. */
-export function BotonDocumento({ registro, onAccion }: { registro: PendingTask; onAccion: (t: PendingTask, a: 'PDF') => void }) {
-  if (registro.pdf || DOCUMENTO_EN_FICHA[registro.kind]?.includes(registro.state)) return <Button variant="secondary" onClick={() => onAccion(registro, 'PDF')}><FileText /> PDF</Button>
+export function BotonDocumento({ registro, onAccion, compacto }: {
+  registro: PendingTask
+  onAccion: (t: PendingTask, a: 'PDF') => void
+  /** En tablet, sólo el ícono: la ficha tiene un campo en el título y no entra el texto (Lab order, Prescription). */
+  compacto?: boolean
+}) {
+  const texto = <span className={cn(compacto && 'min-[800px]:max-xl:sr-only')}>PDF</span>
+  if (registro.pdf || DOCUMENTO_EN_FICHA[registro.kind]?.includes(registro.state)) return <Button variant="secondary" title="PDF" onClick={() => onAccion(registro, 'PDF')}><FileText /> {texto}</Button>
   const motivo = SIN_DOCUMENTO[registro.kind]?.(registro.state) ?? 'No document yet.'
   return (
     <TooltipProvider delayDuration={100}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="secondary" aria-disabled aria-label={`PDF: ${motivo}`} className="cursor-not-allowed opacity-40 hover:bg-surface active:bg-surface"><FileText /> PDF</Button>
+          <Button variant="secondary" aria-disabled aria-label={`PDF: ${motivo}`} className="cursor-not-allowed opacity-40 hover:bg-surface active:bg-surface"><FileText /> {texto}</Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-[240px] text-center">{motivo}</TooltipContent>
       </Tooltip>
@@ -124,8 +134,11 @@ export function BotonDocumento({ registro, onAccion }: { registro: PendingTask; 
 
 /** Los avisos de arriba de la ficha, iguales en Lab order, Prescription y Referral: por qué no se puede editar (fuera de
  *  Pending: CON-2218, CON-2354, CON-2323) y, al guardar con faltantes, el de Jira. */
-export function AvisosFicha({ editable, nombre, incompleto, error }: {
+export function AvisosFicha({ editable, nombre, incompleto, error, sinPermiso, nuevo }: {
   editable: boolean
+  /** El motivo cuando el usuario no tiene permiso de crear o actualizar: reemplaza al aviso de sólo lectura. */
+  sinPermiso?: string
+  nuevo?: boolean
   /** "lab order", "prescription", "referral". */
   nombre: string
   /** Se intentó guardar con campos obligatorios vacíos. */
@@ -137,7 +150,8 @@ export function AvisosFicha({ editable, nombre, incompleto, error }: {
   useEffect(() => { if (incompleto || error) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [incompleto, error])
   return (
     <>
-      {!editable && <Alert tone="warning" title="Read-only mode">{`This ${nombre} cannot be edited because it is not in an editable state.`}</Alert>}
+      {sinPermiso && <Alert tone="warning" title={nuevo ? 'Access denied' : 'Update permission denied'}>{sinPermiso}</Alert>}
+      {!editable && !sinPermiso && <Alert tone="warning" title="Read-only mode">{`This ${nombre} cannot be edited because it is not in an editable state.`}</Alert>}
       {(incompleto || error) && (
         <div ref={ref} className="scroll-mt-4">
           <Alert tone="danger" title={incompleto ? 'Uncompleted fields' : 'Check the form'}>

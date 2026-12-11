@@ -30,7 +30,7 @@ import { OBLIGATORIO } from '@/lib/validacion'
    mueve (MoverVisitaDialog). Ver scheduling.md.
 
    Edit Appointment (2026-11-17): sin pasos. El turno ya está cargado, así que va en pestañas -General, Schedule,
-   Additional, Treatment Plan- con un solo "Save changes", como Edit Patient. Ver scheduling.md. */
+   Additional, Treatment Plan- con un solo "Save", como Edit Patient. Ver scheduling.md. */
 
 const PESTANAS = ['General', 'Schedule', 'Additional', 'Treatment plan'] as const
 export type Pestana = (typeof PESTANAS)[number]
@@ -63,7 +63,7 @@ const providerChips = (nombre: string): ChipPersona[] | undefined => {
   return e && [{ label: 'Role', value: e.cargo, tone: 'neutral' }, { label: 'Email', value: e.email }]
 }
 
-const VISITAS: Visita[] = [
+export const VISITAS: Visita[] = [
   {
     id: 'v1', name: 'Visit 1', total: '$1,270.00',
     procedimientos: [
@@ -115,7 +115,7 @@ const VISITAS: Visita[] = [
    escritos a mano, agregar una visita dejaba el plan diciendo "2 Visits". */
 const TOTAL_PROCEDIMIENTOS = VISITAS.reduce((a, v) => a + v.procedimientos.length, 0)
 
-const PLANES: Plan[] = [
+export const PLANES: Plan[] = [
   { id: 'p1', estado: 'Accepted', date: '27, August 2025', doctor: 'Dr. Emily Chen', therapy: 'Comprehensive Implant Therapy', visitas: VISITAS.length, procedimientos: TOTAL_PROCEDIMIENTOS },
   { id: 'p2', estado: 'Inprogress', date: '27, August 2025', doctor: 'Dr. Emily Chen', therapy: 'Comprehensive Implant Therapy', visitas: VISITAS.length, procedimientos: TOTAL_PROCEDIMIENTOS },
 ]
@@ -135,6 +135,7 @@ export function NewAppointmentModal({
   pestanaInicial = 'General',
   inicial,
   operatorios,
+  visitaInicial,
   bloqueados = [],
   nota,
   onGuardar,
@@ -144,13 +145,15 @@ export function NewAppointmentModal({
   bloqueados?: CampoTurno[]
   /** Por qué hay campos en sólo lectura; va arriba de las pestañas. */
   nota?: { title: string; detail?: string }
-  /** Edit Appointment: el turno ya existe, sin pasos y con "Save changes". Sin esto, New Appointment (aunque llegue con
+  /** Edit Appointment: el turno ya existe, sin pasos y con "Save". Sin esto, New Appointment (aunque llegue con
       `inicial`, como al agendar una solicitud). */
   edicion?: boolean
   /** La pestaña con que abre Edit Appointment: Schedule cuando se viene a mover el turno (Rooms, Working Hours). */
   pestanaInicial?: Pestana
   /** Las salas que se pueden elegir (las activas de la locación); sin esto, las de ejemplo. */
   operatorios?: string[]
+  /** La visita del plan ya linkeada al turno: Treatment plan arranca con ella elegida. */
+  visitaInicial?: string
   /** Los datos con que arranca: el turno a editar o la solicitud a agendar. */
   inicial?: DatosTurno
   /** Recibe los valores al guardar. Si devuelve true, ya mostró su propio
@@ -169,7 +172,7 @@ export function NewAppointmentModal({
   /* Al editar no se marca ASAP solo: el turno ya existe y no lo traía. */
   const [asap, setAsap] = useState(!edicion)
   const [plan, setPlan] = useState('p1')
-  const [visita, setVisita] = useState('v1')
+  const [visita, setVisita] = useState(visitaInicial ?? 'v1')
   const elegida = VISITAS.find((v) => v.id === visita)
   /* La pregunta de mover la visita, abierta sobre el drawer. */
   const [moviendo, setMoviendo] = useState(false)
@@ -325,7 +328,7 @@ export function NewAppointmentModal({
         />
       ) : undefined}
       actions={edicion
-        ? <DrawerActions onCancel={onClose} onSave={guardar} saveLabel="Save changes" />
+        ? <DrawerActions onCancel={onClose} onSave={guardar} />
         : <DrawerActions step={paso - 1} total={2} onNext={continuar} onBack={() => setPaso(1)} onCancel={onClose} onSave={guardar} />}
       aside={mostrarPanel ? <AppointmentSlotPicker fecha={fecha ? fecha.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : undefined} seleccion={d.start} paciente={d.patient} onPick={elegirFranja} className="h-full rounded-none border-0" /> : undefined}
     >

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { X, ArrowRight, ArrowLeft, ChevronDown, BookOpen } from 'lucide-react'
+import { ConNombre } from '@/components/ui/tooltip'
 import type { Topic } from './topics'
 import { Button } from '@/components/ui/button'
 
@@ -77,21 +78,23 @@ export function CoachMark({
         <div className="pointer-events-auto motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex w-full max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-floating">
           <div className="flex items-center gap-2 px-4 pt-3.5">
             <span className="text-dash-blue text-[10px] font-semibold tracking-wide uppercase">{modulo}</span>
-            <span className="text-[10px] text-ink-faint">{coaching.index + 1}/{coaching.total}</span>
+            <span className="text-[10px] text-ink-muted">{coaching.index + 1}/{coaching.total}</span>
             <span className="ml-auto flex items-center gap-0.5">
               <button
                 type="button" aria-label={plegado ? 'Expand the explanation' : 'Collapse the explanation'}
                 aria-expanded={!plegado} onClick={() => setPlegado((v) => !v)}
-                className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:mx-1 flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
               >
                 <ChevronDown className={`size-3.5 transition-transform ${plegado ? '' : 'rotate-180'}`} />
               </button>
-              <button
-                type="button" aria-label="Close the explanation" onClick={onClose}
-                className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
-              >
-                <X className="size-3.5" />
-              </button>
+              <ConNombre nombre="Close">
+                <button
+                  type="button" aria-label="Close the explanation" onClick={onClose}
+                  className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:mx-1 flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </ConNombre>
             </span>
           </div>
 

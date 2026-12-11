@@ -3,7 +3,7 @@ import { Bot, X, ArrowUp, Sparkles, ChevronRight, PanelRightClose, ChevronLeft }
 import { TOPICS, MODULES, puntuarTema } from './topics'
 import { cn } from '@/lib/utils'
 import { altoSinPisar, useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { ConNombre, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
 import { Button } from '@/components/ui/button'
 
@@ -356,12 +356,14 @@ export function Confibot({
         </span>
         {/* La cruz sólo en celular: desde md el botón de Confibot del sidebar (y la pestaña) abre y cierra, y la cruz
             quedaba repetida (help.md, 2026-10-27). */}
-        <button
-          type="button" aria-label="Close Confibot" onClick={onClose}
-          className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted md:hidden"
-        >
-          <X className="size-4" />
-        </button>
+        <ConNombre nombre="Close">
+          <button
+            type="button" aria-label="Close Confibot" onClick={onClose}
+            className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted md:hidden"
+          >
+            <X className="size-4" />
+          </button>
+        </ConNombre>
       </div>
 
       <div ref={listaRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -370,7 +372,7 @@ export function Confibot({
         </div>
 
         {preguntas > 0 && (
-          <span className="flex items-center gap-2 pt-1 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">
+          <span className="flex items-center gap-2 pt-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
             <span className="h-px flex-1 bg-line" /> Your questions <span className="h-px flex-1 bg-line" />
           </span>
         )}
@@ -449,7 +451,7 @@ export function Confibot({
         <input
           value={borrador} onChange={(e) => setBorrador(e.target.value)}
           placeholder="Ask me anything about the app" aria-label="Ask Confibot"
-          className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-faint focus:outline-none"
+          className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none"
         />
         <Button type="submit" iconOnly aria-label="Send" disabled={!borrador.trim()}>
           <ArrowUp />

@@ -14,7 +14,6 @@ import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
-import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
 import { PADDING_PAGINA } from '@/lib/estilos'
 import { OBLIGATORIO } from '@/lib/validacion'
@@ -137,10 +136,8 @@ export function SettingsRoles() {
   )
 }
 
-const PESTANAS = ['General', 'Permissions'] as const
-type Pestana = (typeof PESTANAS)[number]
-
-/* La página de un rol, como la ficha de una Location: título, pestañas General y Permissions, cards y Cancel · Save al pie.
+/* La página de un rol: título, General y Permissions en cards apiladas, sin pestañas (son dos campos; roles.md,
+   2026-12-03), y Cancel · Save al pie.
    Sin pasos. /new es New role; /new?from=<id> duplica (CON-3130: precarga todo, el nombre hay que cambiarlo); un rol del
    sistema se ve en sólo lectura, sin Save (CON-4065). */
 export function SettingsRole() {
@@ -162,7 +159,6 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
   const [nombre, setNombre] = useState(base?.nombre ?? '')
   const [descripcion, setDescripcion] = useState(base?.descripcion ?? '')
   const [permisos, setPermisos] = useState<string[]>(base?.permisos ?? [])
-  const [pestana, setPestana] = useState<Pestana>('General')
   const [intentado, setIntentado] = useState(false)
 
   const repetido = roles.some((r) => r.id !== rol?.id && r.nombre.toLowerCase() === nombre.trim().toLowerCase())
@@ -176,7 +172,6 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
   const guardar = () => {
     if (!generalOk || permisos.length === 0) {
       setIntentado(true)
-      setPestana(!generalOk ? 'General' : 'Permissions')
       return
     }
     const datos = { nombre: nombre.trim(), descripcion: descripcion.trim(), permisos }
@@ -206,35 +201,23 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
         accion={soloLectura && rol ? <Button size="md" variant="secondary" onClick={() => navigate(rutaDuplicar(rol.id))}><Copy /> Duplicate</Button> : undefined}
       />
 
-      <Tabs
-        size="sm" className="mt-4" aria-label="Role sections" value={pestana} onChange={setPestana}
-        tabs={[
-          { value: 'General', alerta: intentado && !generalOk },
-          { value: 'Permissions', count: permisos.length, alerta: faltanPermisos },
-        ]}
-      />
-
       <div className="mt-4 flex flex-col gap-4">
         {intentado && (!generalOk || permisos.length === 0) && (
           <Alert tone="danger" title="Uncompleted fields">All required fields marked with (*) must be completed before proceeding</Alert>
         )}
-        {pestana === 'General' ? (
-          <Card title="General information">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Name" required placeholder="Enter role name" value={nombre} onChange={setNombre} error={errorNombre} disabled={soloLectura} />
-              <TextArea label="Description" required placeholder="Enter role description" value={descripcion} onChange={setDescripcion} error={errorDescripcion} disabled={soloLectura} rows={3} />
-            </div>
-          </Card>
-        ) : (
-          <Card title="Permissions">
-            {faltanPermisos && <p role="alert" className="mb-3 text-[12px] text-field-error">Select at least one permission.</p>}
-            <PermissionsPicker value={permisos} onChange={setPermisos} readOnly={soloLectura} />
-          </Card>
-        )}
-
+        <Card title="General information">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label="Name" required placeholder="Enter role name" value={nombre} onChange={setNombre} error={errorNombre} disabled={soloLectura} />
+            <TextArea label="Description" required placeholder="Enter role description" value={descripcion} onChange={setDescripcion} error={errorDescripcion} disabled={soloLectura} rows={3} />
+          </div>
+        </Card>
+        <Card title="Permissions">
+          {faltanPermisos && <p role="alert" className="mb-3 text-[12px] text-field-error">Select at least one permission.</p>}
+          <PermissionsPicker value={permisos} onChange={setPermisos} readOnly={soloLectura} />
+        </Card>
         {!soloLectura && (
           <div className="flex justify-end gap-3">
-            <FormFooter onCancel={() => salida.ir(LISTA_ROLES)} onSave={guardar} saveLabel={rol ? 'Save changes' : 'Save'} saveDisabled={!!rol && !cambiado} />
+            <FormFooter onCancel={() => salida.ir(LISTA_ROLES)} onSave={guardar} />
           </div>
         )}
       </div>

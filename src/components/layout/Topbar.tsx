@@ -19,6 +19,11 @@ import { Switch } from '@/components/ui/switch'
 import { useTema } from '@/lib/tema'
 import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
+import { inicialesDe, nombreDe, usePerfil } from '@/data/perfil'
+
+/* Botón de ícono del Topbar (la campana): 28 con mouse, 40 con dedo. */
+const BOTON_TOPBAR = 'relative flex shrink-0 items-center justify-center rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink pointer-coarse:p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
 
 /* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco. Sin buscador global desde el
    2026-11-30 (header-sidebar.md). */
@@ -86,12 +91,9 @@ export function Topbar({
 }
 
 
-/* La flecha del perfil abría nada. Ahora despliega el menú de cuenta que
-   pasó Julián: Profile · Suscription · Support, separador, Help center ·
-   Log out. "Suscription" va con esa ortografía a propósito -así está en el
-   diseño, y acá el contenido se replica tal cual-. */
+/* Menú de cuenta (header-sidebar.md, 2026-09-08). Profile abre My profile, los datos de la persona (profile.md). */
 const CUENTA = [
-  { label: 'Profile', icon: CircleUserRound, to: '/settings/account' },
+  { label: 'Profile', icon: CircleUserRound, to: '/profile' },
   { label: 'Subscription', icon: CreditCard, to: '/billing' },
   { label: 'Support', icon: CircleHelp, to: '/help' },
 ]
@@ -100,17 +102,18 @@ export function MenuCuenta() {
   const navigate = useNavigate()
   const [tema, setTema] = useTema()
   const oscuro = tema === 'Dark'
+  const yo = usePerfil()
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-surface-muted">
-        <Avatar initials="SS" size={28} />
+        <Avatar initials={inicialesDe(yo.datos)} photo={yo.foto ?? undefined} size={28} />
         {/* Los dos frames del Figma difieren acá: Provider usa nombre negro
             medium + rol gris semibold; Secretary pone ambos en gris semibold.
             Se toma la versión del Provider, que da jerarquía real. */}
         <span className="hidden flex-col items-start text-[11px] leading-[1.25] sm:flex">
-          <span className="font-medium text-ink">Sarah Stone</span>
-          <span className="font-semibold text-ink-muted">Dentist</span>
+          <span className="font-medium text-ink">{nombreDe(yo.datos)}</span>
+          <span className="font-semibold text-ink-muted">{yo.cargo}</span>
         </span>
         <ChevronDown className="hidden size-3.5 shrink-0 text-ink-muted sm:block" />
       </DropdownMenuTrigger>
@@ -133,7 +136,7 @@ export function MenuCuenta() {
         >
           {oscuro ? <Moon className="size-4 shrink-0" /> : <Sun className="size-4 shrink-0" />}
           <span className="flex-1">Dark mode</span>
-          <Switch checked={oscuro} tabIndex={-1} aria-hidden className="pointer-events-none" />
+          <span inert className="flex"><Switch checked={oscuro} tabIndex={-1} className="pointer-events-none" /></span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/help')} className="gap-2.5 py-2 text-[13px]">
@@ -173,10 +176,10 @@ export function Campana({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={sinLeer ? `Notifications (${sinLeer} unread)` : 'Notifications'}
-        className="relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
+        className={BOTON_TOPBAR}
       >
         <BellDot className="size-5" />
-        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
+        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-[360px] p-0">
@@ -184,17 +187,20 @@ export function Campana({
           <DropdownMenuLabel className="p-0 text-[13px] font-bold text-ink">
             Notifications {sinLeer > 0 && <span className="font-normal text-ink-muted">({sinLeer} unread)</span>}
           </DropdownMenuLabel>
+          {/* Ítem del menú (con flechas), sin cerrarlo: dentro de role="menu" no puede ir un botón suelto (accesibilidad.md). */}
           {sinLeer > 0 && onMarcarTodasLeidas && (
-            <Button variant="link" size="sm" onClick={onMarcarTodasLeidas}>
-              <CheckCheck /> Mark all as read
-            </Button>
+            <DropdownMenuPrimitive.Item asChild onSelect={(e) => { e.preventDefault(); onMarcarTodasLeidas() }}>
+              <Button variant="link" size="sm" className="outline-hidden data-highlighted:underline">
+                <CheckCheck /> Mark all as read
+              </Button>
+            </DropdownMenuPrimitive.Item>
           )}
         </div>
         <DropdownMenuSeparator className="m-0" />
         <div className="revelar-items relative max-h-[380px] overflow-y-auto p-1">
           <ResalteDeMenu />
           {ultimas.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">You&apos;re all caught up.</p>
+            <p className="px-2 py-6 text-center text-[13px] text-ink-muted">You&apos;re all caught up.</p>
           ) : (
             ultimas.map((n) => (
               /* Abrirla desde acá la marca leída, la devuelve al banner si
@@ -212,11 +218,11 @@ export function Campana({
                 <span className="min-w-0 flex-1 pt-1.5">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className={cn('truncate text-[13px] leading-5 text-ink', n.estado === 'unread' ? 'font-semibold' : 'font-medium')}>{n.titulo}</span>
-                    <span className="shrink-0 text-[11px] text-ink-faint">{haceCuanto(n.hace)}</span>
+                    <span className="shrink-0 text-[11px] text-ink-muted">{haceCuanto(n.hace)}</span>
                   </span>
                   <span className={cn('block text-[12px] leading-snug', n.estado === 'unread' ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
                   {ocultas.includes(n.id) && (
-                    <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-faint">
+                    <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
                       <EyeOff className="size-3" /> Hidden from banner
                     </span>
                   )}

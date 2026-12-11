@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CircleCheck, CircleX, ClipboardList, Download, Eye, Lock } from 'lucide-react'
+import { CircleCheck, CircleX, ClipboardList, Eye, Lock } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
@@ -55,7 +55,7 @@ function ProcedimientosCelda({ e }: { e: EncuentroHistorial }) {
           <button
             type="button" onClick={(ev) => ev.stopPropagation()}
             aria-label={`Show all ${todos.length} procedures of the encounter of ${e.fecha}`}
-            className="shrink-0 rounded font-semibold text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue"
+            className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2 shrink-0 rounded font-semibold text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue"
           >
             +{resto.length}
           </button>
@@ -160,7 +160,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
           </>
         )}
         /* Como red.dev: apagado hasta elegir alguna nota; el pie dice cuántas van elegidas. */
-        actions={<Button variant="secondary" size="md" disabled={!elegidos.length} onClick={bajar}><Download /> Download{elegidos.length > 0 && ` (${elegidos.length})`}</Button>}
+        actions={<Button variant="secondary" size="md" disabled={!elegidos.length} onClick={bajar}>Download{elegidos.length > 0 && ` (${elegidos.length})`}</Button>}
         pageSize={10}
         empty={encuentros.length === 0
           ? { icon: ClipboardList, title: 'No encounters yet', detail: "This patient's encounters and their clinical notes will show up here." }

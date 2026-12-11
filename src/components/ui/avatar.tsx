@@ -43,7 +43,7 @@ export function Avatar({
   size?: AvatarSize
 }) {
   return (
-    <span className={cn(AVATAR_BASE, AVATAR_SIZES[size], className)} {...props}>
+    <span data-slot="avatar" className={cn(AVATAR_BASE, AVATAR_SIZES[size], className)} {...props}>
       {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initials.slice(0, 2)}
     </span>
   )

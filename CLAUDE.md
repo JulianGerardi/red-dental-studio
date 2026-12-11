@@ -74,7 +74,8 @@ npm run figma:capturar -- patients            # captura un módulo para el Figma
 - `design-reference/figma-docs.md` (cómo se documenta en Figma: parámetros, páginas y pasos) y `scripts/figma/` (los
   flujos de cada módulo y la captura).
 - `design-reference/design-system.md` (cómo está armado el Storybook y sus reglas), `design-reference/figma/README.md`
-  (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo).
+  (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo),
+  `design-reference/accesibilidad.md` (reglas WCAG 2.2 AA para código nuevo y cómo se audita).
 - `INVENTORY.md` y `design-reference/red-dev/<área>/`: relevamientos de red.dev (rutas, textos tal cual, capturas).
 - Proyecto hermano con la lógica de 2.0: `~/Desktop/Work/dashboard-figma/src/components` (buscá ahí el `*Drawer.tsx`
   equivalente antes de armar uno).
@@ -216,9 +217,10 @@ Lo que se arma tiene que estar **estrictamente alineado al design system y a su 
 - **Rediseñar no es cambiar el contenido.** Una propuesta de layout (filas en vez de cards, grupos, columnas) muestra los
   mismos datos, textos y acciones que la pantalla original —chips como TR y CC, Check Out, Cancel—; nada inventado
   (estados, métricas, botones, flujos). Lo nuevo se propone aparte y espera su ok.
-- **Listas largas** (muchas cards o mucha información): se ven unos pocos y "Show N more" abre el resto con scroll
-  adentro, sin estirar la página (`ui/show-more`; filas en caja con `ui/list-group`). Turnos y tareas, con las filas de
-  `dashboard/DashboardRows` en vez de las cards grandes.
+- **Listas largas** (muchas cards o mucha información): caja con unos pocos y el resto con scroll adentro y degradé, sin
+  "Show N more" ni estirar la página (`ui/show-more`; filas en caja con `ui/list-group`). Turnos y tareas, con las filas
+  de `dashboard/DashboardRows` en vez de las cards grandes. Cada clínica de Location trae una agenda distinta
+  (Abril, la máxima; Alaska Medical, la normal) para ver cuánto aguanta cada pantalla.
 
 ## Design system
 

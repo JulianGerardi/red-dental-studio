@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import Login from '@/pages/Login'
@@ -7,6 +8,9 @@ import Patients from '@/pages/Patients'
 import EditPatientPage from '@/pages/patients/EditPatient'
 import Treatments from '@/pages/patients/Treatments'
 import PatientDocuments from '@/pages/patients/Documents'
+import PatientClaims from '@/pages/patients/Claims'
+import BillingClaims from '@/pages/BillingClaims'
+import ClaimDraft from '@/pages/patients/ClaimDraft'
 import Relationships from '@/pages/patients/Relationships'
 import Insurance from '@/pages/patients/Insurance'
 import Ledger from '@/pages/patients/Ledger'
@@ -27,7 +31,7 @@ import { SettingsAccount } from '@/pages/settings/Account'
 import { SettingsConsents } from '@/pages/settings/Consents'
 import { SettingsLedgerOptions } from '@/pages/settings/LedgerOptions'
 import { SettingsFeeSchedules, SettingsNewFeeSchedule } from '@/pages/settings/finance/FeeSchedules'
-import { SettingsCarriers, SettingsCarrierEdit } from '@/pages/settings/finance/Carriers'
+import { SettingsCarriers, SettingsCarrierDetail, SettingsCarrierEdit } from '@/pages/settings/finance/Carriers'
 import { SettingsInsurancePlan } from '@/pages/settings/finance/InsurancePlan'
 import { SettingsCoverageTables, SettingsNewCoverageTable } from '@/pages/settings/finance/CoverageTables'
 import { FinanzasProvider } from '@/data/finanzasStore'
@@ -35,12 +39,31 @@ import { RolesProvider } from '@/data/rolesStore'
 import { BillingProfilesProvider } from '@/data/billingProfilesStore'
 import Help from '@/pages/Help'
 import Notifications from '@/pages/Notifications'
+import Profile from '@/pages/Profile'
 
 const SETTINGS_PLACEHOLDERS: string[] = []
 
 /* Las rutas de la app, separadas del router y los providers para que el design
    system pueda montar cada pantalla en un MemoryRouter. */
+/* Cada pantalla, su título de pestaña: el h1 de la página (WCAG 2.4.2, design-reference/accesibilidad.md). */
+function useTituloDePagina() {
+  const { pathname, search } = useLocation()
+  useEffect(() => {
+    const poner = () => {
+      const h1 = document.querySelector('h1')?.textContent?.trim()
+      const titulo = h1 && h1 !== 'Confidentally' ? `${h1} · Confidentally` : 'Confidentally'
+      if (document.title !== titulo) document.title = titulo
+    }
+    poner()
+    let cuadro = 0
+    const mo = new MutationObserver(() => { cancelAnimationFrame(cuadro); cuadro = requestAnimationFrame(poner) })
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true })
+    return () => { mo.disconnect(); cancelAnimationFrame(cuadro) }
+  }, [pathname, search])
+}
+
 export function AppRoutes() {
+  useTituloDePagina()
   return (
     <Routes>
       {/* Auth, fuera del shell */}
@@ -61,10 +84,13 @@ export function AppRoutes() {
         <Route path="patients/:id/documents" element={<PatientDocuments />} />
         <Route path="patients/:id/insurance" element={<Insurance />} />
         <Route path="patients/:id/ledger" element={<Ledger />} />
+        <Route path="patients/:id/claims" element={<PatientClaims />} />
+        <Route path="patients/:id/claims/:claimId" element={<ClaimDraft />} />
         <Route path="patients/:id/relationships" element={<Relationships />} />
         <Route path="patients/:id/relationships/new" element={<Relationships nuevo />} />
         <Route path="scheduling" element={<Scheduling />} />
         <Route path="billing" element={<Billing />} />
+        <Route path="billing/claims" element={<BillingClaims />} />
 
         {/* Las tres comparten el mismo placeholder en el original.
             /reports va al mismo sitio: en el original es un monitor de latencia
@@ -74,6 +100,7 @@ export function AppRoutes() {
         ))}
         <Route path="help" element={<Help />} />
         <Route path="notifications" element={<Notifications />} />
+        <Route path="profile" element={<Profile />} />
 
         {/* El store de Billing envuelve todo Settings: el breadcrumb lee de ahí el nombre de un carrier o un fee schedule. */}
         <Route path="settings" element={<FinanzasProvider><BillingProfilesProvider><RolesProvider><SettingsLayout /></RolesProvider></BillingProfilesProvider></FinanzasProvider>}>
@@ -103,7 +130,7 @@ export function AppRoutes() {
           <Route path="finance/fee-schedule/:feeId" element={<RedirigirAEdit />} />
           <Route path="finance/carriers" element={<SettingsCarriers />} />
           <Route path="finance/carriers/new" element={<SettingsCarriers nuevo />} />
-          <Route path="finance/carriers/:carrierId" element={<RedirigirAEdit />} />
+          <Route path="finance/carriers/:carrierId" element={<SettingsCarrierDetail />} />
           <Route path="finance/carriers/:carrierId/edit" element={<SettingsCarrierEdit tab="carrier" />} />
           <Route path="finance/carriers/:carrierId/edit/insurance-plans" element={<SettingsCarrierEdit tab="plans" />} />
           <Route path="finance/carriers/:carrierId/edit/insurance-plans/new" element={<SettingsCarrierEdit tab="plans" nuevoPlan />} />

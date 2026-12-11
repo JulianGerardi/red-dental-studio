@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Plus, CalendarCheck, Inbox } from 'lucide-react'
 import { AppointmentDetailsDrawer } from '@/components/scheduling/AppointmentDetailsDrawer'
 import { ViewMenu, VISTA_INICIAL, type VistaCalendario } from '@/components/scheduling/ViewFiltersPanel'
-import { NewAppointmentModal, type DatosTurno } from '@/components/scheduling/NewAppointmentModal'
+import { NewAppointmentModal, PLANES, VISITAS, type DatosTurno, type Pestana } from '@/components/scheduling/NewAppointmentModal'
 import { formatDMY } from '@/components/ui/date-picker'
 import {
   SOLICITUDES, datosDeSolicitud, fechaLegible, type Solicitud,
@@ -13,7 +13,7 @@ import { aviso } from '@/components/ui/toaster'
 import { PageTitle } from '@/components/ui/page-title'
 import { DateNav, type PeriodoFecha } from '@/components/ui/date-nav'
 import {
-  EVENTOS_INICIALES, FECHA_ANCLA, BLOCK_STYLE,
+  EVENTOS_INICIALES, EVENTOS_DE_CARGA, FECHA_ANCLA, BLOCK_STYLE,
   type EventoConFecha, type ApptState,
   fmtExacta,
 } from '@/components/scheduling/calendar-data'
@@ -26,8 +26,11 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
+import type { Destino } from '@/components/scheduling/AccionDelTurno'
 import { marcarRecien } from '@/components/scheduling/TurnoCalendario'
 import { useFabDePagina } from '@/components/help/HelpProvider'
+import { useCarga, type Carga } from '@/data/cargaMaxima'
+import { useMedia } from '@/lib/media'
 
 
 /* Interruptor de lo que está en el tablero pero todavía no se usa. En false
@@ -37,6 +40,13 @@ const PENDIENTES = false
 /* Cuánto mueven las flechas de la fecha en cada vista. */
 const PERIODO: Record<Vista, PeriodoFecha> = { Day: 'day', Week: 'week', Month: 'month' }
 
+/* La visita linkeada de un turno, con lo que muestra el detalle (CON-3698): nombre, caso del plan y procedimientos. */
+const visitaDe = (id?: string) => {
+  const v = VISITAS.find((x) => x.id === id)
+  return v && { nombre: v.name, caso: PLANES[0]!.therapy, procedimientos: v.procedimientos.length }
+}
+const agendaDe = (c: Carga) => (c === 'normal' ? EVENTOS_INICIALES : EVENTOS_DE_CARGA[c])
+
 export default function Scheduling() {
   /* En celular la vista semanal obliga a scrollear de costado para ver un
      día: arranca en Day, como Google Calendar. */
@@ -44,6 +54,7 @@ export default function Scheduling() {
     () => (typeof window !== 'undefined' && window.innerWidth < 768 ? 'Day' : 'Week'),
   )
   const [fecha, setFecha] = useState(FECHA_ANCLA)
+  const celular = useMedia('(max-width: 767px)')
   const [reqTab, setReqTab] = useState<'ASAP' | 'Waiting list'>('ASAP')
   /* Arranca cerrado: el panel de solicitudes es el estado desplegado del FAB
      y aparecía solo al entrar a Scheduling. */
@@ -53,8 +64,8 @@ export default function Scheduling() {
   /* El detalle se queda con el turno entero: la hora y la fecha que muestra
      tienen que ser las del bloque que se clickeó, no un texto fijo. */
   const [detail, setDetail] = useState<{ ev: EventoConFecha; rect: DOMRect } | null>(null)
-  const abrirDetalle = (e: EventoConFecha, el: HTMLElement) =>
-    setDetail({ ev: e, rect: el.getBoundingClientRect() })
+  const abrirDetalle = (e: EventoConFecha, el: HTMLElement | DOMRect) =>
+    setDetail({ ev: e, rect: el instanceof DOMRect ? el : el.getBoundingClientRect() })
   const [panel, setPanel] = useState<'new' | null>(null)
   /* Lo que se guardó en View: el panel arranca de acá y Cancel lo deja como estaba. */
   const [vista, setVista] = useState<VistaCalendario>(VISTA_INICIAL)
@@ -63,11 +74,15 @@ export default function Scheduling() {
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>(SOLICITUDES)
   const [agendando, setAgendando] = useState<Solicitud | null>(null)
   /* Edit appointment desde el detalle: el turno y lo que el drawer recibe cargado. */
-  const [editando, setEditando] = useState<{ ev: EventoConFecha; datos: DatosTurno } | null>(null)
+  const [editando, setEditando] = useState<{ ev: EventoConFecha; datos: DatosTurno; pestana?: Pestana } | null>(null)
 
   /* Los turnos se pueden arrastrar a otro día y hora. El Figma no lo muestra
      —es un frame estático— pero es lo que se espera de un calendario. */
-  const [eventos, setEventos] = useState<EventoConFecha[]>(EVENTOS_INICIALES)
+  const carga = useCarga()
+  const [eventos, setEventos] = useState<EventoConFecha[]>(() => agendaDe(carga))
+  /* Cada clínica de Location trae su agenda (figma/README.md, "Carga por clínica"). */
+  const [cargaAntes, setCargaAntes] = useState(carga)
+  if (carga !== cargaAntes) { setCargaAntes(carga); setEventos(agendaDe(carga)) }
 
   const mover = (i: number, nueva: Date, start?: number) => {
     setEventos((prev) =>
@@ -145,20 +160,44 @@ export default function Scheduling() {
       date: formatDMY(ev.fecha), start: desde, end: hasta,
     }
   }
-  const abrirEdicion = (ev: EventoConFecha) => {
+  const abrirEdicion = (ev: EventoConFecha, pestana?: Pestana) => {
     setDetail(null)
-    setEditando({ ev, datos: datosDeEvento(ev) })
+    setEditando({ ev, datos: datosDeEvento(ev), pestana })
   }
   /* Guardar la edición (CON-3249): el turno se actualiza en su lugar. Si no se tocaron las horas, conserva las exactas
      (08:15 no pasa a 08:00 por guardar otro dato). */
   const guardarEdicion = (ev: EventoConFecha, inicial: DatosTurno, d: DatosGuardado) => {
-    const nuevo = construirEvento(d)
+    const nuevo = { ...construirEvento(d), visita: ev.visita }
     const mismasHoras = d.start === inicial.start && d.end === inicial.end
     const actualizado = marcarRecien(mismasHoras ? { ...nuevo, start: ev.start, duration: ev.duration } : nuevo)
     setEventos((prev) => prev.map((e) => (e === ev ? actualizado : e)))
     const rotulo = actualizado.fecha.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     aviso.ok(`Appointment for ${d.patient} updated: ${rotulo}, ${fmtExacta(actualizado.start)}.`)
     return true
+  }
+
+  /* El botón partido del detalle (scheduling.md, "Check in como en red"): el turno cambia de estado y el detalle queda
+     abierto con la acción que sigue. Waiting list lo saca de la grilla y lo suma a la lista de espera del panel. */
+  const cambiarEstado = (ev: EventoConFecha, destino: Destino, motivo?: string) => {
+    if (destino === 'Waiting list') {
+      const d = datosDeEvento(ev)
+      setEventos((prev) => prev.filter((e) => e !== ev))
+      setSolicitudes((prev) => [...prev, {
+        id: `espera-${Date.now()}`, tipo: 'Waiting list', patient: ev.patient, reason: ev.reason, date: d.date ?? '', start: d.start ?? '',
+        end: d.end ?? '', location: 'Los Angeles - 789 N Sunrise Street', provider: ev.provider, operatory: ev.room, espera: 'Waiting 0 days',
+      }])
+      setDetail(null)
+      aviso.ok(`${ev.patient} was moved to the waiting list.`)
+      return
+    }
+    const nuevo = marcarRecien({ ...ev, state: destino })
+    setEventos((prev) => prev.map((e) => (e === ev ? nuevo : e)))
+    setDetail((d) => (d && d.ev === ev ? { ...d, ev: nuevo } : d))
+    /* Los mismos avisos que el Dashboard. */
+    aviso.ok(destino === 'Cancelled' ? `The appointment status has been updated to Canceled.${motivo ? ` Reason: ${motivo}.` : ''}`
+      : destino === 'No-show' ? 'The appointment status has been updated to No show.'
+      : destino === 'Check-in' ? `${ev.patient} has been checked in.`
+      : `The appointment status has been updated to ${destino}.`)
   }
 
   /* Delete (CON-2990): el turno sale de la grilla; la pregunta la hace el detalle. */
@@ -196,27 +235,31 @@ export default function Scheduling() {
 
       {/* A la izquierda el Filter y la fecha (ui/date-nav, el mismo bloque del Dashboard); en la otra punta Day / Week /
           Month y Status legend. El Filter, siempre a la izquierda (README, 2026-12-01). */}
+      {/* En celular, dos renglones parejos y de punta a punta: la fecha arriba; Filter, vista y leyenda abajo
+          (scheduling.md, 2026-12-04). */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <ViewMenu valor={vista} onGuardar={setVista} />
-          <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} />
+        <div className="flex flex-wrap items-center gap-2 max-md:contents">
+          <div className="max-md:order-2"><ViewMenu valor={vista} onGuardar={setVista} /></div>
+          <div className="max-md:order-1 max-md:basis-full">
+            <DateNav value={fecha} onChange={setFecha} periodo={PERIODO[view]} hoy={FECHA_ANCLA} />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:contents">
           {/* El Figma marca "Month" activo aunque la vista sea semanal. */}
-          <Tabs aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={view} onChange={setView} />
-          <StatusLegend />
+          <Tabs className="max-md:order-3 max-md:flex-1" fullWidth={celular} aria-label="Calendar view" tabs={['Day', 'Week', 'Month'] as const} value={view} onChange={setView} />
+          <div className="max-md:order-4"><StatusLegend /></div>
         </div>
       </div>
 
       {/* Grilla: la misma agenda en tres vistas. */}
       {view === 'Day' && (
-        <VistaDia eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} />
+        <VistaDia eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} abierto={detail?.ev} />
       )}
       {view === 'Week' && (
-        <VistaSemana eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} />
+        <VistaSemana eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} abierto={detail?.ev} />
       )}
       {view === 'Month' && (
-        <VistaMes eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} />
+        <VistaMes eventos={eventos} fecha={fecha} onMover={mover} onAbrir={abrirDetalle} abierto={detail?.ev} />
       )}
 
       {/* Panel flotante de solicitudes + FAB. 280 de ancho, como la columna Appointments del Patient Dashboard: la
@@ -296,12 +339,17 @@ export default function Scheduling() {
           onClose={() => setDetail(null)}
           onDelete={() => borrarTurno(detail.ev)}
           onEdit={() => abrirEdicion(detail.ev)}
+          onEstado={(destino, motivo) => cambiarEstado(detail.ev, destino, motivo)}
+          visita={visitaDe(detail.ev.visita)}
+          onVisita={() => abrirEdicion(detail.ev, 'Treatment plan')}
         />
       )}
       {panel === 'new' && <NewAppointmentModal onGuardar={crearTurno} onClose={() => setPanel(null)} />}
       {editando && (
         <NewAppointmentModal
           edicion
+          pestanaInicial={editando.pestana}
+          visitaInicial={editando.ev.visita}
           inicial={editando.datos}
           onGuardar={(d) => guardarEdicion(editando.ev, editando.datos, d)}
           onClose={() => setEditando(null)}

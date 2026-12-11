@@ -24,6 +24,7 @@ const PANTALLAS: [ruta: string, titulo: string][] = [
   ['/settings/finance/fee-schedule/ucr-red/edit', 'Billing'],
   ['/settings/finance/fee-schedule/new', 'New fee schedule'],
   ['/settings/finance/carriers', 'Billing'],
+  ['/settings/finance/carriers/aetna', 'Aetna Dental Plans'],
   ['/settings/finance/carriers/aetna/edit', 'Aetna Dental Plans'],
   ['/settings/finance/coverage-table/standard-ppo/edit', 'Billing'],
   ['/settings/finance/coverage-table/new', 'New coverage table'],

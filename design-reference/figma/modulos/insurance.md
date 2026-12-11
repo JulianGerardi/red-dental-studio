@@ -260,3 +260,43 @@ Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ve
 
 El switch de la fila del título pasa a *Show plan history* y después el switch, como toda opción suelta (README, *Los
 switches, en dos formas*). Sigue en la fila del título: la pantalla no tiene acción principal y es una opción de vista.
+
+## Tablet: el orden de los planes se cambia desde el ⋮ (2026-12-11)
+
+Recorrido de tablet con Julián ("pensá siempre que esto está pensado para la tablet"). La manija de la tabla usa el
+arrastre nativo del navegador y las flechas del teclado: con el dedo no hay flechas y, probado con toque emulado a 820,
+el arrastre no mueve la fila; además la manija mide 20 × 16 px. Sin esto, en tablet no se podía cambiar la coordinación.
+
+- Con puntero táctil (`pointer: coarse`) `DataTable reorder` no dibuja la manija: suma la columna *Actions* con el ⋮
+  estándar (`RowActionsMenu`) y dos ítems, **Move up** y **Move down**. El que no corresponde queda deshabilitado (la
+  primera fila no sube; la última vigente no baja). Si la tabla ya tiene `rowActions`, los dos ítems van al final, tras
+  una línea.
+- Los planes del historial (*Show plan history*) siguen fijos: su fila no lleva ⋮.
+- Con mouse nada cambia: manija, arrastre y ↑ ↓.
+- Piezas: las del menú ⋮ de toda la app; nada nuevo. El aviso *Plan order updated.* es el mismo.
+
+**No se pudo probar en un iPad real** (esta Mac no tiene Xcode completo para el simulador): queda verificado con toque
+emulado en Chromium. **A validar:** si recepción busca el orden en el ⋮ o espera arrastrar.
+
+## La tabla, alineada como las demás (2026-12-11)
+
+Sin historia de Jira: pedido de Julián ("alineá la tabla de Insurance a como tenemos por default las tablas; el pie no
+está alineado"). Es alineación, así que manda el design system y no lleva comparativo de red.dev. Tres diferencias con
+el resto de las tablas (medidas contra Patients, Documents y Claims):
+
+1. **Pie.** "Showing 1 to 4 of 4 results" arrancaba en el padding de la caja y la primera columna 32 px más adentro,
+   por la manija de reordenar. En `DataTable`, con `reorder` el pie suma ese hueco (`pl-12`): encabezado, celdas y pie
+   arrancan en la misma línea, como en toda tabla. Insurance es la única con `reorder`.
+2. **Filas parejas.** *Coverage period* y cada renglón de *Priority period* no se parten (`whitespace-nowrap`): antes
+   "Primary 01/12/2025 - Present" bajaba a dos líneas y las filas con dos prioridades medían 83 px contra 56 del resto.
+   Los anchos mínimos pasan a ser los del contenido (la tabla pedía 1066 px y a 1440 se pasaba 4 px de su caja; ahora
+   pide 1008 y entra desde ~1380).
+3. **Caja.** En escritorio la tabla y las dos cards quedaban 4 px adentro del título y del switch (el `p-1` del bloque
+   con scroll, que deja lugar al foco). El bloque ahora sale 4 px (`lg:-inset-1`) y todo comparte borde.
+
+4. **Paginador siempre a la vista.** Julián: el pie tiene que llevar las flechas y la página en azul, como las tablas
+   con más de una página. Con 4 planes hay una sola y el paginador se escondía. Pasa a todas las tablas (Julián,
+   "pasalo a todas"): ver README, *Paginador siempre a la vista* (2026-12-11).
+
+Pendiente de decidir: entre 1024 y ~1380 px la tabla sigue scrolleando de costado dentro de su caja (como Claims) y
+*Status* queda a la derecha del scroll. Si molesta en iPad horizontal, la salida es subir el corte de `hideOnTablet`.

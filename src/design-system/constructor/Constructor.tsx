@@ -43,7 +43,7 @@ function cargar(): Diseno | null {
 /* ── Controles del panel ────────────────────────────────────────────── */
 
 const ETIQUETA = 'text-[12px] font-medium text-ink-medium'
-const INPUT = 'h-8 w-full min-w-0 rounded-md border border-line bg-white px-2.5 text-[13px] text-ink outline-none placeholder:text-ink-faint focus:border-dash-blue focus:ring-2 focus:ring-dash-blue/15'
+const INPUT = 'h-8 w-full min-w-0 rounded-md border border-line bg-white px-2.5 text-[13px] text-ink outline-none placeholder:text-ink-muted focus:border-dash-blue focus:ring-2 focus:ring-dash-blue/15'
 
 function Texto({ label, value, onChange, placeholder, largo }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; largo?: boolean }) {
   return (
@@ -1280,7 +1280,7 @@ function Resaltar({ codigo }: { codigo: string }) {
   for (const m of codigo.matchAll(re)) {
     if (m.index! > desde) partes.push(codigo.slice(desde, m.index))
     const t = m[0]
-    const clase = t.startsWith('//') ? 'text-ink-faint' : /^['"]/.test(t) ? 'text-green-deep' : /^<\/?[A-Z]/.test(t) ? 'text-dash-blue' : /^[A-Z]/.test(t) ? 'text-purple-fg' : 'text-dash-bad-fg'
+    const clase = t.startsWith('//') ? 'text-ink-muted' : /^['"]/.test(t) ? 'text-green-deep' : /^<\/?[A-Z]/.test(t) ? 'text-dash-blue' : /^[A-Z]/.test(t) ? 'text-purple-fg' : 'text-dash-bad-fg'
     partes.push(<span key={m.index} className={clase}>{t}</span>)
     desde = m.index! + t.length
   }

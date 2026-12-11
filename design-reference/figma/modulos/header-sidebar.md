@@ -98,7 +98,7 @@ acá el contenido se replica tal cual -misma regla que dejó "Start Enconter"
 en el panel del paciente y el título "New Credit (+) Adjustment" en un botón
 que dice "Charge Adjustment (+)"-.
 
-Destinos: Profile → `/settings/account`, Suscription → `/billing`, Support y
+Destinos: Profile → `/settings/account` (desde el 2026-12-03, `/profile`: ver [profile.md](profile.md)), Suscription → `/billing`, Support y
 Help center → `/help`, y **Log out → `/login`** con su toast. Ese Log out es,
 además, la única puerta de entrada al login desde la app: antes `/login`
 existía como ruta pero no había forma de llegar sin escribir la URL, que es
@@ -364,3 +364,105 @@ CON-2933. Pedido de Julián con un video del menú de ui.shadcn.com en celular.
 2. **El panel abre debajo del header** (`top-16`), y el fondo oscuro también: el botón queda a la vista para cerrar.
    Antes el panel tapaba el header entero y el único botón visible era el logo, que al tocarlo mostraba el ícono de
    colapsar (en táctil el hover queda pegado). En celular el bloque del logo no se muestra; desde `md` todo sigue igual.
+
+## Logo de Confidentally en el menú y favicon (2026-12-03)
+
+Pedido de Julián, con los dos logos adjuntos (el de color y uno gris que se desvanece a la derecha).
+
+- **Menú:** el ícono genérico (`GalleryVerticalEnd`) del bloque azul pasa a ser el logo de Confidentally **en blanco**
+  (`src/assets/logo-confidentally-blanco.png`, la silueta del logo de color). Sobre el azul `dash-blue-hover` el de color
+  no tiene contraste, y el gris se desvanece: a 20 px no se lee. Va a 20 px (antes 16) y conserva el cambio a
+  Collapse / Expand al pasar el mouse.
+- **Favicon:** el logo de color (`public/favicon.svg`, `favicon-32.png` y `apple-touch-icon.png`, este con fondo blanco
+  porque iOS no respeta la transparencia). El de color recortado queda en `src/assets/logo-confidentally.png`.
+- Los PNG salen tal cual de los archivos que pasó Julián (recortados al logo y centrados en un cuadrado). Si hay un SVG
+  oficial, conviene reemplazarlos.
+- El login sigue con su ícono genérico en el círculo azul: no entró en el pedido.
+
+## Logo en negro: Storybook, mails y PDFs (2026-12-03)
+
+Pedido de Julián: el logo en negro en Storybook y en el encabezado y el favicon de las páginas de Emails y PDFs.
+
+- **Mails y PDFs: sólo el encabezado de la página y su favicon** (Julián: "es solo el header y favicon en los mails, no
+  cambies el logo en el contenido mismo"). Las páginas Emails y PDFs muestran arriba `public/logo-confidentally-negro.png`
+  y su favicon es `favicon-negro.svg`. El logo dentro de los mails (`public/emails/confidentally-logo.png` y la "C" del
+  "Powered by") sigue **a color**, como lo reciben los usuarios; los PDF no llevan el logo de Confidentally.
+- **Storybook:** el logo del sidebar (`brandImage`) es `public/logo-confidentally-negro.png`; la cabecera del sitio del design
+  system (`Sitio.tsx`) y la de cada pieza (`Foco.tsx`) usan la "C" en negro en vez de `GalleryVerticalEnd` sobre azul; el
+  favicon de Storybook es `favicon-negro.svg` / `favicon-negro-32.png` / `apple-touch-icon-negro.png`. La app sigue con el
+  favicon de color.
+- Anomalía previa (no se tocó): en la cabecera del sitio del design system, "Confidentally UI · Design system" se parte en dos
+  renglones a 1440 px.
+
+### Corrección: los archivos oficiales del logo, sin el nombre escrito a mano (2026-12-03)
+
+Julián pasó el logo en todas sus versiones (horizontal gris oscuro, horizontal blanco, "C" gris oscuro y "C" a color) y marcó
+que "en algunos casos inventaste tipografías". Las imágenes ya eran las oficiales; lo inventado era el nombre escrito como
+texto en Inter al lado de la "C":
+
+- **Sidebar:** se probó el horizontal blanco oficial con el menú abierto, pero a 176 px el nombre no se lee. Julián: "dejalo
+  como estaba antes", así que queda la "C" blanca y "Confidentally" escrito, sin cambios.
+- **Cabecera del design system (`Sitio.tsx`):** "C" + "Confidentally UI" → el horizontal oficial en gris oscuro + "Design
+  system" en un renglón (se corrige la anomalía de que se partía). **`Foco.tsx`:** la "C" y "Design system".
+- **Colores:** el "negro" oficial es gris oscuro (#303030), no `ink`: favicons negros, `public/logo-confidentally-negro.png`
+  (Storybook, encabezado de Emails y PDFs) y la "C" negra salen de los archivos tal cual. El favicon de color y la "C" de color
+  salen de la "C" a color oficial.
+- Sin tocar: el logo dentro de los mails (ya era el oficial) y textos como "Powered by Confidentally" o el copyright.
+
+### El logo del menú con la estructura del horizontal (2026-12-03)
+
+Julián pidió el nombre del menú en la letra de la marca. Se probaron el nombre oficial en imagen (112, 120 y 87 px), el
+horizontal oficial completo (48 px) y "Confidentally" en Montserrat (la letra del logo: el ancho de cada letra coincide con un
+error de 0,29 contra 0,58 de Gotham). Al final pasó un ejemplo de cómo debe quedar ("tamaño, proporciones del logo") y pidió
+sacar Montserrat y usar el nombre oficial en blanco, en el mismo lugar.
+
+- **Estructura del ejemplo** (la misma que el horizontal a color del login): la "C" mide ~4,1 veces el alto del nombre, el
+  nombre es ~4,4 veces el alto de la "C" de ancho y los separa ~0,1 del alto de la "C".
+- La "C" de **28 px** y el nombre blanco oficial (`src/assets/nombre-confidentally-blanco.png`) de **123 px** de ancho (~7 px
+  de alto), centrados en el alto.
+- **El menú abierto pasa de 176 a 200 px** (Julián: "dale más espacio al menú, así no queda tan amontonado el logo"). La "C"
+  arranca en x 24, alineada con los íconos de las secciones, y el nombre termina en x 176: 24 px de aire a cada lado. A 1280 px
+  de ancho ninguna pantalla desborda.
+- La "C" sigue siendo el botón de plegar: abierto, el botón mide lo mismo que la "C" (`size-7`) para que el fondo al pasar no
+  pise el nombre, y muestra el ícono de plegar. Plegado, la "C" de 20 px como siempre y el nombre se oculta.
+- No se carga ninguna fuente nueva.
+
+### El logo negro del design system, Emails y PDFs, y favicons con fondo blanco (2026-12-03)
+
+Julián: "lo mismo pero en color negro en design system (separalo con una línea el logo de la palabra Design system y que
+tenga el mismo tamaño), replicá el logo en mail y en PDF" y "los favicons del PDF, email y design system con fondo blanco
+redondeado y el logo de Confidentally en negro".
+
+- **Logo negro** (`src/assets/logo-horizontal-negro.png` y `public/logo-confidentally-negro.png`): la geometría oficial del
+  horizontal a color (la "C" ~4,1 veces el alto del nombre) toda en el gris oscuro oficial (#303030). Reemplaza al horizontal
+  gris de "C" grande.
+- **Mismo tamaño que el menú:** 28 px de alto (149 px de ancho; el nombre ~122 px).
+- **Design system:** cabecera del sitio (`Sitio.tsx`) y barra de foco (`Foco.tsx`): el logo, una línea vertical (`h-5 w-px
+  bg-line`) y "Design system". Para que entre a 1440 px el buscador mide 176 px y los ítems de secciones van con `px-2.5` hasta
+  `2xl`. Anomalía previa: entre 1024 y ~1400 px la cabecera ya se pasaba de ancho (~1400 px de contenido); ahora mide 1392.
+- **Emails y PDFs:** como la cabecera del design system: el logo (28 px), la línea y "Design emails" / "Design PDF" (los
+  nombres que pidió Julián). Se sacaron el título ("Emails" / "PDFs") y la bajada: "Design emails" / "Design PDF" es el
+  `h1` de la página (mismo aspecto, 14 px gris), así no queda sin encabezado. El logo dentro de los mails no cambia.
+- **Favicons negros** (`favicon-negro.svg`, `favicon-negro-32.png`; los usan Emails, PDFs y Storybook): cuadrado blanco con
+  las puntas redondeadas (radio 28 de 128) y la "C" negra oficial. `apple-touch-icon-negro.png` va con fondo blanco lleno
+  porque iOS redondea solo.
+
+## Tablet: Patients y Confibot en el Topbar; sidebar expandido flota (2026-12-09)
+
+Detalle y porqué en `figma/README.md` (Responsive · Tablet táctil). De 768 a 1279: las pestañas flotantes del borde
+pasan a dos botones del Topbar (`FlotantesTablet`, estado en `lib/flotantesTablet`), con el panel colgado del Topbar
+(`DockFlotantes fijo`); el sidebar expandido va encima del contenido con fondo oscuro y se cierra al navegar.
+
+## Tablet: Patients y Confibot vuelven al costado (2026-12-11)
+
+Julián: "en la parte de tablet no pondría el Confibot y el Patient arriba, lo dejaría al costado como todo". Se deshace la
+parte de los flotantes del 2026-12-09: se fueron `FlotantesTablet` del Topbar, el estado de `lib/flotantesTablet` (queda
+sólo `useModoTablet`) y `DockFlotantes fijo`. En tablet son las mismas pestañas del borde derecho que en escritorio y
+`<main>` y el Topbar recuperan el `sm:pr-6` que les reserva el lugar. El sidebar expandido que flota sigue igual.
+
+## Tablet: el ícono de Settings se toca entero (2026-12-11)
+
+Recorrido de tablet con Julián. Con el rail plegado, el link de Settings medía 32 × 16 px dentro de su caja de 32: un
+toque en el borde de arriba o de abajo del cuadrado no hacía nada. El link ahora ocupa la caja entera (`self-stretch`).
+*Review* del aviso de arriba (24 px de alto) suma área de toque (README, *Tablet táctil*).
+

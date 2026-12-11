@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
-  GalleryVerticalEnd, House, Users, CalendarRange, CreditCard,
+  House, Users, CalendarRange, CreditCard,
   MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftClose, PanelLeftOpen,
   ChevronRight, ChevronDown, type LucideIcon,
 } from 'lucide-react'
@@ -10,6 +10,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
+import logoBlanco from '@/assets/logo-confidentally-blanco.png'
+import nombreBlanco from '@/assets/nombre-confidentally-blanco.png'
 
 /* Botón de ícono sobre el azul del logo. */
 const BOTON_LOGO = 'flex size-8 shrink-0 items-center justify-center rounded-md text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70'
@@ -103,12 +105,15 @@ export function Sidebar({
       {expanded && (
         <div
           onClick={onClose}
-          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 md:top-0 xl:hidden"
           aria-hidden
         />
       )}
+      {/* En tablet el rail expandido va encima del contenido: este hueco de 58 le guarda el lugar (README, Responsive · tablet). */}
+      {expanded && <div aria-hidden className="hidden w-[58px] shrink-0 md:max-xl:block" />}
 
       <aside
+        aria-label="App"
         className={cn(
           /* El scroll va sólo en mobile: en desktop un overflow acá recorta el
              menú flotante de Settings, que se sale del ancho del rail. */
@@ -127,8 +132,8 @@ export function Sidebar({
              los modales y popovers del contenido usan z-50 y lo siguen
              tapando. */
           'md:sticky md:z-40 md:shrink-0 md:translate-x-0',
-          /* 176 expandido, a pedido de Julián: con 234 le quitaba demasiado a la pantalla (header-sidebar.md). */
-          expanded ? 'md:w-[176px]' : 'md:w-[58px]',
+          /* 200 expandido: con 176 el logo quedaba amontonado; con 234 le quitaba demasiado a la pantalla (header-sidebar.md). */
+          expanded ? 'md:w-[200px] md:max-xl:fixed md:max-xl:top-0 md:max-xl:z-50 md:max-xl:shadow-floating' : 'md:w-[58px]',
         )}
       >
       {/* Bloque del logo, alto del header. px-6: logo y nombre en la columna del ícono y el texto de los ítems.
@@ -147,9 +152,9 @@ export function Sidebar({
                 onClick={onToggle}
                 aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
                 aria-expanded={expanded}
-                className={cn(BOTON_LOGO, 'group relative', expanded && '-mx-2')}
+                className={cn(BOTON_LOGO, 'group relative', expanded && 'size-7')}
               >
-                <GalleryVerticalEnd className="size-4 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                <img src={logoBlanco} alt="" className={cn(expanded ? 'size-7' : 'size-5', 'group-hover:opacity-0 group-focus-visible:opacity-0')} />
                 {expanded
                   ? <PanelLeftClose className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
                   : <PanelLeftOpen className="absolute size-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />}
@@ -160,14 +165,14 @@ export function Sidebar({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <GalleryVerticalEnd className="size-4 shrink-0" />
+          <img src={logoBlanco} alt="" className={cn(expanded ? 'size-7' : 'size-5', 'shrink-0')} />
         )}
-        <span className={cn('text-sm font-semibold', expanded ? '' : 'md:hidden')}>
-          Confidentally
-        </span>
+        {/* Abierto, con las proporciones del logo horizontal: la C 4 veces el alto del nombre y casi pegada (header-sidebar.md). */}
+        <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[11px] h-auto w-[123px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
       <nav
+        aria-label="Main"
         ref={lista}
         {...hover.handlers}
         className={cn(
@@ -264,7 +269,7 @@ export function SettingsItem({
           title="Settings"
           /* Colapsado el ícono va centrado en su caja de 32: sin esto quedaba
              corrido 8px a la izquierda del resto de la columna. */
-          className={cn('flex min-w-0 flex-1 items-center gap-3', !mostrarLabel && 'md:justify-center')}
+          className={cn('flex min-w-0 flex-1 items-center gap-3 self-stretch', !mostrarLabel && 'md:justify-center')}
         >
           <Settings className="size-4 shrink-0" />
           <span className={cn(mostrarLabel ? '' : 'md:hidden')}>Settings</span>

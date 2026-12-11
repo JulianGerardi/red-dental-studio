@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
+import { ConMotivo, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
 import { Button } from './button'
 import { CalendarRange } from 'lucide-react'
 
@@ -63,4 +63,16 @@ export const WithProviderDelay: Story = {
       </div>
     </TooltipProvider>
   ),
+}
+
+/* ConMotivo: el tooltip de algo apagado (sin permiso, falta un dato). Lo usan Button, Switch y Save con `motivo`; ver Patterns / Permissions. */
+export const DisabledWithReason: Story = {
+  name: 'Disabled with reason',
+  render: () => (
+    <div className="flex gap-4 p-16">
+      <ConMotivo motivo="You don't have permission to create referrals."><Button disabled>New referral</Button></ConMotivo>
+      <ConMotivo motivo="Clear the selected patient to export all activity" side="top"><Button variant="secondary" disabled>Export CSV</Button></ConMotivo>
+    </div>
+  ),
+  play: async ({ canvasElement }) => { canvasElement.querySelector<HTMLElement>('span[tabindex="0"]')?.focus() },
 }

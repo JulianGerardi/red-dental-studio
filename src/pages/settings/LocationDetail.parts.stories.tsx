@@ -23,8 +23,8 @@ export const ExceptionsTabView: Story = { render: () => <ExceptionsTab /> }
 
 /* Franjas de un día: todas a la vista si entran; si no, las que caben y "+N" (2026-11-16). */
 const CUATRO = ['08:00 AM - 01:00 PM', '02:00 PM - 06:00 PM', '06:30 PM - 08:00 PM', '08:15 PM - 09:00 PM']
-export const DayHoursFit: Story = { render: () => <div className="w-[900px]"><FranjasDia label="Monday" rangos={CUATRO} onQuitar={() => {}} onEditar={() => {}} /></div> }
-export const DayHoursOverflow: Story = { render: () => <div className="w-[420px]"><FranjasDia label="Monday" rangos={CUATRO} onQuitar={() => {}} onEditar={() => {}} /></div> }
+export const DayHoursFit: Story = { render: () => <div className="w-[900px]"><FranjasDia label="Monday" rangos={CUATRO} onQuitar={() => {}} /></div> }
+export const DayHoursOverflow: Story = { render: () => <div className="w-[420px]"><FranjasDia label="Monday" rangos={CUATRO} onQuitar={() => {}} /></div> }
 
 /* Working Hours: borrar una franja (CON-4166), cerrar un día (CON-4165) y el bloqueo por citas en curso (CON-4167). */
 export const DeleteHoursQuestion: Story = {

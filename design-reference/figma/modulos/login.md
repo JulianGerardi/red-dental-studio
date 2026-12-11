@@ -104,4 +104,44 @@ Julián eligió **A con fondo `celeste`** y pidió que en desktop el Dashboard n
   con escala entra entera y se lee como una captura del producto. Muestra 4 turnos.
 - El aviso va pegado al borde esfumado del Dashboard (`top: calc(50% + …)` por breakpoint), centrado, a tamaño real.
 - `TarjetaAviso` tiene su story en *Toast → Tarjeta*; el panel, en *Screens/Parts/Login* (Parts y un story por slide).
+- Ajuste (2026-12-02): el texto, el Dashboard y las barras van juntos y centrados en el panel; el Dashboard se achica
+  desde arriba (`origin-top`) a 28px de la bajada. El aviso también se achica: `scale` 0,7 / 0,8 / 0,82 (252, 288 y
+  295px), así no compite con el Dashboard.
+- Una pantalla por slide (2026-12-02): Julián vio que al cambiar de slide sólo cambiaba el aviso. Ahora cada slide
+  muestra una pantalla de la app, en fundido, y el aviso confirma lo que pasó en ella:
+  1. **Dashboard:** las cards de Appointments entran en cascada; en cada ronda la de arriba se resalta, su *Check in*
+     late y se va, la lista sube y entra otro turno abajo. El aviso nombra a quien hizo check in.
+  2. **Odontograma:** `ArcadaAnatomica` (la de Lab order) con la pieza 19 marcándose y, abajo, el detalle de su cargo
+     (`DetalleMovimiento` de la corona, m6).
+  3. **Ledger:** `StatStrip apilada` (Balance due, Last payment, Pending charges, de `MOVIMIENTOS`) y el detalle del
+     pago con tarjeta (m5), que entra. El aviso pasa a $100,00, el monto real de ese pago.
 
+
+## Logo de Confidentally debajo de la animación (2026-12-03)
+
+Pedido de Julián: el logo de Confidentally "en la parte donde está la animación, por ahí abajo, en color negro". Se le
+mostraron dos opciones (A: centrado debajo de las barras del slide; B: anclado abajo a la izquierda) y queda la **A**, en el
+mismo eje que el texto y la animación.
+
+- `MarcaConfidentally` (en `Login.tsx`): la "C" y el nombre oficial ("CONFIDENT**ALLY**", sacado del logo gris que pasó
+  Julián, `src/assets/nombre-confidentally.png`) en `bg-ink` con las imágenes como máscara, así el color es el token y no un
+  PNG negro aparte. 24 px la "C", 12 px de alto el nombre.
+- Se descartó usar el logo gris que se desvanece como marca de agua: sobre el celeste el nombre (blanco) casi no se lee.
+- El círculo azul con el ícono genérico arriba del formulario no se tocó.
+
+### Corrección: logo oficial y más abajo (2026-12-03)
+
+Julián: "chequeá bien los logos porque en algunos casos inventaste tipografías" (pasó el logo en todas sus versiones) y "me
+gusta la opción del Confidentally en negro en la animación, pero ponelo un poco más abajo".
+
+- `MarcaConfidentally` es ahora el archivo oficial tal cual: el horizontal en gris oscuro (`src/assets/logo-horizontal-negro.png`,
+  #303030 como viene, no el `ink`), 56 px de alto. Se dejó de armar la "C" y el nombre por separado: la proporción entre los
+  dos no era la del logo. `nombre-confidentally.png` se borró.
+- Va al pie del panel, en el flujo (el contenido queda centrado arriba): a 900 px de alto baja ~70 px respecto de antes y en
+  pantallas bajas no pisa las barras (anclado con `absolute` las pisaba a 700 px).
+
+### Logo horizontal a color (2026-12-03)
+
+Julián pasó el logo horizontal a color ("C" con degradé azul y el nombre en gris oscuro) para "abajo del video del login,
+un poco más grande apenas". `MarcaConfidentally` usa `src/assets/logo-horizontal-color.png` tal cual, a 40 px de alto (212 px
+de ancho; el nombre pasa de 126 a 174 px), en el mismo lugar al pie del panel.

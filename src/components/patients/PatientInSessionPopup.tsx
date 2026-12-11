@@ -7,6 +7,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
+import { useMedia } from '@/lib/media'
 
 /* Tamaño de la pestaña cerrada: con esto alcanza para clampear el arrastre (ver 6. abajo). */
 const ANCHO_CERRADO = 46
@@ -166,14 +167,16 @@ export function PatientInSessionPopup({ onRect }: {
   )
   const [ocultos, setOcultos] = useState<Set<number>>(() => new Set())
   const [abierto, setAbierto] = useState(false)
-  const [recogido, setRecogido] = useState(() => {
+  const [recogidoGuardado, setRecogido] = useState(() => {
     try { return localStorage.getItem(CLAVE_RECOGIDA) !== '0' } catch { return true }
   })
+  /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
+  const recogido = useMedia('(max-width: 767px)') || recogidoGuardado
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    try { localStorage.setItem(CLAVE_RECOGIDA, recogido ? '1' : '0') } catch { /* sin storage: sólo dura la visita */ }
-  }, [recogido])
+    try { localStorage.setItem(CLAVE_RECOGIDA, recogidoGuardado ? '1' : '0') } catch { /* sin storage: sólo dura la visita */ }
+  }, [recogidoGuardado])
 
   /* En celular las pestañas van más abajo, por encima de la franja del pie (FAB, Cancel/Save fijos): al medio tapaban los primeros kebabs y filtros (README, Responsive, 2026-12-01). */
   const defecto = useCallback((): Posicion => ({
@@ -223,7 +226,7 @@ export function PatientInSessionPopup({ onRect }: {
         <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
           <Radio className="size-3" /> Currently being seen
         </div>
-        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-faint">{visibles.length}</span>}
+        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-muted">{visibles.length}</span>}
       </div>
 
       {hayEnCurso ? (
@@ -243,12 +246,12 @@ export function PatientInSessionPopup({ onRect }: {
                   </div>
                 </Link>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-[11px] whitespace-nowrap text-ink-faint">{p.time}</span>
+                  <span className="text-[11px] whitespace-nowrap text-ink-muted">{p.time}</span>
                   <button
                     type="button"
                     aria-label={`Check out ${p.name}`}
                     onClick={() => setOcultos((prev) => new Set(prev).add(i))}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-faint hover:bg-surface-muted hover:text-ink"
+                    className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink"
                   >
                     <LogOut className="size-3.5" />
                   </button>
@@ -258,7 +261,7 @@ export function PatientInSessionPopup({ onRect }: {
           })}
         </div>
       ) : (
-        <p className="px-1 py-3 text-[12px] text-ink-faint">No patients currently being seen.</p>
+        <p className="px-1 py-3 text-[12px] text-ink-muted">No patients currently being seen.</p>
       )}
     </>
   )
@@ -370,7 +373,7 @@ export function PatientInSessionPopup({ onRect }: {
           ) : hayEnCurso ? (
             <Avatar initials={primero.initials} size={28} />
           ) : (
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-avatar bg-surface-muted text-ink-faint">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-avatar bg-surface-muted text-ink-muted">
               <UserRound className="size-3.5" />
             </span>
           )}

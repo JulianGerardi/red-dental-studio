@@ -180,12 +180,14 @@ export function NewProcedureDrawer({
   const conAviso = () => actual === 'Procedure' && !!vigente && !!procedure && areaNoCoincide(procedure, vigente)
 
   /* El pie de todos los drawers (como en Confidentally 2.0): Cancel o Return a la izquierda, Next Step o Save a la derecha. */
-  const bloqueado = (actual === 'Procedure' && (!procedure || (porRegion && !regiones.length))) || (actual === 'Surfaces' && !hayAlguna)
+  const falta = actual === 'Procedure'
+    ? (!procedure ? 'Select a procedure.' : porRegion && !regiones.length ? 'Select at least one area on the chart.' : null)
+    : actual === 'Surfaces' && !hayAlguna ? 'Select at least one surface.' : null
   const footer = (
     <DrawerActions
       step={paso} total={pasos.length} onNext={() => (conAviso() ? setAvisoArea(true) : setPaso(paso + 1))} onBack={() => setPaso(paso - 1)} onCancel={onClose}
       onSave={creadoId ? vincular : () => (conAviso() ? setAvisoArea(true) : crear())}
-      nextDisabled={bloqueado} saveDisabled={bloqueado}
+      nextMissing={falta} saveMissing={falta}
     />
   )
 
@@ -200,18 +202,18 @@ export function NewProcedureDrawer({
                 <div className="flex w-full flex-wrap gap-2">
                   {regiones.length
                     ? regiones.map((r) => <Chip key={r} removeLabel={`Remove ${r}`} onRemove={() => onRemoveRegion?.(r)}>{r}</Chip>)
-                    : <span className="text-xs font-medium text-ink-faint">Select at least one area on the chart.</span>}
+                    : <span className="text-xs font-medium text-ink-muted">Select at least one area on the chart.</span>}
                 </div>
               ) : vigente ? (
                 <div className="flex w-full flex-wrap gap-2">
                   {chips.length
                     ? chips.map((c) => <Chip key={c} removeLabel={`Remove ${c}`} onRemove={() => setChips((x) => x.filter((y) => y !== c))}>{c}</Chip>)
-                    : <span className="text-xs font-medium text-ink-faint">Nothing selected on the chart.</span>}
+                    : <span className="text-xs font-medium text-ink-muted">Nothing selected on the chart.</span>}
                 </div>
               ) : keepArea ? (
                 <Chip removeLabel={`Remove ${area}`} onRemove={() => setKeepArea(false)}>{area}</Chip>
               ) : (
-                <span className="text-xs font-medium text-ink-faint">Full mouth</span>
+                <span className="text-xs font-medium text-ink-muted">Full mouth</span>
               )}
             </div>
 
@@ -256,7 +258,7 @@ export function NewProcedureDrawer({
                   </div>
                 )
               })}
-              {!list.length && <p className="w-full py-6 text-center text-xs text-ink-faint">No procedure matches that category or treatment area.</p>}
+              {!list.length && <p className="w-full py-6 text-center text-xs text-ink-muted">No procedure matches that category or treatment area.</p>}
             </div>
           </div>
         )}
@@ -279,7 +281,7 @@ export function NewProcedureDrawer({
             <div className="flex w-full flex-col items-center gap-3">
               <span className="flex w-full flex-col gap-0.5">
                 <FieldLabel required>Surfaces</FieldLabel>
-                <span className="text-[11px] text-ink-faint">Mark the surfaces this procedure goes on, tooth by tooth.</span>
+                <span className="text-[11px] text-ink-muted">Mark the surfaces this procedure goes on, tooth by tooth.</span>
               </span>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {teeth.map((t) => (
@@ -320,7 +322,7 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Descriptors</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 Optional: describe what the condition looks like. Tap a pill again to clear it.
               </p>
             </div>
@@ -332,7 +334,7 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Link to finding</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 You can link clinical findings that may be resolved by this procedure.
               </p>
             </div>
@@ -352,7 +354,7 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Link to diagnosis</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 You can link the diagnoses this procedure treats, by code and surface.
               </p>
             </div>

@@ -74,6 +74,16 @@ Documento: [figma/modulos/insurance-defaults.md](figma/modulos/insurance-default
 - Fuera: CON-4067 DER (Back Development). Canceladas del epic viejo CON-1188 (CON-1174, CON-3237…3240, CON-3893,
   CON-3895, CON-3897 *Default Payment Address*): no se implementan.
 
+## claims
+
+Documento: [figma/modulos/claims.md](figma/modulos/claims.md).
+
+- Epic CON-4056 Claim: CON-4224 permisos · CON-4225 seleccionar procedimientos · CON-4226 agrupación y borradores ·
+  CON-4227 encabezado del borrador · CON-4228 diagnósticos y pointers · CON-4229 información adicional · CON-4230
+  validaciones · CON-4231 generar · CON-4242 PDF · CON-4244 listado del paciente · CON-4254 eliminar borrador · CON-4257
+  dientes faltantes · CON-4261 Claims Manager · CON-4262 signature_on_file (afuera) · CON-4265 imágenes
+  radiográficas · CON-4266 examen periodontal · CON-4270 DER
+
 ## clinical-mode
 
 Documento: [figma/modulos/clinical-mode.md](figma/modulos/clinical-mode.md)
@@ -313,6 +323,11 @@ Documento: [figma/modulos/locations.md](figma/modulos/locations.md)
 Documento: [figma/modulos/login.md](figma/modulos/login.md)
 
 Sin epics ni historias de funcionamiento.
+
+## profile
+
+Documento: [figma/modulos/profile.md](figma/modulos/profile.md). Sin historia de My profile (CON-10 cancelada); la
+contraseña sigue [CON-2899](https://confidetally.atlassian.net/browse/CON-2899).
 
 ## notifications
 

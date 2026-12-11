@@ -1,13 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Ban, CalendarClock, Check, Copy, Pencil, Play, Trash2, UserPen, X, Unlink, CircleCheck, UserX, LogIn } from 'lucide-react'
+import { Ban, CalendarClock, Check, Copy, Pencil, Play, Send, Trash2, UserPen, X, Unlink, CircleCheck, UserX, LogIn } from 'lucide-react'
+import { pulsar } from '@/design-system/play'
 import { RowActionsEmpty, RowActionsGroup, RowActionsItems, RowActionsMenu, ItemBloqueado, bloqueDe, esRoja, type ItemMenu } from './row-actions-menu'
 import { DropdownMenuSeparator } from './dropdown-menu'
 import { Bloque, Forzar, Lienzo, Muestra, SpecsMedidas, Tabla, TablaPartes, Token } from '@/design-system/kit'
 
 /* Estructura de Buttons (design-system.md, 2026-12-01): botoneras por entidad y estado, README "botoneras". */
-type Entidad = 'Appointment (Booked)' | 'Appointment (Waiting room)' | 'Procedure (Planned)' | 'Condition' | 'Employee' | 'Lab order' | 'Fee schedule' | 'Nothing to do'
+type Entidad = 'Referral (no permission)' | 'Appointment (Booked)' | 'Appointment (Waiting room)' | 'Procedure (Planned)' | 'Condition' | 'Employee' | 'Lab order' | 'Fee schedule' | 'Nothing to do'
 
 const ENTIDADES: Record<Entidad, ItemMenu[]> = {
+  'Referral (no permission)': [
+    { label: 'Edit', icon: Pencil }, { label: 'Request', icon: Send, motivo: 'You do not have permission to request this referral.' },
+    { label: 'Cancel', icon: X, motivo: 'You do not have permission to cancel this referral.' },
+    { label: 'Delete', icon: Trash2, motivo: 'You do not have permission to delete this referral.' },
+  ],
   'Appointment (Booked)': [
     { label: 'Edit appointment', icon: Pencil }, { label: 'Edit patient', icon: UserPen }, { label: 'Check in', icon: LogIn },
     { label: 'No-show', icon: UserX, motivo: 'Available from the appointment time (10:30 AM).' }, { label: 'Cancel', icon: X },
@@ -51,7 +57,8 @@ const meta = {
           'El **⋮ de acciones** de toda la app (`@/components/ui/row-actions-menu`): mismo botón, título *Actions*, ítems de 13 px con ícono gris de 16 px y ancho mínimo de 200 px. Ningún menú arma su ⋮ con `DropdownMenu` + `MoreVertical` a mano.',
           '',
           '- **Botoneras por entidad y estado** (README, 2026-12-01): `RowActionsItems` ordena las acciones en cuatro bloques, cada uno tras una línea: **acceso** (*Edit* siempre primero, sin *View*) · **avanzar** (los pasos del flujo; en Condition, los resultados en un bloque aparte) · **cerrar** (rojo, *Cancel* último) · **borrar** (*Remove* normal, *Delete* rojo y último). Un bloque sin acciones no se dibuja.',
-          '- **Gris con tooltip** (`motivo`) sólo cuando la acción corresponde al estado pero falta una condición; el tooltip dice cuál.',
+          '- **Gris con tooltip** (`motivo`) sólo cuando la acción corresponde al estado pero falta una condición o el permiso; el tooltip dice cuál. Sin permiso, *Edit* queda: abre la ficha de sólo lectura (Patterns / Permissions, CON-4218, CON-4131).',
+          '- **Permisos al abrir** (`cargar`): el ⋮ muestra un spinner mientras llegan y el menú se abre solo; si fallan, toast de error y se reintenta al volver a tocarlo.',
           '- **Sin acciones:** *No actions available*, en vez de un menú vacío.',
           '- **Textos con sólo la acción** (*Edit*, *Cancel*, *Delete*): la fila ya dice sobre qué se actúa. Sin "Mark as".',
           '',
@@ -99,6 +106,7 @@ export const Parts: Story = {
         ['Red item', 'Cerrar (Cancel, Discard, Terminate…) y Delete. Hover rosado.', 'variant="destructive" · esRoja'],
         ['Blocked item', 'Válida en el estado pero le falta algo: gris y el tooltip dice qué.', 'ItemBloqueado · motivo'],
         ['Empty', 'Sin acciones en ese estado: "No actions available" en cursiva.', 'RowActionsEmpty'],
+        ['Loading permissions', 'Spinner en el ⋮ mientras llegan los permisos de la fila (aria-busy); después se abre solo.', 'cargar · DataTable rowActionsLoad'],
       ]} />
     </Lienzo>
   ),
@@ -132,6 +140,9 @@ export const States: Story = {
         </Muestra>
         <Muestra titulo="Blocked item (disabled)" nota="Treated sin procedimiento Completed: gris; el tooltip dice qué falta." ancho={260}>
           <Espacio alto={340}><Menu entidad="Condition" /></Espacio>
+        </Muestra>
+        <Muestra titulo="Without permission" nota="Referral en Riverside Care: Edit queda; el resto, gris con el motivo del backend." ancho={260}>
+          <Espacio alto={240}><Menu entidad="Referral (no permission)" /></Espacio>
         </Muestra>
         <Muestra titulo="Empty" nota="Ninguna acción en ese estado." ancho={260}>
           <Espacio alto={120}><Menu entidad="Nothing to do" /></Espacio>
@@ -172,6 +183,20 @@ export const States: Story = {
       </Bloque>
     </Lienzo>
   ),
+}
+
+/* Loading: el ⋮ pide los permisos al abrirse; acá no llegan nunca, para ver el spinner. */
+export const LoadingPermissions: Story = {
+  name: 'Loading permissions',
+  parameters: sinControles,
+  render: () => (
+    <Espacio alto={80}>
+      <RowActionsMenu label="Referral to Dr. Priya Shah" cargar={() => new Promise(() => {})}>
+        <RowActionsItems items={ENTIDADES['Referral (no permission)']} />
+      </RowActionsMenu>
+    </Espacio>
+  ),
+  play: pulsar(/^Actions for Referral/),
 }
 
 /* Un ⋮ cerrado y uno abierto para medir el botón y el panel. */

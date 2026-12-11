@@ -1,48 +1,33 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-/* Una lista larga dentro de una card: se ven los primeros `limit` y "Show N more" abre el resto adentro de un scroll, sin
-   estirar la página; "Show less" vuelve. Es la regla de toda la app para muchas cards o mucha información (Julián,
-   2026-10-12). Ver design-reference/figma/modulos/dashboard.md. */
+/* Lista larga dentro de una card: una caja del alto de los primeros `limit` ítems, con el resto adentro de un scroll y un
+   degradé abajo que avisa que hay más. Sin botón "Show N more" (Julián, 2026-12-03): ver design-reference/figma/README.md,
+   "Regla: listas largas con scroll interno". */
 
-export const SHOW_MORE_ALTO = 'min(70vh, 640px)'
+/* Lo que asoma de la fila siguiente, bajo el degradé de 32px. */
+export const ASOMA = 24
 
 export function ShowMore({
-  total, limit, maxHeight = SHOW_MORE_ALTO, enCaja, llenarAlto, filas, cargarAlScroll, alPie, label = 'items', fade = 'from-surface', className, children,
+  total, limit, llenarAlto, filas, cargarAlScroll, alPie, acordeon, label = 'items', fade = 'from-surface', className, children,
 }: {
   /** Cuántos ítems hay en total. */
   total: number
-  /** Cuántos se ven cerrado. Con `llenarAlto`, es sólo el valor inicial hasta medir: ver `llenarAlto`. */
+  /** Cuántos entran en la caja antes de scrollear. Con `llenarAlto`, es sólo el valor inicial hasta medir. */
   limit: number
-  /** Alto máximo de la lista abierta; más allá, scroll. Nunca queda más baja que la lista cerrada. */
-  maxHeight?: string
-  /** Abierta mide lo mismo que cerrada y scrollea adentro: el panel no crece (barras junto a una tabla, Patients y
-      Billing). */
-  enCaja?: boolean
-  /** Sólo tiene sentido junto con `enCaja`, y sólo en el panel que de verdad tiene `flex-1` en una columna ya
-      estirada a la altura de la tabla (Find Patient de Billing): mide
-      cuántas filas enteras entran en ese alto (ResizeObserver + el alto de la primera fila ya dibujada) en vez de
-      adivinar un número fijo -eso se corría cada vez que cambiaba el contenido de al lado (Julián, 2026-10-19, ver
-      design-reference/figma/modulos/patients.md). Los demás `enCaja` sin esto (Today Appointments, un panel
-      `shrink-0` sin alto propio del que tirar) siguen con `limit` fijo como siempre: con `llenarAlto` ahí, al no
-      haber alto que medir, el panel se termina achicando a nada.
-      `children` tiene que devolver las filas sueltas (un array de elementos), no una lista envuelta en un `<ul>` o
-      cualquier otro contenedor único: se mide el primer HIJO del div de contenido como si fuera una fila, y si en
-      cambio es un `<ul>` que las agrupa a todas, mide el alto de la lista entera y el cálculo sale mal. */
+  /** La caja toma el alto que le da su panel (`flex-1` o un alto fijo) y se mide cuántas filas entran (patients.md,
+      2026-10-19). Sin `filas`, `children` devuelve las filas sueltas, no un `<ul>` que las envuelva. */
   llenarAlto?: boolean
-  /** Con `llenarAlto` y filas dentro de grupos (PendingTaskList: rótulo + caja por tipo): selector de la fila ("li"). Se mide su alto y lo que
-      suman los rótulos y espacios de alrededor, en vez de tomar el primer hijo como si fuera una fila. */
+  /** Filas dentro de grupos o de una lista (`:scope > ul > li`): selector de la fila. Sin esto, cada hijo es una fila. */
   filas?: string
-  /** Sin botón "Show more": la caja (sólo tiene sentido con `enCaja` + `llenarAlto`, que le dan su alto propio y fijo
-      -no se acomoda al total, así no salta de alto al cambiar de tab (Julián, 2026-10-29)-) arranca ya scrolleable y,
-      al acercarse al final, suma otra tanda de `limiteEfectivo` ítems, hasta mostrarlas todas (Pending Task del
-      Patient Dashboard, Julián 2026-10-28, sobre el video de referencia). */
+  /** Con `llenarAlto`: al acercarse al final del scroll suma otra tanda de ítems, hasta mostrarlos todos (Pending Task,
+      Julián 2026-10-28). */
   cargarAlScroll?: boolean
-  /** "Show N more" va al pie del panel, no pegado a la última fila: en paneles que comparten fila (las columnas del
-      Dashboard) los botones quedan a la misma altura aunque cada lista mida distinto (Figma Flows 509:81656,
-      dashboard.md 2026-11-20). El panel tiene que dar alto con `flex-1`. */
+  /** La caja se estira hasta el pie del panel: columnas que comparten fila (Dashboard) terminan parejas. */
   alPie?: boolean
+  /** Filas que se despliegan (las salas del Dashboard): la caja mide con las filas cerradas (el primer hijo de cada fila es
+      su cabecera) y lo abierto se recorre adentro, sin estirar la página, también con el filtro puesto. */
+  acordeon?: boolean
   /** Nombre de lo que se lista, para el lector de pantalla ("appointments"). */
   label?: string
   /** Color del fondo de abajo, para el degradé que avisa que hay más: el de la card (blanco) o el de la página. */
@@ -52,55 +37,47 @@ export function ShowMore({
   /** Dibuja los primeros `cuantos` ítems. */
   children: (cuantos: number) => ReactNode
 }) {
-  const [abierto, setAbierto] = useState(false)
-  const [altoCerrado, setAltoCerrado] = useState(0)
   const [alFinal, setAlFinal] = useState(false)
   /* Sólo con `cargarAlScroll`: cuántos ítems sumó el scroll hasta ahora. null = todavía la primera tanda. */
   const [visiblesScroll, setVisiblesScroll] = useState<number | null>(null)
+  /* Alto de la caja: hasta el pie de la fila número `limit`. null hasta medir. */
+  const [altoTope, setAltoTope] = useState<number | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const contenidoRef = useRef<HTMLDivElement>(null)
-  /* null hasta la primera medición: mientras tanto se usa `limit` para no empezar sin nada dibujado. */
   const [limiteMedido, setLimiteMedido] = useState<number | null>(null)
+  const topeLista = useRef<{ columnas: number; total: number; alto: number } | null>(null)
   const limiteEfectivo = llenarAlto ? (limiteMedido ?? limit) : limit
-  const sobran = total - limiteEfectivo
-  const conTope = sobran > 0
-  const scroll = cargarAlScroll ? conTope : conTope && abierto
-  /* Arranca con dos tandas: con una sola, si entra justa en la caja no asoma nada para scrollear y no hay cómo
-     enterarse de que sigue (sin botón que lo diga). */
-  const mostrando = cargarAlScroll ? Math.min(visiblesScroll ?? limiteEfectivo * 2, total) : conTope && !abierto ? limiteEfectivo : total
+  /* acordeon: con pocas filas también hay scroll si lo abierto no entra en la caja. */
+  const [desborda, setDesborda] = useState(false)
+  const scroll = total > limiteEfectivo || (!!acordeon && desborda)
+  /* Arranca con dos tandas: con una sola, si entra justa en la caja no asoma nada para scrollear. */
+  const mostrando = cargarAlScroll ? Math.min(visiblesScroll ?? limiteEfectivo * 2, total) : total
+
+  const filasDe = (contenido: HTMLElement) =>
+    [...(filas ? contenido.querySelectorAll<HTMLElement>(filas) : (contenido.children as HTMLCollectionOf<HTMLElement>))]
 
   /* Cambió el filtro (otro total): la próxima tanda vuelve a arrancar en `limiteEfectivo`. */
   useLayoutEffect(() => {
     if (cargarAlScroll) setVisiblesScroll(null)
   }, [cargarAlScroll, total])
 
-  /* Cuántas filas enteras entran en el alto que da el flex-1 del panel: se mide la primera fila ya dibujada (todas
-     miden lo mismo) y el alto disponible de la caja, y se recalcula solo cuando ese alto cambia (el vecino crece o
-     se achica, se filtra la búsqueda, cambia el ancho de ventana). */
+  /* llenarAlto: cuántas filas enteras entran en el alto que le dan a la caja. */
   useLayoutEffect(() => {
     if (!llenarAlto) return
     const caja = ref.current
     const contenido = contenidoRef.current
     if (!caja || !contenido) return
     const medir = () => {
-      if (filas) {
-        const dibujadas = [...contenido.querySelectorAll<HTMLElement>(filas)]
-        if (!dibujadas.length) return
-        /* La más alta de las dibujadas: si unas filas envuelven a más renglones que otras, ninguna queda cortada. */
-        const altoFila = Math.max(...dibujadas.map((f) => f.offsetHeight))
-        if (!altoFila) return
-        const estilo = getComputedStyle(caja)
-        const aire = (parseFloat(estilo.paddingTop) || 0) + (parseFloat(estilo.paddingBottom) || 0)
-        const alrededor = contenido.offsetHeight - dibujadas.reduce((a, f) => a + f.offsetHeight, 0)
-        const cuantas = Math.max(1, Math.floor((caja.clientHeight - aire - alrededor) / altoFila))
-        setLimiteMedido((previo) => (previo === cuantas ? previo : cuantas))
-        return
-      }
-      const fila = contenido.children[0] as HTMLElement | undefined
-      const altoFila = fila?.offsetHeight
+      const dibujadas = filasDe(contenido)
+      if (!dibujadas.length) return
+      /* La más alta: si unas filas envuelven a más renglones que otras, ninguna queda cortada. */
+      const altoFila = Math.max(...dibujadas.map((f) => f.offsetHeight))
       if (!altoFila) return
-      const gap = parseFloat(getComputedStyle(contenido).rowGap || '0') || 0
-      const cuantas = Math.max(1, Math.floor((caja.clientHeight + gap) / (altoFila + gap)))
+      const estilo = getComputedStyle(caja)
+      const aire = (parseFloat(estilo.paddingTop) || 0) + (parseFloat(estilo.paddingBottom) || 0)
+      const alrededor = filas ? contenido.offsetHeight - dibujadas.reduce((a, f) => a + f.offsetHeight, 0) : 0
+      const gap = filas ? 0 : parseFloat(getComputedStyle(contenido).rowGap || '0') || 0
+      const cuantas = Math.max(1, Math.floor((caja.clientHeight - aire - alrededor + gap) / (altoFila + gap)))
       setLimiteMedido((previo) => (previo === cuantas ? previo : cuantas))
     }
     medir()
@@ -109,17 +86,55 @@ export function ShowMore({
     return () => ro.disconnect()
   }, [llenarAlto, filas, total])
 
-  /* Si todo entra sin scroll (pocas de más), no hay nada abajo que avisar: el degradé no va. */
+  /* Sin llenarAlto: la caja mide `limit` filas y asoma el borde de la siguiente bajo el degradé, para que se vea que
+     hay más. Se vuelve a medir si cambia el ancho. */
+  useLayoutEffect(() => {
+    const caja = ref.current
+    const contenido = contenidoRef.current
+    if (llenarAlto || !(scroll || acordeon) || !caja || !contenido) return
+    const medir = () => {
+      const estilo = getComputedStyle(caja)
+      const aire = (parseFloat(estilo.paddingTop) || 0) + (parseFloat(estilo.paddingBottom) || 0)
+      if (acordeon) {
+        setDesborda(contenido.offsetHeight + aire > caja.clientHeight + 1)
+        setAlFinal(caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4)
+        const dibujadas = filasDe(contenido)
+        if (!dibujadas.length) return
+        const grilla = getComputedStyle(contenido)
+        const columnas = grilla.gridTemplateColumns.split(' ').length || 1
+        const gap = parseFloat(grilla.rowGap) || 0
+        const cerrada = (f: HTMLElement) =>
+          ((f.firstElementChild as HTMLElement | null)?.offsetHeight ?? f.offsetHeight) + f.offsetHeight - f.clientHeight
+        /* Las primeras `limit` filas cerradas, por renglón de la grilla (el más alto de cada uno), y lo que asoma. */
+        let alto = ASOMA + aire
+        for (let i = 0; i < Math.floor(limit / columnas); i++) {
+          const renglon = dibujadas.slice(i * columnas, (i + 1) * columnas)
+          alto += (renglon.length ? Math.max(...renglon.map(cerrada)) : Math.max(...dibujadas.map(cerrada))) + gap
+        }
+        /* Con filtro vale el tope que se midió con la lista más larga, y la caja crece con lo abierto hasta ahí. */
+        const previo = topeLista.current
+        if (!previo || previo.columnas !== columnas || total >= previo.total) topeLista.current = { columnas, total, alto }
+        else alto = previo.alto
+        const final = Math.ceil(total > limit ? alto : Math.min(contenido.offsetHeight + aire, alto))
+        return setAltoTope((previo) => (previo === final ? previo : final))
+      }
+      const siguiente = filasDe(contenido)[limit]
+      if (!siguiente) return
+      const alto = Math.ceil(siguiente.getBoundingClientRect().top + ASOMA - contenido.getBoundingClientRect().top + aire)
+      setAltoTope((previo) => (previo === alto ? previo : alto))
+    }
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(contenido)
+    ro.observe(caja)
+    return () => ro.disconnect()
+  }, [llenarAlto, scroll, filas, limit, total, acordeon])
+
+  /* Si todo entra sin scroll, no hay nada abajo que avisar: el degradé no va. */
   useLayoutEffect(() => {
     const el = ref.current
     if (scroll && el) setAlFinal(el.scrollTop + el.clientHeight >= el.scrollHeight - 4)
-  }, [scroll, total])
-
-  const alternar = () => {
-    if (!abierto) setAltoCerrado(ref.current?.offsetHeight ?? 0)
-    setAlFinal(false)
-    setAbierto((v) => !v)
-  }
+  }, [scroll, total, altoTope])
 
   /* A ~120px del final suma otra tanda, para que lleguen antes de que el usuario vea el borde de la lista. */
   const alScrollear = (e: React.UIEvent<HTMLDivElement>) => {
@@ -129,6 +144,11 @@ export function ShowMore({
       setVisiblesScroll(Math.min(mostrando + limiteEfectivo, total))
     }
   }
+
+  /* alPie: el alto de `limit` filas es la base y la caja crece hasta el pie del panel. */
+  const alto = (scroll || acordeon) && !llenarAlto && altoTope !== null
+    ? (alPie ? { flex: `1 0 ${altoTope}px`, height: 0 } : { maxHeight: `${altoTope}px` })
+    : undefined
 
   return (
     <div data-show-more-lista className={cn('flex flex-col gap-2', (llenarAlto || alPie) && 'min-h-0 flex-1')}>
@@ -141,15 +161,13 @@ export function ShowMore({
         onScroll={scroll ? alScrollear : undefined}
         className={cn(
           '-m-1 p-1',
-          scroll && 'overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-dash-blue',
+          /* relative: los sr-only de las filas (absolute) quedan dentro del scroll y no estiran la página. */
+          (scroll || acordeon) && 'relative overflow-y-auto overscroll-contain rounded-lg focus-visible:outline-2 focus-visible:outline-dash-blue',
           llenarAlto && 'min-h-0 flex-1',
-          /* Redondeo de la cuenta de filas: si una mide una fracción de más, que se recorte en vez de asomar por la
-             esquina de la card. */
+          /* Redondeo de la cuenta de filas: si una mide una fracción de más, que se recorte en vez de asomar. */
           llenarAlto && !scroll && 'overflow-hidden',
         )}
-        /* cargarAlScroll vive siempre junto a enCaja + llenarAlto (ver su doc): el alto ya lo da el flex-1 de afuera,
-           sin necesitar el alto cerrado que acá nunca se llega a medir (no hay click que lo dispare). */
-        style={scroll && !cargarAlScroll ? { maxHeight: enCaja ? `${altoCerrado}px` : `max(${altoCerrado}px, ${maxHeight})` } : undefined}
+        style={alto}
       >
         <div ref={contenidoRef} className={className}>{children(mostrando)}</div>
         {/* En Mac la barra de scroll no se ve hasta que se scrollea: el degradé avisa que hay más abajo. */}
@@ -157,18 +175,6 @@ export function ShowMore({
           <div aria-hidden className={cn('pointer-events-none sticky -bottom-1 -mt-8 h-8 bg-gradient-to-t to-transparent transition-opacity', fade, alFinal && 'opacity-0')} />
         )}
       </div>
-      {conTope && !cargarAlScroll && (
-        <button
-          type="button" data-show-more aria-expanded={abierto} onClick={alternar}
-          className={cn(
-            'flex items-center gap-1 self-start rounded text-[12px] font-medium text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
-            alPie && 'mt-auto',
-          )}
-        >
-          {abierto ? 'Show less' : `Show ${sobran} more`}
-          <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', abierto && 'rotate-180')} />
-        </button>
-      )}
     </div>
   )
 }

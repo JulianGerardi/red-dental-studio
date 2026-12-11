@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { NotificationBanner } from './NotificationBanner'
 import { Confibot, ConfibotLanzador, useConfibotRecogido } from '@/components/help/Confibot'
+import { useMedia } from '@/lib/media'
 import type { Posicion, RectFlotante } from '@/lib/useArrastrable'
 import { useHelp } from '@/components/help/HelpProvider'
 import { delBanner, useNotificaciones } from '@/data/notificacionesStore'
@@ -16,7 +17,9 @@ export function AppShell() {
   const [expanded, setExpanded] = useState(useContext(NavigationPreview).expanded ?? false)
   const { pathname } = useLocation()
   const { showOnScreen, explicando, confibotAbierto, openConfibot, closeConfibot, fabDePagina } = useHelp()
-  const [confibotRecogido, setConfibotRecogido] = useConfibotRecogido()
+  const [recogidoGuardado, setConfibotRecogido] = useConfibotRecogido()
+  /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
+  const confibotRecogido = useMedia('(max-width: 767px)') || recogidoGuardado
   const [confibotPos, setConfibotPos] = useState<Posicion | null>(null)
   const [pacientesRect, setPacientesRect] = useState<RectFlotante | null>(null)
 
@@ -45,10 +48,10 @@ export function AppShell() {
     setCursor(0)
   }
 
-  /* En mobile el sidebar es un panel encima del contenido: al navegar se
+  /* En mobile y tablet el sidebar expandido va encima del contenido: al navegar se
      cierra solo, si no queda tapando la pantalla a la que acabás de entrar. */
   useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) setExpanded(false)
+    if (window.matchMedia('(max-width: 1279px)').matches) setExpanded(false)
   }, [pathname])
 
   return (
