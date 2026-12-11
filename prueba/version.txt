@@ -1,1 +1,1 @@
-claude/tablet-cards 6655a2020fbd87633acea2e74c5469386862f7e9
+claude/figma-capa-activa 6db85641dd9814ca72555ed116062f3d78ec9240
