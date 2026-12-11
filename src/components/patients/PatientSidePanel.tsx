@@ -6,7 +6,7 @@ import { usePermiso } from '@/lib/permisos'
 import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
+  ChevronDown, Eye, Pencil, PanelTop, FileText, ReceiptText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -31,7 +31,7 @@ const NAV: { key: string; icon: LucideIcon; to?: string }[] = [
   { key: 'Insurance', icon: Shield, to: '/insurance' },
   { key: 'Ledger', icon: BookOpen, to: '/ledger' },
   /* Claims del paciente (CON-4244; claims.md). */
-  { key: 'Claims', icon: FileText, to: '/claims' },
+  { key: 'Claims', icon: ReceiptText, to: '/claims' },
   { key: 'Documents', icon: ClipboardList, to: '/documents' },
   /* Handshake: la relación con otras personas y quién se hace cargo de pagar. Antes era Ban, el de "prohibido"
      (patient-dashboard.md, 2026-11-06). */

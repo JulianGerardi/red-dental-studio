@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-11
 
+### Claims: fecha del Dashboard en el Claims Manager e ícono propio ([#378](https://github.com/JulianGerardi/red-dental-studio/pull/378))
+- El filtro de fecha de `/billing/claims` pasa de `DateFilter` a `DateNav` (`rango`, `vacio="All dates"`, `onClear`), como
+  Dashboard y Notifications. `ui/date-filter` ya no lo usa ninguna pantalla: para filtrar por fecha, `ui/date-nav`.
+- Ícono de Claims: `ReceiptText` en el menú del paciente y en los vacíos de los listados (antes `FileText`).
+- En el celular, la búsqueda del manager ocupa su fila. Detalle en `modulos/claims.md` (segunda entrega, puntos 3 y 8).
+
 ### Tablas: paginador siempre a la vista e Insurance alineada como las demás ([#377](https://github.com/JulianGerardi/red-dental-studio/pull/377))
 - `Pagination` se dibuja también con una sola página: "‹ 1 ›", la página en azul y las flechas apagadas. Alcanza a todo
   lo que usa `PieTabla` (`DataTable`, Ledger, Unassigned del Treatment Plan). Sin props nuevas.
