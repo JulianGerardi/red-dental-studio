@@ -5,12 +5,7 @@ import { cn } from '@/lib/utils'
    capturas): por default las dos pestañas una abajo de la otra, y al abrir una, su hoja/card se despliega en la
    columna abajo de su pestaña -la de Confibot queda siempre pegada a la de Patients, así el botón de cerrar no se
    aleja; la card de Patients sí empuja a la pestaña de Confibot-. La columna se corre para arriba si no entra. Ver design-reference/figma/modulos/help.md. */
-export function DockFlotantes({ baseY, fijo, children }: {
-  baseY: number
-  /** Cuelga de baseY sin subir al crecer (tablet, debajo del Topbar). */
-  fijo?: boolean
-  children: ReactNode
-}) {
+export function DockFlotantes({ baseY, children }: { baseY: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [alto, setAlto] = useState(0)
   const [vh, setVh] = useState(() => window.innerHeight)
@@ -36,7 +31,7 @@ export function DockFlotantes({ baseY, fijo, children }: {
      la pestaña de Confibot quedaba muy abajo): el crecimiento se reparte arriba y abajo en vez de caer todo hacia abajo.
      66 = las dos pestañas (32 + 2 + 32), la columna sin ningún panel abierto. */
   const crecimiento = Math.max(0, alto - 66)
-  const top = fijo ? baseY : Math.max(8, Math.min(baseY - crecimiento / 2, vh - 8 - alto))
+  const top = Math.max(8, Math.min(baseY - crecimiento / 2, vh - 8 - alto))
 
   return (
     <div ref={ref} style={{ top }} className="pointer-events-none fixed right-0 z-[41] flex flex-col items-end gap-0.5">

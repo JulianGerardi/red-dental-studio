@@ -98,7 +98,8 @@ export function TreatmentPlanList({ onAbrir, onEstimado, llena }: {
 }) {
   /* El Panel de la app; la lista scrollea adentro para no estirar la página hasta el doble del alto del odontograma. */
   return (
-    <Panel title="Treatment plan" controls={<AllTreatment onClick={() => onAbrir?.()} />} scroll className={cn(TITULO_PEGADO, 'max-h-[640px]', llena && 'lg:absolute lg:inset-0 lg:max-h-none')} bodyClassName="pt-0">
+    /* Apilado (tablet), las cards van de a dos y la caja muestra una fila y el asomo de la siguiente (clinical-mode.md, 2026-12-11). */
+    <Panel title="Treatment plan" controls={<AllTreatment onClick={() => onAbrir?.()} />} scroll className={cn(TITULO_PEGADO, 'max-h-[640px] sm:max-lg:max-h-[340px]', llena && 'lg:absolute lg:inset-0 lg:max-h-none')} bodyClassName="pt-0 sm:max-lg:[&>div]:grid sm:max-lg:[&>div]:grid-cols-2">
       {PLANES.map((p) => <PlanCard key={p.id} p={p} onAbrir={() => onAbrir?.(p.id)} onEstimado={onEstimado && (() => onEstimado(p.id))} />)}
     </Panel>
   )

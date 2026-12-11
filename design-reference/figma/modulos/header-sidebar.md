@@ -452,3 +452,11 @@ redondeado y el logo de Confidentally en negro".
 Detalle y porqué en `figma/README.md` (Responsive · Tablet táctil). De 768 a 1279: las pestañas flotantes del borde
 pasan a dos botones del Topbar (`FlotantesTablet`, estado en `lib/flotantesTablet`), con el panel colgado del Topbar
 (`DockFlotantes fijo`); el sidebar expandido va encima del contenido con fondo oscuro y se cierra al navegar.
+
+## Tablet: Patients y Confibot vuelven al costado (2026-12-11)
+
+Julián: "en la parte de tablet no pondría el Confibot y el Patient arriba, lo dejaría al costado como todo". Se deshace la
+parte de los flotantes del 2026-12-09: se fueron `FlotantesTablet` del Topbar, el estado de `lib/flotantesTablet` (queda
+sólo `useModoTablet`) y `DockFlotantes fijo`. En tablet son las mismas pestañas del borde derecho que en escritorio y
+`<main>` y el Topbar recuperan el `sm:pr-6` que les reserva el lugar. El sidebar expandido que flota sigue igual.
+

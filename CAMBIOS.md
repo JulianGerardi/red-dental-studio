@@ -3,6 +3,18 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-11
+
+### Tablet: Patients y Confibot al costado, cards de a dos, Treatment plan plegable y datos en la fila del título ([#373](https://github.com/JulianGerardi/red-dental-studio/pull/373))
+- Patients y Confibot vuelven al borde derecho en tablet. Se fueron `FlotantesTablet`, el estado de `lib/flotantesTablet`
+  (queda `useModoTablet`) y `DockFlotantes fijo`; `<main>` y el Topbar recuperan `sm:pr-6`. No los uses más.
+- Findings de los exámenes y cards de Treatment plan del Overview: de a dos por fila de 640 a 1023 px.
+- Treatment plan (`Rail`): debajo de 1024 la lista de planes se pliega en una barra con lo elegido (`aria-expanded`).
+- `EncabezadoFicha` con `campo` (Lab order, Prescription): desde 800 px todo en la fila del título, como Referral.
+  `BotonDocumento compacto` muestra sólo el ícono hasta 1279.
+- `StatStrip llena` reparte el ancho según el contenido. Escritorio (desde 1280) no cambia.
+- Detalle en `modulos/clinical-mode.md` y `modulos/header-sidebar.md` (2026-12-11).
+
 ## 2026-12-10
 
 ### Selección de los exámenes sólo arriba y números del Dashboard al ancho de Rooms ([#372](https://github.com/JulianGerardi/red-dental-studio/pull/372))
