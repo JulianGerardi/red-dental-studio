@@ -1508,7 +1508,7 @@ textos y acciones; sólo cambia el lugar. Regla general de tablet en `figma/READ
 
 Pedido de Julián: "el contenedor de los appointment, waiting room y open encounter lo haría coincidir con el contenedor de
 las rooms". Hasta 1279 px, con el tablero de Rooms arriba, la tira de números (`StatStrip`, prop `llena`) ocupa todo el
-ancho, igual que el panel de Rooms, con las tres métricas en partes iguales; antes medía lo que su contenido y quedaba
+ancho, igual que el panel de Rooms, con las tres métricas repartiendo el ancho; antes medía lo que su contenido y quedaba
 más corta que el panel de abajo. Desde 1280, sin cambios (a la derecha de la fecha, al ancho de su contenido). Celular,
 sin cambios (apilada).
 

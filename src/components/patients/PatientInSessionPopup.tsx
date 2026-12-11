@@ -8,7 +8,6 @@ import { useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArras
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
 import { useMedia } from '@/lib/media'
-import { TOPE_PANELES_TABLET, setPacientesAbierto, useModoTablet, usePacientesAbierto } from '@/lib/flotantesTablet'
 
 /* Tamaño de la pestaña cerrada: con esto alcanza para clampear el arrastre (ver 6. abajo). */
 const ANCHO_CERRADO = 46
@@ -167,17 +166,12 @@ export function PatientInSessionPopup({ onRect }: {
     [],
   )
   const [ocultos, setOcultos] = useState<Set<number>>(() => new Set())
-  const tablet = useModoTablet()
-  const [abiertoLocal, setAbiertoLocal] = useState(false)
-  const abiertoTablet = usePacientesAbierto()
-  /* En tablet lo abre el botón del Topbar (lib/flotantesTablet). */
-  const abierto = tablet ? abiertoTablet : abiertoLocal
-  const setAbierto = tablet ? setPacientesAbierto : setAbiertoLocal
+  const [abierto, setAbierto] = useState(false)
   const [recogidoGuardado, setRecogido] = useState(() => {
     try { return localStorage.getItem(CLAVE_RECOGIDA) !== '0' } catch { return true }
   })
   /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
-  const recogido = useMedia('(max-width: 767px)') || tablet || recogidoGuardado
+  const recogido = useMedia('(max-width: 767px)') || recogidoGuardado
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -198,21 +192,18 @@ export function PatientInSessionPopup({ onRect }: {
 
   useLayoutEffect(() => {
     if (!onRect) return
-    const avisar = () => onRect(tablet
-      ? { x1: window.innerWidth - 130, x2: window.innerWidth, y1: TOPE_PANELES_TABLET, y2: TOPE_PANELES_TABLET, tab: true }
-      : recogido
+    const avisar = () => onRect(recogido
       ? { x1: window.innerWidth - 130, x2: window.innerWidth, y1: pos.y, y2: pos.y + 32, tab: true }
       : { x1: pos.x, x2: pos.x + ANCHO_CERRADO, y1: pos.y, y2: pos.y + 28 + ALTO_CERRADO })
     avisar()
     window.addEventListener('resize', avisar)
     return () => window.removeEventListener('resize', avisar)
-  }, [pos, recogido, tablet, onRect])
+  }, [pos, recogido, onRect])
 
   useEffect(() => {
     if (!abierto) return
     const fuera = (e: MouseEvent) => {
-      const t = e.target as Element
-      if (ref.current && !ref.current.contains(t) && !t.closest?.('[data-pacientes-toggle]')) setAbierto(false)
+      if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false)
     document.addEventListener('mousedown', fuera)
@@ -221,7 +212,7 @@ export function PatientInSessionPopup({ onRect }: {
       document.removeEventListener('mousedown', fuera)
       document.removeEventListener('keydown', esc)
     }
-  }, [abierto, setAbierto])
+  }, [abierto])
 
   const visibles = enCurso.filter((_, i) => !ocultos.has(i))
   const hayEnCurso = visibles.length > 0
@@ -282,7 +273,7 @@ export function PatientInSessionPopup({ onRect }: {
     const maxAlto = Math.min(360, window.innerHeight - 16 - 70)
     return (
       <div ref={ref} className="contents">
-        {!tablet && <button
+        <button
           type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
           aria-label={abierto ? 'Hide currently being seen list' : 'Open currently being seen'}
           className="pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
@@ -295,7 +286,7 @@ export function PatientInSessionPopup({ onRect }: {
           )}>
             Patients
           </span>
-        </button>}
+        </button>
         <PanelDock abierto={abierto}>
           <div
             style={{ maxHeight: maxAlto }}

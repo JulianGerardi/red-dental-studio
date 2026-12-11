@@ -5771,3 +5771,27 @@ comparativo de red.dev. Reemplaza la *Barra de selección* al pie del 2026-12-09
 **A validar con odontólogos:** si en Dental assessment hace falta ver las piezas elegidas como chips, igual que las
 regiones, o alcanza con la línea de texto y el resaltado del chart.
 
+## Tablet: menos scroll en Clinical Mode (2026-12-11)
+
+Pedido de Julián mirando el iPad: "haría que las cards estén una al lado de la otra, dos por fila, así no hacemos tanto
+scroll"; "la parte de treatment plan buscaría la manera de que se esconda… más integrado, sin perder funcionalidad";
+"lab order, prescription, que la data no quede abajo sino alineada al texto, como hiciste en referral"; "el overview, las
+cards una al lado de la otra". Es de layout: sale del design system, sin comparativo de red.dev. Desde 1024 (el panel de
+Findings y la lista de planes ya van al costado) nada cambia, salvo el punto 4, que llega hasta 1279.
+
+1. **Findings de los exámenes, de a dos por fila** (640 a 1023, donde el panel va debajo del gráfico). Intraoral pasó de
+   ~3900 a ~2450 px de alto. Review exam sigue en una columna.
+2. **Overview: las cards de Treatment plan de a dos** (640 a 1023) y la caja baja a 340 px: se ve una fila entera y el
+   asomo de la siguiente, con el scroll adentro. El Dental chart sube ~300 px.
+3. **Treatment plan: la lista de planes se pliega** (debajo de 1024). Queda una barra con lo elegido (*Unassigned items ·
+   Unassigned · 15 procedures*, o el caso con su estado) y, a la derecha, *Treatment plans · 11* con el chevron. Tocarla
+   abre la lista de siempre (buscador, Collapse / Expand all, fechas, el ⋮ de cada caso); elegir un caso o Unassigned la
+   vuelve a plegar. La tabla de procedimientos queda a la vista sin scrollear (la página pasó de ~1630 a 1180 px).
+4. **Lab order y Prescription: los datos en la fila del título**, como Referral (desde 800 px; antes caían debajo, a la
+   derecha). `EncabezadoFicha` con `campo` no parte la fila: hasta 1279 achica separaciones, el campo de fecha mide 144 px
+   y el botón PDF muestra sólo el ícono (`BotonDocumento compacto`, con `title` y el texto para lector de pantalla). Si un
+   nombre no entra, se corta el valor con puntos suspensivos (el `title` lo muestra entero). Referral, sin cambios.
+
+**A validar con odontólogos:** si la lista de planes plegada se encuentra sin ayuda, y si en Prescription alcanza el
+ícono del PDF sin el texto.
+

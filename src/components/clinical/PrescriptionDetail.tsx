@@ -135,7 +135,7 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
         /* El vencimiento también va en el título, como red.dev. El calendario es el de toda la app, sin días apagados:
            que no quede en el pasado ni más allá del límite (CON-2230) se revisa al guardar. */
         campo={(
-          <div className="flex w-[190px] flex-col gap-2">
+          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[144px]">
             {/* El rótulo arriba, a 8 px como en los formularios, y el campo de fecha de la app (h-9, ancho completo). */}
             <FieldLabel required>Expiration date</FieldLabel>
             <DatePicker value={vence} onChange={setVence} error={!!errorVence} label="Expiration date" disabled={!editable} className="h-9 w-full" />
@@ -143,7 +143,7 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
           </div>
         )}
         acciones={!nuevo && <>
-          <BotonDocumento registro={registro} onAccion={onAccion} />
+          <BotonDocumento registro={registro} onAccion={onAccion} compacto />
           <MenuTarea task={registro} onAccion={accion} sin={['Edit']} />
         </>}
       />

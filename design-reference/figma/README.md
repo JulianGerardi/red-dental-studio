@@ -440,10 +440,9 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Tiras de pestañas que se deslizan** (`ui/tabs`, `TabLinks`, la barra de Clinical Mode, la nav del panel del
   paciente): sin barra de scroll y con un fundido de 48px del lado donde hay más (`.tira-desliza`, `lib/tiraDeslizable`).
   La pestaña elegida se centra sola. Antes las pestañas cortadas en el borde no avisaban que seguía habiendo más.
-- **Patients y Confibot en el Topbar:** en tablet las pestañas flotantes del borde derecho tapaban kebabs y botones de
-  las cards. Pasan a dos botones del Topbar (persona y bot, al lado de la campana) y el panel se abre colgado del
-  Topbar; abrir uno cierra el otro. El contenido recupera el margen derecho que les reservaba. Celular y escritorio
-  sin cambios.
+- **Patients y Confibot, al costado como en escritorio** (2026-12-11): la prueba de llevarlos al Topbar en tablet
+  (2026-12-09) se deshizo a pedido de Julián ("lo dejaría al costado como todo"). Siguen siendo las pestañas del borde
+  derecho, y el contenido les reserva su margen (`sm:pr-6`) para que no tapen kebabs ni botones.
 - **Sidebar expandido flota** sobre el contenido con fondo oscuro, y se cierra al navegar (hasta 1279): antes empujaba
   y dejaba el Dashboard en ~560px.
 - **Banner de notificaciones:** en tablet se pliega solo a los 8 s, una vez por sesión; los botones del banner, 36px
@@ -459,7 +458,7 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
   `modulos/clinical-mode.md` (2026-12-09).
 
-**A validar con usuarios:** si recepción encuentra Patients y Confibot en el Topbar sin la pestaña del borde; si el
+**A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
 asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.
 
