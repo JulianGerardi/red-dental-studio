@@ -126,7 +126,8 @@ const ANCHO_MAS = 28
 
 export function ColumnaHoras() {
   return (
-    <div className="w-[46px] shrink-0">
+    /* Fija al deslizar la semana de costado en tablet: sin las horas no se sabe a qué fila mira (scheduling.md, 2026-12-11). */
+    <div className="sticky left-0 z-20 w-[46px] shrink-0 bg-surface">
       {HORAS.map((h) => (
         <div key={h} style={{ height: HOUR_PX }} className="relative">
           <span className="absolute -top-2 right-2 text-[11px] text-ink">{fmtHora(h)}</span>
@@ -290,7 +291,7 @@ export function Cabecera({ dias, hoy }: { dias: Date[]; hoy: Date }) {
   const semana = dias.length > 1
   return (
     <div className="flex border-b border-line-hair">
-      <div className="w-[46px] shrink-0" />
+      <div className="sticky left-0 z-20 w-[46px] shrink-0 bg-surface" />
       {dias.map((d, i) => (
         <div key={i} className={cn('flex min-w-0 flex-1 flex-col gap-1 border-l border-line-hair px-3 py-3', semana && 'max-md:items-center max-md:px-0 max-md:py-2')}>
           <span className="text-[11px] font-semibold tracking-wide text-ink">
@@ -390,7 +391,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir, abierto }: Props) {
     <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface">
       {/* En celular el mes entra completo: las celdas muestran un punto por
           turno en vez del chip con nombre, como hace Google Calendar. */}
-      <div className="md:min-w-[700px]">
+      <div className="md:min-w-[636px]">
         <div className="grid grid-cols-7 border-b border-line-hair">
           {DIAS_CORTOS.map((d) => (
             <span key={d} className="px-1.5 py-2 text-center text-[10px] font-semibold tracking-wide text-ink md:px-3 md:text-left md:text-[11px]">
@@ -462,7 +463,7 @@ export function VistaMes({ eventos, fecha, onMover, onAbrir, abierto }: Props) {
                     titulo={d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                     onAbrir={onAbrir}
                     abierto={abierto}
-                    className="h-[22px] px-1.5 text-left text-[10px]"
+                    className="h-[22px] px-1.5 text-left text-[10px] pointer-coarse:h-8"
                   >
                     +{propios.length - TOPE_MES + 1} more
                   </MasTurnos>

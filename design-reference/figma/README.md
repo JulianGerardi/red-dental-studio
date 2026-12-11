@@ -475,6 +475,10 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   *Cancel* y Escape; con mouse la capa lo sigue cerrando. Se decide por el toque (`pointerType`), no por el ancho. Las
   listas de adentro (select, buscador) se siguen cerrando al tocar afuera. `ui/confirm-dialog` no cambia.
 
+- **Menús con el dedo** (2026-12-11, mismo recorrido). Los ítems de `ui/dropdown-menu` (también los de casilla, radio
+  y submenú) miden 40 px con `pointer: coarse`; a 28, *Edit* y *Delete* quedaban pegados. `FICHA_ACCION` (el lápiz de
+  la ficha de un turno) usa `AREA_TOQUE`.
+
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
 asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.

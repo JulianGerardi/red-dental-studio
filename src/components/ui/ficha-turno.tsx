@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_DATO } from '@/lib/estilos'
+import { AREA_TOQUE, ICONO_DATO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 
 /* La ficha flotante de un turno: el detalle de Scheduling y la ficha rápida del Dashboard (turnos y salas) son la misma
@@ -56,4 +56,4 @@ export function FichaFila({ icono: Icono, children, valor }: { icono: LucideIcon
 }
 
 /** El ícono de acción de la cabecera. */
-export const FICHA_ACCION = 'flex size-7 shrink-0 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted [&_svg]:size-4'
+export const FICHA_ACCION = `${AREA_TOQUE} flex size-7 shrink-0 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted [&_svg]:size-4`
