@@ -198,7 +198,7 @@ export function ToolbarFormato({ aplica = false }: { aplica?: boolean }) {
                 aria-label={f.label}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => (aplica ? aplicarFormato(f.comando, 'valor' in f ? f.valor : undefined) : aviso.info('Rich text formatting is not available in this release.'))}
-                className="rounded p-1.5 text-ink-medium hover:bg-surface-muted"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 rounded p-1.5 text-ink-medium hover:bg-surface-muted"
               >
                 <f.icono className="size-3.5" />
               </button>

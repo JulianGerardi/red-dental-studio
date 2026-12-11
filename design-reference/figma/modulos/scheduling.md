@@ -1038,3 +1038,27 @@ gris a la derecha, el caso abajo y la flecha. Al pasar el mouse, el anillo azul 
 - Se distingue de la caja gris del horario, que es un dato y no se toca; ésta es un objeto que se abre.
 - El conteo deja de ser pill, como en la ficha del Dashboard: una pill marca un estado, y esto sólo cuenta.
 - Cerrado: sin flecha ni anillo y con `cursor-not-allowed`; sigue avisando como el lápiz.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 con toque (agenda llena de Abril). Day y el iPad horizontal ya se leían
+bien; lo que se corrigió es del iPad vertical y del dedo:
+
+- **Nombre entero en los turnos angostos.** En Week a 820 el bloque mide 63 px y mostraba *Elias S…* y *Dr. Elen…*; en
+  Month, *Elias …*. Sin mouse no hay forma de leer el resto. Con `pointer: coarse`, un bloque de 40 a 76 px útiles (y
+  alto para tres renglones) y un chip de menos de 90 px parten el nombre en dos renglones y sacan el provider, que no
+  entraba entero (regla del 2026-12-07: cada renglón aparece sólo si entra). Nombres cortados en Week a 820: de 65 a 7
+  (apellidos largos). Con mouse no cambia: en el escritorio Julián pidió el provider aunque el bloque sea angosto.
+  Julián lo confirmó el mismo día ("Dejalo así").
+- **La columna de horas queda fija** al deslizar la semana de costado (`sticky left-0`, también el hueco de la
+  cabecera): antes se iba con el scroll y no se sabía a qué hora correspondía cada fila.
+- **Month sin scroll de costado en tablet:** el mínimo baja de 700 a 636 px; a 820 la grilla se movía 12 px y a 768, 64.
+- **"+N more" del mes** mide 32 px de alto con el dedo (22 con mouse).
+- **Detalle del turno:** el lápiz usa `AREA_TOQUE` (36 px) y los ítems de *More options* miden 40 px (README, *Tablet
+  táctil · Menús con el dedo*).
+
+Sin cambios: la semana a 820 sigue con mínimo de 760 px y 72 px de scroll (con menos, cada columna cae a la pila del
+celular y se pierden los nombres); el "+N" de Week mide 28 px de ancho. Sin probar: arrastrar un turno para
+reprogramarlo (`draggable` de HTML5; el toque emulado no lo dispara, necesita un iPad real). La alternativa con el dedo
+es *Edit appointment*.
+

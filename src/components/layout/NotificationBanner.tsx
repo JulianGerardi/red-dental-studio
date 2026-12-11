@@ -68,7 +68,7 @@ export function NotificationBanner({
       </span>
       <Link
         to={actual.to}
-        className="shrink-0 rounded-full border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
+        className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5 shrink-0 rounded-full border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
       >
         {actual.accion}
       </Link>

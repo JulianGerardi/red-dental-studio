@@ -246,7 +246,7 @@ export function CamposGeneral({ d, cambiar, errores, portalVinculado, vinculo, c
             <Campo nombre="first"><TextField label="First name" required placeholder="John" value={d.first} onChange={(v) => cambiar('first', v)} error={errores.first} /></Campo>
             <Campo nombre="middle"><TextField label="Middle name" placeholder="Lorem" value={d.middle} onChange={(v) => cambiar('middle', v)} /></Campo>
             <Campo nombre="last"><TextField label="Last name" required placeholder="Smith" value={d.last} onChange={(v) => cambiar('last', v)} error={errores.last} /></Campo>
-            <Campo nombre="email"><TextField label="Email" required placeholder="john.smith@hotmail.com" value={d.email} onChange={(v) => cambiar('email', v)} error={errores.email} /></Campo>
+            <Campo nombre="email"><TextField teclado="email" label="Email" required placeholder="john.smith@hotmail.com" value={d.email} onChange={(v) => cambiar('email', v)} error={errores.email} /></Campo>
             <Campo nombre="birthday"><DateField label="Birthdate" required valorInicial={d.birthday} onChange={(v) => cambiar('birthday', v)} error={errores.birthday} /></Campo>
           </div>
         </div>
@@ -310,7 +310,7 @@ export function CamposGuardian({ d, cambiar, errores, obligatorio, excluir }: Pr
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo nombre="gFirst"><TextField label="First name" required placeholder="First name" value={d.gFirst} onChange={(v) => cambiar('gFirst', v)} error={errores.gFirst} /></Campo>
               <Campo nombre="gLast"><TextField label="Last name" required placeholder="Last name" value={d.gLast} onChange={(v) => cambiar('gLast', v)} error={errores.gLast} /></Campo>
-              <Campo nombre="gEmail"><TextField label="Email" required placeholder="Email" value={d.gEmail} onChange={(v) => cambiar('gEmail', v)} error={errores.gEmail} /></Campo>
+              <Campo nombre="gEmail"><TextField teclado="email" label="Email" required placeholder="Email" value={d.gEmail} onChange={(v) => cambiar('gEmail', v)} error={errores.gEmail} /></Campo>
               <Campo nombre="gDob"><DateField label="Birthdate" required placeholder="Birthdate" valorInicial={d.gDob} onChange={(v) => cambiar('gDob', v)} error={errores.gDob} /></Campo>
             </div>
           </CollapsibleFields>
@@ -320,8 +320,8 @@ export function CamposGuardian({ d, cambiar, errores, obligatorio, excluir }: Pr
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo nombre="gCodigo"><CountryCodeField required value={d.gCodigo} onChange={(v) => cambiar('gCodigo', v)} error={errores.gCodigo} /></Campo>
-              <Campo nombre="gArea"><TextField label="Area code (3 digits)" required placeholder="555" value={d.gArea} onChange={(v) => cambiar('gArea', v)} error={errores.gArea} /></Campo>
-              <Campo nombre="gNumero"><TextField label="Number (7 digits)" required placeholder="000-0000" value={d.gNumero} onChange={(v) => cambiar('gNumero', v)} error={errores.gNumero} /></Campo>
+              <Campo nombre="gArea"><TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.gArea} onChange={(v) => cambiar('gArea', v)} error={errores.gArea} /></Campo>
+              <Campo nombre="gNumero"><TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.gNumero} onChange={(v) => cambiar('gNumero', v)} error={errores.gNumero} /></Campo>
               <Campo nombre="gExt"><TextField label="Extension" placeholder="Extension" value={d.gExt} onChange={(v) => cambiar('gExt', v)} /></Campo>
             </div>
           </CollapsibleFields>
@@ -335,7 +335,7 @@ export function CamposGuardian({ d, cambiar, errores, obligatorio, excluir }: Pr
               <Campo nombre="gPais"><SelectField label="Country" required placeholder="Select country" value={d.gPais} onChange={(v) => cambiar('gPais', v)} error={errores.gPais} /></Campo>
               <Campo nombre="gEstado"><SelectField label="State" required placeholder="Select your region" value={d.gEstado} onChange={(v) => cambiar('gEstado', v)} error={errores.gEstado} /></Campo>
               <Campo nombre="gCiudad"><TextField label="City" required placeholder="City" value={d.gCiudad} onChange={(v) => cambiar('gCiudad', v)} error={errores.gCiudad} /></Campo>
-              <Campo nombre="gZip"><TextField label="ZIP code" required placeholder="85016" value={d.gZip} onChange={(v) => cambiar('gZip', v)} error={errores.gZip} /></Campo>
+              <Campo nombre="gZip"><TextField teclado="numeric" label="ZIP code" required placeholder="85016" value={d.gZip} onChange={(v) => cambiar('gZip', v)} error={errores.gZip} /></Campo>
             </div>
           </CollapsibleFields>
         </>
@@ -409,8 +409,8 @@ export function CamposContacto({ d, cambiar, errores, conTitulo }: Props) {
     <Bloque titulo="Contact information" conTitulo={conTitulo}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Campo nombre="codigo"><CountryCodeField required value={d.codigo} onChange={(v) => cambiar('codigo', v)} error={errores.codigo} /></Campo>
-        <Campo nombre="area"><TextField label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={(v) => cambiar('area', v)} error={errores.area} /></Campo>
-        <Campo nombre="numero"><TextField label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={(v) => cambiar('numero', v)} error={errores.numero} /></Campo>
+        <Campo nombre="area"><TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={(v) => cambiar('area', v)} error={errores.area} /></Campo>
+        <Campo nombre="numero"><TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={(v) => cambiar('numero', v)} error={errores.numero} /></Campo>
         <Campo nombre="ext"><TextField label="Extension" placeholder="Extension" value={d.ext} onChange={(v) => cambiar('ext', v)} /></Campo>
       </div>
     </Bloque>
@@ -426,7 +426,7 @@ export function CamposDireccion({ d, cambiar, errores, conTitulo }: Props) {
         <Campo nombre="pais"><SelectField label="Country" required placeholder="Select country" value={d.pais} onChange={(v) => cambiar('pais', v)} error={errores.pais} /></Campo>
         <Campo nombre="estado"><SelectField label="State" required placeholder="Select your region" value={d.estado} onChange={(v) => cambiar('estado', v)} error={errores.estado} /></Campo>
         <Campo nombre="ciudad"><TextField label="City" required placeholder="City" value={d.ciudad} onChange={(v) => cambiar('ciudad', v)} error={errores.ciudad} /></Campo>
-        <Campo nombre="zip"><TextField label="ZIP code" required placeholder="85016" value={d.zip} onChange={(v) => cambiar('zip', v)} error={errores.zip} /></Campo>
+        <Campo nombre="zip"><TextField teclado="numeric" label="ZIP code" required placeholder="85016" value={d.zip} onChange={(v) => cambiar('zip', v)} error={errores.zip} /></Campo>
       </div>
     </Bloque>
   )

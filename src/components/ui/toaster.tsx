@@ -73,7 +73,7 @@ export function TarjetaAviso({ tipo, mensaje, accion, onCerrar }: {
         </>
       )}
       <ConNombre nombre="Close">
-        <button onClick={onCerrar} aria-label="Close" className="shrink-0 text-ink-muted hover:text-ink">
+        <button onClick={onCerrar} aria-label="Close" className="relative shrink-0 text-ink-muted pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 hover:text-ink">
           <X className="size-4" />
         </button>
       </ConNombre>

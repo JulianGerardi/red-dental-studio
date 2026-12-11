@@ -101,7 +101,7 @@ export function PatientPaymentPanel({
           <div key={f.id} className="flex items-start gap-2 rounded-lg border border-line bg-surface-subtle p-3">
             <div className={cn('flex-1', FILA[(2 + extra.length) as 2 | 3 | 4])}>
               <TextField
-                label="Amount" required placeholder="$ 0.00" value={f.monto}
+                teclado="decimal" label="Amount" required placeholder="$ 0.00" value={f.monto}
                 onChange={(v) => setFila(f.id, { monto: limpiarImporte(v) })}
                 error={intentado ? errorMonto(f) : undefined}
               />

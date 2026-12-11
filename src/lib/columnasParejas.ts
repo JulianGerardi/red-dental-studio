@@ -18,7 +18,9 @@ export function anchoContenido(celda: HTMLElement) {
     for (const r of rango.getClientRects()) sumar(r)
   }
   for (const el of celda.querySelectorAll('svg, img, [data-slot="avatar"], [data-slot="pill"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
-  return der > izq ? Math.ceil(der - izq) : 0
+  /* Dentro de un panel que entra con escala, lo medido sale más chico y el texto queda cortado: se lleva a tamaño real. */
+  const escala = celda.offsetWidth ? celda.getBoundingClientRect().width / celda.offsetWidth : 1
+  return der > izq ? Math.ceil((der - izq) / (Math.abs(escala - 1) > 0.02 ? escala : 1)) : 0
 }
 
 /* Si la fuente llega después de medir, el texto crece y quedaría cortado: se vuelve a medir. */

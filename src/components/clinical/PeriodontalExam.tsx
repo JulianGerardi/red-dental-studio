@@ -104,7 +104,8 @@ export function PeriodontalExam() {
       const cuerpos = [...bloque.querySelectorAll<HTMLElement>('.perio-tabs-cuerpo')]
       const visible = cuerpos.find((c) => c.offsetHeight > 0)
       if (!visible) return
-      if (window.innerWidth < 1024) { cuerpos.forEach((c) => c.style.removeProperty('max-height')); return }
+      /* Con el dedo tampoco: scrollea la página, no una caja chica (clinical-mode.md, 2026-12-11). */
+      if (window.innerWidth < 1024 || window.matchMedia('(pointer: coarse)').matches) { cuerpos.forEach((c) => c.style.removeProperty('max-height')); return }
       const sobra = bloque.offsetHeight - altoDental(bloque.offsetWidth)
       const alto = `${Math.max(160, Math.round(visible.offsetHeight - sobra))}px`
       cuerpos.forEach((c) => { if (c.style.maxHeight !== alto) c.style.maxHeight = alto })

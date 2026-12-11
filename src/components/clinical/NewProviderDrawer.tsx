@@ -73,7 +73,7 @@ export function NewProviderDrawer({ onClose, onGuardar }: { onClose: () => void;
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField label="First name" required placeholder="John" value={d.first} onChange={set('first')} error={falta('first')} />
             <TextField label="Last name" required placeholder="Doe" value={d.last} onChange={set('last')} error={falta('last')} />
-            <TextField label="Email" required placeholder="provider@email.com" value={d.email} onChange={set('email')} error={errorDe('email')} />
+            <TextField teclado="email" label="Email" required placeholder="provider@email.com" value={d.email} onChange={set('email')} error={errorDe('email')} />
             <SelectField label="Specialty" placeholder="Select a specialty" options={ESPECIALIDADES} value={d.especialidad} onChange={set('especialidad')} />
           </div>
           <TextArea label="Notes" rows={3} placeholder="Additional notes about the provider..." value={d.notas} onChange={set('notas')} />
@@ -88,7 +88,7 @@ export function NewProviderDrawer({ onClose, onGuardar }: { onClose: () => void;
             <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={falta('pais')} />
             <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estado} onChange={set('estado')} error={falta('estado')} />
             <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(soloDigitos(v, 10))} error={falta('zip')} />
+            <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(soloDigitos(v, 10))} error={falta('zip')} />
           </div>
         </DrawerSection>
       </DrawerStep>
@@ -97,8 +97,8 @@ export function NewProviderDrawer({ onClose, onGuardar }: { onClose: () => void;
         <DrawerSection title="Phone">
           <div className="grid gap-4 sm:grid-cols-2">
             <CountryCodeField required value={d.codigo} onChange={set('codigo')} error={falta('codigo')} />
-            <TextField label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={(v) => set('area')(soloDigitos(v, 3))} error={errorDe('area')} />
-            <TextField label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={(v) => set('numero')(v.replace(/[^\d-]/g, '').slice(0, 8))} error={errorDe('numero')} />
+            <TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={(v) => set('area')(soloDigitos(v, 3))} error={errorDe('area')} />
+            <TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={(v) => set('numero')(v.replace(/[^\d-]/g, '').slice(0, 8))} error={errorDe('numero')} />
           </div>
         </DrawerSection>
       </DrawerStep>

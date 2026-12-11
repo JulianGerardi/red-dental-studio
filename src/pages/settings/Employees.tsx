@@ -266,7 +266,7 @@ export function SettingsEmployeeDetail() {
                 <SelectField label="First name" required options={['Michael', 'Sarah', 'Elena']} value={empleado.nombre.split(' ')[0]} />
                 {/* "Last name" es del Figma. */}
                 <SelectField label="Last name" required options={['John', 'Stone', 'Martinez']} value={empleado.nombre.split(' ').slice(1).join(' ')} />
-                <TextField label="Email" required placeholder="Placeholder" value={empleado.email} />
+                <TextField teclado="email" label="Email" required placeholder="Placeholder" value={empleado.email} />
                 <DateField label="Birthdate" required placeholder={empleado.cumpleanos} />
               </div>
             </Card>
@@ -274,7 +274,7 @@ export function SettingsEmployeeDetail() {
             <Card title="Contact information">
               <div className="grid gap-4 sm:grid-cols-2">
                 <CountryCodeField label="Area code" required />
-                <TextField label="Number" required placeholder="Placeholder" />
+                <TextField teclado="tel" label="Number" required placeholder="Placeholder" />
                 <TextField label="Extension" placeholder="Placeholder" />
               </div>
             </Card>

@@ -143,7 +143,7 @@ export function Lectura({ texto, unidad, chica }: { texto: string | null; unidad
 }
 
 /** Un campo con -/+ y las validaciones de Jira: sólo números y dentro del rango; si no, el mensaje y no se aplica. */
-const PASO = 'mx-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-medium hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4'
+const PASO = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 mx-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-medium hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4'
 
 export function CampoVitalInput({ campo, valor, onChange, label, sinBotones, unidad, nombre: nombreProp }: {
   campo: CampoVital

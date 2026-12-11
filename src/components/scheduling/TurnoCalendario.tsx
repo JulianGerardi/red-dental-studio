@@ -40,6 +40,9 @@ export function TurnoCalendario({
   const nombre = seleccionado ? 'text-white' : 'text-ink'
   const gris = seleccionado ? 'text-white/70' : 'text-ink-muted'
   const dato = cn('hidden truncate text-[10px] leading-[13px]', gris)
+  /* Con el dedo no hay tooltip: en un turno angosto el nombre va entero en dos renglones y el provider, que no entra, se va (scheduling.md, 2026-12-11). */
+  const nombreBloque = 'pointer-coarse:[@container(min-width:40px)_and_(max-width:76px)_and_(min-height:38px)]:line-clamp-2 pointer-coarse:[@container(min-width:40px)_and_(max-width:76px)_and_(min-height:38px)]:whitespace-normal pointer-coarse:[@container(min-width:40px)_and_(max-width:76px)_and_(min-height:38px)]:[overflow-wrap:anywhere]'
+  const nombreChip = 'pointer-coarse:@max-[90px]:line-clamp-2 pointer-coarse:@max-[90px]:whitespace-normal pointer-coarse:@max-[90px]:[overflow-wrap:anywhere]'
   return (
     <button
       type="button"
@@ -47,7 +50,7 @@ export function TurnoCalendario({
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) { RECIEN.delete(evento); e.currentTarget.removeAttribute('data-recien') } }}
       {...props}
       aria-current={seleccionado || undefined}
-      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], forma === 'bloque' && '[container-type:size]', seleccionado && 'z-10 shadow-md', className)}
+      className={cn(TARJETA_CON_BARRA, 'text-left', FORMA[forma], forma === 'bloque' && '[container-type:size]', forma === 'chip' && '@container', seleccionado && 'z-10 shadow-md', className)}
       style={{ backgroundColor: seleccionado ? s.fg : s.bg, borderLeftColor: s.bar, ...style }}
     >
       {forma === 'bloque' && (
@@ -56,9 +59,9 @@ export function TurnoCalendario({
           <span className="hidden truncate text-[10px] leading-[13px] font-medium @min-[32px]:block" style={{ color: fg }}>
             {fmtExacta(evento.start).slice(0, 5)}<span className="hidden @min-[48px]:inline">{fmtExacta(evento.start).slice(5)}</span>
           </span>
-          <span className={cn('block truncate text-[11px] leading-[13px] @max-[32px]:text-[10px] @max-[32px]:leading-tight @max-[32px]:whitespace-normal @max-[32px]:[overflow-wrap:anywhere]', nombre)}>{evento.patient}</span>
+          <span className={cn('block truncate text-[11px] leading-[13px] @max-[32px]:text-[10px] @max-[32px]:leading-tight @max-[32px]:whitespace-normal @max-[32px]:[overflow-wrap:anywhere]', nombreBloque, nombre)}>{evento.patient}</span>
           {/* Renglones de 13 px: en 45 min (los de una agenda llena) entra el provider; en 1 h, también el room (scheduling.md, 2026-12-07). */}
-          {evento.provider && <span className={cn(dato, '[@container(min-height:38px)_and_(min-width:40px)]:block')}>{evento.provider}</span>}
+          {evento.provider && <span className={cn(dato, '[@container(min-height:38px)_and_(min-width:40px)]:block pointer-coarse:@max-[76px]:hidden!')}>{evento.provider}</span>}
           {evento.room && <span className={cn(dato, '[@container(min-height:51px)_and_(min-width:40px)]:block')}>{evento.room}</span>}
         </>
       )}
@@ -67,8 +70,8 @@ export function TurnoCalendario({
           <span className="shrink-0 text-[10px] font-medium" style={{ color: fg }}>{fmtExacta(evento.start).slice(0, 5)}</span>
           {/* El provider debajo del nombre, como en Day y Week (scheduling.md, 2026-12-07). */}
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={cn('truncate text-[10px]', nombre)}>{evento.patient}</span>
-            {evento.provider && <span className={cn('truncate text-[10px]', gris)}>{evento.provider}</span>}
+            <span className={cn('truncate text-[10px]', nombreChip, nombre)}>{evento.patient}</span>
+            {evento.provider && <span className={cn('truncate text-[10px] pointer-coarse:@max-[90px]:hidden', gris)}>{evento.provider}</span>}
           </span>
         </>
       )}

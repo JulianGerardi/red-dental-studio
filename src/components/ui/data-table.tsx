@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ChevronRight, GripVertical, MoveHorizontal, RotateC
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { FilterMenu, type FilterOption } from '@/components/ui/filter-menu'
 import { Pagination } from '@/components/patients/ledger/Pagination'
 import { ColumnPicker } from '@/components/patients/ledger/ColumnPicker'
@@ -46,6 +47,8 @@ export type DataTableColumn<T> = {
 }
 
 /* Alto mínimo: una celda con dos líneas agranda la fila en vez de cortarse. */
+/* Con el dedo la casilla de 16 px se toca en 40 (README, Tablet táctil, 2026-12-11). */
+const TOQUE_CASILLA = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3'
 const ALTO_FILA = { regular: 'min-h-14 py-2', compact: 'min-h-11 py-1.5' } as const
 /* El ⋮ fijo tapa también el padding vertical de la fila. */
 const FIJO_ALTO = { regular: '-my-2 self-stretch', compact: '-my-1.5 self-stretch' } as const
@@ -159,6 +162,11 @@ export function DataTable<T>({
     return () => ro.disconnect()
   }, [refVisible])
   const arrastrada = useRef<T | null>(null)
+  /* Con el dedo no hay arrastre ni flechas: el orden se cambia desde el ⋮ de la fila (insurance.md, 2026-12-11). */
+  const tactil = useMedia('(pointer: coarse)')
+  const manija = !!reorder && !tactil
+  const moverMenu = !!reorder && tactil
+  const conMenu = !!rowActions || moverMenu
   /* El hover de las filas que se abren es un fondo que se desliza; no en las que se reordenan (cambian de lugar). */
   const cuerpo = useRef<HTMLDivElement>(null)
   /* Del skeleton a las filas: entran de a una en vez de cambiar de golpe (README, movimiento). */
@@ -270,8 +278,8 @@ export function DataTable<T>({
 
   /* Ancho mínimo: si no entra, la tabla scrollea dentro de su caja en vez de
      aplastar las columnas. */
-  const extras = (selectable ? 16 : 0) + (rowActions ? 56 : 0) + (rowDetail ? 16 : 0) + (reorder ? 20 : 0)
-  const huecos = visiblesCols.length - 1 + (selectable ? 1 : 0) + (rowActions ? 1 : 0) + (rowDetail ? 1 : 0) + (reorder ? 1 : 0)
+  const extras = (selectable ? 16 : 0) + (conMenu ? 56 : 0) + (rowDetail ? 16 : 0) + (manija ? 20 : 0)
+  const huecos = visiblesCols.length - 1 + (selectable ? 1 : 0) + (conMenu ? 1 : 0) + (rowDetail ? 1 : 0) + (manija ? 1 : 0)
   const minimo = visiblesCols.reduce((a, c) => a + (manual(c) ?? c.width ?? MIN_FLEX), 0) + extras + huecos * GAP + PADDING
   /* Si la tabla no entra, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea. */
   const desborda = anchoVista > 0 && minimo > anchoVista + 1
@@ -334,9 +342,9 @@ export function DataTable<T>({
           <Deslizador estado={hover.estado} className="bg-surface-muted" />
           <div ref={tabla} role="table" className={cn(llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
-            {reorder && <span className="w-5 shrink-0" aria-hidden />}
+            {manija && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
-            {selectable && <span role="columnheader" className="flex"><Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} /></span>}
+            {selectable && <span role="columnheader" className="flex"><Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} className={TOQUE_CASILLA} /></span>}
             {visiblesCols.map((c, i) => (
               <div
                 key={c.key} role="columnheader" data-col={c.key} data-elastica={elastica(c) || undefined} className={celda(c)} style={ancho(c)}
@@ -354,14 +362,14 @@ export function DataTable<T>({
               </div>
             ))}
             {relleno}
-            {rowActions && <div role="columnheader" className={cn('w-14 shrink-0 text-right', fijo && cn(fijo, 'flex items-center justify-end self-stretch rounded-tr-[7px] bg-surface-alt'))}>Actions</div>}
+            {conMenu && <div role="columnheader" className={cn('w-14 shrink-0 text-right', fijo && cn(fijo, 'flex items-center justify-end self-stretch rounded-tr-[7px] bg-surface-alt'))}>Actions</div>}
           </div>
 
           {loading ? (
             /* Filas grises con la forma de la tabla: se sabe qué va a venir. */
             Array.from({ length: Math.min(pageSize, 5) }, (_, i) => (
               <div key={i} aria-hidden className={cn('flex items-center gap-3 border-t border-line-row px-4', ALTO_FILA[density])}>
-                {reorder && <span className="w-5 shrink-0" />}
+                {manija && <span className="w-5 shrink-0" />}
                 {rowDetail && <span className="w-4 shrink-0" />}
                 {selectable && <span className="size-4 shrink-0 rounded bg-surface-muted" />}
                 {visiblesCols.map((c) => (
@@ -370,7 +378,7 @@ export function DataTable<T>({
                   </div>
                 ))}
                 {relleno}
-                {rowActions && <span className={cn('w-14 shrink-0', fijo && cn(fijo, FIJO_ALTO[density], 'bg-surface'))} />}
+                {conMenu && <span className={cn('w-14 shrink-0', fijo && cn(fijo, FIJO_ALTO[density], 'bg-surface'))} />}
               </div>
             ))
           ) : error ? (
@@ -404,10 +412,8 @@ export function DataTable<T>({
               const alHacerClic = off ? undefined : rowDetail ? () => alternarAbierta(id) : onRowClick ? () => onRowClick(r) : undefined
               const movible = reorder && !off && (reorder.canMove?.(r) ?? true)
               const indice = filtradas.indexOf(r)
-              const mover = (paso: number) => {
-                const destino = filtradas[indice + paso]
-                if (reorder && destino && (reorder.canMove?.(destino) ?? true)) reorder.onReorder(r, destino)
-              }
+              const destinoDe = (paso: number) => { const d = filtradas[indice + paso]; return reorder && d && (reorder.canMove?.(d) ?? true) ? d : undefined }
+              const mover = (paso: number) => { const d = destinoDe(paso); if (reorder && d) reorder.onReorder(r, d) }
               return (
                 <div
                   key={id}
@@ -436,7 +442,7 @@ export function DataTable<T>({
                       off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && cn('cursor-pointer', reorder && 'hover:bg-surface-muted'),
                     )}
                   >
-                    {reorder && (
+                    {manija && (
                       movible ? (<span role="cell" className="flex">
                         <button
                           type="button"
@@ -458,26 +464,37 @@ export function DataTable<T>({
                         {/* La fila se abre con el mouse en toda su superficie y con teclado desde este botón (WCAG 4.1.2). */}
                         <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${nombre(r)}`} disabled={off}
                           onClick={(e) => { e.stopPropagation(); alHacerClic?.() }}
-                          className="-m-1 flex rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                          className="relative -m-1 flex rounded p-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
                           <RowChevron open={abierta} />
                         </button>
                       </span>
                     )}
                     {selectable && (
                       <span role="cell" onClick={(e) => e.stopPropagation()} className="flex">
-                        <Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} />
+                        <Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} className={TOQUE_CASILLA} />
                       </span>
                     )}
                     {visiblesCols.map((c) => <div key={c.key} role="cell" data-col={c.key} inert={off || undefined} className={celda(c)} style={ancho(c)}>{c.cell(r)}</div>)}
                     {relleno}
-                    {rowActions && (
+                    {conMenu && (
                       <div
                         role="cell"
                         className={cn('flex w-14 shrink-0 justify-end', fijo && cn(fijo, FIJO_ALTO[density], 'items-center bg-surface',
                           elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'group-hover/fila:bg-surface-muted group-focus-visible/fila:bg-surface-muted'))}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {off ? <span className="w-8" aria-hidden /> : <RowActionsMenu label={nombre(r)} cargar={rowActionsLoad && (() => rowActionsLoad(r))}>{rowActions(r)}</RowActionsMenu>}
+                        {off || (!rowActions && !movible) ? <span className="w-8" aria-hidden /> : (
+                          <RowActionsMenu label={nombre(r)} cargar={rowActionsLoad && (() => rowActionsLoad(r))}>
+                            {rowActions?.(r)}
+                            {moverMenu && movible && (
+                              <>
+                                {rowActions && <DropdownMenuSeparator />}
+                                <DropdownMenuItem disabled={!destinoDe(-1)} onSelect={() => mover(-1)}><ArrowUp /> Move up</DropdownMenuItem>
+                                <DropdownMenuItem disabled={!destinoDe(1)} onSelect={() => mover(1)}><ArrowDown /> Move down</DropdownMenuItem>
+                              </>
+                            )}
+                          </RowActionsMenu>
+                        )}
                       </div>
                     )}
                   </div>
@@ -564,7 +581,7 @@ export function PieTabla({
               aria-label="Rows per page"
               value={filasPorPagina}
               onChange={(e) => onFilasPorPagina(Number(e.target.value))}
-              className="h-7 rounded-md border border-line bg-surface px-2 text-[12px] font-normal text-ink focus:border-dash-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-dash-blue"
+              className="h-7 rounded-md border border-line bg-surface px-2 text-[12px] font-normal text-ink pointer-coarse:h-9 focus:border-dash-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-dash-blue"
             >
               {opciones.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>

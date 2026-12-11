@@ -295,7 +295,7 @@ export function FirmaProveedor({ nombre, onClose, onFirmar }: { nombre: string; 
       onGuardar={() => onFirmar({ texto: nombre })}
     >
       <div className="grid grid-cols-2 gap-4">
-        <TextField label="Email" value={email} onChange={setEmail} placeholder="example@example.com" />
+        <TextField teclado="email" label="Email" value={email} onChange={setEmail} placeholder="example@example.com" />
         <label className="flex flex-col gap-2">
           <FieldLabel>Password</FieldLabel>
           <span className="relative">

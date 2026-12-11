@@ -55,7 +55,7 @@ function ProcedimientosCelda({ e }: { e: EncuentroHistorial }) {
           <button
             type="button" onClick={(ev) => ev.stopPropagation()}
             aria-label={`Show all ${todos.length} procedures of the encounter of ${e.fecha}`}
-            className="shrink-0 rounded font-semibold text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue"
+            className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2 shrink-0 rounded font-semibold text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue"
           >
             +{resto.length}
           </button>

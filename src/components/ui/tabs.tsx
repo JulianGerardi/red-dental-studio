@@ -68,7 +68,13 @@ const TAMANO = {
   md: 'h-8 px-3 text-xs [&_svg]:size-3.5 pointer-coarse:h-10',
 } as const
 
-export function Tabs<T extends string>({
+/* Si cambia el juego de pestañas en el mismo lugar (Billing: tipo → Patient / Guarantor view), se monta de nuevo: la
+   capa de la activa quedaba con el ancho del juego anterior y el degradé tapaba la última (billing.md, 2026-12-11). */
+export function Tabs<T extends string>(props: React.ComponentProps<typeof TabsInterno<T>>) {
+  return <TabsInterno key={props.tabs.map((t) => (typeof t === 'string' ? t : t.value)).join('|')} {...props} />
+}
+
+function TabsInterno<T extends string>({
   tabs,
   value,
   onChange,

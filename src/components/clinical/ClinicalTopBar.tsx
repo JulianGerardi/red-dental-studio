@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from '@/lib/utils'
 import { BOTON_ENCUENTRO, MOTIVOS_CANCELACION, NOMBRE_ESTADO, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
 import { SelectField } from '@/components/patients/form'
-import { BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
+import { AREA_TOQUE, BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
 import { ENCUENTRO_HOY } from '@/data/historial'
@@ -246,7 +246,7 @@ export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, anch
         </button>
         {conMenu && (
           <DropdownMenu {...(abierto ? { open: true, modal: false } : {})}>
-            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group rounded-r-lg px-2 py-2 opacity-80 hover:opacity-100', FOCO)}>
+            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group relative pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:-right-1 pointer-coarse:after:left-0 rounded-r-lg px-2 py-2 opacity-80 pointer-coarse:px-3 hover:opacity-100', FOCO)}>
               <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-[200px]">
@@ -361,7 +361,7 @@ export function ClinicalTopBar({
         aria-label={`${nombre}: ${listo(k) ? 'completed' : 'not completed'}`}
         title={`${nombre} · ${listo(k) ? 'Completed' : 'Not completed'}`}
         className={cn(
-          'anillo shrink-0 rounded-full',
+          AREA_TOQUE, 'anillo shrink-0 rounded-full',
           listo(k) ? '[--anillo:var(--color-green)]' : '[--anillo:var(--color-required)]',
           on && (listo(k) ? 'outline-offset-2 outline-green' : 'outline-offset-2 outline-required'),
         )}

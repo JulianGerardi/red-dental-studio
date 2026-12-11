@@ -458,6 +458,48 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
   `modulos/clinical-mode.md` (2026-12-09).
 
+- **Tablas con el dedo** (2026-12-11, recorrido de tablet con Julián: "pensá siempre que esto está pensado para la
+  tablet"). Con `pointer: coarse`: la casilla de selección de `ui/data-table` se toca en 40 px (mide 16); y una tabla con `reorder` cambia la manija por *Move up* / *Move down* en el ⋮
+  (`insurance.md`). El paginador (`Pagination`) con más de 7 páginas muestra la primera, la última y las vecinas de
+  la actual con "…" (*1 … 4 5 6 … 30*): con la carga de Abril listaba las 30 y se salía 348 px de la tabla a 820. Vale
+  en todos los anchos. **Pendiente:** el texto cortado con "…" no se puede leer entero sin mouse (no hay tooltip). Pasarlo a
+  dos renglones rompe la medición de *tablas parejas* (`anchoContenido` mide el texto ya partido y angosta la columna):
+  se probó y se deshizo. Lo que no se puede probar con toque emulado (un iPad real) se anota en el `.md` del módulo.
+
+- **Formularios con el dedo** (2026-12-11, mismo recorrido). `TextField` suma `teclado` (`email` | `tel` | `numeric`):
+  elige el teclado en pantalla con `inputMode`, sin validar ni cambiar nada a la vista; `email` además saca la mayúscula
+  inicial y el autocorrector. Quedó puesto en los 60 campos de mail, teléfono, ZIP, NPI y Tax ID de la app; un campo con
+  `numero` (importes) abre el decimal. Un campo nuevo de esos tipos lo lleva. La ✕ de `ui/drawer` se toca en 36 px
+  (`AREA_TOQUE`). **Un toque fuera del drawer no lo cierra** (Julián, "Sí, aplicalo"): se perdía lo cargado
+  y en tablet la franja libre mide 260 px, fácil de tocar sin querer. Con el dedo o el lápiz sólo lo cierran la ✕,
+  *Cancel* y Escape; con mouse la capa lo sigue cerrando. Se decide por el toque (`pointerType`), no por el ancho. Las
+  listas de adentro (select, buscador) se siguen cerrando al tocar afuera. `ui/confirm-dialog` no cambia.
+
+- **Menús con el dedo** (2026-12-11, mismo recorrido). Los ítems de `ui/dropdown-menu` (también los de casilla, radio
+  y submenú) miden 40 px con `pointer: coarse`; a 28, *Edit* y *Delete* quedaban pegados. `FICHA_ACCION` (el lápiz de
+  la ficha de un turno) usa `AREA_TOQUE`. El paginador (`Pagination`) pasa a botones de 36 px y el select de *Rows
+  per page* a 36 de alto; la ✕ de `ui/search-input` y la del aviso (`ui/toaster`) suman área de toque. `TextField`
+  acepta también `teclado="decimal"` (importes).
+- **Links con el dedo:** el nombre azul de una fila (`TABLA_LINK`) se toca en 36 px de alto, con padding y margen
+  negativo (el `truncate` recorta un `::after`); las migas (`ui/breadcrumb`) y *Review* del aviso de arriba suman área
+  de toque.
+- **Settings, recorrido con el dedo (2026-12-11):** las 21 pantallas entran a 820 y 1180 sin scroll de costado. Sumaron
+  área de toque el índice A–Z y las casillas de Billing profile e Insurance defaults, las flechas de los roles de un
+  empleado, la barra del editor de Consents, el switch *All permissions* de un rol y las flechas de los campos numéricos
+  de `finance/fields` (32 px); el precio editable de un fee schedule mide 36 de alto. Queda como está la ✕ de 24 px de
+  los chips (horarios de una Location, procedimientos de un consentimiento). Sin probar: subir una foto y el teclado en
+  pantalla sobre el pie de los drawers.
+- **Nada que sólo aparezca con hover:** una acción que se muestra al pasar el mouse se oculta sólo con `pointer-fine`;
+  con el dedo queda a la vista (el ojo *Mark as read* de Notifications era invisible en la tablet).
+- **La capa de la pestaña activa mide por sus ítems** (`lib/movimiento`, `useCajas`): tomaba el `scrollWidth` de la
+  tira, donde cuenta ella misma, y no volvía a achicarse; al acortarse una etiqueta (un contador que baja) la tira
+  creía que desbordaba y velaba la última pestaña.
+- **Calendario (`ui/date-picker`):** las flechas de mes y año suman área de toque (32 × 36) y el año editable mide 34.
+- **Gestos de mouse que escriben datos** (arrastrar sobre el periodontograma): con el dedo no corren, porque el mismo
+  gesto es el que desliza. Se filtra por `pointerType === 'mouse'` (clinical-mode.md, 2026-12-11).
+- **Grillas densas de una librería** (periodontograma): con `pointer: coarse` las celdas crecen y la grilla se desliza de
+  costado con el rótulo fijo; el scroll vertical es el de la página, sin caja de alto fijo.
+
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
 asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.

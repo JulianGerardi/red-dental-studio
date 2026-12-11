@@ -137,11 +137,11 @@ export function SettingsAccount() {
             <Card title="Contact information">
               <div className="grid gap-4 sm:grid-cols-2">
                 <CountryCodeField required value={contacto.codigo} onChange={(v) => setContacto((c) => ({ ...c, codigo: v }))} />
-                <TextField label="Area code (3 digits)" required placeholder="Placeholder" value={contacto.areaCode} onChange={(v) => setContacto((c) => ({ ...c, areaCode: v }))} />
-                <TextField label="Number (7 digits)" required placeholder="Placeholder" value={contacto.numero} onChange={(v) => setContacto((c) => ({ ...c, numero: v }))} />
+                <TextField teclado="tel" label="Area code (3 digits)" required placeholder="Placeholder" value={contacto.areaCode} onChange={(v) => setContacto((c) => ({ ...c, areaCode: v }))} />
+                <TextField teclado="tel" label="Number (7 digits)" required placeholder="Placeholder" value={contacto.numero} onChange={(v) => setContacto((c) => ({ ...c, numero: v }))} />
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <TextField label="Email" placeholder="Placeholder" value={contacto.email} onChange={(v) => setContacto((c) => ({ ...c, email: v }))} />
+                <TextField teclado="email" label="Email" placeholder="Placeholder" value={contacto.email} onChange={(v) => setContacto((c) => ({ ...c, email: v }))} />
                 <TextField label="Website" placeholder="Placeholder" value={contacto.sitio} onChange={(v) => setContacto((c) => ({ ...c, sitio: v }))} />
               </div>
             </Card>
@@ -214,7 +214,7 @@ export function SettingsAccount() {
                     <TextField label="Last name" required placeholder="Brujis" value={duenio.last} onChange={(v) => setDuenio((d) => ({ ...d, last: v }))} />
                     <DateField label="Birthdate" required placeholder="Select" />
                   </div>
-                  <TextField className="mt-4" label="Email" required placeholder="sbrujis@confidentally.com" value={duenio.email} onChange={(v) => setDuenio((d) => ({ ...d, email: v }))} />
+                  <TextField teclado="email" className="mt-4" label="Email" required placeholder="sbrujis@confidentally.com" value={duenio.email} onChange={(v) => setDuenio((d) => ({ ...d, email: v }))} />
                 </Card>
 
                 <Card title="Contact information">

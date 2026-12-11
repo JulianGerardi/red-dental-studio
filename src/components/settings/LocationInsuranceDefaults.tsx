@@ -238,7 +238,7 @@ export function Opciones<T extends string>({ etiqueta, valor, opciones, onChange
 /* Casilla con su texto al lado: el label hace clickeable todo el renglón. */
 export function Casilla({ on, onChange, children, className }: { on: boolean; onChange: (v: boolean) => void; children: string; className?: string }) {
   return (
-    <label className={cn('flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink', className)}>
+    <label className={cn('relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink', className)}>
       <Checkbox on={on} onChange={onChange} label={children} />
       {children}
     </label>

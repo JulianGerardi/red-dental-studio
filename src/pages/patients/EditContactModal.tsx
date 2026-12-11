@@ -13,9 +13,9 @@ export function EditContactModal({ onClose }: { onClose: () => void }) {
       <div className="flex flex-col gap-6">
         <DrawerSection title="Contact details">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TextField label="Area code" placeholder="+1" />
-            <TextField label="Phone number" placeholder="(555) 123-4567" />
-            <TextField label="Email address" placeholder="john.smith@hotmail.com" />
+            <TextField teclado="tel" label="Area code" placeholder="+1" />
+            <TextField teclado="tel" label="Phone number" placeholder="(555) 123-4567" />
+            <TextField teclado="email" label="Email address" placeholder="john.smith@hotmail.com" />
           </div>
         </DrawerSection>
 
@@ -27,7 +27,7 @@ export function EditContactModal({ onClose }: { onClose: () => void }) {
             <SelectField label="Country" required />
             <SelectField label="State" required />
             <TextField label="City" required placeholder="City" />
-            <TextField label="ZIP code" placeholder="00000" />
+            <TextField teclado="numeric" label="ZIP code" placeholder="00000" />
           </div>
         </DrawerSection>
       </div>

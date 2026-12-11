@@ -142,7 +142,7 @@ export function ReplaceContactDrawer({
             <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={falta('pais')} />
             <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estado} onChange={set('estado')} error={falta('estado')} />
             <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(v.replace(/\D/g, '').slice(0, 10))} error={falta('zip')} />
+            <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(v.replace(/\D/g, '').slice(0, 10))} error={falta('zip')} />
           </div>
         </DrawerSection>
       ) : (
@@ -170,9 +170,9 @@ export function CamposCredenciales({
   const digitos = (k: 'npi' | 'fiscal', max: number) => (v: string) => onChange({ ...valor, [k]: v.replace(/\D/g, '').slice(0, max) })
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <TextField label="NPI" required placeholder="10 digits" value={valor.npi} onChange={digitos('npi', 10)} error={errores?.npi} />
+      <TextField teclado="numeric" label="NPI" required placeholder="10 digits" value={valor.npi} onChange={digitos('npi', 10)} error={errores?.npi} />
       <SelectField className="sm:col-start-1" label="Tax identification type" required options={TIPOS_FISCALES} value={valor.tipoFiscal} onChange={(v) => onChange({ ...valor, tipoFiscal: v as TipoFiscal })} />
-      <TextField label="Tax identification number" required placeholder="9 digits" value={valor.fiscal} onChange={digitos('fiscal', 9)} error={errores?.fiscal} />
+      <TextField teclado="numeric" label="Tax identification number" required placeholder="9 digits" value={valor.fiscal} onChange={digitos('fiscal', 9)} error={errores?.fiscal} />
     </div>
   )
 }
@@ -306,7 +306,7 @@ export function ContractedWith({
                   disabled={vacia}
                   onClick={() => setLetra(l === 'All' ? '' : l)}
                   className={cn(
-                    'focus-visible:outline-dash-blue flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[12px] font-medium transition-colors',
+                    'focus-visible:outline-dash-blue relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-[12px] font-medium transition-colors',
                     /* Como Tabs: gris y seleccionada sólo la activa; en azul suelto parecían links (billing-profile.md, 2026-11-20). */
                     activa ? SELECCIONADO : 'text-ink-slate hover:bg-surface-muted hover:text-ink-soft',
                     'disabled:pointer-events-none disabled:text-ink-faint/60',

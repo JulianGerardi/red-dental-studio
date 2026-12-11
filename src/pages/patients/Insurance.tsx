@@ -135,7 +135,7 @@ export default function Insurance() {
   const set = (k: keyof typeof d) => (v: string) => setD((p) => ({ ...p, [k]: v }))
   const req = (k: keyof typeof d) => (intentado && !d[k].trim() ? OBLIGATORIO : undefined)
 
-  /* Las filas llevan grip: se reordenan arrastrando (o con ↑ ↓). Sólo los
+  /* Se reordenan arrastrando el grip (o con ↑ ↓) y, con el dedo, desde el ⋮ (Move up / Move down). Sólo los
      planes vigentes; los del historial quedan fijos al final. */
   const reordenar = (origen: PlanPaciente, destino: PlanPaciente) => {
     setPlanes((prev) => {

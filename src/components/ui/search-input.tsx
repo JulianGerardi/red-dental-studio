@@ -48,7 +48,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             type="button"
             aria-label="Clear search"
             onClick={() => onChange('')}
-            className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
+            className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-muted pointer-coarse:after:absolute pointer-coarse:after:-inset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
           >
             <X className="size-3.5" />
           </button>

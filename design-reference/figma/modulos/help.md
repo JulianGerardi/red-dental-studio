@@ -375,3 +375,10 @@ default).
   círculo arrastrable tapa la agenda en una pantalla chica. En escritorio sigue valiendo lo guardado.
 - La pestaña abre la hoja del chat como siempre; lo guardado no se toca, así que al volver a escritorio queda como
   estaba.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 px con toque real. Las categorías (61 px) y los temas (42 px) se tocan
+bien; el tema abre la explicación sobre la pantalla real, *Next* / *Back* avanzan y *Back to help* vuelve. Plegar y
+cerrar la explicación medían 24 px y estaban pegados: suman área de toque (36) y separación. La explicación abierta
+(380 × 356) tapa las acciones de las filas de abajo a la derecha; plegada (298 × 124) las deja libres.

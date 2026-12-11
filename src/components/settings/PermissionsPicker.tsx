@@ -69,6 +69,7 @@ export function PermissionsPicker({
                 <span className="max-sm:sr-only">All permissions</span>
                 <Switch
                   size="sm"
+                  className="pointer-coarse:after:-inset-y-3"
                   checked={todos}
                   disabled={readOnly}
                   onCheckedChange={(v) => cambiar(ids, v)}

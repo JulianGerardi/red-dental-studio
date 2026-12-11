@@ -85,7 +85,7 @@ export function FilaRol({
           aria-label={abierto ? `Collapse ${rol.nombre}` : `Expand ${rol.nombre}`}
           aria-expanded={abierto}
           onClick={onAbrir}
-          className="rounded p-1 text-ink hover:bg-surface-muted"
+          className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 rounded p-1 text-ink hover:bg-surface-muted"
         >
           {abierto ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
         </button>

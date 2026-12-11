@@ -640,7 +640,7 @@ export function Casilla({ on, onChange, label }: { on: boolean; onChange: (v: bo
       aria-label={label}
       onClick={() => onChange(!on)}
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+        'relative flex size-4 shrink-0 items-center justify-center rounded border transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5',
         on ? 'border-dash-blue bg-dash-blue text-white' : 'border-line-strong bg-surface hover:border-ink-faint',
       )}
     >
@@ -752,7 +752,7 @@ export function TablaProcedimientos({
                   {/* Con teclado la fila se abre desde este botón: un <tr> no admite aria-expanded (WCAG 4.1.2). */}
                   <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`}
                     onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
-                    className="-m-1 flex rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                    className="relative -m-1 flex rounded p-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
                     <RowChevron open={abierta} />
                   </button>
                 </td>

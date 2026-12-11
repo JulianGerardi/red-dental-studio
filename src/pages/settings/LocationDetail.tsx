@@ -92,9 +92,9 @@ export function InformationTab({ nombreLocacion }: { nombreLocacion: string }) {
       <Card title="Contact information">
         <div className="grid gap-4 sm:grid-cols-2">
           <CountryCodeField required value={d.codigo} onChange={set('codigo')} />
-          <TextField label="Number" required placeholder="Placeholder" value={d.numero} onChange={set('numero')} />
+          <TextField teclado="tel" label="Number" required placeholder="Placeholder" value={d.numero} onChange={set('numero')} />
         </div>
-        <TextField className="mt-4 sm:w-1/2 sm:pr-2" label="Email" placeholder="Placeholder" value={d.email} onChange={set('email')} />
+        <TextField teclado="email" className="mt-4 sm:w-1/2 sm:pr-2" label="Email" placeholder="Placeholder" value={d.email} onChange={set('email')} />
       </Card>
 
       {/* "Address information" es del Figma. */}
@@ -104,7 +104,7 @@ export function InformationTab({ nombreLocacion }: { nombreLocacion: string }) {
           <TextField label="Address line 2" required placeholder="Select" value={d.linea2} onChange={set('linea2')} />
           <SelectField label="City" required options={['Los Angeles', 'Miami', 'Seattle']} value={d.ciudad} onChange={set('ciudad')} />
           <SelectField label="State" required options={ESTADOS} value={d.estado} onChange={set('estado')} />
-          <TextField label="ZIP code" required placeholder="Select" value={d.zip} onChange={set('zip')} />
+          <TextField teclado="numeric" label="ZIP code" required placeholder="Select" value={d.zip} onChange={set('zip')} />
           <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} />
         </div>
         <SelectField className="mt-4 sm:w-1/2 sm:pr-2" label="Time zone" required options={ZONAS} value={d.zona} onChange={set('zona')} />
