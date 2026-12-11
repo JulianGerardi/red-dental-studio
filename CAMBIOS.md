@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-11
 
+### Figma: las pestañas ya no salen todas azules ([#334](https://github.com/JulianGerardi/red-dental-studio/pull/334))
+- `scripts/figma/serializar.mjs`: un `clip-path: inset(<px>)` (la `CapaActiva` de `ui/tabs` y `ClinicalToolbar`) pasa a
+  una caja del tamaño del recorte con `overflow: hidden`. Las capturas nuevas muestran sólo la pestaña elegida en azul.
+- En el Figma *Screens & Flows* se corrigieron en el lugar las 445 capas de las 13 páginas con pestañas. Sin cambios en
+  la app. Detalle en `design-reference/figma-docs.md` (*Recorte de `CapaActiva`*).
+
 ### Tablet: recorrido de toda la app con el dedo ([#379](https://github.com/JulianGerardi/red-dental-studio/pull/379))
 - Cada pantalla probada a 820 y 1180 px con toque. Con mouse nada cambia. Reglas en `figma/README.md` (*Tablet táctil*)
   y el detalle en cada `modulos/<módulo>.md` (2026-12-11).
