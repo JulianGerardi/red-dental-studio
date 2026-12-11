@@ -8,7 +8,7 @@ export function Pagination({
   paginas: number
   onChange: (p: number) => void
 }) {
-  if (paginas < 2) return null
+  /* Siempre a la vista: con una sola página, las flechas van apagadas (README, 2026-12-11). */
   const mover = (delta: number) => onChange(Math.min(paginas, Math.max(1, pagina + delta)))
 
   return (

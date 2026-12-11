@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-11
 
+### Tablas: paginador siempre a la vista e Insurance alineada como las demás ([#377](https://github.com/JulianGerardi/red-dental-studio/pull/377))
+- `Pagination` se dibuja también con una sola página: "‹ 1 ›", la página en azul y las flechas apagadas. Alcanza a todo
+  lo que usa `PieTabla` (`DataTable`, Ledger, Unassigned del Treatment Plan). Sin props nuevas.
+- `ui/data-table` con `reorder`: el texto del pie arranca en la primera columna, no en la manija (`pl-12`).
+- Insurance: los períodos no se parten (filas de 56 px), anchos mínimos al contenido y la caja comparte borde con el
+  título. Regla en `figma/README.md` (*Paginador siempre a la vista*) y detalle en `modulos/insurance.md`.
+
 ### Claims: tablas como las de la app ([#375](https://github.com/JulianGerardi/red-dental-studio/pull/375))
 - `Delete draft` va en el ⋮ de `Actions` (`rowActions` + `RowActionsItems`) en el Claims Manager y en Claims del
   paciente; se fue el tacho suelto como columna. Las acciones de fila de una `DataTable` van siempre ahí.
