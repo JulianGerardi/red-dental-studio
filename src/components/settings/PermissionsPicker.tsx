@@ -6,7 +6,7 @@ import { Globo } from '@/components/ui/globo'
 import { Switch } from '@/components/ui/switch'
 import { TARJETA_INTERNA } from '@/lib/estilos'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
-import { CATEGORIAS_PERMISOS } from '@/data/roles'
+import { CATEGORIAS_PERMISOS, IMPLICA } from '@/data/roles'
 
 /* Los permisos de un rol, por categoría (red.dev): cada una se pliega, dice cuántos tiene tildados ("1/6") y lleva el
    switch "All permissions" para tildar o destildar la categoría entera (CON-3411). Sólo lectura en un rol del sistema
@@ -24,7 +24,11 @@ export function PermissionsPicker({
   const [abiertas, setAbiertas] = useState<string[]>(abiertasIniciales ?? [CATEGORIAS_PERMISOS[0].nombre])
   const todasAbiertas = abiertas.length === CATEGORIAS_PERMISOS.length
   const alternar = (nombre: string) => setAbiertas((a) => (a.includes(nombre) ? a.filter((x) => x !== nombre) : [...a, nombre]))
-  const cambiar = (ids: string[], on: boolean) => onChange?.(on ? [...new Set([...value, ...ids])] : value.filter((id) => !ids.includes(id)))
+  /* Manage Claim trae Read Claim; sin Read Claim no queda Manage Claim (CON-4224). */
+  const cambiar = (ids: string[], on: boolean) => {
+    const con = on ? ids.flatMap((id) => (IMPLICA[id] ? [id, IMPLICA[id]] : [id])) : [...ids, ...Object.keys(IMPLICA).filter((k) => ids.includes(IMPLICA[k]!))]
+    onChange?.(on ? [...new Set([...value, ...con])] : value.filter((id) => !con.includes(id)))
+  }
 
   return (
     <div className="flex flex-col gap-3">
