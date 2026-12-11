@@ -119,14 +119,14 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
         /* El vencimiento de la entrega va arriba, en el título, como en red.dev y en Prescription (Julián, 2026-11-28). Que
            no quede en el pasado (CON-2215) se revisa al guardar. */
         campo={(
-          <div className="flex w-[190px] flex-col gap-2">
+          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[144px]">
             <FieldLabel required>Delivery expiration date</FieldLabel>
             <DatePicker value={vence} onChange={setVence} error={!!errores.vence} label="Delivery expiration date" disabled={!editable} className="h-9 w-full" />
             {errores.vence && <FieldError>{errores.vence}</FieldError>}
           </div>
         )}
         acciones={!nuevo && <>
-          <BotonDocumento registro={registro} onAccion={onAccion} />
+          <BotonDocumento registro={registro} onAccion={onAccion} compacto />
           <MenuTarea task={registro} onAccion={accion} sin={['Edit']} />
         </>}
       />

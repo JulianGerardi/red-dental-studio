@@ -12,7 +12,6 @@ import { aviso } from '@/components/ui/toaster'
 import { PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
 import { NavigationPreview } from './navigation-preview'
 import { DockFlotantes } from './DockFlotantes'
-import { TOPE_PANELES_TABLET, useModoTablet } from '@/lib/flotantesTablet'
 
 export function AppShell() {
   const [expanded, setExpanded] = useState(useContext(NavigationPreview).expanded ?? false)
@@ -20,8 +19,7 @@ export function AppShell() {
   const { showOnScreen, explicando, confibotAbierto, openConfibot, closeConfibot, fabDePagina } = useHelp()
   const [recogidoGuardado, setConfibotRecogido] = useConfibotRecogido()
   /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
-  const tablet = useModoTablet()
-  const confibotRecogido = useMedia('(max-width: 767px)') || tablet || recogidoGuardado
+  const confibotRecogido = useMedia('(max-width: 767px)') || recogidoGuardado
   const [confibotPos, setConfibotPos] = useState<Posicion | null>(null)
   const [pacientesRect, setPacientesRect] = useState<RectFlotante | null>(null)
 
@@ -76,7 +74,6 @@ export function AppShell() {
           onOcultar={ocultarDelBanner}
         />
         {/* `clip`, no `hidden`: hidden vuelve a <main> contenedor de scroll y deja sin efecto todo sticky de adentro.
-            En tablet (md a xl) no hay pestañas en el borde (van al Topbar) y el pr se va.
             El pr (desde sm) reserva el ancho de la pestaña
             "Currently being seen" (PatientInSessionPopup, 54px, fija al borde derecho): de 640 a ~1500px el
             contenido llegaba hasta ese borde y la pestaña quedaba encima de kebabs y filas reales. Primero eran 64px
@@ -92,7 +89,7 @@ export function AppShell() {
             puede scrollear por encima de él); desde sm la página termina a ras, con el py de la página, como en la app
             de red (Julián, 2026-10-25: el hueco de ~110px al final no estaba alineado con el resto del padding). */}
         {/* revelar: los bloques de cada pantalla entran escalonados al llegar (README, movimiento). */}
-        <main className="revelar bg-page-background flex-1 overflow-x-clip pb-24 sm:pr-6 sm:pb-0 md:max-xl:pr-0">
+        <main className="revelar bg-page-background flex-1 overflow-x-clip pb-24 sm:pr-6 sm:pb-0">
           <Outlet />
         </main>
       </div>
@@ -103,12 +100,11 @@ export function AppShell() {
           card abajo, la pestaña de Confibot y su hoja abajo de ella -cada panel empuja a lo que tiene abajo-. Lo que
           no está recogido (el círculo arrastrable) sigue siendo `fixed` y no depende de la columna. La columna arranca
           en la altura de Patients: su pestaña si está recogida, o abajo de su círculo (Julián, 2026-10-27). */}
-      {/* En tablet los disparadores están en el Topbar y la columna cuelga debajo de él (lib/flotantesTablet). */}
-      <DockFlotantes fijo={tablet} baseY={tablet ? TOPE_PANELES_TABLET : pacientesRect ? (pacientesRect.tab ? pacientesRect.y1 : pacientesRect.y2 + 8) : Math.round(window.innerHeight / 2 - 24)}>
+      <DockFlotantes baseY={pacientesRect ? (pacientesRect.tab ? pacientesRect.y1 : pacientesRect.y2 + 8) : Math.round(window.innerHeight / 2 - 24)}>
         <PatientInSessionPopup onRect={setPacientesRect} />
         {/* Mientras habla un CoachMark el botón no se dibuja; con el chat abierto sigue montado (`oculto`) para no
             reanimarse al cerrarlo (ver `ConfibotLanzador`). */}
-        {!explicando && !tablet && (
+        {!explicando && (
           <ConfibotLanzador
             recogido={confibotRecogido}
             oculto={confibotAbierto}
