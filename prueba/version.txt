@@ -1,1 +1,1 @@
-claude/tablet-cards 869168f90c561982db0057afdf0f85dc0763c97d
+claude/tablet-cards f8ae58e8631cb737a3fc3d99d3db1a6dd8758967
