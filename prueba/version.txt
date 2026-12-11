@@ -1,1 +1,1 @@
-claude/insurance-tabla-footer 6b801942f314c86ce3a6fa05ce9ce6ad6f64375d
+claude/claims-fecha-icono 5a368c76d3e9ba941c51efb73e61d93d4c6004de
