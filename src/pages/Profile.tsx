@@ -47,7 +47,7 @@ export default function Profile() {
             <div data-campo="first"><TextField label="First name" required value={f.d.first} onChange={(v) => f.cambiar('first', v)} error={f.errores.first} /></div>
             <div data-campo="middle"><TextField label="Middle name" placeholder="Middle name" value={f.d.middle} onChange={(v) => f.cambiar('middle', v)} /></div>
             <div data-campo="last"><TextField label="Last name" required value={f.d.last} onChange={(v) => f.cambiar('last', v)} error={f.errores.last} /></div>
-            <div data-campo="email"><TextField label="Email" required value={f.d.email} onChange={(v) => f.cambiar('email', v)} error={f.errores.email} /></div>
+            <div data-campo="email"><TextField teclado="email" label="Email" required value={f.d.email} onChange={(v) => f.cambiar('email', v)} error={f.errores.email} /></div>
             <div data-campo="birthday"><DateField label="Birthdate" required valorInicial={f.d.birthday} onChange={(v) => f.cambiar('birthday', v)} error={f.errores.birthday} /></div>
           </div>
         </Card>

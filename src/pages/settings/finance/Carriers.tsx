@@ -157,7 +157,7 @@ export function CarrierForm({ carrier, onGuardar }: { carrier: Aseguradora; onGu
       <Card title="Contact information">
         <div className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Email" required placeholder="example@example.com" value={d.email} onChange={set('email')} error={falta('email')} />
+            <TextField teclado="email" label="Email" required placeholder="example@example.com" value={d.email} onChange={set('email')} error={falta('email')} />
             <TextField label="Website" placeholder="Introduce your website link" value={d.sitio} onChange={set('sitio')} />
           </div>
           <PhoneFields required value={d.telefono} onChange={set('telefono')} errores={{ area: falta('area'), numero: falta('numero') }} />

@@ -152,7 +152,7 @@ export function NewSubscriptionModal({
                 <TextField label="Middle name" placeholder="Loremp" value={d.medio} onChange={set('medio')} />
                 <TextField label="Last name" required placeholder="Loremp" value={d.apellido} onChange={set('apellido')} error={req('apellido')} />
                 <DateTextField label="Birthday" required value={d.cumple} onChange={set('cumple')} error={req('cumple')} />
-                <TextField label="Email" placeholder="abril@gmai.com" value={d.email} onChange={set('email')} />
+                <TextField teclado="email" label="Email" placeholder="abril@gmai.com" value={d.email} onChange={set('email')} />
               </div>
             </SectionCard>
           )}

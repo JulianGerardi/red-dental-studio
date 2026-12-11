@@ -466,6 +466,13 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   dos renglones rompe la medición de *tablas parejas* (`anchoContenido` mide el texto ya partido y angosta la columna):
   se probó y se deshizo. Lo que no se puede probar con toque emulado (un iPad real) se anota en el `.md` del módulo.
 
+- **Formularios con el dedo** (2026-12-11, mismo recorrido). `TextField` suma `teclado` (`email` | `tel` | `numeric`):
+  elige el teclado en pantalla con `inputMode`, sin validar ni cambiar nada a la vista; `email` además saca la mayúscula
+  inicial y el autocorrector. Quedó puesto en los 60 campos de mail, teléfono, ZIP, NPI y Tax ID de la app; un campo con
+  `numero` (importes) abre el decimal. Un campo nuevo de esos tipos lo lleva. La ✕ de `ui/drawer` se toca en 36 px
+  (`AREA_TOQUE`). **A decidir con Julián:** un toque fuera del drawer lo cierra y pierde lo cargado; en tablet la franja
+  libre mide 260 px y es fácil tocarla sin querer.
+
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
 asistente: cargar una condición en tres dientes sin ayuda, y si encuentra las vistas del chart en el menú View.

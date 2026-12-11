@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { ArrowLeft, ArrowRight, XIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { AREA_TOQUE } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { StepIndicator } from '@/components/ui/step-indicator'
@@ -125,7 +126,7 @@ export function Drawer({
                 </DialogPrimitive.Description>
               </div>
               <ConNombre nombre="Close">
-                <DialogPrimitive.Close aria-label="Close" className="-mt-1 -mr-1 shrink-0 rounded-md p-1 text-ink hover:bg-surface-muted">
+                <DialogPrimitive.Close aria-label="Close" className={cn(AREA_TOQUE, '-mt-1 -mr-1 shrink-0 rounded-md p-1 text-ink hover:bg-surface-muted')}>
                   <XIcon className="size-5" />
                 </DialogPrimitive.Close>
               </ConNombre>

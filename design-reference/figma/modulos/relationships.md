@@ -253,3 +253,12 @@ household deberiamos tambien agregar 3 puntitos de acciones" (es lo que pide CON
 **Para validar con Abril/usuarios:** si en Household *Delete relationship* tiene sentido (el household sale del
 Guarantor, no de una relación cargada) o si ahí el menú debería llevar otras acciones; la captura de CON-4113 no se pudo
 abrir desde acá.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 con toque. Las cards, el ⋮ (36 px de toque), *Edit*, *Delete* y el alta
+entera funcionan con el dedo: las filas de *Guardian* / *Guarantor* y de *Direction* se tocan en todo su ancho (41 y
+44 px) y las opciones del select miden 36. Lo que se corrigió vale para toda la app (README, *Tablet táctil ·
+Formularios con el dedo*): *Number*, *Email* y *Postal code* abren el teclado que corresponde y la ✕ del drawer se toca
+en 36 px. Sin probar: el teclado en pantalla tapando el pie del drawer (necesita un iPad real).
+

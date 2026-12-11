@@ -50,9 +50,11 @@ export const control = (error?: string) =>
 const pie = (error?: string, hint?: React.ReactNode) => (error ? <FieldError>{error}</FieldError> : <FieldHint>{hint}</FieldHint>)
 
 export function TextField({
-  label, placeholder, required, className, value, onChange, error, hint, disabled, hideLabel, numero, clave, autoComplete,
+  label, placeholder, required, className, value, onChange, error, hint, disabled, hideLabel, numero, clave, autoComplete, teclado,
 }: {
   label: string
+  /** Teclado en pantalla de la tablet: sólo cambia qué teclas ofrece, no valida (README, Tablet táctil, 2026-12-11). */
+  teclado?: 'email' | 'tel' | 'numeric'
   /** Contraseña: el texto se tapa (My profile, profile.md). */
   clave?: boolean
   autoComplete?: string
@@ -77,6 +79,8 @@ export function TextField({
       <input
         type={clave ? 'password' : undefined}
         autoComplete={autoComplete}
+        inputMode={teclado ?? (numero ? 'decimal' : undefined)}
+        {...(teclado === 'email' && { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false })}
         aria-invalid={!!error || undefined}
         placeholder={placeholder}
         disabled={disabled}
