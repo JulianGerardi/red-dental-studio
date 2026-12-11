@@ -1,1 +1,1 @@
-claude/seleccion-arriba 80efb9dad4842fa0e1b568e6f7b25505315ca51c
+claude/tablet-cards 869168f90c561982db0057afdf0f85dc0763c97d
