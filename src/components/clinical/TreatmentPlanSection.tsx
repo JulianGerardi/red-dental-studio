@@ -5,7 +5,7 @@ import {
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentBlock } from '@/components/clinical/ConsentBlock'
-import { ItemLista, PanelLista } from '@/components/settings/ListaEditor'
+import { ItemLista, PanelLista, useListaPlegada } from '@/components/settings/ListaEditor'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 import { registrosDe, type Registro } from '@/components/clinical/registros'
 import { Avatar } from '@/components/ui/avatar'
@@ -35,8 +35,6 @@ import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-tur
 import { BLOCK_STYLE } from '@/components/scheduling/calendar-data'
 import { slug } from '@/data/patientsStore'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { Globo } from '@/components/ui/globo'
-import { useMedia } from '@/lib/media'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
@@ -529,34 +527,13 @@ export function Rail({
   const filtrados = casos.filter((c) => !q.trim() || c.nombre.toLowerCase().includes(q.trim().toLowerCase()))
   const fechas = [...new Set(filtrados.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
   const procedimientos = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed').length
-  /* Apilado (debajo de 1024) la lista va plegada en una barra con lo elegido; se abre al tocarla y elegir la vuelve a
-     plegar (clinical-mode.md, 2026-12-11). */
-  const apilado = useMedia('(max-width: 1023px)')
-  const [plegado, setPlegado] = useState(true)
-  const actual = vista === 'caso' ? casos.find((c) => c.id === casoId) : undefined
-  const cuantos = actual ? procedimientos(actual) : sueltos
+  /* Plegada (PanelLista), la lista es una tira con todos los casos, sin plegar por fecha (clinical-mode.md, 2026-12-11). */
+  const [plegada] = useListaPlegada('Treatment plans')
   return (
     /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
        la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
-    <nav aria-label="Treatment plans" className="flex w-full shrink-0 flex-col gap-3 self-start lg:w-[340px]">
-      {apilado && (
-        <button
-          type="button" onClick={() => setPlegado((v) => !v)} aria-expanded={!plegado}
-          aria-label={`${actual?.nombre ?? 'Unassigned items'}. ${plegado ? 'Show' : 'Hide'} all treatment plans`}
-          className={cn(TARJETA_PANEL, 'flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
-        >
-          {actual
-            ? <span className="flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>
-            : <Captions className="size-4 shrink-0 text-ink-muted" aria-hidden />}
-          <span className="min-w-0 truncate text-[13px] font-semibold text-ink">{actual?.nombre ?? 'Unassigned items'}</span>
-          <Pill tone={actual ? TONO_CASO[actual.estado] : 'neutral'} size="sm">{actual?.estado ?? 'Unassigned'}</Pill>
-          <span className="text-[12px] text-ink-muted">{cuantos} {cuantos === 1 ? 'procedure' : 'procedures'}</span>
-          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-ink-soft">
-            Treatment plans <Globo n={casos.length} texto={['case', 'cases']} /> <RowChevron open={!plegado} />
-          </span>
-        </button>
-      )}
-      {(!apilado || !plegado) && <PanelLista
+    <nav aria-label="Treatment plans" className={cn('flex w-full min-w-0 shrink-0 flex-col gap-3 self-start', !plegada && 'lg:w-[340px]')}>
+      <PanelLista
         titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}
         /* El Collapse all / Expand all del Ledger para las fechas; buscando, todo queda abierto. */
         pestanas={!q.trim() && fechas.some((f) => abiertas.includes(f)) && (
@@ -577,7 +554,7 @@ export function Rail({
             estado={{ nombre: 'Unassigned', tono: 'neutral' }}
             extra={<span className="text-[12px] text-ink-muted">{sueltos} {sueltos === 1 ? 'procedure' : 'procedures'}</span>}
             elegido={vista === 'unassigned'}
-            onElegir={() => { onUnassigned(); setPlegado(true) }}
+            onElegir={onUnassigned}
             etiqueta="Unassigned items"
             icono={<Captions className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden />}
             sinMenu
@@ -587,10 +564,10 @@ export function Rail({
           const delDia = filtrados.filter((c) => c.creado === f)
           const estado = estadoGrupo(casos.filter((c) => c.creado === f))
           /* Buscando, todo abierto. */
-          const abierta = !!q.trim() || abiertas.includes(f)
+          const abierta = plegada || !!q.trim() || abiertas.includes(f)
           return (
             <Fragment key={f}>
-              <li>
+              {plegada ? <li className="shrink-0 pl-1 text-[11px] font-semibold tracking-wide text-ink-muted tabular-nums">{f}</li> : <li>
                 <button
                   type="button"
                   onClick={() => alternar(f)}
@@ -603,7 +580,7 @@ export function Rail({
                   <Pill tone={TONO_DECISION[estado]} size="sm">{estado}</Pill>
                   <span className="ml-auto text-[11px] text-ink-muted">{delDia.length} {delDia.length === 1 ? 'case' : 'cases'}</span>
                 </button>
-              </li>
+              </li>}
               {abierta && delDia.map((c) => {
                 return (
                   <ItemLista
@@ -613,7 +590,7 @@ export function Rail({
                     estado={{ nombre: c.estado, tono: TONO_CASO[c.estado] }}
                     extra={<span className="text-[12px] text-ink-muted">{procedimientos(c)} {procedimientos(c) === 1 ? 'procedure' : 'procedures'}</span>}
                     elegido={vista === 'caso' && c.id === casoId}
-                    onElegir={() => { onCaso(c.id); setPlegado(true) }}
+                    onElegir={() => onCaso(c.id)}
                     etiqueta={`${c.nombre}, ${c.estado}`}
                     icono={<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>}
                     acciones={<ItemsCaso estado={c.estado} onElegir={(a) => onAccion?.(c.id, a)} />}
@@ -623,7 +600,7 @@ export function Rail({
             </Fragment>
           )
         })}
-      </PanelLista>}
+      </PanelLista>
     </nav>
   )
 }
@@ -1475,7 +1452,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         <EstimateDetails caso={caso} estimacion={estimacion} onVolver={() => setVista('caso')} onCalcular={calcular} />
       </div>
     ) : (
-    <div className="flex flex-col gap-4 lg:flex-row">
+    <div className="flex flex-col gap-4 lg:not-has-[[data-lista-plegada]]:flex-row">
       <Rail
         casos={casos}
         vista={vista === 'unassigned' ? 'unassigned' : 'caso'}

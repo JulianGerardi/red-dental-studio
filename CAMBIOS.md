@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-11
 
+### Tablet: listas plegables y ficha del paciente ([#380](https://github.com/JulianGerardi/red-dental-studio/pull/380))
+- `PanelLista` (`settings/ListaEditor`) se pliega en una tira de chips arriba del editor, que gana todo el ancho; desde
+  la tira se pasa de un ítem a otro y *List* vuelve a la lista entera. Debajo de 1024 arranca plegada. Lo traen solas
+  Fee schedules, Coverage tables, Consents y Treatment plan de Clinical Mode (reemplaza la barra *Treatment plans · 11*).
+- Piezas nuevas en el mismo archivo: `TiraLista` + `ChipLista` (la tira para una lista que no es `PanelLista`) y
+  `useListaPlegada`. `GRILLA_LISTA_EDITOR` pasa a una columna cuando la lista está plegada (`data-lista-plegada`).
+- Clinical Mode › Treatment: debajo de 1024, Workflows va arriba del formulario como tira; antes quedaba al fondo.
+- Ficha del paciente, 768 a 1023: General y Contact debajo del nombre, lado a lado y siempre a la vista
+  (`InfoBlock enRenglon`); el botón *Patient information* queda sólo en celular.
+- Detalle en `settings-billing.md`, `clinical-mode.md`, `patient-dashboard.md` y `figma/README.md` (*Tablet táctil*).
+
 ### Figma: las pestañas ya no salen todas azules ([#334](https://github.com/JulianGerardi/red-dental-studio/pull/334))
 - `scripts/figma/serializar.mjs`: un `clip-path: inset(<px>)` (la `CapaActiva` de `ui/tabs` y `ClinicalToolbar`) pasa a
   una caja del tamaño del recorte con `overflow: hidden`. Las capturas nuevas muestran sólo la pestaña elegida en azul.

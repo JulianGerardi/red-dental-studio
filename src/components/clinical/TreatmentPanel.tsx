@@ -9,7 +9,9 @@ import { formatMDY } from '@/lib/fecha'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 import { aviso } from '@/components/ui/toaster'
 import { Alert } from '@/components/ui/alert'
-import { Bot, CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Eye, EyeOff, Pencil, Search, Sparkles, Workflow as IconoWorkflow } from 'lucide-react'
+import { Bot, CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardList, Eye, EyeOff, PanelTopClose, Pencil, Search, Sparkles, Workflow as IconoWorkflow } from 'lucide-react'
+import { useMedia } from '@/lib/media'
+import { ChipLista, TiraLista } from '@/components/settings/ListaEditor'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_PANEL } from '@/lib/estilos'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
@@ -309,9 +311,49 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
   const alternarOculto = (paso: string) =>
     setOcultosPor((o) => ({ ...o, [wf.id]: ocultos.includes(paso) ? ocultos.filter((x) => x !== paso) : [...ocultos, paso] }))
 
+  /* Apilado (debajo de 1024) Workflows va arriba del formulario, plegado en una tira: si no, quedaba al fondo de la
+     página (clinical-mode.md, 2026-12-11). */
+  const apilado = useMedia('(max-width: 1023px)')
+  const [listaAbierta, setListaAbierta] = useState(false)
+  const workflows = (
+          <Panel title={<>Workflows <Globo n={WORKFLOWS.length} texto={['workflow', 'workflows']} /></>} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<span className="flex items-center gap-2"><FilterMenu
+              label="Filter workflows" size="sm"
+              groups={[{
+                title: 'Workflow type', value: filtros.categorias, onChange: (v) => setFiltros((f) => ({ ...f, categorias: v as CategoriaWorkflow[] })),
+                options: CATEGORIAS_WORKFLOW.map((c) => {
+                  const n = WORKFLOWS.filter((w) => w.categoria === c).length
+                  return { value: c, count: n, disabled: n === 0 }
+                }),
+              }]}
+              search={{ label: 'Code or description', placeholder: 'e.g. TRIAGE or Social', value: filtros.q, onChange: (q) => setFiltros((f) => ({ ...f, q })) }}
+              result={`${lista.length} of ${WORKFLOWS.length} workflows`}
+              />
+              {apilado && <Button variant="secondary" size="sm" iconOnly aria-expanded aria-label="Collapse the workflows list" onClick={() => setListaAbierta(false)}><PanelTopClose /></Button>}
+            </span>}>
+            <FiltrosAplicados value={filtros} onChange={setFiltros} />
+            {lista.length === 0 ? (
+              <EmptyState icon={Search} title="No workflows found" detail="Try another code, description or type." accion={{ label: 'Clear filters', onClick: () => setFiltros({ categorias: [], q: '' }) }} className="py-6" />
+            ) : (
+              <ShowMore total={lista.length} limit={4} label="workflows" className="flex flex-col gap-2">
+                {(n) => lista.slice(0, n).map((w) => (
+                  <WorkflowCard key={w.id} wf={w} seleccionado={w.id === wf.id} estado={estadoWorkflow(w, progreso[w.id])} onElegir={() => { elegir(w.id); setQ(''); setListaAbierta(false) }} />
+                ))}
+              </ShowMore>
+            )}
+          </Panel>
+  )
+
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        {apilado && (listaAbierta ? workflows : (
+          <TiraLista titulo="Workflows" onAbrir={() => setListaAbierta(true)}>
+            {WORKFLOWS.map((w) => {
+              const e = estadoWorkflow(w, progreso[w.id])
+              return <ChipLista key={w.id} nombre={w.nombre} estado={{ nombre: e, tono: TONO_WORKFLOW[e] }} elegido={w.id === wf.id} onElegir={() => { elegir(w.id); setQ('') }} etiqueta={`${w.nombre}, ${e.toLowerCase()}`} />
+            })}
+          </TiraLista>
+        ))}
         <section aria-label={`${wf.nombre} workflow`} className={cn(TARJETA_PANEL, 'flex min-w-0 flex-1 flex-col')}>
           <header className="flex flex-wrap items-center gap-2 border-b border-line-soft px-4 py-3">
             <p className="text-dash-blue text-[12px] font-bold tracking-wide uppercase">{wf.nombre}</p>
@@ -397,29 +439,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
         </section>
 
         <aside aria-label="Workflows" className="flex w-full shrink-0 flex-col gap-4 lg:w-[311px]">
-          <Panel title={<>Workflows <Globo n={WORKFLOWS.length} texto={['workflow', 'workflows']} /></>} className={TITULO_PEGADO} bodyClassName="gap-2 pt-0" controls={<FilterMenu
-              label="Filter workflows" size="sm"
-              groups={[{
-                title: 'Workflow type', value: filtros.categorias, onChange: (v) => setFiltros((f) => ({ ...f, categorias: v as CategoriaWorkflow[] })),
-                options: CATEGORIAS_WORKFLOW.map((c) => {
-                  const n = WORKFLOWS.filter((w) => w.categoria === c).length
-                  return { value: c, count: n, disabled: n === 0 }
-                }),
-              }]}
-              search={{ label: 'Code or description', placeholder: 'e.g. TRIAGE or Social', value: filtros.q, onChange: (q) => setFiltros((f) => ({ ...f, q })) }}
-              result={`${lista.length} of ${WORKFLOWS.length} workflows`}
-              />}>
-            <FiltrosAplicados value={filtros} onChange={setFiltros} />
-            {lista.length === 0 ? (
-              <EmptyState icon={Search} title="No workflows found" detail="Try another code, description or type." accion={{ label: 'Clear filters', onClick: () => setFiltros({ categorias: [], q: '' }) }} className="py-6" />
-            ) : (
-              <ShowMore total={lista.length} limit={4} label="workflows" className="flex flex-col gap-2">
-                {(n) => lista.slice(0, n).map((w) => (
-                  <WorkflowCard key={w.id} wf={w} seleccionado={w.id === wf.id} estado={estadoWorkflow(w, progreso[w.id])} onElegir={() => { elegir(w.id); setQ('') }} />
-                ))}
-              </ShowMore>
-            )}
-          </Panel>
+          {!apilado && workflows}
           <WorkflowProgress wf={wf} progreso={estado} abierto={abierto} onPaso={(p) => { abrir(p); setOcultosPor((o) => ({ ...o, [wf.id]: ocultos.filter((x) => x !== p) })) }} />
           <TreatmentPlansCard onTreatmentPlan={onTreatmentPlan} onEstimado={onEstimado} />
         </aside>

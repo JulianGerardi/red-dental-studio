@@ -458,6 +458,14 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 - **Clinical Mode:** cabecera en dos filas, menús Select y View y tocar suma en el odontograma; ver
   `modulos/clinical-mode.md` (2026-12-09).
 
+- **Lista + editor: la lista se pliega** (2026-12-11, `PanelLista` de `settings/ListaEditor`: Fee schedules, Coverage
+  tables, Consents y Treatment plan). Un botón al lado del buscador la pliega en una tira de chips (nombre y estado)
+  arriba del editor, que gana todo el ancho; desde la tira se pasa de un ítem a otro con un toque y *List* vuelve a la
+  lista entera (buscador, filtros y ⋮). Debajo de 1024 arranca plegada; desde 1024, abierta. Una pantalla nueva con
+  lista y editor usa `PanelLista` + `ItemLista` + `GRILLA_LISTA_EDITOR` y lo trae sola. Detalle en
+  `modulos/settings-billing.md`. Una lista que no es un `PanelLista` (Workflows de Treatment) arma la tira con
+  `TiraLista` + `ChipLista`.
+
 - **Tablas con el dedo** (2026-12-11, recorrido de tablet con Julián: "pensá siempre que esto está pensado para la
   tablet"). Con `pointer: coarse`: la casilla de selección de `ui/data-table` se toca en 40 px (mide 16); y una tabla con `reorder` cambia la manija por *Move up* / *Move down* en el ⋮
   (`insurance.md`). El paginador (`Pagination`) con más de 7 páginas muestra la primera, la última y las vecinas de

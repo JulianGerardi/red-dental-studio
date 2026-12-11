@@ -494,3 +494,22 @@ Sin historia de Jira. Pedido de Julián: sumar la pantalla de red `/settings/fin
    confirmaciones de red, como en la pestaña).
 7. Anomalía de red: el vacío de esa tabla dice *No carriers found in the system.*; acá queda el de la pestaña.
 
+
+## Fee schedules y Coverage tables: la lista se pliega (2026-12-11)
+
+Pedido de Julián mirando el iPad ("hacé que se pueda reducir o colapsar, así ganamos más espacio; siempre se debe
+poder pasar entre las cards si está colapsada"; "mismo en coverage table"). Es de layout: sin comparativo de red.dev
+ni historia de Jira. La pieza es `PanelLista` (`settings/ListaEditor`), así que vale igual para Consents y para
+Treatment plan de Clinical Mode; la regla general está en el README (*Tablet táctil*).
+
+- Al lado del buscador hay un botón que **pliega la lista en una tira**, arriba del editor: un chip por fee schedule o
+  tabla (nombre y estado), que se desliza de costado con el fundido de `.tira-desliza`. El elegido queda resaltado y
+  centrado; tocar otro lo abre, sin desplegar nada.
+- El editor gana el ancho de la lista: a 1180, de 690 a 1050 px (la tabla de fees y la de rangos).
+- El botón *List* de la tira vuelve a la lista entera, con el buscador, el Filter (o Percentage / Copayment) y el ⋮ de
+  cada ítem, que en la tira no van. El filtro elegido se mantiene; la búsqueda se limpia al plegar (plegada no se ve y
+  dejaría la tira filtrada sin aviso).
+- **Debajo de 1024 arranca plegada**: antes la lista (hasta 620 px) iba entera arriba y el editor quedaba fuera de la
+  pantalla. Ahí, elegir un ítem de la lista abierta la vuelve a plegar. Desde 1024 arranca abierta. Lo que se elige a
+  mano se recuerda mientras dure la sesión, por lista.
+- Con el dedo los chips miden 40 px de alto y el botón 44.
