@@ -54,7 +54,8 @@ const ANCHO_BASE: Record<ColLedger, number> = {
   fecha: 84, codigo: 64, paciente: 120, tipo: 132, desc: 180, provider: 120, monto: 88, pendiente: 88, saldo: 96, credito: 136,
 }
 const OCULTAS_DE_ENTRADA: ColLedger[] = ['credito']
-/* En tablet arrancan ocultas también las secundarias, para que entren Amount y los saldos (README, Responsive, 2026-12-01). */
+/* En tablet (hasta 1279, con el iPad horizontal) arrancan ocultas también las secundarias, para que entren Amount y los
+   saldos (README, Responsive, 2026-12-01; ledger.md, 2026-12-11). */
 const OCULTAS_TABLET: ColLedger[] = [...OCULTAS_DE_ENTRADA, 'codigo', 'paciente', 'tipo', 'provider']
 
 /* Piso de cada columna: hasta acá pueden encoger para que la tabla entre
@@ -211,7 +212,7 @@ export default function Ledger() {
   const [pagina, setPagina] = useState(1)
   const [tamPagina, setTamPagina] = useState(10)
   const [expandidas, setExpandidas] = useState<string[]>([])
-  const [ocultas, setOcultas] = useState<ColLedger[]>(() => (window.matchMedia('(max-width: 1023px)').matches ? OCULTAS_TABLET : OCULTAS_DE_ENTRADA))
+  const [ocultas, setOcultas] = useState<ColLedger[]>(() => (window.matchMedia('(max-width: 1279px)').matches ? OCULTAS_TABLET : OCULTAS_DE_ENTRADA))
   const alternarCol = (id: ColLedger) =>
     setOcultas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const [enModal, setEnModal] = useState<Fila | null>(null)
@@ -222,6 +223,9 @@ export default function Ledger() {
   const [menuDe, setMenuDe] = useState<string | null>(null)
   const anchos = useAnchoColumnas<ColLedger>(ANCHO_BASE)
   const refVisible = useAnchoVisible<HTMLDivElement>()
+  /* Si la tabla no entra, el ⋮ queda fijo a la derecha con su línea, como en `ui/data-table` (ledger.md, 2026-12-11). */
+  const [desborda, setDesborda] = useState(false)
+  const fijo = desborda && 'sticky right-0 z-[1] -mr-4 w-14 self-stretch border-l border-line-row pr-4 pl-3'
 
   const alternarFila = (id: string) =>
     setExpandidas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
@@ -248,12 +252,23 @@ export default function Ledger() {
     if (fijada) {
       return { width: anchos.ancho(c.id), minWidth: anchos.ancho(c.id), flexGrow: 0, flexShrink: 0 }
     }
-    /* El piso nunca corta el encabezado. Cede en proporción a lo que tiene sobre su piso: todas llegan al piso juntas. */
+    /* El piso nunca corta el encabezado. Cede en proporción a lo que tiene sobre su piso: todas llegan al piso juntas.
+       × 1000: si los factores suman menos de 1, flex reparte sólo esa parte del sobrante y la tabla desborda (ledger.md, 2026-12-11). */
     const piso = Math.max(ANCHO_MINIMO[c.id], contenido[`${c.id}:enc`] ?? 0)
     const base = Math.max(piso, contenido[c.id] ?? anchos.ancho(c.id))
-    return { flex: `1 ${(base - piso) / base} ${base}px`, minWidth: piso }
+    return { flex: `1 ${(1000 * (base - piso)) / base} ${base}px`, minWidth: piso }
   }
   const columnasVisibles = COLUMNAS.filter((c) => !ocultas.includes(c.id))
+  useEffect(() => {
+    const el = refVisible.current
+    if (!el) return
+    const medir = () => setDesborda(el.scrollWidth > el.clientWidth + 1)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [refVisible, columnasVisibles.length])
 
   /* + la flecha de la fila (16 y su gap). */
   const anchoMinimo = columnasVisibles.reduce(
@@ -406,7 +421,7 @@ export default function Ledger() {
                     <ManijaResize id={c.id} label={c.label} estado={anchos} indice={i} />
                   </span>
                 ))}
-                <span className="relative w-7 shrink-0"><span className="sr-only">Actions</span></span>
+                <span className={cn('relative flex w-7 shrink-0 items-center', fijo && cn(fijo, 'bg-surface-alt'))}><span className="sr-only">Actions</span></span>
               </div>
 
               {filasPagina.length === 0 ? (
@@ -459,7 +474,11 @@ export default function Ledger() {
                       ))}
                       {/* El menú vive en un portal pero sus clics suben por React: se cortan acá para no abrir la fila. Las
                           teclas no: la fila ya ignora las que no son suyas, y cortarlas acá dejaba sin Escape al menú. */}
-                      <span className="flex w-7 shrink-0 justify-end" onClick={(e) => e.stopPropagation()}>
+                      <span
+                        className={cn('flex w-7 shrink-0 items-center justify-end', fijo && cn(fijo, '-my-3 transition-colors duration-700 group-hover/fila:bg-surface-muted',
+                          resaltada === m.id ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : 'bg-surface'))}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <AccionesFila m={m} onAplicar={() => setEnCredito(m)} onAbrirCaso={(caso) => abrirClinica({ caso })}
                           onOpenChange={(open) => setMenuDe(open ? m.id : null)} />
                       </span>
@@ -482,7 +501,7 @@ export default function Ledger() {
 
               {/* El pie de todas las tablas: "results", Rows per page y el paginador (tablas estandarizadas v2, 2026-11-24). */}
               <PieTabla
-                className="px-3 lg:mt-auto"
+                className="sticky left-0 w-[var(--tabla-visible,100%)] px-3 lg:mt-auto"
                 desde={filas.length ? (paginaActual - 1) * tamPagina + 1 : 0}
                 hasta={(paginaActual - 1) * tamPagina + filasPagina.length}
                 total={filas.length}

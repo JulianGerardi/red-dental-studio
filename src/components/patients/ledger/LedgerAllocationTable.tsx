@@ -25,6 +25,10 @@ export function LedgerAllocationTable({
 }) {
   const celda = 'flex min-w-0 items-center px-3'
   const derecha = 'justify-end text-right tabular-nums'
+  /* Debajo de 1024 la tabla no entra en el drawer: Applied y Balance quedan fijas a la derecha, con su línea, y el resto
+     scrollea por detrás (ledger.md, 2026-12-11). */
+  const fijaApplied = 'max-lg:sticky max-lg:right-[88px] max-lg:self-stretch max-lg:border-l max-lg:border-line-row'
+  const fijaBalance = 'max-lg:sticky max-lg:right-0 max-lg:self-stretch'
   return (
     <section aria-label="Ledger transactions" className="flex flex-col gap-3">
       <h2 className="text-sm font-bold text-ink">Ledger transactions</h2>
@@ -32,7 +36,9 @@ export function LedgerAllocationTable({
         <div className="min-w-[940px]">
           <div className={cn('grid bg-surface-alt py-2.5 text-[12px] font-semibold text-ink-muted', COLUMNAS)}>
             {['Txn date', 'Patient', 'Provider', 'Code', 'Description'].map((t) => <span key={t} className={celda}>{t}</span>)}
-            {['Charge', 'Other Credit', 'Guar Estimate', 'Applied', 'Balance'].map((t) => <span key={t} className={cn(celda, 'justify-end text-right')}>{t}</span>)}
+            {['Charge', 'Other Credit', 'Guar Estimate'].map((t) => <span key={t} className={cn(celda, 'justify-end text-right')}>{t}</span>)}
+            <span className={cn(celda, 'justify-end text-right max-lg:-my-2.5 max-lg:bg-surface-alt', fijaApplied)}>Applied</span>
+            <span className={cn(celda, 'justify-end text-right max-lg:-my-2.5 max-lg:bg-surface-alt', fijaBalance)}>Balance</span>
           </div>
 
           {cargando ? (
@@ -59,7 +65,7 @@ export function LedgerAllocationTable({
                   <span className={cn(celda, derecha, 'font-semibold text-ink')}>{moneda(c.cargo)}</span>
                   <span className={cn(celda, derecha)}>{moneda(c.otroCredito)}</span>
                   <span className={cn(celda, derecha)}>{moneda(c.guarantor)}</span>
-                  <span className={cn(celda, 'justify-end')}>
+                  <span className={cn(celda, 'justify-end max-lg:-my-1.5 max-lg:bg-surface', fijaApplied)}>
                     <input
                       value={aplicado[c.id] ?? ''}
                       onChange={(e) => onAplicado(c.id, limpiarImporte(e.target.value))}
@@ -73,7 +79,7 @@ export function LedgerAllocationTable({
                       )}
                     />
                   </span>
-                  <span className={cn(celda, derecha, 'font-semibold text-ink')}>{moneda(Math.max(c.guarantor - ap, 0))}</span>
+                  <span className={cn(celda, derecha, 'font-semibold text-ink max-lg:-my-1.5 max-lg:bg-surface', fijaBalance)}>{moneda(Math.max(c.guarantor - ap, 0))}</span>
                 </div>
               )
             })
