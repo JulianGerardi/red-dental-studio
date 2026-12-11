@@ -14,7 +14,7 @@ export function Breadcrumb({ items }: { items: Miga[] }) {
           {m.to ? (
             <Link
               to={m.to}
-              className="text-dash-blue rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+              className="text-dash-blue relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
             >
               {m.label}
             </Link>

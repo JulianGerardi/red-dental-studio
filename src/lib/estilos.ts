@@ -96,7 +96,8 @@ export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:
 /* La tabla chica que va adentro de una card, un popover o un drawer (Code / Procedure, Apply credit): 36 px. */
 export const TABLA_MINI_ENCABEZADO = 'flex h-9 items-center gap-3 bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted'
 export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink-soft'
-export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline'
+/* Con el dedo el link se toca en 36 px de alto; con padding y no ::after, que el truncate recorta (README, Tablet táctil). */
+export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline pointer-coarse:-my-2 pointer-coarse:py-2'
 
 /* Lienzo de los charts (Overview, Dental assessment, Intra/Extra oral): blanco con el punteado del frame, con tokens
    (clinical-mode.md, 2026-11-28). */

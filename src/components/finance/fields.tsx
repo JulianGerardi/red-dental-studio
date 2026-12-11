@@ -22,7 +22,7 @@ export function UnitField({
 }) {
   const id = useId()
   const cambiar = (n: number) => onChange(Math.max(min, Number.isFinite(n) ? n : min))
-  const flecha = 'flex size-6 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40'
+  const flecha = 'relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-0.5 flex size-6 pointer-coarse:size-8 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-40'
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={id}><FieldLabel required={required}>{label}</FieldLabel></label>
@@ -112,7 +112,7 @@ export function MoneyInput({
         onChange(limpio === '' ? null : Number(limpio))
       }}
       onBlur={() => setEditando(null)}
-      className={cn(control(invalid ? 'error' : undefined), 'h-8 px-2.5 text-right tabular-nums', comoTexto && !invalid && '-mr-2.5 h-7 w-[calc(100%+10px)] border-transparent bg-transparent shadow-none hover:border-line focus:border-dash-blue focus:bg-surface', className)}
+      className={cn(control(invalid ? 'error' : undefined), 'h-8 px-2.5 text-right tabular-nums', comoTexto && !invalid && '-mr-2.5 h-7 pointer-coarse:h-9 w-[calc(100%+10px)] border-transparent bg-transparent shadow-none hover:border-line focus:border-dash-blue focus:bg-surface', className)}
     />
   )
 }

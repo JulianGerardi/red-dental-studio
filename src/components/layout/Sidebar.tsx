@@ -269,7 +269,7 @@ export function SettingsItem({
           title="Settings"
           /* Colapsado el ícono va centrado en su caja de 32: sin esto quedaba
              corrido 8px a la izquierda del resto de la columna. */
-          className={cn('flex min-w-0 flex-1 items-center gap-3', !mostrarLabel && 'md:justify-center')}
+          className={cn('flex min-w-0 flex-1 items-center gap-3 self-stretch', !mostrarLabel && 'md:justify-center')}
         >
           <Settings className="size-4 shrink-0" />
           <span className={cn(mostrarLabel ? '' : 'md:hidden')}>Settings</span>

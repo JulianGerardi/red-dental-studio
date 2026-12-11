@@ -460,3 +460,9 @@ parte de los flotantes del 2026-12-09: se fueron `FlotantesTablet` del Topbar, e
 sólo `useModoTablet`) y `DockFlotantes fijo`. En tablet son las mismas pestañas del borde derecho que en escritorio y
 `<main>` y el Topbar recuperan el `sm:pr-6` que les reserva el lugar. El sidebar expandido que flota sigue igual.
 
+## Tablet: el ícono de Settings se toca entero (2026-12-11)
+
+Recorrido de tablet con Julián. Con el rail plegado, el link de Settings medía 32 × 16 px dentro de su caja de 32: un
+toque en el borde de arriba o de abajo del cuadrado no hacía nada. El link ahora ocupa la caja entera (`self-stretch`).
+*Review* del aviso de arriba (24 px de alto) suma área de toque (README, *Tablet táctil*).
+

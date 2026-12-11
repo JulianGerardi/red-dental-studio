@@ -480,6 +480,15 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   la ficha de un turno) usa `AREA_TOQUE`. El paginador (`Pagination`) pasa a botones de 36 px y el select de *Rows
   per page* a 36 de alto; la ✕ de `ui/search-input` y la del aviso (`ui/toaster`) suman área de toque. `TextField`
   acepta también `teclado="decimal"` (importes).
+- **Links con el dedo:** el nombre azul de una fila (`TABLA_LINK`) se toca en 36 px de alto, con padding y margen
+  negativo (el `truncate` recorta un `::after`); las migas (`ui/breadcrumb`) y *Review* del aviso de arriba suman área
+  de toque.
+- **Settings, recorrido con el dedo (2026-12-11):** las 21 pantallas entran a 820 y 1180 sin scroll de costado. Sumaron
+  área de toque el índice A–Z y las casillas de Billing profile e Insurance defaults, las flechas de los roles de un
+  empleado, la barra del editor de Consents, el switch *All permissions* de un rol y las flechas de los campos numéricos
+  de `finance/fields` (32 px); el precio editable de un fee schedule mide 36 de alto. Queda como está la ✕ de 24 px de
+  los chips (horarios de una Location, procedimientos de un consentimiento). Sin probar: subir una foto y el teclado en
+  pantalla sobre el pie de los drawers.
 - **Gestos de mouse que escriben datos** (arrastrar sobre el periodontograma): con el dedo no corren, porque el mismo
   gesto es el que desliza. Se filtra por `pointerType === 'mouse'` (clinical-mode.md, 2026-12-11).
 - **Grillas densas de una librería** (periodontograma): con `pointer: coarse` las celdas crecen y la grilla se desliza de
