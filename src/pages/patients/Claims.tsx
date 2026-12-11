@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { FileText, Plus, Trash2 } from 'lucide-react'
+import { Plus, ReceiptText, Trash2 } from 'lucide-react'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
@@ -72,7 +72,7 @@ export default function PatientClaims() {
                 onRowClick={abrir}
                 rowActions={puedeGestionar ? acciones : undefined}
                 pageSize={10}
-                empty={{ icon: FileText, title: 'No claims found.' }}
+                empty={{ icon: ReceiptText, title: 'No claims found.' }}
               />
             )}
           </div>

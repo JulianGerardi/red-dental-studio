@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FileText, Trash2 } from 'lucide-react'
+import { ReceiptText, Trash2 } from 'lucide-react'
 import { PageTitle } from '@/components/ui/page-title'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { Alert } from '@/components/ui/alert'
 import { SearchInput } from '@/components/ui/search-input'
 import { FilterMenu } from '@/components/ui/filter-menu'
-import { DateFilter, inRange, type DateRange } from '@/components/ui/date-filter'
+import { DateNav } from '@/components/ui/date-nav'
+import { inRange, type DateRange } from '@/components/ui/date-filter'
 import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { BorrarBorrador, PestanasBilling, PillClaim, RUTA_MANAGER, usePermisosClaims } from '@/components/claims/piezas'
 import { CONTENEDOR_PAGINA, TABLA_LINK } from '@/lib/estilos'
@@ -33,6 +34,7 @@ export default function BillingClaims() {
   const [borrando, setBorrando] = useState<Claim | null>(null)
 
   const deLaSede = useMemo(() => claims.filter((c) => c.sede === sede), [claims, sede])
+  const diasConClaims = useMemo(() => deLaSede.map((c) => new Date(`${c.creado}T00:00`)), [deLaSede])
   const aseguradoras = useMemo(() => [...new Set(deLaSede.map(carrier))].sort(), [deLaSede])
   const texto = q.trim().toLowerCase()
   const filas = deLaSede.filter((c) =>
@@ -81,10 +83,14 @@ export default function BillingClaims() {
             defaultSort={{ key: 'creado', dir: 'desc' }}
             rowActions={puedeGestionar ? acciones : undefined}
             pageSize={10}
-            toolbarStart={<SearchInput clearable value={q} onChange={setQ} placeholder="Search by patient or claim number" aria-label="Search claims" className="sm:w-[300px] sm:flex-none" />}
+            toolbarStart={<SearchInput clearable value={q} onChange={setQ} placeholder="Search by patient or claim number" aria-label="Search claims" className="max-sm:basis-full sm:w-[300px] sm:flex-none" />}
             actions={(
               <>
-                <DateFilter value={rango} onChange={setRango} label="Filter claims by created date" />
+                {/* La fecha de la app (Dashboard, Notifications): un día o un rango, con All dates y su ✕. */}
+                <DateNav
+                  rango value={rango?.from ?? null} hasta={rango?.to} onChange={(from, to) => setRango({ from, to: to ?? from })} onClear={() => setRango(null)}
+                  vacio="All dates" marked={diasConClaims} label="Filter claims by created date"
+                />
                 <FilterMenu
                   label="Filter claims"
                   groups={[
@@ -94,7 +100,7 @@ export default function BillingClaims() {
                 />
               </>
             )}
-            empty={{ icon: FileText, title: filtrando ? 'No claims match your filters.' : 'No claims found.' }}
+            empty={{ icon: ReceiptText, title: filtrando ? 'No claims match your filters.' : 'No claims found.' }}
           />
         )}
       </div>

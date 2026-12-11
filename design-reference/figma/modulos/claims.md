@@ -106,8 +106,10 @@ Código: `pages/BillingClaims.tsx`; `PestanasBilling` en `components/claims/piez
    `Read permission denied`; tampoco aparece el ítem `Claims` del menú del paciente (HU-01, regla 4).
 2. **Columnas de HU-13**, sin `Location`. `Patient` lleva a la ficha; `Number` y la fila abren el claim. Abierto desde
    acá, el claim lleva migas `Billing / Claims / …` y `Cancel`, `Back to claims` y `Delete draft` vuelven al manager.
-3. **Búsqueda** por paciente o número; **filtros** `Status` e `Insurance` en el `FilterMenu` y el rango de fechas con
-   `DateFilter`, sobre `Created`. HU-13 no dice sobre qué fecha: a confirmar.
+3. **Búsqueda** por paciente o número; **filtros** `Status` e `Insurance` en el `FilterMenu` y la fecha con `DateNav`,
+   la del Dashboard y Notifications (`rango`, `All dates` y su ✕; Julián, 2026-12-11: antes era `DateFilter`, que
+   ninguna otra pantalla usa), sobre `Created`. HU-13 no dice sobre qué fecha: a confirmar. En el celular la búsqueda
+   ocupa su fila y la fecha y `Filter` bajan a la siguiente.
 4. **Orden por columna: pieza nueva en `DataTable`** (`sortValue` por columna y `defaultSort`), porque HU-13 lo pide y
    ninguna tabla de la app ordenaba. El título es un botón con `aria-sort` y **sólo la columna ordenada muestra su
    flecha** (Julián, 2026-12-11: sin flechas al lado de cada título); arranca por `Created`, lo más nuevo arriba. Es
@@ -121,5 +123,7 @@ Código: `pages/BillingClaims.tsx`; `PestanasBilling` en `components/claims/piez
    borde). Un claim generado no tiene acciones: su ⋮ dice `No actions available`. Los anchos de las columnas están
    ajustados para que la tabla entre sin scroll: el manager desde 1260 px y el listado del paciente a 1440 px con el
    panel abierto. Más angosto, la tabla scrollea con `Actions` fija, como todas.
-8. **Datos de prueba**: los claims de otros pacientes usan pacientes de la app (Marco Rivera, Sofia Chen…). Abril tiene
+8. **Ícono de Claims: `ReceiptText`** en el menú del paciente y en los vacíos de los dos listados (Julián, 2026-12-11:
+   `FileText` se confundía con Documents).
+9. **Datos de prueba**: los claims de otros pacientes usan pacientes de la app (Marco Rivera, Sofia Chen…). Abril tiene
    once (se ve la paginación); Bayside Dental, dos, en sólo lectura (sin tacho); Riverside Care no entra.
