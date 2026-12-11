@@ -288,3 +288,17 @@ La `DateNav` suma `rango` (sólo Notifications; Dashboard y Scheduling no cambia
 4. **Today** vuelve a un solo día, hoy, y pinta el bloque de azul. Con rango el bloque no va azul.
 5. **Vacío:** vuelve a *No notifications on these dates* / *No unread notifications on these dates* y *Clear dates*.
 6. Sin atajos (*Last 7 days*…): no se pidieron. Los días que vienen se pueden elegir, como en la `DateNav` del Dashboard.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 px con toque real. Entra sin scroll de costado; la fila entera es un botón
+de 70 px que lleva a su destino, y la campana abre el mismo listado en un panel de 360 px con *View all notifications*.
+
+1. **El ojo *Mark as read / unread* no se veía.** Aparecía con hover: en la tablet el botón estaba (y funcionaba) pero
+   invisible. Ahora se oculta sólo con mouse (`sm:pointer-fine:opacity-0`); con el dedo queda siempre a la vista.
+2. **La pestaña *Unread* quedaba velada al filtrar por fecha.** Al pasar de "Inbox · 40" a "Inbox · 2" la tira se
+   achicaba, pero la capa de la activa conservaba el ancho anterior y la tira se creía desbordada. Se corrigió en
+   `lib/movimiento` (README, *Tablet táctil*), para todas las pestañas de la app.
+3. **Calendario del filtro:** flechas de mes y año con área de toque.
+
+Queda como está: *Mark all as read* marca lo que se ve con el filtro puesto (con una fecha elegida, sólo ese día).

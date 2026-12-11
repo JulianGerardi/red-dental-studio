@@ -489,6 +489,12 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   de `finance/fields` (32 px); el precio editable de un fee schedule mide 36 de alto. Queda como está la ✕ de 24 px de
   los chips (horarios de una Location, procedimientos de un consentimiento). Sin probar: subir una foto y el teclado en
   pantalla sobre el pie de los drawers.
+- **Nada que sólo aparezca con hover:** una acción que se muestra al pasar el mouse se oculta sólo con `pointer-fine`;
+  con el dedo queda a la vista (el ojo *Mark as read* de Notifications era invisible en la tablet).
+- **La capa de la pestaña activa mide por sus ítems** (`lib/movimiento`, `useCajas`): tomaba el `scrollWidth` de la
+  tira, donde cuenta ella misma, y no volvía a achicarse; al acortarse una etiqueta (un contador que baja) la tira
+  creía que desbordaba y velaba la última pestaña.
+- **Calendario (`ui/date-picker`):** las flechas de mes y año suman área de toque (32 × 36) y el año editable mide 34.
 - **Gestos de mouse que escriben datos** (arrastrar sobre el periodontograma): con el dedo no corren, porque el mismo
   gesto es el que desliza. Se filtra por `pointerType === 'mouse'` (clinical-mode.md, 2026-12-11).
 - **Grillas densas de una librería** (periodontograma): con `pointer: coarse` las celdas crecen y la grilla se desliza de

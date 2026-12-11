@@ -155,11 +155,16 @@ function useCajas(ref: RefObject<HTMLElement | null>, selector: string, clave: u
     const cont = ref.current
     if (!cont) return
     const items = () => [...cont.querySelectorAll<HTMLElement>(selector)]
-    const actualizar = () => setMedidas({
-      cajas: items().map((el) => ({ ...medir(cont, el), r: getComputedStyle(el).borderRadius })),
-      ancho: cont.scrollWidth,
-      alto: cont.scrollHeight,
-    })
+    /* El tamaño sale de los ítems y no del scrollWidth: ahí cuenta la propia capa, que no volvía a achicarse (README, Tablet táctil). */
+    const actualizar = () => {
+      const cajas = items().map((el) => ({ ...medir(cont, el), r: getComputedStyle(el).borderRadius }))
+      const e = getComputedStyle(cont)
+      setMedidas({
+        cajas,
+        ancho: Math.max(cont.clientWidth, ...cajas.map((k) => Math.ceil(k.x + k.w + parseFloat(e.paddingRight)))),
+        alto: Math.max(cont.clientHeight, ...cajas.map((k) => Math.ceil(k.y + k.h + parseFloat(e.paddingBottom)))),
+      })
+    }
     actualizar()
     const ro = new ResizeObserver(actualizar)
     ro.observe(cont)

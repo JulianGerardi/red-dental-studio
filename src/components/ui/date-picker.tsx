@@ -185,7 +185,7 @@ export function AnioEditable({ month, onMonthChange, tope }: { month: Date; onMo
       }}
       onBlur={() => setTexto(String(anio))}
       onFocus={(e) => e.target.select()}
-      className="w-[52px] rounded-md border border-transparent px-1.5 py-0.5 text-center text-sm font-medium tabular-nums hover:border-line focus:border-dash-blue focus:outline-none"
+      className="w-[52px] rounded-md border border-transparent px-1.5 py-0.5 pointer-coarse:py-1.5 text-center text-sm font-medium tabular-nums hover:border-line focus:border-dash-blue focus:outline-none"
     />
   )
 }
@@ -285,7 +285,7 @@ export function NavBtn({
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={cn(
-        'border-input hover:bg-surface-muted hover:text-ink inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
+        'border-input hover:bg-surface-muted hover:text-ink relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[3px] pointer-coarse:after:-inset-y-[5px] inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
         hidden && 'invisible',
       )}
     >

@@ -83,14 +83,14 @@ export function CoachMark({
               <button
                 type="button" aria-label={plegado ? 'Expand the explanation' : 'Collapse the explanation'}
                 aria-expanded={!plegado} onClick={() => setPlegado((v) => !v)}
-                className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:mx-1 flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
               >
                 <ChevronDown className={`size-3.5 transition-transform ${plegado ? '' : 'rotate-180'}`} />
               </button>
               <ConNombre nombre="Close">
                 <button
                   type="button" aria-label="Close the explanation" onClick={onClose}
-                  className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                  className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:mx-1 flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
                 >
                   <X className="size-3.5" />
                 </button>
