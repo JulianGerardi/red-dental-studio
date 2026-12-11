@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown, GripVertical, MoveHorizontal, RotateCw, Search, SearchX, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, GripVertical, MoveHorizontal, RotateCw, Search, SearchX, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
@@ -345,7 +345,8 @@ export function DataTable<T>({
                 {c.sortValue ? (
                   <button type="button" onClick={() => ordenarPor(c.key)} className="-mx-1 inline-flex min-w-0 items-center gap-1 rounded px-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue">
                     <span className="truncate">{c.header}</span>
-                    {orden?.key !== c.key ? <ChevronsUpDown aria-hidden className="size-3 shrink-0 text-ink-faint" /> : orden.dir === 'asc' ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : <ArrowDown aria-hidden className="size-3 shrink-0" />}
+                    {/* Sólo la columna ordenada lleva flecha (Julián, 2026-12-11). */}
+                    {orden?.key === c.key && (orden.dir === 'asc' ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : <ArrowDown aria-hidden className="size-3 shrink-0" />)}
                   </button>
                 ) : <span className="truncate">{c.header}</span>}
                 {c.headerInfo && <InfoTip title={c.header} className="ml-0.5 [&>svg]:size-3.5">{c.headerInfo}</InfoTip>}
