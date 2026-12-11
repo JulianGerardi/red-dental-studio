@@ -5,6 +5,21 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-11
 
+### Tablet: recorrido de toda la app con el dedo ([#379](https://github.com/JulianGerardi/red-dental-studio/pull/379))
+- Cada pantalla probada a 820 y 1180 px con toque. Con mouse nada cambia. Reglas en `figma/README.md` (*Tablet táctil*)
+  y el detalle en cada `modulos/<módulo>.md` (2026-12-11).
+- `lib/estilos`: `AREA_TOQUE` agranda el área tocable sólo con `pointer: coarse`; usalo en todo control de menos de
+  36 px. `TABLA_LINK` ya mide 36 de alto con el dedo.
+- `TextField teclado` (`email | tel | numeric | decimal`) pone el `inputMode`: va en todo campo de mail, teléfono o número.
+- `DataTable reorder` con el dedo: sin manija, el orden se cambia con *Move up* / *Move down* del ⋮. Casilla de
+  selección de 40 px. `Pagination` en ventana (1 … 4 5 6 … 30) con más de 7 páginas.
+- `ui/drawer`: con toque o lápiz no cierra al tocar afuera (✕, Cancel o Escape); con mouse sí.
+- `ui/tabs` y `lib/movimiento`: la capa de la activa mide por sus ítems; la última pestaña ya no queda velada.
+- Ledger y Billing: columnas secundarias ocultas hasta 1279 px y el ⋮ fijo a la derecha.
+- Scheduling: nombre del turno en dos renglones con el dedo, horas fijas al deslizar y Month sin scroll de costado.
+- Periodontal: el arrastre que carga PD es sólo del mouse; con toque, celdas de 28 × 32 y scroll de la página.
+- Regla nueva: nada que sólo aparezca con hover (se oculta con `pointer-fine`); el ojo de Notifications era invisible.
+
 ### Claims: fecha del Dashboard en el Claims Manager e ícono propio ([#378](https://github.com/JulianGerardi/red-dental-studio/pull/378))
 - El filtro de fecha de `/billing/claims` pasa de `DateFilter` a `DateNav` (`rango`, `vacio="All dates"`, `onClear`), como
   Dashboard y Notifications. `ui/date-filter` ya no lo usa ninguna pantalla: para filtrar por fecha, `ui/date-nav`.
