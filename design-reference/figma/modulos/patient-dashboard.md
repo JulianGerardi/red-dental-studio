@@ -701,16 +701,18 @@ El paginador de Documents con la clínica Abril (30 páginas) se salía de la ta
 costado: ahora es una ventana de páginas (README, mismo punto).
 
 
-## Tablet: General y Contact al lado del nombre (2026-12-11)
+## Tablet: General y Contact debajo del nombre, lado a lado (2026-12-11)
 
 Pedido de Julián ("el patient information en tablet no me gusta como se ve, buscá otra manera"). Es de layout: sale
 del design system, sin comparativo de red.dev ni historia de Jira. Revisa lo del 2026-11-20 sólo para tablet
-(768 a 1023): el botón *Patient information* escondía los dos bloques y, abierto, los apilaba a todo el ancho con mucho
-aire, empujando el contenido.
+(768 a 1023): el botón *Patient information* escondía los dos bloques y, abierto, los mostraba debajo de las
+pestañas, entre el menú y el contenido.
 
-- **General y Contact van a la derecha del nombre, siempre a la vista**, cada uno con su lápiz. `InfoBlock compacto`:
-  rótulo y valor en el mismo renglón, sin ícono; el mail lleva la columna más ancha (2fr / 3fr) y un valor que no entra
-  se corta con "…" y `title`. Mismos datos, mismos textos y mismas acciones.
-- El panel mide lo mismo que antes cerrado (233 px a 820): no se suma alto y no hay nada que abrir.
+- **General y Contact van debajo del nombre, lado a lado y siempre a la vista**, antes de *Start encounter* y de las
+  pestañas, cada uno con su lápiz. `InfoBlock enRenglon`: ícono, rótulo y valor en el mismo renglón; un valor que no
+  entra se corta con "…" y `title`. Mismos datos, mismos textos y mismas acciones.
+- El panel pasa de 233 a 358 px a 820: suma 125 px y no hay nada que abrir.
 - El lápiz suma área de toque (38 px con el dedo; mide 14).
 - En celular (debajo de 768) sigue el botón *Patient information*; desde 1024 sigue la columna del costado.
+- **Primera prueba, descartada el mismo día:** los dos bloques a la derecha del nombre, en la misma fila, sin sumar
+  alto. Julián: "muy junto todo" (el mail se cortaba y los renglones quedaban apretados).

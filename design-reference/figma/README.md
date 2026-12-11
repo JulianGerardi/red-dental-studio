@@ -463,7 +463,8 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   arriba del editor, que gana todo el ancho; desde la tira se pasa de un ítem a otro con un toque y *List* vuelve a la
   lista entera (buscador, filtros y ⋮). Debajo de 1024 arranca plegada; desde 1024, abierta. Una pantalla nueva con
   lista y editor usa `PanelLista` + `ItemLista` + `GRILLA_LISTA_EDITOR` y lo trae sola. Detalle en
-  `modulos/settings-billing.md`.
+  `modulos/settings-billing.md`. Una lista que no es un `PanelLista` (Workflows de Treatment) arma la tira con
+  `TiraLista` + `ChipLista`.
 
 - **Tablas con el dedo** (2026-12-11, recorrido de tablet con Julián: "pensá siempre que esto está pensado para la
   tablet"). Con `pointer: coarse`: la casilla de selección de `ui/data-table` se toca en 40 px (mide 16); y una tabla con `reorder` cambia la manija por *Move up* / *Move down* en el ⋮

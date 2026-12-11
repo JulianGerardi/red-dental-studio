@@ -5851,3 +5851,17 @@ caso, y cambiar eran tres toques (abrir, buscar la fecha, elegir).
   están en la lista abierta.
 
 **A validar con odontólogos:** si con muchos casos (11 en el mock) la tira alcanza o terminan abriendo siempre la lista.
+
+## Treatment: Workflows arriba, en una tira (2026-12-11)
+
+Pedido de Julián ("el treatment en el clinical mode quedó mal y poco intuitivo, arreglalo"). Debajo de 1024 la columna
+de la derecha (Workflows, Progress, Treatment plans) caía debajo del formulario: con Triage abierto, la lista de
+workflows quedaba a ~1500 px y no había forma de saber que existían otros ni de cambiar sin bajar hasta el fondo.
+
+- Debajo de 1024, **Workflows va arriba del formulario, plegado en una tira** (`TiraLista` + `ChipLista` de
+  `settings/ListaEditor`, la misma de Treatment plan): un chip por workflow con su estado (*Not started*, *In
+  progress*, *Completed*, los de Progress). El elegido queda resaltado; tocar otro cambia el formulario.
+- *List* abre el panel de siempre en ese lugar (Filter, la categoría, la fecha y el ⋮ de cada workflow); elegir uno, o
+  el botón al lado de Filter, lo vuelve a plegar.
+- La tira muestra siempre los seis: el filtro sólo vale para la lista abierta, donde se ve aplicado.
+- Progress y Treatment plans siguen debajo del formulario. Desde 1024 no cambia nada.

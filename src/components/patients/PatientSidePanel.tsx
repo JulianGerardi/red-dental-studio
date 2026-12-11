@@ -85,18 +85,18 @@ export function InfoBlock({
   items,
   onEdit,
   className,
-  compacto,
+  enRenglon,
 }: {
   title: string
   items: { icon: LucideIcon; label: string; value: string }[]
   onEdit: () => void
   className?: string
-  /** Rótulo y valor en el mismo renglón, sin ícono: la ficha en tablet, al lado del nombre (patient-dashboard.md, 2026-12-11). */
-  compacto?: boolean
+  /** Rótulo y valor en el mismo renglón: la ficha en tablet, los dos bloques lado a lado (patient-dashboard.md, 2026-12-11). */
+  enRenglon?: boolean
 }) {
   return (
     <div className={cn('mt-5', className)}>
-      <div className={cn('flex items-center justify-between border-b border-line', compacto ? 'pb-1' : 'pb-1.5')}>
+      <div className="flex items-center justify-between border-b border-line pb-1.5">
         <span className="text-[13px] font-semibold text-ink">{title}</span>
         <button
           type="button"
@@ -107,10 +107,10 @@ export function InfoBlock({
           <Pencil className="size-3.5" />
         </button>
       </div>
-      <dl className={cn('flex flex-col', compacto ? 'mt-1.5 gap-0.5' : 'mt-3 gap-3')}>
-        {items.map(({ icon: Icon, label, value }) => compacto ? (
-          <div key={label} className="flex items-baseline gap-2">
-            <dt className={cn(ROTULO_DATO, 'w-14 shrink-0')}>{label}</dt>
+      <dl className={cn('flex flex-col', enRenglon ? 'mt-3 gap-2.5' : 'mt-3 gap-3')}>
+        {items.map(({ icon: Icon, label, value }) => enRenglon ? (
+          <div key={label} className="flex items-center gap-3">
+            <dt className={cn(ROTULO_DATO, 'flex w-24 shrink-0 items-center gap-2')}><Icon className={ICONO_DATO} /> {label}</dt>
             <dd className="min-w-0 truncate text-[13px] text-ink" title={value}>{value}</dd>
           </div>
         ) : (
@@ -240,18 +240,19 @@ export function PatientSidePanel({
             />
           ))}
         </div>
-        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 md:max-lg:flex-1 lg:items-center', colapsado && 'lg:hidden')}>
+        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
           <p className="max-w-full truncate text-lg font-bold text-ink">{name}</p>
           <Pill tone="success">
             Active
           </Pill>
           <p className="text-[11px] text-ink-muted">50 years</p>
         </div>
-        {/* Tablet: General y Contact al lado del nombre, siempre a la vista (patient-dashboard.md, 2026-12-11). */}
-        <div className="hidden w-[27rem] max-w-[64%] shrink-0 grid-cols-[2fr_3fr] gap-x-4 md:max-lg:grid">
-          <InfoBlock compacto className="mt-0" title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
-          <InfoBlock compacto className="mt-0" title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
-        </div>
+      </div>
+
+      {/* Tablet: General y Contact lado a lado debajo del nombre, siempre a la vista (patient-dashboard.md, 2026-12-11). */}
+      <div className="mt-4 mb-4 hidden grid-cols-2 gap-x-8 md:max-lg:grid">
+        <InfoBlock enRenglon className="mt-0" title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
+        <InfoBlock enRenglon className="mt-0" title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
       </div>
 
       <div className={cn('aparecer mt-3 flex flex-col gap-2 sm:flex-row sm:max-lg:*:min-w-0 sm:max-lg:*:flex-1 lg:flex-col', colapsado && 'lg:hidden')}>
