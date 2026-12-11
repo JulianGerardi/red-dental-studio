@@ -460,7 +460,9 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 
 - **Tablas con el dedo** (2026-12-11, recorrido de tablet con Julián: "pensá siempre que esto está pensado para la
   tablet"). Con `pointer: coarse`: la casilla de selección de `ui/data-table` se toca en 40 px (mide 16); y una tabla con `reorder` cambia la manija por *Move up* / *Move down* en el ⋮
-  (`insurance.md`). **Pendiente:** el texto cortado con "…" no se puede leer entero sin mouse (no hay tooltip). Pasarlo a
+  (`insurance.md`). El paginador (`Pagination`) con más de 7 páginas muestra la primera, la última y las vecinas de
+  la actual con "…" (*1 … 4 5 6 … 30*): con la carga de Abril listaba las 30 y se salía 348 px de la tabla a 820. Vale
+  en todos los anchos. **Pendiente:** el texto cortado con "…" no se puede leer entero sin mouse (no hay tooltip). Pasarlo a
   dos renglones rompe la medición de *tablas parejas* (`anchoContenido` mide el texto ya partido y angosta la columna):
   se probó y se deshizo. Lo que no se puede probar con toque emulado (un iPad real) se anota en el `.md` del módulo.
 

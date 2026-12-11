@@ -10,6 +10,13 @@ export function Pagination({
 }) {
   if (paginas < 2) return null
   const mover = (delta: number) => onChange(Math.min(paginas, Math.max(1, pagina + delta)))
+  /* Con más de 7 páginas: la primera, la última y las vecinas de la actual, con "…" en el medio; si no, la fila de
+     números se sale de la tabla en tablet (README, Tablet táctil, 2026-12-11). */
+  const centro = Math.min(Math.max(pagina, 3), paginas - 2)
+  const numeros: (number | '…')[] = paginas <= 7
+    ? Array.from({ length: paginas }, (_, i) => i + 1)
+    : ([1, centro > 3 ? '…' : 2, centro - 1, centro, centro + 1, centro < paginas - 2 ? '…' : paginas - 1, paginas] as (number | '…')[])
+        .filter((p, k, l) => p === '…' || l.indexOf(p) === k)
 
   return (
     <div className="flex items-center gap-1">
@@ -22,7 +29,9 @@ export function Pagination({
       >
         <ChevronLeft className="size-4" />
       </button>
-      {Array.from({ length: paginas }, (_, i) => i + 1).map((p) => (
+      {numeros.map((p, i) => p === '…' ? (
+        <span key={`hueco-${i}`} aria-hidden className="flex size-7 items-center justify-center text-xs font-semibold text-ink-muted">…</span>
+      ) : (
         <button
           key={p}
           type="button"

@@ -696,3 +696,7 @@ Recorrido de tablet con Julián. En Documents todo pasa por elegir filas y tocar
 el dedo: en `ui/data-table` ahora se toca en 40 con `pointer: coarse` (README, *Tablet táctil · Tablas con el dedo*). Con
 mouse nada cambia. **Pendiente:** los nombres largos se cortan con "…" y en tablet no hay tooltip para leerlos enteros;
 la salida de dos renglones se probó y se deshizo (rompe el reparto de columnas). Ver la nota del README.
+
+El paginador de Documents con la clínica Abril (30 páginas) se salía de la tabla en tablet y obligaba a deslizarla de
+costado: ahora es una ventana de páginas (README, mismo punto).
+
