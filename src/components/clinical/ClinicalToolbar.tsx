@@ -1,9 +1,19 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { ClipboardList, LayoutDashboard, Stethoscope } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { useMedia } from '@/lib/media'
 import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { CapaActiva } from '@/lib/movimiento'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
+
+const SECCIONES = [
+  { value: 'overview', label: 'Overview', Icono: LayoutDashboard },
+  { value: 'exams', label: 'Exams', Icono: Stethoscope },
+  { value: 'records', label: 'Records', Icono: ClipboardList },
+] as const
 
 /* Botonera de Clinical Mode. Las pestañas son las de siempre; el switch Overview / Exams / Records (ui/tabs) vuelve al
    overview o al último examen o registro abierto (clinical-mode.md, 2026-11-28). */
@@ -22,10 +32,40 @@ export function ClinicalToolbar({
   const items: readonly Pestana[] = juego.current === 'records' ? REGISTROS : EXAMENES
   const tira = useRef<HTMLDivElement>(null)
   useTiraDeslizable(tira, '[aria-current="page"]', pestana)
+  /* Celular: Overview / Exams / Records bajan a una barra fija al pie, al alcance del pulgar, y arriba queda sólo la
+     tira de exámenes o registros (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
+  /* Los avisos (ui/toaster) suben por encima de la barra. */
+  useEffect(() => {
+    if (!movil) return
+    document.documentElement.style.setProperty('--barra-inferior', 'calc(5rem + env(safe-area-inset-bottom))')
+    return () => { document.documentElement.style.removeProperty('--barra-inferior') }
+  }, [movil])
+  const seccion = enOverview ? 'overview' : juego.current
+  const ir = (j: 'overview' | 'exams' | 'records') => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))
 
   return (
     <div className="flex items-center gap-[10.64px]">
-      <Tabs
+      {movil ? createPortal(
+        <nav aria-label="Clinical sections" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur">
+          <ul className="grid auto-cols-fr grid-flow-col">
+            {SECCIONES.filter((s) => s.value !== 'overview' || onOverview).map(({ value, label, Icono }) => {
+              const activa = value === seccion
+              return (
+                <li key={value}>
+                  <button type="button" onClick={() => ir(value)} aria-current={activa ? 'page' : undefined}
+                    className={cn('flex h-16 w-full flex-col-reverse items-center justify-center gap-0.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue', activa ? 'font-bold text-dash-blue' : 'font-medium text-ink-muted')}>
+                    <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activa && 'opacity-0')} />
+                    {label}
+                    <Icono aria-hidden className="mb-0.5 size-5" strokeWidth={activa ? 2.25 : 2} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>,
+        document.body,
+      ) : <Tabs
         size="md"
         aria-label="Clinical sections"
         tabs={[
@@ -33,10 +73,10 @@ export function ClinicalToolbar({
           { value: 'exams' as const, label: 'Exams', className: 'rounded-lg' },
           { value: 'records' as const, label: 'Records', className: 'rounded-lg' },
         ]}
-        value={enOverview ? 'overview' : juego.current}
-        onChange={(j) => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))}
+        value={seccion}
+        onChange={ir}
         className="shrink-0 p-0"
-      />
+      />}
 
       {/* Las opciones del switch y las pestañas miden lo mismo: 32 px, radio 8 y letra de 12 px; en desktop las pestañas
           se reparten el ancho hasta el borde de la card, en angosto scrollean (clinical-mode.md, 2026-11-28). */}

@@ -9,7 +9,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from '@/lib/utils'
 import { BOTON_ENCUENTRO, MOTIVOS_CANCELACION, NOMBRE_ESTADO, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
 import { SelectField } from '@/components/patients/form'
-import { AREA_TOQUE, BOTON_EXPANDIBLE, CAJA_ICONO, SELECCIONADO } from '@/lib/estilos'
+import { AREA_TOQUE, BOTON_EXPANDIBLE, CAJA_ICONO, HOJA_CELULAR, SELECCIONADO } from '@/lib/estilos'
+import { AgarreHoja } from '@/components/ui/agarre-hoja'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
 import { ENCUENTRO_HOY } from '@/data/historial'
@@ -51,6 +53,8 @@ export function Flotante({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const left = Math.max(12, Math.min(ancla.left, window.innerWidth - ancho - 12))
+  /* Celular: hoja desde abajo (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
 
   useEffect(() => {
     const fuera = (e: MouseEvent) => {
@@ -70,10 +74,11 @@ export function Flotante({
       ref={ref}
       role="dialog"
       aria-label={titulo}
-      style={{ left, top: ancla.bottom + 6, width: ancho }}
-      className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] fixed z-50 rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+      style={movil ? undefined : { left, top: ancla.bottom + 6, width: ancho }}
+      className={movil ? cn(HOJA_CELULAR, 'px-5') : 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] fixed z-50 rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
     >
-      <p className="text-[13px] font-bold text-ink">{titulo}</p>
+      {movil && <AgarreHoja />}
+      <p className={cn('font-bold text-ink', movil ? 'text-[15px]' : 'text-[13px]')}>{titulo}</p>
       {children}
     </div>,
     document.body,
@@ -283,9 +288,14 @@ export function ClinicalTopBar({
   const [flot, setFlot] = useState<Flot | null>(null)
   const [items, setItems] = useState(ITEMS_INICIALES)
   const tablet = useModoTablet()
+  /* Celular: paciente y encuentro en una fila, las constantes con CC / TR y los contadores en una tira que se desliza
+     (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
+  const tira = useRef<HTMLSpanElement>(null)
+  useTiraDeslizable(tira, '[aria-expanded="true"]', movil)
   /* Con la barra partida en dos filas: el encuentro con el paciente y CC / TR con los contadores (clinical-mode.md, 2026-12-10). */
   const partida = useMedia('(max-width: 1419px)')
-  const contadores = tablet ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
+  const contadores = tablet || movil ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
   const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [nota, setNota] = useState(false)
   /* Complete Encounter cierra el encuentro y ofrece firmar la Clinical Note (Figma 4540:27072). Si el turno tiene
@@ -314,7 +324,7 @@ export function ClinicalTopBar({
           setFlot(on ? null : { tipo: 'contador', c, rect: e.currentTarget.getBoundingClientRect() })
         }
         className={cn(
-          buttonClasses({ variant: 'secondary', size: 'sm' }), 'rounded-lg',
+          buttonClasses({ variant: 'secondary', size: 'sm' }), 'shrink-0 rounded-lg',
           on && SELECCIONADO,
         )}
       >
@@ -375,19 +385,21 @@ export function ClinicalTopBar({
   return (
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
-    <div className="relative flex flex-wrap items-center gap-3 min-[1420px]:flex-nowrap">
+    <div className="relative flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-3 min-[1420px]:flex-nowrap">
       {/* Tablet: Exit en un botón de ícono y el paciente con sus constantes en dos líneas; la barra entra en una fila
           (clinical-mode.md, 2026-12-09). */}
-      {tablet ? (
+      {tablet || movil ? (
         <>
           <Link to={volverA} aria-label="Exit Clinical Mode" className={buttonClasses({ variant: 'secondary', size: 'lg', iconOnly: true, className: 'rounded-lg' })}>
             <ChevronLeft />
           </Link>
           <dl className="flex min-w-0 flex-1 flex-col gap-0.5">
             <dt className="sr-only">Patient</dt>
-            <dd className="truncate text-[15px] leading-tight font-semibold text-ink">{paciente}</dd>
-            <dt className="sr-only">Age, sex, height and weight</dt>
-            <dd className="truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+            <dd className={cn('text-[15px] leading-tight font-semibold text-ink', movil ? 'line-clamp-2' : 'truncate')}>{paciente}</dd>
+            {!movil && <>
+              <dt className="sr-only">Age, sex, height and weight</dt>
+              <dd className="truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+            </>}
           </dl>
         </>
       ) : (
@@ -418,12 +430,19 @@ export function ClinicalTopBar({
       <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
       {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
-      <span className="flex items-center gap-1.5 max-md:flex-wrap max-[1419px]:order-last max-[1419px]:w-full">
+      {movil && (
+        <dl className="order-1 flex w-full items-center gap-2">
+          <dt className="sr-only">Age, sex, height and weight</dt>
+          <dd className="min-w-0 flex-1 truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+          <dd className="flex shrink-0 items-center gap-2">{pastillas}</dd>
+        </dl>
+      )}
+      <span ref={tira} className={cn('flex items-center gap-1.5 max-[1419px]:order-last max-[1419px]:w-full', movil && 'tira-desliza overflow-x-auto px-0.5 py-1')}>
         {contadores.map(contadorBoton)}
-        {partida && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
+        {partida && !movil && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
       </span>
 
-      <span className="flex items-center gap-3 max-md:w-full max-md:flex-wrap md:ml-auto">
+      <span className="flex shrink-0 items-center gap-3 md:ml-auto">
         {!partida && <span className="flex shrink-0 items-center gap-2">{pastillas}</span>}
         {/* El mismo botón que la ficha del paciente (BotonEncuentro), como red.dev. */}
         <BotonEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />

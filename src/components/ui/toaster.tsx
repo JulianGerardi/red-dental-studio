@@ -13,7 +13,9 @@ export function Toaster() {
       duration={3200}
       /* unstyled y sin clases en el wrapper: cada toast se dibuja con
          toast.custom, así que si sonner también pinta queda doble fondo. */
-      toastOptions={{ unstyled: true, classNames: { toast: 'w-[360px]' } }}
+      toastOptions={{ unstyled: true, classNames: { toast: 'w-[360px] max-w-full' } }}
+      /* Celular: si la pantalla tiene barra fija al pie (Clinical Mode), el aviso sube por encima (README, Responsive · celular). */
+      mobileOffset={{ bottom: 'var(--barra-inferior, 16px)', left: 12, right: 12 }}
     />
   )
 }

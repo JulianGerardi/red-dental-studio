@@ -615,6 +615,16 @@ body { font-family: var(--font-sans); }
   to   { transform: translateX(24px); opacity: 0; }
 }
 
+/* Celular: lo que colgaba de un botón sube desde abajo como hoja, con el fondo oscurecido (README, Responsive · celular). */
+@keyframes hoja-sube {
+  from { transform: translateY(100%); }
+}
+.hoja-celular {
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.2);
+  animation: hoja-sube var(--duracion-lenta) var(--ease-fluido);
+}
+@media (prefers-reduced-motion: reduce) { .hoja-celular { animation: none; } }
+
 @keyframes sheet-in {
   from { transform: translateY(12px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }

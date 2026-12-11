@@ -429,6 +429,19 @@ que no aprovechaba el ancho:
 - ~~**Tablas en celular** como lista (#307)~~: **se vuelve atrás (2026-12-01, pedido de Julián).** Las tablas de
   `ui/data-table` vuelven a scrollear de costado en celular, con el ⋮ fijo a la derecha, como antes de #307.
 
+### Celular (2026-12-11)
+
+Debajo de 768 px. Julián: "un diseño pensado para celular", como el del portal del paciente. Primera pantalla hecha:
+Clinical Mode (`modulos/clinical-mode.md`, misma fecha). Piezas y reglas que quedan para el resto:
+
+- **Navegación de una pantalla, en una barra fija al pie** (3 a 5 destinos, ícono + nombre, la activa en negrita con un
+  punto). Mientras está, define `--barra-inferior` y los avisos de `ui/toaster` suben por encima.
+- **Lo que cuelga de un botón, como hoja desde abajo:** `HOJA_CELULAR` (`lib/estilos`) + `ui/agarre-hoja` (la manija:
+  arrastrar para abajo cierra). Ya lo usan `ClinicalPopover` y los flotantes de la barra clínica.
+- **Una tabla que no entra no se desliza de costado: una card por fila**, con los mismos datos (rótulo arriba, de a
+  tres) y las mismas acciones. Hecho en la tabla de procedimientos de Treatment plan; `ui/data-table` queda propuesto.
+- **Lo que hay que tener a mano al bajar, pegado arriba** (la tira de exámenes o registros).
+
 ### Tablet táctil (2026-12-09)
 
 Pedido de Julián a partir de un video del iPad Air (820×1180): botones chicos y poco claros, Rooms abajo de todo y

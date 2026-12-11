@@ -5865,3 +5865,42 @@ workflows quedaba a ~1500 px y no había forma de saber que existían otros ni d
   el botón al lado de Filter, lo vuelve a plegar.
 - La tira muestra siempre los seis: el filtro sólo vale para la lista abierta, donde se ve aplicado.
 - Progress y Treatment plans siguen debajo del formulario. Desde 1024 no cambia nada.
+
+## Celular: Clinical Mode pensado para el teléfono (2026-12-11)
+
+Pedido de Julián con un video del iPhone en Treatment plan ("se ve todo mal; buscaría hacer algo como estamos
+haciendo en patient portal, un diseño pensado para celular"). Es de layout: sale del design system y de los patrones
+que ya aprobó en el portal (`patient-portal/design-reference/celular-propuesta.md`: barra de abajo, hojas desde
+abajo, sin tablas que se deslizan). Sin historia de Jira. Vale por debajo de 768 px; tablet y escritorio no cambian.
+
+Medido a 390 × 844 antes del cambio: la cabecera ocupaba 383 px (el contenido arrancaba al 45 % de la pantalla); la
+tira de exámenes o registros compartía la fila con Overview / Exams / Records y se veía una sola pestaña, cortada; la
+lista de Medications tapaba el contenido y la de Referrals se montaba sobre los otros contadores; la tabla de
+procedimientos pedía 860 px en 358 y dejaba Procedure, Fee y Status fuera de la vista.
+
+1. **Cabecera compacta.** Una fila con la flecha de salir (ícono), el nombre (hasta dos líneas) y el botón del
+   encuentro; debajo, las constantes en un renglón con CC y TR a la derecha; y los contadores (Allergy primero, como en
+   tablet) en una tira que se desliza. El contenido arranca a 248 px (antes 383).
+2. **Overview / Exams / Records, en una barra fija al pie** (`ClinicalToolbar`), al alcance del pulgar: ícono, nombre y
+   la activa en negrita con un punto, como la del portal. Arriba queda sólo la tira de exámenes o registros, a todo el
+   ancho y **pegada arriba al bajar** (en Periodontal la página mide 5200 px y había que volver al principio para
+   cambiar de examen). Los avisos (`ui/toaster`) suben por encima de la barra.
+3. **Lo que colgaba de un botón sube desde abajo como hoja** (`HOJA_CELULAR` + `ui/agarre-hoja`): Allergy, Medications,
+   Conditions, Referrals, CC y TR. Con título, fondo oscurecido y manija; se cierra arrastrando para abajo, tocando
+   afuera o con Escape.
+4. **Treatment plan: un procedimiento, una card** (`TablaProcedimientos`). Nombre y código arriba (dos líneas si hace
+   falta), Tooth, Surface, Location, Provider, Created date y Fee de a tres con su rótulo, y abajo el estado, el
+   consentimiento, el ⋮ y los íconos de la fila. Mismos datos y mismas acciones que la tabla; la casilla, *Select all* y
+   el detalle que se despliega siguen igual. Sin la manija de arrastre: con el dedo no arrastra, y mover a otra visita
+   está en *Move to*.
+5. **Encabezado del caso** (`EncabezadoFicha datosAbajo`): favorito, ⋮ y plegar en la fila del título; *New alternative
+   case* y *Move to* en su fila, de a dos y del mismo ancho; los datos de a tres y la categoría debajo, sin la sangría
+   que le quedaba al bajar de renglón.
+
+**Queda para la próxima vuelta (propuesta, sin hacer):** las tablas de `ui/data-table` en el celular (Patient summary,
+Lab order, Prescription, Referral y las del resto de la app) siguen deslizándose de costado con la columna Actions
+fija; la salida es la misma card por fila, resuelta una vez en `DataTable`. Y el resto de la app fuera de Clinical
+Mode (Dashboard, Patients, la ficha, Scheduling) no se tocó.
+
+**A validar con odontólogos:** si en el teléfono usan Clinical Mode para cargar o sólo para consultar; de eso depende
+cuánto conviene simplificar los exámenes (odontograma, periodontal) en este ancho.
