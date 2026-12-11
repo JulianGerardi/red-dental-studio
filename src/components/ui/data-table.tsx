@@ -559,7 +559,7 @@ export function PieTabla({
               aria-label="Rows per page"
               value={filasPorPagina}
               onChange={(e) => onFilasPorPagina(Number(e.target.value))}
-              className="h-7 rounded-md border border-line bg-surface px-2 text-[12px] font-normal text-ink focus:border-dash-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-dash-blue"
+              className="h-7 rounded-md border border-line bg-surface px-2 text-[12px] font-normal text-ink pointer-coarse:h-9 focus:border-dash-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-dash-blue"
             >
               {opciones.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>

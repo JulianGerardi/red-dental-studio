@@ -477,7 +477,9 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
 
 - **Menús con el dedo** (2026-12-11, mismo recorrido). Los ítems de `ui/dropdown-menu` (también los de casilla, radio
   y submenú) miden 40 px con `pointer: coarse`; a 28, *Edit* y *Delete* quedaban pegados. `FICHA_ACCION` (el lápiz de
-  la ficha de un turno) usa `AREA_TOQUE`.
+  la ficha de un turno) usa `AREA_TOQUE`. El paginador (`Pagination`) pasa a botones de 36 px y el select de *Rows
+  per page* a 36 de alto; la ✕ de `ui/search-input` y la del aviso (`ui/toaster`) suman área de toque. `TextField`
+  acepta también `teclado="decimal"` (importes).
 
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o

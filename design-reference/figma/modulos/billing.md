@@ -589,3 +589,24 @@ pestaña elegida.
 **CON-4218, CON-4057.** Regla en README, "Regla: permisos". *Export CSV* se apaga sin `export.billing` (Bayside Dental y
 Riverside Care) con *You don't have permission to export billing.*; el motivo de tener un paciente elegido pasó del
 `title` al tooltip. Los tres botones del paciente son ahora `AccionesLedger` (la misma del Ledger), con su permiso.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 con toque.
+
+- **iPad horizontal: Amount y Status a la vista.** A 1180 la tabla mostraba las ocho columnas en 720 px y Amount quedaba
+  cortado (200 px de scroll). Las secundarias (`OCULTAS_TABLET`) ahora arrancan ocultas hasta 1279 px, como en el Ledger;
+  *Columns* las vuelve a mostrar. Find patient y Today siguen al costado.
+- **Patient view / Guarantor view tapadas (pasaba en todos los anchos).** Al elegir un paciente, la tira de pestañas
+  cambia de juego en el mismo lugar y la capa de la activa quedaba con el ancho del juego anterior (286 px en una tira
+  de 213): el degradé de "hay más" tapaba *Guarantor view*. `ui/tabs` se monta de nuevo cuando cambia su juego de
+  pestañas.
+- **Con el dedo** (README, *Tablet táctil*): los botones del paginador miden 36 px y el select de *Rows per page* 36 de
+  alto; la ✕ de `ui/search-input` y la del aviso se tocan en 36 y 40 px; *Amount* de los tres drawers del Ledger abre el
+  teclado decimal (`teclado="decimal"`).
+
+Funciona con el dedo sin cambios: pestañas de tipo, ⓘ de los números (abre tocando), *Columns*, tocar una fila (elige
+al paciente; con uno elegido, la despliega), Find patient y el drawer de pago. Pendiente: a 1024 px (iPad de 9,7" en
+horizontal) la tabla se desliza 44 px; desde 1080 entra. Y a 1280 px exactos, ya escritorio, las ocho columnas se
+deslizan 100 px (venía de antes).
+

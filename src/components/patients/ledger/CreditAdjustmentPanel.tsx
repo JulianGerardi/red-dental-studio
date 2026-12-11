@@ -69,7 +69,7 @@ export function CreditAdjustmentPanel({
           onChange={setTipo} error={intentado && !tipo ? OBLIGATORIO : undefined}
         />
         <TextField
-          label="Amount" required placeholder="$ 0.00" value={monto} onChange={(v) => setMonto(limpiarImporte(v))}
+          teclado="decimal" label="Amount" required placeholder="$ 0.00" value={monto} onChange={(v) => setMonto(limpiarImporte(v))}
           error={intentado ? errorMonto : undefined}
         />
       </div>

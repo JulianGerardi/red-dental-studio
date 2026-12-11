@@ -54,7 +54,7 @@ export function TextField({
 }: {
   label: string
   /** Teclado en pantalla de la tablet: sólo cambia qué teclas ofrece, no valida (README, Tablet táctil, 2026-12-11). */
-  teclado?: 'email' | 'tel' | 'numeric'
+  teclado?: 'email' | 'tel' | 'numeric' | 'decimal'
   /** Contraseña: el texto se tapa (My profile, profile.md). */
   clave?: boolean
   autoComplete?: string

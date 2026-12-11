@@ -65,7 +65,7 @@ export function ChargeAdjustmentPanel({
       <div className={grilla}>
         <CampoFecha value={fecha} onChange={setFecha} error={intentado ? errorFecha : undefined} />
         <TextField
-          label="Amount" required placeholder="$ 0.00" value={monto} onChange={(v) => setMonto(limpiarImporte(v))}
+          teclado="decimal" label="Amount" required placeholder="$ 0.00" value={monto} onChange={(v) => setMonto(limpiarImporte(v))}
           error={intentado ? errorMonto : undefined}
         />
         <SelectField label="Type" required options={[...TIPOS_AJUSTE_CARGO]} value={tipo} onChange={setTipo} error={intentado ? errorTipo : undefined} />

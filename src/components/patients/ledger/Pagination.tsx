@@ -9,6 +9,7 @@ export function Pagination({
   onChange: (p: number) => void
 }) {
   if (paginas < 2) return null
+  /* Con el dedo cada botón mide 36 px (README, Tablet táctil, 2026-12-11). */
   const mover = (delta: number) => onChange(Math.min(paginas, Math.max(1, pagina + delta)))
   /* Con más de 7 páginas: la primera, la última y las vecinas de la actual, con "…" en el medio; si no, la fila de
      números se sale de la tabla en tablet (README, Tablet táctil, 2026-12-11). */
@@ -25,12 +26,12 @@ export function Pagination({
         aria-label="Previous page"
         disabled={pagina === 1}
         onClick={() => mover(-1)}
-        className="flex size-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-7 items-center justify-center pointer-coarse:size-9 rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronLeft className="size-4" />
       </button>
       {numeros.map((p, i) => p === '…' ? (
-        <span key={`hueco-${i}`} aria-hidden className="flex size-7 items-center justify-center text-xs font-semibold text-ink-muted">…</span>
+        <span key={`hueco-${i}`} aria-hidden className="flex size-7 items-center justify-center pointer-coarse:size-9 text-xs font-semibold text-ink-muted">…</span>
       ) : (
         <button
           key={p}
@@ -38,7 +39,7 @@ export function Pagination({
           aria-current={p === pagina ? 'page' : undefined}
           onClick={() => onChange(p)}
           className={
-            'flex size-7 items-center justify-center rounded-md text-xs font-semibold transition-colors '
+            'flex size-7 items-center justify-center pointer-coarse:size-9 rounded-md text-xs font-semibold transition-colors '
             + (p === pagina ? SELECCIONADO : 'text-ink-muted hover:bg-surface-muted')
           }
         >
@@ -50,7 +51,7 @@ export function Pagination({
         aria-label="Next page"
         disabled={pagina === paginas}
         onClick={() => mover(1)}
-        className="flex size-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-7 items-center justify-center pointer-coarse:size-9 rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronRight className="size-4" />
       </button>
