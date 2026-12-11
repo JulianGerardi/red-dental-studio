@@ -1049,6 +1049,7 @@ bien; lo que se corrigió es del iPad vertical y del dedo:
   alto para tres renglones) y un chip de menos de 90 px parten el nombre en dos renglones y sacan el provider, que no
   entraba entero (regla del 2026-12-07: cada renglón aparece sólo si entra). Nombres cortados en Week a 820: de 65 a 7
   (apellidos largos). Con mouse no cambia: en el escritorio Julián pidió el provider aunque el bloque sea angosto.
+  Julián lo confirmó el mismo día ("Dejalo así").
 - **La columna de horas queda fija** al deslizar la semana de costado (`sticky left-0`, también el hueco de la
   cabecera): antes se iba con el scroll y no se sabía a qué hora correspondía cada fila.
 - **Month sin scroll de costado en tablet:** el mínimo baja de 700 a 636 px; a 820 la grilla se movía 12 px y a 768, 64.
