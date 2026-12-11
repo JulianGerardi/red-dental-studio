@@ -15,6 +15,20 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - `StatStrip llena` reparte el ancho según el contenido. Escritorio (desde 1280) no cambia.
 - Detalle en `modulos/clinical-mode.md` y `modulos/header-sidebar.md` (2026-12-11).
 
+## 2026-12-11
+
+### Claims: claims del paciente, Claims Manager en Billing y permisos en Roles ([#374](https://github.com/JulianGerardi/red-dental-studio/pull/374))
+- Épica CON-4056. Paciente: `Create claim` en el Ledger y en el ítem nuevo `Claims` del menú (`/patients/:id/claims`);
+  drawer de dos pasos que agrupa lo elegido en borradores. El claim es una pantalla (`/patients/:id/claims/:claimId`)
+  con el formato de Edit Patient: se guarda, se borra, se genera y muestra su PDF (ADA) en `ui/document-viewer`.
+- Claims Manager en `/billing/claims` (CON-4261): pestañas `Overview · Claims` en Billing (`PestanasBilling`), búsqueda,
+  filtros, orden y paginación. Roles (CON-4224): categoría `Claims`; `Manage Claim` implica `Read Claim` (`IMPLICA`).
+- Código en `components/claims/`, `pages/patients/Claims.tsx`, `ClaimDraft.tsx` y `pages/BillingClaims.tsx`; reglas y
+  mock en `data/claims.ts`, estado en `data/claimsStore.ts`. Grants `read.claim` y `manage.claim` por Location.
+- `ui/data-table`: orden por columna opcional (`sortValue` en la columna y `defaultSort`); sin eso, la tabla no cambia.
+  `ArcadaAnatomica`: prop `habilitados`, para que sólo algunos dientes se puedan marcar.
+- Afuera: `signature_on_file` (CON-4262) y la etiqueta en el Ledger (épica 2). Detalle en `modulos/claims.md`.
+
 ## 2026-12-10
 
 ### Selección de los exámenes sólo arriba y números del Dashboard al ancho de Rooms ([#372](https://github.com/JulianGerardi/red-dental-studio/pull/372))
