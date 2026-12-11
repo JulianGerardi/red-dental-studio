@@ -5809,8 +5809,8 @@ toque. Regla general en `figma/README.md` (*Tablet táctil*). Con mouse nada cam
    15 × 23 a 28 × 32 px, las casillas de BOP de 12 a 22, las de placa de 13 a 22, furcación de 17 a 26 y la ⓘ de cada
    fila suma área de toque. Para eso cada arcada mide 1500 px: se ven unas seis piezas y el resto se desliza de costado
    con el rótulo de la fila fijo. En horizontal la grilla quedaba además en una caja de ~280 px con scroll propio: con el
-   dedo scrollea la página, como en vertical (`PeriodontalExam`). **A validar con odontólogos:** si prefieren ver las 16
-   piezas juntas aunque las celdas queden chicas.
+   dedo scrollea la página, como en vertical (`PeriodontalExam`). Julián lo confirmó el mismo día ("Celdas grandes").
+   **A validar con odontólogos:** si prefieren ver las 16 piezas juntas aunque las celdas queden chicas.
 3. **Overview: el chart entra en el iPad horizontal.** A 1180 la pieza 16 quedaba cortada (708 px de caja, 752 de
    chart) y, ampliado a 820, se cortaban la 14, 15 y 16 (pedía 900 px). El mínimo del chart pasa a 676 px en los dos
    estados; ampliado sigue llegando a 1100. **Pendiente:** entre 1024 y 1179 px (iPad de 9,7" y 10,2" en horizontal) el
