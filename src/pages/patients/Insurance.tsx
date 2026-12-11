@@ -43,18 +43,17 @@ const ESTADO_TONO: Record<PlanPaciente['estado'], PillTone> = {
   Inactive: 'danger',
 }
 
-/* La tabla estándar (ui/data-table) con las columnas de planes, con los
-   anchos de antes. Los períodos pueden ocupar dos líneas: la fila crece. */
+/* La tabla estándar (ui/data-table): cada período en un renglón, sin partirse. Ver modulos/insurance.md (2026-12-11). */
 const COLUMNAS: DataTableColumn<PlanPaciente>[] = [
-  { key: 'order', header: 'Order', width: 92, cell: (p) => <Pill tone={ORDEN_TONO}>{p.orden}</Pill> },
-  { key: 'carrier', header: 'Carrier', width: 92, cell: (p) => <TextCell>{p.carrier}</TextCell> },
-  { key: 'plan', header: 'Plan', width: 124, cell: (p) => <TextCell>{p.plan}</TextCell> },
+  { key: 'order', header: 'Order', width: 80, cell: (p) => <Pill tone={ORDEN_TONO}>{p.orden}</Pill> },
+  { key: 'carrier', header: 'Carrier', width: 64, cell: (p) => <TextCell>{p.carrier}</TextCell> },
+  { key: 'plan', header: 'Plan', width: 104, cell: (p) => <TextCell>{p.plan}</TextCell> },
   /* Link, como en la app real (Julián, 2026-11-20): lleva a Relationships, donde están las personas del paciente. */
-  { key: 'subscriber', header: 'Subscriber', width: 128, cell: (p) => <Link to="../relationships" relative="path" onClick={(e) => e.stopPropagation()} className={TABLA_LINK}>{p.subscriber}</Link> },
-  { key: 'relation', header: 'Relation', width: 92, hideOnTablet: true, cell: (p) => <Pill tone={RELACION_TONO[p.relacion]}>{p.relacion}</Pill> },
-  { key: 'coverage', header: 'Coverage period', width: 148, hideOnTablet: true, headerInfo: 'The dates during which this insurance coverage is active for the patient.', cell: (p) => <span className="leading-tight">{p.cobertura}</span> },
-  { key: 'priority', header: 'Priority period', width: 150, hideOnTablet: true, headerInfo: 'The dates during which this plan has held its current coordination priority.', cell: (p) => <span className="flex flex-col gap-0.5 leading-tight">{p.prioridad.map((t) => <span key={t}>{t}</span>)}</span> },
-  { key: 'status', header: 'Status', width: 92, cell: (p) => <Pill tone={ESTADO_TONO[p.estado]}>{p.estado}</Pill> },
+  { key: 'subscriber', header: 'Subscriber', width: 108, cell: (p) => <Link to="../relationships" relative="path" onClick={(e) => e.stopPropagation()} className={TABLA_LINK}>{p.subscriber}</Link> },
+  { key: 'relation', header: 'Relation', width: 68, hideOnTablet: true, cell: (p) => <Pill tone={RELACION_TONO[p.relacion]}>{p.relacion}</Pill> },
+  { key: 'coverage', header: 'Coverage period', width: 152, hideOnTablet: true, headerInfo: 'The dates during which this insurance coverage is active for the patient.', cell: (p) => <span className="whitespace-nowrap">{p.cobertura}</span> },
+  { key: 'priority', header: 'Priority period', width: 216, hideOnTablet: true, headerInfo: 'The dates during which this plan has held its current coordination priority.', cell: (p) => <span className="flex flex-col gap-0.5 leading-tight whitespace-nowrap">{p.prioridad.map((t) => <span key={t}>{t}</span>)}</span> },
+  { key: 'status', header: 'Status', width: 68, cell: (p) => <Pill tone={ESTADO_TONO[p.estado]}>{p.estado}</Pill> },
 ]
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -191,7 +190,7 @@ export default function Insurance() {
           <div className="mt-4 lg:relative lg:min-h-[480px] lg:flex-1">
             <div
               tabIndex={0} role="region" aria-label="Insurance"
-              className="-m-1 flex flex-col gap-4 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue lg:absolute lg:inset-0 lg:m-0 lg:p-1"
+              className="-m-1 flex flex-col gap-4 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue lg:absolute lg:-inset-1 lg:m-0"
             >
               <DataTable
                 columns={COLUMNAS}

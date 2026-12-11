@@ -494,8 +494,9 @@ export function DataTable<T>({
           {filtradas.length > 0 && !loading && !error && (
             <PieTabla
               /* Fijo al ancho que se ve: con la tabla más ancha que la pantalla (celular), Rows per page y el paginador no
-                 quedan escondidos a la derecha del scroll. */
-              className={cn('sticky left-0 w-[var(--tabla-visible,100%)]', llenar && 'lg:mt-auto')}
+                 quedan escondidos a la derecha del scroll.  Con manija de reordenar, el texto arranca
+                 donde arranca la primera columna, como en toda tabla. */
+              className={cn('sticky left-0 w-[var(--tabla-visible,100%)]', llenar && 'lg:mt-auto', reorder && 'pl-12')}
               desde={desde} hasta={hasta} total={filtradas.length}
               prefijo={selectable && elegidas.length > 0 ? `${elegidas.length} selected · ` : undefined}
               nota={filtradas.length !== rows.length ? `(filtered from ${rows.length})` : undefined}
@@ -522,7 +523,7 @@ export function DataTable<T>({
 export const FILAS_POR_PAGINA = [10, 25, 50]
 
 /** El pie de toda tabla: a la izquierda "Showing 1 to 10 of 339 results" (siempre "results"); a la derecha "Rows per
-    page" y el paginador, que sólo aparece con más de una página. Lo usan DataTable y las tablas propias (Ledger, Treatment
+    page" y el paginador, siempre a la vista. Lo usan DataTable y las tablas propias (Ledger, Treatment
     Plan). Ver design-system.md (patrón de tablas). */
 export function PieTabla({
   desde, hasta, total, pagina, paginas, onPagina, filasPorPagina, opciones = FILAS_POR_PAGINA, onFilasPorPagina,
