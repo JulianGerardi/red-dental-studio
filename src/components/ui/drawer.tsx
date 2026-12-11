@@ -22,7 +22,7 @@ import { ConNombre } from '@/components/ui/tooltip'
    - Un panel de apoyo (`aside`, el calendario de horarios de New Appointment) se despliega al costado del drawer.
    - Al editar algo que ya existe, las secciones van en pestañas (`tabs`) en vez de pasos: se entra directo a la que hace
      falta y un solo "Save" guarda todo (Edit Appointment; Julián, 2026-11-17).
-   Radix Dialog por dentro: el foco queda adentro, Escape y la capa lo cierran. */
+   Radix Dialog por dentro: el foco queda adentro, Escape y la capa lo cierran (la capa, sólo con mouse). */
 
 /* Bug: con poca altura de ventana, un paso con muchos campos (New Appointment, paso 1) quedaba cortado a mitad del
    último campo contra el pie, sin ningún aviso de que seguía con scroll (Julián, 2026-10-19). El resto de la app avisa
@@ -111,7 +111,8 @@ export function Drawer({
     <DialogPrimitive.Root open={open && !saliendo} onOpenChange={(v) => !v && !saliendo && salir()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-open:duration-(--duracion-lenta) data-closed:animate-out data-closed:fade-out-0 data-closed:duration-(--duracion-salida-lenta)" />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
+        {/* Con el dedo un toque afuera no lo cierra (se perdía lo cargado): sólo la ✕ o Cancel (README, Tablet táctil, 2026-12-11). */}
+        <DialogPrimitive.Content onPointerDownOutside={(e) => { if (e.detail.originalEvent.pointerType !== 'mouse') e.preventDefault() }} className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
           {aside && (
             <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}

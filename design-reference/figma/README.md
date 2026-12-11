@@ -470,8 +470,10 @@ difícil de ver. Propuesta aprobada ("Sí, arrancá"): tanda 1 y Dashboard opci�
   elige el teclado en pantalla con `inputMode`, sin validar ni cambiar nada a la vista; `email` además saca la mayúscula
   inicial y el autocorrector. Quedó puesto en los 60 campos de mail, teléfono, ZIP, NPI y Tax ID de la app; un campo con
   `numero` (importes) abre el decimal. Un campo nuevo de esos tipos lo lleva. La ✕ de `ui/drawer` se toca en 36 px
-  (`AREA_TOQUE`). **A decidir con Julián:** un toque fuera del drawer lo cierra y pierde lo cargado; en tablet la franja
-  libre mide 260 px y es fácil tocarla sin querer.
+  (`AREA_TOQUE`). **Un toque fuera del drawer no lo cierra** (Julián, "Sí, aplicalo"): se perdía lo cargado
+  y en tablet la franja libre mide 260 px, fácil de tocar sin querer. Con el dedo o el lápiz sólo lo cierran la ✕,
+  *Cancel* y Escape; con mouse la capa lo sigue cerrando. Se decide por el toque (`pointerType`), no por el ancho. Las
+  listas de adentro (select, buscador) se siguen cerrando al tocar afuera. `ui/confirm-dialog` no cambia.
 
 **A validar con usuarios:** si el
 banner plegado se sigue viendo; si 4 columnas de salas se leen de un vistazo en el iPad horizontal. Con un odontólogo o
