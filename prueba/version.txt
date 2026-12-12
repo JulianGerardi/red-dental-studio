@@ -1,1 +1,1 @@
-claude/celular-clinical-mode 3e5577b59b1005fd9c1c63e256d9cccff9bd7a2c
+claude/auditoria-tablet-celular 08bca7b9a2468979198bedd749f5a4c8bb297a6e
