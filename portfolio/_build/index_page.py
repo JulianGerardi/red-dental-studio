@@ -64,7 +64,7 @@ LOADER = f"""<div class="loader" aria-hidden="true">
 
 HOT = {
     "batech": ("work/batech.html", "t-b-ai", "Batech AI Platform", ("AI video analytics for retail", "Analítica de video con IA para retail"), "2022–26", "batech"),
-    "dental": ("work/confidentally.html", "t-d-dashboard", "Confidentally", ("Dental platform, rebuilt as a working prototype", "Plataforma dental, reconstruida como prototipo funcional"), "2026 · NDA", "dental"),
+    "dental": ("work/confidentally.html", "t-cn-dashboard", "Confidentally", ("Dental platform, rebuilt as a working prototype", "Plataforma dental, reconstruida como prototipo funcional"), "2026 · NDA", "dental"),
     "ds": ("work/confidentally-ui.html", "t-ds-welcome", "Confidentally UI", ("A living design system with an AI Builder", "Un design system vivo con un Builder con IA"), "2026", "ds"),
     "grill": ("work/grill.html", "t-g-emp-app", "GRILL Empresas", ("Two connected apps, from order to delivery", "Dos apps conectadas, del pedido al reparto"), "2026", "grill"),
     "mp": ("work/mercado-play.html", "t-mp-home", "Mercado Play", ("Social recommendations for streaming", "Recomendaciones sociales para streaming"), "2026", "mp"),

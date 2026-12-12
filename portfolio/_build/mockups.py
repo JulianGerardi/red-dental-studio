@@ -14,7 +14,7 @@ works at 300px in a hover card and at 1400px in a case cover.
 # status bar colour = the top pixel row of each phone screenshot
 STATUS = {
     "g-emp-m-modal": ("#dcdbd5", "dark"), "g-emp-m-dark-app": ("#11120f", "light"),
-    "d-m-clinical": ("#fafcfe", "dark"),
+    "cn-m-clinical": ("#fafcfe", "dark"), "cn-m-menu": ("#999999", "dark"),
 }
 STATUS_DEFAULT = {"g": ("#f5f3ef", "dark"), "d": ("#ffffff", "dark")}
 
@@ -117,8 +117,8 @@ def brand_scene(p, kind, T, big=False):
                 f'</div>')
     if kind == "dental":
         return (f'<div class="bs bs--dental">'
-                f'<div class="bs__dev bs__dev--win">{browser(p, "d-dashboard", 1600, 1000, "app.confidentally.com", lazy=lazy, view="fit")}</div>'
-                f'{notif("<span class=logo-dental>C</span>", T("Noah James checked in", "Noah James llegó"), T("Waiting room · Operatory 2", "Sala de espera · Consultorio 2"), "9:41", "bs__nt bs__nt--a")}'
+                f'<div class="bs__dev bs__dev--win">{browser(p, "cn-dashboard", 2000, 1250, "app.confidentally.com", lazy=lazy, view="fit")}</div>'
+                f'{notif("<span class=logo-dental>C</span>", T("Elias Calvo checked in", "Elias Calvo llegó"), T("Waiting room · Operatory 2", "Sala de espera · Consultorio 2"), "9:41", "bs__nt bs__nt--a")}'
                 f'</div>')
     if kind == "ds":
         return (f'<div class="bs bs--ds">'

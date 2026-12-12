@@ -350,11 +350,11 @@ def tiles_batech(p):
 
 def tiles_dental(p):
     return "".join([
-        tile_screen(p, "dental", "c-overview", 1976, 2000, 0),
-        tile_card(p, "ds", "c-kit-plan", 656, 440, 1),
-        tile_screen(p, "dental", "c-relationships", 1959, 1691, 2),
-        tile_card(p, "ds", "c-kit-task", 640, 210, 3),
-        tile_screen(p, "dental", "c-newpatient-2", 1957, 1788, 4),
+        tile_screen(p, "dental", "cn-dashboard", 2000, 1250, 0),
+        tile_phone(p, "ds", "cn-m-clinical", 1),
+        tile_screen(p, "dental", "cn-clinical", 2000, 1250, 2),
+        tile_phone(p, "ds", "cn-m-menu", 3),
+        tile_screen(p, "dental", "cn-claims", 2000, 1250, 4),
     ])
 
 

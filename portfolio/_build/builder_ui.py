@@ -80,7 +80,7 @@ def pipeline(title_en, title_es):
         _node("code", 770, 240, 180, 140, 2, "&lt;/&gt;", "React + Tailwind", T("139 components,<br>named as in Figma", "139 componentes,<br>con los nombres de Figma")),
         _node("sb", 990, 240, 180, 140, 3, "S", "Storybook", T("Confidentally UI ·<br>481 live examples", "Confidentally UI ·<br>481 ejemplos en vivo")),
         _node("dev", 1220, 162, 180, 84, 4, I["users"], T("Developers", "Devs"), T("take each piece", "toman cada pieza"), True),
-        _node("app", 1220, 268, 180, 84, 4, I["box"], "App", T("32 screens", "32 pantallas"), True),
+        _node("app", 1220, 268, 180, 84, 4, I["box"], "App", T("50+ screens", "50+ pantallas"), True),
         _node("ai", 1220, 374, 180, 84, 4.2, I["spark"], T("AI Builder", "Builder IA"), T("new screens", "pantallas nuevas"), True),
         f'<span class="pd__pill pd__pill--c" data-on="4.4" style="left:1080px;top:516px">{T("Audit in CI flags drift", "La auditoría en CI avisa desvíos")}</span>',
     ])
