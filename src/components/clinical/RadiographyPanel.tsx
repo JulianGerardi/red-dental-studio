@@ -1,3 +1,4 @@
+import { BotonVoz } from '@/components/clinical/voz/BotonVoz'
 import { useMemo, useState } from 'react'
 import { CircleCheck, Images, Plus, Search, Stethoscope } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -127,6 +128,7 @@ export function RadiographyPanel() {
   const acciones = (
     <>
       <SearchInput className="w-full max-sm:min-w-0 max-sm:flex-1 sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
+      <BotonVoz examen="Radiographic" />
       <MotivoSinEncuentro activo={!conEncuentro}>
         <Button variant="secondary" size="md" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
       </MotivoSinEncuentro>

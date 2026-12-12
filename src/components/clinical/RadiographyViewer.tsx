@@ -21,12 +21,13 @@ import { CONDICIONES_RX } from '@/components/clinical/dental/condiciones'
 import { STATUS_STYLE, type Finding } from '@/components/clinical/dental/data'
 import { textoDescriptores } from '@/components/clinical/dental/DescriptorFields'
 import type { EstudioRx } from '@/data/clinical-mode'
+import { BotonVoz } from '@/components/clinical/voz/BotonVoz'
 
 /* Visor de un estudio radiográfico (CON-1659): la placa con sus puntos, las miniaturas del estudio y los findings de la
    placa a la derecha, sincronizados con los puntos. Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
 
 /* La placa es la del Figma (4106:202592), 760×558; cada placa la muestra con un filtro derivado de su id. */
-const ASPECTO = 760 / 558
+export const ASPECTO = 760 / 558
 const ZOOM_MAX = 4
 const SIN_SELECCION = { chips: [], piezas: [], grupo: null }
 
@@ -513,11 +514,14 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
             </div>
           )}
           acciones={(
-            <MotivoSinEncuentro activo={!conEncuentro}>
-              <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
-                <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
-              </Button>
-            </MotivoSinEncuentro>
+            <div className="flex items-center gap-2">
+              <BotonVoz examen="Radiographic" />
+              <MotivoSinEncuentro activo={!conEncuentro}>
+                <Button variant={marcando ? 'primary' : 'secondary'} size="md" aria-pressed={marcando} disabled={!conEncuentro} onClick={() => setMarcando((m) => !m)}>
+                  <Crosshair /> {marcando ? 'Cancel marking' : 'Add finding'}
+                </Button>
+              </MotivoSinEncuentro>
+            </div>
           )}
           lateral={<TiraPlacas vertical estudio={estudio} actual={placa} conteo={conteo} onElegir={elegirPlaca} onAgregar={onAgregarImagenes} onBorrar={setBorrando} />}
           onElegir={(id) => { setTab('Findings'); setElegido((e) => (e === id ? null : id)); document.getElementById(`rx-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }}
