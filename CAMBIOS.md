@@ -5,6 +5,23 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-12
 
+### Celular: orden visual tras el recorrido en iPhone ([#383](https://github.com/JulianGerardi/red-dental-studio/pull/383))
+- **Tamaños:** en celular los controles miden lo mismo que en escritorio (28/32/36). El escalón táctil es
+  `md:pointer-coarse:` (tablet); en celular el dedo gana área con la clase `toque-celular` (`index.css`, ya puesta en
+  `ui/button`, `ui/tabs` y `ui/filter-menu`). Un control propio que se toca lleva esa clase (`accesibilidad.md`, 26).
+- **Se va la regla de campos a 16 px** del #382: el zoom de iOS se evita en `index.html` (`maximum-scale=1` sólo en
+  iPhone y iPad). No agrandar la letra de los campos (`accesibilidad.md`, 22).
+- **`ui/popover` es hoja con manija en celular**; `flotante` lo deja colgado del botón. La ficha rápida del Dashboard
+  (`PatientDetailsPopover`) también sube como hoja, con `BARRA_ARRIBA` (`scheduling/TarjetaTurno`).
+- **`ui/hoja-busqueda`** (`HojaBusqueda`, nuevo): en celular `SearchPicker`, `SearchField` y `PersonSearchField` abren
+  la búsqueda en una hoja con el campo arriba y los resultados debajo. No colgar resultados del campo en celular.
+- **`ui/data-table` en celular:** pie con *Rows per page* a la izquierda y las páginas a la derecha; una columna de
+  hasta 80 px (ícono) ocupa un cuarto del ancho de la card.
+- **Clinical Mode:** encabezado de Lab order / Prescription / Referral (`EncabezadoFicha`) y *Unassigned* de Treatment
+  plan reordenados en celular (`clinical-mode.md`).
+- **Pending task y Pending documents:** en celular, dos renglones por fila (`patient-dashboard.md`).
+- Tablet y escritorio no cambian. Falta validar en un iPhone real el zoom al enfocar y el teclado en la hoja de búsqueda.
+
 ### Tablet y celular: auditoría de accesibilidad y dos ajustes ([#382](https://github.com/JulianGerardi/red-dental-studio/pull/382))
 - Auditoría de las 64 rutas a 390, 320, 820 y 1180 px con toque, capas abiertas y teclado. Reglas nuevas en
   `accesibilidad.md` (21 a 25); detalle en `scheduling.md`, `clinical-mode.md`, `login.md`, `dashboard.md` y `ledger.md`.
