@@ -71,8 +71,8 @@ b += chapter(T("Overview", "Resumen"), h2("One product for everyone who works in
      "Confidentally es una plataforma de gestión para clínicas dentales. La recepción registra la llegada de pacientes y maneja la sala de espera, los odontólogos cargan el odontograma y planifican tratamientos, y facturación cierra el día con obras sociales y saldos de pacientes."),
     ("I led the redesign of the interface. Instead of stopping at Figma, I rebuilt the product as a <strong>working prototype with mock data</strong>, so every flow could be tried in a browser, and documented every piece in <strong>Confidentally UI</strong>, a design system that reads the same code.",
      "Lideré el rediseño de la interfaz. En vez de quedarme en Figma, reconstruí el producto como un <strong>prototipo funcional con datos de prueba</strong>, para que cada flujo se pueda probar en el navegador, y documenté cada pieza en <strong>Confidentally UI</strong>, un design system que lee el mismo código."),
-    ("The prototype keeps growing with the product. Today it has more than fifty screens, from the claims an office sends to insurance to the roles that decide who can see them, and it was redesigned twice more: <strong>for the finger on a tablet</strong> and <strong>for the phone</strong>, where it stops being the desktop made smaller.",
-     "El prototipo sigue creciendo con el producto. Hoy tiene más de cincuenta pantallas, de los claims que la clínica manda a la aseguradora a los roles que deciden quién los ve, y se rediseñó dos veces más: <strong>para el dedo en la tablet</strong> y <strong>para el celular</strong>, donde deja de ser el escritorio achicado.")) +
+    ("The prototype keeps growing with the product, and it was redesigned twice more: <strong>for the finger on a tablet</strong> and <strong>for the phone</strong>, where it stops being the desktop made smaller. Because the product is confidential, this case shows only a few of its screens.",
+     "El prototipo sigue creciendo con el producto y se rediseñó dos veces más: <strong>para el dedo en la tablet</strong> y <strong>para el celular</strong>, donde deja de ser el escritorio achicado. Como el producto es confidencial, este caso muestra sólo algunas de sus pantallas.")) +
     f'      <div class="note" data-reveal><svg aria-hidden="true"><use href="#i-info"/></svg><p>{T("Everything shown here is my redesign running on invented data. No real patient, clinic or client information appears in this case study.", "Todo lo que se ve acá es mi rediseño funcionando con datos inventados. No aparece información real de pacientes, clínicas ni del cliente.")}</p></div>\n', "overview")
 b += chapter(T("The challenge", "El desafío"), h2("A product that grew module by module.", "Un producto que creció módulo por módulo.") + prose(
     ("Each area had been designed on its own. Screens didn’t share a grid, appointment cards were rewritten by hand in several places, and Spanish strings slipped into English modals. For people who keep the app open all day, those small breaks add up to slower work and more errors.",
@@ -97,57 +97,72 @@ b += chapter(T("Approach", "Enfoque"), h2("Audit first, then design, then build.
 tour = [("Dashboard: the day at a glance", "Dashboard: el día de un vistazo",
          "The front desk lives here. Appointments, the waiting room and the operatories sit side by side, and one date control drives all three, with a 1-of-4 signature banner instead of a stack of alerts.",
          "La recepción vive acá. Turnos, sala de espera y consultorios van uno al lado del otro, y un solo control de fecha maneja los tres, con un banner de firmas de 1 de 4 en vez de una pila de alertas."),
-        ("Patient record", "Ficha del paciente",
+        ("Patient dashboard", "Ficha del paciente",
          "Identity and the two actions that matter most, Start Encounter and Clinical Mode, stay in reach while tabs change. Clinical accordions show allergies and medication counts before they’re opened.",
          "La identidad y las dos acciones más importantes, Start Encounter y Clinical Mode, quedan a mano mientras cambian las pestañas. Los acordeones clínicos muestran alergias y medicación antes de abrirlos."),
-        ("Clinical Mode", "Clinical Mode",
-         "A takeover without the app shell, because the dentist needs the whole screen: the odontogram at the center, every exam one tap away and the treatment plan on the left.",
-         "Una vista a pantalla completa sin el marco de la app, porque el odontólogo necesita toda la pantalla: el odontograma al centro, cada examen a un toque y el plan de tratamiento a la izquierda."),
         ("Scheduling", "Agenda",
-         "Day, week and month share one legend with seven appointment states. A new appointment is a two-step wizard, with free slots in a side panel.",
-         "Día, semana y mes comparten una leyenda con siete estados de turno. Un turno nuevo es un asistente de dos pasos, con los horarios libres en un panel lateral."),
-        ("Billing and claims", "Facturación y claims",
-         "Receivables split between what patients and insurance carriers owe. The Claims Manager lists every draft and generated claim with search, filters and sorting, and each claim opens as its own screen with its ADA form as a PDF.",
-         "Las cuentas por cobrar se separan entre lo que deben los pacientes y las aseguradoras. El Claims Manager lista cada borrador y cada claim generado con búsqueda, filtros y orden, y cada claim se abre como una pantalla con su formulario ADA en PDF."),
-        ("Notifications with a “pending” state", "Notificaciones con estado “pendiente”",
-         "Inbox, unread and archived, like Notion, plus pending: here a notification is a task. Sign a consent, confirm an appointment, verify an insurance plan.",
-         "Entrada, no leídas y archivadas, como Notion, más pendiente: acá una notificación es una tarea. Firmar un consentimiento, confirmar un turno, verificar una cobertura.")]
+         "Day, week and month share one legend with seven appointment states, and the same control switches between them.",
+         "Día, semana y mes comparten una leyenda con siete estados de turno, y el mismo control pasa de uno a otro."),
+        ("Entering Clinical Mode", "Entrar a Clinical Mode",
+         "One click takes the dentist into a full-screen view without the app shell. While the chart loads, the screen says what it is preparing, so the wait reads as progress and not as a freeze.",
+         "Un clic lleva al odontólogo a una vista a pantalla completa, sin el marco de la app. Mientras carga el odontograma, la pantalla dice qué está preparando, así la espera se lee como avance y no como un cuelgue.")]
 shots = [("cn-dashboard", "Dashboard with appointments, waiting room and operatories", "Dashboard con turnos, sala de espera y consultorios"),
-         ("cn-patient", "Patient record with side panel and clinical accordions", "Ficha del paciente con panel lateral y acordeones clínicos"),
-         ("cn-clinical", "Clinical Mode with odontogram and treatment plan", "Clinical Mode con odontograma y plan de tratamiento"),
-         ("cn-scheduling", "Weekly calendar with appointments by status", "Calendario semanal con turnos por estado"),
-         ("cn-claims", "Claims Manager with drafts and generated claims", "Claims Manager con borradores y claims generados"),
-         ("cn-notifications", "Notifications inbox with pending state", "Bandeja de notificaciones con estado pendiente")]
+         ("cn-patient", "Patient dashboard with side panel and clinical accordions", "Ficha del paciente con panel lateral y acordeones clínicos"),
+         ("cn-scheduling", "Weekly calendar with appointments by status", "Calendario semanal con turnos por estado")]
+layers = [([i], dev_browser(p, n, 2000, 1250, "app.confidentally.com", alt_en=ae, alt_es=as_)) for i, (n, ae, as_) in enumerate(shots)]
+layers.append(([3], dev_browser(p, "", 1440, 900, "app.confidentally.com", body=video(p, "cf-clinical", 1440, 900, "Entering Clinical Mode from the patient dashboard", "Entrar a Clinical Mode desde la ficha del paciente"))))
 b += scene_head(T("Key screens", "Pantallas clave"), "Designed around the moment each person is in.", "Diseñado alrededor del momento de cada persona.",
-                "Each screen is organised around one role: the front desk in the morning, the dentist at the chair, billing at the end of the day.",
-                "Cada pantalla se organiza alrededor de un rol: la recepción a la mañana, el odontólogo en el sillón, facturación al cierre del día.", "screens")
-b += story(tour, [([i], dev_browser(p, n, 2000, 1250, "app.confidentally.com", alt_en=ae, alt_es=as_)) for i, (n, ae, as_) in enumerate(shots)], "dental", "Key screens")
-# ---- the prototype in motion: two recorded walkthroughs ----
-walk = [("cf-flow", 1440, 900, "A morning at the front desk, then the chair", "Una mañana en la recepción, después el sillón",
-         "Check a patient in, the week and the claims; then the patient file and Clinical Mode, with a dental assessment and the periodontal chart.",
-         "Registrar la llegada de un paciente, la semana y los claims; después la ficha y Clinical Mode, con la evaluación dental y el periodontograma.",
-         "Dashboard → Scheduling → Claims → Patient → Clinical Mode"),
-        ("cf-phone", 780, 1688, "The same product, on the phone", "El mismo producto, en el celular",
-         "A bar at the bottom, sheets that rise from below and Clinical Mode with its own tabs.",
-         "Una barra al pie, hojas que suben desde abajo y Clinical Mode con sus propias pestañas.",
-         "< 768 px · bottom bar · sheets")]
-mo = [f'<figure class="mo__item" style="--ar:{round(w / h, 4)}" data-reveal><div class="mo__frame">{video(p, n, w, h, te, ts)}</div>'
-      f'<figcaption><h3>{T(te, ts)}</h3><p>{T(ce, cs)}</p><code>{spec}</code></figcaption></figure>'
-      for n, w, h, te, ts, ce, cs, spec in walk]
+                "Each screen is organised around one role: the front desk in the morning, the dentist at the chair.",
+                "Cada pantalla se organiza alrededor de un rol: la recepción a la mañana, el odontólogo en el sillón.", "screens")
+b += story(tour, layers, "dental", "Key screens")
+
+
+# ---- recorded from the live prototype: two walkthroughs and the buttons up close ----
+def mo_item(n, w, h, te, ts, ce, cs, spec):
+    return (f'<figure class="mo__item" style="--ar:{round(w / h, 4)}" data-reveal><div class="mo__frame">{video(p, n, w, h, te, ts)}</div>'
+            f'<figcaption><h3>{T(te, ts)}</h3><p>{T(ce, cs)}</p><code>{spec}</code></figcaption></figure>')
+
+
+walk = [mo_item("cf-tour", 1440, 900, "A morning at the front desk, then the chair", "Una mañana en la recepción, después el sillón",
+                "Check a patient in and look at the week; then the patient dashboard and the way into Clinical Mode.",
+                "Registrar la llegada de un paciente y mirar la semana; después la ficha del paciente y la entrada a Clinical Mode.",
+                "Dashboard → Scheduling → Patient → Clinical Mode"),
+        mo_item("cf-tour-m", 780, 1688, "The same product, on the phone", "El mismo producto, en el celular",
+                "A bar at the bottom, the day as a list and sheets that rise from below.",
+                "Una barra al pie, el día como lista y hojas que suben desde abajo.",
+                "< 768 px · bottom bar · sheets")]
 b += scene_head(T("In motion", "En movimiento"), "Click through it, on any screen.", "Recorrelo, en cualquier pantalla.",
                 "Two walks through the prototype as it runs today, recorded straight from the browser.",
                 "Dos recorridos por el prototipo tal como funciona hoy, grabados directo del navegador.", "motion")
-b += f'  <section class="wrap mo mo--cf"><div class="mo__row">{mo[0]}{mo[1]}</div></section>\n'
-b += f'  <section class="wrap" style="margin-top:clamp(56px,7vw,110px)">' + pair(f("cn-patients", "Patients", "Patients list with search and status", "Lista de pacientes con búsqueda y estado", w=2000, h=1250),
-                                                                                f("cn-ledger", "Ledger", "Patient ledger with transactions", "Cuenta corriente del paciente con movimientos", kind="dental", w=2000, h=1250)) + "</section>\n"
+b += f'  <section class="wrap mo mo--cf"><div class="mo__row">{walk[0]}{walk[1]}</div></section>\n'
+btn = [mo_item("cf-b-checkin", 1440, 900, "Check in", "Check in",
+               "On hover the button gets the ring the appointment card uses for focus, in its own green, and the arrow starts to step forward. A click moves the patient to the waiting room and both counters update.",
+               "Con el mouse encima, el botón toma el anillo de foco de la card del turno, en su propio verde, y la flecha empieza a avanzar. Un clic pasa al paciente a la sala de espera y los dos contadores se actualizan.",
+               "outline-offset 0 → 2px · 220ms · arrow translateX(3px) · 900ms"),
+       mo_item("cf-b-encounter", 1440, 900, "Start encounter and Clinical Mode", "Start encounter y Clinical Mode",
+               "The two main actions answer differently: Start encounter with the green ring, Clinical Mode with a blue gradient that keeps running. In the menu, the hover background slides from item to item instead of blinking on each one.",
+               "Las dos acciones principales responden distinto: Start encounter con el anillo verde, Clinical Mode con un degradé azul que corre. En el menú, el fondo del hover se desliza de un ítem a otro en vez de prenderse en cada uno.",
+               "degradado-corre · 2400ms linear · hover 120ms"),
+       mo_item("cf-b-tabs", 1440, 900, "Tabs that travel", "Pestañas que viajan",
+               "The active tab is one layer that travels to the next one, and the text changes colour with it.",
+               "La pestaña activa es una capa que viaja hasta la siguiente, y el texto cambia de color con ella.",
+               "transform + width · 320ms · cubic-bezier(.22, 1, .36, 1)"),
+       mo_item("cf-b-schedule", 1440, 900, "Day, week, month", "Día, semana, mes",
+               "The same layer in the scheduling control, so switching views feels like one piece moving and not three buttons.",
+               "La misma capa en el control de la agenda, así cambiar de vista se siente como una pieza que se mueve y no como tres botones.",
+               "CapaActiva · 320ms · reduced motion: no travel")]
+b += scene_head(T("Micro-interactions", "Microinteracciones"), "Buttons that answer, quietly.", "Botones que responden, en voz baja.",
+                "Small, fast and the same across the app, written once in CSS and React and turned off when the system asks for reduced motion.",
+                "Chicas, rápidas e iguales en toda la app, escritas una vez en CSS y React y apagadas cuando el sistema pide menos movimiento.", "buttons")
+b += f'  <section class="wrap mo mo--cf"><div class="mo__row">{btn[0]}{btn[1]}</div><div class="mo__row">{btn[2]}{btn[3]}</div></section>\n'
 b += chapter(T("Tablet", "Tablet"), h2("Built for a finger, not only a mouse.", "Pensado para el dedo, no sólo para el mouse.") + prose(
-    ("Dentists carry a tablet between chairs, so every screen was walked at 820 and 1180 px with touch. Controls grow their touch area only on a coarse pointer, nothing appears only on hover, drawers no longer close on a stray tap, and long lists fold into a strip of chips so the editor gets the full width.",
-     "Los odontólogos llevan una tablet de un sillón a otro, así que cada pantalla se recorrió a 820 y 1180 px con el dedo. Los controles agrandan su área táctil sólo con un puntero grueso, nada aparece sólo al pasar el mouse, los paneles ya no se cierran con un toque perdido y las listas largas se pliegan en una tira de chips para que el editor gane todo el ancho.")) +
-    pair(f("cn-t-clinical", "Clinical Mode", "Clinical Mode on a tablet", "Clinical Mode en una tablet", "<b>1180 px.</b> Clinical Mode, the odontogram at full width.", "<b>1180 px.</b> Clinical Mode, con el odontograma a todo el ancho.", w=2000, h=1390),
-         f("cn-t-patient", "Patient", "Patient record on a tablet", "Ficha del paciente en una tablet", "<b>1180 px.</b> The patient file, with the same side menu.", "<b>1180 px.</b> La ficha del paciente, con el mismo menú lateral.", kind="dental", w=2000, h=1390)), "tablet")
-b += fan(p, ["cn-m-dashboard", "cn-m-clinical", "cn-m-scheduling"], "Designed for the phone, not shrunk to fit.", "Diseñado para el celular, no achicado.",
-         "Below 768 px the app gets its own layout: a navigation bar at the bottom, drawers and menus that rise as sheets, one card per row instead of tables, the day as a list by hour, and Clinical Mode with its tabs at the bottom.",
-         "Debajo de 768 px la app tiene su propio diseño: navegación en una barra al pie, paneles y menús que suben como hojas, una card por fila en vez de tablas, el día como una lista por hora y Clinical Mode con sus pestañas al pie.")
+    ("Dentists carry a tablet between chairs, so every screen was walked at 820 and 1180 px with touch. Controls grow their touch area only on a coarse pointer, nothing appears only on hover, and drawers no longer close on a stray tap.",
+     "Los odontólogos llevan una tablet de un sillón a otro, así que cada pantalla se recorrió a 820 y 1180 px con el dedo. Los controles agrandan su área táctil sólo con un puntero grueso, nada aparece sólo al pasar el mouse y los paneles ya no se cierran con un toque perdido.")) +
+    pair(f("cn-t-patient", "Patient", "Patient dashboard on a tablet", "Ficha del paciente en una tablet", "<b>1180 px.</b> The patient dashboard, with the same side menu.", "<b>1180 px.</b> La ficha del paciente, con el mismo menú lateral.", w=2000, h=1390),
+         f("cn-t-scheduling", "Scheduling", "Weekly calendar on a tablet", "Agenda semanal en una tablet", "<b>1180 px.</b> The week, with the names in two lines under a finger.", "<b>1180 px.</b> La semana, con los nombres en dos renglones bajo el dedo.", kind="dental", w=2000, h=1390)), "tablet")
+b += fan(p, ["cn-m-dashboard", "cn-m-patient", "cn-m-scheduling"], "Designed for the phone, not shrunk to fit.", "Diseñado para el celular, no achicado.",
+         "Below 768 px the app gets its own layout: a navigation bar at the bottom, drawers and menus that rise as sheets, one card per row instead of tables and the day as a list by hour.",
+         "Debajo de 768 px la app tiene su propio diseño: navegación en una barra al pie, paneles y menús que suben como hojas, una card por fila en vez de tablas y el día como una lista por hora.")
 # ---- the patient file, screen by screen (Figma), and its UI kit ----
 def cwin(name, w, h, ce="", cs="", ae="", as_="", maxw=""):
     return swin(p, name, w, h, "app.confidentally.com", "panel--dental", ce, cs, ae, as_, maxw=maxw)

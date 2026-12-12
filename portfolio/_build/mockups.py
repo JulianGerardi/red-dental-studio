@@ -14,7 +14,6 @@ works at 300px in a hover card and at 1400px in a case cover.
 # status bar colour = the top pixel row of each phone screenshot
 STATUS = {
     "g-emp-m-modal": ("#dcdbd5", "dark"), "g-emp-m-dark-app": ("#11120f", "light"),
-    "cn-m-clinical": ("#fafcfe", "dark"), "cn-m-menu": ("#999999", "dark"),
 }
 STATUS_DEFAULT = {"g": ("#f5f3ef", "dark"), "d": ("#ffffff", "dark")}
 
