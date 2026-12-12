@@ -8,6 +8,7 @@ import {
 import { TurnoCalendario } from './TurnoCalendario'
 import { SELECCIONADO } from '@/lib/estilos'
 import { ShowMore } from '@/components/ui/show-more'
+import { useMedia } from '@/lib/media'
 
 /* Las tres vistas de Scheduling sobre la misma agenda, como Google Calendar:
    Day es una columna, Week son siete y Month es la grilla del mes.
@@ -347,7 +348,38 @@ export function VistaHoras({ dias, ...props }: Props & { dias: Date[] }) {
 }
 
 export function VistaDia(props: Props) {
-  return <VistaHoras {...props} dias={[props.fecha]} />
+  const movil = useMedia('(max-width: 767px)')
+  return movil ? <AgendaDia {...props} /> : <VistaHoras {...props} dias={[props.fecha]} />
+}
+
+/* Celular: el día es una lista por hora, con la misma fila de turno que el mes; cinco turnos a la par no se leen en
+   columnas de 60 px (scheduling.md, 2026-12-12). Mover un turno, desde su detalle. */
+function AgendaDia({ eventos, fecha, onAbrir, abierto }: Props) {
+  const delDia = eventos.filter((e) => mismoDia(e.fecha, fecha)).sort((a, b) => a.start - b.start)
+  const horas = [...new Set(delDia.map((e) => Math.floor(e.start)))]
+  const bloqueos = BLOCKED.filter((b) => b.day === fecha.getDay())
+  return (
+    <div className="mt-4 rounded-lg border border-line bg-surface">
+      <Cabecera dias={[fecha]} hoy={fecha} />
+      {bloqueos.map((b, i) => (
+        <p key={i} className="border-t border-line-hair bg-line-row px-3 py-2 text-[11px] font-semibold text-ink-muted">{fmtHora(b.start)} – {fmtHora(b.start + b.duration)}</p>
+      ))}
+      {delDia.length === 0 && <p className="border-t border-line-hair px-3 py-6 text-center text-xs text-ink-muted">No appointments on this day.</p>}
+      {horas.map((h) => {
+        const turnos = delDia.filter((e) => Math.floor(e.start) === h)
+        return (
+          <section key={h} aria-label={fmtHora(h)} className="flex gap-2 border-t border-line-hair py-3 pr-3 pl-2">
+            <h3 className="sticky top-2 w-11 shrink-0 self-start pt-2 text-right text-[11px] font-semibold text-ink">{fmtHora(h)}</h3>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              {turnos.map((e) => (
+                <TurnoCalendario key={eventos.indexOf(e)} evento={e} forma="fila" seleccionado={e === abierto} onClick={(ev) => { ev.stopPropagation(); onAbrir(e, ev.currentTarget) }} />
+              ))}
+            </div>
+          </section>
+        )
+      })}
+    </div>
+  )
 }
 
 export function VistaSemana(props: Props) {

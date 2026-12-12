@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ChevronRight, GripVertical, MoveHorizontal, RotateCw, Search, SearchX, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, GripVertical, MoveHorizontal, RotateCw, Search, SearchX, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { filterTriggerClasses } from '@/components/ui/filter-menu'
 import { FilterMenu, type FilterOption } from '@/components/ui/filter-menu'
 import { Pagination } from '@/components/patients/ledger/Pagination'
 import { ColumnPicker } from '@/components/patients/ledger/ColumnPicker'
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useEntrantes } from '@/lib/movimiento'
 import { Avatar } from '@/components/ui/avatar'
 import { InfoTip } from '@/components/ui/info-tip'
-import { TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
+import { ROTULO_DATO, TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
 import { useContenidoColumnas } from '@/lib/columnasParejas'
 
@@ -44,6 +45,8 @@ export type DataTableColumn<T> = {
   sortValue?: (row: T) => string | number
   /** Secundaria: oculta debajo de 1024px para que entren Status y el ⋮; con Columns se vuelve a mostrar. */
   hideOnTablet?: boolean
+  /** Celular: esta columna es el título de la card; sin marcar ninguna, la primera. */
+  primary?: boolean
 }
 
 /* Alto mínimo: una celda con dos líneas agranda la fila en vez de cortarse. */
@@ -146,8 +149,11 @@ export function DataTable<T>({
   /* En tablet las columnas secundarias arrancan ocultas; las que se vuelven a prender desde Columns quedan (README,
      Responsive, 2026-12-01). */
   const tablet = useMedia('(max-width: 1023px)')
+  /* Celular: una card por fila, con todas sus columnas (rótulo arriba, de a dos) y las mismas acciones; la tabla no se
+     desliza de costado (figma/README.md, Celular, 2026-12-12). */
+  const movil = useMedia('(max-width: 767px)')
   const [reMostradas, setReMostradas] = useState<string[]>([])
-  const forzadas = tablet ? columns.filter((c) => c.hideOnTablet && !c.locked && !reMostradas.includes(c.key)).map((c) => c.key) : []
+  const forzadas = tablet && !movil ? columns.filter((c) => c.hideOnTablet && !c.locked && !reMostradas.includes(c.key)).map((c) => c.key) : []
   const ocultas = [...new Set([...(hiddenColumns ?? ocultasPropias), ...forzadas])]
   const [anchoVista, setAnchoVista] = useState(0)
   const [abiertas, setAbiertas] = useState<string[]>(defaultExpanded ?? [])
@@ -282,7 +288,7 @@ export function DataTable<T>({
   const huecos = visiblesCols.length - 1 + (selectable ? 1 : 0) + (conMenu ? 1 : 0) + (rowDetail ? 1 : 0) + (manija ? 1 : 0)
   const minimo = visiblesCols.reduce((a, c) => a + (manual(c) ?? c.width ?? MIN_FLEX), 0) + extras + huecos * GAP + PADDING
   /* Si la tabla no entra, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea. */
-  const desborda = anchoVista > 0 && minimo > anchoVista + 1
+  const desborda = !movil && anchoVista > 0 && minimo > anchoVista + 1
   const fijo = desborda && '-mr-4 sticky right-0 z-[1] w-[72px] border-l border-line-row pr-4'
 
   const idsAbribles = rowDetail ? ids : []
@@ -296,7 +302,7 @@ export function DataTable<T>({
         <div className={cn('flex flex-wrap items-center gap-2', inactiva && 'pointer-events-none opacity-40')} aria-disabled={inactiva || undefined}>
           {toolbarStart}
           {search && (
-            <div className="relative w-[260px] max-w-full">
+            <div className="relative w-[260px] max-w-full max-md:w-full">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q}
@@ -318,7 +324,22 @@ export function DataTable<T>({
             />
           )}
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            {columnPicker && (
+            {/* Celular: sin encabezados, el orden se elige acá. */}
+            {movil && columns.some((x) => x.sortValue) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className={filterTriggerClasses('lg')}><ArrowUpDown aria-hidden /> Sort</DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel className="text-[11px] tracking-wide text-ink-muted uppercase">Sort by</DropdownMenuLabel>
+                  {columns.filter((x) => x.sortValue).map((x) => (
+                    <DropdownMenuItem key={x.key} onSelect={(e) => { e.preventDefault(); ordenarPor(x.key) }} className={cn(orden?.key === x.key && 'font-semibold text-dash-blue')}>
+                      <span className="flex-1">{x.header}</span>
+                      {orden?.key === x.key && (orden.dir === 'asc' ? <ArrowUp aria-label="Ascending" /> : <ArrowDown aria-label="Descending" />)}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            {columnPicker && !movil && (
               <ColumnPicker
                 columnas={columns.map((c) => ({ id: c.key, label: c.header, bloqueada: c.locked }))}
                 ocultas={ocultas}
@@ -338,10 +359,16 @@ export function DataTable<T>({
         aria-disabled={disabled || undefined}
         className={cn('overflow-x-auto rounded-lg border border-line-row bg-surface', llenar && 'lg:flex lg:flex-1 lg:flex-col', disabled && 'pointer-events-none select-none opacity-60')}
       >
-        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+        <div ref={cuerpo} {...hover.handlers} style={{ minWidth: movil ? undefined : minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <Deslizador estado={hover.estado} className="bg-surface-muted" />
-          <div ref={tabla} role="table" className={cn(llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
-          <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
+          <div ref={tabla} role={movil ? 'list' : 'table'} className={cn(llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+          {movil && selectable && !loading && !error && filtradas.length > 0 && (
+            <div className={cn('flex h-11 items-center gap-3', TABLA_ENCABEZADO)}>
+              <Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} className={TOQUE_CASILLA} />
+              <span aria-hidden>Select all</span>
+            </div>
+          )}
+          <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO, movil && 'hidden')}>
             {manija && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
             {selectable && <span role="columnheader" className="flex"><Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} className={TOQUE_CASILLA} /></span>}
@@ -367,7 +394,12 @@ export function DataTable<T>({
 
           {loading ? (
             /* Filas grises con la forma de la tabla: se sabe qué va a venir. */
-            Array.from({ length: Math.min(pageSize, 5) }, (_, i) => (
+            Array.from({ length: Math.min(pageSize, 5) }, (_, i) => movil ? (
+              <div key={i} aria-hidden className="flex flex-col gap-2.5 border-t border-line-row px-4 py-3.5 first:border-t-0">
+                <span className="h-3.5 w-1/2 animate-pulse rounded bg-surface-muted motion-reduce:animate-none" />
+                <span className="h-3 w-3/4 animate-pulse rounded bg-surface-muted motion-reduce:animate-none" />
+              </div>
+            ) : (
               <div key={i} aria-hidden className={cn('flex items-center gap-3 border-t border-line-row px-4', ALTO_FILA[density])}>
                 {manija && <span className="w-5 shrink-0" />}
                 {rowDetail && <span className="w-4 shrink-0" />}
@@ -414,6 +446,55 @@ export function DataTable<T>({
               const indice = filtradas.indexOf(r)
               const destinoDe = (paso: number) => { const d = filtradas[indice + paso]; return reorder && d && (reorder.canMove?.(d) ?? true) ? d : undefined }
               const mover = (paso: number) => { const d = destinoDe(paso); if (reorder && d) reorder.onReorder(r, d) }
+              const menu = off || (!rowActions && !movible) ? null : (
+                <RowActionsMenu label={nombre(r)} cargar={rowActionsLoad && (() => rowActionsLoad(r))}>
+                  {rowActions?.(r)}
+                  {moverMenu && movible && (
+                    <>
+                      {rowActions && <DropdownMenuSeparator />}
+                      <DropdownMenuItem disabled={!destinoDe(-1)} onSelect={() => mover(-1)}><ArrowUp /> Move up</DropdownMenuItem>
+                      <DropdownMenuItem disabled={!destinoDe(1)} onSelect={() => mover(1)}><ArrowDown /> Move down</DropdownMenuItem>
+                    </>
+                  )}
+                </RowActionsMenu>
+              )
+              if (movil) {
+                const titulo = visiblesCols.find((x) => x.primary) ?? visiblesCols[0]
+                const resto = visiblesCols.filter((x) => x !== titulo)
+                return (
+                  <div key={id} {...entra(id)} role="listitem" className="border-t border-line-row first:border-t-0">
+                    <div
+                      aria-disabled={off || undefined}
+                      data-abierta={abierta || undefined}
+                      onClick={alHacerClic ? (e) => { if (!(e.target as HTMLElement).closest('button, a, input, [role="menu"]')) alHacerClic() } : undefined}
+                      className={cn('flex flex-col gap-2.5 px-4 py-3', TABLA_TEXTO, off ? 'text-ink-faint [&_*]:opacity-70' : elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'cursor-pointer active:bg-surface-muted')}
+                    >
+                      <div className="flex min-h-8 items-center gap-3">
+                        {selectable && <span className="flex"><Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} className={TOQUE_CASILLA} /></span>}
+                        {titulo && <div data-col={titulo.key} inert={off || undefined} className="flex min-w-0 flex-1 items-center text-[14px] font-semibold text-ink">{titulo.cell(r)}</div>}
+                        {rowDetail && (
+                          <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${nombre(r)}`} disabled={off} onClick={(e) => { e.stopPropagation(); alHacerClic?.() }}
+                            className="relative flex size-7 shrink-0 items-center justify-center rounded after:absolute after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                            <RowChevron open={abierta} />
+                          </button>
+                        )}
+                        {menu && <span className="-mr-1.5 flex shrink-0">{menu}</span>}
+                      </div>
+                      {resto.length > 0 && (
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                          {resto.map((x) => (
+                            <div key={x.key} data-col={x.key} className={cn('min-w-0', (!x.width || x.width >= 200) && 'col-span-2', 'last:odd:col-span-2')}>
+                              <dt className={cn(ROTULO_DATO, 'truncate')}>{x.header}</dt>
+                              <dd inert={off || undefined} className="mt-0.5 flex min-h-5 min-w-0 flex-wrap items-center *:max-w-full [&_.whitespace-nowrap]:whitespace-normal">{x.cell(r)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                    </div>
+                    {rowDetail && abierta && <div className="border-t border-line-soft bg-surface-subtle px-4 py-3 text-[13px] text-ink-soft">{rowDetail(r)}</div>}
+                  </div>
+                )
+              }
               return (
                 <div
                   key={id}
@@ -483,18 +564,7 @@ export function DataTable<T>({
                           elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'group-hover/fila:bg-surface-muted group-focus-visible/fila:bg-surface-muted'))}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {off || (!rowActions && !movible) ? <span className="w-8" aria-hidden /> : (
-                          <RowActionsMenu label={nombre(r)} cargar={rowActionsLoad && (() => rowActionsLoad(r))}>
-                            {rowActions?.(r)}
-                            {moverMenu && movible && (
-                              <>
-                                {rowActions && <DropdownMenuSeparator />}
-                                <DropdownMenuItem disabled={!destinoDe(-1)} onSelect={() => mover(-1)}><ArrowUp /> Move up</DropdownMenuItem>
-                                <DropdownMenuItem disabled={!destinoDe(1)} onSelect={() => mover(1)}><ArrowDown /> Move down</DropdownMenuItem>
-                              </>
-                            )}
-                          </RowActionsMenu>
-                        )}
+                        {menu ?? <span className="w-8" aria-hidden />}
                       </div>
                     )}
                   </div>

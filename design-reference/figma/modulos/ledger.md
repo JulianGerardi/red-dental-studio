@@ -1227,3 +1227,9 @@ Recorrido de tablet con Julián, probado con toque a 820 × 1180 y 1180 × 820. 
 **A validar:** si en vertical alcanza con Charge a la vista al repartir un pago, o si conviene que *Guar Estimate* (el
 tope de cada línea) también quede fija.
 
+## Celular: una card por movimiento (2026-12-12)
+
+README, *Celular*. La tabla propia del Ledger sigue la receta de `ui/data-table`: sin encabezado ni scroll de costado,
+cada movimiento es una card con la descripción arriba y el resto de las columnas visibles como rótulo + valor de a
+dos; el chevron sigue abriendo el detalle y el ⋮ queda en la card. *Columns* sigue eligiendo qué se ve; en celular no
+se fuerzan las ocultas de tablet. Las cuatro acciones de arriba van en grilla de 2 × 2.

@@ -230,7 +230,7 @@ export function PatientSidePanel({
             onChange={setFoto}
             label={name}
             size={62}
-            className={cn(colapsado && 'lg:size-9 lg:text-[13px]')}
+            className={cn('max-md:size-12! max-md:text-base', colapsado && 'lg:size-9 lg:text-[13px]')}
           />
           {colapsado && conTooltip(`${name} · Active · 50 years`, (
             <span
@@ -240,8 +240,9 @@ export function PatientSidePanel({
             />
           ))}
         </div>
-        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
-          <p className="max-w-full truncate text-lg font-bold text-ink">{name}</p>
+        {/* Celular: el nombre arriba y, en un renglón, el estado y la edad (patient-dashboard.md, 2026-12-12). */}
+        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-2 max-md:gap-y-1 lg:items-center', colapsado && 'lg:hidden')}>
+          <p className="max-w-full truncate text-lg font-bold text-ink max-md:basis-full">{name}</p>
           <Pill tone="success">
             Active
           </Pill>

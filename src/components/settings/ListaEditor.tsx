@@ -22,11 +22,13 @@ export const GRILLA_LISTA_EDITOR = 'mt-5 grid grid-cols-1 items-start gap-5 @3xl
    Arranca plegada debajo de 1024 y lo elegido a mano se recuerda mientras dure la sesión (settings-billing.md, 2026-12-11). */
 const plegadas = new Map<string, boolean>()
 const oyentes = new Set<() => void>()
-export function useListaPlegada(clave: string) {
+export function useListaPlegada(clave: string, sinElegir = false) {
   const angosto = useMedia('(max-width: 1023px)')
+  /* Celular sin nada elegido: la lista arranca abierta; plegada, la pantalla queda vacía (figma/README.md, Celular). */
+  const abierta = useMedia('(max-width: 767px)') && sinElegir
   const guardada = useSyncExternalStore((f) => { oyentes.add(f); return () => { oyentes.delete(f) } }, () => plegadas.get(clave))
   const plegar = (v?: boolean) => { if (v === undefined) plegadas.delete(clave); else plegadas.set(clave, v); oyentes.forEach((f) => f()) }
-  return [guardada ?? angosto, plegar, angosto] as const
+  return [guardada ?? (angosto && !abierta), plegar, angosto] as const
 }
 const ListaPlegada = createContext({ compacto: false, alElegir: () => {} })
 
@@ -97,7 +99,7 @@ export function useEditorALaVista(id: string | undefined) {
 
 /* El panel de la izquierda: título, buscador (con Filter al lado si hay), pestañas si hay y la lista. */
 /* Sin título visible: lo dice la página (README, 2026-11-30); queda como nombre accesible. */
-export function PanelLista({ titulo, q, onQ, placeholder, filtro, pestanas, vacio, children }: {
+export function PanelLista({ titulo, q, onQ, placeholder, filtro, pestanas, vacio, sinElegir, children }: {
   titulo: string
   q: string
   onQ: (v: string) => void
@@ -108,9 +110,11 @@ export function PanelLista({ titulo, q, onQ, placeholder, filtro, pestanas, vaci
   pestanas?: ReactNode
   /** Sin coincidencias. */
   vacio: boolean
+  /** No hay ítem elegido: en celular la lista arranca abierta. */
+  sinElegir?: boolean
   children: ReactNode
 }) {
-  const [plegada, plegar, angosto] = useListaPlegada(titulo)
+  const [plegada, plegar, angosto] = useListaPlegada(titulo, sinElegir)
   /* Apilada, elegir un ítem de la lista abierta la vuelve a plegar: si no, el editor queda debajo de toda la lista. */
   const ctx = { compacto: plegada, alElegir: () => { if (angosto) { onQ(''); plegar() } } }
   const Cerrar = angosto ? PanelTopClose : PanelLeftClose

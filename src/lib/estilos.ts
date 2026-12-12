@@ -102,3 +102,6 @@ export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline
 /* Lienzo de los charts (Overview, Dental assessment, Intra/Extra oral): blanco con el punteado del frame, con tokens
    (clinical-mode.md, 2026-11-28). */
 export const LIENZO_CHART = 'bg-surface bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] bg-[length:16px_16px]'
+
+/* Celular: la caja de una hoja que sube desde abajo, con `ui/agarre-hoja` arriba (README, Responsive · celular, 2026-12-11). */
+export const HOJA_CELULAR = 'hoja-celular fixed inset-x-0 bottom-0 z-50 max-h-[80svh] overflow-y-auto rounded-t-2xl bg-popover px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-popover-foreground'

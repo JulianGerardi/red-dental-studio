@@ -209,7 +209,7 @@ export function ActividadReciente({
   /* Columns va en el encabezado, al lado de las pestañas del tipo, como red.dev: la tabla recibe las ocultas de afuera. */
   /* En tablet arrancan ocultas las secundarias, para que entren Amount y Status; Columns las vuelve a mostrar (README,
      Responsive, 2026-12-01). */
-  const [ocultas, setOcultas] = useState<string[]>(() => (window.matchMedia('(max-width: 1279px)').matches ? OCULTAS_TABLET : []))
+  const [ocultas, setOcultas] = useState<string[]>(() => (window.matchMedia('(min-width: 768px) and (max-width: 1279px)').matches ? OCULTAS_TABLET : []))
   const columnas = columnasDe(!!paciente && vista === 'Patient view')
   const elegibles = columnas.filter((c) => !c.locked)
   const ver = (x: Movimiento) => setEnModal(filas.find((f) => f.id === x.id) ?? ACTIVIDAD_RECIENTE.find((f) => f.id === x.id) ?? null)

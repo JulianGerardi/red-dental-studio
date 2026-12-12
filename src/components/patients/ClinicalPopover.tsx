@@ -7,6 +7,9 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import type { ClinicalItem } from '@/data/clinicalItems'
+import { useMedia } from '@/lib/media'
+import { AgarreHoja } from '@/components/ui/agarre-hoja'
+import { HOJA_CELULAR } from '@/lib/estilos'
 
 /* Figma 3646:59881 — al abrir una card clínica, la card se pinta de azul y
    cuelga un popup debajo con la lista de ítems. */
@@ -36,6 +39,8 @@ export function ClinicalPopover({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  /* Celular: hoja desde abajo en vez de colgar del botón (README, Responsive · celular, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -77,9 +82,10 @@ export function ClinicalPopover({
       ref={ref}
       role="dialog"
       aria-label={title}
-      style={{ left, top, width: ancho }}
-      className="motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] absolute z-40 origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+      style={movil ? undefined : { left, top, width: ancho }}
+      className={movil ? HOJA_CELULAR : 'motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] absolute z-40 origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
     >
+      {movil && <><AgarreHoja /><p className="px-2.5 pb-1 text-[15px] font-bold text-ink">{title}</p></>}
       <div className="flex flex-col gap-0.5">
         {items.length === 0 && (
           <EmptyState title="Nothing recorded" detail={`No ${title.toLowerCase()} for this patient yet.`} className="py-6" />

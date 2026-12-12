@@ -1,9 +1,9 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   House, Users, CalendarRange, CreditCard,
   MessageSquare, Phone, Files, ChartPie, CircleHelp, Settings, PanelLeftClose, PanelLeftOpen,
-  ChevronRight, ChevronDown, type LucideIcon,
+  ChevronRight, ChevronDown, Bot, type LucideIcon,
 } from 'lucide-react'
 import { SETTINGS_NAV } from '@/data/settings-nav'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -57,15 +57,23 @@ const NAV: NavItem[] = [
   { to: '/help', label: 'Help', icon: CircleHelp },
 ]
 
+/* En el celular estos cuatro están en la barra de abajo (AppShell): la hoja del menú trae el resto. */
+const EN_LA_BARRA = ['/', '/patients', '/scheduling', '/billing']
+
 export function Sidebar({
   expanded,
   onClose,
   onToggle,
+  enSesion,
+  onConfibot,
 }: {
   expanded: boolean
   onClose?: () => void
   /** Colapsar / expandir desde el bloque del logo. */
   onToggle?: () => void
+  /** Celular: lo que en escritorio son las pestañas del borde va en la hoja (header-sidebar.md, 2026-12-12). */
+  enSesion?: ReactNode
+  onConfibot?: () => void
 }) {
   const { pathname } = useLocation()
   const vista = useContext(NavigationPreview)
@@ -105,7 +113,7 @@ export function Sidebar({
       {expanded && (
         <div
           onClick={onClose}
-          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 md:top-0 xl:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-black/40 max-md:top-0 md:top-0 xl:hidden"
           aria-hidden
         />
       )}
@@ -117,12 +125,15 @@ export function Sidebar({
         className={cn(
           /* El scroll va sólo en mobile: en desktop un overflow acá recorta el
              menú flotante de Settings, que se sale del ancho del rail. */
-          'flex flex-col bg-surface transition-[width,transform] duration-200 max-md:h-[calc(100svh-4rem)] md:h-svh',
+          'flex flex-col bg-surface transition-[width,transform,visibility] duration-200 max-md:h-[calc(100svh-4rem)] md:h-svh',
           'max-md:overflow-y-auto md:overflow-visible',
           /* Mobile: panel fijo que entra desde la izquierda, debajo del header (su botón Menu pasa a X, como ui.shadcn.com).
              Sigue en 234: tapa el contenido en vez de correrlo. */
           'fixed top-16 left-0 z-50 w-[234px] md:top-0',
           expanded ? 'translate-x-0' : '-translate-x-full',
+          /* Celular: hoja que sube desde la barra de abajo, con los destinos que no están en ella (header-sidebar.md, 2026-12-12). */
+          'max-md:inset-x-0 max-md:top-auto max-md:bottom-(--barra-inferior) max-md:h-auto max-md:max-h-[calc(100svh-var(--barra-inferior)-4rem)] max-md:w-full max-md:rounded-t-2xl max-md:pt-3 max-md:shadow-floating',
+          expanded ? 'max-md:translate-y-0' : 'max-md:invisible max-md:translate-x-0 max-md:translate-y-[calc(100%+8rem)]',
           /* Desde md vuelve a ser una columna del layout. El z-index explicito
              no es decorativo: `position: sticky` arma su propio contexto de
              apilamiento, asi que el z-50 del menu flotante de Settings solo
@@ -171,12 +182,13 @@ export function Sidebar({
         <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[11px] h-auto w-[123px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
+      {enSesion && <div className="md:hidden">{enSesion}</div>}
       <nav
         aria-label="Main"
         ref={lista}
         {...hover.handlers}
         className={cn(
-          'relative flex flex-col gap-1 pt-6',
+          'relative flex flex-col gap-1 pt-6 max-md:pt-1',
           expanded ? '' : 'md:items-center md:gap-[18px]',
         )}
       >
@@ -184,13 +196,19 @@ export function Sidebar({
         <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue" />
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <ConTooltip key={to} label={label} mostrar={!expanded} abierto={vista.tooltip === label}>
-            <NavLink to={to} end={end} aria-label={label} data-fluido className={itemFluido(activa(to, end))}>
+            <NavLink to={to} end={end} aria-label={label} data-fluido className={cn(itemFluido(activa(to, end)), EN_LA_BARRA.includes(to) && 'max-md:hidden')}>
               <Icon className="size-4 shrink-0" />
               <span className={cn(expanded ? '' : 'md:hidden')}>{label}</span>
             </NavLink>
           </ConTooltip>
         ))}
-        {/* Confibot salió del menú: se abre desde su pestaña del borde derecho (help.md, 2026-12-01). */}
+        {/* Confibot salió del menú: se abre desde su pestaña del borde derecho (help.md, 2026-12-01). En celular no hay pestaña y vuelve acá. */}
+        {onConfibot && (
+          <button type="button" data-fluido onClick={onConfibot} className={cn(itemFluido(false), 'md:hidden')}>
+            <Bot className="size-4 shrink-0" />
+            Confibot
+          </button>
+        )}
       </nav>
 
       {/* Settings va al pie del rail, en el mismo lugar colapsado y expandido:
@@ -256,8 +274,9 @@ export function SettingsItem({
   return (
     <div
       className="relative"
-      onMouseEnter={abrir}
-      onMouseLeave={cerrarConDelay}
+      /* Sólo con mouse: con el dedo el hover llegaba antes que el toque y el chevron lo volvía a cerrar. */
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') abrir() }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') cerrarConDelay() }}
     >
       {/* El chevron es un botón aparte y no un icono adentro del link: dentro,
           cancelar la navegación dependía de que el preventDefault ganara la
@@ -302,8 +321,8 @@ export function SettingsItem({
               el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
             }
           }}
-          onMouseEnter={abrir}
-          onMouseLeave={cerrarConDelay}
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') abrir() }}
+          onPointerLeave={(e) => { if (e.pointerType === 'mouse') cerrarConDelay() }}
         >
           <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
           {SETTINGS_NAV.map((s) => (

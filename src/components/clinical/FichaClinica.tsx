@@ -40,12 +40,13 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl leading-[1.3] font-semibold text-ink">{titulo}</h2>
           {estado && <Pill tone={tono ?? 'info'}>{estado}</Pill>}
-          {acciones && <span className="ml-auto flex flex-wrap items-center gap-2">{acciones}</span>}
+          {/* Celular: las acciones se reparten en la fila del título (íconos) y en la de abajo (botones); los datos, de a tres (clinical-mode.md, 2026-12-11). */}
+          {acciones && <span className="ml-auto flex flex-wrap items-center gap-2 max-md:contents">{acciones}</span>}
         </div>
         {!!datos?.length && (
-          <dl className="flex flex-wrap items-stretch gap-y-3 divide-x divide-line">
+          <dl className="flex flex-wrap items-stretch gap-y-3 divide-x divide-line max-md:grid max-md:grid-cols-3 max-md:gap-x-3 max-md:divide-x-0">
             {datos.map(([rotulo, valor]) => (
-              <div key={rotulo} className="flex flex-col gap-0.5 px-4 first:pl-0 last:pr-0">
+              <div key={rotulo} className="flex flex-col gap-0.5 px-4 first:pl-0 last:pr-0 max-md:min-w-0 max-md:px-0 max-md:nth-[n+4]:col-span-3">
                 <dt className="text-[11px] leading-4 text-ink-muted">{rotulo}</dt>
                 <dd className="text-[13px] leading-5 font-medium text-ink">{valor}</dd>
               </div>

@@ -168,14 +168,15 @@ export default function ClinicalMode() {
        funciona igual en este take-over sin shell-. */
     <WorkflowsProvider onAbrir={() => irA('Treatment')}>
     <NavegacionClinica.Provider value={ir}>
-    <main className="fondo-clinico bg-page-background min-h-svh p-4 sm:p-[30px] lg:px-12">
+    <main className="fondo-clinico bg-page-background min-h-svh p-3 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-[30px] lg:px-12">
       <EntradaClinica />
       <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
       <h1 className="sr-only">Clinical Mode · {nombrePaciente ?? 'John Smith'}</h1>
       {/* Barra y botonera en una sola card, como la opción A (clinical-mode.md, 2026-11-28). */}
-      <div className={TARJETA_PANEL}>
-        <div className="px-4 py-3 sm:px-5">
+      {/* Celular: la tira de exámenes o registros queda pegada arriba al bajar (clinical-mode.md, 2026-12-11). */}
+      <div className={cn(TARJETA_PANEL, 'max-md:contents')}>
+        <div className={cn('px-4 py-3 sm:px-5', 'max-md:rounded-lg max-md:bg-surface max-md:px-3 max-md:shadow-panel')}>
           <ClinicalTopBar
             volverA={`/patients/${id ?? patient.id}`}
             paciente={nombrePaciente ?? 'John Smith'}
@@ -183,7 +184,7 @@ export default function ClinicalMode() {
             onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
           />
         </div>
-        <div className="border-t border-line-soft px-4 py-3 sm:px-5">
+        <div className="border-t border-line-soft px-4 py-3 max-md:sticky max-md:top-0 max-md:z-30 max-md:-mx-3 max-md:border-t-0 max-md:bg-page-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur sm:px-5">
           <ClinicalToolbar
             pestana={enOverview ? ('' as Pestana) : pestana}
             enOverview={enOverview}

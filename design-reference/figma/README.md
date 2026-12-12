@@ -429,6 +429,41 @@ que no aprovechaba el ancho:
 - ~~**Tablas en celular** como lista (#307)~~: **se vuelve atrás (2026-12-01, pedido de Julián).** Las tablas de
   `ui/data-table` vuelven a scrollear de costado en celular, con el ⋮ fijo a la derecha, como antes de #307.
 
+### Celular (2026-12-11)
+
+Debajo de 768 px. Julián: "un diseño pensado para celular", como el del portal del paciente. Primera pantalla hecha:
+Clinical Mode (`modulos/clinical-mode.md`, misma fecha). Piezas y reglas que quedan para el resto:
+
+- **Navegación de una pantalla, en una barra fija al pie** (3 a 5 destinos, ícono + nombre, la activa en negrita con un
+  punto). Mientras está, define `--barra-inferior` y los avisos de `ui/toaster` suben por encima.
+- **Lo que cuelga de un botón, como hoja desde abajo:** `HOJA_CELULAR` (`lib/estilos`) + `ui/agarre-hoja` (la manija:
+  arrastrar para abajo cierra). Ya lo usan `ClinicalPopover` y los flotantes de la barra clínica.
+- **Una tabla que no entra no se desliza de costado: una card por fila**, con los mismos datos (rótulo arriba, de a
+  tres) y las mismas acciones. Hecho en la tabla de procedimientos de Treatment plan y, desde el 12/12, en `ui/data-table`.
+- **Lo que hay que tener a mano al bajar, pegado arriba** (la tira de exámenes o registros).
+
+**Resto de la app (2026-12-12).** Julián: "Me gusta, afiná más en detalle y seguí con el resto de la app". Lo mismo,
+resuelto una vez en las piezas base; tablet y escritorio no cambian (revisado a 820, 1180 y 1440).
+
+- **`ui/barra-inferior`** (`BarraInferior`): la barra del pie, compartida. En la app lleva Dashboard, Patients,
+  Scheduling, Billing y *Menu*; en Clinical Mode, Overview / Exams / Records. Ella define `--barra-inferior`.
+- ***Menu* abre el resto del sidebar como hoja** encima de la barra (Message, Contacts, Documents, Reports, Help,
+  Settings); los cuatro destinos de la barra no se repiten ahí. El botón "☰ Menu" del Topbar se fue y en su lugar va
+  la sede (`LocationSelector`), que en celular no se podía cambiar (`modulos/header-sidebar.md`).
+- **Todo lo que se abre, sube desde abajo:** `ui/drawer`, `ui/dialog` y `ui/dropdown-menu` son hojas con manija en
+  celular (alto según el contenido, tope 92svh; ítems de menú de 44 px). No hay que hacer nada en cada pantalla.
+- **`ui/data-table`, una card por fila:** arriba la columna `primary` (o la primera) con el ⋮, abajo el resto como
+  rótulo + valor de a dos (las de 200 px o más, a todo el ancho). Mismos datos, selección, detalle y acciones. Como no
+  hay encabezado, el orden va en un botón *Sort* (sólo si la tabla tiene columnas ordenables) y *Columns* no se
+  muestra. Las tablas propias siguen la misma receta (Ledger, la de procedimientos).
+- **Lista + editor** (`PanelLista`): sin nada elegido la lista arranca abierta (`sinElegir`); plegada dejaba la pantalla
+  vacía.
+- **Flotantes:** lo que va en una esquina se apoya sobre la barra (`bottom: calc(var(--barra-inferior) + …)`).
+
+- **Sin pestañas en el borde:** en celular las dos del borde derecho (pacientes en sesión y Confibot) tapaban las cards.
+  Julián dio el ok (2026-12-12) para llevarlas a la hoja de *Menu*: la lista de *Currently being seen* arriba y Confibot
+  como un ítem más. Tablet y escritorio siguen con las pestañas (header-sidebar.md).
+
 ### Tablet táctil (2026-12-09)
 
 Pedido de Julián a partir de un video del iPad Air (820×1180): botones chicos y poco claros, Rooms abajo de todo y

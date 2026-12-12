@@ -24,7 +24,8 @@ import { RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-men
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { tratamientoDe } from '@/components/clinical/RecordDetail'
 import { PROCEDIMIENTOS } from '@/data/clinical-mode'
-import { TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
+import { ROTULO_DATO, TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
+import { useMedia } from '@/lib/media'
 import { aviso } from '@/components/ui/toaster'
 import { Pill } from '@/components/ui/pill'
 import { ColumnPicker } from '@/components/patients/ledger/ColumnPicker'
@@ -192,7 +193,7 @@ type Vista = (typeof VISTAS)[number]
 export function AccionesLedger({ onAccion, className, children }: { onAccion: (tipo: TipoAjusteBilling) => void; className?: string; /** Otra acción de la pantalla, después de las tres (Create claim). */ children?: React.ReactNode }) {
   const { motivo } = usePermiso('create.ledgerTransaction', 'You do not have permission to post transactions on this ledger.')
   return (
-    <div className={cn('grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', className)}>
+    <div className={cn('grid w-full grid-cols-2 gap-2 max-sm:*:min-w-0 max-sm:*:px-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center', className)}>
       <Button size="md" motivo={motivo} onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
       <Button size="md" motivo={motivo} onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
       <Button size="md" motivo={motivo} onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
@@ -218,7 +219,7 @@ export default function Ledger() {
   const [pagina, setPagina] = useState(1)
   const [tamPagina, setTamPagina] = useState(10)
   const [expandidas, setExpandidas] = useState<string[]>([])
-  const [ocultas, setOcultas] = useState<ColLedger[]>(() => (window.matchMedia('(max-width: 1279px)').matches ? OCULTAS_TABLET : OCULTAS_DE_ENTRADA))
+  const [ocultas, setOcultas] = useState<ColLedger[]>(() => (window.matchMedia('(min-width: 768px) and (max-width: 1279px)').matches ? OCULTAS_TABLET : OCULTAS_DE_ENTRADA))
   const alternarCol = (id: ColLedger) =>
     setOcultas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const [enModal, setEnModal] = useState<Fila | null>(null)
@@ -231,7 +232,9 @@ export default function Ledger() {
   const refVisible = useAnchoVisible<HTMLDivElement>()
   /* Si la tabla no entra, el ⋮ queda fijo a la derecha con su línea, como en `ui/data-table` (ledger.md, 2026-12-11). */
   const [desborda, setDesborda] = useState(false)
-  const fijo = desborda && 'sticky right-0 z-[1] -mr-4 w-14 self-stretch border-l border-line-row pr-4 pl-3'
+  /* Celular: una card por movimiento, con las mismas columnas (figma/README.md, Celular, 2026-12-12). */
+  const movil = useMedia('(max-width: 767px)')
+  const fijo = desborda && !movil && 'sticky right-0 z-[1] -mr-4 w-14 self-stretch border-l border-line-row pr-4 pl-3'
 
   const alternarFila = (id: string) =>
     setExpandidas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
@@ -413,8 +416,8 @@ export default function Ledger() {
             </div>
           </div>
           <div ref={refVisible} data-tabla-scroll className="w-full overflow-x-auto lg:flex lg:flex-1 lg:flex-col">
-            <div ref={tabla} style={{ minWidth: anchoMinimo }} className="lg:flex lg:flex-1 lg:flex-col">
-              <div data-tabla-header className="group/fila flex h-11 items-center gap-3 bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted">
+            <div ref={tabla} style={{ minWidth: movil ? undefined : anchoMinimo }} className="lg:flex lg:flex-1 lg:flex-col">
+              <div data-tabla-header className={cn('group/fila flex h-11 items-center gap-3 bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted', movil && 'hidden')}>
                 <span className="w-4 shrink-0" aria-hidden />
                 {columnasVisibles.map((c, i) => (
                   <span
@@ -460,7 +463,7 @@ export default function Ledger() {
                         alternarFila(m.id)
                       }}
                       className={cn(
-                        'group/fila flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted',
+                        'group/fila flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted max-md:items-start',
                         resaltada === m.id ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
                       )}
                     >
@@ -470,7 +473,21 @@ export default function Ledger() {
                         className="-m-1 flex shrink-0 rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
                         <RowChevron open={abierta} />
                       </button>
-                      {columnasVisibles.map((c) => (
+                      {movil ? (
+                        <span className="flex min-w-0 flex-1 flex-col gap-2">
+                          {columnasVisibles.filter((c) => c.elastica).slice(0, 1).map((c) => (
+                            <span key={c.id} data-col={c.id} className="min-w-0 text-[14px] leading-snug font-semibold text-ink">{c.celda(m)}</span>
+                          ))}
+                          <span className="grid grid-cols-2 gap-x-4 gap-y-2">
+                            {columnasVisibles.filter((c) => c !== columnasVisibles.find((x) => x.elastica)).map((c) => (
+                              <span key={c.id} data-col={c.id} className="min-w-0">
+                                <span className={cn(ROTULO_DATO, 'block truncate')}>{c.label}</span>
+                                <span className="mt-0.5 block min-w-0">{c.celda(m)}</span>
+                              </span>
+                            ))}
+                          </span>
+                        </span>
+                      ) : columnasVisibles.map((c) => (
                         <span
                           key={c.id}
                           data-col={c.id}

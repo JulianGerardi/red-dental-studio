@@ -7,6 +7,9 @@ import { aviso } from '@/components/ui/toaster'
 import { Globo } from '@/components/ui/globo'
 import { SearchInput } from '@/components/ui/search-input'
 import { setSede, useSede } from '@/lib/permisos'
+import { useMedia } from '@/lib/media'
+import { HOJA_CELULAR } from '@/lib/estilos'
+import { AgarreHoja } from '@/components/ui/agarre-hoja'
 
 /* Figma 3605:56446 → "Select Location Modal" (I3605:56446;7805:3715).
 
@@ -172,9 +175,9 @@ export function LocationSelector({ locations = LOCATIONS }: {
   const identidad = (
     <>
       <span className={cn(CAJA_ICONO, 'size-8')}><MapPin className="size-4" /></span>
-      <span className="flex flex-col leading-tight">
-        <span className="text-sm font-medium text-ink">{elegida.name}</span>
-        <span className="text-[13px] text-ink-muted">{elegida.ciudad}</span>
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="truncate text-sm font-medium text-ink">{elegida.name}</span>
+        <span className="truncate text-[13px] text-ink-muted">{elegida.ciudad}</span>
       </span>
     </>
   )
@@ -184,8 +187,9 @@ export function LocationSelector({ locations = LOCATIONS }: {
     return <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label={`Location: ${elegida.name}, ${elegida.ciudad}`}>{identidad}</div>
   }
 
+  const movil = useMedia('(max-width: 767px)')
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative max-md:min-w-0 md:shrink-0">
       <button
         ref={boton}
         type="button"
@@ -195,7 +199,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
         aria-label={`Location: ${elegida.name}, ${elegida.ciudad}`}
         className={cn(
           /* Como el saludo y el perfil: cuadrado celeste y dos renglones, sin caja (header-sidebar.md, 2026-11-30). */
-          '-mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1 text-left whitespace-nowrap transition-colors',
+          '-mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1 text-left whitespace-nowrap transition-colors max-md:mx-0 max-md:max-w-full',
           'hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue',
           open && 'bg-surface-muted',
         )}
@@ -208,12 +212,13 @@ export function LocationSelector({ locations = LOCATIONS }: {
         <div
           role="dialog"
           aria-label="Select location"
-          className={cn(
+          className={movil ? cn(HOJA_CELULAR, 'flex flex-col gap-3 px-4') : cn(
             'absolute top-[calc(100%+5px)] left-0 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-xl border border-line bg-surface p-4',
             'flex flex-col gap-3 shadow-floating',
             'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)]',
           )}
         >
+          {movil && <AgarreHoja />}
           {/* El contador de la app al lado del título; sigue a la lista (el frame decía 40 con dos). */}
           <p className="text-base leading-[1.3] font-semibold text-ink">
             Select location <Globo n={total} texto={['location', 'locations']} />

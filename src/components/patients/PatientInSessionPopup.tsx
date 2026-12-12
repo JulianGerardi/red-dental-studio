@@ -156,64 +156,14 @@ const slug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, '-')
       Confibot (Julián, tres capturas). `recogido` no cambia al abrir. El
       círculo arrastrable sigue existiendo para quien lo tenga guardado, pero
       desde la pestaña no hay un clic para volver a él. */
-export function PatientInSessionPopup({ onRect }: {
-  /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
-  onRect?: (r: RectFlotante) => void
-}) {
+/* Quién está en el sillón y su lista: la misma en la card del escritorio y en la hoja de Menu del celular. */
+function useEnSesion() {
   const enCurso = useMemo(
     /* Los que están en el sillón (`enCurso`): los Now de Rooms en el Dashboard (dashboard.md, 2026-11-19). */
     () => datosDelDia(HOY_DEMO).appointments.filter((a) => a.enCurso),
     [],
   )
   const [ocultos, setOcultos] = useState<Set<number>>(() => new Set())
-  const [abierto, setAbierto] = useState(false)
-  const [recogidoGuardado, setRecogido] = useState(() => {
-    try { return localStorage.getItem(CLAVE_RECOGIDA) !== '0' } catch { return true }
-  })
-  /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
-  const recogido = useMedia('(max-width: 767px)') || recogidoGuardado
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    try { localStorage.setItem(CLAVE_RECOGIDA, recogidoGuardado ? '1' : '0') } catch { /* sin storage: sólo dura la visita */ }
-  }, [recogidoGuardado])
-
-  /* En celular las pestañas van más abajo, por encima de la franja del pie (FAB, Cancel/Save fijos): al medio tapaban los primeros kebabs y filtros (README, Responsive, 2026-12-01). */
-  const defecto = useCallback((): Posicion => ({
-    x: window.innerWidth - ANCHO_CERRADO,
-    y: window.innerWidth < 640 ? window.innerHeight - 66 - 128 : window.innerHeight / 2 - ALTO_CERRADO / 2,
-  }), [])
-  const { pos, handlers } = useArrastrable({
-    clave: 'confidentally.patient-popup-pos',
-    ancho: ANCHO_CERRADO, alto: ALTO_CERRADO,
-    defecto,
-    onTap: () => setAbierto((v) => !v),
-  })
-
-  useLayoutEffect(() => {
-    if (!onRect) return
-    const avisar = () => onRect(recogido
-      ? { x1: window.innerWidth - 130, x2: window.innerWidth, y1: pos.y, y2: pos.y + 32, tab: true }
-      : { x1: pos.x, x2: pos.x + ANCHO_CERRADO, y1: pos.y, y2: pos.y + 28 + ALTO_CERRADO })
-    avisar()
-    window.addEventListener('resize', avisar)
-    return () => window.removeEventListener('resize', avisar)
-  }, [pos, recogido, onRect])
-
-  useEffect(() => {
-    if (!abierto) return
-    const fuera = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
-    }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false)
-    document.addEventListener('mousedown', fuera)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('mousedown', fuera)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [abierto])
-
   const visibles = enCurso.filter((_, i) => !ocultos.has(i))
   const hayEnCurso = visibles.length > 0
   const primero = visibles[0]
@@ -251,7 +201,7 @@ export function PatientInSessionPopup({ onRect }: {
                     type="button"
                     aria-label={`Check out ${p.name}`}
                     onClick={() => setOcultos((prev) => new Set(prev).add(i))}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink"
+                    className="relative flex size-6 items-center justify-center rounded-md text-ink-muted before:absolute before:-inset-2 before:content-[''] hover:bg-surface-muted hover:text-ink"
                   >
                     <LogOut className="size-3.5" />
                   </button>
@@ -265,6 +215,67 @@ export function PatientInSessionPopup({ onRect }: {
       )}
     </>
   )
+  return { visibles, hayEnCurso, primero, detalle }
+}
+
+/* Celular: sin pestaña en el borde; la lista va arriba de la hoja de Menu (header-sidebar.md, 2026-12-12). */
+export function EnSesionMenu() {
+  const { detalle } = useEnSesion()
+  return <div className="mx-3 mb-2 flex max-h-[236px] flex-col gap-2 border-b border-line-soft px-2 pb-3">{detalle}</div>
+}
+
+export function PatientInSessionPopup({ onRect }: {
+  /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
+  onRect?: (r: RectFlotante) => void
+}) {
+  const { visibles, hayEnCurso, primero, detalle } = useEnSesion()
+  const [abierto, setAbierto] = useState(false)
+  const [recogidoGuardado, setRecogido] = useState(() => {
+    try { return localStorage.getItem(CLAVE_RECOGIDA) !== '0' } catch { return true }
+  })
+  /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
+  const recogido = useMedia('(max-width: 767px)') || recogidoGuardado
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    try { localStorage.setItem(CLAVE_RECOGIDA, recogidoGuardado ? '1' : '0') } catch { /* sin storage: sólo dura la visita */ }
+  }, [recogidoGuardado])
+
+  /* En celular las pestañas van más abajo, por encima de la franja del pie (FAB, Cancel/Save fijos): al medio tapaban los primeros kebabs y filtros (README, Responsive, 2026-12-01). */
+  const defecto = useCallback((): Posicion => ({
+    x: window.innerWidth - ANCHO_CERRADO,
+    y: window.innerWidth < 768 ? window.innerHeight - 66 - 168 : window.innerHeight / 2 - ALTO_CERRADO / 2,
+  }), [])
+  const { pos, handlers } = useArrastrable({
+    clave: 'confidentally.patient-popup-pos',
+    ancho: ANCHO_CERRADO, alto: ALTO_CERRADO,
+    defecto,
+    onTap: () => setAbierto((v) => !v),
+  })
+
+  useLayoutEffect(() => {
+    if (!onRect) return
+    const avisar = () => onRect(recogido
+      ? { x1: window.innerWidth - 130, x2: window.innerWidth, y1: pos.y, y2: pos.y + 32, tab: true }
+      : { x1: pos.x, x2: pos.x + ANCHO_CERRADO, y1: pos.y, y2: pos.y + 28 + ALTO_CERRADO })
+    avisar()
+    window.addEventListener('resize', avisar)
+    return () => window.removeEventListener('resize', avisar)
+  }, [pos, recogido, onRect])
+
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false)
+    document.addEventListener('mousedown', fuera)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', fuera)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [abierto])
 
   if (recogido) {
     /* En la columna del borde derecho (DockFlotantes, 2026-10-27, tres capturas de Julián): la pestaña arriba y la card

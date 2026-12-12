@@ -716,3 +716,9 @@ pestañas, entre el menú y el contenido.
 - En celular (debajo de 768) sigue el botón *Patient information*; desde 1024 sigue la columna del costado.
 - **Primera prueba, descartada el mismo día:** los dos bloques a la derecha del nombre, en la misma fila, sin sumar
   alto. Julián: "muy junto todo" (el mail se cortaba y los renglones quedaban apretados).
+
+## Celular: encabezado de la ficha (2026-12-12)
+
+README, *Celular*. En el panel del paciente, a 390 px: avatar de 48 px, el nombre en un renglón y debajo el estado con
+la edad. *Start encounter* y *Clinical Mode* siguen apilados (lado a lado se cortaban a 360 px). Las tablas de la
+ficha (Insurance, Claims, Documents, Relationships) salen como cards por fila desde `ui/data-table`.

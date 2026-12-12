@@ -27,7 +27,8 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_DATO, ICONO_SUELTO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { ICONO_DATO, ICONO_SUELTO, ROTULO_DATO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { useMedia } from '@/lib/media'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { FieldLabel, SelectField, control } from '@/components/patients/form'
 import { PartesFecha, fechaTriggerClasses } from '@/components/ui/date-picker'
@@ -678,6 +679,100 @@ export function TablaProcedimientos({
     if (e.currentTarget.contains(el) && !el.closest('button, a, input, textarea')) alternar(id)
   }
 
+  /* El ⋮ y los íconos de un procedimiento: los mismos en la tabla y en las cards del celular. */
+  const botones = (p: Procedimiento) => {
+    const grupos = acciones?.(p) ?? []
+    const completar = completarDe(grupos)
+    return (
+      <>
+      {grupos.length > 0 && (
+                    <RowActionsMenu label={p.codigo}>
+                      <ItemsAcciones grupos={grupos} onElegir={(a) => onAccion?.(p, a)} />
+                    </RowActionsMenu>
+                  )}
+                  {iconos && (
+                    <>
+                      {/* El atajo de Complete sigue al menú: está si el menú lo ofrece y bloqueado si allá lo está. */}
+                      {completar && (
+                        <ConAyuda texto={completar.bloqueada ? BLOQUEO_EJECUCION : 'Complete procedure'}>
+                          <button
+                            onClick={completar.bloqueada ? undefined : () => onAccion?.(p, 'complete')}
+                            aria-disabled={completar.bloqueada || undefined}
+                            aria-label={`Complete ${p.codigo}`}
+                            className={cn(ICONO_SUELTO, completar.bloqueada && 'cursor-not-allowed text-ink-faint hover:bg-transparent')}
+                          >
+                            <ClipboardList className="size-4" />
+                          </button>
+                        </ConAyuda>
+                      )}
+                      <ConAyuda texto="Imaging">
+                        <button onClick={() => aviso.info('Imaging is not available in this release.')} aria-label={`Imaging for ${p.codigo}`} className={ICONO_SUELTO}>
+                          <Scan className="size-4" />
+                        </button>
+                      </ConAyuda>
+                      <ConAyuda texto="Link to finding">
+                        <button onClick={() => aviso.info('Linking is not available in this release.')} aria-label={`Link ${p.codigo}`} className={ICONO_SUELTO}>
+                          <Link2 className="size-4" />
+                        </button>
+                      </ConAyuda>
+                    </>
+                  )}
+      </>
+    )
+  }
+  /* Celular: una card por procedimiento, con los mismos datos y acciones; la tabla pedía 860 px y dejaba Procedure
+     fuera de la vista (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
+  if (movil) return (
+    <TooltipProvider delayDuration={200}>
+      {conCasillas && filas.length > 0 && (
+        <div className="flex items-center gap-3 border-y border-line-soft bg-surface-alt px-4 py-2 text-[12px] font-semibold text-ink-muted">
+          <Casilla on={todas} label="Select all procedures" onChange={(v) => onSeleccion(v ? filas.map((f) => f.id) : [])} />
+          Select all
+        </div>
+      )}
+      <ul aria-label="Procedures" className={cn(!conCasillas && 'border-t border-line-soft')}>
+        {filas.map((p) => {
+          const abierta = !!detalle && abiertasDe.includes(p.id)
+          const elegida = conCasillas && seleccion.includes(p.id)
+          return (
+            <li key={p.id} onClick={detalle ? alClic(p.id) : undefined}
+              className={cn('border-b border-line-soft last:border-0', elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle')}>
+              <div className="flex flex-col gap-2.5 px-4 py-3">
+                <div className="flex items-start gap-3">
+                  {conCasillas && (
+                    <span className="mt-0.5 flex"><Casilla on={seleccion.includes(p.id)} label={`Select ${p.codigo} from ${p.fecha}`} onChange={(v) => onSeleccion(v ? [...seleccion, p.id] : seleccion.filter((x) => x !== p.id))} /></span>
+                  )}
+                  <p className="min-w-0 flex-1 text-[14px] leading-snug font-semibold text-ink"><span className="tabular-nums">{p.codigo}</span> {p.nombre}</p>
+                  {detalle && (
+                    <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`} onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
+                      className="relative flex size-7 shrink-0 items-center justify-center rounded after:absolute after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                      <RowChevron open={abierta} />
+                    </button>
+                  )}
+                </div>
+                <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+                  {([['Tooth', p.pieza], ['Surface', p.superficie], ['Location', p.ubicacion], ['Provider', p.proveedor], ['Created date', p.fecha], ['Fee', p.fee]] as const).map(([rotulo, valor]) => (
+                    <div key={rotulo} className="min-w-0">
+                      <dt className={ROTULO_DATO}>{rotulo}</dt>
+                      <dd className="truncate text-[13px] text-ink tabular-nums" title={String(valor)}>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill>
+                  {consentimiento && p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
+                  <span className="-my-1 ml-auto flex items-center gap-1.5">{botones(p)}</span>
+                </div>
+              </div>
+              {abierta && <div className="bg-surface-subtle px-4 pt-1 pb-3 text-[13px] text-ink-soft">{detalle(p)}</div>}
+            </li>
+          )
+        })}
+      </ul>
+    </TooltipProvider>
+  )
+
   return (
     <TooltipProvider delayDuration={200}>
     <div ref={refVisible} className="overflow-x-auto">
@@ -706,8 +801,6 @@ export function TablaProcedimientos({
           {filas.map((p) => {
             const abierta = !!detalle && abiertasDe.includes(p.id)
             const elegida = conCasillas && seleccion.includes(p.id)
-            const grupos = acciones?.(p) ?? []
-            const completar = completarDe(grupos)
             return (
             <Fragment key={p.id}>
             <tr
@@ -763,40 +856,7 @@ export function TablaProcedimientos({
                 </td>
               )}
               <td className={cn('px-3', fija && cn(fija, elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : 'bg-surface', detalle && 'transition-colors group-focus-within/fila:bg-surface-muted group-hover/fila:bg-surface-muted'))}>
-                <span className="flex items-center justify-end gap-1">
-                  {grupos.length > 0 && (
-                    <RowActionsMenu label={p.codigo}>
-                      <ItemsAcciones grupos={grupos} onElegir={(a) => onAccion?.(p, a)} />
-                    </RowActionsMenu>
-                  )}
-                  {iconos && (
-                    <>
-                      {/* El atajo de Complete sigue al menú: está si el menú lo ofrece y bloqueado si allá lo está. */}
-                      {completar && (
-                        <ConAyuda texto={completar.bloqueada ? BLOQUEO_EJECUCION : 'Complete procedure'}>
-                          <button
-                            onClick={completar.bloqueada ? undefined : () => onAccion?.(p, 'complete')}
-                            aria-disabled={completar.bloqueada || undefined}
-                            aria-label={`Complete ${p.codigo}`}
-                            className={cn(ICONO_SUELTO, completar.bloqueada && 'cursor-not-allowed text-ink-faint hover:bg-transparent')}
-                          >
-                            <ClipboardList className="size-4" />
-                          </button>
-                        </ConAyuda>
-                      )}
-                      <ConAyuda texto="Imaging">
-                        <button onClick={() => aviso.info('Imaging is not available in this release.')} aria-label={`Imaging for ${p.codigo}`} className={ICONO_SUELTO}>
-                          <Scan className="size-4" />
-                        </button>
-                      </ConAyuda>
-                      <ConAyuda texto="Link to finding">
-                        <button onClick={() => aviso.info('Linking is not available in this release.')} aria-label={`Link ${p.codigo}`} className={ICONO_SUELTO}>
-                          <Link2 className="size-4" />
-                        </button>
-                      </ConAyuda>
-                    </>
-                  )}
-                </span>
+                <span className="flex items-center justify-end gap-1">{botones(p)}</span>
               </td>
             </tr>
             {/* Con la tabla más ancha que la vista, el detalle queda fijo en la parte que se ve (como en DataTable). */}
@@ -998,20 +1058,22 @@ export function VistaCaso({
                 onClick={onFavorito}
                 aria-label={`${favorito ? 'Unmark' : 'Mark'} ${caso.nombre} as favourite`}
                 aria-pressed={favorito}
-                className={cn('flex size-8 shrink-0 items-center justify-center rounded-md transition-colors', favorito ? FAVORITO : ICONO_SUELTO)}
+                className={cn('flex size-8 shrink-0 items-center justify-center rounded-md transition-colors max-md:ml-auto', favorito ? FAVORITO : ICONO_SUELTO)}
               >
                 <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
               </button>
               {/* Como red.dev: New Alternative Case y Move to piden filas marcadas y un encuentro en curso. */}
+              {/* Celular: los dos botones siempre en su fila, debajo del título y los íconos. */}
+              <span aria-hidden className="order-last -mt-3 hidden h-0 w-full max-md:block" />
               <AyudaSi texto={!conEncuentro ? SIN_ENCUENTRO : 'Select procedures first.'} activo={!(planificando && conEncuentro && seleccion.length > 0)}>
-                <span>
+                <span className="max-md:order-last max-md:flex-1 max-md:*:w-full">
                   <Button size="md" disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
                     New alternative case
                   </Button>
                 </span>
               </AyudaSi>
               <AyudaSi texto={SIN_ENCUENTRO} activo={planificando && !conEncuentro}>
-                <span>
+                <span className="max-md:order-last max-md:flex-1 max-md:*:w-full">
                   <Button size="md" disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
                 </span>
               </AyudaSi>

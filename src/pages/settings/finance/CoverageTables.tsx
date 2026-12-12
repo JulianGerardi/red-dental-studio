@@ -146,7 +146,7 @@ export function SettingsCoverageTables() {
       <BillingHeader accion={<Button size="md" onClick={() => navigate(`${LISTA_COBERTURAS}/new`)}><Plus /> New coverage table</Button>} />
       <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
         <PanelLista
-          titulo="Coverage tables" q={q} onQ={setQ} placeholder="Search coverage tables" vacio={visibles.length === 0}
+          titulo="Coverage tables" q={q} onQ={setQ} placeholder="Search coverage tables" vacio={visibles.length === 0} sinElegir={!elegida}
           pestanas={<Tabs aria-label="Coverage table type" size="sm" fullWidth tabs={PESTANAS_TIPO} value={tipo} onChange={cambiarTipo} />}
         >
           {visibles.map((c) => (
