@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { Deslizador, useHoverFluido, useEntrantes } from '@/lib/movimiento'
 import { Avatar } from '@/components/ui/avatar'
 import { InfoTip } from '@/components/ui/info-tip'
-import { ROTULO_DATO, TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
+import { ROTULO_DATO, TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO, TOQUE_LINEA } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
 import { useContenidoColumnas } from '@/lib/columnasParejas'
 
@@ -52,6 +52,23 @@ export type DataTableColumn<T> = {
 /* Alto mínimo: una celda con dos líneas agranda la fila en vez de cortarse. */
 /* Con el dedo la casilla de 16 px se toca en 40 (README, Tablet táctil, 2026-12-11). */
 const TOQUE_CASILLA = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3'
+/* Celular: un dato corto que quedaría solo en su renglón sube al lado del corto anterior, sólo si así la card ocupa
+   menos renglones (README, Celular). */
+const corto = (x: { width?: number }) => !!x.width && x.width < 200
+const renglones = (cols: { width?: number }[]) => cols.reduce((m, x) => (corto(x) ? m + 0.5 : Math.ceil(m) + 1), 0)
+function emparejar<C extends { width?: number }>(cols: C[]) {
+  const out = [...cols]
+  let abierto = false
+  for (let i = 0; i < out.length; i++) {
+    if (!corto(out[i]!) || abierto) { abierto = false; continue }
+    if (i + 1 < out.length && !corto(out[i + 1]!)) {
+      const j = out.findIndex((x, k) => k > i + 1 && corto(x))
+      if (j > -1) out.splice(i + 1, 0, ...out.splice(j, 1))
+    }
+    abierto = true
+  }
+  return Math.ceil(renglones(out)) < Math.ceil(renglones(cols)) ? out : cols
+}
 const ALTO_FILA = { regular: 'min-h-14 py-2', compact: 'min-h-11 py-1.5' } as const
 /* El ⋮ fijo tapa también el padding vertical de la fila. */
 const FIJO_ALTO = { regular: '-my-2 self-stretch', compact: '-my-1.5 self-stretch' } as const
@@ -361,13 +378,14 @@ export function DataTable<T>({
       >
         <div ref={cuerpo} {...hover.handlers} style={{ minWidth: movil ? undefined : minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <Deslizador estado={hover.estado} className="bg-surface-muted" />
-          <div ref={tabla} role={movil ? 'list' : 'table'} className={cn(llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
+          {/* Fuera de role=list: una lista sólo admite ítems (accesibilidad.md, 3). */}
           {movil && selectable && !loading && !error && filtradas.length > 0 && (
             <div className={cn('flex h-11 items-center gap-3', TABLA_ENCABEZADO)}>
               <Checkbox on={todas} onChange={alternarTodas} label="Select all rows" disabled={inactiva || ids.length === 0} className={TOQUE_CASILLA} />
               <span aria-hidden>Select all</span>
             </div>
           )}
+          <div ref={tabla} role={movil ? 'list' : 'table'} className={cn(llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO, movil && 'hidden')}>
             {manija && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
@@ -378,7 +396,7 @@ export function DataTable<T>({
                 aria-sort={c.sortValue ? (orden?.key !== c.key ? 'none' : orden.dir === 'asc' ? 'ascending' : 'descending') : undefined}
               >
                 {c.sortValue ? (
-                  <button type="button" onClick={() => ordenarPor(c.key)} className="-mx-1 inline-flex min-w-0 items-center gap-1 rounded px-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue">
+                  <button type="button" onClick={() => ordenarPor(c.key)} className={cn(TOQUE_LINEA, '-mx-1 inline-flex min-w-0 items-center gap-1 rounded px-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue')}>
                     <span className="truncate">{c.header}</span>
                     {/* Sólo la columna ordenada lleva flecha (Julián, 2026-12-11). */}
                     {orden?.key === c.key && (orden.dir === 'asc' ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : <ArrowDown aria-hidden className="size-3 shrink-0" />)}
@@ -460,7 +478,7 @@ export function DataTable<T>({
               )
               if (movil) {
                 const titulo = visiblesCols.find((x) => x.primary) ?? visiblesCols[0]
-                const resto = visiblesCols.filter((x) => x !== titulo)
+                const resto = emparejar(visiblesCols.filter((x) => x !== titulo))
                 return (
                   <div key={id} {...entra(id)} role="listitem" className="border-t border-line-row first:border-t-0">
                     <div
@@ -483,7 +501,7 @@ export function DataTable<T>({
                       {resto.length > 0 && (
                         <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                           {resto.map((x) => (
-                            <div key={x.key} data-col={x.key} className={cn('min-w-0', (!x.width || x.width >= 200) && 'col-span-2', 'last:odd:col-span-2')}>
+                            <div key={x.key} data-col={x.key} className={cn('min-w-0', !corto(x) && 'col-span-2', 'last:odd:col-span-2')}>
                               <dt className={cn(ROTULO_DATO, 'truncate')}>{x.header}</dt>
                               <dd inert={off || undefined} className="mt-0.5 flex min-h-5 min-w-0 flex-wrap items-center *:max-w-full [&_.whitespace-nowrap]:whitespace-normal">{x.cell(r)}</dd>
                             </div>

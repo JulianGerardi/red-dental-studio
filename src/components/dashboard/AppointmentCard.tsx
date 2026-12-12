@@ -9,7 +9,7 @@ import { aviso } from '@/components/ui/toaster'
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { slug } from '@/data/patientsStore'
-import { ICONO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_DATO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 export type Appointment = {
@@ -183,7 +183,7 @@ export function AppointmentCardCompacta({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           to={`/patients/${slug(appt.name)}`}
-          className="text-dash-blue min-w-0 truncate text-[13px] font-semibold hover:underline"
+          className={cn(TOQUE_LINEA, 'text-dash-blue min-w-0 truncate text-[13px] font-semibold hover:underline')}
         >
           {appt.name}
         </Link>

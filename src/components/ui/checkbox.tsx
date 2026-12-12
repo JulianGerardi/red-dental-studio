@@ -23,7 +23,8 @@ export function Checkbox({
       disabled={disabled}
       onClick={() => { setTocada(true); onChange(!on) }}
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded border transition-[color,background-color,border-color,scale] duration-(--duracion-rapida) ease-fluido active:scale-90',
+        /* Con el dedo el área de toque es de 32 px, sin mover nada (accesibilidad.md, 9). */
+        'relative flex size-4 shrink-0 items-center justify-center rounded border transition-[color,background-color,border-color,scale] duration-(--duracion-rapida) ease-fluido active:scale-90 pointer-coarse:after:absolute pointer-coarse:after:-inset-2',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
         'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-muted disabled:text-ink-faint',
         on ? 'border-dash-blue bg-dash-blue text-white' : 'border-line-strong bg-surface hover:border-ink-faint',

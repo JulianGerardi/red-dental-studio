@@ -148,7 +148,7 @@ test('Prescription: Filter por estado y provider, sin Expire a mano y Delete só
   await expect(screen.getByRole('menuitem', 'Expire')).toHaveCount(0)
   await screen.getByRole('menuitem', 'Cancel').press('Escape')
   await screen.getByRole('button', /^Filter prescriptions(?! by)/).tap()
-  await screen.getByRole('button', 'Clear all').tap()
+  await screen.getByRole('menuitem', 'Clear all').tap()
   await screen.getByRole('menuitemcheckbox', /^Active/).press('Escape')
   /* Delete va en el ⋮ (Julián, 2026-11-28): Pending trae Edit, Activate, Cancel y Delete; la fila no tiene tacho. */
   await expect(screen.getByRole('button', /^Delete the prescription/)).toHaveCount(0)

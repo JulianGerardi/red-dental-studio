@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Bot, X, ArrowUp, Sparkles, ChevronRight, PanelRightClose, ChevronLeft } from 'lucide-react'
 import { TOPICS, MODULES, puntuarTema } from './topics'
 import { cn } from '@/lib/utils'
+import { PESTANA_TABLET } from '@/lib/estilos'
 import { altoSinPisar, useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
 import { ConNombre, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
@@ -171,10 +172,11 @@ export function ConfibotLanzador({
         className={cn(
           DEGRADE,
           'pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl py-0 pr-3 pl-2.5 text-white shadow-lg hover:motion-safe:[animation:confibot-sheen_2.4s_linear_infinite] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+          !abierta && PESTANA_TABLET,
         )}
       >
         <ChevronLeft className={cn('size-4 shrink-0 transition-transform duration-200', abierta && 'rotate-180')} />
-        <Bot className="size-3.5 shrink-0" />
+        <Bot className="size-3.5 shrink-0 md:max-xl:size-4" />
         <span className={cn(
           'overflow-hidden text-[13px] font-semibold whitespace-nowrap transition-[max-width] duration-200',
           abierta ? 'max-w-[70px]' : 'max-w-0 group-hover:max-w-[70px]',

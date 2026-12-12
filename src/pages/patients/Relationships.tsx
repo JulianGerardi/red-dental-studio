@@ -12,7 +12,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, TOQUE_LINEA } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
@@ -103,7 +103,7 @@ export function PersonaCard({
         <Avatar initials={p.initials} size={40} />
         <span className="leading-tight">
           {/* Todos los nombres abren la ficha de esa persona (CON-4139; relationships.md, 2026-11-18). */}
-          <Link to={`/patients/${p.pacienteId ?? p.id}`} className="block rounded-sm text-[15px] font-bold text-dash-blue underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">
+          <Link to={`/patients/${p.pacienteId ?? p.id}`} className={cn(TOQUE_LINEA, 'block rounded-sm text-[15px] font-bold text-dash-blue underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
             {p.name}
           </Link>
           <span className="block text-xs text-ink-muted">{p.rol}</span>

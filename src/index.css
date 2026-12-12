@@ -633,6 +633,17 @@ body { font-family: var(--font-sans); }
   @media (prefers-reduced-motion: reduce) { .hoja-celular { animation: none !important; } }
 }
 
+/* Celular: al llegar con Tab, el control enfocado no queda debajo de la barra fija de abajo (accesibilidad.md, 25). */
+@media (max-width: 767px) {
+  html { scroll-padding-bottom: calc(var(--barra-inferior, 0px) + 0.75rem); }
+}
+
+/* Celular táctil: con letra de menos de 16 px, iOS hace zoom al enfocar un campo y la pantalla queda corrida
+   (accesibilidad.md, 22). La grilla periodontal queda afuera: es la excepción documentada. */
+@media (max-width: 767px) and (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):not([class*="perio-"]) { font-size: 16px; }
+}
+
 @keyframes sheet-in {
   from { transform: translateY(12px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }

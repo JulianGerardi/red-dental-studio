@@ -1,7 +1,7 @@
 import { Columns3 } from 'lucide-react'
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent,
-  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { filterTriggerClasses } from '@/components/ui/filter-menu'
 import { Globo } from '@/components/ui/globo'
@@ -48,13 +48,9 @@ export function ColumnPicker<T extends string>({
         {cambiado && (
           <>
             <DropdownMenuSeparator />
-            <button
-              type="button"
-              onClick={onReset}
-              className="text-dash-blue w-full rounded-md px-1.5 py-1 text-left text-sm font-semibold hover:bg-surface-muted"
-            >
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); onReset() }} className="text-dash-blue font-semibold focus:text-dash-blue">
               {porDefecto.length ? 'Reset to default' : 'Show all columns'}
-            </button>
+            </DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

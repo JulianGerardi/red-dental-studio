@@ -179,7 +179,7 @@ export function ManijaResize<T extends string>({
          hay hover que revele la manija, y su `touch-none` se comía el
          gesto de scroll horizontal si el dedo caía encima. */
       className={cn(
-        'group/manija absolute top-1/2 -right-[5px] z-10 hidden h-[28px] w-[10px] -translate-y-1/2 lg:flex',
+        'group/manija absolute top-1/2 -right-[5px] z-10 hidden h-[28px] w-[10px] -translate-y-1/2 lg:flex pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-1',
         'cursor-col-resize touch-none items-center justify-center rounded-full',
         'transition-opacity duration-150 group-hover/fila:opacity-100',
         'focus-visible:opacity-100 focus-visible:outline-none',

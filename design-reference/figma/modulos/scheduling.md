@@ -1073,3 +1073,15 @@ del pie.
 - No se puede arrastrar un turno en la lista: se reprograma desde *Edit appointment*, igual que con el dedo en tablet.
 
 **A validar:** si en el teléfono se necesita ver los huecos libres del día (la lista sólo muestra las horas con turnos).
+
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app en tablet y celular (`accesibilidad.md`, 21 a 24). En Scheduling:
+
+- **Contraste sobre el color del estado.** El profesional y la sala de un turno iban en `ink-muted` sobre el fondo
+  teñido (4.06 a 4.39): pasan a `ink-medium` (`TurnoCalendario`), en Week, Month y la lista del día del celular.
+- **Lista del día:** la hora de cada bloque es un `h2`; saltaba de `h1` a `h3`.
+- **"+N more":** el popover lleva nombre (la fecha y la hora que muestra arriba).
+- **Detalle del turno:** al abrir, el foco entra a la ficha y al cerrar vuelve al bloque (`useFocoEnPanel`). El nombre
+  del paciente crece a 36 px con el dedo.
+- **View:** la cabecera del panel de filtros deja de ser un `<header>`: se anunciaba como un segundo banner.

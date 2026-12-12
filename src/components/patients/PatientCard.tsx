@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
+import { ICONO_DATO, TARJETA_INTERNA, TOQUE_LINEA } from '@/lib/estilos'
 import { Mail, PowerOff, UserPen } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
 import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
@@ -32,7 +32,7 @@ export function PatientCard({
         <span className="flex items-center gap-1.5">
           <Link
             to={`/patients/${row.id}`}
-            className="text-dash-blue min-w-0 truncate text-[13px] font-semibold hover:underline"
+            className={cn(TOQUE_LINEA, 'text-dash-blue min-w-0 truncate text-[13px] font-semibold hover:underline')}
           >
             {row.name}
           </Link>

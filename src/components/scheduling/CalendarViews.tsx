@@ -97,7 +97,7 @@ function MasTurnos({ turnos, titulo, onAbrir, abierto, className, style, childre
           {children}
         </button>
       </PopoverTrigger>
-      <PopoverContent ref={caja} align="start" className="w-64 gap-2" onClick={(ev) => ev.stopPropagation()} onInteractOutside={retener} onEscapeKeyDown={retener}>
+      <PopoverContent ref={caja} aria-label={titulo} align="start" className="w-64 gap-2" onClick={(ev) => ev.stopPropagation()} onInteractOutside={retener} onEscapeKeyDown={retener}>
         <p className="px-1 text-xs font-semibold text-ink">{titulo}</p>
         <div className="flex max-h-72 flex-col gap-1 overflow-y-auto overscroll-contain">
           {turnos.map((e, k) => (
@@ -369,7 +369,7 @@ function AgendaDia({ eventos, fecha, onAbrir, abierto }: Props) {
         const turnos = delDia.filter((e) => Math.floor(e.start) === h)
         return (
           <section key={h} aria-label={fmtHora(h)} className="flex gap-2 border-t border-line-hair py-3 pr-3 pl-2">
-            <h3 className="sticky top-2 w-11 shrink-0 self-start pt-2 text-right text-[11px] font-semibold text-ink">{fmtHora(h)}</h3>
+            <h2 className="sticky top-2 w-11 shrink-0 self-start pt-2 text-right text-[11px] font-semibold text-ink">{fmtHora(h)}</h2>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               {turnos.map((e) => (
                 <TurnoCalendario key={eventos.indexOf(e)} evento={e} forma="fila" seleccionado={e === abierto} onClick={(ev) => { ev.stopPropagation(); onAbrir(e, ev.currentTarget) }} />

@@ -9,7 +9,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -54,7 +54,7 @@ export function NombreTurno({ appt, id, activa, onSelect, className }: Pick<Prop
     <button
       type="button" aria-expanded={!!activa} title={appt.name}
       onClick={(e) => onSelect(appt, e.currentTarget.closest<HTMLElement>('[data-appt-row]')!, id)}
-      className={cn('flex min-w-0 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', className)}
+      className={cn(TOQUE_LINEA, 'flex min-w-0 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', className)}
     >
       {texto}
     </button>

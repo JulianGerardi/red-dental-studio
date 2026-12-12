@@ -38,7 +38,8 @@ export function TurnoCalendario({
   const s = BLOCK_STYLE[evento.state]
   const fg = seleccionado ? '#fff' : s.fg
   const nombre = seleccionado ? 'text-white' : 'text-ink'
-  const gris = seleccionado ? 'text-white/70' : 'text-ink-muted'
+  /* Sobre el fondo teñido del estado, el texto secundario va en ink-medium (accesibilidad.md, 14). */
+  const gris = seleccionado ? 'text-white/70' : 'text-ink-medium'
   const dato = cn('hidden truncate text-[10px] leading-[13px]', gris)
   /* Con el dedo no hay tooltip: en un turno angosto el nombre va entero en dos renglones y el provider, que no entra, se va (scheduling.md, 2026-12-11). */
   const nombreBloque = 'pointer-coarse:[@container(min-width:40px)_and_(max-width:76px)_and_(min-height:38px)]:line-clamp-2 pointer-coarse:[@container(min-width:40px)_and_(max-width:76px)_and_(min-height:38px)]:whitespace-normal pointer-coarse:[@container(min-width:40px)_and_(max-width:76px)_and_(min-height:38px)]:[overflow-wrap:anywhere]'

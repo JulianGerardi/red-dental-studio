@@ -1512,3 +1512,8 @@ ancho, igual que el panel de Rooms, con las tres métricas repartiendo el ancho;
 más corta que el panel de abajo. Desde 1280, sin cambios (a la derecha de la fecha, al ancho de su contenido). Celular,
 sin cambios (apilada).
 
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app (`accesibilidad.md`, 21 a 24). El nombre del paciente de cada fila medía 20 px de alto:
+con el dedo su área es de 36 px (`TOQUE_LINEA`). La ficha rápida recibe el foco al abrir y lo devuelve al nombre al
+cerrar; su lista de procedimientos, que tiene scroll, se alcanza con Tab.

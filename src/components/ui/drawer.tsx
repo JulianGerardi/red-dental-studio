@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/alert'
 import { StepIndicator } from '@/components/ui/step-indicator'
 import { ConNombre } from '@/components/ui/tooltip'
 import { AgarreHoja } from '@/components/ui/agarre-hoja'
+import { useFocoDeVuelta } from '@/lib/focoDeVuelta'
 
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
@@ -68,6 +69,7 @@ export function Drawer({
   children: React.ReactNode
   className?: string
 }) {
+  const foco = useFocoDeVuelta()
   const conPasos = !!steps && steps.length > 1
   /* Casi todos se montan con `{abierto && <XDrawer />}`: para que la X, Escape o el clic afuera lo vean salir, primero se
      cierra acá y onClose llega cuando terminó la salida (220 ms, --duracion-salida-lenta). */
@@ -112,8 +114,9 @@ export function Drawer({
     <DialogPrimitive.Root open={open && !saliendo} onOpenChange={(v) => !v && !saliendo && salir()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-open:duration-(--duracion-lenta) data-closed:animate-out data-closed:fade-out-0 data-closed:duration-(--duracion-salida-lenta)" />
+        {/* Al abrir, el foco va al panel y no a la ✕: su cartel "Close" tapaba el último paso. Al cerrar vuelve a quien lo abrió (accesibilidad.md, 21 y 23). */}
         {/* Con el dedo un toque afuera no lo cierra (se perdía lo cargado): sólo la ✕ o Cancel (README, Tablet táctil, 2026-12-11). */}
-        <DialogPrimitive.Content onPointerDownOutside={(e) => { if (e.detail.originalEvent.pointerType !== 'mouse') e.preventDefault() }} className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards] max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:motion-safe:data-open:animate-[hoja-sube_var(--duracion-lenta)_var(--ease-fluido)] max-md:motion-safe:data-closed:animate-[hoja-baja_var(--duracion-salida-lenta)_ease-in_forwards]">
+        <DialogPrimitive.Content onOpenAutoFocus={(e) => { foco.guardar(); e.preventDefault(); (e.currentTarget as HTMLElement).focus() }} onCloseAutoFocus={foco.devolver} onPointerDownOutside={(e) => { if (e.detail.originalEvent.pointerType !== 'mouse') e.preventDefault() }} className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards] max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:motion-safe:data-open:animate-[hoja-sube_var(--duracion-lenta)_var(--ease-fluido)] max-md:motion-safe:data-closed:animate-[hoja-baja_var(--duracion-salida-lenta)_ease-in_forwards]">
           {aside && (
             <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}

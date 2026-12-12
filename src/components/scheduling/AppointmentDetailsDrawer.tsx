@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { useFocoEnPanel } from '@/lib/focoDeVuelta'
 import { useEffect, useId, useRef, useState } from 'react'
 import { BOTON_BORRAR, CAJA_ICONO, ICONO_DATO, TARJETA_INTERNA } from '@/lib/estilos'
 import { createPortal } from 'react-dom'
@@ -98,6 +99,7 @@ export function AppointmentDetailsDrawer({
   onVisita?: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  useFocoEnPanel(ref)
   const chico = useEsChico()
   /* Escape y el clic afuera la ven volver hacia su bloque (o bajar, en hoja); borrar y editar cierran de una. */
   const { saliendo, salir } = useSalida(onClose, chico ? 220 : 160)
@@ -159,7 +161,7 @@ export function AppointmentDetailsDrawer({
          (scheduling.md, 2026-12-04). Las coordenadas sólo existen anclada a su bloque. */
       style={chico ? { borderTopColor: s.bar } : { left, top, width: ancho, borderLeftColor: s.bar, ...origenFicha(anchor, left, top, ancho) }}
       className={cn(
-        FICHA_TURNO,
+        FICHA_TURNO, 'outline-none',
         chico
           ? 'fixed inset-x-0 bottom-0 z-50 rounded-b-none border-t-[3px] border-l-0 shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
           : 'absolute z-50',

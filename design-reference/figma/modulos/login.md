@@ -145,3 +145,9 @@ gusta la opción del Confidentally en negro en la animación, pero ponelo un poc
 Julián pasó el logo horizontal a color ("C" con degradé azul y el nombre en gris oscuro) para "abajo del video del login,
 un poco más grande apenas". `MarcaConfidentally` usa `src/assets/logo-horizontal-color.png` tal cual, a 40 px de alto (212 px
 de ancho; el nombre pasa de 126 a 174 px), en el mismo lugar al pie del panel.
+
+## Áreas de toque (2026-12-12)
+
+Auditoría de tablet y celular (`accesibilidad.md`, 9). Sin mover nada de lugar: *Forgot your password?* (16 → 28 px
+de alto), el ojo de la contraseña (16 → 36 px, con anillo de foco), las barras del carrusel (4 → 24 px de alto, la
+barra se sigue viendo de 4) y *Back to login* (20 → 28 px).

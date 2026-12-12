@@ -487,3 +487,12 @@ Pedido de Julián: seguir el diseño de celular en el resto de la app (README, *
 **A validar:** si los cuatro destinos de la barra son los que más usa recepción desde el teléfono (Message podría
 merecer un lugar), y si alcanza con ver quién está en el sillón al abrir *Menu* o hace falta un aviso en la barra
 (sería algo nuevo: propuesto, no hecho).
+
+## Tablet: las pestañas del borde, sólo el ícono (2026-12-12)
+
+Ok de Julián a la propuesta de la auditoría de tablet. Entre 768 y 1279 px las dos pestañas del borde derecho
+(pacientes en sesión y Confibot) medían 64 px y pisaban lo que estaba contra el margen: *Create claim* en el Ledger,
+*Add relationship*, *Download*, la última columna del calendario. Cerradas muestran sólo el ícono (36 × 32 px,
+`PESTANA_TABLET` en `lib/estilos`) y entran en el margen de 48 px de la página. Abiertas vuelven a mostrar la flecha
+y el nombre, como siempre. Escritorio y celular no cambian.
+

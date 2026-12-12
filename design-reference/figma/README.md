@@ -463,6 +463,13 @@ resuelto una vez en las piezas base; tablet y escritorio no cambian (revisado a 
 - **Sin pestañas en el borde:** en celular las dos del borde derecho (pacientes en sesión y Confibot) tapaban las cards.
   Julián dio el ok (2026-12-12) para llevarlas a la hoja de *Menu*: la lista de *Currently being seen* arriba y Confibot
   como un ítem más. Tablet y escritorio siguen con las pestañas (header-sidebar.md).
+- **Datos cortos de a dos** (2026-12-12, ok de Julián): en la card de una tabla, un dato corto (columna de menos de
+  200 px) que quedaba solo en su renglón sube al lado del corto anterior, sólo si la card gana renglones. Patients
+  pasa de 207 a 159 px por paciente (Date of birth y Status lado a lado, Email abajo) e Insurance de 309 a 260. Lo
+  hace `emparejar` en `ui/data-table`, para todas las tablas; no hay opción por tabla.
+- **Auditoría de accesibilidad (2026-12-12):** campos a 16 px para que iOS no haga zoom, nombres y links de una línea
+  con área de toque (`TOQUE_LINEA`), checkboxes de 32 px al dedo y foco que entra y vuelve en hojas y paneles. Las
+  reglas están en `accesibilidad.md` (21 a 24).
 
 ### Tablet táctil (2026-12-09)
 

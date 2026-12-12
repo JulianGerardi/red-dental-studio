@@ -145,6 +145,8 @@ export function OdontogramEmbed({
     if (vista === 'perio') (Object.keys(FILAS_PERIO) as PerioRowId[]).forEach((id) => setPerioRowVisibility(id, FILAS_PERIO[id]))
     const id = vista === 'perio' ? 'appViewDentalChart' : 'appViewOdontogram'
     const corregir = () => {
+      /* El <main> de la librería no es el de la pantalla (accesibilidad.md, 11). */
+      raiz.querySelectorAll('main:not([role])').forEach((m) => m.setAttribute('role', 'presentation'))
       const boton = raiz.querySelector<HTMLButtonElement>(`#${id}`)
       if (boton && !boton.classList.contains('is-active')) boton.click()
     }
