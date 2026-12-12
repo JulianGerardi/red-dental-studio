@@ -97,7 +97,11 @@ export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:
 export const TABLA_MINI_ENCABEZADO = 'flex h-9 items-center gap-3 bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted'
 export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink-soft'
 /* Con el dedo el link se toca en 36 px de alto; con padding y no ::after, que el truncate recorta (README, Tablet táctil). */
-export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline pointer-coarse:-my-2 pointer-coarse:py-2'
+/* Tablet: la pestaña del borde cerrada es sólo el ícono, para entrar en el margen de la página (header-sidebar.md). */
+export const PESTANA_TABLET = 'md:max-xl:gap-0 md:max-xl:px-2.5 md:max-xl:[&>:not(:nth-child(2))]:hidden'
+/* Un link o nombre suelto de una línea: con el dedo su área crece a 36 px sin mover nada. */
+export const TOQUE_LINEA = 'pointer-coarse:-my-2 pointer-coarse:py-2'
+export const TABLA_LINK = `truncate font-semibold text-dash-blue hover:underline ${TOQUE_LINEA}`
 
 /* Lienzo de los charts (Overview, Dental assessment, Intra/Extra oral): blanco con el punteado del frame, con tokens
    (clinical-mode.md, 2026-11-28). */

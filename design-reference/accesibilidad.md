@@ -14,7 +14,8 @@ menús, drawers y diálogos abiertos y otra recorriendo cada pantalla con Tab. P
    pantalla tiene que tener su `h1`.
 3. **Tablas.** `DataTable` arma el patrón ARIA completo: `role="table"` > `row` > `columnheader` / `cell`. Todo hijo
    directo de una fila es una celda, también el checkbox, la manija de reordenar y las acciones. La paginación, el
-   error y el estado vacío van fuera de `role="table"` o dentro de su propia `row` > `cell`.
+   error y el estado vacío van fuera de `role="table"` o dentro de su propia `row` > `cell`. En celular la tabla es
+   una lista (`role="list"` > `listitem`): la tira de *Select all* va antes, fuera de la lista.
 4. **Filas que se expanden.** `aria-expanded` va en un `<button>` con el chevron y nombre fijo (`Toggle details for …`), nunca en la fila ni en el `<tr>`. El nombre de
    cada fila (`rowLabel`) es único: en Billing con paciente elegido, descripción y fecha. El click en toda la fila sigue andando para el mouse.
    Se aplica en `DataTable` (`rowDetail`), Ledger y Treatment plan.
@@ -24,16 +25,21 @@ menús, drawers y diálogos abiertos y otra recorriendo cada pantalla con Tab. P
    `DropdownMenuPrimitive.Item asChild` (ver "Mark all as read" en la campana). Un control dibujado dentro de un ítem
    (el Switch de Dark mode) va envuelto en `inert`.
 7. **Popovers propios** (`role="dialog"` hecho a mano, como el selector de Location): al abrir, el foco entra al
-   primer campo. Escape cierra y devuelve el foco al botón, y salir con Tab también cierra.
+   primer campo. Escape cierra y devuelve el foco al botón, y salir con Tab también cierra. Los que no tienen campo
+   (ficha rápida del Dashboard, detalle del turno, Allergies / Medication, contadores de la barra clínica) usan
+   `useFocoEnPanel(ref)` (`lib/focoDeVuelta`): el foco entra al panel y al cerrar vuelve a quien lo abrió.
 8. **Foco visible** (2.4.7). Todo control usa `focus-visible:outline-2 focus-visible:outline-dash-blue` o el del botón.
    Los de `.anillo` sin utilidad propia muestran su trazo entero con el teclado (`index.css`).
 9. **Tamaño del objetivo** (2.5.8). Mínimo 24 × 24 px, o 24 px de separación. Por ejemplo, las flechas del stepper de
-   `fields.tsx` son `size-6`.
+   `fields.tsx` son `size-6`. En pantallas táctiles (`pointer-coarse:`) el área crece sin mover nada: `AREA_TOQUE`
+   para íconos, `TOQUE_LINEA` para un nombre o link suelto de una línea (nombres de paciente, encabezados que
+   ordenan) y el `::after` que ya trae `Checkbox` (32 px). Lo que sólo aparece con el mouse encima (el tacho de una
+   placa) queda a la vista con `pointer-coarse:opacity-100`.
 10. **Encabezados de tabla ocultos.** Si un encabezado se oculta a un ancho, usar `sr-only` / `@…:not-sr-only` en vez
     de `hidden`, para que el lector siga leyendo los nombres de columna (`RangesTable`).
 11. **Librerías externas.** La grilla periodontal trae inputs sin nombre y su propio `<main>`. `etiquetarPerio`
     (`PeriodontalExam.tsx`) les pone `aria-label` (`Probing depth Buccal, tooth 18`) y pasa el `<main>` a
-    `role="presentation"`.
+    `role="presentation"`. El odontograma hace lo mismo con el suyo en `OdontogramEmbed`.
 12. **Redimensionar columnas.** La manija (`role="separator"`) lleva `aria-valuenow` y `aria-valuemin`.
 
 ## Colores (aprobado por Julián, 2026-12-02)
@@ -41,7 +47,9 @@ menús, drawers y diálogos abiertos y otra recorriendo cada pantalla con Tab. P
 13. **`ink-faint` no es color de texto.** Queda para íconos, bordes, separadores y lo deshabilitado (exento de
     contraste). Texto secundario, placeholders y horas: `ink-muted` (4.83 en claro, 5.15 en oscuro).
 14. **Sobre fondo teñido** (`dash-count-bg`, `info-bg`, `surface-muted`), el texto secundario es `ink-medium`.
-    `TARJETA_SELECCIONADA` ya lo hace con `[&_.text-ink-muted]:text-ink-medium`.
+    `TARJETA_SELECCIONADA` ya lo hace con `[&_.text-ink-muted]:text-ink-medium`. Lo mismo sobre el color de estado
+    de un turno (`TurnoCalendario`: profesional y sala). Una fila que no se puede elegir (Create claim) va en
+    `ink-muted`, sin opacidad: se tiene que poder leer cuál es.
 15. **Blanco sobre verde:** en claro, el fondo es `green-deep` (5.99) y en oscuro, `green` (5.05). Así se pintan
     Start / Complete encounter (`lib/encuentro.ts`) y el badge clínico `ok`.
 16. **Azul de oscuro:** el token de rellenos `--color-dash-blue` pasó de `#357abd` (4.49) a `#3474b5` (4.87 con blanco
@@ -53,6 +61,26 @@ menús, drawers y diálogos abiertos y otra recorriendo cada pantalla con Tab. P
 20. **Chips de Periodontal Status activos:** las medidas claras (gr, plaque, gi, pd5, mpi) llevan texto `#1e2a3a`
     (5.66–7.34), y las demás, blanco. pd, cal y pi pasaron a un tono más oscuro (`#2563eb`, `#7c3aed`, `#4f46e5`;
     5.17–6.29), también en los puntos de `PeriodontalTabs`.
+
+## Tablet y celular (2026-12-12)
+
+21. **Foco al abrir un drawer.** Va al panel, no a la ✕: con teclado o con un link directo (`/…/new`) aparecía el
+    cartel "Close" tapando el último paso, fuera de todo landmark. El primer Tab llega a la ✕.
+22. **Campos en celular táctil: 16 px.** Con letra más chica iOS hace zoom al enfocar y deja la pantalla corrida.
+    Regla global en `index.css` (`max-width: 767px` + `pointer: coarse`); la grilla periodontal queda afuera.
+23. **El foco vuelve a quien abrió.** Radix sólo lo devuelve si hay `Trigger`; los drawers y diálogos que se abren
+    por estado usan `useFocoDeVuelta` (ya está en `ui/drawer` y `ui/dialog`).
+24. **Grupos que no son listas.** La tira de placas del visor es `role="group"` con botones `aria-pressed`: tiene
+    además el tacho y el "+", que un `listbox` no admite. En un `role="menu"` toda acción es un `DropdownMenuItem`
+    (el *Reset* de Columns).
+25. **Foco tapado por la barra de abajo** (2.4.11). En celular la barra fija tapaba el control al que se llegaba con
+    Tab. `html` lleva `scroll-padding-bottom` con el alto de la barra (`--barra-inferior`): el navegador lo deja a
+    la vista por encima.
+
+Quedó pendiente de esta pasada, con propuesta para Julián: las zonas chicas de los diagramas Extraoral e Intraoral
+(un ojo mide 22 × 12 px en celular y no hay otra forma de elegirlo) y el buscador dentro del menú de filtros
+(`FilterMenu` con `search`, dos usos: un campo de texto no es hijo válido de `role="menu"`). El *Clear all* de ese
+menú ya es un ítem.
 
 ## Excepción documentada: tamaño de objetivo en la grilla periodontal
 
@@ -69,5 +97,8 @@ corre en cada ruta:
 - `audit.mjs <dist> <out.json> <ancho> <Light|Dark>`: la página como carga.
 - `overlays.mjs`: abre los menús (`aria-haspopup`) y los botones New, Add, Edit, Filter, etc. Audita sólo la capa
   abierta y anota si el foco entró en ella.
+- Pasada de tablet y celular (2026-12-12): 64 rutas a 390 × 844, 320 × 568, 820 × 1180 y 1180 × 820 con toque
+  emulado. Playwright no emula `pointer: coarse`: el script reescribe esas media queries para que valgan. Mide
+  desborde de página, objetivos de menos de 24 px (con su `::after`), campos de menos de 16 px y texto cortado.
 - `teclado.mjs`: recorre cada pantalla con Tab y anota los elementos sin foco visible o tapados. Revisar a mano lo que
   marca, porque los íconos hijos dan falsos "tapado".

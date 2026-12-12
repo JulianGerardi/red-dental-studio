@@ -717,3 +717,10 @@ botoneras de acciones (menú ⋮)*. La guía lo resuelve (punto 2.15) y reemplaz
   columnas contaba desde las iniciales del avatar y no desde su borde; ahora cuenta el avatar entero (afecta a todas las
   tablas con avatar).
 - *Today appointments · 11* sin tooltip; Edit Patient guarda con **Save**.
+
+## Celular: la card de cada paciente, más baja (2026-12-12)
+
+Ok de Julián. Entraban 3 pacientes por pantalla porque cada dato ocupaba un renglón. *Date of birth* y *Status* van
+lado a lado y *Email* abajo: cada card pasa de 207 a 159 px. Mismos datos y acciones. La regla es de la tabla
+(README, *Celular*, "Datos cortos de a dos") y también acomoda Insurance y Claims.
+

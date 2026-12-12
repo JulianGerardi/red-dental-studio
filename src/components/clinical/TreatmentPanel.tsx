@@ -400,7 +400,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
                   return (
                     <div key={paso.id} className={cn('border-b border-line-soft last:border-0', oculto && 'opacity-60')}>
                       <div className={cn('flex items-center gap-2 px-3 py-2', on && 'bg-info-bg')}>
-                        <button type="button" aria-expanded={on} onClick={() => abrir(on ? null : paso.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left text-[13px] text-ink">
+                        <button type="button" aria-expanded={on} onClick={() => abrir(on ? null : paso.id)} className="-my-2 flex min-w-0 flex-1 items-center gap-2 rounded-sm py-2 text-left text-[13px] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue">
                           <ChevronRight className={cn('size-4 shrink-0 transition-transform', on && 'rotate-90')} aria-hidden />
                           <span className="truncate">{paso.nombre}</span>
                         </button>

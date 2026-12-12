@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useFocoEnPanel } from '@/lib/focoDeVuelta'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { createPortal } from 'react-dom'
 import {
@@ -70,6 +71,7 @@ export function PatientDetailsPopover({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  useFocoEnPanel(ref)
   /* Escape y el clic afuera la ven volver hacia su card; los links que llevan a otra pantalla cierran de una. */
   const { saliendo, salir } = useSalida(onClose)
 
@@ -101,7 +103,7 @@ export function PatientDetailsPopover({
       aria-label={`Details for ${name}`}
       style={{ left, top, width: ancho, ...origenFicha(anchor, left, top, ancho) }}
       className={cn(
-        FICHA_TURNO, BARRA_TONOS[tono], 'absolute z-50',
+        FICHA_TURNO, BARRA_TONOS[tono], 'absolute z-50 outline-none',
         saliendo
           ? 'pointer-events-none motion-safe:animate-[ficha-out_var(--duracion-salida-media)_ease-in_forwards]'
           : 'motion-safe:animate-[ficha-in_var(--duracion-lenta)_var(--ease-fluido)]',
@@ -154,7 +156,7 @@ export function PatientDetailsPopover({
                   <span className="w-[52px] shrink-0">Code</span>
                   <span className="min-w-0 flex-1">Procedure</span>
                 </div>
-                <div className="max-h-[132px] overflow-y-auto">
+                <div tabIndex={0} role="group" aria-label="Procedures" className="max-h-[132px] overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue">
                   {v.procedimientos.map((p, i) => {
                     const [code, ...resto] = p.split(' – ')
                     return (

@@ -41,6 +41,9 @@ function Resolucion({ que, r, nombre }: { que: 'Billing profile' | 'Treating pro
   )
 }
 
+/* La fila que no se puede elegir se sigue leyendo: gris de texto secundario, no opacidad (accesibilidad.md, 14). */
+const APAGADO = 'text-ink-muted'
+
 export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { paciente?: string; onClose: () => void }) {
   const { id = 'john-smith' } = useParams()
   const navigate = useNavigate()
@@ -103,15 +106,15 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
               {filas.map(({ p, e }) => (
                 <div key={p.id} className={cn(TABLA_MINI_FILA, 'items-start py-2')}>
                   <Checkbox className="mt-0.5" label={`Select ${p.codigo}`} on={elegidos.includes(p.id)} disabled={!e.ok} onChange={() => alternar(p.id)} />
-                  <span className={cn('w-[76px] shrink-0 tabular-nums', !e.ok && 'opacity-40')}>{fechaUS(p.fecha)}</span>
+                  <span className={cn('w-[76px] shrink-0 tabular-nums', !e.ok && APAGADO)}>{fechaUS(p.fecha)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block', !e.ok && 'opacity-40')}><b className="font-semibold text-ink">{p.codigo}</b> {p.desc}</span>
+                    <span className={cn('block', !e.ok && APAGADO)}><b className={cn('font-semibold', e.ok && 'text-ink')}>{p.codigo}</b> {p.desc}</span>
                     {!e.ok && <span className="mt-0.5 block text-[11px] text-ink-muted">{e.motivo}</span>}
                   </span>
-                  <span className={cn('w-[52px] shrink-0', !e.ok && 'opacity-40')}>{p.diente ? `#${p.diente}${p.sup ? ` ${p.sup}` : ''}` : '—'}</span>
-                  <span className={cn('w-[120px] shrink-0 truncate', !e.ok && 'opacity-40')} title={PROVIDERS[p.provider]!.name}>{PROVIDERS[p.provider]!.name}</span>
-                  <span className={cn('w-[112px] shrink-0 truncate', !e.ok && 'opacity-40')}>{SEGUROS[p.seguro]!.carrier}</span>
-                  <span className={cn('w-[76px] shrink-0 text-right tabular-nums', !e.ok && 'opacity-40')}>{plata(p.fee)}</span>
+                  <span className={cn('w-[52px] shrink-0', !e.ok && APAGADO)}>{p.diente ? `#${p.diente}${p.sup ? ` ${p.sup}` : ''}` : '—'}</span>
+                  <span className={cn('w-[120px] shrink-0 truncate', !e.ok && APAGADO)} title={PROVIDERS[p.provider]!.name}>{PROVIDERS[p.provider]!.name}</span>
+                  <span className={cn('w-[112px] shrink-0 truncate', !e.ok && APAGADO)}>{SEGUROS[p.seguro]!.carrier}</span>
+                  <span className={cn('w-[76px] shrink-0 text-right tabular-nums', !e.ok && APAGADO)}>{plata(p.fee)}</span>
                 </div>
               ))}
             </div>

@@ -64,7 +64,7 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
 
       <div className="bg-surface-subtle px-4 py-3">
         <p className="text-[11px] font-medium text-ink-muted">{plan.code}</p>
-        <button className="mt-1 text-[13px] font-bold text-dash-blue hover:underline">
+        <button className="mt-1 text-[13px] font-bold text-dash-blue hover:underline pointer-coarse:-mt-1 pointer-coarse:-mb-2 pointer-coarse:py-2">
           {plan.name}
         </button>
         <div className="mt-2.5 h-[3px] w-full rounded-full bg-line">

@@ -6,6 +6,7 @@ import { Globo } from '@/components/ui/globo'
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 
 /* El filtro de la app, uno solo para todas las pantallas (antes había un ícono suelto en el Dashboard, un select nativo en
    Accounts, un desplegable propio en la Problem List y un popover en Workflows). Mismo botón -ícono, "Filter" y cuántos
@@ -118,7 +119,9 @@ export function FilterMenu({
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <span className="text-[12px] font-semibold text-ink">Filters</span>
           {aplicados > 0 && (
-            <button type="button" onClick={limpiar} className="text-dash-blue text-[12px] font-medium hover:underline">Clear all</button>
+            <DropdownMenuPrimitive.Item asChild onSelect={(e) => { e.preventDefault(); limpiar() }}>
+              <button type="button" className="text-dash-blue rounded-sm text-[12px] font-medium outline-hidden hover:underline data-highlighted:underline">Clear all</button>
+            </DropdownMenuPrimitive.Item>
           )}
         </div>
         {/* La búsqueda va primero, antes de las opciones. */}

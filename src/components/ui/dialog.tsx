@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 import { ConNombre } from "@/components/ui/tooltip"
 import { AgarreHoja } from "@/components/ui/agarre-hoja"
+import { useFocoDeVuelta } from "@/lib/focoDeVuelta"
 
 /* Dialog: una ventana sobre la pantalla para confirmar o completar algo
    antes de seguir (confirmar un procedimiento, revisar un examen). Ver
@@ -69,6 +70,7 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const foco = useFocoDeVuelta()
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -81,6 +83,8 @@ function DialogContent({
           className
         )}
         {...props}
+        onOpenAutoFocus={(e) => { foco.guardar(); props.onOpenAutoFocus?.(e) }}
+        onCloseAutoFocus={(e) => { props.onCloseAutoFocus?.(e); if (!e.defaultPrevented) foco.devolver(e) }}
       >
         <AgarreHoja />
         {children}

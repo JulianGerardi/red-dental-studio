@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LogOut, PanelRightClose, Radio, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PESTANA_TABLET } from '@/lib/estilos'
 import { HOY_DEMO, datosDelDia } from '@/components/dashboard/dashboard-data'
 import { Avatar } from '@/components/ui/avatar'
 import { useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
@@ -287,10 +288,10 @@ export function PatientInSessionPopup({ onRect }: {
         <button
           type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
           aria-label={abierto ? 'Hide currently being seen list' : 'Open currently being seen'}
-          className="pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+          className={cn('pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', !abierto && PESTANA_TABLET)}
         >
           <ChevronLeft className={cn('size-4 shrink-0 transition-transform duration-200', abierto && 'rotate-180')} />
-          <UserRound className="size-3.5 shrink-0" />
+          <UserRound className="size-3.5 shrink-0 md:max-xl:size-4" />
           <span className={cn(
             'overflow-hidden text-[13px] font-semibold whitespace-nowrap transition-[max-width] duration-200',
             abierto ? 'max-w-[70px]' : 'max-w-0 group-hover:max-w-[70px]',

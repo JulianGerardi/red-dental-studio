@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useFocoEnPanel } from '@/lib/focoDeVuelta'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
@@ -55,6 +56,7 @@ export function Flotante({
   const left = Math.max(12, Math.min(ancla.left, window.innerWidth - ancho - 12))
   /* Celular: hoja desde abajo (clinical-mode.md, 2026-12-11). */
   const movil = useMedia('(max-width: 767px)')
+  useFocoEnPanel(ref)
 
   useEffect(() => {
     const fuera = (e: MouseEvent) => {
@@ -75,7 +77,7 @@ export function Flotante({
       role="dialog"
       aria-label={titulo}
       style={movil ? undefined : { left, top: ancla.bottom + 6, width: ancho }}
-      className={movil ? cn(HOJA_CELULAR, 'px-5') : 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] fixed z-50 rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
+      className={movil ? cn(HOJA_CELULAR, 'px-5 outline-none') : 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] fixed z-50 rounded-lg outline-none bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
     >
       {movil && <AgarreHoja />}
       <p className={cn('font-bold text-ink', movil ? 'text-[15px]' : 'text-[13px]')}>{titulo}</p>
@@ -120,7 +122,7 @@ export function ResumenWorkflow({ k, progreso, onAbrir }: { k: TipoBadge; progre
   const r = progreso.respuestas
   return (
     <>
-      <div className="mt-2 flex max-h-[320px] flex-col gap-3 overflow-y-auto">
+      <div tabIndex={0} role="group" aria-label="Answers" className="mt-2 flex max-h-[320px] flex-col gap-3 overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue">
         {wf.pasos.map((paso) => (
           <div key={paso.id}>
             <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{paso.nombre}</p>

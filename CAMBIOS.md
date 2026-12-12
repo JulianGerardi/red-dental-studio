@@ -5,6 +5,27 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-12
 
+### Tablet y celular: auditoría de accesibilidad y dos ajustes ([#382](https://github.com/JulianGerardi/red-dental-studio/pull/382))
+- Auditoría de las 64 rutas a 390, 320, 820 y 1180 px con toque, capas abiertas y teclado. Reglas nuevas en
+  `accesibilidad.md` (21 a 25); detalle en `scheduling.md`, `clinical-mode.md`, `login.md`, `dashboard.md` y `ledger.md`.
+- **Campos a 16 px en celular táctil** (`index.css`): con letra más chica iOS hace zoom al enfocar. No tocar el tamaño
+  campo por campo.
+- **Áreas de toque:** `TOQUE_LINEA` (`lib/estilos`) para un nombre o link suelto de una línea; `Checkbox` trae su área
+  de 32 px. Lo que sólo aparece con hover lleva `pointer-coarse:opacity-100` (el tacho de una placa).
+- **Foco** (`lib/focoDeVuelta`, nuevo): `ui/drawer` y `ui/dialog` enfocan el panel al abrir y devuelven el foco a quien
+  los abrió. Un panel propio con `role="dialog"` usa `useFocoEnPanel(ref)`. En celular `html` lleva
+  `scroll-padding-bottom` para que la barra de abajo no tape el control enfocado.
+- **Menús:** dentro de `role="menu"` toda acción es un ítem: *Clear all* de `FilterMenu` y *Reset* de `ColumnPicker`
+  (en tests, `getByRole('menuitem', …)`). La tira de placas es `role="group"` con `aria-pressed`, ya no `listbox`.
+- **Contraste:** sobre el color de un turno el texto secundario es `ink-medium`; las filas no elegibles de Create claim
+  van en `ink-muted`, sin opacidad.
+- **`ui/data-table` en celular:** un dato corto (columna de menos de 200 px) que quedaba solo sube al lado del corto
+  anterior si la card gana renglones (`emparejar`). Cambian Patients, Insurance y Claims; no hay opción por tabla.
+- **Pestañas del borde en tablet** (768–1279 px): cerradas muestran sólo el ícono (`PESTANA_TABLET`) y entran en el
+  margen. Escritorio y celular no cambian.
+- Pendiente, con propuesta para Julián: zonas chicas de los diagramas Extraoral e Intraoral y el buscador dentro de
+  `FilterMenu`.
+
 ### Celular: diseño pensado para el teléfono en toda la app ([#381](https://github.com/JulianGerardi/red-dental-studio/pull/381))
 - Debajo de 768 px la app deja de ser el escritorio achicado. Tablet y escritorio no cambian. Reglas en
   `figma/README.md` (*Celular*) y detalle en `header-sidebar.md`, `clinical-mode.md`, `scheduling.md`, `ledger.md`,

@@ -149,14 +149,16 @@ export default function Login() {
         <DiaEnVivo slide={slide} />
 
         {/* Barras que se llenan con el tiempo del slide, como en Dub (login.md). */}
-        <div className="relative mt-4 flex shrink-0 items-center gap-1.5">
+        <div className="relative mt-1.5 -mb-2.5 flex shrink-0 items-center gap-1.5">
           {PITCH.map((p, i) => (
-            <button key={p.lead} type="button" onClick={() => setSlide(i)} aria-label={`Show ${p.acento}`} className="relative h-1 w-10 overflow-hidden rounded-full bg-dash-blue/15">
+            <button key={p.lead} type="button" onClick={() => setSlide(i)} aria-label={`Show ${p.acento}`} className="flex h-6 w-10 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-dash-blue">
+              <span className="relative block h-1 w-full overflow-hidden rounded-full bg-dash-blue/15">
               <span
                 key={slide}
                 style={i === slide ? { animationDuration: `${RITMO}ms` } : undefined}
                 className={cn('absolute inset-y-0 left-0 bg-dash-blue', i < slide ? 'w-full' : i === slide ? 'w-full motion-safe:animate-[login-barra_linear_both]' : 'w-0')}
               />
+              </span>
             </button>
           ))}
         </div>
@@ -198,7 +200,7 @@ export default function Login() {
                 al mismo lugar, pegados, no son dos cosas distintas. */}
             <span className="flex items-center justify-between gap-3">
               <span className="text-xs font-medium text-ink">Password<span className="text-required">*</span></span>
-              <Link to="/forgot-password" className="text-dash-blue text-xs font-medium hover:underline">
+              <Link to="/forgot-password" className="text-dash-blue -my-1.5 py-1.5 text-xs font-medium hover:underline">
                 Forgot your password?
               </Link>
             </span>
@@ -216,7 +218,7 @@ export default function Login() {
                 type="button"
                 onClick={() => setVerClave((v) => !v)}
                 aria-label={verClave ? 'Hide password' : 'Show password'}
-                className="shrink-0 text-ink-muted transition-colors hover:text-ink"
+                className="relative shrink-0 rounded-sm text-ink-muted transition-colors after:absolute after:-inset-2.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
               >
                 {verClave ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>

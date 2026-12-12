@@ -1233,3 +1233,11 @@ README, *Celular*. La tabla propia del Ledger sigue la receta de `ui/data-table`
 cada movimiento es una card con la descripción arriba y el resto de las columnas visibles como rótulo + valor de a
 dos; el chevron sigue abriendo el detalle y el ⋮ queda en la card. *Columns* sigue eligiendo qué se ve; en celular no
 se fuerzan las ocultas de tablet. Las cuatro acciones de arriba van en grilla de 2 × 2.
+
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app (`accesibilidad.md`, 14 y 24). En **Columns**, *Reset to default* es un ítem del menú (antes
+un botón suelto adentro de `role="menu"`): se llega con las flechas. En **Create claim**, las filas que no se pueden
+elegir van en `ink-muted` en vez de 40 % de opacidad, que no llegaba al contraste mínimo: se lee cuál es y el motivo. Los links de
+paciente crecen a 36 px con el dedo. En tablet horizontal la manija para
+redimensionar una columna (10 px de ancho) tiene un área de 26 × 36 px al dedo.

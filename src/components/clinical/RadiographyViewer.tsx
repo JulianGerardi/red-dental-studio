@@ -264,13 +264,13 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, onBor
   onBorrar?: (placa: string) => void
 }) {
   return (
-    <div className={cn('flex gap-2 overflow-x-auto pb-1', vertical && 'lg:max-h-full lg:shrink-0 lg:flex-col lg:self-start lg:overflow-x-visible lg:overflow-y-auto lg:pb-0')} role="listbox" aria-label="Images in this exam">
+    <div className={cn('flex gap-2 overflow-x-auto pb-1', vertical && 'lg:max-h-full lg:shrink-0 lg:flex-col lg:self-start lg:overflow-x-visible lg:overflow-y-auto lg:pb-0')} role="group" aria-label="Images in this exam">
       {estudio.placas.map((p, i) => {
         const n = conteo(p.id)
         return (
           <div key={p.id} className="group relative shrink-0">
           <button
-            type="button" role="option" aria-selected={p.id === actual}
+            type="button" aria-pressed={p.id === actual}
             aria-label={`Image ${i + 1}${n ? `, ${n} finding${n === 1 ? '' : 's'}` : ''}`}
             onClick={() => onElegir(p.id)}
             className={cn(
@@ -287,7 +287,7 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, onBor
           {onBorrar && (
             <button
               type="button" onClick={() => onBorrar(p.id)} aria-label={`Delete image ${i + 1}`}
-              className={cn(ICONO_TACHO, 'absolute right-1 bottom-1 size-6 bg-surface opacity-0 shadow-xs group-hover:opacity-100 focus-visible:opacity-100')}
+              className={cn(ICONO_TACHO, 'absolute right-1 bottom-1 size-6 bg-surface opacity-0 shadow-xs group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100')}
             >
               <Trash2 className="size-3.5" />
             </button>

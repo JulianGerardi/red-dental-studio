@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { AREA_TOQUE, ICONO_DATO } from '@/lib/estilos'
+import { AREA_TOQUE, ICONO_DATO, TOQUE_LINEA } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 
 /* La ficha flotante de un turno: el detalle de Scheduling y la ficha rápida del Dashboard (turnos y salas) son la misma
@@ -32,7 +32,7 @@ export function FichaCabecera({ iniciales, nombre, to, onIr, detalle, estado, ac
         <Link
           to={to}
           onClick={onIr}
-          className="text-dash-blue block truncate rounded-sm text-[15px] leading-tight font-bold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+          className={cn(TOQUE_LINEA, 'text-dash-blue block truncate rounded-sm text-[15px] leading-tight font-bold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}
         >
           {nombre}
         </Link>

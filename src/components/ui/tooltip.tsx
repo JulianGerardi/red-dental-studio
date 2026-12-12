@@ -76,7 +76,7 @@ function ConMotivo({ motivo, side = "bottom", children }: {
     <TooltipProvider delayDuration={150}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span tabIndex={0} className="inline-flex rounded-md *:flex-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">{children}</span>
+          <span tabIndex={0} className="relative inline-flex rounded-md *:flex-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">{children}</span>
         </TooltipTrigger>
         <TooltipContent side={side} className="max-w-[260px] leading-snug">{motivo}</TooltipContent>
       </Tooltip>

@@ -24,7 +24,7 @@ import { RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-men
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { tratamientoDe } from '@/components/clinical/RecordDetail'
 import { PROCEDIMIENTOS } from '@/data/clinical-mode'
-import { ROTULO_DATO, TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
+import { ROTULO_DATO, TARJETA_INTERNA, TARJETA_PANEL, TOQUE_LINEA } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
 import { aviso } from '@/components/ui/toaster'
 import { Pill } from '@/components/ui/pill'
@@ -173,7 +173,7 @@ export function Household() {
             <Link
               to={`/patients/${slug(p.nombre)}`}
               title={p.nombre}
-              className="text-dash-blue min-w-0 flex-1 truncate rounded-sm text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+              className={cn(TOQUE_LINEA, 'text-dash-blue min-w-0 flex-1 truncate rounded-sm text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}
             >
               {p.nombre}
             </Link>

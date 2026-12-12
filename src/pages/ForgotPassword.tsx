@@ -37,7 +37,7 @@ export default function ForgotPassword() {
 
           <Link
             to="/login"
-            className="mt-6 inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
+            className="mt-5 inline-flex items-center gap-2 py-1 text-sm text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="size-4" /> Back to login
           </Link>

@@ -10,6 +10,7 @@ import type { ClinicalItem } from '@/data/clinicalItems'
 import { useMedia } from '@/lib/media'
 import { AgarreHoja } from '@/components/ui/agarre-hoja'
 import { HOJA_CELULAR } from '@/lib/estilos'
+import { useFocoEnPanel } from '@/lib/focoDeVuelta'
 
 /* Figma 3646:59881 — al abrir una card clínica, la card se pinta de azul y
    cuelga un popup debajo con la lista de ítems. */
@@ -39,6 +40,7 @@ export function ClinicalPopover({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  useFocoEnPanel(ref)
   /* Celular: hoja desde abajo en vez de colgar del botón (README, Responsive · celular, 2026-12-11). */
   const movil = useMedia('(max-width: 767px)')
 
@@ -83,7 +85,7 @@ export function ClinicalPopover({
       role="dialog"
       aria-label={title}
       style={movil ? undefined : { left, top, width: ancho }}
-      className={movil ? HOJA_CELULAR : 'motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] absolute z-40 origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
+      className={movil ? cn(HOJA_CELULAR, 'outline-none') : 'motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] absolute z-40 outline-none origin-top rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
     >
       {movil && <><AgarreHoja /><p className="px-2.5 pb-1 text-[15px] font-bold text-ink">{title}</p></>}
       <div className="flex flex-col gap-0.5">

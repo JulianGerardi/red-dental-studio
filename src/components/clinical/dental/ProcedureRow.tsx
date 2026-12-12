@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { AREA_TOQUE, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Pill } from '@/components/ui/pill'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
@@ -82,7 +82,7 @@ export function ProcedureRow({
               <button
                 type="button" disabled={apagada} aria-label={`${procedure.code} on ${s.toLowerCase()}`}
                 aria-pressed={scope === s} onClick={() => onScope?.(s)}
-                className={cn('group rounded-[5px] disabled:cursor-not-allowed', scope === s && 'ring-dash-blue ring-2 ring-offset-1')}
+                className={cn(AREA_TOQUE, 'group rounded-[5px] disabled:cursor-not-allowed', scope === s && 'ring-dash-blue ring-2 ring-offset-1')}
               >
                 <CajaIcono estado={estado} className={cn('transition-colors', (estado === 'default' || estado === 'selected') && 'group-enabled:group-hover:bg-dash-blue-hover')}><ScopeIcon scope={s} /></CajaIcono>
               </button>

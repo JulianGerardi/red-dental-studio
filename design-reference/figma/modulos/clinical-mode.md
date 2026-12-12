@@ -5915,3 +5915,17 @@ Segunda pasada tras el "me gusta" de Julián (README, *Celular*):
 - **Radiographic:** el buscador comparte el renglón con *Add Exam* sin cortarse.
 - Patient summary, Lab order, Prescription y Referral salen como cards por fila (vienen de `ui/data-table`).
 - Menús, drawers y confirmaciones abren como hoja desde abajo.
+
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app en tablet y celular (`accesibilidad.md`, 21 a 24). En Clinical Mode:
+
+- **Odontograma:** su `<main>` propio pasa a `role="presentation"`, como el de la grilla periodontal.
+- **Radiographic:** la tira de placas es un grupo de botones (`aria-pressed`), no un `listbox`. En pantallas táctiles
+  el tacho de cada placa queda a la vista: sólo aparecía con el mouse encima y con el dedo no se podía borrar.
+- **Add Procedure / Add Condition:** los cuadrados de alcance (tooth, surface, quadrant, arch) medían 23 px; con el
+  dedo su área es de 31 px.
+- **Barra clínica:** al abrir Chief Complaint, Triage, Allergy, Medications, Conditions o Referrals el foco entra al
+  panel y al cerrar vuelve al botón. Las respuestas de Chief Complaint, que tienen scroll, se alcanzan con Tab.
+- **Patient summary** (celular): la tira de *Select all* queda fuera de la lista.
+- **Treatment › Workflows:** el botón de cada paso ocupa todo el alto de la fila (36 px; medía 20) y muestra el foco.
