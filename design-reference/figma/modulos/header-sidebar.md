@@ -478,5 +478,12 @@ Pedido de Julián: seguir el diseño de celular en el resto de la app (README, *
   (título completo; abajo *Review* y el paginador). Entero se comía el título ("Doc…").
 - **Settings** en la hoja: el submenú por hover sólo responde al mouse; con el dedo, el toque entra a Settings.
 
+- **Sin pestañas en el borde** (ok de Julián, 2026-12-12): `AppShell` no monta `DockFlotantes` en celular. La hoja de
+  *Menu* trae arriba la lista de *Currently being seen* (`EnSesionMenu`: la misma lista de la card, con su contador,
+  el link a la ficha y Check out; con más de tres hace scroll adentro) y *Confibot* como ítem después de Help. El chat
+  de Confibot se abre como hoja apoyada sobre la barra y se cierra con su X o tocando afuera. La hoja de *Menu* puede
+  crecer hasta debajo del Topbar, para que entre sin scroll en un teléfono de 667 px de alto.
+
 **A validar:** si los cuatro destinos de la barra son los que más usa recepción desde el teléfono (Message podría
-merecer un lugar).
+merecer un lugar), y si alcanza con ver quién está en el sillón al abrir *Menu* o hace falta un aviso en la barra
+(sería algo nuevo: propuesto, no hecho).

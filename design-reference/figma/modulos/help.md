@@ -382,3 +382,8 @@ Recorrido de tablet con Julián, a 820 y 1180 px con toque real. Las categorías
 bien; el tema abre la explicación sobre la pantalla real, *Next* / *Back* avanzan y *Back to help* vuelve. Plegar y
 cerrar la explicación medían 24 px y estaban pegados: suman área de toque (36) y separación. La explicación abierta
 (380 × 356) tapa las acciones de las filas de abajo a la derecha; plegada (298 × 124) las deja libres.
+
+## Celular: Confibot en la hoja de Menu (2026-12-12)
+
+En celular no hay pestaña en el borde: Confibot se abre desde *Menu* (header-sidebar.md). El chat es una hoja apoyada
+sobre la barra del pie (`--barra-inferior`), con su X.

@@ -460,8 +460,9 @@ resuelto una vez en las piezas base; tablet y escritorio no cambian (revisado a 
   vacía.
 - **Flotantes:** lo que va en una esquina se apoya sobre la barra (`bottom: calc(var(--barra-inferior) + …)`).
 
-**Pendiente, a decidir:** las dos pestañas flotantes del borde derecho (pacientes en sesión y Confibot) tapan el borde
-de las cards; propuesta: llevarlas a la hoja de *Menu*. No se hizo porque cambia dónde vive una función.
+- **Sin pestañas en el borde:** en celular las dos del borde derecho (pacientes en sesión y Confibot) tapaban las cards.
+  Julián dio el ok (2026-12-12) para llevarlas a la hoja de *Menu*: la lista de *Currently being seen* arriba y Confibot
+  como un ítem más. Tablet y escritorio siguen con las pestañas (header-sidebar.md).
 
 ### Tablet táctil (2026-12-09)
 

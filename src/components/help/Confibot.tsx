@@ -472,8 +472,9 @@ export function Confibot({
     <div
       ref={hojaRef}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 flex justify-center',
-        pos ? 'sm:inset-x-auto sm:bottom-auto' : 'sm:inset-x-auto sm:right-6 sm:bottom-6',
+        /* Con barra al pie (celular) la hoja se apoya arriba de ella. */
+        'fixed inset-x-0 bottom-[var(--barra-inferior,0px)] z-40 flex justify-center',
+        pos ? 'sm:inset-x-auto sm:bottom-auto' : 'sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--barra-inferior,0px)+1.5rem)]',
       )}
       style={anclaPos}
     >

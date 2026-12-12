@@ -9,7 +9,7 @@ import type { Posicion, RectFlotante } from '@/lib/useArrastrable'
 import { useHelp } from '@/components/help/HelpProvider'
 import { delBanner, useNotificaciones } from '@/data/notificacionesStore'
 import { aviso } from '@/components/ui/toaster'
-import { PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
+import { EnSesionMenu, PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
 import { NavigationPreview } from './navigation-preview'
 import { DockFlotantes } from './DockFlotantes'
 import { BarraInferior } from '@/components/ui/barra-inferior'
@@ -27,9 +27,8 @@ export function AppShell() {
   const { pathname } = useLocation()
   const { showOnScreen, explicando, confibotAbierto, openConfibot, closeConfibot, fabDePagina } = useHelp()
   const [recogidoGuardado, setConfibotRecogido] = useConfibotRecogido()
-  /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
   const movil = useMedia('(max-width: 767px)')
-  const confibotRecogido = movil || recogidoGuardado
+  const confibotRecogido = recogidoGuardado
   const [confibotPos, setConfibotPos] = useState<Posicion | null>(null)
   const [pacientesRect, setPacientesRect] = useState<RectFlotante | null>(null)
 
@@ -66,7 +65,11 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-svh">
-      <Sidebar expanded={expanded} onClose={() => setExpanded(false)} onToggle={() => setExpanded((v) => !v)} />
+      <Sidebar
+        expanded={expanded} onClose={() => setExpanded(false)} onToggle={() => setExpanded((v) => !v)}
+        enSesion={movil ? <EnSesionMenu /> : undefined}
+        onConfibot={movil ? () => { setExpanded(false); openConfibot() } : undefined}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           notificaciones={notis.items}
@@ -115,24 +118,29 @@ export function AppShell() {
           { label: 'Menu', Icono: expanded ? X : Menu, activa: expanded || !NAV_CELULAR.some((n) => (n.to === '/' ? pathname === '/' : pathname === n.to || pathname.startsWith(n.to + '/'))), abierta: expanded, onClick: () => setExpanded((v) => !v) },
         ]} />
       )}
-      <DockFlotantes baseY={pacientesRect ? (pacientesRect.tab ? pacientesRect.y1 : pacientesRect.y2 + 8) : Math.round(window.innerHeight / 2 - 24)}>
-        <PatientInSessionPopup onRect={setPacientesRect} />
-        {/* Mientras habla un CoachMark el botón no se dibuja; con el chat abierto sigue montado (`oculto`) para no
-            reanimarse al cerrarlo (ver `ConfibotLanzador`). */}
-        {!explicando && (
-          <ConfibotLanzador
-            recogido={confibotRecogido}
-            oculto={confibotAbierto}
-            sobreFab={fabDePagina}
-            onAbrir={openConfibot}
-            onRecoger={() => setConfibotRecogido(true)}
-            onTraer={openConfibot}
-            onCerrar={closeConfibot}
-            onPosicion={setConfibotPos}
-          />
-        )}
-        <Confibot abierto={confibotAbierto} pos={confibotPos ?? undefined} acoplada={confibotRecogido} evitar={pacientesRect} onClose={closeConfibot} onShowOnScreen={showOnScreen} />
-      </DockFlotantes>
+      {/* Celular: sin pestañas en el borde; la lista y Confibot se abren desde la hoja de Menu (header-sidebar.md, 2026-12-12). */}
+      {movil ? (
+        <Confibot abierto={confibotAbierto} onClose={closeConfibot} onShowOnScreen={showOnScreen} />
+      ) : (
+        <DockFlotantes baseY={pacientesRect ? (pacientesRect.tab ? pacientesRect.y1 : pacientesRect.y2 + 8) : Math.round(window.innerHeight / 2 - 24)}>
+          <PatientInSessionPopup onRect={setPacientesRect} />
+          {/* Mientras habla un CoachMark el botón no se dibuja; con el chat abierto sigue montado (`oculto`) para no
+              reanimarse al cerrarlo (ver `ConfibotLanzador`). */}
+          {!explicando && (
+            <ConfibotLanzador
+              recogido={confibotRecogido}
+              oculto={confibotAbierto}
+              sobreFab={fabDePagina}
+              onAbrir={openConfibot}
+              onRecoger={() => setConfibotRecogido(true)}
+              onTraer={openConfibot}
+              onCerrar={closeConfibot}
+              onPosicion={setConfibotPos}
+            />
+          )}
+          <Confibot abierto={confibotAbierto} pos={confibotPos ?? undefined} acoplada={confibotRecogido} evitar={pacientesRect} onClose={closeConfibot} onShowOnScreen={showOnScreen} />
+        </DockFlotantes>
+      )}
     </div>
   )
 }

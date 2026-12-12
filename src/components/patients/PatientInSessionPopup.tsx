@@ -156,16 +156,79 @@ const slug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, '-')
       Confibot (Julián, tres capturas). `recogido` no cambia al abrir. El
       círculo arrastrable sigue existiendo para quien lo tenga guardado, pero
       desde la pestaña no hay un clic para volver a él. */
-export function PatientInSessionPopup({ onRect }: {
-  /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
-  onRect?: (r: RectFlotante) => void
-}) {
+/* Quién está en el sillón y su lista: la misma en la card del escritorio y en la hoja de Menu del celular. */
+function useEnSesion() {
   const enCurso = useMemo(
     /* Los que están en el sillón (`enCurso`): los Now de Rooms en el Dashboard (dashboard.md, 2026-11-19). */
     () => datosDelDia(HOY_DEMO).appointments.filter((a) => a.enCurso),
     [],
   )
   const [ocultos, setOcultos] = useState<Set<number>>(() => new Set())
+  const visibles = enCurso.filter((_, i) => !ocultos.has(i))
+  const hayEnCurso = visibles.length > 0
+  const primero = visibles[0]
+
+  /* La lista de "Currently being seen", la misma en la card que crece desde el círculo y en la acoplada a la pestaña
+     recogida (punto 12 arriba). */
+  const detalle = (
+    <>
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
+          <Radio className="size-3" /> Currently being seen
+        </div>
+        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-muted">{visibles.length}</span>}
+      </div>
+
+      {hayEnCurso ? (
+        <div className="flex flex-col divide-y divide-line-soft overflow-y-auto">
+          {visibles.map((p) => {
+            const i = enCurso.indexOf(p)
+            return (
+              <div key={i} className="group flex items-center gap-2.5 py-2.5 first:pt-0.5 last:pb-0.5">
+                <Avatar initials={p.initials} />
+                <Link to={`/patients/${slug(p.name)}`} className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-bold text-ink group-hover:underline">{p.name}</p>
+                  <div className="mt-1 flex min-w-0 items-center gap-1.5">
+                    <span className="bg-dash-count-bg text-dash-blue-hover shrink-0 rounded-full px-1.5 py-[1px] text-[11px] font-semibold whitespace-nowrap">
+                      {p.operatory}
+                    </span>
+                    <span className="truncate text-[11px] text-ink-muted">{p.provider}</span>
+                  </div>
+                </Link>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="text-[11px] whitespace-nowrap text-ink-muted">{p.time}</span>
+                  <button
+                    type="button"
+                    aria-label={`Check out ${p.name}`}
+                    onClick={() => setOcultos((prev) => new Set(prev).add(i))}
+                    className="relative flex size-6 items-center justify-center rounded-md text-ink-muted before:absolute before:-inset-2 before:content-[''] hover:bg-surface-muted hover:text-ink"
+                  >
+                    <LogOut className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="px-1 py-3 text-[12px] text-ink-muted">No patients currently being seen.</p>
+      )}
+    </>
+  )
+  return { visibles, hayEnCurso, primero, detalle }
+}
+
+/* Celular: sin pestaña en el borde; la lista va arriba de la hoja de Menu (header-sidebar.md, 2026-12-12). */
+export function EnSesionMenu() {
+  const { detalle } = useEnSesion()
+  return <div className="mx-3 mb-2 flex max-h-[236px] flex-col gap-2 border-b border-line-soft px-2 pb-3">{detalle}</div>
+}
+
+export function PatientInSessionPopup({ onRect }: {
+  /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
+  onRect?: (r: RectFlotante) => void
+}) {
+  const { visibles, hayEnCurso, primero, detalle } = useEnSesion()
   const [abierto, setAbierto] = useState(false)
   const [recogidoGuardado, setRecogido] = useState(() => {
     try { return localStorage.getItem(CLAVE_RECOGIDA) !== '0' } catch { return true }
@@ -213,58 +276,6 @@ export function PatientInSessionPopup({ onRect }: {
       document.removeEventListener('keydown', esc)
     }
   }, [abierto])
-
-  const visibles = enCurso.filter((_, i) => !ocultos.has(i))
-  const hayEnCurso = visibles.length > 0
-  const primero = visibles[0]
-
-  /* La lista de "Currently being seen", la misma en la card que crece desde el círculo y en la acoplada a la pestaña
-     recogida (punto 12 arriba). */
-  const detalle = (
-    <>
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
-          <Radio className="size-3" /> Currently being seen
-        </div>
-        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-muted">{visibles.length}</span>}
-      </div>
-
-      {hayEnCurso ? (
-        <div className="flex flex-col divide-y divide-line-soft overflow-y-auto">
-          {visibles.map((p) => {
-            const i = enCurso.indexOf(p)
-            return (
-              <div key={i} className="group flex items-center gap-2.5 py-2.5 first:pt-0.5 last:pb-0.5">
-                <Avatar initials={p.initials} />
-                <Link to={`/patients/${slug(p.name)}`} className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold text-ink group-hover:underline">{p.name}</p>
-                  <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                    <span className="bg-dash-count-bg text-dash-blue-hover shrink-0 rounded-full px-1.5 py-[1px] text-[11px] font-semibold whitespace-nowrap">
-                      {p.operatory}
-                    </span>
-                    <span className="truncate text-[11px] text-ink-muted">{p.provider}</span>
-                  </div>
-                </Link>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-[11px] whitespace-nowrap text-ink-muted">{p.time}</span>
-                  <button
-                    type="button"
-                    aria-label={`Check out ${p.name}`}
-                    onClick={() => setOcultos((prev) => new Set(prev).add(i))}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink"
-                  >
-                    <LogOut className="size-3.5" />
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <p className="px-1 py-3 text-[12px] text-ink-muted">No patients currently being seen.</p>
-      )}
-    </>
-  )
 
   if (recogido) {
     /* En la columna del borde derecho (DockFlotantes, 2026-10-27, tres capturas de Julián): la pestaña arriba y la card
