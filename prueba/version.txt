@@ -1,1 +1,1 @@
-claude/voice-mode b479b07cc320ec70939c2fd6fa3da17ec64e5a2d
+claude/voice-mode add883611156031388cb298b104efeef3fe93ccb
