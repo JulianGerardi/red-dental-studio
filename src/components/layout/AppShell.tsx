@@ -12,6 +12,15 @@ import { aviso } from '@/components/ui/toaster'
 import { PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
 import { NavigationPreview } from './navigation-preview'
 import { DockFlotantes } from './DockFlotantes'
+import { BarraInferior } from '@/components/ui/barra-inferior'
+import { CalendarRange, CreditCard, House, Menu, Users, X } from 'lucide-react'
+
+const NAV_CELULAR = [
+  { to: '/', label: 'Dashboard', Icono: House },
+  { to: '/patients', label: 'Patients', Icono: Users },
+  { to: '/scheduling', label: 'Scheduling', Icono: CalendarRange },
+  { to: '/billing', label: 'Billing', Icono: CreditCard },
+]
 
 export function AppShell() {
   const [expanded, setExpanded] = useState(useContext(NavigationPreview).expanded ?? false)
@@ -19,7 +28,8 @@ export function AppShell() {
   const { showOnScreen, explicando, confibotAbierto, openConfibot, closeConfibot, fabDePagina } = useHelp()
   const [recogidoGuardado, setConfibotRecogido] = useConfibotRecogido()
   /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
-  const confibotRecogido = useMedia('(max-width: 767px)') || recogidoGuardado
+  const movil = useMedia('(max-width: 767px)')
+  const confibotRecogido = movil || recogidoGuardado
   const [confibotPos, setConfibotPos] = useState<Posicion | null>(null)
   const [pacientesRect, setPacientesRect] = useState<RectFlotante | null>(null)
 
@@ -59,8 +69,6 @@ export function AppShell() {
       <Sidebar expanded={expanded} onClose={() => setExpanded(false)} onToggle={() => setExpanded((v) => !v)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
-          expanded={expanded}
-          onToggleSidebar={() => setExpanded((v) => !v)}
           notificaciones={notis.items}
           ocultasDelBanner={notis.ocultas}
           onVolverAlBanner={volverAlBanner}
@@ -89,7 +97,7 @@ export function AppShell() {
             puede scrollear por encima de él); desde sm la página termina a ras, con el py de la página, como en la app
             de red (Julián, 2026-10-25: el hueco de ~110px al final no estaba alineado con el resto del padding). */}
         {/* revelar: los bloques de cada pantalla entran escalonados al llegar (README, movimiento). */}
-        <main className="revelar bg-page-background flex-1 overflow-x-clip pb-24 sm:pr-6 sm:pb-0">
+        <main className="revelar bg-page-background flex-1 overflow-x-clip max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pr-6">
           <Outlet />
         </main>
       </div>
@@ -100,6 +108,13 @@ export function AppShell() {
           card abajo, la pestaña de Confibot y su hoja abajo de ella -cada panel empuja a lo que tiene abajo-. Lo que
           no está recogido (el círculo arrastrable) sigue siendo `fixed` y no depende de la columna. La columna arranca
           en la altura de Patients: su pestaña si está recogida, o abajo de su círculo (Julián, 2026-10-27). */}
+      {/* Celular: los cuatro destinos de todos los días al pie, y Menu con el resto (header-sidebar.md, 2026-12-12). */}
+      {movil && (
+        <BarraInferior etiqueta="Main" items={[
+          ...NAV_CELULAR.map((n) => ({ ...n, activa: !expanded && (n.to === '/' ? pathname === '/' : pathname === n.to || pathname.startsWith(n.to + '/')), onClick: () => setExpanded(false) })),
+          { label: 'Menu', Icono: expanded ? X : Menu, activa: expanded || !NAV_CELULAR.some((n) => (n.to === '/' ? pathname === '/' : pathname === n.to || pathname.startsWith(n.to + '/'))), abierta: expanded, onClick: () => setExpanded((v) => !v) },
+        ]} />
+      )}
       <DockFlotantes baseY={pacientesRect ? (pacientesRect.tab ? pacientesRect.y1 : pacientesRect.y2 + 8) : Math.round(window.innerHeight / 2 - 24)}>
         <PatientInSessionPopup onRect={setPacientesRect} />
         {/* Mientras habla un CoachMark el botón no se dibuja; con el chat abierto sigue montado (`oculto`) para no

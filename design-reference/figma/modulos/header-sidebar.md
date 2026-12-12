@@ -466,3 +466,17 @@ Recorrido de tablet con Julián. Con el rail plegado, el link de Settings medía
 toque en el borde de arriba o de abajo del cuadrado no hacía nada. El link ahora ocupa la caja entera (`self-stretch`).
 *Review* del aviso de arriba (24 px de alto) suma área de toque (README, *Tablet táctil*).
 
+## Celular: barra al pie y menú como hoja (2026-12-12)
+
+Pedido de Julián: seguir el diseño de celular en el resto de la app (README, *Celular*). Debajo de 768 px:
+
+- **Barra fija al pie** (`ui/barra-inferior`) con Dashboard, Patients, Scheduling, Billing y *Menu*. *Menu* abre el
+  resto del sidebar como hoja encima de la barra y queda activo cuando la ruta no es una de las cuatro.
+- **Topbar:** sin el botón "☰ Menu"; a la izquierda va la sede (`LocationSelector`, que se abre como hoja). Antes en
+  celular no se podía cambiar de sede. `Topbar` ya no recibe `expanded` ni `onToggleSidebar`.
+- **Aviso de arriba** (`NotificationBanner`): arranca plegado ("4 pending notifications"); abierto ocupa dos renglones
+  (título completo; abajo *Review* y el paginador). Entero se comía el título ("Doc…").
+- **Settings** en la hoja: el submenú por hover sólo responde al mouse; con el dedo, el toque entra a Settings.
+
+**A validar:** si los cuatro destinos de la barra son los que más usa recepción desde el teléfono (Message podría
+merecer un lugar).

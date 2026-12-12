@@ -123,8 +123,9 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
           </div>
 
           <div className="overflow-x-auto">
-            <div ref={pareja.ref} style={pareja.style} role="table" aria-label={`${examen} · ${categoria}`} className={cn(TABLA_MARCO, 'min-w-[560px]')}>
-              <div role="row" data-fila-pareja className={cn(GRILLA, TABLA_ENCABEZADO)}>
+            <div ref={pareja.ref} style={pareja.style} role="table" aria-label={`${examen} · ${categoria}`} className={cn(TABLA_MARCO, 'min-w-[560px] max-md:min-w-0')}>
+              {/* Celular: cada condición apilada (nombre, resultado y descripción), sin deslizar de costado (clinical-mode.md, 2026-12-12). */}
+              <div role="row" data-fila-pareja className={cn(GRILLA, TABLA_ENCABEZADO, 'max-md:hidden')}>
                 <span role="columnheader">Conditions</span>
                 <span role="columnheader">Results</span>
                 <span role="columnheader">Description</span>
@@ -132,8 +133,8 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
               {actual.map((c) => {
                 const r = respuesta(c)
                 return (
-                  <div key={c} role="row" data-fila-pareja className={cn(GRILLA, TABLA_FILA)}>
-                    <span role="cell" className="text-ink">{c}</span>
+                  <div key={c} role="row" data-fila-pareja className={cn(GRILLA, TABLA_FILA, 'max-md:grid-cols-1! max-md:gap-2 max-md:py-3')}>
+                    <span role="cell" className="text-ink max-md:font-semibold">{c}</span>
                     <div role="cell">
                       <div role="radiogroup" aria-label={`${c} result`} className="flex gap-1.5">
                         {RESULTADOS.map((o) => (

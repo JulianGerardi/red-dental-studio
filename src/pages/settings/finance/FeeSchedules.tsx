@@ -499,7 +499,7 @@ export function SettingsFeeSchedules() {
       <BillingHeader accion={<Button size="md" onClick={() => navigate(`${LISTA_ARANCELES}/new`)}><Plus /> New fee schedule</Button>} />
       <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
         <PanelLista
-          titulo="Fee schedules" q={q} onQ={setQ} placeholder="Search fee schedules" vacio={visibles.length === 0}
+          titulo="Fee schedules" q={q} onQ={setQ} placeholder="Search fee schedules" vacio={visibles.length === 0} sinElegir={!elegido}
           filtro={(
             <FilterMenu
               label="Filters" size="sm" align="end"

@@ -21,7 +21,8 @@ export function NotificationBanner({
   /** Saca la tarea del banner; sigue sin leer y sigue en la campana. */
   onOcultar: (id: string) => void
 }) {
-  const [colapsado, setColapsado] = useState(false)
+  /* Celular: arranca plegado en una línea; abierto, el título entero arriba y Review con el paginador abajo (header-sidebar.md, 2026-12-12). */
+  const [colapsado, setColapsado] = useState(() => window.matchMedia('(max-width: 767px)').matches)
   const tablet = useModoTablet()
   /* En tablet se pliega solo a los 8 s, una vez por sesión: la franja fija le quitaba alto a cada pantalla (README,
      Responsive · tablet, 2026-12-09). Se reabre tocando la tira. */
@@ -62,18 +63,18 @@ export function NotificationBanner({
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-attn-fg">
         <Icono className="size-3.5" />
       </span>
-      <span key={actual.id} className={cn('min-w-0', entra)}>
-        <span className="block truncate text-[13px] font-semibold text-attn-fg">{actual.titulo}</span>
+      <span key={actual.id} className={cn('min-w-0 max-md:grow max-md:basis-[calc(100%-8rem)]', entra)}>
+        <span className="block truncate text-[13px] font-semibold text-attn-fg max-md:line-clamp-2 max-md:whitespace-normal">{actual.titulo}</span>
         <span className="hidden truncate text-[12px] text-ink-medium sm:block">{actual.detalle}</span>
       </span>
       <Link
         to={actual.to}
-        className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5 shrink-0 rounded-full border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
+        className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5 shrink-0 rounded-full max-md:order-2 max-md:ml-10 border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
       >
         {actual.accion}
       </Link>
       {items.length > 1 && (
-        <span className="flex shrink-0 items-center gap-0.5 border-l border-attn-fg/20 pl-2">
+        <span className="flex shrink-0 items-center gap-0.5 border-l border-attn-fg/20 pl-2 max-md:order-2 max-md:ml-auto max-md:border-l-0">
           <button type="button" onClick={() => mover(-1)} aria-label="Previous notification" className="flex size-6 items-center justify-center rounded-md pointer-coarse:size-9 text-attn-fg hover:bg-surface">
             <ChevronLeft className="size-4" />
           </button>
@@ -108,7 +109,7 @@ export function NotificationBanner({
      igual que el colapsado: arriba, a la izquierda y a la derecha ya lo delimitan el header, el rail y el borde de
      la ventana. Ver header-sidebar.md. */
   return (
-    <div role="status" className="flex w-full items-center gap-3 border-b border-warn-fg/25 bg-warn-bg py-2 pr-2 pl-3 shadow-xs">
+    <div role="status" className="flex w-full items-center gap-3 border-b border-warn-fg/25 bg-warn-bg py-2 pr-2 pl-3 shadow-xs max-md:flex-wrap max-md:gap-y-0">
       {contenido}
     </div>
   )

@@ -126,7 +126,7 @@ export function RadiographyPanel() {
   /* El buscador y Add Exam van en la fila de las acciones del examen (ExamLayout). */
   const acciones = (
     <>
-      <SearchInput className="w-full sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
+      <SearchInput className="w-full max-sm:min-w-0 max-sm:flex-1 sm:w-[260px]" value={q} onChange={setQ} placeholder="Search by date or provider" aria-label="Search exams" clearable />
       <MotivoSinEncuentro activo={!conEncuentro}>
         <Button variant="secondary" size="md" disabled={!conEncuentro} onClick={() => setSubiendo('nuevo')}><Plus /> Add Exam</Button>
       </MotivoSinEncuentro>

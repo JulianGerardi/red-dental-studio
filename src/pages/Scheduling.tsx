@@ -265,7 +265,7 @@ export default function Scheduling() {
       {/* Panel flotante de solicitudes + FAB. 280 de ancho, como la columna Appointments del Patient Dashboard: la
           card de solicitud es la misma y mide lo mismo (scheduling.md, 2026-10-12). */}
       {reqOpen && (
-        <div className="motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] fixed right-[100px] bottom-8 z-30 flex max-h-[70svh] w-[min(280px,calc(100vw-116px))] origin-bottom-right flex-col rounded-lg border border-line bg-surface p-4 shadow-floating">
+        <div className="motion-safe:animate-[fab-panel-in_var(--duracion-media)_var(--ease-fluido)] fixed right-[100px] bottom-8 z-30 flex max-h-[70svh] w-[min(280px,calc(100vw-116px))] origin-bottom-right flex-col max-md:inset-x-3 max-md:bottom-[calc(var(--barra-inferior,0px)+5.75rem)] max-md:z-[42] max-md:max-h-[60svh] max-md:w-auto rounded-lg border border-line bg-surface p-4 shadow-floating">
           <p className="text-[13px] font-bold text-ink">Appointment requests</p>
           <Tabs
             size="sm"
@@ -313,7 +313,7 @@ export default function Scheduling() {
         aria-label="Appointment requests"
         aria-pressed={reqOpen}
         className={cn(
-          'bg-dash-blue fixed right-8 bottom-8 z-30 flex size-[60px] items-center justify-center',
+          'bg-dash-blue fixed right-8 bottom-8 z-30 flex size-[60px] items-center justify-center max-md:right-4 max-md:bottom-[calc(var(--barra-inferior,0px)+1rem)]',
           'rounded-full text-white transition-all outline-none',
           'hover:bg-dash-ring',
           'shadow-lg [outline-style:solid] outline-[3px] outline-offset-[3px] outline-transparent',

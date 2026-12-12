@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
+import { useRef } from 'react'
 import { ClipboardList, LayoutDashboard, Stethoscope } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { useMedia } from '@/lib/media'
 import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
+import { BarraInferior } from '@/components/ui/barra-inferior'
 import { CapaActiva } from '@/lib/movimiento'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 
@@ -35,36 +34,13 @@ export function ClinicalToolbar({
   /* Celular: Overview / Exams / Records bajan a una barra fija al pie, al alcance del pulgar, y arriba queda sólo la
      tira de exámenes o registros (clinical-mode.md, 2026-12-11). */
   const movil = useMedia('(max-width: 767px)')
-  /* Los avisos (ui/toaster) suben por encima de la barra. */
-  useEffect(() => {
-    if (!movil) return
-    document.documentElement.style.setProperty('--barra-inferior', 'calc(5rem + env(safe-area-inset-bottom))')
-    return () => { document.documentElement.style.removeProperty('--barra-inferior') }
-  }, [movil])
   const seccion = enOverview ? 'overview' : juego.current
   const ir = (j: 'overview' | 'exams' | 'records') => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))
 
   return (
     <div className="flex items-center gap-[10.64px]">
-      {movil ? createPortal(
-        <nav aria-label="Clinical sections" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur">
-          <ul className="grid auto-cols-fr grid-flow-col">
-            {SECCIONES.filter((s) => s.value !== 'overview' || onOverview).map(({ value, label, Icono }) => {
-              const activa = value === seccion
-              return (
-                <li key={value}>
-                  <button type="button" onClick={() => ir(value)} aria-current={activa ? 'page' : undefined}
-                    className={cn('flex h-16 w-full flex-col-reverse items-center justify-center gap-0.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue', activa ? 'font-bold text-dash-blue' : 'font-medium text-ink-muted')}>
-                    <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activa && 'opacity-0')} />
-                    {label}
-                    <Icono aria-hidden className="mb-0.5 size-5" strokeWidth={activa ? 2.25 : 2} />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>,
-        document.body,
+      {movil ? (
+        <BarraInferior etiqueta="Clinical sections" items={SECCIONES.filter((x) => x.value !== 'overview' || onOverview).map(({ value, label, Icono }) => ({ label, Icono, activa: value === seccion, onClick: () => ir(value) }))} />
       ) : <Tabs
         size="md"
         aria-label="Clinical sections"

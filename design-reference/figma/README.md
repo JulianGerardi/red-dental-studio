@@ -439,8 +439,29 @@ Clinical Mode (`modulos/clinical-mode.md`, misma fecha). Piezas y reglas que que
 - **Lo que cuelga de un botón, como hoja desde abajo:** `HOJA_CELULAR` (`lib/estilos`) + `ui/agarre-hoja` (la manija:
   arrastrar para abajo cierra). Ya lo usan `ClinicalPopover` y los flotantes de la barra clínica.
 - **Una tabla que no entra no se desliza de costado: una card por fila**, con los mismos datos (rótulo arriba, de a
-  tres) y las mismas acciones. Hecho en la tabla de procedimientos de Treatment plan; `ui/data-table` queda propuesto.
+  tres) y las mismas acciones. Hecho en la tabla de procedimientos de Treatment plan y, desde el 12/12, en `ui/data-table`.
 - **Lo que hay que tener a mano al bajar, pegado arriba** (la tira de exámenes o registros).
+
+**Resto de la app (2026-12-12).** Julián: "Me gusta, afiná más en detalle y seguí con el resto de la app". Lo mismo,
+resuelto una vez en las piezas base; tablet y escritorio no cambian (revisado a 820, 1180 y 1440).
+
+- **`ui/barra-inferior`** (`BarraInferior`): la barra del pie, compartida. En la app lleva Dashboard, Patients,
+  Scheduling, Billing y *Menu*; en Clinical Mode, Overview / Exams / Records. Ella define `--barra-inferior`.
+- ***Menu* abre el resto del sidebar como hoja** encima de la barra (Message, Contacts, Documents, Reports, Help,
+  Settings); los cuatro destinos de la barra no se repiten ahí. El botón "☰ Menu" del Topbar se fue y en su lugar va
+  la sede (`LocationSelector`), que en celular no se podía cambiar (`modulos/header-sidebar.md`).
+- **Todo lo que se abre, sube desde abajo:** `ui/drawer`, `ui/dialog` y `ui/dropdown-menu` son hojas con manija en
+  celular (alto según el contenido, tope 92svh; ítems de menú de 44 px). No hay que hacer nada en cada pantalla.
+- **`ui/data-table`, una card por fila:** arriba la columna `primary` (o la primera) con el ⋮, abajo el resto como
+  rótulo + valor de a dos (las de 200 px o más, a todo el ancho). Mismos datos, selección, detalle y acciones. Como no
+  hay encabezado, el orden va en un botón *Sort* (sólo si la tabla tiene columnas ordenables) y *Columns* no se
+  muestra. Las tablas propias siguen la misma receta (Ledger, la de procedimientos).
+- **Lista + editor** (`PanelLista`): sin nada elegido la lista arranca abierta (`sinElegir`); plegada dejaba la pantalla
+  vacía.
+- **Flotantes:** lo que va en una esquina se apoya sobre la barra (`bottom: calc(var(--barra-inferior) + …)`).
+
+**Pendiente, a decidir:** las dos pestañas flotantes del borde derecho (pacientes en sesión y Confibot) tapan el borde
+de las cards; propuesta: llevarlas a la hoja de *Menu*. No se hizo porque cambia dónde vive una función.
 
 ### Tablet táctil (2026-12-09)
 

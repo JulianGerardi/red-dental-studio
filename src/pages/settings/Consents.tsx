@@ -250,7 +250,7 @@ export function ListaTemplates({ templates, elegidoId, q, onQ, filtro, onFiltro,
 }) {
   return (
     <PanelLista
-      titulo="Templates" q={q} onQ={onQ} placeholder="Search templates" vacio={templates.length === 0}
+      titulo="Templates" q={q} onQ={onQ} placeholder="Search templates" vacio={templates.length === 0} sinElegir={!elegidoId}
       pestanas={<Tabs aria-label="Template status" size="sm" fullWidth tabs={FILTROS} value={filtro} onChange={onFiltro} />}
     >
       {templates.map((t) => (

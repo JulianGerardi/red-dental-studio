@@ -5904,3 +5904,14 @@ Mode (Dashboard, Patients, la ficha, Scheduling) no se tocó.
 
 **A validar con odontólogos:** si en el teléfono usan Clinical Mode para cargar o sólo para consultar; de eso depende
 cuánto conviene simplificar los exámenes (odontograma, periodontal) en este ancho.
+
+## Celular: detalles afinados (2026-12-12)
+
+Segunda pasada tras el "me gusta" de Julián (README, *Celular*):
+
+- La barra del pie es la pieza compartida `ui/barra-inferior`.
+- **Condiciones de los exámenes** (`CondicionesExam`: ROS, Physical, Intraoral…): cada condición apilada (nombre,
+  Negative / Positive y la descripción a todo el ancho), sin encabezado ni scroll de costado.
+- **Radiographic:** el buscador comparte el renglón con *Add Exam* sin cortarse.
+- Patient summary, Lab order, Prescription y Referral salen como cards por fila (vienen de `ui/data-table`).
+- Menús, drawers y confirmaciones abren como hoja desde abajo.

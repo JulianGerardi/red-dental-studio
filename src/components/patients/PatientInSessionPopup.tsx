@@ -181,7 +181,7 @@ export function PatientInSessionPopup({ onRect }: {
   /* En celular las pestañas van más abajo, por encima de la franja del pie (FAB, Cancel/Save fijos): al medio tapaban los primeros kebabs y filtros (README, Responsive, 2026-12-01). */
   const defecto = useCallback((): Posicion => ({
     x: window.innerWidth - ANCHO_CERRADO,
-    y: window.innerWidth < 640 ? window.innerHeight - 66 - 128 : window.innerHeight / 2 - ALTO_CERRADO / 2,
+    y: window.innerWidth < 768 ? window.innerHeight - 66 - 168 : window.innerHeight / 2 - ALTO_CERRADO / 2,
   }), [])
   const { pos, handlers } = useArrastrable({
     clave: 'confidentally.patient-popup-pos',

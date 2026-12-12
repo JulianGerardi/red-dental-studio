@@ -1062,3 +1062,14 @@ celular y se pierden los nombres); el "+N" de Week mide 28 px de ancho. Sin prob
 reprogramarlo (`draggable` de HTML5; el toque emulado no lo dispara, necesita un iPad real). La alternativa con el dedo
 es *Edit appointment*.
 
+## Celular: el día como lista (2026-12-12)
+
+README, *Celular*. La vista *Day* a 390 px repartía los turnos de la misma hora en columnas de 60 px: no se leía ni
+un nombre. En celular el día es una lista por hora (`AgendaDia`), con la misma fila de turno que usa el mes
+(`TurnoCalendario forma="fila"`: hora, paciente, profesional y estado) y los horarios bloqueados arriba. Tocar un
+turno abre su detalle como hoja. Week y Month no cambian. El FAB de solicitudes y su panel se apoyan sobre la barra
+del pie.
+
+- No se puede arrastrar un turno en la lista: se reprograma desde *Edit appointment*, igual que con el dedo en tablet.
+
+**A validar:** si en el teléfono se necesita ver los huecos libres del día (la lista sólo muestra las horas con turnos).

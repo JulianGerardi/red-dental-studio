@@ -1,3 +1,4 @@
+import { AgarreHoja } from "@/components/ui/agarre-hoja"
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
@@ -42,6 +43,9 @@ function DropdownMenuTrigger({
   )
 }
 
+/* Celular: todo menú es una hoja abajo, con opciones más altas para el dedo (README, Celular). */
+const HOJA_MENU = "hoja-celular max-md:max-h-[75svh] max-md:w-screen max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-2xl max-md:px-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:[&_[role^=menuitem]]:min-h-11 max-md:[&_[role^=menuitem]]:text-[15px]"
+
 function DropdownMenuContent({
   className,
   align = "start",
@@ -54,9 +58,10 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
-        className={cn("relative z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 data-open:duration-(--duracion-media) data-closed:duration-(--duracion-salida-media) ease-fluido data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+        className={cn(HOJA_MENU, "relative z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 data-open:duration-(--duracion-media) data-closed:duration-(--duracion-salida-media) ease-fluido data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
         {...props}
       >
+        <AgarreHoja />
         <ResalteDeMenu />
         {props.children}
       </DropdownMenuPrimitive.Content>
