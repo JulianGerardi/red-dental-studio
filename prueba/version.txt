@@ -1,1 +1,1 @@
-claude/auditoria-tablet-celular 08bca7b9a2468979198bedd749f5a4c8bb297a6e
+claude/celular-orden-visual 7e090484183651e614e1dac58377d9e0c3dead65
