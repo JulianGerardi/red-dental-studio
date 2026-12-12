@@ -3,6 +3,29 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-12
+
+### Celular: diseño pensado para el teléfono en toda la app ([#381](https://github.com/JulianGerardi/red-dental-studio/pull/381))
+- Debajo de 768 px la app deja de ser el escritorio achicado. Tablet y escritorio no cambian. Reglas en
+  `figma/README.md` (*Celular*) y detalle en `header-sidebar.md`, `clinical-mode.md`, `scheduling.md`, `ledger.md`,
+  `patient-dashboard.md` y `help.md` (2026-12-11 y 2026-12-12).
+- **`ui/barra-inferior`** (nueva): navegación fija al pie, 3 a 5 destinos. Define `--barra-inferior` (su alto); lo que
+  flota en una esquina se apoya con `bottom: calc(var(--barra-inferior) + …)`. La usan `AppShell` (Dashboard, Patients,
+  Scheduling, Billing y *Menu*) y `ClinicalToolbar`.
+- **Menu:** el sidebar se abre como hoja sobre la barra con el resto de los destinos, la lista de *Currently being seen*
+  (`EnSesionMenu`) y Confibot. En celular `AppShell` no monta `DockFlotantes`: no hay pestañas en el borde.
+- **Hojas:** `ui/drawer`, `ui/dialog`, `ui/confirm-dialog` y `ui/dropdown-menu` suben desde abajo con manija
+  (`ui/agarre-hoja`, `HOJA_CELULAR`, `.hoja-celular`). No hace falta nada en cada pantalla.
+- **`ui/data-table`:** una card por fila, sin scroll lateral. La columna `primary` es el título de la card; las tablas
+  ordenables suman el botón *Sort* y no muestran *Columns*. El Ledger arma sus cards con la misma lógica.
+- **Topbar:** sin el botón "☰ Menu"; a la izquierda va `LocationSelector`. `Topbar` ya no recibe `expanded` ni
+  `onToggleSidebar`. `NotificationBanner` arranca plegado.
+- **Scheduling:** la vista Day es una lista por hora (`AgendaDia` en `CalendarViews`); sin arrastre, se reprograma desde
+  *Edit appointment*. Week y Month no cambian.
+- **`PanelLista`** suma `sinElegir`: sin nada elegido, en celular la lista arranca abierta (Fee schedules, Coverage
+  tables, Consents).
+- Clinical Mode: pestañas en la barra del pie, condiciones de los exámenes apiladas y buscador de Radiographic entero.
+
 ## 2026-12-11
 
 ### Tablet: listas plegables y ficha del paciente ([#380](https://github.com/JulianGerardi/red-dental-studio/pull/380))
