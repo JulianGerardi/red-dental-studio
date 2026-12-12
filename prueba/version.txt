@@ -1,1 +1,1 @@
-claude/figma-capa-activa 6db85641dd9814ca72555ed116062f3d78ec9240
+claude/celular-clinical-mode 3e5577b59b1005fd9c1c63e256d9cccff9bd7a2c
