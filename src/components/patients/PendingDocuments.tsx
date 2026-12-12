@@ -112,8 +112,9 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES, enCaja = t
                           </span>
                           <span className="block truncate text-[12px] text-ink-muted">{d.detalle}</span>
                         </span>
-                        <span className="ml-auto flex shrink-0 items-center gap-3">
-                          <span className="flex flex-col items-end gap-0.5 text-right">
+                        {/* Celular: el vencimiento a la izquierda y la acción a la derecha, como Pending task (README, Celular, 2026-12-12). */}
+                        <span className="ml-auto flex shrink-0 items-center gap-3 max-sm:w-full max-sm:justify-between">
+                          <span className="flex flex-col items-end gap-0.5 text-right max-sm:items-start max-sm:text-left">
                             <span className={cn('text-[12px] font-semibold tabular-nums', d.dias < 0 ? 'text-dash-bad-fg' : 'text-ink')}>{venceTexto(d)}</span>
                             <span className="text-[11px] text-ink-muted">{QUIEN[d.responsable]}</span>
                           </span>

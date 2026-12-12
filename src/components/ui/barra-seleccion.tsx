@@ -16,7 +16,7 @@ export function BarraSeleccion({ titulo, ayuda, onLimpiar, children }: {
   return (
     <div
       role="region" aria-label="Selection" aria-live="polite"
-      className="flex min-h-10 w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-line bg-surface py-1 pr-1 pl-3 shadow-xs pointer-coarse:min-h-12"
+      className="flex min-h-10 w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-line bg-surface py-1 pr-1 pl-3 shadow-xs md:pointer-coarse:min-h-12"
     >
       {titulo ? (
         <>

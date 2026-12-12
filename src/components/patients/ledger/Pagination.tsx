@@ -26,12 +26,12 @@ export function Pagination({
         aria-label="Previous page"
         disabled={pagina === 1}
         onClick={() => mover(-1)}
-        className="flex size-7 items-center justify-center pointer-coarse:size-9 rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-7 items-center justify-center md:pointer-coarse:size-9 rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronLeft className="size-4" />
       </button>
       {numeros.map((p, i) => p === '…' ? (
-        <span key={`hueco-${i}`} aria-hidden className="flex size-7 items-center justify-center pointer-coarse:size-9 text-xs font-semibold text-ink-muted">…</span>
+        <span key={`hueco-${i}`} aria-hidden className="flex size-7 items-center justify-center md:pointer-coarse:size-9 text-xs font-semibold text-ink-muted">…</span>
       ) : (
         <button
           key={p}
@@ -39,7 +39,7 @@ export function Pagination({
           aria-current={p === pagina ? 'page' : undefined}
           onClick={() => onChange(p)}
           className={
-            'flex size-7 items-center justify-center pointer-coarse:size-9 rounded-md text-xs font-semibold transition-colors '
+            'flex size-7 items-center justify-center md:pointer-coarse:size-9 rounded-md text-xs font-semibold transition-colors '
             + (p === pagina ? SELECCIONADO : 'text-ink-muted hover:bg-surface-muted')
           }
         >
@@ -51,7 +51,7 @@ export function Pagination({
         aria-label="Next page"
         disabled={pagina === paginas}
         onClick={() => mover(1)}
-        className="flex size-7 items-center justify-center pointer-coarse:size-9 rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-7 items-center justify-center md:pointer-coarse:size-9 rounded-md text-ink-muted transition-colors hover:bg-surface-muted disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronRight className="size-4" />
       </button>

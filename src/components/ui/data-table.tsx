@@ -55,6 +55,8 @@ const TOQUE_CASILLA = 'relative pointer-coarse:after:absolute pointer-coarse:aft
 /* Celular: un dato corto que quedaría solo en su renglón sube al lado del corto anterior, sólo si así la card ocupa
    menos renglones (README, Celular). */
 const corto = (x: { width?: number }) => !!x.width && x.width < 200
+/* Una columna de ícono (tilde o cruz, hasta 80 px) entra de a cuatro. */
+const deIcono = (x: { width?: number }) => !!x.width && x.width <= 80
 const renglones = (cols: { width?: number }[]) => cols.reduce((m, x) => (corto(x) ? m + 0.5 : Math.ceil(m) + 1), 0)
 function emparejar<C extends { width?: number }>(cols: C[]) {
   const out = [...cols]
@@ -499,9 +501,9 @@ export function DataTable<T>({
                         {menu && <span className="-mr-1.5 flex shrink-0">{menu}</span>}
                       </div>
                       {resto.length > 0 && (
-                        <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                        <dl className="grid grid-cols-4 gap-x-4 gap-y-2.5">
                           {resto.map((x) => (
-                            <div key={x.key} data-col={x.key} className={cn('min-w-0', !corto(x) && 'col-span-2', 'last:odd:col-span-2')}>
+                            <div key={x.key} data-col={x.key} className={cn('min-w-0', !corto(x) ? 'col-span-4' : !deIcono(x) && 'col-span-2 last:odd:col-span-4')}>
                               <dt className={cn(ROTULO_DATO, 'truncate')}>{x.header}</dt>
                               <dd inert={off || undefined} className="mt-0.5 flex min-h-5 min-w-0 flex-wrap items-center *:max-w-full [&_.whitespace-nowrap]:whitespace-normal">{x.cell(r)}</dd>
                             </div>
@@ -661,7 +663,8 @@ export function PieTabla({
         </span>
         {children}
       </p>
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Celular: Rows per page a la izquierda y las páginas a la derecha, en su renglón (README, Celular, 2026-12-12). */}
+      <div className="flex flex-wrap items-center gap-3 max-md:w-full max-md:justify-between">
         {onFilasPorPagina && filasPorPagina !== undefined && (
           <label className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
             Rows per page:
@@ -669,13 +672,13 @@ export function PieTabla({
               aria-label="Rows per page"
               value={filasPorPagina}
               onChange={(e) => onFilasPorPagina(Number(e.target.value))}
-              className="h-7 rounded-md border border-line bg-surface px-2 text-[12px] font-normal text-ink pointer-coarse:h-9 focus:border-dash-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-dash-blue"
+              className="h-7 rounded-md border border-line bg-surface px-2 text-[12px] font-normal text-ink md:pointer-coarse:h-9 focus:border-dash-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-dash-blue"
             >
               {opciones.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         )}
-        <Pagination pagina={pagina} paginas={paginas} onChange={onPagina} />
+        <span className="max-md:ml-auto"><Pagination pagina={pagina} paginas={paginas} onChange={onPagina} /></span>
       </div>
     </div>
   )

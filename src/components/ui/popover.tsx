@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Popover as PopoverPrimitive } from "radix-ui"
+import { AgarreHoja } from "@/components/ui/agarre-hoja"
 
 /* Popover: un panel chico que se abre al lado de un botón y se queda abierto
    hasta que se cierra. Ver Components / Overlays / Popover.
@@ -11,7 +12,11 @@ import { Popover as PopoverPrimitive } from "radix-ui"
      es un Dialog.
    - Se cierra con Escape y con un clic afuera, y devuelve el foco al botón
      que lo abrió (Radix).
-   - Portal: flota por encima de todo sin que lo recorte el panel donde vive. */
+   - Portal: flota por encima de todo sin que lo recorte el panel donde vive.
+   - Celular: sube desde abajo como hoja, igual que un menú o un drawer; `flotante` lo deja colgado del botón (el
+     texto corto de un InfoTip). README, Celular, 2026-12-12. */
+
+const HOJA = "hoja-celular max-md:max-h-[80svh] max-md:w-screen max-md:max-w-none max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:bg-popover max-md:px-4 max-md:pt-0 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
 
 function Popover({
   ...props
@@ -29,8 +34,10 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  flotante,
+  children,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & { flotante?: boolean }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
@@ -39,10 +46,14 @@ function PopoverContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 data-open:duration-(--duracion-media) data-closed:duration-(--duracion-salida-media) ease-fluido flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          !flotante && HOJA,
           className
         )}
         {...props}
-      />
+      >
+        {!flotante && <AgarreHoja />}
+        {children}
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   )
 }

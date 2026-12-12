@@ -316,7 +316,7 @@ export function ViewMenu({ valor, onGuardar }: { valor: VistaCalendario; onGuard
         sideOffset={6}
         collisionPadding={12}
         aria-label="View"
-        className="w-auto rounded-xl bg-transparent p-0 shadow-none ring-0"
+        className="w-auto rounded-xl bg-transparent p-0 shadow-none ring-0 max-md:px-0"
       >
         <ViewFiltersPanel inicial={valor} onGuardar={onGuardar} onClose={() => setAbierto(false)} />
       </PopoverContent>

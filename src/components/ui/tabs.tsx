@@ -64,8 +64,8 @@ function useFondos(tira: React.RefObject<HTMLElement | null>, todos: string, ite
 }
 
 const TAMANO = {
-  sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5 pointer-coarse:h-9',
-  md: 'h-8 px-3 text-xs [&_svg]:size-3.5 pointer-coarse:h-10',
+  sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5 md:pointer-coarse:h-9',
+  md: 'h-8 px-3 text-xs [&_svg]:size-3.5 md:pointer-coarse:h-10',
 } as const
 
 /* Si cambia el juego de pestañas en el mismo lugar (Billing: tipo → Patient / Guarantor view), se monta de nuevo: la
@@ -157,7 +157,7 @@ function TabsInterno<T extends string>({
             className={cn(
               PESTANA,
               'disabled:cursor-not-allowed disabled:opacity-40',
-              TAMANO[size],
+              TAMANO[size], 'toque-celular',
               fullWidth && 'flex-1',
               'text-ink-slate hover:text-ink-soft',
               t.className,
@@ -198,7 +198,7 @@ export function TabLinks({ items, actual, size = 'md', className, 'aria-label': 
             key={t.to}
             to={t.to}
             aria-current={activa ? 'page' : undefined}
-            className={cn(PESTANA, TAMANO[size], 'text-ink-slate hover:text-ink-soft')}
+            className={cn(PESTANA, TAMANO[size], 'toque-celular text-ink-slate hover:text-ink-soft')}
           >
             {t.label}
           </Link>

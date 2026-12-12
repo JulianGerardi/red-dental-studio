@@ -70,7 +70,7 @@ export const TARJETA_CON_BARRA = `${TARJETA_INTERNA} border-l-[3px]`
    chips, segmentados, Today): azul pleno con texto blanco, como el botón principal. TARJETA_SELECCIONADA, en cards y
    filas (turnos, salas, cards clínicas, opciones de una lista): el celeste grisáceo y el stroke gris de Find patient. */
 /** Opción de una respuesta (Yes / No, Negative / Positive): chip chico; la elegida con SELECCIONADO. */
-export const CHIP_OPCION = 'h-7 rounded-md border px-3 text-[11px] font-medium transition-colors pointer-coarse:h-9 pointer-coarse:px-4 pointer-coarse:text-[12px]'
+export const CHIP_OPCION = 'h-7 rounded-md border px-3 text-[11px] font-medium transition-colors md:pointer-coarse:h-9 md:pointer-coarse:px-4 md:pointer-coarse:text-[12px]'
 export const CHIP_OPCION_LIBRE = 'border-line bg-surface text-ink hover:bg-surface-muted'
 export const SELECCIONADO = 'border-dash-blue bg-dash-blue text-white hover:bg-dash-blue-hover'
 export const TARJETA_SELECCIONADA = 'bg-dash-count-bg shadow-inner-card hover:bg-dash-count-bg [&_.text-ink-muted]:text-ink-medium'

@@ -27,14 +27,14 @@ export const BUTTON_VARIANTS = {
 } as const
 
 export const BUTTON_SIZES = {
-  sm: 'h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5 pointer-coarse:h-9',
-  md: 'h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-4 pointer-coarse:h-10',
-  lg: 'h-9 gap-2 px-4 text-[13px] [&_svg]:size-4 pointer-coarse:h-11',
+  sm: 'h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5 md:pointer-coarse:h-9',
+  md: 'h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-4 md:pointer-coarse:h-10',
+  lg: 'h-9 gap-2 px-4 text-[13px] [&_svg]:size-4 md:pointer-coarse:h-11',
 } as const
 
 /* Sólo ícono: cuadrado del mismo alto que el tamaño. Con dedo (pointer: coarse) cada tamaño sube un escalón: 36/40/44
    (README, Responsive · tablet, 2026-12-09). */
-const ICON_ONLY = { sm: 'w-7 px-0 pointer-coarse:w-9', md: 'w-8 px-0 pointer-coarse:w-10', lg: 'w-9 px-0 pointer-coarse:w-11' } as const
+const ICON_ONLY = { sm: 'w-7 px-0 md:pointer-coarse:w-9', md: 'w-8 px-0 md:pointer-coarse:w-10', lg: 'w-9 px-0 md:pointer-coarse:w-11' } as const
 
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS
 export type ButtonSize = keyof typeof BUTTON_SIZES
@@ -53,7 +53,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 /** Las clases del botón, para dar el mismo aspecto a un link (`<Link>`). */
 export function buttonClasses({ variant = 'primary', size = 'lg', iconOnly, className }: Pick<ButtonProps, 'variant' | 'size' | 'iconOnly' | 'className'> = {}) {
   return cn(
-    'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors',
+    'toque-celular inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
     'disabled:pointer-events-none disabled:opacity-40',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0',
