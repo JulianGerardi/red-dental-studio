@@ -63,7 +63,7 @@ export function PartesFecha({ texto, abierto, seleccionado, icono: Icono = Calen
 }
 
 /** El popover del calendario: el de Radix, a 12px del borde de la pantalla. */
-export const POPOVER_FECHA = 'w-auto max-w-[calc(100vw-24px)] p-3'
+export const POPOVER_FECHA = 'w-auto max-w-[calc(100vw-24px)] p-3 max-md:items-center'
 
 /* Un mes, con su navegación: lo usan DatePicker (un día) y DateFilter (un día o un rango). */
 export function MonthCalendar({

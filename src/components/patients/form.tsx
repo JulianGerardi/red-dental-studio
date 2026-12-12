@@ -10,6 +10,8 @@ import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { OPCIONES_CODIGO, paisDe } from '@/data/paises'
 import { ConMotivo } from '@/components/ui/tooltip'
+import { HojaBusqueda } from '@/components/ui/hoja-busqueda'
+import { useMedia } from '@/lib/media'
 
 /* Primitivos de los formularios de Patients (Figma 3640:73356 y hermanos).
    Campo = label 12px + control de 36px, alto total 56 con gap.
@@ -465,18 +467,35 @@ export function SearchField({
 }) {
   const [abierto, setAbierto] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const sugerencias = value.trim()
+  /* Celular: las sugerencias suben como hoja (ui/hoja-busqueda); con una opción ya elegida, la hoja las muestra todas. */
+  const movil = useMedia('(max-width: 767px)')
+  const sugerencias = value.trim() && !(movil && options.includes(value))
     ? options.filter((o) => o.toLowerCase().includes(value.trim().toLowerCase()) && o !== value)
     : options
+  const vacio = !!emptyText && !!value.trim() && sugerencias.length === 0 && !options.includes(value)
+  const lista = sugerencias.map((o) => {
+    const sub = subtext?.(o)
+    return (
+      <button
+        key={o}
+        type="button"
+        onClick={() => { onChange?.(o); setAbierto(false) }}
+        className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-surface-muted"
+      >
+        <span className="text-[13px]">{o}</span>
+        {sub && <span className="text-[11px] text-ink-muted">{sub}</span>}
+      </button>
+    )
+  })
 
   useEffect(() => {
-    if (!abierto) return
+    if (!abierto || movil) return
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [abierto])
+  }, [abierto, movil])
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -489,7 +508,8 @@ export function SearchField({
           aria-invalid={!!error || undefined}
           disabled={disabled}
           onChange={(e) => { onChange?.(e.target.value); setAbierto(true) }}
-          onFocus={() => setAbierto(true)}
+          onFocus={() => !movil && setAbierto(true)}
+          onClick={() => movil && setAbierto(true)}
           className={cn(control(error), 'h-9 pl-9', clearable && value ? 'pr-9' : 'pr-3')}
         />
         {clearable && value && !disabled && (
@@ -502,28 +522,21 @@ export function SearchField({
             <X className="size-4" />
           </button>
         )}
-        {abierto && emptyText && value.trim() && sugerencias.length === 0 && !options.includes(value) && (
+        {abierto && vacio && !movil && (
           <div role="status" className="absolute top-[calc(100%+4px)] left-0 z-30 w-full rounded-md border border-line bg-surface px-3 py-8 text-center text-[13px] text-ink shadow-lg">
             {emptyText}
           </div>
         )}
-        {abierto && sugerencias.length > 0 && (
+        {abierto && sugerencias.length > 0 && !movil && (
           <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 max-h-60 w-full overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
-            {sugerencias.map((o) => {
-              const sub = subtext?.(o)
-              return (
-                <button
-                  key={o}
-                  type="button"
-                  onClick={() => { onChange?.(o); setAbierto(false) }}
-                  className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-surface-muted"
-                >
-                  <span className="text-[13px]">{o}</span>
-                  {sub && <span className="text-[11px] text-ink-muted">{sub}</span>}
-                </button>
-              )
-            })}
+            {lista}
           </div>
+        )}
+        {movil && (
+          <HojaBusqueda abierta={abierto} onCerrar={() => setAbierto(false)} titulo={label} value={value} onChange={(v) => onChange?.(v)} placeholder={placeholder}>
+            {sugerencias.length > 0 && <div className="rounded-md border border-line bg-surface py-1">{lista}</div>}
+            {vacio && <p role="status" className="px-3 py-8 text-center text-[13px] text-ink">{emptyText}</p>}
+          </HojaBusqueda>
         )}
       </div>
       {pie(error, hint)}
@@ -610,16 +623,17 @@ export function PersonSearchField({
   const q = normalizar(value.trim())
   const sugerencias = !elegida && q ? personas.filter((p) => normalizar(textoDe(p)).includes(q)) : []
   const visible = abierto && sugerencias.length > 0
+  const movil = useMedia('(max-width: 767px)')
   const arriba = useHaciaArriba(ref, visible, Math.min(sugerencias.length * 64 + 8, 288) + 4)
 
   useEffect(() => {
-    if (!abierto) return
+    if (!abierto || movil) return
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [abierto])
+  }, [abierto, movil])
 
   const elegir = (v: string) => { onChange?.(v); setAbierto(false) }
   const teclas = (e: React.KeyboardEvent) => {
@@ -635,6 +649,27 @@ export function PersonSearchField({
       setAbierto(false)
     }
   }
+
+  const filas = (
+    <>
+    {sugerencias.map((v, i) => (
+      <button
+        key={v}
+        id={`${listaId}-${i}`}
+        type="button"
+        role="option"
+        aria-selected={i === activa}
+        tabIndex={-1}
+        onMouseDown={(e) => e.preventDefault()}
+        onMouseEnter={() => setActiva(i)}
+        onClick={() => elegir(v)}
+        className={cn('flex items-center gap-3 rounded-md p-2 text-left', i === activa ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
+      >
+        <PersonaFila nombre={nombreDe(v)} subtitulo={subtitulo?.(v)} chips={chips?.(v)} />
+      </button>
+    ))}
+    </>
+  )
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -672,7 +707,8 @@ export function PersonSearchField({
             autoComplete="off"
             disabled={disabled}
             onChange={(e) => { onChange?.(e.target.value); setActiva(0); setAbierto(true) }}
-            onFocus={() => setAbierto(true)}
+            onFocus={() => !movil && setAbierto(true)}
+            onClick={() => movil && setAbierto(true)}
             onKeyDown={teclas}
             className={cn(control(error), 'h-9 pl-9', value && !disabled ? 'pr-10' : 'pr-3')}
           />
@@ -687,30 +723,21 @@ export function PersonSearchField({
               <X className="size-4" />
             </button>
           )}
-          {visible && (
+          {visible && !movil && (
             <div id={listaId} role="listbox" aria-label={label} className={cn('motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute left-0 z-30 flex max-h-72 w-full flex-col gap-1 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
-              {sugerencias.map((v, i) => (
-                <button
-                  key={v}
-                  id={`${listaId}-${i}`}
-                  type="button"
-                  role="option"
-                  aria-selected={i === activa}
-                  tabIndex={-1}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseEnter={() => setActiva(i)}
-                  onClick={() => elegir(v)}
-                  className={cn('flex items-center gap-3 rounded-md p-2 text-left', i === activa ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
-                >
-                  <PersonaFila nombre={nombreDe(v)} subtitulo={subtitulo?.(v)} chips={chips?.(v)} />
-                </button>
-              ))}
+              {filas}
             </div>
           )}
-          {abierto && emptyText && q && !sugerencias.length && (
+          {abierto && !movil && emptyText && q && !sugerencias.length && (
             <p role="status" className="absolute top-[calc(100%+4px)] left-0 z-30 w-full rounded-md border border-line bg-surface px-3 py-6 text-center text-xs text-ink-muted shadow-lg">
               {emptyText}
             </p>
+          )}
+          {movil && (
+            <HojaBusqueda abierta={abierto} onCerrar={() => setAbierto(false)} titulo={label} value={value} onChange={(v) => { onChange?.(v); setActiva(0) }} placeholder={placeholder}>
+              {sugerencias.length > 0 && <div id={listaId} role="listbox" aria-label={label} className="flex flex-col gap-1">{filas}</div>}
+              {emptyText && q && !sugerencias.length && <p role="status" className="px-3 py-6 text-center text-xs text-ink-muted">{emptyText}</p>}
+            </HojaBusqueda>
           )}
         </div>
       )}

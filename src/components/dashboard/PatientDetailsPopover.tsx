@@ -11,9 +11,10 @@ import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { origenFicha, useAnclaje } from '@/lib/anclaje'
 import { useSalida } from '@/lib/movimiento'
+import { useMedia } from '@/lib/media'
 import { ICONO_DATO, TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Button, buttonClasses } from '@/components/ui/button'
-import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
+import { BARRA_ARRIBA, BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
 import { PLANES, VISITAS } from '@/components/scheduling/NewAppointmentModal'
 
@@ -72,8 +73,10 @@ export function PatientDetailsPopover({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useFocoEnPanel(ref)
-  /* Escape y el clic afuera la ven volver hacia su card; los links que llevan a otra pantalla cierran de una. */
-  const { saliendo, salir } = useSalida(onClose)
+  /* Celular: hoja desde abajo, como el detalle del turno en Scheduling (dashboard.md, 2026-12-12). */
+  const movil = useMedia('(max-width: 767px)')
+  /* Escape y el clic afuera la ven volver hacia su card (o bajar, en hoja); los links que llevan a otra pantalla cierran de una. */
+  const { saliendo, salir } = useSalida(onClose, movil ? 220 : undefined)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && salir()
@@ -101,14 +104,19 @@ export function PatientDetailsPopover({
       ref={ref}
       role="dialog"
       aria-label={`Details for ${name}`}
-      style={{ left, top, width: ancho, ...origenFicha(anchor, left, top, ancho) }}
+      style={movil ? undefined : { left, top, width: ancho, ...origenFicha(anchor, left, top, ancho) }}
       className={cn(
-        FICHA_TURNO, BARRA_TONOS[tono], 'absolute z-50 outline-none',
-        saliendo
-          ? 'pointer-events-none motion-safe:animate-[ficha-out_var(--duracion-salida-media)_ease-in_forwards]'
-          : 'motion-safe:animate-[ficha-in_var(--duracion-lenta)_var(--ease-fluido)]',
+        FICHA_TURNO, movil ? BARRA_ARRIBA[tono] : BARRA_TONOS[tono], 'outline-none',
+        movil
+          ? 'fixed inset-x-0 bottom-0 z-50 max-h-[92svh] overflow-y-auto rounded-b-none border-t-[3px] border-l-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          : 'absolute z-50',
+        saliendo && 'pointer-events-none',
+        movil
+          ? saliendo ? 'motion-safe:animate-[sheet-out_var(--duracion-salida-lenta)_ease-in_forwards]' : 'motion-safe:animate-[sheet-in_var(--duracion-lenta)_var(--ease-fluido)]'
+          : saliendo ? 'motion-safe:animate-[ficha-out_var(--duracion-salida-media)_ease-in_forwards]' : 'motion-safe:animate-[ficha-in_var(--duracion-lenta)_var(--ease-fluido)]',
       )}
     >
+      {movil && <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-line" aria-hidden />}
       <FichaCabecera
         iniciales={initials}
         nombre={name}

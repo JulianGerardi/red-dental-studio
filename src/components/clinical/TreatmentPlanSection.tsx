@@ -938,7 +938,7 @@ export function CitaVisita({ cita, paciente = 'John Smith' }: { cita?: Cita; pac
       </PopoverTrigger>
       {/* La ficha de turno de Scheduling (ui/ficha-turno): paciente, estado con el color del calendario, hora y fecha, y el
           profesional. Sin Edit ni ✕: se abre y se cierra desde la fecha (clinical-mode.md, 2026-12-02). */}
-      <PopoverContent align="end" style={{ borderLeftColor: BLOCK_STYLE.Booked.bar }} className={cn(FICHA_TURNO, 'w-[336px] gap-0 p-0 ring-0')}>
+      <PopoverContent align="end" style={{ borderLeftColor: BLOCK_STYLE.Booked.bar }} className={cn(FICHA_TURNO, 'w-[336px] gap-0 p-0 ring-0 max-md:border-l-0 max-md:px-0')}>
         <FichaCabecera
           iniciales={paciente.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
           nombre={paciente}
@@ -1535,14 +1535,16 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
 
         {vista === 'unassigned' ? (
           <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 max-md:gap-2">
               <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Unassigned</p>
+              {/* Celular: Move to queda con el título y los dos New, de a dos en su fila (clinical-mode.md, 2026-12-12). */}
+              <span aria-hidden className="order-last hidden h-0 w-full max-md:block" />
               {/* Como red.dev: New Treatment Group con filas marcadas; nada sin un encuentro en curso. */}
               {([['New treatment group', () => setGrupo(true)], ['New alternative case', () => setMover(true)], ['Move to', () => setMover(true)]] as const).map(([t, f]) => {
                 const activo = conEncuentroSeccion && seleccion.length > 0
                 return (
                   <AyudaSi key={t} texto={conEncuentroSeccion ? 'Select procedures first.' : SIN_ENCUENTRO} activo={!activo}>
-                    <span><Button size="md" disabled={!activo} onClick={f}>{t}</Button></span>
+                    <span className={cn(t !== 'Move to' && 'max-md:order-last max-md:flex-1 max-md:*:w-full')}><Button size="md" disabled={!activo} onClick={f}>{t}</Button></span>
                   </AyudaSi>
                 )
               })}

@@ -162,7 +162,7 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
       <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
       {/* El nombre pide 14rem: en una columna angosta el vencimiento y el botón bajan a otro renglón en vez de aplastarlo. */}
-      <span className="min-w-0 flex-1 basis-56">
+      <span className="min-w-0 flex-1 basis-56 max-sm:basis-0">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold text-ink">{task.kind}</span>
           <PillTag tone={TONO_ESTADO[task.state] ?? 'info'} size="sm">{task.state}</PillTag>
@@ -171,12 +171,13 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
           {task.person}{task.provider ? ` · ${task.provider}` : ''} · {fecha} {task.register}
         </span>
       </span>
-      {/* En celular el vencimiento, el PDF y el ⋮ van en un renglón y Complete this task abajo a lo ancho, como PendingTaskCard (README, Responsive, 2026-12-01). */}
-      <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:shrink-0">
+      {/* Celular: el PDF y el ⋮ suben al renglón del nombre; abajo, el vencimiento a la izquierda y Complete this task a la derecha (README, Celular, 2026-12-12). */}
+      <span aria-hidden className="hidden h-0 w-full max-sm:order-1 max-sm:-mt-2 max-sm:block" />
+      <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 max-sm:contents sm:ml-auto sm:w-auto sm:flex-nowrap sm:shrink-0">
         <TooltipProvider delayDuration={150}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span tabIndex={faltan === null ? undefined : 0} className="mr-auto flex flex-col gap-0.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue sm:mr-0 sm:items-end sm:text-right">
+              <span tabIndex={faltan === null ? undefined : 0} className="mr-auto flex flex-col gap-0.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue max-sm:order-2 sm:mr-0 sm:items-end sm:text-right">
                 <span className="text-dash-bad-fg text-[12px] font-semibold tabular-nums">{task.expiration}</span>
                 <span className="text-[11px] text-ink-muted">{expirada ? 'Expired' : 'Expires'}</span>
               </span>
@@ -185,7 +186,7 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
           </Tooltip>
         </TooltipProvider>
         {/* Sin documento queda el hueco: Complete this Task no se corre de una fila a otra. */}
-        {task.pdf === false ? <span className="size-7 shrink-0" aria-hidden /> : (
+        {task.pdf === false ? <span className="size-7 shrink-0 max-sm:hidden" aria-hidden /> : (
           <Button
             variant="secondary" size="sm" iconOnly className="relative"
             aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
@@ -195,9 +196,9 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
             <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
           </Button>
         )}
-        <Button size="sm" className="order-last w-full shrink-0 sm:order-none sm:w-auto" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
+        <Button size="sm" className="shrink-0 max-sm:order-3" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
         {/* El hueco del ⋮ queda aunque la tarea no tenga acciones (Clinical note): las fechas no se corren (dashboard.md, 2026-11-24). */}
-        {onAccion && <span className="flex size-7 shrink-0 items-center justify-center"><MenuTarea task={task} onAccion={onAccion} /></span>}
+        {onAccion && <span className="flex size-7 shrink-0 items-center justify-center max-sm:empty:hidden"><MenuTarea task={task} onAccion={onAccion} /></span>}
       </span>
     </div>
   )

@@ -66,8 +66,10 @@ menús, drawers y diálogos abiertos y otra recorriendo cada pantalla con Tab. P
 
 21. **Foco al abrir un drawer.** Va al panel, no a la ✕: con teclado o con un link directo (`/…/new`) aparecía el
     cartel "Close" tapando el último paso, fuera de todo landmark. El primer Tab llega a la ✕.
-22. **Campos en celular táctil: 16 px.** Con letra más chica iOS hace zoom al enfocar y deja la pantalla corrida.
-    Regla global en `index.css` (`max-width: 767px` + `pointer: coarse`); la grilla periodontal queda afuera.
+22. **iOS no hace zoom al enfocar un campo.** Con letra de menos de 16 px, Safari agranda la pantalla al enfocar y la
+    deja corrida. Se resuelve en `index.html`: en iPhone y iPad el `viewport` suma `maximum-scale=1` (el pellizco para
+    agrandar sigue andando en iOS; en Android no se toca). La primera versión subía los campos a 16 px en celular y
+    Julián la descartó el 2026-12-12: los buscadores se veían enormes. **No volver a agrandar la letra de los campos.**
 23. **El foco vuelve a quien abrió.** Radix sólo lo devuelve si hay `Trigger`; los drawers y diálogos que se abren
     por estado usan `useFocoDeVuelta` (ya está en `ui/drawer` y `ui/dialog`).
 24. **Grupos que no son listas.** La tira de placas del visor es `role="group"` con botones `aria-pressed`: tiene
@@ -81,6 +83,11 @@ Quedó pendiente de esta pasada, con propuesta para Julián: las zonas chicas de
 (un ojo mide 22 × 12 px en celular y no hay otra forma de elegirlo) y el buscador dentro del menú de filtros
 (`FilterMenu` con `search`, dos usos: un campo de texto no es hijo válido de `role="menu"`). El *Clear all* de ese
 menú ya es un ítem.
+
+26. **Celular: el control se ve en su medida y el área de toque crece sin verse** (2026-12-12). El escalón táctil
+    (36/40/44) queda para tablet (`md:pointer-coarse:`); en celular los botones, pestañas y filtros miden lo mismo que
+    en escritorio (28/32/36) y la clase `toque-celular` (en `index.css`, ya puesta en `ui/button`, `ui/tabs` y
+    `ui/filter-menu`) les suma 4 px invisibles arriba y abajo. Un control propio que se toca lleva esa clase.
 
 ## Excepción documentada: tamaño de objetivo en la grilla periodontal
 

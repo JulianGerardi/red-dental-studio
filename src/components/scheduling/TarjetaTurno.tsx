@@ -27,6 +27,15 @@ export const BARRA_TONOS: Record<PillTone, string> = {
   neutral: 'border-l-ink-faint',
   purple: 'border-l-purple-fg',
 }
+/* La misma barra arriba, cuando la ficha es una hoja de celular. */
+export const BARRA_ARRIBA: Record<PillTone, string> = {
+  success: 'border-t-dash-ok-fg',
+  info: 'border-t-dash-busy-fg',
+  warning: 'border-t-warn-fg',
+  danger: 'border-t-dash-bad-fg',
+  neutral: 'border-t-ink-faint',
+  purple: 'border-t-purple-fg',
+}
 
 const inicialesDe = (nombre: string) =>
   nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase()

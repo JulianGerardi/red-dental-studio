@@ -29,7 +29,7 @@ export function Chip({ children, onRemove, removeLabel, disabled, className, ton
     <span
       title={title}
       className={cn(
-        'inline-flex h-6 max-w-full items-center gap-1 rounded-full pl-2.5 text-[12px] font-medium pointer-coarse:h-8',
+        'inline-flex h-6 max-w-full items-center gap-1 rounded-full pl-2.5 text-[12px] font-medium md:pointer-coarse:h-8',
         CHIP_TONES[tone],
         onRemove ? 'pr-1' : 'pr-2.5',
         disabled && 'opacity-60',

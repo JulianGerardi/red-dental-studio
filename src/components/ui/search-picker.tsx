@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils'
 import { useEntrantes } from '@/lib/movimiento'
 import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { control } from '@/components/patients/form'
+import { HojaBusqueda } from '@/components/ui/hoja-busqueda'
+import { useMedia } from '@/lib/media'
 
 /* Buscador independiente (Julián, 2026-10-24, sobre grabaciones de red.dev): no muestra nada mientras no se escribe; al
    escribir, los resultados flotan en un desplegable pegado al input, encima de lo que haya debajo (la lista del catálogo
@@ -49,13 +51,15 @@ export function SearchPicker<T>({
   /* Al abrirse y al afinar la búsqueda, lo que aparece sube de a uno (lib/movimiento). */
   const entra = useEntrantes(resultados.map(getId))
   const IconoAccion = accion === 'vincular' ? Link2 : Plus
+  /* Celular: los resultados suben como hoja (ui/hoja-busqueda). */
+  const movil = useMedia('(max-width: 767px)')
 
   useEffect(() => {
-    if (!abierto) return
+    if (!abierto || movil) return
     const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false) }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [abierto])
+  }, [abierto, movil])
 
   function elegir(item: T) {
     if (!multiple && onRemove) selected.forEach(onRemove)
@@ -64,6 +68,21 @@ export function SearchPicker<T>({
     setAbierto(false)
   }
 
+  const lista = (
+    <>
+      {resultados.map((item) => (
+        <button
+          key={getId(item)} {...entra(getId(item))} type="button" onClick={() => elegir(item)}
+          className={cn(TARJETA_INTERNA, 'group flex w-full items-center gap-2 p-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
+        >
+          <span className="min-w-0 flex-1">{renderOption(item)}</span>
+          <IconoAccion aria-hidden className="size-4 shrink-0 text-dash-blue opacity-0 transition-opacity pointer-coarse:opacity-100 group-hover:opacity-100 group-focus-visible:opacity-100" />
+        </button>
+      ))}
+      {!resultados.length && <p className="px-2 py-4 text-center text-xs text-ink-muted">{emptyText}</p>}
+    </>
+  )
+
   return (
     <div className={cn('flex w-full flex-col gap-3', className)}>
       <div ref={ref} className="relative">
@@ -71,7 +90,8 @@ export function SearchPicker<T>({
         <input
           value={query} placeholder={placeholder} aria-label={ariaLabel ?? placeholder} disabled={disabled}
           onChange={(e) => { setQuery(e.target.value); setAbierto(true) }}
-          onFocus={() => setAbierto(true)}
+          onFocus={() => !movil && setAbierto(true)}
+          onClick={() => movil && setAbierto(true)}
           onKeyDown={(e) => { if (e.key === 'Escape' && abierto) { e.stopPropagation(); setAbierto(false) } }}
           className={cn(control(), 'h-9 pr-9 pl-9')}
         />
@@ -83,19 +103,15 @@ export function SearchPicker<T>({
             <X className="size-3.5" />
           </button>
         )}
-        {abierto && q && (
+        {abierto && q && !movil && (
           <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 flex max-h-80 w-full flex-col gap-2 overflow-y-auto rounded-lg border border-line bg-surface-subtle p-2 shadow-lg">
-            {resultados.map((item) => (
-              <button
-                key={getId(item)} {...entra(getId(item))} type="button" onClick={() => elegir(item)}
-                className={cn(TARJETA_INTERNA, 'group flex w-full items-center gap-2 p-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue')}
-              >
-                <span className="min-w-0 flex-1">{renderOption(item)}</span>
-                <IconoAccion aria-hidden className="size-4 shrink-0 text-dash-blue opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
-              </button>
-            ))}
-            {!resultados.length && <p className="px-2 py-4 text-center text-xs text-ink-muted">{emptyText}</p>}
+            {lista}
           </div>
+        )}
+        {movil && (
+          <HojaBusqueda abierta={abierto} onCerrar={() => setAbierto(false)} titulo={ariaLabel ?? placeholder} value={query} onChange={setQuery} placeholder={placeholder}>
+            {q && lista}
+          </HojaBusqueda>
         )}
       </div>
 

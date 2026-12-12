@@ -63,7 +63,7 @@ export function VitalMeasuresFlotante({ abierta, onAbierta }: { abierta: boolean
       </PopoverTrigger>
       <PopoverContent
         align="start" sideOffset={8} collisionPadding={16} aria-label="Vital measures"
-        className="max-h-(--radix-popover-content-available-height) w-[min(1240px,calc(100vw-2rem))] gap-0 overflow-y-auto overscroll-contain rounded-lg bg-transparent p-0 shadow-floating ring-0"
+        className="max-h-(--radix-popover-content-available-height) w-[min(1240px,calc(100vw-2rem))] gap-0 overflow-y-auto overscroll-contain rounded-lg bg-transparent p-0 shadow-floating ring-0 max-md:px-0"
       >
         <div className={cn('flex flex-col gap-3 p-4', TARJETA_PANEL)}>
           <h2 className="text-[15px] font-bold text-ink">Vital measures</h2>

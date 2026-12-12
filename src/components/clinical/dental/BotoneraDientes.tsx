@@ -25,7 +25,7 @@ const NOMBRE_GRUPO: Record<Grupo, string> = {
 }
 
 const GRUPO = 'inline-flex shrink-0 items-stretch divide-x divide-line overflow-hidden rounded-md border border-line bg-surface shadow-xs'
-const SEGMENTO = 'flex h-8 items-center gap-1.5 px-2.5 pointer-coarse:h-10 pointer-coarse:px-3 text-[13px] font-medium text-ink-medium transition-colors hover:bg-surface-muted hover:text-ink active:bg-line focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-dash-blue'
+const SEGMENTO = 'flex h-8 items-center gap-1.5 px-2.5 md:pointer-coarse:h-10 md:pointer-coarse:px-3 text-[13px] font-medium text-ink-medium transition-colors hover:bg-surface-muted hover:text-ink active:bg-line focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-dash-blue'
 const ELEGIDO = `${SELECCIONADO} hover:text-white`
 /* Los interruptores de vista de la librería, con su propio nombre (sin "visibility"). */
 const VISTAS = ['btnOcclView', 'btnWisdomVisible', 'btnBoneVisible', 'btnPulpVisible']

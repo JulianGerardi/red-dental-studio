@@ -722,3 +722,15 @@ pestañas, entre el menú y el contenido.
 README, *Celular*. En el panel del paciente, a 390 px: avatar de 48 px, el nombre en un renglón y debajo el estado con
 la edad. *Start encounter* y *Clinical Mode* siguen apilados (lado a lado se cortaban a 360 px). Las tablas de la
 ficha (Insurance, Claims, Documents, Relationships) salen como cards por fila desde `ui/data-table`.
+
+## Celular: Pending task y Pending documents en dos renglones (2026-12-12)
+
+Julián, con capturas de su iPhone: "veo como un desorden visual". En cada fila el vencimiento flotaba a la derecha, el
+PDF quedaba a tres cuartos del ancho por el hueco del ⋮ y *Complete this task* ocupaba un tercer renglón entero.
+
+- **Pending task** (`TaskRow`, también en el Dashboard): arriba el ícono, el tipo con su estado, y el PDF y el ⋮ a la
+  derecha; abajo el vencimiento a la izquierda y *Complete this task* a la derecha, en su ancho.
+- **Pending documents:** arriba el documento con su motivo; abajo el vencimiento y quién actúa a la izquierda, y la
+  acción a la derecha.
+- Mismos datos y acciones; desde 640 px no cambia nada.
+

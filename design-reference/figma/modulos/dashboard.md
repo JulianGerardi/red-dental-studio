@@ -1517,3 +1517,10 @@ sin cambios (apilada).
 Auditoría de toda la app (`accesibilidad.md`, 21 a 24). El nombre del paciente de cada fila medía 20 px de alto:
 con el dedo su área es de 36 px (`TOQUE_LINEA`). La ficha rápida recibe el foco al abrir y lo devuelve al nombre al
 cerrar; su lista de procedimientos, que tiene scroll, se alcanza con Tab.
+
+## Celular: la ficha rápida sube como hoja (2026-12-12)
+
+Pedido de Julián ("las cards en el mobile que salgan como drawer"). `PatientDetailsPopover` ya no cuelga de la fila en
+celular: sube desde abajo con la manija y la barra del color del encuentro arriba (`BARRA_ARRIBA`), igual que el detalle
+del turno en Scheduling. Mismo contenido. Las filas de Pending task quedan en dos renglones (`patient-dashboard.md`).
+

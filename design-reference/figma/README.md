@@ -467,9 +467,30 @@ resuelto una vez en las piezas base; tablet y escritorio no cambian (revisado a 
   200 px) que quedaba solo en su renglón sube al lado del corto anterior, sólo si la card gana renglones. Patients
   pasa de 207 a 159 px por paciente (Date of birth y Status lado a lado, Email abajo) e Insurance de 309 a 260. Lo
   hace `emparejar` en `ui/data-table`, para todas las tablas; no hay opción por tabla.
-- **Auditoría de accesibilidad (2026-12-12):** campos a 16 px para que iOS no haga zoom, nombres y links de una línea
-  con área de toque (`TOQUE_LINEA`), checkboxes de 32 px al dedo y foco que entra y vuelve en hojas y paneles. Las
-  reglas están en `accesibilidad.md` (21 a 24).
+- **Auditoría de accesibilidad (2026-12-12):** nombres y links de una línea con área de toque (`TOQUE_LINEA`),
+  checkboxes de 32 px al dedo y foco que entra y vuelve en hojas y paneles. Las reglas están en `accesibilidad.md`
+  (21 a 26).
+
+**Orden visual (2026-12-12, recorrido de Julián en su iPhone).** "Los botones los veo todo muy grande", "los search se
+ven enormes y con bugs", "veo como un desorden visual". Tablet y escritorio no cambian.
+
+- **Tamaños:** en celular los controles miden lo mismo que en escritorio (botones 28/32/36, pestañas 28/32, buscadores
+  y filtros igual). El escalón táctil queda para tablet y el dedo gana área sin que se vea (`accesibilidad.md`, 26).
+  Los campos no suben a 16 px: el zoom de iOS se evita en el `viewport` (`accesibilidad.md`, 22).
+- **Todo lo que flota, sube como hoja.** `ui/popover` es una hoja con manija en celular (calendarios, *View* de
+  Scheduling, *Vital measures*, *Problem list*, procedimientos de un encuentro); `flotante` lo deja colgado del botón.
+  La ficha rápida del Dashboard sube igual que el detalle del turno de Scheduling, con la barra de color arriba.
+- **Buscadores con resultados: `ui/hoja-busqueda`.** Al tocar el campo sube una hoja alta con el campo arriba y los
+  resultados debajo; colgando del campo, el teclado y la barra de abajo los tapaban. La usan `SearchPicker`
+  (procedimientos, findings, diagnósticos), `SearchField` (medicación, laboratorio, carrier) y `PersonSearchField`.
+  Con una opción ya elegida, la hoja de `SearchField` muestra todas para cambiarla.
+- **Pie de tabla** (`PieTabla`): *Showing…* arriba; abajo, *Rows per page* a la izquierda y las páginas a la derecha.
+- **Columnas de ícono, de a cuatro:** en la card de una tabla, una columna de hasta 80 px (un tilde o una cruz) ocupa
+  un cuarto del ancho. Patient summary muestra Exams, Ref, Lab y Prescription en un renglón.
+- **Pending task y Pending documents:** dos renglones. Arriba el nombre con su estado (y en las tareas, el PDF y el ⋮
+  a la derecha); abajo el vencimiento a la izquierda y la acción a la derecha.
+- **Sin probar en un iPhone real:** el simulador no está instalado en la Mac. Lo valida Julián en el link de prueba:
+  que no haya zoom al enfocar un campo y que el teclado quede abierto al subir la hoja de búsqueda.
 
 ### Tablet táctil (2026-12-09)
 

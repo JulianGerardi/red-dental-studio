@@ -67,7 +67,7 @@ export function ChipLista({ nombre, estado, elegido, apagado, to, onElegir, etiq
     if (elegido && li && t) t.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - t.clientWidth / 2, behavior: 'smooth' })
   }, [elegido])
   const chip = cn(
-    'flex h-9 max-w-[280px] items-center pointer-coarse:h-10 gap-2 rounded-lg border px-3 text-[13px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue',
+    'flex h-9 max-w-[280px] items-center md:pointer-coarse:h-10 gap-2 rounded-lg border px-3 text-[13px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue',
     elegido ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted', apagado ? 'text-ink-muted' : 'text-ink',
   )
   const dentro = <><span className="contents *:mt-0">{icono}</span><span className="truncate">{nombre}</span><Pill tone={estado.tono} size="sm">{estado.nombre}</Pill></>

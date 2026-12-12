@@ -5929,3 +5929,16 @@ Auditoría de toda la app en tablet y celular (`accesibilidad.md`, 21 a 24). En 
   panel y al cerrar vuelve al botón. Las respuestas de Chief Complaint, que tienen scroll, se alcanzan con Tab.
 - **Patient summary** (celular): la tira de *Select all* queda fuera de la lista.
 - **Treatment › Workflows:** el botón de cada paso ocupa todo el alto de la fila (36 px; medía 20) y muestra el foco.
+
+## Celular: orden visual (2026-12-12)
+
+Recorrido de Julián en su iPhone, con capturas. Detalle transversal en `figma/README.md`, *Orden visual*.
+
+- **Treatment plan, Unassigned:** el título se encimaba con *New treatment group*. Ahora *Move to* queda en el renglón
+  del título y los dos *New…* debajo, de a dos y del mismo ancho. El orden del DOM no cambia.
+- **Encabezado de Lab order, Prescription y Referral** (`EncabezadoFicha`): el PDF y el ⋮ suben al renglón del título;
+  debajo, quién y cuándo de a dos (rótulo gris arriba, valor abajo, sin línea divisoria) y el vencimiento a todo el
+  ancho. Antes cada parte caía en un renglón propio y con otra alineación.
+- **Patient summary:** Exams, Ref, Lab y Prescription en un renglón (columnas de ícono, de a cuatro).
+- **Buscadores** (procedimientos, medicación, laboratorio): suben como hoja (`ui/hoja-busqueda`).
+
