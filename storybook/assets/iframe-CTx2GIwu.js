@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-BarE_-Vp.js";e();
