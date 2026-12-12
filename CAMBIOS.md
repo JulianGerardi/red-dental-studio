@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-12
 
+### Clinical Mode: voice mode para el TV, prototipo con voz simulada ([#384](https://github.com/JulianGerardi/red-dental-studio/pull/384))
+- **Qué es:** Radiographic, Extraoral e Intraoral se manejan hablando desde un TV. La voz está **simulada** (barra
+  *Simulated voice*, sólo del prototipo); no hay reconocimiento real. Sin historia de Jira.
+- **Dónde:** `src/components/clinical/voz/` — `comandos.ts` interpreta, `useVoz.ts` aplica sobre los findings de la
+  app, `ModoVoz.tsx` es la pantalla y `BotonVoz.tsx` la entrada (contexto `AbrirVoz`, lo provee `ClinicalMode`).
+- **Cómo se abre:** botón *Voice mode* de cada examen (desde tablet) o `?voice=radiographic|intraoral|extraoral`.
+- **Reglas:** las del examen (encuentro activo, acciones manuales de `accionesCondicion`, `motivoArea`). "In treatment"
+  no se pone por voz (CON-2835).
+- **Para conectar voz real:** pasarle la transcripción a `decir(texto)` de `useVoz` y sacar la barra del prototipo.
+- La pantalla se dibuja a 1920×1080 y se escala; su escala de textos (16 a 28 px) todavía no está en el design
+  system. Sin stories: se documenta cuando Julián lo pida. Detalle y pendientes en `clinical-mode.md`.
+
 ### Celular: orden visual tras el recorrido en iPhone ([#383](https://github.com/JulianGerardi/red-dental-studio/pull/383))
 - **Tamaños:** en celular los controles miden lo mismo que en escritorio (28/32/36). El escalón táctil es
   `md:pointer-coarse:` (tablet); en celular el dedo gana área con la clase `toque-celular` (`index.css`, ya puesta en

@@ -5942,3 +5942,59 @@ Recorrido de Julián en su iPhone, con capturas. Detalle transversal en `figma/R
 - **Patient summary:** Exams, Ref, Lab y Prescription en un renglón (columnas de ícono, de a cuatro).
 - **Buscadores** (procedimientos, medicación, laboratorio): suben como hoja (`ui/hoja-busqueda`).
 
+
+## Voice mode para el TV (2026-12-12)
+
+**Jira:** no hay historia (buscado en `CON` el 2026-12-12); avisado a Julián. red.dev no tiene nada equivalente, así
+que no hubo comparativo. Es un **prototipo navegable**: la voz está simulada, no hay reconocimiento real.
+
+**Para qué:** el odontólogo atiende con las manos ocupadas y el examen en un TV. Con la voz recorre los findings,
+cambia su estado y carga uno nuevo, en Radiographic, Extraoral e Intraoral. Julián eligió la propuesta A (controles
+chicos flotando sobre la imagen, tipografía chica) entre tres del tablero de diseño.
+
+**Dónde está:** `src/components/clinical/voz/` (`comandos.ts` interpreta, `useVoz.ts` aplica sobre los findings de la
+app, `ModoVoz.tsx` es la pantalla, `BotonVoz.tsx` la entrada). Se abre con el botón *Voice mode* de cada uno de los
+tres exámenes (desde tablet; en celular no aparece) o con `?voice=radiographic|intraoral|extraoral`. Sale con
+"Exit voice mode", el botón de arriba a la derecha o Escape, y queda en el examen que se estaba viendo.
+
+**Decisiones:**
+
+1. **Pantalla de 1920×1080 escalada al visor.** Todo se mide para un TV visto a distancia y se achica entero en
+   pantallas menores. Escala nueva, sólo de este modo: textos de 16 a 28 px, puntos de 40 px. No está en el design
+   system; queda propuesta hasta que Julián la apruebe (los colores, sombras y radios sí son los tokens de siempre).
+2. **Fondo negro sólo en Radiographic** (la placa); los gráficos van sobre el lienzo punteado de siempre.
+3. **Frase de activación "Hey Confi".** Dormido no escucha nada; "Stop listening" lo duerme. Micrófono cercano: el
+   modo no cambia de pantalla según quién hable.
+4. **Comandos en inglés**, como los textos de la app. Cada respuesta muestra qué se puede decir ahora.
+5. **Lo que se toca es lo de la app:** los findings son los del examen (`useFindingsPaciente`), no una copia. Lo
+   guardado por voz aparece en el examen al salir y viceversa.
+6. **Las reglas son las de la app:** sin encuentro activo no se agrega ni se cambia nada (mismo texto que el examen);
+   los estados que se pueden decir son las acciones manuales de `accionesCondicion`; el área y la condición de una
+   placa se validan con `motivoArea`; en un gráfico hace falta elegir una región antes (mismo texto).
+7. **Marcar un punto sin mouse:** "Add finding" abre una grilla de 8×5 ("F four") y después una de 3×3 dentro del
+   cuadro ("Five"). New Condition sigue los pasos del drawer (Area · Condition · Descriptors) en una tira.
+8. **Si hay varias condiciones posibles**, se numeran (hasta cuatro) y se elige con el número.
+9. **Los cambios de estado no piden confirmación**; se deshacen con "Undo", que dice qué deshizo. Lo que no se
+   entiende no cambia nada y lo dice.
+10. **Regiones con número:** en los gráficos cada región lleva su número y se elige por nombre o por número.
+
+**Comandos:** Hey Confi · Stop listening · Exit voice mode · Help · Undo · Cancel · Radiographic / Intraoral /
+Extraoral. En la placa: Go to finding N · Next / Previous finding · Next / Previous image · Image N · Zoom in / out ·
+Fit · Add finding · Mark as treated · Monitor · Refer · Reactivate (y el resto de las acciones manuales). En los
+gráficos: Select / Deselect <región o número> · Clear · Add condition · Show / Hide findings. Al cargar: el área
+("Tooth 19", "Lower left", "Maxillary sinus"), la condición, los descriptores ("Red", "Bleeding absent") y Save.
+
+**Anomalías y pendientes:**
+
+1. El prototipo decía "Change status to in treatment"; en la app ese estado no se pone a mano (sale de aceptar un
+   Treatment Case, CON-2835). La demo usa "Mark as treated" y, si se pide In treatment, responde que no se puede.
+2. Usa el primer estudio de ejemplo: una placa subida en la sesión no se ve en este modo.
+3. No registra al profesional como colaborador del estudio, como sí hace el visor.
+4. Los procedimientos no se cargan por voz ("Procedures can’t be added by voice yet.") y borrar tampoco.
+5. La barra de abajo (*Simulated voice*) es del prototipo: escribe lo que se diría, recorre un guion y arranca el
+   encuentro. No es parte de la pantalla del TV y se va cuando haya reconocimiento real.
+6. En un celular en vertical la pantalla queda muy chica: el modo es para TV, tablet o el teléfono acostado.
+
+**A validar con odontólogos:** si la frase de activación molesta al repetirla en una consulta larga; si la grilla en
+dos pasos alcanza para marcar con precisión; si los tamaños se leen a la distancia real del sillón al TV; y si
+cambiar un estado sin confirmación (con Undo) da confianza.

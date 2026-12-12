@@ -31,6 +31,9 @@ import { ExamFindingsProvider, ExamLayout } from '@/components/clinical/ExamLayo
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 import { PATIENTS } from '@/data/mock'
 import { buscarTarea } from '@/components/dashboard/dashboard-data'
+import { AbrirVoz } from '@/components/clinical/voz/BotonVoz'
+import { ModoVoz } from '@/components/clinical/voz/ModoVoz'
+import { EXAMENES_VOZ, type ExamenVoz } from '@/components/clinical/voz/comandos'
 
 /* Clinical Mode — Figma 4235:135661 (barra, botonera y overview),
    4265:56662 (botonera de registros), 4106:205304 (Vitals),
@@ -48,7 +51,7 @@ export default function ClinicalMode() {
   const { id } = useParams()
   /* Desde el detalle de una fila del Ledger: ?case= abre ese caso en Treatment Plan y ?procedure= esa fila de Procedures
      en el Overview (ledger.md, 2026-10-14). */
-  const [busqueda] = useSearchParams()
+  const [busqueda, setBusqueda] = useSearchParams()
   const casoPedido = busqueda.get('case') ?? undefined
   const procedimientoPedido = busqueda.get('procedure') ?? undefined
   /* ?consent= abre el consentimiento de ese procedimiento del caso, donde se firma (clinical-mode.md, 2026-11-02). */
@@ -76,6 +79,9 @@ export default function ClinicalMode() {
   const [consentimientoAbierto, setConsentimientoAbierto] = useState<string | undefined>(consentimientoPedido)
   /* Con Sign now de Procedures, el Start o Complete que espera las firmas. */
   const [accionPendiente, setAccionPendiente] = useState<'Start' | 'Complete' | undefined>()
+
+  /* Modo voz para el TV (clinical-mode.md, 2026-12-12): lo abre el botón de cada examen o ?voice= con el examen. */
+  const [voz, setVoz] = useState<ExamenVoz | null>(EXAMENES_VOZ.find((x) => x.toLowerCase() === busqueda.get('voice')?.toLowerCase()) ?? null)
 
   const irA = (p: Pestana) => { setPestana(p); setEnOverview(false); setEstimadoAbierto(false); setConsentimientoAbierto(undefined); setAccionPendiente(undefined) }
   /* Los links del detalle de la Problem List: la pestaña y, para Treatment Plan, el caso. */
@@ -168,7 +174,7 @@ export default function ClinicalMode() {
        funciona igual en este take-over sin shell-. */
     <WorkflowsProvider onAbrir={() => irA('Treatment')}>
     <NavegacionClinica.Provider value={ir}>
-    <main className="fondo-clinico bg-page-background min-h-svh p-3 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-[30px] lg:px-12">
+    <main inert={!!voz} className="fondo-clinico bg-page-background min-h-svh p-3 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-[30px] lg:px-12">
       <EntradaClinica />
       <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
@@ -196,9 +202,18 @@ export default function ClinicalMode() {
 
       {/* Los findings son del paciente: el provider queda montado al cambiar de examen y los conserva. */}
       <ExamFindingsProvider>
-        <div className="mt-4 flex gap-4">
-          <div className="min-w-0 flex-1">{contenido}</div>
-        </div>
+        <AbrirVoz.Provider value={setVoz}>
+          <div className="mt-4 flex gap-4">
+            <div className="min-w-0 flex-1">{contenido}</div>
+          </div>
+        </AbrirVoz.Provider>
+        {/* Al salir queda en el examen que se estaba viendo por voz. */}
+        {voz && (
+          <ModoVoz
+            examen={voz} paciente={nombrePaciente ?? 'John Smith'}
+            onSalir={(examen) => { setVoz(null); irA(examen); if (busqueda.has('voice')) setBusqueda((p) => { p.delete('voice'); return p }, { replace: true }) }}
+          />
+        )}
       </ExamFindingsProvider>
       </div>
     </main>

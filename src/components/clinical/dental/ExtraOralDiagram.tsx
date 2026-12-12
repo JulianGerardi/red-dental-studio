@@ -12,7 +12,7 @@ import type { ExtraOralRegion } from './data'
    del paciente: en el frente queda a la izquierda del dibujo, en la nuca a la derecha. Coordenadas del PNG original
    (4096 px). */
 
-const FORMAS: Forma<ExtraOralRegion>[] = [
+export const FORMAS_EXTRAORAL: Forma<ExtraOralRegion>[] = [
   /* Perfil derecho */
   { region: 'Right posterior head', d: 'M231 355L364 359L438 367L443 371L451 405L464 437L452 444L427 479L421 480L393 459L373 458L354 467L340 481L328 503L321 541L324 575L342 612L366 630L355 674L356 730L275 715L271 690L256 653L203 566L190 516L190 456L203 405Z' },
   { region: 'Right forehead', d: 'M447 369L469 435L481 451L507 470L581 490L707 506L703 452L687 405Z' },
@@ -51,7 +51,7 @@ export function ExtraOralDiagram({
   /* Tablet y celular: las cuatro vistas de a dos, para que cada cabeza mida como el gráfico de Intraoral
      (clinical-mode.md, 2026-12-10). */
   const angosto = useMedia('(max-width: 1279px)')
-  const vista = (viewBox: string, titulo: string, formas = FORMAS) => (
+  const vista = (viewBox: string, titulo: string, formas = FORMAS_EXTRAORAL) => (
     <RegionDiagram
       key={viewBox} titulo={titulo} imagen={cabezas} ancho={4096} alto={1283} viewBox={viewBox}
       formas={formas} pending={pending} active={active} onToggle={onToggle}
@@ -61,7 +61,7 @@ export function ExtraOralDiagram({
     <div className="mx-auto grid w-full max-w-[560px] grid-cols-[660fr_1172fr] items-end gap-x-8 gap-y-10">
       {VISTAS.map((v) => vista(
         `${v.x} 210 ${v.ancho} 880`, `Extra oral diagram, ${v.nombre}`,
-        FORMAS.filter((f) => { const x = parseFloat(f.d.slice(1)); return x >= v.x && x < v.x + v.ancho }),
+        FORMAS_EXTRAORAL.filter((f) => { const x = parseFloat(f.d.slice(1)); return x >= v.x && x < v.x + v.ancho }),
       ))}
     </div>
   )

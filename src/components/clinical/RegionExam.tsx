@@ -8,6 +8,7 @@ import { textoDescriptores } from './dental/DescriptorFields'
 import { Chip } from '@/components/ui/chip'
 import { BarraSeleccion } from '@/components/ui/barra-seleccion'
 import { useMedia } from '@/lib/media'
+import { BotonVoz } from './voz/BotonVoz'
 
 const HOY = '05/14/2026'
 
@@ -86,7 +87,7 @@ export function RegionExamInterno<R extends string>({ examen, diagrama }: { exam
 
   return (
     <ExamLayout
-      examen={examen} onCondicion={() => setOpen(true)}
+      examen={examen} onCondicion={() => setOpen(true)} extra={<BotonVoz examen={examen === 'Extraoral' ? 'Extraoral' : 'Intraoral'} />}
       regiones={{ elegidas: pending, quitar: (r) => alternar(r as R), limpiar: () => setPending([]), tipo: examen === 'Extraoral' ? 'Extraoral' : 'Intraoral' }}
     >
       <div className={cn('flex h-full flex-col gap-4 p-6', TARJETA_PANEL, LIENZO_CHART)}>
