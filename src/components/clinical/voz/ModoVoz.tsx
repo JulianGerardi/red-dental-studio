@@ -43,7 +43,7 @@ const DIAGRAMAS = {
 
 /* Lo que diría el odontólogo, paso a paso; cada guion termina pasando al examen siguiente. */
 const GUION: Record<ExamenVoz, string[]> = {
-  Radiographic: ['Go to finding three', 'Mark as treated', 'Add finding', 'F four', 'Five', 'Tooth nineteen, periapical', 'One. Save', 'Mark it as… uh…', 'Undo', 'Intraoral'],
+  Radiographic: ['Go to finding three', 'Mark as treated', 'Add finding', 'F four', 'Five', 'Tooth nineteen, periapical', 'One. Save', 'Let me know if it hurts', 'Undo', 'Intraoral'],
   Intraoral: ['Select soft palate and left hard palate', 'Add condition', 'Abscess', 'Red. Save', 'Add procedure', 'Extraoral'],
   Extraoral: ['Select right forehead', 'Add condition', 'Blister', 'Red. Save', 'Add procedure', 'Radiographic'],
 }
@@ -233,11 +233,13 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
   const [paso, setPaso] = useState(0)
   useEffect(() => setPaso(0), [e.examen])
   const guion = GUION[e.examen]
-  const proxima = !e.despierto ? 'Hey Confi' : guion[paso % guion.length]!
+  const proxima = e.pausado ? 'Start listening' : guion[paso % guion.length]!
   const [escrito, setEscrito] = useState('')
   const enviar = (ev: FormEvent) => { ev.preventDefault(); hablar(escrito); setEscrito('') }
 
   const tono = oyendo ? 'hear' : e.tono
+  /* Pausado, o todavía sin nada dicho: la barra dice en qué está el micrófono. */
+  const sinDecir = !oyendo && (e.pausado || !dicho.texto)
   const fl = e.flujo
   const condicion = fl?.tipo === 'condicion' ? fl : null
   const elegido = puntos.find((p) => p.id === e.sel)
@@ -309,8 +311,8 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
                 </span>
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <p className={cn('text-[28px] leading-tight font-semibold', !e.despierto && !oyendo && 'text-ink-medium')}>
-                  {!e.despierto && !oyendo ? 'Say “Hey Confi” to start' : dicho.texto.slice(0, dicho.n)}
+                <p className={cn('text-[28px] leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
+                  {sinDecir ? (e.pausado ? 'Paused · say “Start listening” to resume' : 'Listening…') : dicho.texto.slice(0, dicho.n)}
                   {oyendo && <span className="ml-1 inline-block h-[26px] w-[3px] translate-y-[3px] bg-dash-blue-glow motion-safe:animate-pulse" />}
                 </p>
                 {!oyendo && e.respuesta && (
@@ -333,7 +335,7 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
           <Button type="submit" variant="secondary" size="md" disabled={oyendo || !escrito.trim()}>Say</Button>
         </form>
         {!conEncuentro && <Button variant="secondary" size="md" onClick={() => setEstadoEncuentro('enCurso')}>Start encounter</Button>}
-        <Button size="md" disabled={oyendo} onClick={() => { hablar(proxima); if (e.despierto) setPaso((p) => p + 1) }}>Next: “{proxima}”</Button>
+        <Button size="md" disabled={oyendo} onClick={() => { hablar(proxima); if (!e.pausado) setPaso((p) => p + 1) }}>Next: “{proxima}”</Button>
       </div>
     </div>,
     document.body,

@@ -12,9 +12,14 @@ test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, scre
     await voz.getByPlaceholder('Type what you would say').fill(texto)
     await voz.getByRole('button', 'Say').tap()
   }
-  // Dormido no escucha nada; con la frase de activación, sí.
-  await expect(voz.getByText(/Say “Hey Confi” to start/)).toBeVisible()
-  await decir('Hey Confi, go to finding three')
+  // Escucha desde que se entra, sin frase de activación; pausado no hace nada hasta que se reanuda.
+  await expect(voz.getByText('Listening…')).toBeVisible()
+  await decir('Stop listening')
+  await expect(voz.getByText(/Paused · say “Start listening” to resume/)).toBeVisible()
+  await decir('Go to finding three')
+  await expect(voz.getByText(/Paused · say “Start listening” to resume/)).toBeVisible()
+  await decir('Start listening')
+  await decir('Go to finding three')
   await expect(voz.getByText('Finding 3 · Tooth 30')).toBeVisible()
   // Sin encuentro no se cambia nada, igual que en el examen.
   await decir('Mark as treated')

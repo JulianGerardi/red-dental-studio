@@ -3,6 +3,16 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-13
+
+### Voice mode: escucha siempre, sin frase de activación ([#385](https://github.com/JulianGerardi/red-dental-studio/pull/385))
+- **Qué cambia:** ya no pide "Hey Confi". Entrar al modo prende el micrófono y cada orden se dice directo.
+- **Pausa:** "Stop listening" lo pausa y "Start listening" lo reanuda; pausado no hace nada más.
+- **Lo que no es una orden** se deja pasar sin aviso; sólo avisa cuando el modo hizo una pregunta (área, condición,
+  cuadro) y la respuesta no sirve.
+- **Para el dev:** en `useVoz.ts`, `despierto` pasó a ser `pausado` y se fue `dormir`. Decisiones 3 y 9 de *Voice mode
+  para el TV* en `clinical-mode.md`.
+
 ## 2026-12-12
 
 ### Clinical Mode: voice mode para el TV, prototipo con voz simulada ([#384](https://github.com/JulianGerardi/red-dental-studio/pull/384))

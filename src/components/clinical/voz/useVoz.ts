@@ -27,7 +27,8 @@ export type NuevaCondicion = {
 }
 export type FlujoVoz = { tipo: 'celda' } | { tipo: 'sub'; col: number; fila: number } | NuevaCondicion | null
 export type EstadoVoz = {
-  despierto: boolean
+  /** Escucha desde que se entra; sólo se pausa con "Stop listening" (clinical-mode.md, 2026-12-12). */
+  pausado: boolean
   examen: ExamenVoz
   placa: number
   sel: string | null
@@ -43,7 +44,8 @@ export type EstadoVoz = {
 export type PuntoVoz = { id: string; n: number; x: number; y: number; finding: Finding }
 type Cambio = Partial<EstadoVoz>
 
-const NO_ENTENDI: Cambio = { tono: 'warn', respuesta: 'Didn’t catch that. Nothing was changed.' }
+/* Escuchando. También es la respuesta a lo que no es una orden: en la consulta se habla de otras cosas. */
+const ESCUCHA = { tono: 'listen', respuesta: 'You can say' } as const satisfies Cambio
 const SIN_ENCUENTRO: Cambio = { tono: 'warn', respuesta: SIN_ENCUENTRO_ACCIONES }
 const aviso = (respuesta: string): Cambio => ({ tono: 'warn', respuesta })
 const ZOOM_MAX = 4
@@ -55,8 +57,8 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   /* El estudio más reciente; los que se suben en la sesión viven en el panel de Radiographic (pendiente en el .md). */
   const estudio = ESTUDIOS_RX[0]!
   const [e, setE] = useState<EstadoVoz>({
-    despierto: false, examen: examenInicial, placa: 0, sel: null, zoom: null, flujo: null, regiones: [], verFindings: false,
-    tono: 'idle', respuesta: '', conDeshacer: false,
+    pausado: false, examen: examenInicial, placa: 0, sel: null, zoom: null, flujo: null, regiones: [], verFindings: false,
+    ...ESCUCHA, conDeshacer: false,
   })
   const deshacer = useRef<{ vuelta: () => void; texto: string } | null>(null)
 
@@ -158,7 +160,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     if (f === 'add finding') return conEncuentro ? { flujo: { tipo: 'celda' }, sel: null, zoom: null, tono: 'listen', respuesta: 'Where is it? Say a square' } : SIN_ENCUENTRO
     const cambio = cambioEstado(f)
     const estado = cambio && !cambio.accion ? ESTADOS.find((x) => x.toLowerCase() === cambio.pedido) : undefined
-    if (!cambio || (!cambio.accion && !estado)) return NO_ENTENDI
+    if (!cambio || (!cambio.accion && !estado)) return ESCUCHA
     const p = puntos.find((x) => x.id === s.sel)
     if (!p) return aviso('Say “Go to finding” and its number first.')
     if (!conEncuentro) return SIN_ENCUENTRO
@@ -186,21 +188,16 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     }
     const orden = f.match(/^(select|deselect|remove) (.+)$/)
     const dichas = regionesDichas(orden ? orden[2]! : f, regiones)
-    if (!dichas) return orden ? aviso(`There is no region “${orden[2]}” on this chart.`) : NO_ENTENDI
+    if (!dichas) return orden ? aviso(`There is no region “${orden[2]}” on this chart.`) : ESCUCHA
     const nuevas = orden && orden[1] !== 'select' ? s.regiones.filter((r) => !dichas.includes(r)) : [...new Set([...s.regiones, ...dichas])]
     return { regiones: nuevas, tono: 'ok', respuesta: cuantas(nuevas.length) }
   }
 
   function orden(s: EstadoVoz, f: string): Cambio {
-    if (f.startsWith('hey confi')) {
-      const despertar: Cambio = { despierto: true, tono: 'listen', respuesta: 'Listening' }
-      const resto = f.slice('hey confi'.length).trim()
-      return resto ? { ...despertar, ...orden({ ...s, ...despertar }, resto) } : despertar
-    }
-    if (!s.despierto) return {}
+    if (s.pausado) return f === 'start listening' || f === 'resume' ? { pausado: false, ...ESCUCHA } : {}
     if (f === 'exit voice mode' || f === 'exit') { onSalir(s.examen); return {} }
-    if (f === 'stop listening') return { despierto: false, tono: 'idle', respuesta: '' }
-    if (f === 'help' || f === 'what can i say') return { tono: 'listen', respuesta: 'You can say' }
+    if (f === 'stop listening') return { pausado: true, tono: 'idle', respuesta: '' }
+    if (f === 'help' || f === 'what can i say') return ESCUCHA
     if (f === 'undo') {
       if (!deshacer.current) return aviso('Nothing to undo.')
       const { vuelta, texto } = deshacer.current
@@ -223,7 +220,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
 
   /* "Decí lo que ves": lo que se puede decir ahora, según dónde está. */
   function sugerencias(): string[] {
-    if (!e.despierto) return []
+    if (e.pausado) return []
     const fl = e.flujo
     if (fl?.tipo === 'celda') return ['F4', 'Cancel']
     if (fl?.tipo === 'sub') return ['5', 'Back', 'Cancel']
@@ -245,7 +242,6 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   }
 
   const alternarRegion = (r: string) => setE((s) => ({ ...s, regiones: s.regiones.includes(r) ? s.regiones.filter((x) => x !== r) : [...s.regiones, r] }))
-  const dormir = () => setE((s) => ({ ...s, despierto: false, flujo: null, sel: null, zoom: null, regiones: [], tono: 'idle', respuesta: '' }))
 
-  return { e, decir, dormir, alternarRegion, estudio, placa, puntos, delExamen, regiones, tips: sugerencias(), areaDe: (a: AreaRx) => areaElegidaDe(a).chips.join(', ') }
+  return { e, decir, alternarRegion, estudio, placa, puntos, delExamen, regiones, tips: sugerencias(), areaDe: (a: AreaRx) => areaElegidaDe(a).chips.join(', ') }
 }
