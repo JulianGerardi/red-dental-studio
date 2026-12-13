@@ -61,14 +61,16 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
 
 export type PuntoRx = { id: string; n: number; x: number; y: number; finding?: Finding }
 
+/* La forma del punto numerado: la comparten la placa y el modo voz. */
+export const PIN = 'flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-[0_2px_6px_rgb(0_0_0/0.35)] ring-2 ring-white'
+
 /** El punto sobre la placa: número del finding y color de su estado; el pendiente (recién marcado) va en ámbar. */
 export function PinRx({ punto, activo, enLista, className }: { punto: PuntoRx; activo?: boolean; enLista?: boolean; className?: string }) {
   const color = punto.finding ? STATUS_STYLE[punto.finding.status].dot : 'bg-warn-fg'
   return (
     <span
       className={cn(
-        'flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-[0_2px_6px_rgb(0_0_0/0.35)] ring-2 ring-white transition-transform',
-        color, activo && (enLista ? 'ring-dash-blue' : 'scale-125 ring-dash-blue'), className,
+        PIN, 'transition-transform', color, activo && (enLista ? 'ring-dash-blue' : 'scale-125 ring-dash-blue'), className,
       )}
     >
       {punto.finding ? punto.n : <Plus className="size-3.5" strokeWidth={3} />}

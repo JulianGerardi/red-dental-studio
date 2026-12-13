@@ -5962,7 +5962,8 @@ tres exámenes (desde tablet; en celular no aparece) o con `?voice=radiographic|
 1. **Pantalla de 1920×1080 escalada al visor.** Todo se mide para un TV visto a distancia y se achica entero en
    pantallas menores. Escala nueva, sólo de este modo: textos de 16 a 28 px, puntos de 40 px. No está en el design
    system; queda propuesta hasta que Julián la apruebe (los colores, sombras y radios sí son los tokens de siempre).
-2. **Fondo negro sólo en Radiographic** (la placa); los gráficos van sobre el lienzo punteado de siempre.
+2. ~~Fondo negro sólo en Radiographic~~: desde el 2026-12-13 los tres van sobre el lienzo punteado (ver
+   *Radiographic a pantalla completa*).
 3. **Escucha siempre, sin frase de activación** (pedido de Julián, 2026-12-12: "que hable y sea automático"). Entrar
    al modo ya es prender el micrófono. "Stop listening" lo pausa y "Start listening" lo reanuda; pausado no hace
    nada más. Micrófono cercano: el modo no cambia de pantalla según quién hable.
@@ -6104,3 +6105,64 @@ muestran el botón, `?voice=` no los abre y nombrarlos por voz no cambia de exam
 - Con sólo estos tres, el examen de atrás se sigue dibujando mientras el modo está abierto (`VOZ_CON_ODONTOGRAMA`):
   no se pierde lo tipeado sin guardar.
 - El micrófono real, "Start encounter" por voz y la pantalla sin barra de prueba sí se publican.
+
+## Voice mode: Radiographic a pantalla completa, sin fondo negro (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "en el radiographic no pongas fondo negro, que quede fondo blanco con puntos como
+los otros […] la idea es que en el radiographic la imagen en una tele ocupe toda la pantalla".
+
+1. **Mismo fondo que los otros exámenes:** el lienzo blanco punteado (`LIENZO_CHART`). Sólo se ve donde la placa no
+   llega.
+2. **La placa ocupa toda la pantalla:** se ajusta al alto o al ancho completos, lo que tope primero, **entera y sin
+   recortar** (una placa recortada esconde anatomía). Ya no reserva lugar para el dock ni para la lista: los
+   controles flotan encima.
+3. **Al marcar un punto ("Add finding")** la placa se achica hasta quedar por arriba del dock, para que la grilla se
+   vea completa; al terminar vuelve a pantalla completa.
+
+**Anomalías y pendientes:**
+
+1. La placa de ejemplo es 760×558 (más cuadrada que un TV 16:9): llena el alto y deja una franja punteada a cada
+   lado. Una panorámica real (≈2:1) llena el ancho y deja franjas arriba y abajo.
+2. El dock y la lista tapan parte de la placa: un finding en esa zona (el 7 del ejemplo) queda detrás hasta que se
+   lo nombra, que es cuando la placa se acerca y lo centra.
+
+**A validar con odontólogos:** si prefieren la placa entera (como está) o llenando toda la pantalla aunque se
+recorte un borde; y si el dock sobre la parte baja de la placa molesta para leer la zona mandibular.
+
+## Voice mode: armado con las piezas de la app (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "los componentes deben ser los que usamos en toda la app; fijate que todo esté
+alineado, el rounded, todo".
+
+El modo voz tenía piezas dibujadas a mano y con medidas propias (paneles con radio de 14 px, chips, pines, una ficha
+del finding). Ahora **cada control es la pieza de la app, sin cambios, vista al 150 %** (`ESCALA_TV`, con `zoom`) para
+que se lea desde lejos: los radios, tipografías y espaciados son los del design system, sólo más grandes.
+
+| En el modo voz | Pieza de la app |
+| --- | --- |
+| Paneles que flotan (findings, dock, New Condition) | la receta de `ui/popover`: `rounded-lg`, anillo y sombra |
+| Barras de una línea (Voice mode · paciente, aviso de findings) | la caja de `BOTON_ICONO`: `rounded-md`, borde y `shadow-xs`, alto de botón |
+| Salir | `ui/button` secondary, lg |
+| Ficha del finding nombrado | `FindingCard`, la misma del panel Findings, sola: sin panel blanco alrededor (pedido de Julián, 2026-12-13) |
+| Puntos sobre la placa y números de la lista | `PinRx` (elegido: el mismo anillo azul del visor) |
+| Números de las regiones | la forma del pin (`PIN`, exportada de `RadiographyViewer`) |
+| Cuenta de findings | `Globo` ("Findings · 7") |
+| Fila elegida de la lista | `TARJETA_SELECCIONADA` |
+| Leyenda de regiones y sugerencias ("You can say") | `ui/chip` (azul = región elegida, neutro = el resto) |
+| Pasos de New Condition | `Insignia` de `ui/step-indicator` + `ROTULO_DATO` |
+| Opciones numeradas | `CHIP_OPCION` |
+| La placa | redondeada y con sombra, como en el visor (`rounded-lg`, `shadow-panel`) |
+
+**Alineación:** un solo margen para todo (24 px de la app, 36 en el TV); la lista de findings va debajo del botón de
+salir y con su mismo ancho; la ficha, debajo de la barra de arriba y al mismo borde; el dock, centrado.
+
+**Anomalías y pendientes:**
+
+1. **El micrófono del dock es la única pieza sin gemelo en la app** (círculo de color con el estado: azul escucha,
+   verde hecho, ámbar aviso). Usa tokens y el alto de un botón; si se aprueba, entra al design system al documentar.
+2. Las sugerencias del dock van en una línea: la que no entra, no se muestra (antes se cortaban a 2, 3 o 4 según el
+   largo de la respuesta).
+3. La leyenda de regiones ya no marca en verde la región que tiene un finding activo: eso se ve en el gráfico.
+4. Los cinco exámenes apagados (Vitals, ROS, Physical, Dental assessment, Periodontal) siguen con sus pantallas a
+   medida: al prenderlos hay que pasarlos por esta misma tabla.
+5. La grilla para marcar un punto (A1…H5 y 1–9) no tiene gemelo: es texto blanco sobre la placa.

@@ -1,9 +1,14 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { PIN } from '../RadiographyViewer'
 
 /* Las piezas que comparten las pantallas del modo voz (clinical-mode.md, 2026-12-12). */
 
-export const PANEL = 'rounded-2xl bg-surface text-ink shadow-floating ring-1 ring-line'
+/* Todo se arma con las piezas de la app y se ve al 150 %, para leerse desde lejos (clinical-mode.md, 2026-12-13, piezas de la app). */
+export const ESCALA_TV = 1.5
+/* Lo que flota: el panel es el de ui/popover y la barra de una línea, la caja de BOTON_ICONO. */
+export const PANEL = 'rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10'
+export const BARRA = 'flex h-9 items-center rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-xs'
 export const ENTRA = 'motion-safe:animate-[subir_.35s_ease]'
 /* Lo que ocupan el dock y su margen: el examen entero queda por arriba. */
 export const ALTO_DOCK = 154
@@ -13,9 +18,9 @@ export const ARRIBA = 112
 export const SIN_GUARDAR = 'bg-warn-bg shadow-[inset_0_0_0_2px_var(--color-warn-fg)]'
 export const NOMBRADO = 'shadow-[inset_0_0_0_2px_var(--color-dash-blue)]'
 
-/** El número de un finding, de una región o de una opción. */
+/** El número de una región: el pin de la placa. */
 export function Numero({ n, className, style }: { n: ReactNode; className?: string; style?: CSSProperties }) {
-  return <span style={style} className={cn('flex shrink-0 items-center justify-center rounded-full font-bold', className)}>{n}</span>
+  return <span style={style} className={cn(PIN, 'shrink-0', className)}>{n}</span>
 }
 
 /** Un gráfico de la librería del odontograma, ampliado hasta donde entra en su caja. No se toca: se dice. */

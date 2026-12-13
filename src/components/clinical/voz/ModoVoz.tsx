@@ -1,23 +1,25 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Mic, Plus, X } from 'lucide-react'
+import { Mic, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { LIENZO_CHART } from '@/lib/estilos'
+import { CHIP_OPCION, CHIP_OPCION_LIBRE, LIENZO_CHART, ROTULO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Pill } from '@/components/ui/pill'
+import { Chip } from '@/components/ui/chip'
+import { Globo } from '@/components/ui/globo'
+import { Insignia } from '@/components/ui/step-indicator'
 import cabezas from '@/assets/extraoral-heads.png'
 import boca from '@/assets/intraoral-mouth.png'
-import { ASPECTO, Placa } from '../RadiographyViewer'
+import { ASPECTO, PinRx, Placa, type PuntoRx } from '../RadiographyViewer'
 import { RegionDiagram } from '../dental/RegionDiagram'
 import { FORMAS_EXTRAORAL } from '../dental/ExtraOralDiagram'
 import { FORMAS_INTRAORAL } from '../dental/IntraOralDiagram'
-import { STATUS_STYLE, type Finding } from '../dental/data'
-import { TONO_ESTADO } from '../dental/DatosHallazgo'
+import { FindingCard } from '../dental/FindingCard'
+import type { Finding } from '../dental/data'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
 import { mayuscula } from './modulos'
-import { ALTO_DOCK, ENTRA, Numero, PANEL } from './piezas'
+import { ALTO_DOCK, BARRA, ENTRA, ESCALA_TV, Numero, PANEL } from './piezas'
 import { useMicrofono } from './useMicrofono'
 import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
 import { EscenaVitals, type EstadoVitals } from './vozVitals'
@@ -29,7 +31,8 @@ import { EscenaPerio, type EstadoPerio } from './vozPerio'
    (propuesta A, Julián 2026-12-12). La pantalla se dibuja a 1920×1080 y se escala al visor. Escucha por el
    micrófono del navegador (useMicrofono). Ver design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
 
-const SOMBRA_PUNTO = 'shadow-[0_0_0_2px_white,0_2px_8px_rgb(0_0_0/0.5)]'
+const PIN_LISTA = 'size-5 text-[10px] shadow-none ring-0'
+const AL_TV = { zoom: ESCALA_TV }
 const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
   idle: { orbe: 'bg-ink-faint', texto: 'text-ink-medium' },
   listen: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
@@ -43,8 +46,12 @@ const DIAGRAMAS = {
 } as const
 
 function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: string; puntos: PuntoVoz[]; e: EstadoVoz }) {
-  const ph = Math.min(H - ALTO_DOCK, (W - 660) / ASPECTO), pw = ph * ASPECTO
-  const px = (W - pw) / 2, py = Math.max(0, (H - ALTO_DOCK - ph) / 2)
+  const fl = e.flujo
+  /* La placa ocupa toda la pantalla, entera y sin recortar; sólo al marcar un punto se achica para que la grilla quede
+     toda por arriba del dock (clinical-mode.md, 2026-12-13, Radiographic a pantalla completa). */
+  const alto = fl?.tipo === 'celda' || fl?.tipo === 'sub' ? H - ALTO_DOCK : H
+  const ph = Math.min(alto, W / ASPECTO), pw = ph * ASPECTO
+  const px = (W - pw) / 2, py = (alto - ph) / 2
   const z = e.zoom
   let transform = 'none'
   if (z) {
@@ -57,35 +64,35 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
   }
   /* Los puntos no se agrandan con el zoom, como en el visor. */
   const en = (x: number, y: number): CSSProperties => ({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) scale(${z ? 1 / z.z : 1})` })
-  const fl = e.flujo
   const nuevo = fl?.tipo === 'condicion' ? fl.punto : undefined
   return (
-    <div className="absolute transition-transform duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: px, top: py, width: pw, height: ph, transform }}>
-      <Placa id={placa} />
-      {fl?.tipo === 'celda' && (
-        <div className={cn('absolute inset-0 grid', ENTRA)} style={{ gridTemplateColumns: `repeat(${COLUMNAS.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${FILAS}, minmax(0, 1fr))` }}>
-          {Array.from({ length: FILAS }, (_, f) => [...COLUMNAS].map((c) => (
-            <span key={c + f} className="flex items-end px-3 py-2 text-[22px] font-semibold text-white shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.5)] [text-shadow:0_1px_4px_rgb(0_0_0/0.9)]">{c}{f + 1}</span>
-          )))}
-        </div>
-      )}
-      {fl?.tipo === 'sub' && (
-        <div
-          className="absolute grid grid-cols-3 grid-rows-3 shadow-[0_0_0_1px_white,0_0_0_2000px_rgb(9_9_11/0.5)]"
-          style={{ left: `${fl.col * (100 / COLUMNAS.length)}%`, top: `${fl.fila * (100 / FILAS)}%`, width: `${100 / COLUMNAS.length}%`, height: `${100 / FILAS}%` }}
-        >
-          {Array.from({ length: 9 }, (_, i) => (
-            <span key={i} className="flex items-center justify-center text-[9px] font-semibold text-white shadow-[inset_0_0_0_0.3px_rgb(255_255_255/0.7)] [text-shadow:0_0_3px_rgb(0_0_0/0.9)]">{i + 1}</span>
-          ))}
-        </div>
-      )}
+    <div className="absolute transition-[transform,left,top,width,height] duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: px, top: py, width: pw, height: ph, transform }}>
+      <div className="absolute inset-0 overflow-hidden rounded-lg bg-black shadow-panel">
+        <Placa id={placa} />
+        {fl?.tipo === 'celda' && (
+          <div className={cn('absolute inset-0 grid', ENTRA)} style={{ gridTemplateColumns: `repeat(${COLUMNAS.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${FILAS}, minmax(0, 1fr))` }}>
+            {Array.from({ length: FILAS }, (_, f) => [...COLUMNAS].map((c) => (
+              <span key={c + f} className="flex items-end px-3 py-2 text-[22px] font-semibold text-white shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.5)] [text-shadow:0_1px_4px_rgb(0_0_0/0.9)]">{c}{f + 1}</span>
+            )))}
+          </div>
+        )}
+        {fl?.tipo === 'sub' && (
+          <div
+            className="absolute grid grid-cols-3 grid-rows-3 shadow-[0_0_0_1px_white,0_0_0_2000px_rgb(9_9_11/0.5)]"
+            style={{ left: `${fl.col * (100 / COLUMNAS.length)}%`, top: `${fl.fila * (100 / FILAS)}%`, width: `${100 / COLUMNAS.length}%`, height: `${100 / FILAS}%` }}
+          >
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} className="flex items-center justify-center text-[9px] font-semibold text-white shadow-[inset_0_0_0_0.3px_rgb(255_255_255/0.7)] [text-shadow:0_0_3px_rgb(0_0_0/0.9)]">{i + 1}</span>
+            ))}
+          </div>
+        )}
+      </div>
       {fl?.tipo !== 'celda' && puntos.map((p) => (
-        <Numero
-          key={p.id} n={p.n} style={en(p.x, p.y)}
-          className={cn('absolute size-10 text-[18px] text-white transition-transform duration-[600ms]', STATUS_STYLE[p.finding.status].dot, p.id === e.sel ? 'shadow-[0_0_0_3px_white,0_0_0_7px_var(--color-dash-blue-glow)]' : SOMBRA_PUNTO)}
-        />
+        <span key={p.id} style={en(p.x, p.y)} className="absolute transition-transform duration-[600ms]">
+          <span className="block" style={AL_TV}><PinRx punto={p} activo={p.id === e.sel} /></span>
+        </span>
       ))}
-      {nuevo && <Numero n={<Plus className="size-5" strokeWidth={3} />} style={en(nuevo.x, nuevo.y)} className={cn('absolute size-10 bg-warn-fg text-white', SOMBRA_PUNTO)} />}
+      {nuevo && <span style={en(nuevo.x, nuevo.y)} className="absolute"><span className="block" style={AL_TV}><PinRx punto={{ id: 'nuevo', n: 0, ...nuevo }} /></span></span>}
     </div>
   )
 }
@@ -98,8 +105,7 @@ function EscenaChart({ W, H, examen, regiones, e, activas, onRegion }: {
   const [x0, y0, vw, vh] = d.vb
   const alto = H - 470, ancho = Math.min(W - 192, alto * (vw / vh))
   const estado = (r: string) => (e.regiones.includes(r) ? 'pend' : activas.includes(r) ? 'act' : 'no')
-  const GLOBO = { pend: 'bg-warn-fg text-white', act: 'bg-region-active text-black', no: 'bg-surface text-ink' }
-  const CHIP = { pend: 'bg-warn-bg shadow-[inset_0_0_0_2px_var(--color-warn-fg)]', act: 'bg-surface shadow-[inset_0_0_0_2px_var(--color-region-active)]', no: 'bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]' }
+  const GLOBO = { pend: 'bg-warn-fg', act: 'bg-region-active text-black', no: 'bg-surface text-ink' }
   return (
     <>
       <div className="absolute top-28 right-24 left-24 flex items-center justify-center" style={{ height: alto }}>
@@ -109,40 +115,38 @@ function EscenaChart({ W, H, examen, regiones, e, activas, onRegion }: {
             formas={[...d.formas]} pending={e.regiones} active={activas} onToggle={onRegion}
           />
           {regiones.flatMap((r) => r.centros.map(([x, y], i) => (
-            <Numero
-              key={`${r.n}-${i}`} n={r.n} style={{ left: `${((x - x0) / vw) * 100}%`, top: `${((y - y0) / vh) * 100}%` }}
-              className={cn('pointer-events-none absolute size-9 -translate-x-1/2 -translate-y-1/2 text-[18px] shadow-[0_0_0_2px_white,0_1px_6px_rgb(0_0_0/0.25)]', GLOBO[estado(r.nombre)])}
-            />
+            <span key={`${r.n}-${i}`} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${((x - x0) / vw) * 100}%`, top: `${((y - y0) / vh) * 100}%` }}>
+              <Numero n={r.n} style={AL_TV} className={GLOBO[estado(r.nombre)]} />
+            </span>
           )))}
         </div>
       </div>
-      <ul aria-label="Regions" className="absolute right-24 left-24 flex flex-wrap justify-center gap-2.5" style={{ top: 112 + alto + 22 }}>
-        {regiones.map((r) => (
-          <li key={r.n} className={cn('flex h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-[18px] font-medium whitespace-nowrap', CHIP[estado(r.nombre)])}>
-            <Numero n={r.n} className={cn('size-7 text-[16px]', estado(r.nombre) === 'no' ? 'bg-surface-muted text-ink' : GLOBO[estado(r.nombre)])} />
-            {r.nombre}
-          </li>
-        ))}
-      </ul>
+      <div className="absolute right-24 left-24" style={{ top: 112 + alto + 22 }}>
+        <ul aria-label="Regions" className="flex flex-wrap justify-center gap-1.5" style={AL_TV}>
+          {regiones.map((r) => (
+            <li key={r.n} className="flex"><Chip tone={estado(r.nombre) === 'pend' ? 'blue' : 'neutral'}><b className="mr-1 font-bold">{r.n}</b>{r.nombre}</Chip></li>
+          ))}
+        </ul>
+      </div>
     </>
   )
 }
 
-/* New Condition en una tira: los mismos pasos del drawer (Area · Condition · Descriptors) y cuál está escuchando. */
+/* New Condition en una tira: los pasos del drawer (Area · Condition · Descriptors) con su insignia y cuál está escuchando. */
 function TiraCondicion({ fl, area }: { fl: NuevaCondicion; area: string }) {
   const activo = !area ? 0 : !fl.condicion ? 1 : 2
   const escucha = fl.opciones ? 'Say a number' : 'Listening…'
   const pasos = [['Area', area], ['Condition', fl.condicion ?? ''], ['Descriptors (optional)', textoDescriptores(fl.descriptors)]] as const
   return (
-    <div className={cn(PANEL, ENTRA, 'flex items-stretch overflow-hidden')}>
-      <div className="flex w-[150px] shrink-0 flex-col justify-center gap-0.5 bg-info-bg py-3 pr-[18px] pl-[22px] text-dash-blue">
-        <span className="text-[14px] font-semibold">New</span>
-        <span className="text-[20px] font-bold">Condition</span>
-      </div>
+    <div className={cn(PANEL, ENTRA, 'flex items-center gap-4 p-3')}>
+      <p className="shrink-0 text-[13px] font-semibold">New Condition</p>
       {pasos.map(([rotulo, valor], i) => (
-        <div key={rotulo} className={cn('flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-[18px] py-3', i === activo ? 'shadow-[inset_0_0_0_2px_var(--color-dash-blue)]' : 'shadow-[inset_1px_0_0_var(--color-line)]')}>
-          <span className="text-[16px] font-medium text-ink-medium">{rotulo}</span>
-          <span className={cn('text-[20px] leading-tight font-semibold', !valor && (i === activo ? 'text-dash-blue' : 'text-ink-faint'))}>{valor || (i === activo ? escucha : '—')}</span>
+        <div key={rotulo} aria-current={i === activo ? 'step' : undefined} className="flex min-w-0 flex-1 items-center gap-2">
+          <Insignia estado={i < activo ? 'complete' : i === activo ? 'active' : 'pending'} numero={i + 1} label="" />
+          <div className="flex min-w-0 flex-col">
+            <span className={ROTULO_DATO}>{rotulo}</span>
+            <span className={cn('text-[13px] leading-tight font-medium', !valor && (i === activo ? 'text-dash-blue' : 'text-ink-faint'))}>{valor || (i === activo ? escucha : '—')}</span>
+          </div>
         </div>
       ))}
     </div>
@@ -150,15 +154,15 @@ function TiraCondicion({ fl, area }: { fl: NuevaCondicion; area: string }) {
 }
 
 /** Findings numerados en una columna: los de la placa o, en un gráfico, los del examen. */
-function ListaFindings({ filas, sel, alto }: { filas: { id: string; n: ReactNode; texto: string; color: string }[]; sel: string | null; alto: number }) {
+function ListaFindings({ filas, sel }: { filas: { punto: PuntoRx; texto: string }[]; sel: string | null }) {
   return (
-    <aside aria-label="Findings" className={cn(PANEL, 'absolute top-[104px] right-12 flex w-[236px] flex-col gap-0.5 p-2.5')} style={{ maxHeight: alto }}>
-      <p className="px-2 pt-1 pb-1.5 text-[16px] font-semibold text-ink-medium">Findings · {filas.filter((f) => typeof f.n === 'number').length}</p>
+    <aside aria-label="Findings" className={cn(PANEL, 'flex min-h-0 flex-col gap-1 p-2')}>
+      <p className="flex items-center gap-1 px-1.5 py-1 text-[13px] font-semibold">Findings <Globo n={filas.filter((f) => f.punto.finding).length} texto={['finding', 'findings']} /></p>
       <ul className="flex min-h-0 flex-col gap-0.5 overflow-y-auto">
         {filas.map((f) => (
-          <li key={f.id} aria-current={f.id === sel || undefined} className={cn('flex h-10 shrink-0 items-center gap-2.5 rounded-[10px] px-2', f.id === sel && 'bg-surface-muted')}>
-            <Numero n={f.n} className={cn('size-[26px] text-[14px] text-white', f.color)} />
-            <span className="truncate text-[18px] font-semibold">{f.texto}</span>
+          <li key={f.punto.id} aria-current={f.punto.id === sel || undefined} className={cn('flex shrink-0 items-center gap-2.5 rounded-lg p-1.5', f.punto.id === sel && TARJETA_SELECCIONADA)}>
+            <PinRx punto={f.punto} enLista className={PIN_LISTA} />
+            <span className="truncate text-[13px] font-medium">{f.texto}</span>
           </li>
         ))}
       </ul>
@@ -221,17 +225,17 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   const condicion = fl?.tipo === 'condicion' ? fl : (e.mod as { flujo?: NuevaCondicion | null } | undefined)?.flujo ?? null
   const elegido = puntos.find((p) => p.id === e.sel)
   const activas = voz.delExamen.filter((f) => ['Active', 'Monitoring', 'In treatment'].includes(f.status)).flatMap((f) => f.area.split(', '))
-  const filaDe = (f: Finding, n: number) => ({ id: f.id, n, texto: f.area || mayuscula(f.condition), color: STATUS_STYLE[f.status].dot })
+  const filaDe = (f: Finding, n: number, x = 0, y = 0) => ({ punto: { id: f.id, n, x, y, finding: f }, texto: f.area || mayuscula(f.condition) })
   const filas = rx
-    ? [...puntos.map((p) => filaDe(p.finding, p.n)), ...(condicion?.punto ? [{ id: 'nuevo', n: <Plus className="size-4" strokeWidth={3} />, texto: 'New finding', color: 'bg-warn-fg' }] : [])]
+    ? [...puntos.map((p) => ({ ...filaDe(p.finding, p.n), punto: p })), ...(condicion?.punto ? [{ punto: { id: 'nuevo', n: 0, ...condicion.punto }, texto: 'New finding' }] : [])]
     : voz.delExamen.map((f, i) => filaDe(f, i + 1))
 
   /* En un portal: la pantalla de atrás queda inerte mientras tanto (ClinicalMode). */
   return createPortal(
-    <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Voice mode" className="fixed inset-0 z-[70] flex flex-col bg-black outline-none">
+    <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Voice mode" className="fixed inset-0 z-[70] flex flex-col bg-surface outline-none">
       <div ref={setCaja} className="relative min-h-0 flex-1 overflow-hidden">
         <div
-          className={cn('absolute top-0 left-0 origin-top-left overflow-hidden text-ink', rx ? 'bg-black' : LIENZO_CHART)}
+          className={cn('absolute top-0 left-0 origin-top-left overflow-hidden text-ink', LIENZO_CHART)}
           style={{ width: W, height: H, transform: `scale(${k})` }}
         >
           {rx ? <EscenaRx W={W} H={H} placa={voz.placa} puntos={puntos} e={e} />
@@ -241,67 +245,63 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
             : e.examen === 'Periodontal' ? <EscenaPerio W={W} H={H} s={e.mod as EstadoPerio} />
             : <EscenaChart W={W} H={H} examen={e.examen as 'Intraoral' | 'Extraoral'} regiones={voz.regiones} e={e} activas={activas} onRegion={voz.alternarRegion} />}
 
-          <div className={cn(PANEL, 'absolute top-10 left-12 flex h-12 items-center gap-3 px-[18px] text-[18px] whitespace-nowrap')}>
-            <Mic className="size-[18px] text-dash-blue" aria-hidden />
-            <span className="font-semibold text-dash-blue">Voice mode</span>
-            <span className="h-5 w-px bg-line" />
-            <span className="font-semibold">{paciente}</span>
-            <span className="text-ink-medium">{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
-          </div>
-          <div className="absolute top-10 right-12 flex gap-3 text-[18px] whitespace-nowrap">
-            {voz.info && <p className={cn(PANEL, 'flex h-12 max-w-[520px] items-center px-[18px] text-ink-medium')}><span className="truncate">{voz.info}</span></p>}
-            {voz.conLista && <p className={cn(PANEL, 'flex h-12 items-center px-[18px] text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
-            <button type="button" onClick={() => onSalir(e.examen)} className={cn(PANEL, 'focus-visible:outline-dash-blue flex h-12 items-center gap-2 px-[18px] text-ink-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2')}>
-              <X className="size-[18px]" aria-hidden /> Say “Exit voice mode”
-            </button>
-          </div>
-
-          {(rx || e.verFindings) && <ListaFindings filas={filas} sel={e.sel} alto={H - 104 - ALTO_DOCK - 40} />}
-
-          {elegido && (
-            <div className={cn(PANEL, ENTRA, 'absolute top-[104px] left-12 flex w-[320px] flex-col gap-2 p-5')}>
-              <div className="flex items-center gap-2.5">
-                <Numero n={elegido.n} className={cn('size-9 text-[16px] text-white', STATUS_STYLE[elegido.finding.status].dot)} />
-                <Pill tone={TONO_ESTADO[elegido.finding.status]} className="px-3 py-1 text-[16px]">{elegido.finding.status}</Pill>
-              </div>
-              <p className="text-[26px] leading-tight font-bold">{elegido.finding.area}</p>
-              <p className="text-[18px] leading-snug text-ink-medium">{mayuscula(elegido.finding.condition)}</p>
-              <p className="text-[16px] text-ink-medium">Updated {elegido.finding.date}</p>
-            </div>
-          )}
-
-          <div className="absolute bottom-10 left-1/2 flex w-[960px] -translate-x-1/2 flex-col gap-3">
-            {condicion?.opciones && (
-              <ol className={cn('flex gap-2.5', ENTRA)}>
-                {condicion.opciones.map((o, i) => (
-                  <li key={o} className={cn(PANEL, 'flex h-14 min-w-0 flex-1 items-center gap-3 pr-4 pl-3')}>
-                    <Numero n={i + 1} className="size-8 rounded-[10px] bg-dash-blue text-[18px] text-white" />
-                    <span className="text-[20px] leading-tight font-semibold">{o}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {condicion && <TiraCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
-            <div className={cn(PANEL, 'flex min-h-[76px] items-center gap-[18px] py-3 pr-7 pl-3')}>
-              <span className="relative flex size-[52px] shrink-0 items-center justify-center">
-                {(tono === 'listen' || tono === 'hear') && <span className="absolute inset-0 rounded-full bg-dash-blue-glow opacity-60 motion-safe:animate-ping" />}
-                <span className={cn('relative flex size-full items-center justify-center rounded-full text-white transition-colors', COLOR_TONO[tono].orbe)}>
-                  {oyendo
-                    ? <span className="flex h-6 items-center gap-[3px]">{[0, -0.2, -0.45, -0.1].map((d) => <span key={d} style={{ animationDelay: `${d}s` }} className="h-6 w-1 rounded-sm bg-white motion-safe:animate-[voz-barra_.7s_ease-in-out_infinite]" />)}</span>
-                    : <Mic className="size-6" aria-hidden />}
-                </span>
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <p className={cn('text-[28px] leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
-                  {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : !sinMic ? 'Listening…' : mic === 'bloqueado' ? 'Microphone blocked · allow it in the browser' : 'Voice recognition isn’t available in this browser'}
-                  {oyendo && <span className="ml-1 inline-block h-[26px] w-[3px] translate-y-[3px] bg-dash-blue-glow motion-safe:animate-pulse" />}
+          {/* Los controles: las piezas de la app, al 150 % y con un solo margen (clinical-mode.md, 2026-12-13, piezas de la app). */}
+          <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-6" style={AL_TV}>
+            <div className="flex min-h-0 flex-1 items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-col items-start gap-2">
+                <p className={cn(BARRA, 'gap-2')}>
+                  <Mic className="size-4 text-dash-blue" aria-hidden />
+                  <span className="font-semibold text-dash-blue">Voice mode</span>
+                  <span className="h-4 w-px bg-line" />
+                  <span className="font-semibold">{paciente}</span>
+                  <span className="text-ink-medium">{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
                 </p>
-                {!oyendo && e.respuesta && (
-                  <div className="flex flex-wrap items-center gap-2 text-[18px]">
-                    <span role="status" className={cn('mr-1.5 font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
-                    {voz.tips.slice(0, e.respuesta.length > 45 ? 2 : e.respuesta.length > 30 ? 3 : 4).map((t) => <span key={t} className="flex h-[34px] items-center rounded-lg bg-surface-muted px-3 font-medium whitespace-nowrap text-ink-soft">“{t}”</span>)}
-                  </div>
+                {elegido && (
+                  <FindingCard className={cn(ENTRA, 'w-[300px]')} finding={elegido.finding} marca={<PinRx punto={elegido} enLista className={PIN_LISTA} />} />
                 )}
+              </div>
+              <div className="flex min-h-0 gap-2 self-stretch">
+                {voz.info && <p className={cn(BARRA, 'max-w-[360px] text-ink-medium')}><span className="truncate">{voz.info}</span></p>}
+                {voz.conLista && <p className={cn(BARRA, 'text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
+                {/* Salir y, debajo y del mismo ancho, la lista. */}
+                <div className="flex min-h-0 w-52 flex-col gap-2">
+                  <Button variant="secondary" size="lg" onClick={() => onSalir(e.examen)} className="pointer-events-auto shadow-xs"><X aria-hidden /> Say “Exit voice mode”</Button>
+                  {(rx || e.verFindings) && <ListaFindings filas={filas} sel={e.sel} />}
+                </div>
+              </div>
+            </div>
+
+            <div className="mx-auto flex w-[640px] flex-col gap-2">
+              {condicion?.opciones && (
+                <ol className={cn('flex flex-wrap gap-2', ENTRA)}>
+                  {condicion.opciones.map((o, i) => (
+                    <li key={o} className={cn(CHIP_OPCION, CHIP_OPCION_LIBRE, 'flex items-center gap-1.5 shadow-xs')}><b className="font-bold text-dash-blue">{i + 1}</b>{o}</li>
+                  ))}
+                </ol>
+              )}
+              {condicion && <TiraCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
+              <div className={cn(PANEL, 'flex items-center gap-3 p-3')}>
+                <span className="relative flex size-9 shrink-0 items-center justify-center">
+                  {(tono === 'listen' || tono === 'hear') && <span className="absolute -inset-1 rounded-full bg-dash-blue-glow opacity-60 motion-safe:animate-pulse" />}
+                  <span className={cn('relative flex size-full items-center justify-center rounded-full text-white transition-colors', COLOR_TONO[tono].orbe)}>
+                    {oyendo
+                      ? <span className="flex h-4 items-center gap-0.5">{[0, -0.2, -0.45, -0.1].map((d) => <span key={d} style={{ animationDelay: `${d}s` }} className="h-4 w-0.5 rounded-sm bg-white motion-safe:animate-[voz-barra_.7s_ease-in-out_infinite]" />)}</span>
+                      : <Mic className="size-4" aria-hidden />}
+                  </span>
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <p data-voz-dicho className={cn('text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
+                    {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : !sinMic ? 'Listening…' : mic === 'bloqueado' ? 'Microphone blocked · allow it in the browser' : 'Voice recognition isn’t available in this browser'}
+                    {oyendo && <span className="ml-1 inline-block h-4 w-0.5 translate-y-0.5 bg-dash-blue-glow motion-safe:animate-pulse" />}
+                  </p>
+                  {!oyendo && e.respuesta && (
+                    /* Una sola línea: la sugerencia que no entra, no se muestra. */
+                    <div className="flex h-6 flex-wrap items-center gap-x-1.5 gap-y-2 overflow-hidden text-[13px]">
+                      <span role="status" className={cn('mr-1 flex h-6 items-center font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
+                      {voz.tips.slice(0, 4).map((t) => <Chip key={t} tone="neutral">“{t}”</Chip>)}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
