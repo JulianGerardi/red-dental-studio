@@ -1,1 +1,1 @@
-claude/voice-mode-siempre-escucha e8d9fd8d3b4283bbef39425a9fd38dbaa793c14e
+claude/voice-mode-siempre-escucha d350faf63cf8e7b4c1b27a0cbf7f9c1244f4d215
