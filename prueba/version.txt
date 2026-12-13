@@ -1,1 +1,1 @@
-claude/voice-mode-todos-los-examenes 7f15a91c66f34e661afddd2151200cbb114162d6
+claude/voice-mode-rx-pantalla-completa 4feaf36188ae0696d918b22b9d271c3c1efab9c8
