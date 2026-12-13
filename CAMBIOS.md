@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-13
 
+### Voice mode: micrófono real, Start encounter por voz y sin barra de prueba ([#386](https://github.com/JulianGerardi/red-dental-studio/pull/386))
+- **Qué cambia:** el modo voz escucha por el micrófono del navegador (`voz/useMicrofono.ts`, Web Speech API). Se fue
+  la barra *Simulated voice*; "Start encounter" se dice. Lo que no es una orden no queda escrito en la pantalla.
+- **Dónde está:** sólo en Extraoral, Intraoral y Radiographic. Vitals, ROS, Physical, Dental assessment y Periodontal
+  quedan armados y apagados; se prenden sumándolos a `EXAMENES_VOZ` (`voz/comandos.ts`).
+- **Para el dev:** `?typed` suma un campo para escribir lo dicho (sólo e2e). En Chrome el audio va a servidores de
+  Google: sirve para el prototipo, no para pacientes reales. No anda en Firefox. Detalle en `clinical-mode.md`,
+  secciones del 2026-12-13.
+
 ### Voice mode: escucha siempre, sin frase de activación ([#385](https://github.com/JulianGerardi/red-dental-studio/pull/385))
 - **Qué cambia:** ya no pide "Hey Confi". Entrar al modo prende el micrófono y cada orden se dice directo.
 - **Pausa:** "Stop listening" lo pausa y "Start listening" lo reanuda; pausado no hace nada más.
