@@ -1,1 +1,1 @@
-claude/voice-mode-todos-los-examenes ee7d41d0d1ca65a7503639dd4e57ddd2cafa07f1
+claude/voice-mode-todos-los-examenes c6c9c1acd181f1c95ae14ea3a215e774928dacee
