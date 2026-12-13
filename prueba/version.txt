@@ -1,1 +1,1 @@
-claude/voice-mode-microfono a9bbe7f6dfdc586d17d7398ec6675937c11ab43e
+claude/voice-mode-microfono 42897cfe4f6dba37e6e15376a56ae547f45373dc
