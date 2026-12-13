@@ -1,1 +1,1 @@
-claude/voice-mode-rx-pantalla-completa b567a5b1bbadf6c4590d03bc55699ad130917b68
+claude/voice-mode-microfono ea32e3855ee828c5d8f38890cfa621e1b26e22e4
