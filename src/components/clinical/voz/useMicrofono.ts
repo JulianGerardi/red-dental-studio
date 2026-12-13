@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react'
    design-reference/figma/modulos/clinical-mode.md (2026-12-13, micrófono real y micrófono que no arranca). */
 
 export type EstadoMic = 'oyendo' | 'esperando' | 'bloqueado' | 'apagado' | 'sinMicrofono' | 'sinRed' | 'soloSafari' | 'sinSoporte'
-type Oido = { isFinal: boolean; 0: { transcript: string } }
+type Oido = { isFinal: boolean; length: number; [i: number]: { transcript: string } }
 type Reconocedor = {
-  lang: string; continuous: boolean; interimResults: boolean; start(): void; abort(): void
+  lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number; start(): void; abort(): void
   onstart: (() => void) | null
   onresult: ((ev: { resultIndex: number; results: ArrayLike<Oido> }) => void) | null
   onerror: ((ev: { error: string }) => void) | null
@@ -23,7 +23,7 @@ const ERRORES: Record<string, EstadoMic> = { 'not-allowed': 'bloqueado', 'servic
 const ARRANQUE = 4000, SILENCIO = 1500
 
 /** Escucha mientras `activo`: avisa lo que va oyendo y, entera, cada frase. `prender` lo reintenta desde un toque. */
-export function useMicrofono(activo: boolean, alOir: (texto: string, entera: boolean) => void): { estado: EstadoMic; prender: () => void } {
+export function useMicrofono(activo: boolean, alOir: (texto: string, entera: boolean, otras?: string[]) => void): { estado: EstadoMic; prender: () => void } {
   const [estado, setEstado] = useState<EstadoMic>(Clase ? 'oyendo' : 'sinSoporte')
   const oir = useRef(alOir)
   oir.current = alOir
@@ -36,6 +36,8 @@ export function useMicrofono(activo: boolean, alOir: (texto: string, entera: boo
     rec.lang = 'en-US'
     rec.continuous = !WEBKIT
     rec.interimResults = true
+    /* Con acento el navegador duda: se prueban también sus otras versiones de lo oído. */
+    rec.maxAlternatives = 4
     rec.onstart = () => { clearTimeout(arranque); setEstado('oyendo') }
     rec.onresult = (ev) => {
       pausa = 300
@@ -44,8 +46,8 @@ export function useMicrofono(activo: boolean, alOir: (texto: string, entera: boo
       let parcial = ''
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const r = ev.results[i]!
-        if (r.isFinal) oir.current(r[0].transcript.trim(), true)
-        else parcial += r[0].transcript
+        if (r.isFinal) oir.current(r[0]!.transcript.trim(), true, Array.from({ length: r.length - 1 }, (_, j) => r[j + 1]!.transcript.trim()))
+        else parcial += r[0]!.transcript
       }
       visto = parcial.trim()
       if (!visto) return
