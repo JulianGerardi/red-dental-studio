@@ -5962,7 +5962,8 @@ tres exámenes (desde tablet; en celular no aparece) o con `?voice=radiographic|
 1. **Pantalla de 1920×1080 escalada al visor.** Todo se mide para un TV visto a distancia y se achica entero en
    pantallas menores. Escala nueva, sólo de este modo: textos de 16 a 28 px, puntos de 40 px. No está en el design
    system; queda propuesta hasta que Julián la apruebe (los colores, sombras y radios sí son los tokens de siempre).
-2. **Fondo negro sólo en Radiographic** (la placa); los gráficos van sobre el lienzo punteado de siempre.
+2. ~~Fondo negro sólo en Radiographic~~: desde el 2026-12-13 los tres van sobre el lienzo punteado (ver
+   *Radiographic a pantalla completa*).
 3. **Escucha siempre, sin frase de activación** (pedido de Julián, 2026-12-12: "que hable y sea automático"). Entrar
    al modo ya es prender el micrófono. "Stop listening" lo pausa y "Start listening" lo reanuda; pausado no hace
    nada más. Micrófono cercano: el modo no cambia de pantalla según quién hable.
@@ -6104,3 +6105,26 @@ muestran el botón, `?voice=` no los abre y nombrarlos por voz no cambia de exam
 - Con sólo estos tres, el examen de atrás se sigue dibujando mientras el modo está abierto (`VOZ_CON_ODONTOGRAMA`):
   no se pierde lo tipeado sin guardar.
 - El micrófono real, "Start encounter" por voz y la pantalla sin barra de prueba sí se publican.
+
+## Voice mode: Radiographic a pantalla completa, sin fondo negro (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "en el radiographic no pongas fondo negro, que quede fondo blanco con puntos como
+los otros […] la idea es que en el radiographic la imagen en una tele ocupe toda la pantalla".
+
+1. **Mismo fondo que los otros exámenes:** el lienzo blanco punteado (`LIENZO_CHART`). Sólo se ve donde la placa no
+   llega.
+2. **La placa ocupa toda la pantalla:** se ajusta al alto o al ancho completos, lo que tope primero, **entera y sin
+   recortar** (una placa recortada esconde anatomía). Ya no reserva lugar para el dock ni para la lista: los
+   controles flotan encima.
+3. **Al marcar un punto ("Add finding")** la placa se achica hasta quedar por arriba del dock, para que la grilla se
+   vea completa; al terminar vuelve a pantalla completa.
+
+**Anomalías y pendientes:**
+
+1. La placa de ejemplo es 760×558 (más cuadrada que un TV 16:9): llena el alto y deja una franja punteada a cada
+   lado. Una panorámica real (≈2:1) llena el ancho y deja franjas arriba y abajo.
+2. El dock y la lista tapan parte de la placa: un finding en esa zona (el 7 del ejemplo) queda detrás hasta que se
+   lo nombra, que es cuando la placa se acerca y lo centra.
+
+**A validar con odontólogos:** si prefieren la placa entera (como está) o llenando toda la pantalla aunque se
+recorte un borde; y si el dock sobre la parte baja de la placa molesta para leer la zona mandibular.

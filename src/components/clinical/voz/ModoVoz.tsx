@@ -43,8 +43,12 @@ const DIAGRAMAS = {
 } as const
 
 function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: string; puntos: PuntoVoz[]; e: EstadoVoz }) {
-  const ph = Math.min(H - ALTO_DOCK, (W - 660) / ASPECTO), pw = ph * ASPECTO
-  const px = (W - pw) / 2, py = Math.max(0, (H - ALTO_DOCK - ph) / 2)
+  const fl = e.flujo
+  /* La placa ocupa toda la pantalla, entera y sin recortar; sólo al marcar un punto se achica para que la grilla quede
+     toda por arriba del dock (clinical-mode.md, 2026-12-13, Radiographic a pantalla completa). */
+  const alto = fl?.tipo === 'celda' || fl?.tipo === 'sub' ? H - ALTO_DOCK : H
+  const ph = Math.min(alto, W / ASPECTO), pw = ph * ASPECTO
+  const px = (W - pw) / 2, py = (alto - ph) / 2
   const z = e.zoom
   let transform = 'none'
   if (z) {
@@ -57,10 +61,9 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
   }
   /* Los puntos no se agrandan con el zoom, como en el visor. */
   const en = (x: number, y: number): CSSProperties => ({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) scale(${z ? 1 / z.z : 1})` })
-  const fl = e.flujo
   const nuevo = fl?.tipo === 'condicion' ? fl.punto : undefined
   return (
-    <div className="absolute transition-transform duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: px, top: py, width: pw, height: ph, transform }}>
+    <div className="absolute transition-[transform,left,top,width,height] duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: px, top: py, width: pw, height: ph, transform }}>
       <Placa id={placa} />
       {fl?.tipo === 'celda' && (
         <div className={cn('absolute inset-0 grid', ENTRA)} style={{ gridTemplateColumns: `repeat(${COLUMNAS.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${FILAS}, minmax(0, 1fr))` }}>
@@ -228,10 +231,10 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
 
   /* En un portal: la pantalla de atrás queda inerte mientras tanto (ClinicalMode). */
   return createPortal(
-    <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Voice mode" className="fixed inset-0 z-[70] flex flex-col bg-black outline-none">
+    <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Voice mode" className="fixed inset-0 z-[70] flex flex-col bg-surface outline-none">
       <div ref={setCaja} className="relative min-h-0 flex-1 overflow-hidden">
         <div
-          className={cn('absolute top-0 left-0 origin-top-left overflow-hidden text-ink', rx ? 'bg-black' : LIENZO_CHART)}
+          className={cn('absolute top-0 left-0 origin-top-left overflow-hidden text-ink', LIENZO_CHART)}
           style={{ width: W, height: H, transform: `scale(${k})` }}
         >
           {rx ? <EscenaRx W={W} H={H} placa={voz.placa} puntos={puntos} e={e} />
