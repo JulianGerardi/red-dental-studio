@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { ESTUDIOS_RX } from '@/data/clinical-mode'
 import { HOY, PROFESIONAL_SESION, esDelExamen, useFindingsPaciente } from '../ExamLayout'
+import { NOMBRE_ESTADO, estadoEncuentro, setEstadoEncuentro } from '@/lib/encuentro'
 import { SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '../AvisoEncuentro'
+import { avisoEstado } from '../ClinicalTopBar'
 import { ACCION_CONDICION, accionesCondicion } from '../accionesCondicion'
 import { CONDICIONES_RX } from '../dental/condiciones'
 import { areaElegidaDe, motivoArea, tratamientoDe, type AreaRx } from '../dental/AreaRadiografia'
@@ -49,6 +51,8 @@ type Cambio = Partial<EstadoVoz>
 
 /* Escuchando. También es la respuesta a lo que no es una orden: en la consulta se habla de otras cosas. */
 const ESCUCHA = { tono: 'listen', respuesta: 'You can say' } as const satisfies Cambio
+/* En vivo: "Start encounter. Save" dicho de corrido tiene que ver el encuentro ya empezado. */
+const hayEncuentro = () => estadoEncuentro() === 'enCurso'
 const SIN_ENCUENTRO: Cambio = { tono: 'warn', respuesta: SIN_ENCUENTRO_ACCIONES }
 const aviso = (respuesta: string): Cambio => ({ tono: 'warn', respuesta })
 const ZOOM_MAX = 4
@@ -72,7 +76,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   const delExamen = findings.filter((f) => esDelExamen(f, e.examen))
   const regiones = REGIONES_VOZ[e.examen as 'Intraoral' | 'Extraoral'] ?? []
   const contexto = (examen: ExamenVoz): ContextoVoz => ({
-    examen, conEncuentro, findings, setFindings, anotar: (texto, vuelta) => { deshacer.current = { vuelta, texto, modulo: true } }, olvidar: () => { deshacer.current = null },
+    examen, conEncuentro: hayEncuentro(), findings, setFindings, anotar: (texto, vuelta) => { deshacer.current = { vuelta, texto, modulo: true } }, olvidar: () => { deshacer.current = null },
   })
 
   const anotar = (vuelta: () => void, texto: string): Cambio => { deshacer.current = { vuelta, texto }; return { conDeshacer: true } }
@@ -153,13 +157,13 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       return { zoom: { x: s.zoom?.x ?? 50, y: s.zoom?.y ?? 50, z: Math.min(ZOOM_MAX, z) }, tono: 'ok', respuesta: `Zoom ${Math.round(Math.min(ZOOM_MAX, z) * 100)}%` }
     }
     if (['fit', 'fit image', 'reset zoom'].includes(f)) return { zoom: null, sel: null, tono: 'ok', respuesta: 'Whole image' }
-    if (f === 'add finding') return conEncuentro ? { flujo: { tipo: 'celda' }, sel: null, zoom: null, tono: 'listen', respuesta: 'Where is it? Say a square' } : SIN_ENCUENTRO
+    if (f === 'add finding') return hayEncuentro() ? { flujo: { tipo: 'celda' }, sel: null, zoom: null, tono: 'listen', respuesta: 'Where is it? Say a square' } : SIN_ENCUENTRO
     const cambio = cambioEstado(f)
     const estado = cambio && !cambio.accion ? ESTADOS.find((x) => x.toLowerCase() === cambio.pedido) : undefined
     if (!cambio || (!cambio.accion && !estado)) return ESCUCHA
     const p = puntos.find((x) => x.id === s.sel)
     if (!p) return aviso('Say “Go to finding” and its number first.')
-    if (!conEncuentro) return SIN_ENCUENTRO
+    if (!hayEncuentro()) return SIN_ENCUENTRO
     if (!cambio.accion) return aviso(`Finding ${p.n} can’t be set to ${estado} by voice.`)
     const antes = p.finding.status
     if (!accionesCondicion(antes).some((a) => a.accion === cambio.accion && !a.motivo)) return aviso(`${ACCION_CONDICION[cambio.accion].label} isn’t available for a finding in ${antes}.`)
@@ -176,7 +180,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       const que = f.slice(4)
       /* El mismo aviso de los exámenes (ExamLayout, red.dev). */
       if (!s.regiones.length) return aviso(`Select at least one area on the chart to add a ${que}.`)
-      if (!conEncuentro) return SIN_ENCUENTRO
+      if (!hayEncuentro()) return SIN_ENCUENTRO
       if (que === 'procedure') return aviso('Procedures can’t be added by voice yet.')
       return { flujo: { tipo: 'condicion', regiones: s.regiones, descriptors: {} }, tono: 'listen', respuesta: 'New condition · which one?' }
     }
@@ -192,6 +196,14 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     if (f === 'exit voice mode' || f === 'exit') { onSalir(s.examen); return {} }
     if (f === 'stop listening') return { pausado: true, tono: 'idle', respuesta: '' }
     if (f === 'help' || f === 'what can i say') return ESCUCHA
+    /* El encuentro también se arranca hablando, con el aviso del botón de la cabecera. */
+    if (f === 'start encounter' || f === 'resume encounter') {
+      const estado = estadoEncuentro()
+      if (estado === 'enCurso') return aviso('The encounter is already in progress.')
+      if (estado !== 'sinEmpezar' && estado !== 'enPausa') return aviso('There is no encounter to start for this patient.')
+      setEstadoEncuentro('enCurso')
+      return { tono: 'ok', respuesta: avisoEstado(NOMBRE_ESTADO.enCurso) }
+    }
     if (f === 'undo') {
       if (!deshacer.current) return aviso('Nothing to undo.')
       const { vuelta, texto, modulo } = deshacer.current
@@ -216,10 +228,16 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   }
 
   /** Lo que se dijo, entero: cada orden parte del estado que dejó la anterior. */
+  /** Devuelve si algo de lo dicho fue una orden: la charla con el paciente no queda escrita en la pantalla. */
   function decir(texto: string) {
-    let s = e
-    for (const f of frases(texto)) s = { ...s, ...orden(s, f) }
+    let s = e, hubo = false
+    for (const f of frases(texto)) {
+      const c = orden(s, f)
+      hubo ||= c !== ESCUCHA && Object.keys(c).length > 0
+      s = { ...s, ...c }
+    }
     setE(s)
+    return hubo
   }
 
   /* "Decí lo que ves": lo que se puede decir ahora, según dónde está. */
@@ -233,7 +251,8 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       if (!fl.condicion) return fl.opciones ? [...fl.opciones.map((_, i) => String(i + 1)), 'Cancel'] : [fl.punto ? 'Periapical lesion' : 'Blister', 'Cancel']
       return ['Red', 'Save', 'Cancel']
     }
-    const undo = e.conDeshacer ? ['Undo'] : []
+    /* Recién avisado de que falta el encuentro: lo primero que se ofrece es empezarlo. */
+    const undo = [...(!conEncuentro && /encounter/.test(e.respuesta) && e.tono === 'warn' ? ['Start encounter'] : []), ...(e.conDeshacer ? ['Undo'] : [])]
     const m = MODULOS[e.examen]
     if (m) return [...((e.mod as { flujo?: unknown })?.flujo ? [] : undo), ...m.tips(e.mod, contexto(e.examen))].slice(0, 4)
     if (rx) {

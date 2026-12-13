@@ -5993,8 +5993,7 @@ gráficos: Select / Deselect <región o número> · Clear · Add condition · Sh
 2. Usa el primer estudio de ejemplo: una placa subida en la sesión no se ve en este modo.
 3. No registra al profesional como colaborador del estudio, como sí hace el visor.
 4. Los procedimientos no se cargan por voz ("Procedures can’t be added by voice yet.") y borrar tampoco.
-5. La barra de abajo (*Simulated voice*) es del prototipo: escribe lo que se diría, recorre un guion y arranca el
-   encuentro. No es parte de la pantalla del TV y se va cuando haya reconocimiento real.
+5. ~~La barra de abajo (*Simulated voice*)~~: se sacó el 2026-12-13 (ver *Voice mode: micrófono real*).
 6. En un celular en vertical la pantalla queda muy chica: el modo es para TV, tablet o el teléfono acostado.
 
 **A validar con odontólogos:** si al escuchar siempre alguna frase de la charla con el paciente dispara una orden
@@ -6063,3 +6062,33 @@ Buccal / Palatal / Lingual · tres números · Bleeding [sitios] · No bleeding 
 distal → mesial según el cuadrante); si prefieren avanzar solos de cara y de pieza o decirlo cada vez; si en ROS
 alcanza con decir la condición o hace falta recorrerlas por categoría ("Next category"); y si en Periodontal conviene
 ver el chart entero o sólo la cara que se está dictando, más grande.
+
+## Voice mode: micrófono real, sin barra de prueba (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "El start encounter y toda la barra de abajo no va porque sería hablado por voz."
+
+1. **Se sacó la barra *Simulated voice*** (campo para tipear, Say, Start encounter y el guion "Next"). En la pantalla
+   no queda ningún control de demo.
+2. **Escucha de verdad:** `voz/useMicrofono.ts` usa el reconocimiento del navegador (Web Speech API, `en-US`,
+   continuo). Lo que va oyendo se ve en vivo en el dock; cada frase entera se ejecuta. El navegador pide permiso de
+   micrófono la primera vez; si corta por silencio, se vuelve a prender solo.
+3. **Lo que no es una orden no queda escrito:** se ve mientras se habla y, si no era una orden, el dock vuelve a
+   "Listening…". Pausado, ni siquiera se muestra.
+4. **"Start encounter" (y "Resume encounter") se dicen.** Responde con el aviso del botón de la cabecera ("The
+   encounter has been updated to In progress."). Cuando una orden falla por falta de encuentro, la primera sugerencia
+   es "Start encounter". Vale de corrido: "Start encounter. Save".
+5. **Sin micrófono:** el dock dice "Microphone blocked · allow it in the browser" (permiso negado) o "Voice
+   recognition isn’t available in this browser" (Firefox, o sin red). No hay forma alternativa de operar el modo.
+6. **Pruebas automáticas:** `?typed` suma un campo para escribir lo dicho (sólo así; lo usan los e2e).
+
+**Anomalías y pendientes:**
+
+1. El reconocimiento es el dictado genérico del navegador, sin vocabulario dental: nombres largos de condiciones o
+   "SpO2" pueden salir mal transcriptos. Acepta "128/84", "98.6°" y "323" por "three two three".
+2. **Privacidad:** en Chrome el audio se manda a los servidores de Google para transcribirlo (en Safari, a Apple).
+   Sirve para el prototipo con datos de ejemplo; con pacientes reales hace falta un servicio de voz con acuerdo de
+   datos de salud. A decidir con el equipo antes de llevarlo a producción.
+3. Web Speech funciona en Chrome, Edge y Safari; no en Firefox. Hay que confirmar el navegador del TV.
+
+**A validar con odontólogos:** qué tan bien toma las órdenes con ruido de consultorio (turbina, aspiración) y con
+barbijo; y si molesta ver en el TV, mientras se habla, lo que se le dice al paciente.

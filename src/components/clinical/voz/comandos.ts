@@ -20,7 +20,7 @@ export function examenDicho(t: string): ExamenVoz | undefined {
 const UNIDADES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
 const DECENAS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }
 
-export const limpiar = (t: string) => t.toLowerCase().replace(/[“”"’'!?…()]/g, '').replace(/[-/]/g, ' ').replace(/\s+/g, ' ').trim()
+export const limpiar = (t: string) => t.toLowerCase().replace(/[“”"’'!?…()°]/g, '').replace(/[-/]/g, ' ').replace(/\s+/g, ' ').trim()
 
 /** Lo dicho, partido en órdenes: "One. Save" son dos; el punto de "98.6" no corta. */
 export const frases = (t: string) => t.split(/[,;]+|\.(?!\d)/).map(limpiar).filter(Boolean)
