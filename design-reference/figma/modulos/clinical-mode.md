@@ -5993,11 +5993,114 @@ gráficos: Select / Deselect <región o número> · Clear · Add condition · Sh
 2. Usa el primer estudio de ejemplo: una placa subida en la sesión no se ve en este modo.
 3. No registra al profesional como colaborador del estudio, como sí hace el visor.
 4. Los procedimientos no se cargan por voz ("Procedures can’t be added by voice yet.") y borrar tampoco.
-5. La barra de abajo (*Simulated voice*) es del prototipo: escribe lo que se diría, recorre un guion y arranca el
-   encuentro. No es parte de la pantalla del TV y se va cuando haya reconocimiento real.
+5. ~~La barra de abajo (*Simulated voice*)~~: se sacó el 2026-12-13 (ver *Voice mode: micrófono real*).
 6. En un celular en vertical la pantalla queda muy chica: el modo es para TV, tablet o el teléfono acostado.
 
 **A validar con odontólogos:** si al escuchar siempre alguna frase de la charla con el paciente dispara una orden
 sin querer (las órdenes son frases exactas; un número suelto en un gráfico elige esa región); si la grilla en
 dos pasos alcanza para marcar con precisión; si los tamaños se leen a la distancia real del sillón al TV; y si
 cambiar un estado sin confirmación (con Undo) da confianza.
+
+## Voice mode en todos los exámenes (2026-12-13)
+
+**Jira:** sigue sin historia. Pedido de Julián (2026-12-13): "sería para todos los exámenes". Se suma a Radiographic,
+Extraoral e Intraoral lo que faltaba: **Vitals, ROS, Physical, Dental assessment y Periodontal**. Mismo esquema (A),
+misma voz simulada.
+
+**Dónde está:** cada examen nuevo es un *módulo* (`voz/modulos.ts`: su estado, qué hace cada orden, qué sugerir) con
+su pantalla al lado: `vozVitals.tsx`, `vozCondiciones.tsx` (ROS y Physical), `vozDental.tsx`, `vozPerio.tsx`.
+`voz/piezas.tsx` tiene lo que comparten las pantallas. El botón *Voice mode* está en los ocho exámenes y
+`?voice=` acepta los ocho (`vitals`, `ros`, `physical`, `extraoral`, `intraoral`, `dental`, `perio`, `radiographic`).
+Se pasa de uno a otro diciendo su nombre.
+
+**Decisiones:**
+
+1. **Cada pantalla es el examen, no una versión nueva:** las cards de Vitals con su medidor y su categoría; las
+   categorías y condiciones de ROS/Physical con su resultado; el Dental chart y el chart periodontal de la librería.
+2. **Las reglas de cada Save son las del examen.** Vitals valida con los rangos de `data/vitales` (mismos textos de
+   error), pide al menos una medición y se guarda sin encuentro. ROS/Physical dejan lo dicho *pendiente* (marcado en
+   la lista y contado arriba) hasta "Save", que pide encuentro y algo cambiado; una categoría entera o todas sólo en
+   Negative (CON-2305); una descripción sin resultado marca Positive. Dental y Periodontal: New Condition pide
+   encuentro y valida la condición contra el área y las piezas ausentes (`motivoCondicion`).
+3. **Vitals se dicta con el nombre de la medición:** "Blood pressure 128 over 84", "Temperature 98.6", "Weight 182
+   pounds", "Height 5 feet 9". La respuesta repite el valor con su categoría; la card recién dictada queda marcada.
+4. **ROS/Physical:** "Chest pain positive", "No palpitations", "Musculoskeletal negative", "All negative", "Note …"
+   (va a la última condición nombrada). Un nombre que no es una condición se deja pasar, como cualquier charla.
+5. **Dental assessment:** "Tooth 19", "Add tooth 20", "Teeth 3 to 6", "Upper arch", "Upper right" / "Quadrant 1",
+   "Mouth", "Next tooth", "Clear"; después "Add condition", la condición, descriptores y "Save".
+6. **Periodontal:** "New exam" abre el borrador (Save / Cancel, como en el examen). Se dice la pieza y después tres
+   profundidades por cara, **en el orden en que el chart las dibuja**; pasa sola de vestibular a palatino/lingual y a
+   la pieza que sigue. "Bleeding" (o "Bleeding 1 and 3") y "Mobility 2" van a la cara recién dictada. Al lado del
+   chart, la pieza actual en grande y el Summary del examen. Salir con el borrador abierto lo descarta.
+7. **El chart no se toca en este modo** (`inert`): lo elegido se dice. La barra y la cabecera de la librería (vistas,
+   resaltados) no se muestran.
+8. **"Undo"** deshace lo último dicho en cualquiera de los exámenes (una medición, un resultado, un guardado). Al
+   guardar o cambiar de examen periodontal ya no hay nada que deshacer.
+
+**Comandos nuevos:** Vitals · ROS · Physical · Dental assessment · Periodontal (y sus atajos "dental", "perio").
+Vitals: Blood pressure A over B · Heart rate / Pulse N · Respiration N · Temperature N · SpO2 / Oxygen N · Weight N
+pounds|kilos · Height A feet B | N centimeters · Note … · Clear · Save. ROS/Physical: <condición> positive|negative ·
+No <condición> · <categoría> negative · All negative · Note … · Clear · Save. Dental: lo del punto 5. Periodontal:
+New exam · Save · Cancel · Previous / Next / Latest exam · Maxillary / Mandibular · Tooth N · Next / Previous tooth ·
+Buccal / Palatal / Lingual · tres números · Bleeding [sitios] · No bleeding · Mobility N · Add condition.
+
+**Anomalías y pendientes:**
+
+1. La librería del odontograma no admite dos montadas: **con el modo voz abierto el examen de atrás no se dibuja**
+   (`ClinicalMode`). Lo tipeado sin guardar en ese examen (valores de Vitals, respuestas de ROS, un borrador
+   periodontal) se pierde al entrar al modo.
+2. Los findings de Vitals no existen (son registros de *Vital measures*); en ROS/Physical la lista ya es la
+   pantalla. "Show findings" queda en Extraoral, Intraoral, Dental assessment y Periodontal.
+3. Periodontal por voz carga profundidad, sangrado y movilidad. Margen gingival, furca, placa, KG y GT no se dictan
+   todavía. El chart entero entra en la pantalla pero queda chico: lo que se lee a distancia es la pieza actual.
+4. En Dental assessment no se eligen superficies por voz (la condición se guarda a nivel pieza o grupo) y no se
+   cambia el estado de un finding existente; tampoco se cargan procedimientos.
+5. La prueba `notifications.e2e.ts` ("Today acota la lista…") falla si se corre apenas pasada la medianoche: los
+   datos de ejemplo se arman con la hora. No es de esta tanda.
+
+**A validar con odontólogos:** el orden en que dictan las profundidades (acá, el del chart; hay quien dicta
+distal → mesial según el cuadrante); si prefieren avanzar solos de cara y de pieza o decirlo cada vez; si en ROS
+alcanza con decir la condición o hace falta recorrerlas por categoría ("Next category"); y si en Periodontal conviene
+ver el chart entero o sólo la cara que se está dictando, más grande.
+
+## Voice mode: micrófono real, sin barra de prueba (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "El start encounter y toda la barra de abajo no va porque sería hablado por voz."
+
+1. **Se sacó la barra *Simulated voice*** (campo para tipear, Say, Start encounter y el guion "Next"). En la pantalla
+   no queda ningún control de demo.
+2. **Escucha de verdad:** `voz/useMicrofono.ts` usa el reconocimiento del navegador (Web Speech API, `en-US`,
+   continuo). Lo que va oyendo se ve en vivo en el dock; cada frase entera se ejecuta. El navegador pide permiso de
+   micrófono la primera vez; si corta por silencio, se vuelve a prender solo.
+3. **Lo que no es una orden no queda escrito:** se ve mientras se habla y, si no era una orden, el dock vuelve a
+   "Listening…". Pausado, ni siquiera se muestra.
+4. **"Start encounter" (y "Resume encounter") se dicen.** Responde con el aviso del botón de la cabecera ("The
+   encounter has been updated to In progress."). Cuando una orden falla por falta de encuentro, la primera sugerencia
+   es "Start encounter". Vale de corrido: "Start encounter. Save".
+5. **Sin micrófono:** el dock dice "Microphone blocked · allow it in the browser" (permiso negado) o "Voice
+   recognition isn’t available in this browser" (Firefox, o sin red). No hay forma alternativa de operar el modo.
+6. **Pruebas automáticas:** `?typed` suma un campo para escribir lo dicho (sólo así; lo usan los e2e).
+
+**Anomalías y pendientes:**
+
+1. El reconocimiento es el dictado genérico del navegador, sin vocabulario dental: nombres largos de condiciones o
+   "SpO2" pueden salir mal transcriptos. Acepta "128/84", "98.6°" y "323" por "three two three".
+2. **Privacidad:** en Chrome el audio se manda a los servidores de Google para transcribirlo (en Safari, a Apple).
+   Sirve para el prototipo con datos de ejemplo; con pacientes reales hace falta un servicio de voz con acuerdo de
+   datos de salud. A decidir con el equipo antes de llevarlo a producción.
+3. Web Speech funciona en Chrome, Edge y Safari; no en Firefox. Hay que confirmar el navegador del TV.
+
+**A validar con odontólogos:** qué tan bien toma las órdenes con ruido de consultorio (turbina, aspiración) y con
+barbijo; y si molesta ver en el TV, mientras se habla, lo que se le dice al paciente.
+
+## Voice mode: sólo en Extraoral, Intraoral y Radiographic (2026-12-13)
+
+**Decisión de Julián (2026-12-13), al publicar:** "pondría solo en extra oral, intra oral, radiographic". El modo voz
+se publica en esos tres. Vitals, ROS, Physical, Dental assessment y Periodontal **quedan armados y apagados**: no
+muestran el botón, `?voice=` no los abre y nombrarlos por voz no cambia de examen.
+
+- La lista está en `EXAMENES_VOZ` (`voz/comandos.ts`); para prender otro se lo suma ahí. Lo de las secciones de
+  arriba sobre esos cinco exámenes describe lo que está armado, no lo que se ve hoy.
+- Con sólo estos tres, el examen de atrás se sigue dibujando mientras el modo está abierto (`VOZ_CON_ODONTOGRAMA`):
+  no se pierde lo tipeado sin guardar.
+- El micrófono real, "Start encounter" por voz y la pantalla sin barra de prueba sí se publican.

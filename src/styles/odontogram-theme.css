@@ -897,3 +897,7 @@
   .odonto-embed .perio-tabs-cuerpo { max-height: none; overflow-y: hidden; }
 }
 
+
+/* Modo voz (clinical-mode.md, 2026-12-13): sólo el gráfico; la barra y la cabecera son controles de mouse. */
+[data-voz-chart] .odonto-embed :is(.perio-launch-bar, .chart-header) { display: none; }
+[data-voz-chart] .odonto-embed .perio-tabs-cuerpo { max-height: none; overflow: hidden; }

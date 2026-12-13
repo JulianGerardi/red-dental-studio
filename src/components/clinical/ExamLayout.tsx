@@ -196,6 +196,18 @@ export function noFindingDe(examen?: string, extra?: Partial<Finding>): Finding 
   }
 }
 
+/** El finding de New Condition (Dental assessment y Periodontal): uno por lo elegido en el chart. */
+export function findingDeCondicion(d: CondicionDraft, grupo: AreaElegida['grupo'], examen?: string): Finding {
+  const tooth = !grupo && d.piezas.length === 1 ? d.piezas[0]! : null
+  const lugar = tooth !== null ? `Tooth ${tooth}` : d.chips.join(', ') || 'Mouth'
+  return {
+    id: `F-${Date.now()}`, area: lugar, condition: d.condicion.nombre, descriptor: textoDescriptores(d.descriptors),
+    date: HOY, status: 'Active', tooth, provider: PROFESIONAL_SESION, surfaces: [], notes: '', linked: [], diagnoses: [],
+    examen, kind: 'condition', descriptors: d.descriptors,
+    treatmentArea: tooth !== null ? { tipo: 'Tooth', valor: String(tooth) } : grupo === 'upper' || grupo === 'lower' ? { tipo: 'Arch', valor: grupo === 'upper' ? 'Maxillary' : 'Mandibular' } : grupo?.startsWith('q') ? { tipo: 'Quadrant', valor: lugar } : { tipo: 'Mouth', valor: lugar },
+  }
+}
+
 export function ExamLayout({ findings: conFindings = true, examen, extra, onCondicion, regiones, seleccion, condiciones, sinCondicion, sinNoFinding, soloDelExamen, findingsAlAlto: alAlto, acciones, children }: {
   /** El panel de Findings a la izquierda. Vitals no lo lleva. */
   findings?: boolean
@@ -268,19 +280,10 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
 
   /** New Condition de red.dev: un finding por lo elegido en el chart. */
   function saveCondicion(d: CondicionDraft) {
-    const tooth = !area.grupo && d.piezas.length === 1 ? d.piezas[0]! : null
-    const lugar = tooth !== null ? `Tooth ${tooth}` : d.chips.join(', ') || 'Mouth'
-    setFindings((f) => [
-      {
-        id: `F-${Date.now()}`, area: lugar, condition: d.condicion.nombre, descriptor: textoDescriptores(d.descriptors),
-        date: HOY, status: 'Active', tooth, provider: 'Elena Martinez', surfaces: [], notes: '', linked: [], diagnoses: [],
-        examen, kind: 'condition', descriptors: d.descriptors,
-        treatmentArea: tooth !== null ? { tipo: 'Tooth', valor: String(tooth) } : area.grupo === 'upper' || area.grupo === 'lower' ? { tipo: 'Arch', valor: area.grupo === 'upper' ? 'Maxillary' : 'Mandibular' } : area.grupo?.startsWith('q') ? { tipo: 'Quadrant', valor: lugar } : { tipo: 'Mouth', valor: lugar },
-      },
-      ...f,
-    ])
-    setUltima({ condicion: d.condicion.nombre, actualizado: formatMDY(new Date()), pieza: tooth, examen })
-    aviso.ok(`${d.condicion.nombre} charted on ${lugar.toLowerCase()}.`)
+    const nuevo = findingDeCondicion(d, area.grupo, examen)
+    setFindings((f) => [nuevo, ...f])
+    setUltima({ condicion: d.condicion.nombre, actualizado: formatMDY(new Date()), pieza: nuevo.tooth, examen })
+    aviso.ok(`${d.condicion.nombre} charted on ${nuevo.area.toLowerCase()}.`)
   }
 
   /** Add Procedure / Add Condition. En Extraoral e Intraoral, sin región elegida avisa en vez de abrir. */

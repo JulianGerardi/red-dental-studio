@@ -16,6 +16,9 @@ export function setEstadoEncuentro(v: EstadoEncuentro) {
   oyentes.forEach((f) => f())
 }
 
+/** El estado de ahora, fuera de React. */
+export const estadoEncuentro = () => estado
+
 export function useEstadoEncuentro() {
   const [, redibujar] = useState(0)
   useEffect(() => {

@@ -6,11 +6,9 @@ import { LIENZO_CHART } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Pill } from '@/components/ui/pill'
-import { setEstadoEncuentro } from '@/lib/encuentro'
 import cabezas from '@/assets/extraoral-heads.png'
 import boca from '@/assets/intraoral-mouth.png'
 import { ASPECTO, Placa } from '../RadiographyViewer'
-import { useConEncuentro } from '../AvisoEncuentro'
 import { RegionDiagram } from '../dental/RegionDiagram'
 import { FORMAS_EXTRAORAL } from '../dental/ExtraOralDiagram'
 import { FORMAS_INTRAORAL } from '../dental/IntraOralDiagram'
@@ -18,17 +16,20 @@ import { STATUS_STYLE, type Finding } from '../dental/data'
 import { TONO_ESTADO } from '../dental/DatosHallazgo'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
+import { mayuscula } from './modulos'
+import { ALTO_DOCK, ENTRA, Numero, PANEL } from './piezas'
+import { useMicrofono } from './useMicrofono'
 import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
+import { EscenaVitals, type EstadoVitals } from './vozVitals'
+import { EscenaCondiciones, type EstadoCondiciones } from './vozCondiciones'
+import { EscenaDental } from './vozDental'
+import { EscenaPerio, type EstadoPerio } from './vozPerio'
 
 /* Modo voz de Clinical Mode para un TV: la placa o el gráfico ocupan la pantalla y los controles flotan encima, chicos
-   (propuesta A, Julián 2026-12-12). La pantalla se dibuja a 1920×1080 y se escala al visor. La voz todavía es simulada:
-   la barra de abajo escribe lo que diría el odontólogo. Ver design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
+   (propuesta A, Julián 2026-12-12). La pantalla se dibuja a 1920×1080 y se escala al visor. Escucha por el
+   micrófono del navegador (useMicrofono). Ver design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
 
-const PANEL = 'rounded-2xl bg-surface text-ink shadow-floating ring-1 ring-line'
-const ENTRA = 'motion-safe:animate-[subir_.35s_ease]'
 const SOMBRA_PUNTO = 'shadow-[0_0_0_2px_white,0_2px_8px_rgb(0_0_0/0.5)]'
-/* Lo que ocupan el dock y su margen: la placa entera queda por arriba. */
-const ALTO_DOCK = 154
 const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
   idle: { orbe: 'bg-ink-faint', texto: 'text-ink-medium' },
   listen: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
@@ -40,18 +41,6 @@ const DIAGRAMAS = {
   Intraoral: { titulo: 'Intra oral diagram', imagen: boca, ancho: 3831, alto: 1900, vb: [200, 60, 3380, 1840], formas: FORMAS_INTRAORAL },
   Extraoral: { titulo: 'Extra oral diagram', imagen: cabezas, ancho: 4096, alto: 1283, vb: [100, 210, 3990, 880], formas: FORMAS_EXTRAORAL },
 } as const
-
-/* Lo que diría el odontólogo, paso a paso; cada guion termina pasando al examen siguiente. */
-const GUION: Record<ExamenVoz, string[]> = {
-  Radiographic: ['Go to finding three', 'Mark as treated', 'Add finding', 'F four', 'Five', 'Tooth nineteen, periapical', 'One. Save', 'Let me know if it hurts', 'Undo', 'Intraoral'],
-  Intraoral: ['Select soft palate and left hard palate', 'Add condition', 'Abscess', 'Red. Save', 'Add procedure', 'Extraoral'],
-  Extraoral: ['Select right forehead', 'Add condition', 'Blister', 'Red. Save', 'Add procedure', 'Radiographic'],
-}
-
-/** El número de un finding, de una región o de una opción. */
-function Numero({ n, className, style }: { n: ReactNode; className?: string; style?: CSSProperties }) {
-  return <span style={style} className={cn('flex shrink-0 items-center justify-center rounded-full font-bold', className)}>{n}</span>
-}
 
 function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: string; puntos: PuntoVoz[]; e: EstadoVoz }) {
   const ph = Math.min(H - ALTO_DOCK, (W - 660) / ASPECTO), pw = ph * ASPECTO
@@ -177,12 +166,9 @@ function ListaFindings({ filas, sel, alto }: { filas: { id: string; n: ReactNode
   )
 }
 
-const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-
-export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paciente: string; onSalir: (examen: ExamenVoz) => void }) {
+export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen: ExamenVoz; paciente: string; escrito?: boolean; onSalir: (examen: ExamenVoz) => void }) {
   const voz = useVoz(examen, onSalir)
   const { e, puntos, estudio } = voz
-  const conEncuentro = useConEncuentro()
   const rx = e.examen === 'Radiographic'
 
   /* La pantalla mide 1920×1080 (o más, si el visor no es 16:9) y se escala entera. */
@@ -199,21 +185,17 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
   const k = Math.min(tam.w / 1920, tam.h / 1080) || 1
   const W = tam.w / k, H = tam.h / k
 
-  /* Lo dicho se escribe de a poco, como una transcripción en vivo, y recién entero se ejecuta. */
-  const [dicho, setDicho] = useState({ texto: '', n: 0 })
-  const oyendo = dicho.n < dicho.texto.length
-  const decir = useRef(voz.decir)
-  decir.current = voz.decir
-  useEffect(() => {
-    if (!oyendo) return
-    const t = setTimeout(() => {
-      const n = Math.min(dicho.texto.length, dicho.n + 2)
-      setDicho({ texto: dicho.texto, n })
-      if (n >= dicho.texto.length) decir.current(dicho.texto)
-    }, 45)
-    return () => clearTimeout(t)
-  }, [dicho, oyendo])
-  const hablar = (texto: string) => { if (!oyendo && texto.trim()) setDicho({ texto: texto.trim(), n: 0 }) }
+  /* Lo que el micrófono va oyendo se ve en vivo; entera, cada frase se ejecuta. Si no era una orden, no queda escrita. */
+  const [dicho, setDicho] = useState({ texto: '', vivo: false })
+  const oyendo = dicho.vivo
+  const ahora = useRef({ decir: voz.decir, pausado: e.pausado })
+  ahora.current = { decir: voz.decir, pausado: e.pausado }
+  const alOir = (texto: string, entera: boolean) => {
+    if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return }
+    setDicho({ texto: ahora.current.decir(texto) ? texto : '', vivo: false })
+  }
+  const mic = useMicrofono(!escrito, alOir)
+  const sinMic = !escrito && mic !== 'oyendo'
 
   const raiz = useRef<HTMLDivElement>(null)
   const salir = useRef(onSalir)
@@ -229,19 +211,14 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
     return () => { window.removeEventListener('keydown', tecla); document.body.style.overflow = antes }
   }, [])
 
-  /* El guion de la demo: arranca de nuevo al cambiar de examen. */
-  const [paso, setPaso] = useState(0)
-  useEffect(() => setPaso(0), [e.examen])
-  const guion = GUION[e.examen]
-  const proxima = e.pausado ? 'Start listening' : guion[paso % guion.length]!
-  const [escrito, setEscrito] = useState('')
-  const enviar = (ev: FormEvent) => { ev.preventDefault(); hablar(escrito); setEscrito('') }
+  const [tipeado, setTipeado] = useState('')
+  const enviar = (ev: FormEvent) => { ev.preventDefault(); if (tipeado.trim()) alOir(tipeado.trim(), true); setTipeado('') }
 
-  const tono = oyendo ? 'hear' : e.tono
+  const tono = oyendo ? 'hear' : sinMic ? 'warn' : e.tono
   /* Pausado, o todavía sin nada dicho: la barra dice en qué está el micrófono. */
-  const sinDecir = !oyendo && (e.pausado || !dicho.texto)
+  const sinDecir = !oyendo && (e.pausado || sinMic || !dicho.texto)
   const fl = e.flujo
-  const condicion = fl?.tipo === 'condicion' ? fl : null
+  const condicion = fl?.tipo === 'condicion' ? fl : (e.mod as { flujo?: NuevaCondicion | null } | undefined)?.flujo ?? null
   const elegido = puntos.find((p) => p.id === e.sel)
   const activas = voz.delExamen.filter((f) => ['Active', 'Monitoring', 'In treatment'].includes(f.status)).flatMap((f) => f.area.split(', '))
   const filaDe = (f: Finding, n: number) => ({ id: f.id, n, texto: f.area || mayuscula(f.condition), color: STATUS_STYLE[f.status].dot })
@@ -257,8 +234,11 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
           className={cn('absolute top-0 left-0 origin-top-left overflow-hidden text-ink', rx ? 'bg-black' : LIENZO_CHART)}
           style={{ width: W, height: H, transform: `scale(${k})` }}
         >
-          {rx
-            ? <EscenaRx W={W} H={H} placa={voz.placa} puntos={puntos} e={e} />
+          {rx ? <EscenaRx W={W} H={H} placa={voz.placa} puntos={puntos} e={e} />
+            : e.examen === 'Vitals' ? <EscenaVitals H={H} s={e.mod as EstadoVitals} />
+            : e.examen === 'ROS' || e.examen === 'Physical' ? <EscenaCondiciones key={e.examen} examen={e.examen} s={e.mod as EstadoCondiciones} findings={voz.findings} />
+            : e.examen === 'Dental assessment' ? <EscenaDental W={W} H={H} />
+            : e.examen === 'Periodontal' ? <EscenaPerio W={W} H={H} s={e.mod as EstadoPerio} />
             : <EscenaChart W={W} H={H} examen={e.examen as 'Intraoral' | 'Extraoral'} regiones={voz.regiones} e={e} activas={activas} onRegion={voz.alternarRegion} />}
 
           <div className={cn(PANEL, 'absolute top-10 left-12 flex h-12 items-center gap-3 px-[18px] text-[18px] whitespace-nowrap')}>
@@ -269,7 +249,8 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
             <span className="text-ink-medium">{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
           </div>
           <div className="absolute top-10 right-12 flex gap-3 text-[18px] whitespace-nowrap">
-            {!rx && <p className={cn(PANEL, 'flex h-12 items-center px-[18px] text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
+            {voz.info && <p className={cn(PANEL, 'flex h-12 max-w-[520px] items-center px-[18px] text-ink-medium')}><span className="truncate">{voz.info}</span></p>}
+            {voz.conLista && <p className={cn(PANEL, 'flex h-12 items-center px-[18px] text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
             <button type="button" onClick={() => onSalir(e.examen)} className={cn(PANEL, 'focus-visible:outline-dash-blue flex h-12 items-center gap-2 px-[18px] text-ink-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2')}>
               <X className="size-[18px]" aria-hidden /> Say “Exit voice mode”
             </button>
@@ -312,7 +293,7 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <p className={cn('text-[28px] leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
-                  {sinDecir ? (e.pausado ? 'Paused · say “Start listening” to resume' : 'Listening…') : dicho.texto.slice(0, dicho.n)}
+                  {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : !sinMic ? 'Listening…' : mic === 'bloqueado' ? 'Microphone blocked · allow it in the browser' : 'Voice recognition isn’t available in this browser'}
                   {oyendo && <span className="ml-1 inline-block h-[26px] w-[3px] translate-y-[3px] bg-dash-blue-glow motion-safe:animate-pulse" />}
                 </p>
                 {!oyendo && e.respuesta && (
@@ -327,16 +308,13 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
         </div>
       </div>
 
-      {/* La voz, simulada: no es parte de la pantalla del TV (clinical-mode.md, 2026-12-12). */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-muted px-3 py-2 sm:px-4">
-        <p className="text-[12px] font-semibold text-ink-soft">Simulated voice <span className="font-normal text-ink-muted max-lg:hidden">· prototype controls, not part of the TV screen</span></p>
-        <form onSubmit={enviar} className="flex min-w-[200px] flex-1 items-center gap-2">
-          <Input value={escrito} onChange={(ev) => setEscrito(ev.target.value)} placeholder="Type what you would say" aria-label="Type what you would say" className="h-8 bg-surface" />
-          <Button type="submit" variant="secondary" size="md" disabled={oyendo || !escrito.trim()}>Say</Button>
+      {/* Sólo con ?typed, para las pruebas automáticas: lo dicho se escribe (clinical-mode.md, 2026-12-13). */}
+      {escrito && (
+        <form onSubmit={enviar} className="flex items-center gap-2 border-t border-line bg-surface-muted px-3 py-2">
+          <Input value={tipeado} onChange={(ev) => setTipeado(ev.target.value)} placeholder="Type what you would say" aria-label="Type what you would say" className="h-8 bg-surface" />
+          <Button type="submit" variant="secondary" size="md" disabled={!tipeado.trim()}>Say</Button>
         </form>
-        {!conEncuentro && <Button variant="secondary" size="md" onClick={() => setEstadoEncuentro('enCurso')}>Start encounter</Button>}
-        <Button size="md" disabled={oyendo} onClick={() => { hablar(proxima); if (!e.pausado) setPaso((p) => p + 1) }}>Next: “{proxima}”</Button>
-      </div>
+      )}
     </div>,
     document.body,
   )

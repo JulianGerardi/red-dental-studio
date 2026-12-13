@@ -1,10 +1,10 @@
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 
-/* Modo voz de Clinical Mode (clinical-mode.md, 2026-12-12): la voz es simulada, se escribe lo que diría el odontólogo. */
+/* Modo voz de Clinical Mode (clinical-mode.md, 2026-12-12 y 13): escucha por el micrófono; acá, con ?typed, lo dicho se escribe. */
 
 test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, screen }) => {
-  await app.open('/patients/patient-0001/clinical-mode?tab=Radiographic')
+  await app.open('/patients/patient-0001/clinical-mode?tab=Radiographic&typed=1')
   await screen.getByRole('button', 'Voice mode').first().tap()
 
   const voz = screen.getByRole('dialog', 'Voice mode')
@@ -24,7 +24,8 @@ test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, scre
   // Sin encuentro no se cambia nada, igual que en el examen.
   await decir('Mark as treated')
   await expect(voz.getByText('You cannot perform actions without an active encounter.')).toBeVisible()
-  await voz.getByRole('button', 'Start encounter').tap()
+  await decir('Start encounter')
+  await expect(voz.getByText('The encounter has been updated to In progress.')).toBeVisible()
   await decir('Mark as treated')
   await expect(voz.getByText('Finding 3 is now Treated')).toBeVisible()
   await decir('Undo')
@@ -34,4 +35,42 @@ test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, scre
   await expect(voz.getByText('Intraoral exam')).toBeVisible()
   await decir('Exit voice mode')
   await expect(screen.getByRole('button', 'Voice mode').first()).toBeVisible()
+})
+
+/* El modo voz va sólo en Extraoral, Intraoral y Radiographic (clinical-mode.md, 2026-12-13). */
+test('Voice mode carga una condición en un gráfico, con el encuentro dicho por voz', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=Extraoral&typed=1')
+  await screen.getByRole('button', 'Voice mode').first().tap()
+
+  const voz = screen.getByRole('dialog', 'Voice mode')
+  const decir = async (texto: string) => {
+    await voz.getByPlaceholder('Type what you would say').fill(texto)
+    await voz.getByRole('button', 'Say').tap()
+  }
+  await decir('Select right forehead. Add condition')
+  await expect(voz.getByText('You cannot perform actions without an active encounter.')).toBeVisible()
+  await decir('Start encounter. Add condition. Blister')
+  await expect(voz.getByText('Condition set · add descriptors or save')).toBeVisible()
+  await decir('Red. Save')
+  await expect(voz.getByText('Saved · Right forehead · Blister')).toBeVisible()
+  // Los exámenes sin modo voz no se abren al nombrarlos: se toma como charla.
+  await decir('Vitals')
+  await expect(voz.getByText('Listening…')).toBeVisible()
+})
+
+test('Los demás exámenes no tienen Voice mode', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=Vitals')
+  await expect(screen.getByText(/^Blood pressure$/).first()).toBeVisible()
+  await expect(screen.getByRole('button', 'Voice mode')).toHaveCount(0)
+  await app.open('/patients/patient-0001/clinical-mode?voice=perio')
+  await expect(screen.getByText(/^Mara Otero$/).first()).toBeVisible()
+  await expect(screen.getByRole('dialog', 'Voice mode')).toHaveCount(0)
+})
+
+/* En la pantalla del TV no hay nada para tipear ni botones de demo: todo se dice. */
+test('Voice mode sin ?typed no muestra controles de prueba', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?voice=radiographic')
+  await expect(screen.getByRole('dialog', 'Voice mode')).toBeVisible()
+  await expect(screen.getByPlaceholder('Type what you would say')).toHaveCount(0)
+  await expect(screen.getByText(/Simulated voice/)).toHaveCount(0)
 })
