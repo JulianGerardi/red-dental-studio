@@ -6166,3 +6166,32 @@ salir y con su mismo ancho; la ficha, debajo de la barra de arriba y al mismo bo
 4. Los cinco exámenes apagados (Vitals, ROS, Physical, Dental assessment, Periodontal) siguen con sus pantallas a
    medida: al prenderlos hay que pasarlos por esta misma tabla.
 5. La grilla para marcar un punto (A1…H5 y 1–9) no tiene gemelo: es texto blanco sobre la placa.
+
+## Voice mode: micrófono que no arranca (2026-12-13)
+
+**Aviso de Julián (2026-12-13):** "cuando hablo no reconoce la voz ni nada". El dock quedaba en "Listening…" aunque el
+navegador no estuviera escuchando. No se pudo reproducir con voz real desde la sesión; se corrigieron las causas
+conocidas y ahora el dock dice por qué no escucha.
+
+1. **Si el reconocimiento no arranca en 4 s, se avisa.** "Microphone is off · allow it when the browser asks", con el
+   botón **Turn on microphone** (`ui/button`): algunos navegadores sólo prenden el micrófono desde un toque (pasa al
+   entrar por un link con `?voice=`). El botón también aparece con el permiso negado.
+2. **iPhone y iPad fuera de Safari** (Chrome, el navegador de una app): el reconocimiento figura pero nunca arranca.
+   El dock dice "Voice doesn’t work in this browser · open the page in Safari".
+3. **Safari:** escucha de a una frase (`continuous` apagado) y se vuelve a prender sola; con `continuous` junta todo en
+   una frase que no cierra.
+4. **Frase que el navegador no cierra:** tras 1,5 s sin cambios se da por entera, se ejecuta y el reconocimiento se
+   reinicia.
+5. **Un aviso por causa:** permiso negado, dictado apagado en el dispositivo (`service-not-allowed`), sin micrófono
+   (`audio-capture`), sin servicio de voz (se reintenta) y navegador sin reconocimiento. Textos en `SIN_MIC`
+   (`ModoVoz.tsx`); estados en `useMicrofono.ts`.
+
+**Anomalías y pendientes:**
+
+1. **El botón Turn on microphone es el único control que se toca** en el modo, además de salir: es la salida cuando el
+   navegador exige un toque.
+2. Probado con un reconocedor simulado (cada estado) y con Chrome real y audio sintético (el micrófono prende y detecta
+   voz). **Falta la prueba con una persona hablando** en Chrome de escritorio, Safari de iPad y el navegador del TV.
+3. Android sin probar: ahí `continuous` repite resultados y sin `continuous` suena un pitido en cada reinicio.
+4. Un TV con su navegador propio (Tizen, webOS) no trae reconocimiento de voz ni micrófono: el modo necesita una
+   computadora o tablet conectada al TV, o un servicio de voz propio.

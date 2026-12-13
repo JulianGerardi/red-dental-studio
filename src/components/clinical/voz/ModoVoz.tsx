@@ -20,7 +20,7 @@ import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
 import { mayuscula } from './modulos'
 import { ALTO_DOCK, BARRA, ENTRA, ESCALA_TV, Numero, PANEL } from './piezas'
-import { useMicrofono } from './useMicrofono'
+import { useMicrofono, type EstadoMic } from './useMicrofono'
 import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
 import { EscenaVitals, type EstadoVitals } from './vozVitals'
 import { EscenaCondiciones, type EstadoCondiciones } from './vozCondiciones'
@@ -33,6 +33,16 @@ import { EscenaPerio, type EstadoPerio } from './vozPerio'
 
 const PIN_LISTA = 'size-5 text-[10px] shadow-none ring-0'
 const AL_TV = { zoom: ESCALA_TV }
+/* Por qué no escucha, dicho en el dock (clinical-mode.md, 2026-12-13, micrófono que no arranca). */
+const SIN_MIC: Record<Exclude<EstadoMic, 'oyendo'>, string> = {
+  esperando: 'Microphone is off · allow it when the browser asks',
+  bloqueado: 'Microphone blocked · allow it in the browser',
+  apagado: 'Dictation is off · turn it on in the device settings',
+  sinMicrofono: 'No microphone found · connect one',
+  sinRed: 'Can’t reach the speech service · retrying',
+  soloSafari: 'Voice doesn’t work in this browser · open the page in Safari',
+  sinSoporte: 'Voice isn’t available in this browser · open the page in Chrome or Safari',
+}
 const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
   idle: { orbe: 'bg-ink-faint', texto: 'text-ink-medium' },
   listen: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
@@ -198,7 +208,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
     if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return }
     setDicho({ texto: ahora.current.decir(texto) ? texto : '', vivo: false })
   }
-  const mic = useMicrofono(!escrito, alOir)
+  const { estado: mic, prender } = useMicrofono(!escrito, alOir)
   const sinMic = !escrito && mic !== 'oyendo'
 
   const raiz = useRef<HTMLDivElement>(null)
@@ -291,7 +301,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <p data-voz-dicho className={cn('text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
-                    {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : !sinMic ? 'Listening…' : mic === 'bloqueado' ? 'Microphone blocked · allow it in the browser' : 'Voice recognition isn’t available in this browser'}
+                    {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : mic === 'oyendo' || escrito ? 'Listening…' : SIN_MIC[mic]}
                     {oyendo && <span className="ml-1 inline-block h-4 w-0.5 translate-y-0.5 bg-dash-blue-glow motion-safe:animate-pulse" />}
                   </p>
                   {!oyendo && e.respuesta && (
@@ -302,6 +312,8 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                     </div>
                   )}
                 </div>
+                {/* El navegador a veces sólo prende el micrófono desde un toque. */}
+                {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto shrink-0" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}
               </div>
             </div>
           </div>
