@@ -6,15 +6,20 @@ import { AREA_RX_VACIA, LANDMARKS, type AreaRx } from '../dental/AreaRadiografia
    design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
 
 /* Todos los exámenes de Clinical Mode, en el orden de la botonera (clinical-mode.md, 2026-12-13). */
-export const EXAMENES_VOZ = ['Vitals', 'ROS', 'Physical', 'Extraoral', 'Intraoral', 'Dental assessment', 'Periodontal', 'Radiographic'] as const
-export type ExamenVoz = (typeof EXAMENES_VOZ)[number]
+const EXAMENES_ARMADOS = ['Vitals', 'ROS', 'Physical', 'Extraoral', 'Intraoral', 'Dental assessment', 'Periodontal', 'Radiographic'] as const
+export type ExamenVoz = (typeof EXAMENES_ARMADOS)[number]
+/* Julián (2026-12-13): el modo voz va sólo en estos tres. Los otros cinco quedan armados y apagados: se prenden sumándolos acá (clinical-mode.md). */
+export const EXAMENES_VOZ: readonly ExamenVoz[] = ['Extraoral', 'Intraoral', 'Radiographic']
+/** Con Dental assessment o Periodontal prendidos el examen de atrás no se dibuja: la librería del odontograma no admite dos. */
+export const VOZ_CON_ODONTOGRAMA = EXAMENES_VOZ.some((x) => x === 'Dental assessment' || x === 'Periodontal')
 const OTRO_NOMBRE: Record<string, ExamenVoz> = {
   'review of systems': 'ROS', 'physical exam': 'Physical', dental: 'Dental assessment', perio: 'Periodontal', radiography: 'Radiographic',
 }
 /** "Vitals", "Go to periodontal", "Open dental". */
 export function examenDicho(t: string): ExamenVoz | undefined {
   const nombre = t.replace(/^(go to|open|show) /, '')
-  return EXAMENES_VOZ.find((x) => x.toLowerCase() === nombre) ?? OTRO_NOMBRE[nombre]
+  const examen = EXAMENES_ARMADOS.find((x) => x.toLowerCase() === nombre) ?? OTRO_NOMBRE[nombre]
+  return examen && EXAMENES_VOZ.includes(examen) ? examen : undefined
 }
 
 const UNIDADES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']

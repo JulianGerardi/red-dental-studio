@@ -6092,3 +6092,15 @@ ver el chart entero o sólo la cara que se está dictando, más grande.
 
 **A validar con odontólogos:** qué tan bien toma las órdenes con ruido de consultorio (turbina, aspiración) y con
 barbijo; y si molesta ver en el TV, mientras se habla, lo que se le dice al paciente.
+
+## Voice mode: sólo en Extraoral, Intraoral y Radiographic (2026-12-13)
+
+**Decisión de Julián (2026-12-13), al publicar:** "pondría solo en extra oral, intra oral, radiographic". El modo voz
+se publica en esos tres. Vitals, ROS, Physical, Dental assessment y Periodontal **quedan armados y apagados**: no
+muestran el botón, `?voice=` no los abre y nombrarlos por voz no cambia de examen.
+
+- La lista está en `EXAMENES_VOZ` (`voz/comandos.ts`); para prender otro se lo suma ahí. Lo de las secciones de
+  arriba sobre esos cinco exámenes describe lo que está armado, no lo que se ve hoy.
+- Con sólo estos tres, el examen de atrás se sigue dibujando mientras el modo está abierto (`VOZ_CON_ODONTOGRAMA`):
+  no se pierde lo tipeado sin guardar.
+- El micrófono real, "Start encounter" por voz y la pantalla sin barra de prueba sí se publican.
