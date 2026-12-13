@@ -67,6 +67,31 @@ function Onda({ viva }: { viva: boolean }) {
   )
 }
 
+/* El trazo que recorre la barra mientras escucha: en degradé, del celeste del botón Clinical Mode (tonal) al azul de la
+   app, y detrás su resplandor (clinical-mode.md, 2026-12-13, trazo en degradé). */
+const CAPAS = 24, LARGO = 38
+function Trazo({ resplandor }: { resplandor?: boolean }) {
+  return (
+    <svg aria-hidden className={cn('pointer-events-none absolute inset-0 size-full overflow-visible motion-reduce:hidden', resplandor && 'blur-[7px]')}>
+      {/* Capas que terminan en la misma punta, cada una más corta y más azul: juntas dan el degradé, sin cortes. */}
+      {Array.from({ length: CAPAS }, (_, i) => {
+        const t = i / (CAPAS - 1), largo = LARGO * (1 - i / CAPAS)
+        const color = t < 0.5
+          ? `color-mix(in srgb, var(--color-dash-blue-glow) ${Math.round(t * 200)}%, var(--color-info-line))`
+          : `color-mix(in srgb, var(--color-dash-blue) ${Math.round((t - 0.5) * 200)}%, var(--color-dash-blue-glow))`
+        return (
+          <rect
+            key={i} fill="none" pathLength={100} stroke={color} strokeOpacity={0.16} strokeWidth={resplandor ? 8 : 2.5}
+            strokeLinecap={i === CAPAS - 1 ? 'round' : 'butt'} strokeDasharray={`${largo} ${100 - largo}`}
+            style={{ x: 1, y: 1, width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', rx: 27, '--voz-d0': `${-(LARGO - largo)}px` } as CSSProperties}
+            className="animate-[voz-borde_2.8s_linear_infinite]"
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
 const DIAGRAMAS = {
   Intraoral: { titulo: 'Intra oral diagram', imagen: boca, ancho: 3831, alto: 1900, vb: [200, 60, 3380, 1840], formas: FORMAS_INTRAORAL },
   Extraoral: { titulo: 'Extra oral diagram', imagen: cabezas, ancho: 4096, alto: 1283, vb: [100, 210, 3990, 880], formas: FORMAS_EXTRAORAL },
@@ -310,7 +335,8 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
               {condicion && <TiraCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
               {/* La barra de dictado: una línea, sin sugerencias; el borde corre mientras escucha (clinical-mode.md, 2026-12-13, barra de dictado). */}
               <div className="relative">
-                <div className={cn(PANEL, 'flex h-14 items-center gap-3 rounded-full py-0 pr-4 pl-2.5')}>
+                {escucha && <Trazo resplandor />}
+                <div className={cn(PANEL, 'relative flex h-14 items-center gap-3 rounded-full py-0 pr-4 pl-2.5', escucha && 'motion-reduce:ring-2 motion-reduce:ring-dash-blue/40')}>
                   <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-white transition-colors', COLOR_TONO[tono].orbe)}><Mic className="size-4" aria-hidden /></span>
                   <p data-voz-dicho className={cn('min-w-0 truncate text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
                     {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : escucha ? 'Listening…' : SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>]}
@@ -322,11 +348,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                   {/* El navegador a veces sólo prende el micrófono desde un toque. */}
                   {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto -mr-1.5 shrink-0" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}
                 </div>
-                {escucha && (
-                  <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-                    <rect fill="none" stroke="var(--color-dash-blue)" strokeWidth={2} strokeLinecap="round" pathLength={100} strokeDasharray="24 76" style={{ x: 1, y: 1, width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', rx: 27 } as CSSProperties} className="motion-safe:animate-[voz-borde_2.6s_linear_infinite] motion-reduce:[stroke-dasharray:none] motion-reduce:opacity-40" />
-                  </svg>
-                )}
+                {escucha && <Trazo />}
               </div>
             </div>
           </div>
