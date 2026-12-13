@@ -1,1 +1,1 @@
-claude/voice-mode-rx-pantalla-completa b339731536d2198443274b23795b00a18a5a0065
+claude/voice-mode-rx-pantalla-completa b567a5b1bbadf6c4590d03bc55699ad130917b68
