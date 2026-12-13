@@ -6166,3 +6166,90 @@ salir y con su mismo ancho; la ficha, debajo de la barra de arriba y al mismo bo
 4. Los cinco exámenes apagados (Vitals, ROS, Physical, Dental assessment, Periodontal) siguen con sus pantallas a
    medida: al prenderlos hay que pasarlos por esta misma tabla.
 5. La grilla para marcar un punto (A1…H5 y 1–9) no tiene gemelo: es texto blanco sobre la placa.
+
+## Voice mode: micrófono que no arranca (2026-12-13)
+
+**Aviso de Julián (2026-12-13):** "cuando hablo no reconoce la voz ni nada". El dock quedaba en "Listening…" aunque el
+navegador no estuviera escuchando. No se pudo reproducir con voz real desde la sesión; se corrigieron las causas
+conocidas y ahora el dock dice por qué no escucha.
+
+1. **Si el reconocimiento no arranca en 4 s, se avisa.** "Microphone is off · allow it when the browser asks", con el
+   botón **Turn on microphone** (`ui/button`): algunos navegadores sólo prenden el micrófono desde un toque (pasa al
+   entrar por un link con `?voice=`). El botón también aparece con el permiso negado.
+2. **iPhone y iPad fuera de Safari** (Chrome, el navegador de una app): el reconocimiento figura pero nunca arranca.
+   El dock dice "Voice doesn’t work in this browser · open the page in Safari", también si ahí el navegador devuelve
+   un error.
+3. **Safari:** escucha de a una frase (`continuous` apagado) y se vuelve a prender sola; con `continuous` junta todo en
+   una frase que no cierra.
+4. **Frase que el navegador no cierra:** tras 1,5 s sin cambios se da por entera, se ejecuta y el reconocimiento se
+   reinicia.
+5. **Un aviso por causa:** permiso negado, dictado apagado en el dispositivo (`service-not-allowed`), sin micrófono
+   (`audio-capture`), sin servicio de voz (se reintenta) y navegador sin reconocimiento. Textos en `SIN_MIC`
+   (`ModoVoz.tsx`); estados en `useMicrofono.ts`.
+
+**Anomalías y pendientes:**
+
+1. **El botón Turn on microphone es el único control que se toca** en el modo, además de salir: es la salida cuando el
+   navegador exige un toque.
+2. **Probado en el Chrome de Julián (152, Mac) con audio real, el mismo día.** El permiso del micrófono ya estaba
+   concedido y el reconocimiento arranca. Con cuatro órdenes grabadas pasadas directo al reconocedor
+   (`start(track)` con un `MediaStreamTrackGenerator`, sin parlantes) Chrome devolvió las cuatro y la app las ejecutó:
+   "next image", "go to finding three", "zoom in", "previous image". En una corrida Chrome no cerró la primera frase y
+   la ejecutó el silencio de 1,5 s (decisión 4). Por los parlantes de la misma Mac llega cortado ("go to find…"): es el
+   eco, no sirve como prueba. **Falta la prueba con una persona hablando** (acento, órdenes en castellano: el
+   reconocedor está en `en-US`), Safari de iPad y el navegador del TV.
+3. Android sin probar: ahí `continuous` repite resultados y sin `continuous` suena un pitido en cada reinicio.
+4. Un TV con su navegador propio (Tizen, webOS) no trae reconocimiento de voz ni micrófono: el modo necesita una
+   computadora o tablet conectada al TV, o un servicio de voz propio.
+
+## Voice mode: voz con acento, barra de dictado y placas distintas (2026-12-13)
+
+**Avisos de Julián (2026-12-13):** probando en Chrome de la Mac y hablando en inglés, "no funciona bien". Después, con
+dos videos del dictado de Gemini y de ChatGPT: la barra con ese estilo, más sencilla y "sin esos atajos rápidos";
+mientras escucha, "el stroke del color de la app como pasando por todo el contenedor"; la radiografía "se ve cortada en
+los costados" y tiene que ocupar toda la pantalla; y "radiografías nuevas random de todas las cards".
+
+1. **Órdenes dichas con acento.** Reproducido en su Chrome con voces en castellano leyendo las órdenes en inglés: el
+   reconocedor (`en-US`) devuelve "next emoji", "swimming" o "go to finding tree" y antes no pasaba nada. Ahora:
+   - se piden cuatro versiones de lo oído (`maxAlternatives`) y se prueba cada una (`decir(texto, otras)` en `useVoz.ts`);
+     si la primera sólo da un aviso, antes se prueban las otras;
+   - `parecida()` (`comandos.ts`) lleva lo oído a la orden a la que se parece, escrita ("next images") o por sonido
+     ("next emoji" → "next image", "swimming" → "zoom in", "go to Indian tree" → "go to finding three"): sin vocales,
+     `d` y `t` iguales, igual si es corta y con una o dos letras de diferencia si es larga, nunca cambiando las dos
+     primeras. En Radiographic también valen "go to finding N" e "image N" del momento. Dictando un finding no se adivina;
+   - números mal oídos (`SUENA`): "tree" y "free" son 3, "to" es 2, "for" es 4…; también "finding number 3" y "go to image 2".
+2. **Aviso de lo que no se entendió.** Dos a cuatro palabras que no son una orden: "Didn’t catch “…” · say it again"
+   (tono de aviso). Más largo se toma como charla y no se muestra, como antes.
+3. **Barra de dictado** (reemplaza el dock de dos líneas): una píldora de una línea (`PANEL` con `rounded-full`), con el
+   micrófono, lo que se oye o "Listening…", una onda (`Onda`: puntos en reposo, barras mientras llegan palabras) y, a la
+   derecha, la respuesta con el color de su tono. **Sin sugerencias** ("You can say" y sus chips ya no se muestran;
+   `tips` sigue en `useVoz` por si vuelven). Mientras escucha, un trazo recorre el borde (`Trazo` + `voz-borde`).
+   **Trazo en degradé con resplandor** (pedido de Julián, 2026-12-13: "en degradé y con sombra del mismo color que la
+   línea", sumando "el color que tiene el Clinical Mode el botón"): la cola arranca en el celeste del botón Clinical
+   Mode (`tonal`: `info-line`), pasa por `dash-blue-glow` y termina en `dash-blue` en la punta. Son 30 `rect` SVG con
+   `pathLength`, uno dentro del otro, cada uno más corto y más azul (un `stroke` no admite degradé a lo largo del
+   recorrido). **Se desvanece en las dos puntas** (pedido de Julián, 2026-12-13: "que no corte tan brusco… más en
+   degradé al final y al principio"): cola larga (`COLA`) y frente más corto (`PUNTA`), sin extremo redondeado; una copia más gruesa y desenfocada detrás de la barra hace de sombra del mismo color. Con movimiento
+   reducido no hay trazo: queda un anillo `dash-blue` quieto.
+4. **Placas distintas, enteras y a 16:9.** Cada placa de ejemplo tiene su imagen (`src/assets/rx/<id>.jpg` y
+   `chicas/`): seis panorámicas, dos bitewing, tres periapicales, una cefalométrica y una oclusal. `ASPECTO` pasa de
+   760/558 a 16/9: el visor de la app y el modo voz muestran la placa entera, sin recortar los costados, y en un TV
+   16:9 el modo voz la muestra a pantalla completa. Los puntos de los findings de ejemplo se reubicaron sobre las
+   imágenes nuevas (`ExamLayout.tsx`). Se fue `assets/panoramic.ts` y el filtro por id.
+
+**Anomalías y pendientes:**
+
+1. **El visor se aparta del Figma** (4106:202592, marco 760×558 con la panorámica recortada): ahora es 16:9.
+2. **Las imágenes son sintéticas**, generadas con Magnific (cuenta de Julián, 13 imágenes): sirven de ejemplo, no son
+   radiografías de pacientes ni tienen valor clínico.
+3. **El parecido por sonido puede tomar charla corta por una orden** ("someone" → "zoom in", "the finding" → "add
+   finding", "next time" → "next image"). Se eligió porque sin palabra de activación no hay otra forma de tolerar el
+   acento con el reconocedor del navegador. A validar con odontólogos hablando durante una consulta real.
+4. **El aviso "Didn’t catch"** es texto nuevo en la app y muestra charla corta en la pantalla: espera el ok de Julián.
+5. La onda no mide el volumen del micrófono: se mueve cuando llegan palabras del reconocedor. Medirlo pide abrir el
+   micrófono por segunda vez, que en iPhone corta el reconocimiento.
+6. Sin probar con una persona: las voces de prueba son sintéticas (dos con acento ejecutaron la mayoría de las órdenes,
+   una tercera muy distorsionada casi ninguna). Mejor salida a futuro: reconocimiento en el dispositivo con frases
+   esperadas (`processLocally` + `phrases`, Chrome 140+ de escritorio; pide bajar un paquete de idioma) o un servicio
+   de voz propio.
+7. El build de una sola página (Artifact) ahora embebe 3,6 MB de placas.
