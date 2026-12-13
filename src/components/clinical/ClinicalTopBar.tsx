@@ -387,7 +387,7 @@ export function ClinicalTopBar({
   return (
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
-    <div className="relative flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-3 min-[1420px]:flex-nowrap">
+    <div className="relative flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-3 min-[1420px]:flex-nowrap letra-grande:flex-wrap">
       {/* Tablet: Exit en un botón de ícono y el paciente con sus constantes en dos líneas; la barra entra en una fila
           (clinical-mode.md, 2026-12-09). */}
       {tablet || movil ? (

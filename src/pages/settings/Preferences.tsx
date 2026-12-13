@@ -1,25 +1,14 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { PADDING_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
 import { useTema, type Tema } from '@/lib/tema'
 import { RadioMark } from '@/components/ui/radio-mark'
+import { moverConFlechas } from '@/lib/flechasRadio'
 
 /* Settings → Preferences (red.dev: Account Preferences). El tema de quien usa la app: se aplica al elegir, sin Save, como
    en red.dev. Una card con una fila por sección: a la izquierda qué es, a la derecha las opciones.
    Ver design-reference/figma/modulos/preferences.md (2026-11-26). */
-
-/* Flechas para moverse entre las opciones, como un radiogroup nativo. */
-function moverConFlechas(e: KeyboardEvent<HTMLDivElement>) {
-  const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')]
-  const i = radios.indexOf(document.activeElement as HTMLButtonElement)
-  const paso = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-  if (i < 0 || !paso) return
-  e.preventDefault()
-  const sig = radios[(i + paso + radios.length) % radios.length]
-  sig.focus()
-  sig.click()
-}
 
 function Punto({ on }: { on: boolean }) {
   return (

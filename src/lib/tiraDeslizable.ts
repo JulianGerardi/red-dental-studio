@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Tira con scroll de costado (pestañas que no entran): marca de qué lado hay más para el degradé de `.tira-desliza`
    (index.css) y centra la activa al cambiar. Ver design-reference/figma/README.md, Responsive · tablet (2026-12-09). */
@@ -31,7 +32,7 @@ export function useTiraDeslizable(ref: RefObject<HTMLElement | null>, activa: st
     primera.current = false
     if (!el || !elegida || el.scrollWidth <= el.clientWidth) return
     const izq = elegida.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
-    const quieto = inicio || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const quieto = inicio || sinMovimiento()
     el.scrollTo({ left: Math.max(0, izq + elegida.offsetWidth / 2 - el.clientWidth / 2), behavior: quieto ? 'auto' : 'smooth' })
   }, [ref, activa, clave])
 }

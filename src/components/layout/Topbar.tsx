@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   BellDot, ChevronDown,
@@ -21,6 +22,8 @@ import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import { inicialesDe, nombreDe, usePerfil } from '@/data/perfil'
+import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
+import { ConNombre } from '@/components/ui/tooltip'
 
 /* Botón de ícono del Topbar (la campana): 28 con mouse, 40 con dedo. */
 const BOTON_TOPBAR = 'relative flex shrink-0 items-center justify-center rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink pointer-coarse:p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
@@ -41,6 +44,7 @@ export function Topbar({
   onAbrirNotificacion?: (id: string) => void
   onMarcarTodasLeidas?: () => void
 }) {
+  const [accesibilidad, setAccesibilidad] = useState(false)
   return (
     <header className="h-16 shrink-0 bg-surface sm:pr-6">
       {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
@@ -59,8 +63,15 @@ export function Topbar({
         <span className="hidden shrink-0 md:block">
           <LocationSelector />
         </span>
+        {/* Panel Accessibility, al lado de la campana (accesibilidad.md, regla 27). */}
+        <ConNombre nombre="Accessibility">
+          <button type="button" aria-label="Accessibility" aria-haspopup="dialog" onClick={() => setAccesibilidad(true)} className={BOTON_TOPBAR}>
+            <IconoAccesibilidad className="size-5" />
+          </button>
+        </ConNombre>
         <Campana items={notificaciones} ocultas={ocultasDelBanner} onVolverAlBanner={onVolverAlBanner} onAbrir={onAbrirNotificacion} onMarcarTodasLeidas={onMarcarTodasLeidas} />
       </div>
+      <PanelAccesibilidad open={accesibilidad} onClose={() => setAccesibilidad(false)} />
 
       </div>
 

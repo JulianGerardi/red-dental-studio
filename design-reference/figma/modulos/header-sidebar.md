@@ -8,6 +8,15 @@
 - Historias de abril: CON-2933
   ([Jira](https://confidetally.atlassian.net/issues?jql=key%20in%20%28CON-2933%29%20ORDER%20BY%20key%20ASC))
 
+## Botón Accessibility en el Topbar (2026-12-13)
+
+Sin historia de Jira. Julián pidió sumar el panel de accesibilidad de asteroidtechs.com con el diseño de Confidentally.
+Va como botón de ícono al lado de la campana (`BOTON_TOPBAR`, con su nombre en tooltip) y no como burbuja flotante: la
+app ya tiene dos flotantes (Patients y Confibot) y una tercera taparía contenido. En celular queda en la barra de
+arriba, entre la sede y la campana. Abre el drawer *Accessibility*; el detalle está en
+`design-reference/accesibilidad.md` (regla 27). Clinical Mode y el modo voz respetan los ajustes pero no tienen el
+botón en su barra.
+
 ## Header y Sidebar (2026-08-25, segunda pasada)
 
 Nodos: Sidebar `3605:56447` · Header Secretary `3636:57489` · Header Provider

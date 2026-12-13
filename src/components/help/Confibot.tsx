@@ -7,6 +7,7 @@ import { altoSinPisar, useArrastrable, type Posicion, type RectFlotante } from '
 import { ConNombre, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
 import { Button } from '@/components/ui/button'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Tamaño del botón cerrado (círculo): con esto alcanza para clampear el arrastre. */
 const ANCHO_CERRADO = 44
@@ -268,7 +269,7 @@ export function Confibot({
     clearTimeout(espera.current)
     if (pendiente.current) setHistorial((h) => [...h, pendiente.current!])
     const respuesta = buscarRespuesta(q)
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (sinMovimiento()) {
       setHistorial((h) => [...h, { de: 'user', texto: q }, respuesta])
       return
     }

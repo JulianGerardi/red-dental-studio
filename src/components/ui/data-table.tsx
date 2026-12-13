@@ -18,6 +18,7 @@ import { InfoTip } from '@/components/ui/info-tip'
 import { ROTULO_DATO, TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO, TOQUE_LINEA } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
 import { useContenidoColumnas } from '@/lib/columnasParejas'
+import { ESCALAS, useAjustes } from '@/lib/accesibilidad'
 
 /* Tabla estándar de la app: la misma anatomía que Patients, Team, Accounts y
    Documents -caja con borde, encabezado gris, filas con divisor, pie con
@@ -83,7 +84,7 @@ const GAP = 12
 const PADDING = 32
 
 export function DataTable<T>({
-  columns, rows, rowKey, rowLabel, selectable, rowActions, rowActionsLoad, onRowClick, rowDetail, defaultExpanded, reorder,
+  columns: columnasBase, rows, rowKey, rowLabel, selectable, rowActions, rowActionsLoad, onRowClick, rowDetail, defaultExpanded, reorder,
   search, filter, columnPicker, hiddenColumns, resizable, actions, toolbarStart,
   llenar, pageSize: pageSizeInicial = 10, pageSizeOptions = FILAS_POR_PAGINA,
   density = 'regular', selected, onSelectedChange,
@@ -145,6 +146,10 @@ export function DataTable<T>({
   /** Filas que no se pueden elegir ni accionar: se ven atenuadas. */
   isRowDisabled?: (row: T) => boolean
 }) {
+  /* La letra agrandada ensancha las columnas en la misma proporción: si no, el texto pisa a la de al lado. En celular
+     no hay columnas, son cards (accesibilidad.md, regla 27). */
+  const escala = useMedia('(max-width: 767px)') ? 1 : ESCALAS[useAjustes().texto]
+  const columns = useMemo(() => (escala === 1 ? columnasBase : columnasBase.map((c) => (c.width ? { ...c, width: Math.round(c.width * escala) } : c))), [columnasBase, escala])
   const [pageSize, setPageSize] = useState(pageSizeInicial)
   const [pagina, setPagina] = useState(() => {
     const i = defaultExpanded?.length ? rows.findIndex((r) => rowKey(r) === defaultExpanded[0]) : -1
@@ -212,11 +217,17 @@ export function DataTable<T>({
   const contenido = useContenidoColumnas(tabla)
   /* Lo que ocupan juntas las columnas de datos, para repartir el sobrante entre los huecos (abajo). */
   const [zona, setZona] = useState(0)
+  /* Con la letra agrandada el reparto y la medida pueden perseguirse: tras unas vueltas seguidas se queda con la última
+     (accesibilidad.md, regla 27). */
+  const vueltas = useRef(0)
   const medirZona = () => {
     const w = [...(tabla.current?.querySelectorAll<HTMLElement>('[role="columnheader"][data-col]') ?? [])].reduce((a, el) => a + el.getBoundingClientRect().width, 0)
-    setZona((p) => (Math.abs(p - w) > 1 ? w : p))
+    if (Math.abs(zona - w) <= 1 || vueltas.current > 8) return
+    vueltas.current++
+    setZona(w)
   }
   useLayoutEffect(medirZona)
+  useEffect(() => { const t = window.setTimeout(() => { vueltas.current = 0 }, 250); return () => window.clearTimeout(t) })
   useLayoutEffect(() => {
     if (!tabla.current) return
     const ro = new ResizeObserver(medirZona)

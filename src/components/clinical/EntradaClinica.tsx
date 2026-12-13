@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Entrada a Clinical mode (Dots): una grilla de puntos donde dos manchas de luz azul se mueven y agrandan los puntos que pasan por debajo (la
    referencia que pasó Julián), con el texto y el porcentaje al centro; se ve la primera vez de la sesión y se desmonta. Canvas: ~5.000 puntos por cuadro (opción B, puntos finos). Ver README de
@@ -11,7 +12,7 @@ const DURACION = 3100
 const VISTA = 'entrada-clinica-vista'
 export function EntradaClinica() {
   // Sólo la primera vez de la sesión (README de figma, movimiento, punto 29).
-  const [activa, setActiva] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem(VISTA))
+  const [activa, setActiva] = useState(() => !sinMovimiento() && !sessionStorage.getItem(VISTA))
   const lienzo = useRef<HTMLCanvasElement>(null)
   const porcentaje = useRef<HTMLSpanElement>(null)
   const [segundo, setSegundo] = useState(false)

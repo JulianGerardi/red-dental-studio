@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { sinEstilosEnDientes } from './vite.dientes.ts'
+import { escalaTexto } from './vite.escala-texto.ts'
 
 const fuentesPdfStub = new URL('./src/lib/pdf-font-stubs.ts', import.meta.url).pathname
 
@@ -10,6 +11,7 @@ const fuentesPdfStub = new URL('./src/lib/pdf-font-stubs.ts', import.meta.url).p
    sandboxeado con origen opaco, que es donde corre el artifact. */
 export default defineConfig({
   plugins: [react(), tailwindcss(), sinEstilosEnDientes()],
+  css: { postcss: { plugins: [escalaTexto()] } },
   /* En dev las dependencias se pre-empaquetan aparte: ahí también. */
   optimizeDeps: { rolldownOptions: { plugins: [sinEstilosEnDientes()] } },
   resolve: {

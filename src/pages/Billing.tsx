@@ -28,6 +28,7 @@ import { usePermiso } from '@/lib/permisos'
 import { AccionesLedger } from '@/pages/patients/Ledger'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/avatar'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Figma 4481:9881 "Billing". Ver design-reference/figma/modulos/billing.md.
    Las 4 pantallas del frame son estados de una sola vista: vacía, poblada,
@@ -408,7 +409,7 @@ export default function Billing({ inicial }: {
   useEffect(() => {
     if (!subir.current) return
     subir.current = false
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const quieto = sinMovimiento()
     refElegido.current?.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' })
   }, [seleccionado])
 
