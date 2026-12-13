@@ -89,6 +89,41 @@ menú ya es un ítem.
     en escritorio (28/32/36) y la clase `toque-celular` (en `index.css`, ya puesta en `ui/button`, `ui/tabs` y
     `ui/filter-menu`) les suma 4 px invisibles arriba y abajo. Un control propio que se toca lleva esa clase.
 
+## Panel Accessibility (2026-12-13)
+
+Sin historia de Jira (se buscó *accessibility*, *WCAG*, *contrast* y *font size* en `CON`). Lo pidió Julián con una
+grabación del panel de asteroidtechs.com: las mismas ayudas, armadas con las piezas de Confidentally.
+
+27. **El panel no reemplaza las reglas de arriba: suma ajustes de cada persona.** Botón con el ícono `Accessibility`
+    al lado de la campana (`layout/Topbar`) y arriba a la derecha del login; abre el drawer *Accessibility*
+    (`components/accesibilidad/PanelAccesibilidad.tsx`). Todo se aplica al tocarlo, sin Save, como el tema de
+    Preferences; se guarda en el navegador (`preferences:accessibility`) hasta que haya backend. `lib/accesibilidad.ts`
+    lee, guarda y pone las clases en `<html>`; `main.tsx` las aplica antes de pintar.
+    - **Text size** (Default, Large 115 %, Extra large 130 %): crece sólo la letra. `vite.escala-texto.ts` (PostCSS)
+      multiplica cada `font-size` fijo por `--escala-texto`; las medidas de los controles no cambian, así no se
+      rompen los anchos. Un tamaño puesto con `style={{ fontSize }}` no escala: usar clases.
+      `ui/data-table` ensancha sus columnas en la misma proporción (si no entra, scrollea dentro de su caja, como
+      siempre). Una fila armada para un ancho fijo usa la variante `letra-grande:` para bajar de renglón (la barra de
+      Clinical Mode). Auditado en 63 rutas a 1440, 1280, 820 y 390 px con Extra large: 0 pantallas desbordan.
+    - **High contrast** (`.contraste`): texto a 7:1, bordes sólidos, links subrayados y foco con halo amarillo. Los
+      valores claros son los del portal del paciente; en oscuro suben texto y líneas con los grises que ya hay. Sin
+      elegir nada sigue al "Aumentar contraste" del dispositivo (`prefers-contrast: more`).
+    - **Grayscale** (`.gris`): `filter` en `<html>`, que no rompe lo `fixed`.
+    - **Underline links** (`.subrayar-links`): los `a[href]` y los botones que se leen como link (`variant="link"`),
+      en el contenido; no el menú ni las pestañas.
+    - **Reduce motion** (`.sin-movimiento`): corta animaciones y transiciones por CSS. Las hechas en JS preguntan
+      `sinMovimiento()` (dispositivo o panel) en vez de `matchMedia('(prefers-reduced-motion: reduce)')`.
+    - **Text reader**: lee en voz alta (Web Speech API, sin servicio externo) lo que se señala con el mouse, se
+      enfoca con el teclado o se toca; lo que está leyendo lleva `data-leyendo` (borde azul). Sin soporte en el
+      navegador, la fila queda apagada con *Not available in this browser.*
+    - **Reset** vuelve todo a como venía. Filas = el switch entero (patrón de *Dark mode* en el menú de cuenta);
+      tamaños = cards con punto (patrón de *Theme* en Preferences, flechas con `lib/flechasRadio`).
+    - **Lo que no se trajo de la referencia y por qué:** *Compatibilidad con lectores de pantalla* y *con teclado*
+      (la app ya lo cumple siempre: un switch que no hace nada sería mentira), *Teclado virtual* y *Control por voz*
+      (no hay pieza ni pedido), *Declaración de accesibilidad* (no existe el texto: lo tiene que dar Confidentally).
+    - **A validar:** las voces del Text reader cambian según el navegador y el dispositivo; Extra large corta más
+      textos largos (puntos suspensivos) en tablas y cards angostas; el foco amarillo es el único color nuevo.
+
 ## Excepción documentada: tamaño de objetivo en la grilla periodontal
 
 Los inputs de sondaje (≈16 px de alto), los botones de placa (16 px) y los de furcación (15.7 × 20 px) no llegan a

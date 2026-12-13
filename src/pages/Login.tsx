@@ -13,6 +13,8 @@ import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { DetalleMovimiento } from '@/components/patients/ledger/LedgerRowDetail'
 import { MOVIMIENTOS, conSaldo, moneda } from '@/data/ledger'
 import logoColor from '@/assets/logo-horizontal-color.png'
+import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
+import { ConNombre } from '@/components/ui/tooltip'
 
 /* Figma 3749:72258. El panel izquierdo muestra el Dashboard real y un aviso por slide sobre el fondo Celeste: ver
    design-reference/figma/modulos/login.md ("Video: tres direcciones" y "A: ritmo y fondos"). */
@@ -117,6 +119,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [clave, setClave] = useState('')
   const [slide, setSlide] = useState(0)
+  const [accesibilidad, setAccesibilidad] = useState(false)
 
   useEffect(() => {
     const id = setInterval(() => setSlide((s) => (s + 1) % PITCH.length), RITMO)
@@ -167,7 +170,14 @@ export default function Login() {
         <MarcaConfidentally className="relative mt-8 shrink-0" />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
+      <div className="relative flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
+        {/* Antes de entrar también: quien necesita la letra grande la necesita para escribir su mail (accesibilidad.md, regla 27). */}
+        <span className="absolute top-4 right-4">
+          <ConNombre nombre="Accessibility" side="left">
+            <Button variant="secondary" size="lg" iconOnly aria-label="Accessibility" aria-haspopup="dialog" onClick={() => setAccesibilidad(true)}><IconoAccesibilidad /></Button>
+          </ConNombre>
+        </span>
+        <PanelAccesibilidad open={accesibilidad} onClose={() => setAccesibilidad(false)} />
         <form
           onSubmit={(e) => { e.preventDefault(); navigate('/') }}
           className="flex w-full max-w-[392px] flex-col"
