@@ -6226,9 +6226,10 @@ los costados" y tiene que ocupar toda la pantalla; y "radiografías nuevas rando
    `tips` sigue en `useVoz` por si vuelven). Mientras escucha, un trazo recorre el borde (`Trazo` + `voz-borde`).
    **Trazo en degradé con resplandor** (pedido de Julián, 2026-12-13: "en degradé y con sombra del mismo color que la
    línea", sumando "el color que tiene el Clinical Mode el botón"): la cola arranca en el celeste del botón Clinical
-   Mode (`tonal`: `info-line`), pasa por `dash-blue-glow` y termina en `dash-blue` en la punta. Son 24 `rect` SVG con
-   `pathLength` que terminan en la misma punta, cada uno más corto y más azul (un `stroke` no admite degradé a lo largo
-   del recorrido); una copia más gruesa y desenfocada detrás de la barra hace de sombra del mismo color. Con movimiento
+   Mode (`tonal`: `info-line`), pasa por `dash-blue-glow` y termina en `dash-blue` en la punta. Son 30 `rect` SVG con
+   `pathLength`, uno dentro del otro, cada uno más corto y más azul (un `stroke` no admite degradé a lo largo del
+   recorrido). **Se desvanece en las dos puntas** (pedido de Julián, 2026-12-13: "que no corte tan brusco… más en
+   degradé al final y al principio"): cola larga (`COLA`) y frente más corto (`PUNTA`), sin extremo redondeado; una copia más gruesa y desenfocada detrás de la barra hace de sombra del mismo color. Con movimiento
    reducido no hay trazo: queda un anillo `dash-blue` quieto.
 4. **Placas distintas, enteras y a 16:9.** Cada placa de ejemplo tiene su imagen (`src/assets/rx/<id>.jpg` y
    `chicas/`): seis panorámicas, dos bitewing, tres periapicales, una cefalométrica y una oclusal. `ASPECTO` pasa de

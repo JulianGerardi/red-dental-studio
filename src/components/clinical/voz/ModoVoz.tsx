@@ -69,21 +69,21 @@ function Onda({ viva }: { viva: boolean }) {
 
 /* El trazo que recorre la barra mientras escucha: en degradé, del celeste del botón Clinical Mode (tonal) al azul de la
    app, y detrás su resplandor (clinical-mode.md, 2026-12-13, trazo en degradé). */
-const CAPAS = 24, LARGO = 38
+const CAPAS = 30, LARGO = 50, COLA = 30, PUNTA = 14
 function Trazo({ resplandor }: { resplandor?: boolean }) {
   return (
     <svg aria-hidden className={cn('pointer-events-none absolute inset-0 size-full overflow-visible motion-reduce:hidden', resplandor && 'blur-[7px]')}>
-      {/* Capas que terminan en la misma punta, cada una más corta y más azul: juntas dan el degradé, sin cortes. */}
+      {/* Capas una dentro de otra, cada una más corta y más azul: se desvanece en las dos puntas, sin cortes. */}
       {Array.from({ length: CAPAS }, (_, i) => {
-        const t = i / (CAPAS - 1), largo = LARGO * (1 - i / CAPAS)
+        const t = i / (CAPAS - 1), atras = COLA * t, largo = LARGO - atras - PUNTA * t
         const color = t < 0.5
           ? `color-mix(in srgb, var(--color-dash-blue-glow) ${Math.round(t * 200)}%, var(--color-info-line))`
           : `color-mix(in srgb, var(--color-dash-blue) ${Math.round((t - 0.5) * 200)}%, var(--color-dash-blue-glow))`
         return (
           <rect
-            key={i} fill="none" pathLength={100} stroke={color} strokeOpacity={0.16} strokeWidth={resplandor ? 8 : 2.5}
-            strokeLinecap={i === CAPAS - 1 ? 'round' : 'butt'} strokeDasharray={`${largo} ${100 - largo}`}
-            style={{ x: 1, y: 1, width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', rx: 27, '--voz-d0': `${-(LARGO - largo)}px` } as CSSProperties}
+            key={i} fill="none" pathLength={100} stroke={color} strokeOpacity={0.12} strokeWidth={resplandor ? 8 : 2.5}
+            strokeDasharray={`${largo} ${100 - largo}`}
+            style={{ x: 1, y: 1, width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', rx: 27, '--voz-d0': `${-atras}px` } as CSSProperties}
             className="animate-[voz-borde_2.8s_linear_infinite]"
           />
         )
