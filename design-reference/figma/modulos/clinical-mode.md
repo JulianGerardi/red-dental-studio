@@ -5963,8 +5963,9 @@ tres exámenes (desde tablet; en celular no aparece) o con `?voice=radiographic|
    pantallas menores. Escala nueva, sólo de este modo: textos de 16 a 28 px, puntos de 40 px. No está en el design
    system; queda propuesta hasta que Julián la apruebe (los colores, sombras y radios sí son los tokens de siempre).
 2. **Fondo negro sólo en Radiographic** (la placa); los gráficos van sobre el lienzo punteado de siempre.
-3. **Frase de activación "Hey Confi".** Dormido no escucha nada; "Stop listening" lo duerme. Micrófono cercano: el
-   modo no cambia de pantalla según quién hable.
+3. **Escucha siempre, sin frase de activación** (pedido de Julián, 2026-12-12: "que hable y sea automático"). Entrar
+   al modo ya es prender el micrófono. "Stop listening" lo pausa y "Start listening" lo reanuda; pausado no hace
+   nada más. Micrófono cercano: el modo no cambia de pantalla según quién hable.
 4. **Comandos en inglés**, como los textos de la app. Cada respuesta muestra qué se puede decir ahora.
 5. **Lo que se toca es lo de la app:** los findings son los del examen (`useFindingsPaciente`), no una copia. Lo
    guardado por voz aparece en el examen al salir y viceversa.
@@ -5974,11 +5975,12 @@ tres exámenes (desde tablet; en celular no aparece) o con `?voice=radiographic|
 7. **Marcar un punto sin mouse:** "Add finding" abre una grilla de 8×5 ("F four") y después una de 3×3 dentro del
    cuadro ("Five"). New Condition sigue los pasos del drawer (Area · Condition · Descriptors) en una tira.
 8. **Si hay varias condiciones posibles**, se numeran (hasta cuatro) y se elige con el número.
-9. **Los cambios de estado no piden confirmación**; se deshacen con "Undo", que dice qué deshizo. Lo que no se
-   entiende no cambia nada y lo dice.
+9. **Los cambios de estado no piden confirmación**; se deshacen con "Undo", que dice qué deshizo. Lo que no es
+   una orden se deja pasar sin aviso (en la consulta se habla con el paciente); sólo avisa cuando el modo hizo una
+   pregunta (área, condición, cuadro) y la respuesta no sirve.
 10. **Regiones con número:** en los gráficos cada región lleva su número y se elige por nombre o por número.
 
-**Comandos:** Hey Confi · Stop listening · Exit voice mode · Help · Undo · Cancel · Radiographic / Intraoral /
+**Comandos:** Stop listening · Start listening · Exit voice mode · Help · Undo · Cancel · Radiographic / Intraoral /
 Extraoral. En la placa: Go to finding N · Next / Previous finding · Next / Previous image · Image N · Zoom in / out ·
 Fit · Add finding · Mark as treated · Monitor · Refer · Reactivate (y el resto de las acciones manuales). En los
 gráficos: Select / Deselect <región o número> · Clear · Add condition · Show / Hide findings. Al cargar: el área
@@ -5995,6 +5997,7 @@ gráficos: Select / Deselect <región o número> · Clear · Add condition · Sh
    encuentro. No es parte de la pantalla del TV y se va cuando haya reconocimiento real.
 6. En un celular en vertical la pantalla queda muy chica: el modo es para TV, tablet o el teléfono acostado.
 
-**A validar con odontólogos:** si la frase de activación molesta al repetirla en una consulta larga; si la grilla en
+**A validar con odontólogos:** si al escuchar siempre alguna frase de la charla con el paciente dispara una orden
+sin querer (las órdenes son frases exactas; un número suelto en un gráfico elige esa región); si la grilla en
 dos pasos alcanza para marcar con precisión; si los tamaños se leen a la distancia real del sillón al TV; y si
 cambiar un estado sin confirmación (con Undo) da confianza.
