@@ -6177,7 +6177,8 @@ conocidas y ahora el dock dice por qué no escucha.
    botón **Turn on microphone** (`ui/button`): algunos navegadores sólo prenden el micrófono desde un toque (pasa al
    entrar por un link con `?voice=`). El botón también aparece con el permiso negado.
 2. **iPhone y iPad fuera de Safari** (Chrome, el navegador de una app): el reconocimiento figura pero nunca arranca.
-   El dock dice "Voice doesn’t work in this browser · open the page in Safari".
+   El dock dice "Voice doesn’t work in this browser · open the page in Safari", también si ahí el navegador devuelve
+   un error.
 3. **Safari:** escucha de a una frase (`continuous` apagado) y se vuelve a prender sola; con `continuous` junta todo en
    una frase que no cierra.
 4. **Frase que el navegador no cierra:** tras 1,5 s sin cambios se da por entera, se ejecuta y el reconocimiento se
@@ -6190,8 +6191,13 @@ conocidas y ahora el dock dice por qué no escucha.
 
 1. **El botón Turn on microphone es el único control que se toca** en el modo, además de salir: es la salida cuando el
    navegador exige un toque.
-2. Probado con un reconocedor simulado (cada estado) y con Chrome real y audio sintético (el micrófono prende y detecta
-   voz). **Falta la prueba con una persona hablando** en Chrome de escritorio, Safari de iPad y el navegador del TV.
+2. **Probado en el Chrome de Julián (152, Mac) con audio real, el mismo día.** El permiso del micrófono ya estaba
+   concedido y el reconocimiento arranca. Con cuatro órdenes grabadas pasadas directo al reconocedor
+   (`start(track)` con un `MediaStreamTrackGenerator`, sin parlantes) Chrome devolvió las cuatro y la app las ejecutó:
+   "next image", "go to finding three", "zoom in", "previous image". En una corrida Chrome no cerró la primera frase y
+   la ejecutó el silencio de 1,5 s (decisión 4). Por los parlantes de la misma Mac llega cortado ("go to find…"): es el
+   eco, no sirve como prueba. **Falta la prueba con una persona hablando** (acento, órdenes en castellano: el
+   reconocedor está en `en-US`), Safari de iPad y el navegador del TV.
 3. Android sin probar: ahí `continuous` repite resultados y sin `continuous` suena un pitido en cada reinicio.
 4. Un TV con su navegador propio (Tizen, webOS) no trae reconocimiento de voz ni micrófono: el modo necesita una
    computadora o tablet conectada al TV, o un servicio de voz propio.

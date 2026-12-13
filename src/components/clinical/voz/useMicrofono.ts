@@ -57,7 +57,7 @@ export function useMicrofono(activo: boolean, alOir: (texto: string, entera: boo
       if (ev.error === 'no-speech' || ev.error === 'aborted') return
       clearTimeout(arranque)
       /* Sin permiso, sin dictado o sin micrófono no se insiste; otro error (sin red, sin servicio) se reintenta más espaciado. */
-      const fijo = ERRORES[ev.error]
+      const fijo = IOS_SIN_SAFARI ? 'soloSafari' : ERRORES[ev.error]
       if (fijo) vivo = false; else pausa = 3000
       setEstado(fijo ?? 'sinRed')
     }
