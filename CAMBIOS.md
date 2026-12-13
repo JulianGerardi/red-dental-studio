@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-13
 
+### Voice mode: Radiographic a pantalla completa y armado con las piezas de la app ([#387](https://github.com/JulianGerardi/red-dental-studio/pull/387))
+- **Radiographic:** se fue el fondo negro. La placa ocupa toda la pantalla del TV sin recortarse, sobre el mismo fondo
+  con puntos de los otros exámenes; al marcar un finding se achica para que entre la grilla.
+- **Piezas de la app:** cada control del modo voz es el de la app, visto al 150 % (`ESCALA_TV` en `voz/piezas.tsx`):
+  `FindingCard` (sola, sin contenedor), `PinRx`, `Globo`, `ui/chip`, `ui/button`, `Insignia`, `CHIP_OPCION`.
+- **Para el dev:** `RadiographyViewer` exporta `PIN`, la forma del punto numerado. Lo que se sume al modo voz va con
+  la pieza de la app dentro de la capa al 150 %, sin medidas propias. El círculo del micrófono es lo único sin gemelo.
+  Detalle en `clinical-mode.md`, secciones del 2026-12-13.
+
 ### Voice mode: micrófono real, Start encounter por voz y sin barra de prueba ([#386](https://github.com/JulianGerardi/red-dental-studio/pull/386))
 - **Qué cambia:** el modo voz escucha por el micrófono del navegador (`voz/useMicrofono.ts`, Web Speech API). Se fue
   la barra *Simulated voice*; "Start encounter" se dice. Lo que no es una orden no queda escrito en la pantalla.

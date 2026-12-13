@@ -6140,10 +6140,10 @@ que se lea desde lejos: los radios, tipografías y espaciados son los del design
 
 | En el modo voz | Pieza de la app |
 | --- | --- |
-| Paneles que flotan (findings, ficha, dock, New Condition) | la receta de `ui/popover`: `rounded-lg`, anillo y sombra |
+| Paneles que flotan (findings, dock, New Condition) | la receta de `ui/popover`: `rounded-lg`, anillo y sombra |
 | Barras de una línea (Voice mode · paciente, aviso de findings) | la caja de `BOTON_ICONO`: `rounded-md`, borde y `shadow-xs`, alto de botón |
 | Salir | `ui/button` secondary, lg |
-| Ficha del finding nombrado | `FindingCard`, la misma del panel Findings |
+| Ficha del finding nombrado | `FindingCard`, la misma del panel Findings, sola: sin panel blanco alrededor (pedido de Julián, 2026-12-13) |
 | Puntos sobre la placa y números de la lista | `PinRx` (elegido: el mismo anillo azul del visor) |
 | Números de las regiones | la forma del pin (`PIN`, exportada de `RadiographyViewer`) |
 | Cuenta de findings | `Globo` ("Findings · 7") |

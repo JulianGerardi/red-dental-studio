@@ -257,9 +257,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                   <span className="text-ink-medium">{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
                 </p>
                 {elegido && (
-                  <div className={cn(PANEL, ENTRA, 'w-[300px] p-2')}>
-                    <FindingCard finding={elegido.finding} marca={<PinRx punto={elegido} enLista className={PIN_LISTA} />} />
-                  </div>
+                  <FindingCard className={cn(ENTRA, 'w-[300px]')} finding={elegido.finding} marca={<PinRx punto={elegido} enLista className={PIN_LISTA} />} />
                 )}
               </div>
               <div className="flex min-h-0 gap-2 self-stretch">
