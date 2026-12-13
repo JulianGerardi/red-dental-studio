@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { LIENZO_CHART, TARJETA_PANEL } from '@/lib/estilos'
 import { OdontogramEmbed } from '@/components/clinical/OdontogramEmbed'
 import { ExamLayout } from './ExamLayout'
+import { BotonVoz } from './voz/BotonVoz'
 import { BotoneraDientes } from './dental/BotoneraDientes'
 import { CONDICIONES } from './dental/condiciones'
 import { leerArea } from './dental/seleccionChart'
@@ -24,7 +25,7 @@ export function DentalAssessmentExam() {
 
 
   return (
-    <ExamLayout examen="Dental assessment" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES['Dental assessment']}>
+    <ExamLayout examen="Dental assessment" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES['Dental assessment']} extra={<BotonVoz examen="Dental assessment" />}>
       <div ref={setLienzo} className={cn('relative flex h-full min-w-0 flex-col items-center gap-3 overflow-x-auto p-4', TARJETA_PANEL, LIENZO_CHART)} data-examen>
         <OdontogramEmbed vista="odontogram" controlesAbiertos={false} onCerrarControles={() => {}} accionesBarra={<BotoneraDientes raiz={lienzo} />} />
       </div>

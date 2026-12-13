@@ -10,6 +10,7 @@ import { aviso } from '@/components/ui/toaster'
 import { SelectField } from '@/components/patients/form'
 import { OdontogramEmbed } from '@/components/clinical/OdontogramEmbed'
 import { ExamLayout } from './ExamLayout'
+import { BotonVoz } from './voz/BotonVoz'
 import { BotoneraDientes } from './dental/BotoneraDientes'
 import { CONDICIONES } from './dental/condiciones'
 import { leerArea } from './dental/seleccionChart'
@@ -21,10 +22,10 @@ import { descartarBorrador, elegirExamen, empezarBorrador, examenElegido, guarda
 
 const ARCADAS = ['Maxilar', 'Mandibular'] as const
 
-const ahora = () => new Date().toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).replace(',', '')
+export const ahora = () => new Date().toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).replace(',', '')
 
 /* Summary lee los números que calcula la librería, al abrirse. */
-function leerResumen(): [string, string][] {
+export function leerResumen(): [string, string][] {
   return [...document.querySelectorAll('.odonto-embed .perio-summary-card .perio-fullgrid-summary-item')].map((i) => [
     i.querySelector('.perio-fullgrid-summary-label')?.textContent ?? '',
     i.querySelector('.perio-fullgrid-summary-value')?.textContent ?? '–',
@@ -120,7 +121,7 @@ export function PeriodontalExam() {
   }, [bloque])
 
   return (
-    <ExamLayout examen="Periodontal" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador}>
+    <ExamLayout examen="Periodontal" findingsAlAlto seleccion={leerArea} condiciones={CONDICIONES.Periodontal} sinCondicion={borrador} extra={borrador ? undefined : <BotonVoz examen="Periodontal" />}>
       <div ref={setBloque} className="flex min-w-0 flex-col gap-3">
         {!borrador && (
           <Alert tone="info" title="To record findings, a periodontal exam must exist.">

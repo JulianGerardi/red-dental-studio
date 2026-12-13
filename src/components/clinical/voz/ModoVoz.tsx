@@ -18,17 +18,19 @@ import { STATUS_STYLE, type Finding } from '../dental/data'
 import { TONO_ESTADO } from '../dental/DatosHallazgo'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
+import { mayuscula } from './modulos'
+import { ALTO_DOCK, ENTRA, Numero, PANEL } from './piezas'
 import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
+import { EscenaVitals, type EstadoVitals } from './vozVitals'
+import { EscenaCondiciones, type EstadoCondiciones } from './vozCondiciones'
+import { EscenaDental } from './vozDental'
+import { EscenaPerio, type EstadoPerio } from './vozPerio'
 
 /* Modo voz de Clinical Mode para un TV: la placa o el gráfico ocupan la pantalla y los controles flotan encima, chicos
    (propuesta A, Julián 2026-12-12). La pantalla se dibuja a 1920×1080 y se escala al visor. La voz todavía es simulada:
    la barra de abajo escribe lo que diría el odontólogo. Ver design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
 
-const PANEL = 'rounded-2xl bg-surface text-ink shadow-floating ring-1 ring-line'
-const ENTRA = 'motion-safe:animate-[subir_.35s_ease]'
 const SOMBRA_PUNTO = 'shadow-[0_0_0_2px_white,0_2px_8px_rgb(0_0_0/0.5)]'
-/* Lo que ocupan el dock y su margen: la placa entera queda por arriba. */
-const ALTO_DOCK = 154
 const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
   idle: { orbe: 'bg-ink-faint', texto: 'text-ink-medium' },
   listen: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
@@ -43,14 +45,14 @@ const DIAGRAMAS = {
 
 /* Lo que diría el odontólogo, paso a paso; cada guion termina pasando al examen siguiente. */
 const GUION: Record<ExamenVoz, string[]> = {
-  Radiographic: ['Go to finding three', 'Mark as treated', 'Add finding', 'F four', 'Five', 'Tooth nineteen, periapical', 'One. Save', 'Let me know if it hurts', 'Undo', 'Intraoral'],
-  Intraoral: ['Select soft palate and left hard palate', 'Add condition', 'Abscess', 'Red. Save', 'Add procedure', 'Extraoral'],
-  Extraoral: ['Select right forehead', 'Add condition', 'Blister', 'Red. Save', 'Add procedure', 'Radiographic'],
-}
-
-/** El número de un finding, de una región o de una opción. */
-function Numero({ n, className, style }: { n: ReactNode; className?: string; style?: CSSProperties }) {
-  return <span style={style} className={cn('flex shrink-0 items-center justify-center rounded-full font-bold', className)}>{n}</span>
+  Vitals: ['Blood pressure 128 over 84', 'Heart rate 76', 'Temperature 98.6', 'Respiration 70', 'Respiration 16', 'SpO2 97', 'Weight 182 pounds', 'Height 5 feet 9', 'Save', 'ROS'],
+  ROS: ['Chest pain positive', 'Note on exertion since last week', 'No palpitations', 'Musculoskeletal negative', 'Headache positive', 'Save', 'Physical'],
+  Physical: ['All negative', 'Bradycardia positive', 'Note 52 beats per minute at rest', 'Save', 'Extraoral'],
+  Extraoral: ['Select right forehead', 'Add condition', 'Blister', 'Red. Save', 'Add procedure', 'Intraoral'],
+  Intraoral: ['Select soft palate and left hard palate', 'Add condition', 'Abscess', 'Red. Save', 'Add procedure', 'Dental assessment'],
+  'Dental assessment': ['Tooth nineteen', 'Add condition', 'Caries', 'Two. Save', 'Upper right', 'Show findings', 'Periodontal'],
+  Periodontal: ['New exam', 'Tooth three', 'Three two three', 'Four three five', 'Bleeding', 'Five four six', 'Mobility one', 'Save', 'Radiographic'],
+  Radiographic: ['Go to finding three', 'Mark as treated', 'Add finding', 'F four', 'Five', 'Tooth nineteen, periapical', 'One. Save', 'Let me know if it hurts', 'Undo', 'Vitals'],
 }
 
 function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: string; puntos: PuntoVoz[]; e: EstadoVoz }) {
@@ -177,8 +179,6 @@ function ListaFindings({ filas, sel, alto }: { filas: { id: string; n: ReactNode
   )
 }
 
-const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-
 export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paciente: string; onSalir: (examen: ExamenVoz) => void }) {
   const voz = useVoz(examen, onSalir)
   const { e, puntos, estudio } = voz
@@ -241,7 +241,7 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
   /* Pausado, o todavía sin nada dicho: la barra dice en qué está el micrófono. */
   const sinDecir = !oyendo && (e.pausado || !dicho.texto)
   const fl = e.flujo
-  const condicion = fl?.tipo === 'condicion' ? fl : null
+  const condicion = fl?.tipo === 'condicion' ? fl : (e.mod as { flujo?: NuevaCondicion | null } | undefined)?.flujo ?? null
   const elegido = puntos.find((p) => p.id === e.sel)
   const activas = voz.delExamen.filter((f) => ['Active', 'Monitoring', 'In treatment'].includes(f.status)).flatMap((f) => f.area.split(', '))
   const filaDe = (f: Finding, n: number) => ({ id: f.id, n, texto: f.area || mayuscula(f.condition), color: STATUS_STYLE[f.status].dot })
@@ -257,8 +257,11 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
           className={cn('absolute top-0 left-0 origin-top-left overflow-hidden text-ink', rx ? 'bg-black' : LIENZO_CHART)}
           style={{ width: W, height: H, transform: `scale(${k})` }}
         >
-          {rx
-            ? <EscenaRx W={W} H={H} placa={voz.placa} puntos={puntos} e={e} />
+          {rx ? <EscenaRx W={W} H={H} placa={voz.placa} puntos={puntos} e={e} />
+            : e.examen === 'Vitals' ? <EscenaVitals H={H} s={e.mod as EstadoVitals} />
+            : e.examen === 'ROS' || e.examen === 'Physical' ? <EscenaCondiciones key={e.examen} examen={e.examen} s={e.mod as EstadoCondiciones} findings={voz.findings} />
+            : e.examen === 'Dental assessment' ? <EscenaDental W={W} H={H} />
+            : e.examen === 'Periodontal' ? <EscenaPerio W={W} H={H} s={e.mod as EstadoPerio} />
             : <EscenaChart W={W} H={H} examen={e.examen as 'Intraoral' | 'Extraoral'} regiones={voz.regiones} e={e} activas={activas} onRegion={voz.alternarRegion} />}
 
           <div className={cn(PANEL, 'absolute top-10 left-12 flex h-12 items-center gap-3 px-[18px] text-[18px] whitespace-nowrap')}>
@@ -269,7 +272,8 @@ export function ModoVoz({ examen, paciente, onSalir }: { examen: ExamenVoz; paci
             <span className="text-ink-medium">{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
           </div>
           <div className="absolute top-10 right-12 flex gap-3 text-[18px] whitespace-nowrap">
-            {!rx && <p className={cn(PANEL, 'flex h-12 items-center px-[18px] text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
+            {voz.info && <p className={cn(PANEL, 'flex h-12 max-w-[520px] items-center px-[18px] text-ink-medium')}><span className="truncate">{voz.info}</span></p>}
+            {voz.conLista && <p className={cn(PANEL, 'flex h-12 items-center px-[18px] text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
             <button type="button" onClick={() => onSalir(e.examen)} className={cn(PANEL, 'focus-visible:outline-dash-blue flex h-12 items-center gap-2 px-[18px] text-ink-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2')}>
               <X className="size-[18px]" aria-hidden /> Say “Exit voice mode”
             </button>

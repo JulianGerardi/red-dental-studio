@@ -8,6 +8,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { ConMotivo } from '@/components/ui/tooltip'
 import { ExamLayout, HOY, PROFESIONAL_SESION, esDelExamen, useFindingsPaciente } from './ExamLayout'
 import type { Finding, FindingStatus } from './dental/data'
+import { BotonVoz } from './voz/BotonVoz'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 import { control } from '@/components/patients/form'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, TARJETA_PANEL } from '@/lib/estilos'
@@ -16,23 +17,51 @@ import { CATEGORIAS_EXAMEN, MAX_DESCRIPCION, type ExamenCondiciones } from '@/da
 /* ROS y Physical, el mismo formulario de red.dev: categorías, cada condición Negative / Positive con su descripción, los
    negativos por categoría y de todas, y Save. Ver design-reference/figma/modulos/clinical-mode.md (2026-12-02). */
 
-type Resultado = 'Negative' | 'Positive'
-type Respuesta = { resultado: Resultado | null; nota: string }
+export type Resultado = 'Negative' | 'Positive'
+export type Respuesta = { resultado: Resultado | null; nota: string }
 
 const RESULTADOS: Resultado[] = ['Negative', 'Positive']
 /* Lo que el formulario muestra como Positive; In treatment y Externally treated no se tocan desde acá (red.dev). */
 const POSITIVOS: FindingStatus[] = ['Active', 'Monitoring', 'No treatment needed', 'Patient declined', 'Clinic declined']
 const BLOQUEADOS: FindingStatus[] = ['In treatment', 'Externally treated']
 const GRILLA = 'grid grid-cols-[var(--cols,minmax(140px,1fr)_176px_minmax(200px,1.6fr))] gap-3'
-const SIN_ENCUENTRO = 'Start an encounter for this patient before saving the exam.'
+export const SIN_ENCUENTRO_EXAMEN = 'Start an encounter for this patient before saving the exam.'
 const OTRO: Record<ExamenCondiciones, ExamenCondiciones> = { ROS: 'Physical', Physical: 'ROS' }
 
-const delaCondicion = (findings: Finding[], examen: string, condicion: string) =>
+export const delaCondicion = (findings: Finding[], examen: string, condicion: string) =>
   findings.find((f) => f.kind === 'condition' && !f.area && f.condition === condicion && esDelExamen(f, examen))
 
-function respuestaGuardada(f?: Finding): Respuesta {
+export function respuestaGuardada(f?: Finding): Respuesta {
   if (!f || BLOQUEADOS.includes(f.status)) return { resultado: null, nota: '' }
   return { resultado: POSITIVOS.includes(f.status) ? 'Positive' : 'Negative', nota: f.notes }
+}
+
+/** Save del examen: cada respuesta cambiada, aplicada sobre los findings del paciente. */
+export function conRespuestas(lista: Finding[], examen: ExamenCondiciones, cambiadas: [string, Respuesta][]): Finding[] {
+  let nueva = [...lista]
+  for (const [c, { resultado, nota }] of cambiadas) {
+    if (!resultado) continue
+    const propio = delaCondicion(nueva, examen, c)
+    const status: FindingStatus = resultado === 'Positive' ? 'Active' : 'Discarded'
+    if (propio && !(resultado === 'Positive' && !POSITIVOS.includes(propio.status) && !BLOQUEADOS.includes(propio.status))) {
+      /* El mismo finding: cambia el resultado (Positive → Negative lo descarta, CON-1406) o sólo la nota. */
+      const sigue = BLOQUEADOS.includes(propio.status) || (resultado === 'Positive' && POSITIVOS.includes(propio.status))
+      nueva = nueva.map((f) => (f.id === propio.id ? { ...f, status: sigue ? f.status : status, notes: nota.trim() } : f))
+      continue
+    }
+    /* Positive en ROS y en Physical es un solo finding, con los dos exámenes y las notas una debajo de otra (CON-2295, CON-2497). */
+    const delOtro = resultado === 'Positive' ? nueva.find((f) => f.kind === 'condition' && !f.area && f.condition === c && esDelExamen(f, OTRO[examen]) && !esDelExamen(f, examen) && POSITIVOS.includes(f.status)) : undefined
+    if (delOtro) {
+      nueva = nueva.map((f) => (f.id === delOtro.id ? { ...f, examen: `${f.examen}, ${examen}`, notes: [f.notes, nota.trim()].filter(Boolean).join('\n') } : f))
+      continue
+    }
+    /* Negative → Positive crea uno nuevo; el descartado o tratado queda (CON-1406, CON-1452). */
+    nueva = [{
+      id: `F-${examen}-${Date.now()}-${c}`, area: '', condition: c, descriptor: '', date: HOY, status, tooth: null,
+      provider: PROFESIONAL_SESION, surfaces: [], notes: nota.trim(), linked: [], diagnoses: [], examen, kind: 'condition',
+    }, ...nueva]
+  }
+  return nueva
 }
 
 export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
@@ -69,44 +98,18 @@ export function CondicionesExam({ examen }: { examen: ExamenCondiciones }) {
   const actual = [...condicionesDe(categoria)].sort((a, b) => a.localeCompare(b))
   /* Sin encuentro no se puede guardar (precondición, con su motivo); sin cambios, Save avisa en vez de deshabilitarse
      (figma/README.md, "Botón Save e íconos", 2026-12-03). */
-  const motivo = encuentro !== 'enCurso' ? SIN_ENCUENTRO : undefined
+  const motivo = encuentro !== 'enCurso' ? SIN_ENCUENTRO_EXAMEN : undefined
 
   function guardar() {
     if (!cambiadas.length) return aviso.info('No changes to save.')
-    setFindings((lista) => {
-      let nueva = [...lista]
-      for (const c of cambiadas) {
-        const { resultado, nota } = cambios[c]
-        if (!resultado) continue
-        const propio = delaCondicion(nueva, examen, c)
-        const status: FindingStatus = resultado === 'Positive' ? 'Active' : 'Discarded'
-        if (propio && !(resultado === 'Positive' && !POSITIVOS.includes(propio.status) && !BLOQUEADOS.includes(propio.status))) {
-          /* El mismo finding: cambia el resultado (Positive → Negative lo descarta, CON-1406) o sólo la nota. */
-          const sigue = BLOQUEADOS.includes(propio.status) || (resultado === 'Positive' && POSITIVOS.includes(propio.status))
-          nueva = nueva.map((f) => (f.id === propio.id ? { ...f, status: sigue ? f.status : status, notes: nota.trim() } : f))
-          continue
-        }
-        /* Positive en ROS y en Physical es un solo finding, con los dos exámenes y las notas una debajo de otra (CON-2295, CON-2497). */
-        const delOtro = resultado === 'Positive' ? nueva.find((f) => f.kind === 'condition' && !f.area && f.condition === c && esDelExamen(f, OTRO[examen]) && !esDelExamen(f, examen) && POSITIVOS.includes(f.status)) : undefined
-        if (delOtro) {
-          nueva = nueva.map((f) => (f.id === delOtro.id ? { ...f, examen: `${f.examen}, ${examen}`, notes: [f.notes, nota.trim()].filter(Boolean).join('\n') } : f))
-          continue
-        }
-        /* Negative → Positive crea uno nuevo; el descartado o tratado queda (CON-1406, CON-1452). */
-        nueva = [{
-          id: `F-${examen}-${Date.now()}-${c}`, area: '', condition: c, descriptor: '', date: HOY, status, tooth: null,
-          provider: PROFESIONAL_SESION, surfaces: [], notes: nota.trim(), linked: [], diagnoses: [], examen, kind: 'condition',
-        }, ...nueva]
-      }
-      return nueva
-    })
+    setFindings((lista) => conRespuestas(lista, examen, cambiadas.map((c) => [c, cambios[c]!])))
     setCambios({})
     aviso.ok('The condition has been successfully saved to the exam.')
   }
 
   const pareja = useGridParejo([{ min: 140, achica: true }, { min: 176 }, { min: 200, achica: true }])
   return (
-    <ExamLayout examen={examen} sinCondicion sinNoFinding soloDelExamen findingsAlAlto>
+    <ExamLayout examen={examen} sinCondicion sinNoFinding soloDelExamen findingsAlAlto extra={<BotonVoz examen={examen} />}>
       <div className="flex min-h-0 flex-1 flex-col gap-4">
         <Tabs aria-label={`${examen} categories`} tabs={categorias.map((c) => c.nombre)} value={categoria} onChange={setCategoria} />
 

@@ -8,23 +8,24 @@ import { areaElegidaDe, motivoArea, tratamientoDe, type AreaRx } from '../dental
 import { REGION_CONDITIONS, type Finding, type FindingStatus } from '../dental/data'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import {
-  COLUMNAS, EXAMENES_VOZ, FILAS, FRASE_ACCION, REGIONES_VOZ, areaRx, cambioEstado, celda, descriptor, frases, limpiar, numero, regionesDichas,
+  COLUMNAS, FILAS, FRASE_ACCION, REGIONES_VOZ, areaRx, cambioEstado, celda, examenDicho, frases, limpiar, numero, regionesDichas,
   type ExamenVoz,
 } from './comandos'
+import { dictarCondicion, type ContextoVoz, type ModuloVoz, type NuevaCondicion, type TonoVoz } from './modulos'
+import { VITALS } from './vozVitals'
+import { CONDICIONES_VOZ } from './vozCondiciones'
+import { DENTAL } from './vozDental'
+import { PERIO } from './vozPerio'
 
 /* El estado del modo voz y lo que hace cada orden sobre los findings del paciente, con las mismas reglas que los
    exámenes (encuentro en curso, estados válidos, área de la condición). Ver clinical-mode.md (2026-12-12). */
 
-export type TonoVoz = 'idle' | 'listen' | 'ok' | 'warn'
-export type NuevaCondicion = {
-  tipo: 'condicion'
-  punto?: { x: number; y: number }
-  area?: AreaRx
-  regiones?: string[]
-  condicion?: string
-  opciones?: string[]
-  descriptors: Record<string, string>
-}
+/* Los exámenes que no son la placa ni un gráfico de regiones: cada uno con su módulo (modulos.ts, 2026-12-13). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const MODULOS: Partial<Record<ExamenVoz, ModuloVoz<any>>> = { Vitals: VITALS, ROS: CONDICIONES_VOZ, Physical: CONDICIONES_VOZ, 'Dental assessment': DENTAL, Periodontal: PERIO }
+/* Los que listan sus findings con "Show findings": en Vitals no hay y en ROS y Physical ya son la pantalla. */
+const CON_LISTA: ExamenVoz[] = ['Extraoral', 'Intraoral', 'Dental assessment', 'Periodontal']
+export type { NuevaCondicion, TonoVoz }
 export type FlujoVoz = { tipo: 'celda' } | { tipo: 'sub'; col: number; fila: number } | NuevaCondicion | null
 export type EstadoVoz = {
   /** Escucha desde que se entra; sólo se pausa con "Stop listening" (clinical-mode.md, 2026-12-12). */
@@ -40,6 +41,8 @@ export type EstadoVoz = {
   tono: TonoVoz
   respuesta: string
   conDeshacer: boolean
+  /** El estado del módulo del examen, si tiene uno. */
+  mod: unknown
 }
 export type PuntoVoz = { id: string; n: number; x: number; y: number; finding: Finding }
 type Cambio = Partial<EstadoVoz>
@@ -58,16 +61,19 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   const estudio = ESTUDIOS_RX[0]!
   const [e, setE] = useState<EstadoVoz>({
     pausado: false, examen: examenInicial, placa: 0, sel: null, zoom: null, flujo: null, regiones: [], verFindings: false,
-    ...ESCUCHA, conDeshacer: false,
+    ...ESCUCHA, conDeshacer: false, mod: MODULOS[examenInicial]?.inicial(),
   })
-  const deshacer = useRef<{ vuelta: () => void; texto: string } | null>(null)
+  const deshacer = useRef<{ vuelta: () => unknown; texto: string; modulo?: boolean } | null>(null)
 
   const rx = e.examen === 'Radiographic'
   const placa = estudio.placas[e.placa]?.id ?? ''
   const puntos: PuntoVoz[] = findings.filter((f) => f.radiografia?.placa === placa)
     .map((f, i) => ({ id: f.id, n: i + 1, x: f.radiografia!.x, y: f.radiografia!.y, finding: f }))
   const delExamen = findings.filter((f) => esDelExamen(f, e.examen))
-  const regiones = rx ? [] : REGIONES_VOZ[e.examen as Exclude<ExamenVoz, 'Radiographic'>]
+  const regiones = REGIONES_VOZ[e.examen as 'Intraoral' | 'Extraoral'] ?? []
+  const contexto = (examen: ExamenVoz): ContextoVoz => ({
+    examen, conEncuentro, findings, setFindings, anotar: (texto, vuelta) => { deshacer.current = { vuelta, texto, modulo: true } }, olvidar: () => { deshacer.current = null },
+  })
 
   const anotar = (vuelta: () => void, texto: string): Cambio => { deshacer.current = { vuelta, texto }; return { conDeshacer: true } }
 
@@ -113,24 +119,14 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       const area = areaRx(f)
       return area ? { flujo: { ...fl, area }, tono: 'listen', respuesta: 'Area set · which condition?' } : aviso('Say the area, like “Tooth 19” or “Lower left”.')
     }
-    if (!fl.condicion) {
-      const elegir = (condicion: string): Cambio => ({ flujo: { ...fl, condicion, opciones: undefined }, tono: 'listen', respuesta: 'Condition set · add descriptors or save' })
-      const n = numero(f)
-      if (fl.opciones && n && fl.opciones[n - 1]) return elegir(fl.opciones[n - 1]!)
-      /* Radiographic: sólo las condiciones que admiten el área elegida (motivoArea, CON-2069). */
-      const todas = fl.area ? CONDICIONES_RX.filter((c) => c.areas.length) : []
-      const nombres = fl.area ? todas.filter((c) => !motivoArea(c, fl.area!)).map((c) => c.nombre) : REGION_CONDITIONS.map((c) => c.label)
-      const dan = nombres.filter((x) => limpiar(x).includes(f))
-      const exacta = dan.find((x) => limpiar(x) === f) ?? (dan.length === 1 ? dan[0] : undefined)
-      if (exacta) return elegir(exacta)
-      if (dan.length) return { flujo: { ...fl, opciones: dan.slice(0, 4) }, tono: 'listen', respuesta: `${Math.min(dan.length, 4)} conditions match · say a number` }
-      const fuera = todas.find((c) => limpiar(c.nombre).includes(f))
-      return aviso(fuera ? `${fuera.nombre}: ${motivoArea(fuera, fl.area!)}` : `No condition matches “${f}”.`)
-    }
-    if (f === 'save') return guardar(s, fl)
-    const d = descriptor(f)
-    if (!d) return aviso('Say a descriptor, like “Red”, or “Save”.')
-    return { flujo: { ...fl, descriptors: { ...fl.descriptors, [d.id]: d.opcion } }, tono: 'listen', respuesta: `${d.rotulo}: ${d.opcion} · add more or save` }
+    /* Radiographic: sólo las condiciones que admiten el área elegida (motivoArea, CON-2069). */
+    const todas = fl.area ? CONDICIONES_RX.filter((c) => c.areas.length) : []
+    const nombres = fl.area ? todas.filter((c) => !motivoArea(c, fl.area!)).map((c) => c.nombre) : REGION_CONDITIONS.map((c) => c.label)
+    const r = dictarCondicion(fl, f, nombres)
+    if (r === 'save') return guardar(s, fl)
+    if ('fl' in r) return { flujo: r.fl, tono: 'listen', respuesta: r.respuesta }
+    const fuera = fl.condicion ? undefined : todas.find((c) => limpiar(c.nombre).includes(f))
+    return aviso(fuera ? `${fuera.nombre}: ${motivoArea(fuera, fl.area!)}` : r.aviso)
   }
 
   function enPlaca(s: EstadoVoz, f: string): Cambio {
@@ -176,8 +172,6 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   function enChart(s: EstadoVoz, f: string): Cambio {
     const cuantas = (n: number) => `${n} ${n === 1 ? 'region' : 'regions'} selected`
     if (f === 'clear' || f === 'clear selection') return { regiones: [], tono: 'ok', respuesta: 'Selection cleared' }
-    if (f === 'show findings') return { verFindings: true, tono: 'ok', respuesta: `${delExamen.length} ${delExamen.length === 1 ? 'finding' : 'findings'} in ${s.examen}` }
-    if (f === 'hide findings') return { verFindings: false, tono: 'ok', respuesta: 'Findings hidden' }
     if (f === 'add condition' || f === 'add procedure') {
       const que = f.slice(4)
       /* El mismo aviso de los exámenes (ExamLayout, red.dev). */
@@ -200,14 +194,24 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     if (f === 'help' || f === 'what can i say') return ESCUCHA
     if (f === 'undo') {
       if (!deshacer.current) return aviso('Nothing to undo.')
-      const { vuelta, texto } = deshacer.current
-      vuelta()
+      const { vuelta, texto, modulo } = deshacer.current
+      const vuelve = vuelta()
       deshacer.current = null
-      return { conDeshacer: false, tono: 'ok', respuesta: `Undone · ${texto}` }
+      return { ...(modulo && vuelve !== undefined ? { mod: vuelve } : {}), conDeshacer: false, tono: 'ok', respuesta: `Undone · ${texto}` }
     }
     if (s.flujo) return enFlujo(s, f)
-    const examen = EXAMENES_VOZ.find((x) => x.toLowerCase() === f.replace(/^(go to|open|show) /, ''))
-    if (examen) return { examen, sel: null, zoom: null, regiones: [], verFindings: false, tono: 'listen', respuesta: `${examen} exam` }
+    const m = MODULOS[s.examen]
+    /* Con New Condition a medio cargar no se cambia de examen: primero Save o Cancel. */
+    const examen = (s.mod as { flujo?: unknown } | undefined)?.flujo ? undefined : examenDicho(f)
+    if (examen) return { examen, sel: null, zoom: null, regiones: [], verFindings: false, mod: MODULOS[examen]?.inicial(), tono: 'listen', respuesta: `${examen} exam` }
+    if (CON_LISTA.includes(s.examen)) {
+      if (f === 'show findings') return { verFindings: true, tono: 'ok', respuesta: `${delExamen.length} ${delExamen.length === 1 ? 'finding' : 'findings'} in ${s.examen}` }
+      if (f === 'hide findings') return { verFindings: false, tono: 'ok', respuesta: 'Findings hidden' }
+    }
+    if (m) {
+      const r = m.orden(s.mod, f, contexto(s.examen))
+      return r ? { mod: r.s ?? s.mod, tono: r.tono, respuesta: r.respuesta, conDeshacer: !!deshacer.current } : ESCUCHA
+    }
     return s.examen === 'Radiographic' ? enPlaca(s, f) : enChart(s, f)
   }
 
@@ -230,6 +234,8 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       return ['Red', 'Save', 'Cancel']
     }
     const undo = e.conDeshacer ? ['Undo'] : []
+    const m = MODULOS[e.examen]
+    if (m) return [...((e.mod as { flujo?: unknown })?.flujo ? [] : undo), ...m.tips(e.mod, contexto(e.examen))].slice(0, 4)
     if (rx) {
       const p = puntos.find((x) => x.id === e.sel)
       const validas = p ? accionesCondicion(p.finding.status).filter((a) => !a.motivo).map((a) => a.accion) : []
@@ -243,5 +249,8 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
 
   const alternarRegion = (r: string) => setE((s) => ({ ...s, regiones: s.regiones.includes(r) ? s.regiones.filter((x) => x !== r) : [...s.regiones, r] }))
 
-  return { e, decir, alternarRegion, estudio, placa, puntos, delExamen, regiones, tips: sugerencias(), areaDe: (a: AreaRx) => areaElegidaDe(a).chips.join(', ') }
+  return {
+    e, decir, alternarRegion, estudio, placa, puntos, delExamen, regiones, findings, tips: sugerencias(), areaDe: (a: AreaRx) => areaElegidaDe(a).chips.join(', '),
+    conLista: CON_LISTA.includes(e.examen), info: MODULOS[e.examen]?.info?.(e.mod, contexto(e.examen)) ?? '',
+  }
 }

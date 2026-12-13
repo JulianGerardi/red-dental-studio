@@ -17,7 +17,15 @@ const suscribir = (f: () => void) => { oyentes.add(f); return () => { oyentes.de
 /** Save de Vitals: la medición queda como la más reciente del historial. */
 export function guardarRegistro(r: Omit<RegistroVital, 'id' | 'fecha' | 'hora'>) {
   const ahora = new Date()
-  registros = [...registros, { ...r, id: `v-${ahora.getTime()}`, fecha: formatMDY(ahora), hora: ahora.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }]
+  const id = `v-${ahora.getTime()}`
+  registros = [...registros, { ...r, id, fecha: formatMDY(ahora), hora: ahora.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }]
+  oyentes.forEach((f) => f())
+  return id
+}
+
+/** Undo del modo voz: saca la medición recién guardada. */
+export function quitarRegistro(id: string) {
+  registros = registros.filter((r) => r.id !== id)
   oyentes.forEach((f) => f())
 }
 

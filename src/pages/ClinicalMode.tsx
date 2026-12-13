@@ -33,7 +33,7 @@ import { PATIENTS } from '@/data/mock'
 import { buscarTarea } from '@/components/dashboard/dashboard-data'
 import { AbrirVoz } from '@/components/clinical/voz/BotonVoz'
 import { ModoVoz } from '@/components/clinical/voz/ModoVoz'
-import { EXAMENES_VOZ, type ExamenVoz } from '@/components/clinical/voz/comandos'
+import { examenDicho, type ExamenVoz } from '@/components/clinical/voz/comandos'
 
 /* Clinical Mode — Figma 4235:135661 (barra, botonera y overview),
    4265:56662 (botonera de registros), 4106:205304 (Vitals),
@@ -81,7 +81,7 @@ export default function ClinicalMode() {
   const [accionPendiente, setAccionPendiente] = useState<'Start' | 'Complete' | undefined>()
 
   /* Modo voz para el TV (clinical-mode.md, 2026-12-12): lo abre el botón de cada examen o ?voice= con el examen. */
-  const [voz, setVoz] = useState<ExamenVoz | null>(EXAMENES_VOZ.find((x) => x.toLowerCase() === busqueda.get('voice')?.toLowerCase()) ?? null)
+  const [voz, setVoz] = useState<ExamenVoz | null>(examenDicho(busqueda.get('voice')?.toLowerCase().replace(/-/g, ' ') ?? '') ?? null)
 
   const irA = (p: Pestana) => { setPestana(p); setEnOverview(false); setEstimadoAbierto(false); setConsentimientoAbierto(undefined); setAccionPendiente(undefined) }
   /* Los links del detalle de la Problem List: la pestaña y, para Treatment Plan, el caso. */
@@ -204,7 +204,8 @@ export default function ClinicalMode() {
       <ExamFindingsProvider>
         <AbrirVoz.Provider value={setVoz}>
           <div className="mt-4 flex gap-4">
-            <div className="min-w-0 flex-1">{contenido}</div>
+            {/* Con el modo voz abierto el examen de atrás no se dibuja: el odontograma no admite dos a la vez (clinical-mode.md, 2026-12-13). */}
+            <div className="min-w-0 flex-1">{!voz && contenido}</div>
           </div>
         </AbrirVoz.Provider>
         {/* Al salir queda en el examen que se estaba viendo por voz. */}

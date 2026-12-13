@@ -5,24 +5,47 @@ import { AREA_RX_VACIA, LANDMARKS, type AreaRx } from '../dental/AreaRadiografia
 /* Lo que entiende el modo voz: de la frase dicha a su significado, sin estado. Ver
    design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
 
-export type ExamenVoz = 'Radiographic' | 'Intraoral' | 'Extraoral'
-export const EXAMENES_VOZ: ExamenVoz[] = ['Radiographic', 'Intraoral', 'Extraoral']
+/* Todos los exámenes de Clinical Mode, en el orden de la botonera (clinical-mode.md, 2026-12-13). */
+export const EXAMENES_VOZ = ['Vitals', 'ROS', 'Physical', 'Extraoral', 'Intraoral', 'Dental assessment', 'Periodontal', 'Radiographic'] as const
+export type ExamenVoz = (typeof EXAMENES_VOZ)[number]
+const OTRO_NOMBRE: Record<string, ExamenVoz> = {
+  'review of systems': 'ROS', 'physical exam': 'Physical', dental: 'Dental assessment', perio: 'Periodontal', radiography: 'Radiographic',
+}
+/** "Vitals", "Go to periodontal", "Open dental". */
+export function examenDicho(t: string): ExamenVoz | undefined {
+  const nombre = t.replace(/^(go to|open|show) /, '')
+  return EXAMENES_VOZ.find((x) => x.toLowerCase() === nombre) ?? OTRO_NOMBRE[nombre]
+}
 
 const UNIDADES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
-const DECENAS: Record<string, number> = { twenty: 20, thirty: 30 }
+const DECENAS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }
 
 export const limpiar = (t: string) => t.toLowerCase().replace(/[“”"’'!?…()]/g, '').replace(/[-/]/g, ' ').replace(/\s+/g, ' ').trim()
 
-/** Lo dicho, partido en órdenes: "One. Save" son dos. */
-export const frases = (t: string) => t.split(/[.,;]+/).map(limpiar).filter(Boolean)
+/** Lo dicho, partido en órdenes: "One. Save" son dos; el punto de "98.6" no corta. */
+export const frases = (t: string) => t.split(/[,;]+|\.(?!\d)/).map(limpiar).filter(Boolean)
 
-/** "nineteen", "twenty one" o "19". */
+/** "nineteen", "twenty one", "one hundred twenty" o "19". */
 export function numero(t: string): number | null {
   if (/^\d+$/.test(t)) return Number(t)
-  const [a = '', b] = t.split(' ')
-  if (b === undefined) return UNIDADES.includes(a) ? UNIDADES.indexOf(a) : DECENAS[a] ?? null
-  const u = UNIDADES.indexOf(b)
-  return DECENAS[a] && u > 0 && u < 10 ? DECENAS[a] + u : null
+  /* `cabe`: lo más grande que puede venir ahora (después de "twenty", una unidad; después de una unidad, nada). */
+  let total = 0, cabe = 100
+  for (const p of t.split(' ')) {
+    if (p === 'hundred' && total > 0 && total < 10 && cabe === 0) { total *= 100; cabe = 100; continue }
+    const v = UNIDADES.includes(p) ? UNIDADES.indexOf(p) : DECENAS[p]
+    if (v === undefined || v >= cabe || (cabe === 10 && v === 0)) return null
+    total += v
+    cabe = v >= 20 ? 10 : 0
+  }
+  return total
+}
+
+/** Un valor con decimales: "98.6" o "ninety eight point six". */
+export function cifra(t: string): number | null {
+  if (/^\d+(\.\d+)?$/.test(t)) return Number(t)
+  const [a = '', b] = t.split(' point ')
+  const n = numero(a), d = b === undefined ? 0 : numero(b)
+  return n === null || d === null || d > 9 ? null : n + d / 10
 }
 
 /** La grilla de la placa: columnas A–H, filas 1–5. */
@@ -90,7 +113,7 @@ const CENTROS: Record<string, [number, number][]> = {
   'Right posterior head': [[300, 520], [2850, 510]], 'Left posterior head': [[2640, 510], [3917, 520]],
 }
 const numerar = (nombres: readonly string[]): RegionVoz[] => nombres.map((nombre, i) => ({ n: i + 1, nombre, centros: CENTROS[nombre] ?? [] }))
-export const REGIONES_VOZ: Record<Exclude<ExamenVoz, 'Radiographic'>, RegionVoz[]> = {
+export const REGIONES_VOZ: Record<'Intraoral' | 'Extraoral', RegionVoz[]> = {
   Intraoral: numerar(INTRAORAL_REGIONS), Extraoral: numerar(EXTRAORAL_REGIONS),
 }
 

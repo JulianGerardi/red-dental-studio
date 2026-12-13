@@ -8,6 +8,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { ExamLayout } from './ExamLayout'
+import { BotonVoz } from './voz/BotonVoz'
 import { VitalMeasuresFlotante, guardarRegistro } from './VitalMeasuresFlotante'
 import {
   ALTURA_CM, ALTURA_IN, BMI_ESCALA, BMI_ZONAS, DIASTOLICA, PESO, SIMPLES, SISTOLICA, TONO, bmiDe, categoriaPresion, kgDe,
@@ -345,6 +346,7 @@ export function VitalsPanel() {
     <ExamLayout
       findings={false}
       acciones={<VitalMeasuresFlotante abierta={historial} onAbierta={setHistorial} />}
+      extra={<BotonVoz examen="Vitals" />}
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {anthropometry}
