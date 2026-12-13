@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-13
 
+### Panel Accessibility ([#388](https://github.com/JulianGerardi/red-dental-studio/pull/388))
+- **Qué es:** botón *Accessibility* al lado de la campana y en el login; abre un drawer con ajustes de cada persona que
+  se aplican al tocarlos: Text size (Default, Large, Extra large), High contrast, Grayscale, Underline links, Reduce
+  motion, Text reader (voz del navegador) y Reset. Se guardan en el navegador (`preferences:accessibility`).
+- **Para el dev:** `lib/accesibilidad.ts` pone las clases en `<html>` y `--escala-texto`; los estilos están en el bloque
+  "Panel Accessibility" de `index.css`. `vite.escala-texto.ts` (PostCSS) multiplica cada `font-size` fijo por esa
+  variable: un tamaño puesto con `style={{ fontSize }}` no escala, usar clases. Las animaciones en JS preguntan
+  `sinMovimiento()` y ya no `matchMedia('(prefers-reduced-motion: reduce)')`.
+- **Tablas y filas fijas:** `ui/data-table` ensancha las columnas en proporción a la letra; para una fila pensada a un
+  ancho fijo está la variante `letra-grande:`. `moverConFlechas` pasó a `lib/flechasRadio.ts`.
+- Detalle y lo que no se trajo de la referencia, en `design-reference/accesibilidad.md` (regla 27). Sin story todavía.
+
 ### Voice mode: Radiographic a pantalla completa y armado con las piezas de la app ([#387](https://github.com/JulianGerardi/red-dental-studio/pull/387))
 - **Radiographic:** se fue el fondo negro. La placa ocupa toda la pantalla del TV sin recortarse, sobre el mismo fondo
   con puntos de los otros exámenes; al marcar un finding se achica para que entre la grilla.
