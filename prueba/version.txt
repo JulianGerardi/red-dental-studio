@@ -1,1 +1,1 @@
-claude/panel-accesibilidad 17773ee7dac712311600d1ba7b651ceb054cb8eb
+claude/panel-accesibilidad ebeeb90d031eb21bfd9487b07280e96964547205
