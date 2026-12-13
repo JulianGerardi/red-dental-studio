@@ -25,6 +25,9 @@ export function examenDicho(t: string): ExamenVoz | undefined {
 const UNIDADES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
 const DECENAS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }
 
+/* Lo que el reconocedor suele oír en vez de un número: "finding tree" (clinical-mode.md, 2026-12-13, voz con acento). */
+const SUENA: Record<string, string> = { won: 'one', to: 'two', too: 'two', tu: 'two', tree: 'three', free: 'three', for: 'four', fore: 'four', fife: 'five', sex: 'six', sick: 'six', ate: 'eight', nein: 'nine' }
+
 export const limpiar = (t: string) => t.toLowerCase().replace(/[“”"’'!?…()°]/g, '').replace(/[-/]/g, ' ').replace(/\s+/g, ' ').trim()
 
 /** Lo dicho, partido en órdenes: "One. Save" son dos; el punto de "98.6" no corta. */
@@ -37,13 +40,47 @@ export function numero(t: string): number | null {
   let total = 0, cabe = 100
   for (const p of t.split(' ')) {
     if (p === 'hundred' && total > 0 && total < 10 && cabe === 0) { total *= 100; cabe = 100; continue }
-    const v = UNIDADES.includes(p) ? UNIDADES.indexOf(p) : DECENAS[p]
+    const q = SUENA[p] ?? p
+    const v = UNIDADES.includes(q) ? UNIDADES.indexOf(q) : DECENAS[q]
     if (v === undefined || v >= cabe || (cabe === 10 && v === 0)) return null
     total += v
     cabe = v >= 20 ? 10 : 0
   }
   return total
 }
+
+const FIJAS = ['next image', 'previous image', 'next finding', 'previous finding', 'zoom in', 'zoom out', 'fit image', 'reset zoom', 'add finding', 'show findings', 'hide findings', 'add condition', 'clear selection', 'exit voice mode', 'stop listening', 'start listening', 'start encounter', 'resume encounter']
+function distancia(a: string, b: string): number {
+  let fila = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const nueva = [i]
+    for (let j = 1; j <= b.length; j++) nueva[j] = Math.min(fila[j]! + 1, nueva[j - 1]! + 1, fila[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
+    fila = nueva
+  }
+  return fila[b.length]!
+}
+/* Cómo suena, sin vocales: "next emoji" y "next image" dan lo mismo; "swimming", lo mismo que "zoom in". */
+function suena(t: string): string {
+  return t.split(' ').map((p) => (/^\d+$/.test(p) ? UNIDADES[Number(p)] ?? p : SUENA[p] ?? p)).join(' ')
+    .replace(/ing\b/g, 'in').replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/x/g, 'ks').replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k')
+    .replace(/g(?=[ei])/g, 'j').replace(/z/g, 's').replace(/d/g, 't').replace(/[aeiouwhy ]/g, '').replace(/(.)\1+/g, '$1')
+}
+/** La orden tal como se espera: sin "please" ni "okay", y la que se le parece escrita ("next images") o dicha ("next emoji"). */
+export function parecida(t: string, delMomento: string[] = []): string {
+  const f = t.replace(/^(?:ok|okay|and|now|please) /, '').replace(/ please$/, '')
+  const ordenes = [...FIJAS, ...delMomento]
+  if (f.length < 5 || ordenes.includes(f)) return f
+  const unica = (cerca: { o: string; d: number }[]) => { cerca.sort((x, y) => x.d - y.d); return cerca[0] && cerca[0].d !== cerca[1]?.d ? cerca[0].o : undefined }
+  const escrita = f.length < 7 ? undefined : unica(FIJAS.map((o) => ({ o, d: distancia(f, o) })).filter((x) => x.d <= (f.length < 12 ? 1 : 2)))
+  if (escrita) return escrita
+  /* Por sonido: igual si es corta; con más letras se perdona una (dos en las largas), nunca las dos primeras. */
+  const son = suena(f)
+  const dicha = unica(ordenes.map((o) => ({ o, s: suena(o) })).filter((x) => x.s.length >= 3 && x.s.slice(0, 2) === son.slice(0, 2))
+    .map((x) => ({ o: x.o, d: distancia(son, x.s), largo: x.s.length })).filter((x) => x.d <= (x.largo < 5 ? 0 : x.largo < 9 ? 1 : 2)))
+  return dicha ?? f
+}
+/** "one", "two"… para armar las órdenes del momento ("go to finding three"). */
+export const enLetras = (n: number) => UNIDADES[n] ?? String(n)
 
 /** Un valor con decimales: "98.6" o "ninety eight point six". */
 export function cifra(t: string): number | null {

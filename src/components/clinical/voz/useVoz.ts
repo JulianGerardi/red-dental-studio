@@ -10,7 +10,7 @@ import { areaElegidaDe, motivoArea, tratamientoDe, type AreaRx } from '../dental
 import { REGION_CONDITIONS, type Finding, type FindingStatus } from '../dental/data'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import {
-  COLUMNAS, FILAS, FRASE_ACCION, REGIONES_VOZ, areaRx, cambioEstado, celda, examenDicho, frases, limpiar, numero, regionesDichas,
+  COLUMNAS, FILAS, FRASE_ACCION, REGIONES_VOZ, areaRx, cambioEstado, celda, examenDicho, frases, limpiar, numero, parecida, regionesDichas, enLetras,
   type ExamenVoz,
 } from './comandos'
 import { dictarCondicion, type ContextoVoz, type ModuloVoz, type NuevaCondicion, type TonoVoz } from './modulos'
@@ -135,17 +135,18 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
 
   function enPlaca(s: EstadoVoz, f: string): Cambio {
     const ir = (p: PuntoVoz): Cambio => ({ sel: p.id, zoom: { x: p.x, y: p.y, z: 2.4 }, tono: 'ok', respuesta: `Finding ${p.n} · ${p.finding.area}` })
-    const pedido = f.match(/^(?:go to |show |select )?finding (.+)$/)
+    const pedido = f.match(/^(?:go to |show |select )?finding (?:number )?(.+)$/)
     if (pedido) {
-      const p = puntos[(numero(pedido[1]!) ?? 0) - 1]
-      return p ? ir(p) : aviso(`There is no finding ${pedido[1]} on this image.`)
+      const n = numero(pedido[1]!)
+      const p = puntos[(n ?? 0) - 1]
+      return p ? ir(p) : aviso(`There is no finding ${n ?? pedido[1]} on this image.`)
     }
     if (f === 'next finding' || f === 'previous finding') {
       if (!puntos.length) return aviso('No findings on this image.')
       const i = puntos.findIndex((p) => p.id === s.sel)
       return ir(puntos[(i + (f === 'next finding' ? 1 : i < 0 ? 0 : -1) + puntos.length) % puntos.length]!)
     }
-    const imagen = f.match(/^image (.+)$/)
+    const imagen = f.match(/^(?:go to |show )?image (?:number )?(.+)$/)
     if (f === 'next image' || f === 'previous image' || imagen) {
       const i = imagen ? (numero(imagen[1]!) ?? 0) - 1 : s.placa + (f === 'next image' ? 1 : -1)
       if (!estudio.placas[i]) return aviso(`This exam has ${estudio.placas.length} ${estudio.placas.length === 1 ? 'image' : 'images'}.`)
@@ -191,7 +192,9 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     return { regiones: nuevas, tono: 'ok', respuesta: cuantas(nuevas.length) }
   }
 
-  function orden(s: EstadoVoz, f: string): Cambio {
+  function orden(s: EstadoVoz, dicho: string): Cambio {
+    /* Dictando un finding no se adivina; en la placa también valen "go to finding three" e "image two" mal oídos. */
+    const f = s.flujo ? dicho : parecida(dicho, s.examen === 'Radiographic' ? [...puntos.map((p) => `go to finding ${enLetras(p.n)}`), ...estudio.placas.map((_, i) => `image ${enLetras(i + 1)}`)] : [])
     if (s.pausado) return f === 'start listening' || f === 'resume' ? { pausado: false, ...ESCUCHA } : {}
     if (f === 'exit voice mode' || f === 'exit') { onSalir(s.examen); return {} }
     if (f === 'stop listening') return { pausado: true, tono: 'idle', respuesta: '' }
@@ -227,17 +230,34 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     return s.examen === 'Radiographic' ? enPlaca(s, f) : enChart(s, f)
   }
 
-  /** Lo que se dijo, entero: cada orden parte del estado que dejó la anterior. */
-  /** Devuelve si algo de lo dicho fue una orden: la charla con el paciente no queda escrita en la pantalla. */
-  function decir(texto: string) {
-    let s = e, hubo = false
-    for (const f of frases(texto)) {
-      const c = orden(s, f)
-      hubo ||= c !== ESCUCHA && Object.keys(c).length > 0
-      s = { ...s, ...c }
+  /** Lo que se dijo, entero: cada orden parte del estado que dejó la anterior. `otras`: lo que el navegador dudó haber oído. */
+  /** Devuelve lo que se entendió como orden ('' si nada): la charla con el paciente no queda escrita en la pantalla. */
+  function decir(texto: string, otras: string[] = []) {
+    const opciones = [...new Map([texto, ...otras].map((t) => [frases(t).join('|'), t])).values()]
+    /* Si lo primero que se entiende es un aviso, antes se prueba otra versión de lo oído: un aviso no cambia nada. */
+    const correr = (t: string, probar: boolean) => {
+      let s = e, hubo = false
+      for (const f of frases(t)) {
+        const c = orden(s, f)
+        const es = c !== ESCUCHA && Object.keys(c).length > 0
+        if (probar && es && !hubo && c.tono === 'warn') return null
+        hubo ||= es
+        s = { ...s, ...c }
+      }
+      return { s, hubo, t }
     }
-    setE(s)
-    return hubo
+    let conAviso: string | undefined, r: ReturnType<typeof correr> = null
+    for (const t of opciones) {
+      r = correr(t, opciones.length > 1)
+      if (r?.hubo) break
+      if (!r) conAviso ??= t
+    }
+    if (!r?.hubo) r = correr(conAviso ?? texto, false)!
+    /* Dos a cuatro palabras que no se entendieron: parece una orden, se avisa qué se oyó (más largo es charla). */
+    const palabras = limpiar(texto).split(' ').length
+    if (!r.hubo && !e.pausado && palabras >= 2 && palabras <= 4) r = { ...r, s: { ...r.s, ...aviso(`Didn’t catch “${texto}” · say it again`) } }
+    setE(r.s)
+    return r.hubo ? r.t : ''
   }
 
   /* "Decí lo que ves": lo que se puede decir ahora, según dónde está. */

@@ -615,6 +615,10 @@ body { font-family: var(--font-sans); }
   to { transform: translateX(100%); }
 }
 /* Modo voz: las barras del orbe mientras escucha (clinical-mode.md, 2026-12-12). */
+@keyframes voz-borde {
+  from { stroke-dashoffset: var(--voz-d0, 0px); }
+  to { stroke-dashoffset: calc(var(--voz-d0, 0px) - 100px); }
+}
 @keyframes voz-barra {
   0%, 100% { transform: scaleY(.35); }
   50% { transform: scaleY(1); }

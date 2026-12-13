@@ -20,7 +20,7 @@ import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
 import { mayuscula } from './modulos'
 import { ALTO_DOCK, BARRA, ENTRA, ESCALA_TV, Numero, PANEL } from './piezas'
-import { useMicrofono } from './useMicrofono'
+import { useMicrofono, type EstadoMic } from './useMicrofono'
 import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
 import { EscenaVitals, type EstadoVitals } from './vozVitals'
 import { EscenaCondiciones, type EstadoCondiciones } from './vozCondiciones'
@@ -33,6 +33,16 @@ import { EscenaPerio, type EstadoPerio } from './vozPerio'
 
 const PIN_LISTA = 'size-5 text-[10px] shadow-none ring-0'
 const AL_TV = { zoom: ESCALA_TV }
+/* Por qué no escucha, dicho en el dock (clinical-mode.md, 2026-12-13, micrófono que no arranca). */
+const SIN_MIC: Record<Exclude<EstadoMic, 'oyendo'>, string> = {
+  esperando: 'Microphone is off · allow it when the browser asks',
+  bloqueado: 'Microphone blocked · allow it in the browser',
+  apagado: 'Dictation is off · turn it on in the device settings',
+  sinMicrofono: 'No microphone found · connect one',
+  sinRed: 'Can’t reach the speech service · retrying',
+  soloSafari: 'Voice doesn’t work in this browser · open the page in Safari',
+  sinSoporte: 'Voice isn’t available in this browser · open the page in Chrome or Safari',
+}
 const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
   idle: { orbe: 'bg-ink-faint', texto: 'text-ink-medium' },
   listen: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
@@ -40,6 +50,48 @@ const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
   ok: { orbe: 'bg-dash-ok-fg', texto: 'text-dash-ok-fg' },
   warn: { orbe: 'bg-warn-fg', texto: 'text-warn-fg' },
 }
+/* "You can say" era el rótulo de las sugerencias: sin ellas, no se muestra. */
+const SIN_RESPUESTA = 'You can say'
+
+/** La onda del dictado: una línea de puntos que se vuelve barras mientras se oye. */
+function Onda({ viva }: { viva: boolean }) {
+  return (
+    <span aria-hidden className="flex h-6 min-w-8 flex-1 items-center gap-1.5 overflow-hidden">
+      {Array.from({ length: 80 }, (_, i) => (
+        <span
+          key={i} style={viva ? { height: 6 + ((i * 53) % 18), animationDelay: `${-((i * 37) % 70) / 100}s` } : undefined}
+          className={cn('w-0.5 shrink-0 rounded-full', viva ? 'bg-dash-blue motion-safe:animate-[voz-barra_.7s_ease-in-out_infinite]' : 'h-0.5 bg-ink-faint')}
+        />
+      ))}
+    </span>
+  )
+}
+
+/* El trazo que recorre la barra mientras escucha: en degradé, del celeste del botón Clinical Mode (tonal) al azul de la
+   app, y detrás su resplandor (clinical-mode.md, 2026-12-13, trazo en degradé). */
+const CAPAS = 30, LARGO = 50, COLA = 30, PUNTA = 14
+function Trazo({ resplandor }: { resplandor?: boolean }) {
+  return (
+    <svg aria-hidden className={cn('pointer-events-none absolute inset-0 size-full overflow-visible motion-reduce:hidden', resplandor && 'blur-[7px]')}>
+      {/* Capas una dentro de otra, cada una más corta y más azul: se desvanece en las dos puntas, sin cortes. */}
+      {Array.from({ length: CAPAS }, (_, i) => {
+        const t = i / (CAPAS - 1), atras = COLA * t, largo = LARGO - atras - PUNTA * t
+        const color = t < 0.5
+          ? `color-mix(in srgb, var(--color-dash-blue-glow) ${Math.round(t * 200)}%, var(--color-info-line))`
+          : `color-mix(in srgb, var(--color-dash-blue) ${Math.round((t - 0.5) * 200)}%, var(--color-dash-blue-glow))`
+        return (
+          <rect
+            key={i} fill="none" pathLength={100} stroke={color} strokeOpacity={0.12} strokeWidth={resplandor ? 8 : 2.5}
+            strokeDasharray={`${largo} ${100 - largo}`}
+            style={{ x: 1, y: 1, width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', rx: 27, '--voz-d0': `${-atras}px` } as CSSProperties}
+            className="animate-[voz-borde_2.8s_linear_infinite]"
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
 const DIAGRAMAS = {
   Intraoral: { titulo: 'Intra oral diagram', imagen: boca, ancho: 3831, alto: 1900, vb: [200, 60, 3380, 1840], formas: FORMAS_INTRAORAL },
   Extraoral: { titulo: 'Extra oral diagram', imagen: cabezas, ancho: 4096, alto: 1283, vb: [100, 210, 3990, 880], formas: FORMAS_EXTRAORAL },
@@ -194,11 +246,11 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   const oyendo = dicho.vivo
   const ahora = useRef({ decir: voz.decir, pausado: e.pausado })
   ahora.current = { decir: voz.decir, pausado: e.pausado }
-  const alOir = (texto: string, entera: boolean) => {
+  const alOir = (texto: string, entera: boolean, otras?: string[]) => {
     if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return }
-    setDicho({ texto: ahora.current.decir(texto) ? texto : '', vivo: false })
+    setDicho({ texto: ahora.current.decir(texto, otras), vivo: false })
   }
-  const mic = useMicrofono(!escrito, alOir)
+  const { estado: mic, prender } = useMicrofono(!escrito, alOir)
   const sinMic = !escrito && mic !== 'oyendo'
 
   const raiz = useRef<HTMLDivElement>(null)
@@ -221,6 +273,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   const tono = oyendo ? 'hear' : sinMic ? 'warn' : e.tono
   /* Pausado, o todavía sin nada dicho: la barra dice en qué está el micrófono. */
   const sinDecir = !oyendo && (e.pausado || sinMic || !dicho.texto)
+  const escucha = !e.pausado && !sinMic
   const fl = e.flujo
   const condicion = fl?.tipo === 'condicion' ? fl : (e.mod as { flujo?: NuevaCondicion | null } | undefined)?.flujo ?? null
   const elegido = puntos.find((p) => p.id === e.sel)
@@ -280,28 +333,22 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                 </ol>
               )}
               {condicion && <TiraCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
-              <div className={cn(PANEL, 'flex items-center gap-3 p-3')}>
-                <span className="relative flex size-9 shrink-0 items-center justify-center">
-                  {(tono === 'listen' || tono === 'hear') && <span className="absolute -inset-1 rounded-full bg-dash-blue-glow opacity-60 motion-safe:animate-pulse" />}
-                  <span className={cn('relative flex size-full items-center justify-center rounded-full text-white transition-colors', COLOR_TONO[tono].orbe)}>
-                    {oyendo
-                      ? <span className="flex h-4 items-center gap-0.5">{[0, -0.2, -0.45, -0.1].map((d) => <span key={d} style={{ animationDelay: `${d}s` }} className="h-4 w-0.5 rounded-sm bg-white motion-safe:animate-[voz-barra_.7s_ease-in-out_infinite]" />)}</span>
-                      : <Mic className="size-4" aria-hidden />}
-                  </span>
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <p data-voz-dicho className={cn('text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
-                    {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : !sinMic ? 'Listening…' : mic === 'bloqueado' ? 'Microphone blocked · allow it in the browser' : 'Voice recognition isn’t available in this browser'}
-                    {oyendo && <span className="ml-1 inline-block h-4 w-0.5 translate-y-0.5 bg-dash-blue-glow motion-safe:animate-pulse" />}
+              {/* La barra de dictado: una línea, sin sugerencias; el borde corre mientras escucha (clinical-mode.md, 2026-12-13, barra de dictado). */}
+              <div className="relative">
+                {escucha && <Trazo resplandor />}
+                <div className={cn(PANEL, 'relative flex h-14 items-center gap-3 rounded-full py-0 pr-4 pl-2.5', escucha && 'motion-reduce:ring-2 motion-reduce:ring-dash-blue/40')}>
+                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-white transition-colors', COLOR_TONO[tono].orbe)}><Mic className="size-4" aria-hidden /></span>
+                  <p data-voz-dicho className={cn('min-w-0 truncate text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
+                    {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : escucha ? 'Listening…' : SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>]}
                   </p>
-                  {!oyendo && e.respuesta && (
-                    /* Una sola línea: la sugerencia que no entra, no se muestra. */
-                    <div className="flex h-6 flex-wrap items-center gap-x-1.5 gap-y-2 overflow-hidden text-[13px]">
-                      <span role="status" className={cn('mr-1 flex h-6 items-center font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
-                      {voz.tips.slice(0, 4).map((t) => <Chip key={t} tone="neutral">“{t}”</Chip>)}
-                    </div>
+                  {escucha ? <Onda viva={oyendo} /> : <span className="flex-1" />}
+                  {!oyendo && e.respuesta && e.respuesta !== SIN_RESPUESTA && (
+                    <span role="status" className={cn('max-w-[60%] shrink-0 truncate text-[15px] font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
                   )}
+                  {/* El navegador a veces sólo prende el micrófono desde un toque. */}
+                  {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto -mr-1.5 shrink-0" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}
                 </div>
+                {escucha && <Trazo />}
               </div>
             </div>
           </div>

@@ -16,6 +16,21 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - **Tablas y filas fijas:** `ui/data-table` ensancha las columnas en proporción a la letra; para una fila pensada a un
   ancho fijo está la variante `letra-grande:`. `moverConFlechas` pasó a `lib/flechasRadio.ts`.
 - Detalle y lo que no se trajo de la referencia, en `design-reference/accesibilidad.md` (regla 27). Sin story todavía.
+### Voice mode: barra de dictado, placas distintas a pantalla completa y órdenes con acento ([#389](https://github.com/JulianGerardi/red-dental-studio/pull/389))
+- **Barra de dictado:** el dock de dos líneas pasa a ser una píldora de una línea (micrófono, lo que se oye, onda y la
+  respuesta a la derecha). Se fueron las sugerencias "You can say". Mientras escucha, un trazo en degradé (del celeste
+  del botón Clinical Mode al azul de la app, con resplandor) recorre el borde y se desvanece en las dos puntas.
+- **Radiografías:** cada placa de ejemplo tiene su imagen (`src/assets/rx/<id>.jpg` y `chicas/`, sintéticas). El visor
+  pasa a 16:9 (`ASPECTO` en `RadiographyViewer`) y muestra la placa entera, sin recortar los costados; en un TV el modo
+  voz la muestra a pantalla completa. Se fue `assets/panoramic.ts`. **Se aparta del marco 760×558 del Figma.**
+- **Órdenes con acento:** se piden cuatro versiones de lo oído y se acepta lo que se parece a una orden, escrito o por
+  sonido (`parecida()` en `voz/comandos.ts`; "next emoji" → "next image", "finding tree" → finding 3). Si no entiende
+  dos a cuatro palabras, la barra dice "Didn’t catch “…” · say it again".
+- **Micrófono que no arranca:** si el navegador no lo prende solo o está bloqueado, la barra lo dice y ofrece
+  "Turn on microphone"; en iPhone fuera de Safari, avisa que hay que abrirlo en Safari (`voz/useMicrofono.ts`).
+- **Para el dev:** el parecido por sonido puede tomar charla corta por una orden ("someone" → "zoom in"); con un
+  servicio de voz propio o reconocimiento en el dispositivo con frases esperadas se puede sacar. Las imágenes de
+  `assets/rx` son de ejemplo: las reales vienen del backend. Detalle en `clinical-mode.md`, secciones del 2026-12-13.
 
 ### Voice mode: Radiographic a pantalla completa y armado con las piezas de la app ([#387](https://github.com/JulianGerardi/red-dental-studio/pull/387))
 - **Radiographic:** se fue el fondo negro. La placa ocupa toda la pantalla del TV sin recortarse, sobre el mismo fondo

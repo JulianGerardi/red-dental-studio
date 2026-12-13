@@ -10,7 +10,6 @@ import { MotivoSinEncuentro, SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '@/c
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ICONO_TACHO, LIENZO_CHART, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { PANORAMICA_GRANDE, PANORAMICA_CHICA } from '@/assets/panoramic'
 import { HOY, noFindingDe, reglasNoFinding, reglasReview, useFindingsPaciente, useGestionFindings } from '@/components/clinical/ExamLayout'
 import { FindingCard } from '@/components/clinical/dental/FindingCard'
 import { ExamPanelHeader, type ExamPanelTab } from '@/components/clinical/dental/ExamPanelHeader'
@@ -26,14 +25,18 @@ import { BotonVoz } from '@/components/clinical/voz/BotonVoz'
 /* Visor de un estudio radiográfico (CON-1659): la placa con sus puntos, las miniaturas del estudio y los findings de la
    placa a la derecha, sincronizados con los puntos. Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
 
-/* La placa es la del Figma (4106:202592), 760×558; cada placa la muestra con un filtro derivado de su id. */
-export const ASPECTO = 760 / 558
+/* Cada placa de ejemplo tiene su imagen (src/assets/rx, por id), entera y a 16:9 para llenar un TV.
+   Ver clinical-mode.md (2026-12-13, placas distintas y a pantalla completa). */
+export const ASPECTO = 16 / 9
 const ZOOM_MAX = 4
 const SIN_SELECCION = { chips: [], piezas: [], grupo: null }
-
-export function filtroDe(id: string) {
-  const n = [...id].reduce((a, c) => a + c.charCodeAt(0), 0)
-  return `brightness(${0.86 + (n % 5) * 0.07}) contrast(${1 + (n % 4) * 0.08}) saturate(0)`
+const GRANDES = import.meta.glob<string>('/src/assets/rx/*.jpg', { eager: true, query: '?url', import: 'default' })
+const CHICAS = import.meta.glob<string>('/src/assets/rx/chicas/*.jpg', { eager: true, query: '?url', import: 'default' })
+/* La de su id; una placa sin imagen propia (otro paciente, una story) toma siempre la misma de las que hay. */
+function imagenDe(todas: Record<string, string>, id: string): string {
+  const rutas = Object.keys(todas).sort()
+  const ruta = rutas.find((r) => r.endsWith(`/${id}.jpg`)) ?? rutas[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % rutas.length]!
+  return todas[ruta]!
 }
 
 /** Las placas subidas en esta sesión, por id: Placa las muestra en lugar de la panorámica de ejemplo. */
@@ -51,11 +54,7 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
   }
   if (subida) return <img src={subida.src} alt="" draggable={false} className="h-full w-full object-contain select-none" />
   return (
-    <img
-      src={chica ? PANORAMICA_CHICA : PANORAMICA_GRANDE}
-      alt="" loading="lazy" draggable={false} style={{ filter: filtroDe(id) }}
-      className="h-full w-full object-cover select-none"
-    />
+<img src={imagenDe(chica ? CHICAS : GRANDES, id)} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover select-none" />
   )
 }
 
