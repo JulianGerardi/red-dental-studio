@@ -6128,3 +6128,41 @@ los otros […] la idea es que en el radiographic la imagen en una tele ocupe to
 
 **A validar con odontólogos:** si prefieren la placa entera (como está) o llenando toda la pantalla aunque se
 recorte un borde; y si el dock sobre la parte baja de la placa molesta para leer la zona mandibular.
+
+## Voice mode: armado con las piezas de la app (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "los componentes deben ser los que usamos en toda la app; fijate que todo esté
+alineado, el rounded, todo".
+
+El modo voz tenía piezas dibujadas a mano y con medidas propias (paneles con radio de 14 px, chips, pines, una ficha
+del finding). Ahora **cada control es la pieza de la app, sin cambios, vista al 150 %** (`ESCALA_TV`, con `zoom`) para
+que se lea desde lejos: los radios, tipografías y espaciados son los del design system, sólo más grandes.
+
+| En el modo voz | Pieza de la app |
+| --- | --- |
+| Paneles que flotan (findings, ficha, dock, New Condition) | la receta de `ui/popover`: `rounded-lg`, anillo y sombra |
+| Barras de una línea (Voice mode · paciente, aviso de findings) | la caja de `BOTON_ICONO`: `rounded-md`, borde y `shadow-xs`, alto de botón |
+| Salir | `ui/button` secondary, lg |
+| Ficha del finding nombrado | `FindingCard`, la misma del panel Findings |
+| Puntos sobre la placa y números de la lista | `PinRx` (elegido: el mismo anillo azul del visor) |
+| Números de las regiones | la forma del pin (`PIN`, exportada de `RadiographyViewer`) |
+| Cuenta de findings | `Globo` ("Findings · 7") |
+| Fila elegida de la lista | `TARJETA_SELECCIONADA` |
+| Leyenda de regiones y sugerencias ("You can say") | `ui/chip` (azul = región elegida, neutro = el resto) |
+| Pasos de New Condition | `Insignia` de `ui/step-indicator` + `ROTULO_DATO` |
+| Opciones numeradas | `CHIP_OPCION` |
+| La placa | redondeada y con sombra, como en el visor (`rounded-lg`, `shadow-panel`) |
+
+**Alineación:** un solo margen para todo (24 px de la app, 36 en el TV); la lista de findings va debajo del botón de
+salir y con su mismo ancho; la ficha, debajo de la barra de arriba y al mismo borde; el dock, centrado.
+
+**Anomalías y pendientes:**
+
+1. **El micrófono del dock es la única pieza sin gemelo en la app** (círculo de color con el estado: azul escucha,
+   verde hecho, ámbar aviso). Usa tokens y el alto de un botón; si se aprueba, entra al design system al documentar.
+2. Las sugerencias del dock van en una línea: la que no entra, no se muestra (antes se cortaban a 2, 3 o 4 según el
+   largo de la respuesta).
+3. La leyenda de regiones ya no marca en verde la región que tiene un finding activo: eso se ve en el gráfico.
+4. Los cinco exámenes apagados (Vitals, ROS, Physical, Dental assessment, Periodontal) siguen con sus pantallas a
+   medida: al prenderlos hay que pasarlos por esta misma tabla.
+5. La grilla para marcar un punto (A1…H5 y 1–9) no tiene gemelo: es texto blanco sobre la placa.
