@@ -510,7 +510,8 @@ y el nombre, como siempre. Escritorio y celular no cambian.
 Julián: "el menú lo veo desordenado, los currently being no los pondría ahí". Sin historia de Jira.
 
 - La hoja es una sola lista: Message, Contacts, Documents, Reports, Help, Confibot y Settings, cada uno una fila con
-  caja de ícono (`CAJA_ICONO`), nombre y flecha (`FilaMenu` en `Sidebar.tsx`), como el menú *Patient* del portal.
+  su ícono, nombre y flecha (`FilaMenu` en `Sidebar.tsx`). Los íconos son los del sidebar, sin caja ni cambio de tamaño
+  (Julián: "los íconos del menú no los cambies").
 - Settings es una fila más y lleva a la portada de Settings; el desplegable con sus secciones queda para tablet y
   escritorio.
 - *Currently being seen* ya no está en la hoja. En celular no tiene otro lugar propio: quién está en cada sala se ve

@@ -8,7 +8,6 @@ import {
 import { SETTINGS_NAV } from '@/data/settings-nav'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { CAJA_ICONO } from '@/lib/estilos'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
 import logoBlanco from '@/assets/logo-confidentally-blanco.png'
@@ -181,7 +180,7 @@ export function Sidebar({
         <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[11px] h-auto w-[123px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
-      {/* Celular: la hoja de Menu, una lista pareja de filas con caja de ícono y flecha, como el menú del portal
+      {/* Celular: la hoja de Menu, una lista pareja de filas con su ícono de siempre y flecha
           (header-sidebar.md, 2026-12-14). */}
       <nav aria-label="Menu" className="flex flex-col divide-y divide-line-soft px-4 pb-2 md:hidden">
         {NAV.filter((n) => !EN_LA_BARRA.includes(n.to)).map(({ to, label, icon }) => <FilaMenu key={to} to={to} icon={icon} activa={activa(to)}>{label}</FilaMenu>)}
@@ -223,10 +222,10 @@ export function Sidebar({
 
 
 function FilaMenu({ icon: Icon, children, activa, ...p }: { icon: LucideIcon; children: string; activa?: boolean } & ({ to: string } | { onClick: () => void })) {
-  const clase = cn('flex min-h-13 items-center gap-3 py-2 text-left text-[14px] font-medium text-ink active:bg-surface-muted', activa && 'font-semibold text-dash-blue')
+  const clase = cn('flex min-h-12 items-center gap-3 px-2 py-2 text-left text-[14px] font-medium text-ink active:bg-surface-muted', activa && 'font-semibold text-dash-blue')
   const cuerpo = (
     <>
-      <span className={cn(CAJA_ICONO, 'size-9')}><Icon className="size-[18px]" aria-hidden /></span>
+      <Icon className={cn('size-4 shrink-0', !activa && 'text-dash-muted')} aria-hidden />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
     </>

@@ -498,8 +498,8 @@ ven enormes y con bugs", "veo como un desorden visual". Tablet y escritorio no c
   (`modulos/notifications.md`).
 - **El ⓘ de una métrica, siempre al final de la fila.** En la fila compacta de `StatCard` quedaba antes del valor y se
   corría según el largo del número (Billing, Ledger); ahora va después, en el mismo lugar que en la tira del Dashboard.
-- **Hoja de *Menu*, una lista pareja:** cada destino es una fila con caja de ícono, nombre y flecha (las filas del menú
-  del portal), con Confibot y Settings como dos filas más. *Currently being seen* sale de la hoja (reemplaza lo del
+- **Hoja de *Menu*, una lista pareja:** cada destino es una fila con su ícono de siempre (sin caja), nombre y flecha,
+  con Confibot y Settings como dos filas más. *Currently being seen* sale de la hoja (reemplaza lo del
   12/12): en celular esa información ya está en el Dashboard, en Rooms ("Now: …"). `modulos/header-sidebar.md`.
 - **Card de una tabla** (`ui/data-table`, reemplaza "Datos cortos de a dos" del 12/12):
   - el **estado va al lado del título**, sin rótulo (la columna *Status*, o la que marque `enTitulo`);
