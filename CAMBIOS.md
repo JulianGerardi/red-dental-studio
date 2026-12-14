@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
-### Accessibility: voz más clara en el Text reader (#PR)
+### Accessibility: voz más clara en el Text reader ([#398](https://github.com/JulianGerardi/red-dental-studio/pull/398))
 - `lib/accesibilidad.ts`: el lector elige la voz femenina más clara del dispositivo (`vozClara`) y lee con `rate` 0.95.
   Sin cambios de UI. Misma pieza que en el portal del paciente.
 
