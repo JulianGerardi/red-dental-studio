@@ -94,9 +94,9 @@ export default function Patients() {
   return (
     <div className={CONTENEDOR_PAGINA}>
       {/* Dos columnas desde el título: la tabla con su encabezado, y la barra lateral arrancando a la misma altura.
-          Abajo de lg la barra va debajo de la tabla. Antes llevaba un link "Patients ⌄" arriba -no abría nada
-          distinto de esta misma pantalla- (patients.md, 2026-10-18). */}
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start" style={{ '--alto-tabla': altoTabla ? `${altoTabla}px` : undefined } as CSSProperties}>
+          Abajo de xl la barra va debajo: al lado, en un iPad apaisado la tabla no entraba (patients.md, 2026-12-14).
+          Antes llevaba un link "Patients ⌄" arriba que abría esta misma pantalla (patients.md, 2026-10-18). */}
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start" style={{ '--alto-tabla': altoTabla ? `${altoTabla}px` : undefined } as CSSProperties}>
         <div className="min-w-0 flex-1" ref={refTabla}>
           {/* El botón principal va en la fila del título, al borde derecho de la columna de la tabla. */}
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -120,7 +120,7 @@ export default function Patients() {
 
         {/* Mismo Panel que usa el Dashboard. Sin overflow-hidden acá: recortaba la sombra del panel (patients.md,
             2026-10-10); el scroll va adentro de cada panel, en ShowMore. */}
-        <div className="flex w-full flex-col gap-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start lg:min-h-[var(--alto-tabla,auto)] lg:w-[336px] lg:shrink-0">
+        <div className="flex w-full flex-col gap-4 md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:items-start xl:min-h-[var(--alto-tabla,auto)] xl:w-[336px] xl:shrink-0">
           <Panel title={<>Today appointments <Globo n={TURNOS_PATIENTS.length} texto={['appointment today', 'appointments today']} /></>} bodyClassName="gap-2 pt-0" className={`shrink-0 ${TITULO_PEGADO}`}>
             {buscador(buscarTurno, setBuscarTurno, "Search today's appointments")}
             {turnosFiltrados.length === 0 ? (
