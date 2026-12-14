@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### `ui/data-table`: la app ya no queda en blanco al cruzar 768 px ([#395](https://github.com/JulianGerardi/red-dental-studio/pull/395))
+- `useAjustes()` se llama siempre, antes de mirar el ancho. Adentro del ternario la cantidad de hooks cambiaba al
+  pasar de celular a tablet (girar una tablet chica, achicar la ventana, zoom al 200 %) y React desmontaba todo.
+- **Para el dev:** un hook nunca va dentro de `? :`, `&&` ni `||`. Los e2e corren sólo a 1440 × 900 y no cubren un
+  cambio de ancho. Detalle en `accesibilidad.md`, regla 27 (2026-12-14).
+
 ### Voice mode: reconocimiento por sonido y detalle sólo del diente elegido ([#394](https://github.com/JulianGerardi/red-dental-studio/pull/394))
 - **Reconocimiento en dos pasadas** (`decir` en `voz/useVoz.ts`): primero lo oído tal cual, con sus alternativas; después,
   por cómo suena (`cual` en `voz/comandos.ts`) contra lo que se puede decir en ese momento (`ordenesDe`). Reemplaza la
