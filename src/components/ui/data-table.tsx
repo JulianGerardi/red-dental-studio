@@ -534,7 +534,7 @@ export function DataTable<T>({
                         </dl>
                       )}
                     </div>
-                    {rowDetail && abierta && <div className="border-t border-line-soft bg-surface-subtle px-4 py-3 text-[13px] text-ink-soft">{rowDetail(r)}</div>}
+                    {rowDetail && abierta && <div className="border-t border-line-soft bg-surface-subtle px-4 py-3 text-[13px] text-ink">{rowDetail(r)}</div>}
                   </div>
                 )
               }
@@ -613,7 +613,7 @@ export function DataTable<T>({
                   </div>
                   {/* Con la tabla más ancha que la vista, el detalle queda fijo en la parte que se ve (como en el Ledger). */}
                   {rowDetail && abierta && (
-                    <div className="sticky left-0 w-[var(--tabla-visible,100%)] border-t border-line-soft bg-surface-subtle px-4 py-3 pl-11 text-[13px] text-ink-soft">{rowDetail(r)}</div>
+                    <div className="sticky left-0 w-[var(--tabla-visible,100%)] border-t border-line-soft bg-surface-subtle px-4 py-3 pl-11 text-[13px] text-ink">{rowDetail(r)}</div>
                   )}
                 </div>
               )

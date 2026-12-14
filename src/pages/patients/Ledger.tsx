@@ -100,7 +100,7 @@ const COLUMNAS: ColumnaLedger[] = [
   /* Trans. Bal.: lo que falta del cargo; un pago o crédito no tiene saldo propio (—). Ledger Bal.: la cuenta corrida. */
   {
     id: 'pendiente', label: 'Trans. bal.', derecha: true, claseCelda: 'tabular-nums text-ink',
-    celda: (m) => (m.pendiente === undefined ? <span className="text-ink-muted">—</span> : moneda(m.pendiente)),
+    celda: (m) => (m.pendiente === undefined ? '—' : moneda(m.pendiente)),
   },
   { id: 'saldo', label: 'Ledger bal.', derecha: true, bloqueada: true, claseCelda: 'font-semibold tabular-nums text-ink', celda: (m) => moneda(m.saldo) },
   {
@@ -470,7 +470,7 @@ export default function Ledger() {
                         alternarFila(m.id)
                       }}
                       className={cn(
-                        'group/fila flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 text-[13px] text-ink-soft transition-colors duration-700 hover:bg-surface-muted max-md:items-start',
+                        'group/fila flex min-h-11 cursor-pointer items-center gap-3 px-4 py-3 text-[13px] text-ink transition-colors duration-700 hover:bg-surface-muted max-md:items-start',
                         resaltada === m.id ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
                       )}
                     >
