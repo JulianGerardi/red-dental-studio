@@ -105,6 +105,9 @@ grabación del panel de asteroidtechs.com: las mismas ayudas, armadas con las pi
       `ui/data-table` ensancha sus columnas en la misma proporción (si no entra, scrollea dentro de su caja, como
       siempre). Una fila armada para un ancho fijo usa la variante `letra-grande:` para bajar de renglón (la barra de
       Clinical Mode). Auditado en 63 rutas a 1440, 1280, 820 y 390 px con Extra large: 0 pantallas desbordan.
+      **2026-12-14:** `ui/data-table` llama a `useAjustes()` siempre, antes de mirar el ancho. Adentro del ternario
+      la cantidad de hooks cambiaba al cruzar 768 px y la app quedaba en blanco (girar una tablet chica, achicar la
+      ventana, zoom al 200 %). Un hook nunca va dentro de `? :`, `&&` ni `||`.
     - **High contrast** (`.contraste`): texto a 7:1, bordes sólidos, links subrayados y foco con halo amarillo. Los
       valores claros son los del portal del paciente; en oscuro suben texto y líneas con los grises que ya hay. Sin
       elegir nada sigue al "Aumentar contraste" del dispositivo (`prefers-contrast: more`).

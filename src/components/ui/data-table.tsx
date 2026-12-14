@@ -149,7 +149,8 @@ export function DataTable<T>({
 }) {
   /* La letra agrandada ensancha las columnas en la misma proporción: si no, el texto pisa a la de al lado. En celular
      no hay columnas, son cards (accesibilidad.md, regla 27). */
-  const escala = useMedia('(max-width: 767px)') ? 1 : ESCALAS[useAjustes().texto]
+  const { texto } = useAjustes()
+  const escala = useMedia('(max-width: 767px)') ? 1 : ESCALAS[texto]
   const columns = useMemo(() => (escala === 1 ? columnasBase : columnasBase.map((c) => (c.width ? { ...c, width: Math.round(c.width * escala) } : c))), [columnasBase, escala])
   const [pageSize, setPageSize] = useState(pageSizeInicial)
   const [pagina, setPagina] = useState(() => {
