@@ -3,6 +3,23 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-14
+
+### Voice mode: estilo píldora, información a la izquierda y sólo la barra abajo ([#390](https://github.com/JulianGerardi/red-dental-studio/pull/390))
+- **Estilo píldora:** las piezas del modo voz pasan a barras blancas redondas con tramos grises adentro (`PILDORA`,
+  `BOLA`, `TRAMO` y `CAJA` en `voz/piezas.tsx`, sólo tokens que ya existen). Es un estilo propio del modo voz: dejan de
+  ser las piezas de la app. Todo se ve al 130 % (`ESCALA_TV`, antes 150 %).
+- **Se fueron** "Say “Exit voice mode”" y el rótulo "Voice mode". La cabecera lleva el paciente y el examen (en
+  Radiographic, con fecha e "Image N of M"). Se sale diciendo "Exit voice mode" o con Esc; si el micrófono no anda, la
+  barra muestra una ✕.
+- **Información a la izquierda:** en Extraoral e Intraoral, las regiones numeradas (`ListaRegiones`, antes chips debajo
+  del gráfico) y New Condition con los pasos apilados y las opciones adentro (`PasosCondicion`, reemplaza la tira). En
+  Radiographic, el finding elegido es una píldora de una línea (`PildoraFinding`, ya no la `FindingCard`). Abajo queda
+  sólo la barra de dictado.
+- **Para el dev:** los cinco exámenes apagados siguen con `PANEL` y `BARRA`. El e2e de Notifications ("Today") falla si
+  corre entre las 00:00 y las 02:00: la notificación de ejemplo de "hace 2 horas" cae en ayer. Detalle en
+  `clinical-mode.md`, secciones del 2026-12-13 (estilo píldora) y 2026-12-14.
+
 ## 2026-12-13
 
 ### Panel Accessibility ([#388](https://github.com/JulianGerardi/red-dental-studio/pull/388))
