@@ -6272,6 +6272,9 @@ ese estilo de todos los componentes". Es un **ejemplo** en la rama `claude/voice
 6. **New Condition:** una píldora de 56 px con el título en un tramo y los tres pasos al lado. **Opciones numeradas:**
    píldoras con el número en un círculo `ink`.
 7. **Barra de dictado:** el micrófono pasa a 44 px y queda a 6 px del borde, como el círculo de la referencia.
+8. **Todo un poco más chico** (Julián, 2026-12-13: "haría todo un poco más chico"): `ESCALA_TV` baja de 1,5 a 1,3
+   (el texto de 13 px se ve a 17 px en un TV de 1080). `ALTO_DOCK` y `ARRIBA` se ajustan y el gráfico de regiones gana
+   el lugar que quedó. A validar a tres metros del TV: es el límite de lo que se lee cómodo.
 
 **Anomalías y pendientes:**
 

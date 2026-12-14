@@ -21,7 +21,7 @@ import type { Finding } from '../dental/data'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
 import { mayuscula } from './modulos'
-import { ALTO_DOCK, BOLA, CAJA, ENTRA, ESCALA_TV, Numero, PILDORA, TRAMO } from './piezas'
+import { ALTO_DOCK, ARRIBA, BOLA, CAJA, ENTRA, ESCALA_TV, Numero, PILDORA, TRAMO } from './piezas'
 import { useMicrofono, type EstadoMic } from './useMicrofono'
 import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
 import { EscenaVitals, type EstadoVitals } from './vozVitals'
@@ -157,12 +157,12 @@ function EscenaChart({ W, H, examen, regiones, e, activas, onRegion }: {
 }) {
   const d = DIAGRAMAS[examen]
   const [x0, y0, vw, vh] = d.vb
-  const alto = H - 470, ancho = Math.min(W - 192, alto * (vw / vh))
+  const alto = H - 430, ancho = Math.min(W - 192, alto * (vw / vh))
   const estado = (r: string) => (e.regiones.includes(r) ? 'pend' : activas.includes(r) ? 'act' : 'no')
   const GLOBO = { pend: 'bg-warn-fg', act: 'bg-region-active text-black', no: 'bg-surface text-ink' }
   return (
     <>
-      <div className="absolute top-28 right-24 left-24 flex items-center justify-center" style={{ height: alto }}>
+      <div className="absolute right-24 left-24 flex items-center justify-center" style={{ top: ARRIBA, height: alto }}>
         <div className="relative" style={{ width: ancho }}>
           <RegionDiagram<string>
             titulo={d.titulo} imagen={d.imagen} ancho={d.ancho} alto={d.alto} viewBox={d.vb.join(' ')}
@@ -175,7 +175,7 @@ function EscenaChart({ W, H, examen, regiones, e, activas, onRegion }: {
           )))}
         </div>
       </div>
-      <div className="absolute right-24 left-24" style={{ top: 112 + alto + 22 }}>
+      <div className="absolute right-24 left-24" style={{ top: ARRIBA + alto + 20 }}>
         <ul aria-label="Regions" className="flex flex-wrap justify-center gap-1.5" style={AL_TV}>
           {regiones.map((r) => (
             <li key={r.n} className="flex"><Chip tone={estado(r.nombre) === 'pend' ? 'blue' : 'neutral'}><b className="mr-1 font-bold">{r.n}</b>{r.nombre}</Chip></li>
