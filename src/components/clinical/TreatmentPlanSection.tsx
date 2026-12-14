@@ -769,7 +769,7 @@ export function TablaProcedimientos({
                 </dl>
                 {iconos && <div className="-my-1 flex items-center justify-end gap-1.5">{botones(p)}</div>}
               </div>
-              {abierta && <div className="bg-surface-subtle px-4 pt-1 pb-3 text-[13px] text-ink-soft">{detalle(p)}</div>}
+              {abierta && <div className="bg-surface-subtle px-4 pt-1 pb-3 text-[13px] text-ink">{detalle(p)}</div>}
             </li>
           )
         })}
@@ -842,17 +842,17 @@ export function TablaProcedimientos({
                   />
                 </td>
               )}
-              <td className="h-12 px-3 text-[13px] whitespace-nowrap text-ink-soft tabular-nums">{p.fecha}</td>
-              <td className="px-3 text-[13px] whitespace-nowrap text-ink-soft">{p.ubicacion}</td>
-              <td className="px-3 text-[13px] text-ink-soft">{p.pieza}</td>
-              <td className="px-3 text-[13px] text-ink-soft">{p.superficie}</td>
+              <td className="h-12 px-3 text-[13px] whitespace-nowrap text-ink tabular-nums">{p.fecha}</td>
+              <td className="px-3 text-[13px] whitespace-nowrap text-ink">{p.ubicacion}</td>
+              <td className="px-3 text-[13px] text-ink">{p.pieza}</td>
+              <td className="px-3 text-[13px] text-ink">{p.superficie}</td>
               {/* La celda corta los nombres largos (D7140 Extraction…) en vez de estirar la tabla; el nombre entero está en
                   el tooltip y en el detalle, como en la tabla del Overview. */}
-              <td className="w-full max-w-0 min-w-[120px] px-3 text-[13px] text-ink-soft">
+              <td className="w-full max-w-0 min-w-[120px] px-3 text-[13px] text-ink">
                 <span className="block truncate" title={`${p.codigo} ${p.nombre}`}>{p.codigo} {p.nombre}</span>
               </td>
-              <td className="px-3 text-[13px] whitespace-nowrap text-ink-soft">{p.proveedor}</td>
-              <td className="px-3 text-right text-[13px] whitespace-nowrap text-ink-soft tabular-nums">{p.fee}</td>
+              <td className="px-3 text-[13px] whitespace-nowrap text-ink">{p.proveedor}</td>
+              <td className="px-3 text-right text-[13px] whitespace-nowrap text-ink tabular-nums">{p.fee}</td>
               <td className="px-3"><Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill></td>
               {consentimiento && (
                 <td className="px-3">
@@ -867,7 +867,7 @@ export function TablaProcedimientos({
             {abierta && (
               <tr className="border-b border-line-soft last:border-0">
                 <td colSpan={total} className="p-0">
-                  <div className="sticky left-0 w-[var(--tabla-visible,100%)] bg-surface-subtle px-4 py-3 pl-11 text-[13px] text-ink-soft">{detalle(p)}</div>
+                  <div className="sticky left-0 w-[var(--tabla-visible,100%)] bg-surface-subtle px-4 py-3 pl-11 text-[13px] text-ink">{detalle(p)}</div>
                 </td>
               </tr>
             )}

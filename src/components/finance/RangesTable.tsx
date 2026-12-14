@@ -66,7 +66,7 @@ export function RangesTable({
           >
             <div role="cell" className="col-span-2 flex items-start gap-2 @3xl:col-span-1">
               <TextField hideLabel label={`Range ${i + 1} from`} placeholder="R. min" value={r.desde} onChange={(v) => cambiar(r.id, { desde: codigo(v) })} error={falta(r.desde)} className="min-w-0 flex-1" />
-              <span className="pt-2 text-ink-muted">-</span>
+              <span className="pt-2">-</span>
               <TextField hideLabel label={`Range ${i + 1} to`} placeholder="R. max" value={r.hasta} onChange={(v) => cambiar(r.id, { hasta: codigo(v) })} error={falta(r.hasta)} className="min-w-0 flex-1" />
             </div>
             <div role="cell" className="col-span-2 @3xl:col-span-1">

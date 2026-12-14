@@ -89,13 +89,14 @@ export const ETIQUETA_EXPANDIBLE =
    tablas propias (role="table"). Ver design-system.md › Tablas.
    El marco no recorta (sin overflow-hidden): las listas de los SelectField de una celda se abren por encima de la tabla.
    Por eso las esquinas redondeadas las ponen el encabezado y la última fila. */
-export const TABLA_TEXTO = 'text-[13px] text-ink-soft'
+/* El texto de las celdas va en negro; los links siguen azules (README, Tablas, 2026-12-14). */
+export const TABLA_TEXTO = 'text-[13px] text-ink'
 export const TABLA_MARCO = 'rounded-lg border border-line-row bg-surface'
 export const TABLA_ENCABEZADO = 'min-h-11 items-center rounded-t-[7px] bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted'
 export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:rounded-b-[7px] ${TABLA_TEXTO}`
 /* La tabla chica que va adentro de una card, un popover o un drawer (Code / Procedure, Apply credit): 36 px. */
 export const TABLA_MINI_ENCABEZADO = 'flex h-9 items-center gap-3 bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted'
-export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink-soft'
+export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink'
 /* Con el dedo el link se toca en 36 px de alto; con padding y no ::after, que el truncate recorta (README, Tablet táctil). */
 /* Tablet: la pestaña del borde cerrada es sólo el ícono, para entrar en el margen de la página (header-sidebar.md). */
 export const PESTANA_TABLET = 'md:max-xl:gap-0 md:max-xl:px-2.5 md:max-xl:[&>:not(:nth-child(2))]:hidden'

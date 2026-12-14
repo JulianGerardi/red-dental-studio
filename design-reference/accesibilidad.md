@@ -119,6 +119,10 @@ grabación del panel de asteroidtechs.com: las mismas ayudas, armadas con las pi
     - **Text reader**: lee en voz alta (Web Speech API, sin servicio externo) lo que se señala con el mouse, se
       enfoca con el teclado o se toca; lo que está leyendo lleva `data-leyendo` (borde azul). Sin soporte en el
       navegador, la fila queda apagada con *Not available in this browser.*
+      **Voz (2026-12-14, pedido de Julián: "se escucha re mal"):** elige la voz femenina más clara del dispositivo en
+      el idioma de la página (Natural/Neural/Premium, después Enhanced, después Google, después la común) y lee con
+      `rate` 0.85 (Julián lo eligió de oído entre 0.75, 0.85 y 0.95) y espera 120 ms después de `cancel()`: si no, Chrome
+      (Google US English) se come el comienzo de la frase. Sin voz femenina queda la del navegador. En un Mac sale Samantha; antes caía una al azar (Albert, Bahh…).
     - **Reset** vuelve todo a como venía. Filas = el switch entero (patrón de *Dark mode* en el menú de cuenta);
       tamaños = cards con punto (patrón de *Theme* en Preferences, flechas con `lib/flechasRadio`).
     - **Lo que no se trajo de la referencia y por qué:** *Compatibilidad con lectores de pantalla* y *con teclado*
