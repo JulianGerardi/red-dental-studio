@@ -1,1 +1,1 @@
-claude/voz-lector 54e2e47593e863bad253aa007882d5fd8d0b83cf
+claude/tablas-texto-negro 84560bf38bf45e59823625ba0e7928742831cd37
