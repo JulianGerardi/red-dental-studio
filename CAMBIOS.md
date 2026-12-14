@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Menú general: letras e íconos en negro ([#396](https://github.com/JulianGerardi/red-dental-studio/pull/396))
+- Los ítems sin elegir del menú pasan a `ink`, texto e ícono: el rail (`Sidebar.tsx`, antes `dash-muted`), Settings al
+  pie, los íconos de la hoja de Menu del celular y la barra al pie (`ui/barra-inferior`, antes `ink-muted`).
+- **Para el dev:** `ui/barra-inferior` es la misma pieza de las secciones de Clinical Mode en celular, que también queda
+  en negro. No cambian el ítem elegido, el hover ni el menú flotante de Settings. Detalle en `header-sidebar.md`,
+  sección del 2026-12-14.
+
 ### `ui/data-table`: la app ya no queda en blanco al cruzar 768 px ([#395](https://github.com/JulianGerardi/red-dental-studio/pull/395))
 - `useAjustes()` se llama siempre, antes de mirar el ancho. Adentro del ternario la cantidad de hooks cambiaba al
   pasar de celular a tablet (girar una tablet chica, achicar la ventana, zoom al 200 %) y React desmontaba todo.

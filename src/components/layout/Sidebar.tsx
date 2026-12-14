@@ -90,15 +90,15 @@ export function Sidebar({
       'flex items-center rounded-md text-sm font-medium transition-colors',
       'mx-3 gap-3 px-3 py-2',
       expanded ? '' : 'md:mx-0 md:size-8 md:justify-center md:px-0 md:py-0',
-      active ? 'bg-dash-blue text-white' : 'text-dash-muted hover:bg-surface-muted',
+      active ? 'bg-dash-blue text-white' : 'text-ink hover:bg-surface-muted',
     )
-  /* Las rutas no pintan su fondo: el activo y el hover son fondos que se deslizan (lib/movimiento). */
+  /* Letras e íconos en negro (header-sidebar.md, 2026-12-14). Las rutas no pintan su fondo: el activo y el hover son fondos que se deslizan (lib/movimiento). */
   const itemFluido = (active: boolean) =>
     cn(
       'relative flex items-center rounded-md text-sm font-medium transition-colors duration-(--duracion-media)',
       'mx-3 gap-3 px-3 py-2',
       expanded ? '' : 'md:mx-0 md:size-8 md:justify-center md:px-0 md:py-0',
-      active ? 'text-white' : 'text-dash-muted',
+      active ? 'text-white' : 'text-ink',
     )
   const lista = useRef<HTMLElement>(null)
   const indicador = useIndicador(lista, '[aria-current="page"]', `${pathname}${expanded}`)
@@ -225,7 +225,7 @@ function FilaMenu({ icon: Icon, children, activa, ...p }: { icon: LucideIcon; ch
   const clase = cn('flex min-h-12 items-center gap-3 px-2 py-2 text-left text-[14px] font-medium text-ink active:bg-surface-muted', activa && 'font-semibold text-dash-blue')
   const cuerpo = (
     <>
-      <Icon className={cn('size-4 shrink-0', !activa && 'text-dash-muted')} aria-hidden />
+      <Icon className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
     </>
