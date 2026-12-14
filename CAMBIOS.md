@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Accessibility: voz más clara en el Text reader ([#398](https://github.com/JulianGerardi/red-dental-studio/pull/398))
+- `lib/accesibilidad.ts`: el lector elige la voz femenina más clara del dispositivo (`vozClara`) y lee con `rate` 0.95.
+  Sin cambios de UI. Misma pieza que en el portal del paciente.
+
 ### Patients: la tabla entra en iPad apaisado ([#397](https://github.com/JulianGerardi/red-dental-studio/pull/397))
 - La barra lateral va al costado desde `xl` (1280), no desde `lg` (1024): entre 1024 y 1279 px la tabla ocupa todo el
   ancho y *Today appointments* y *Recent patients* van abajo, de a dos, como en el iPad vertical.
