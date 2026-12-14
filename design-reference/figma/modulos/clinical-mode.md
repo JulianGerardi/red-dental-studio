@@ -6253,3 +6253,59 @@ los costados" y tiene que ocupar toda la pantalla; y "radiografías nuevas rando
    esperadas (`processLocally` + `phrases`, Chrome 140+ de escritorio; pide bajar un paquete de idioma) o un servicio
    de voz propio.
 7. El build de una sola página (Artifact) ahora embebe 3,6 MB de placas.
+
+## Voice mode: ejemplo en estilo píldora (2026-12-13, en rama, sin publicar)
+
+**Pedido de Julián (2026-12-13):** con la captura de una barra flotante de un visor 3D (píldora blanca, un círculo
+oscuro a la izquierda, un tramo gris adentro): "fijate la barra blanca cómo está diseñada y si hacemos un ejemplo con
+ese estilo de todos los componentes". Es un **ejemplo** en la rama `claude/voice-mode-pildoras`; espera su ok.
+
+1. **Tres piezas** (`voz/piezas.tsx`): `PILDORA` (barra blanca `rounded-full`, 44 px, 4 px de aire, sombra), `BOLA`
+   (círculo de 36 px a la izquierda) y `TRAMO` (grupo gris `surface-muted` adentro). Lo que tiene más de una línea usa
+   `CAJA` (mismo blanco y sombra, radio de 22 px). Sólo tokens que ya existen.
+2. **Cabecera:** círculo `ink` con el micrófono, "Voice mode", el paciente y, en un tramo, el examen (en Radiographic,
+   con la fecha y "Image 1 of 3").
+3. **Salir:** píldora con la ✕ en un círculo gris. **Avisos** ("Findings · N · say…"): píldoras.
+4. **Lista de findings:** `CAJA`; cada fila es una píldora con su pin de 28 px y la elegida queda pintada entera.
+5. **Finding elegido:** deja de ser la `FindingCard` y pasa a una píldora de una línea (`PildoraFinding`): pin, área,
+   condición y, en un tramo, el estado (`Pill`) con la fecha.
+6. **New Condition:** una píldora de 56 px con el título en un tramo y los tres pasos al lado. **Opciones numeradas:**
+   píldoras con el número en un círculo `ink`.
+7. **Barra de dictado:** el micrófono pasa a 44 px y queda a 6 px del borde, como el círculo de la referencia.
+8. **Todo un poco más chico** (Julián, 2026-12-13: "haría todo un poco más chico"): `ESCALA_TV` baja de 1,5 a 1,3
+   (el texto de 13 px se ve a 17 px en un TV de 1080). `ALTO_DOCK` y `ARRIBA` se ajustan y el gráfico de regiones gana
+   el lugar que quedó. A validar a tres metros del TV: es el límite de lo que se lee cómodo.
+
+**Anomalías y pendientes:**
+
+1. **Se aparta de las piezas de la app** (decisión del 2026-12-13, "piezas de la app"): la barra, el panel y la
+   `FindingCard` dejan de ser los de la app. Si se aprueba, es un estilo propio del modo voz y hay que decidir si entra
+   al design system.
+2. La píldora del finding no muestra descriptores ni notas, que la `FindingCard` sí.
+3. Sólo Extraoral, Intraoral y Radiographic; los cinco exámenes apagados siguen con `PANEL` y `BARRA`.
+4. Ya pasaba antes: al marcar un finding, la lista tapa los cuadros H1 a H3 de la grilla.
+
+## Voice mode (ejemplo píldora): sin "Say Exit" ni "Voice mode", información a la izquierda (2026-12-14, en rama)
+
+**Pedido de Julián (2026-12-14):** "el Say to exit sacalo, está al pedo, el Voice mode también (sí dejá el nombre de la
+radiografía); en Intraoral y Extraoral usá el lado izquierdo para poner información, abajo que sólo quede la barra".
+
+1. **Se fue "Say “Exit voice mode”"** y, de la cabecera, el círculo del micrófono y "Voice mode". La cabecera queda con
+   el paciente y, en un tramo, el examen (en Radiographic: "Radiographic · fecha · Image N of M").
+2. **Información a la izquierda, en una columna** (`COLUMNA`): cabecera, regiones numeradas (`ListaRegiones`, reemplaza
+   los chips de debajo del gráfico), New Condition con los pasos apilados y las opciones numeradas adentro
+   (`PasosCondicion`, reemplaza `TiraCondicion`). En Radiographic, la misma columna lleva el finding elegido y New
+   Condition. A la derecha quedan los findings.
+3. **Abajo, sólo la barra de dictado.** `ALTO_DOCK` baja a 116. El gráfico ocupa desde la columna hasta el borde derecho
+   (o hasta la lista de findings, si está abierta) y gana alto: Intraoral crece, Extraoral queda algo más angosto.
+
+**Anomalías y pendientes:**
+
+1. **Salir sin botón:** se sale diciendo "Exit voice mode" o con Esc. Si el micrófono no anda (bloqueado, sin soporte,
+   sin red) no habría forma de salir en una tablet: **sólo en ese caso** la barra muestra una ✕ ("Exit voice mode").
+   Decisión propia, a confirmar con Julián.
+2. Se mantuvo el nombre del paciente en la cabecera: no lo nombró y es lo que dice de quién es lo que está en el TV.
+3. Sin el rótulo "Voice mode" nada en la pantalla dice cómo se sale: lo sabe quien lo usa. A validar con odontólogos.
+4. Con siete regiones, New Condition y cuatro opciones, la columna llega justo al alto de 1080: la lista de regiones
+   tiene scroll interno por si no entra.
+
