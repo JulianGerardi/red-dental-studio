@@ -6254,7 +6254,7 @@ los costados" y tiene que ocupar toda la pantalla; y "radiografías nuevas rando
    de voz propio.
 7. El build de una sola página (Artifact) ahora embebe 3,6 MB de placas.
 
-## Voice mode: ejemplo en estilo píldora (2026-12-13, en rama, sin publicar)
+## Voice mode: ejemplo en estilo píldora (2026-12-13)
 
 **Pedido de Julián (2026-12-13):** con la captura de una barra flotante de un visor 3D (píldora blanca, un círculo
 oscuro a la izquierda, un tramo gris adentro): "fijate la barra blanca cómo está diseñada y si hacemos un ejemplo con
@@ -6285,7 +6285,7 @@ ese estilo de todos los componentes". Es un **ejemplo** en la rama `claude/voice
 3. Sólo Extraoral, Intraoral y Radiographic; los cinco exámenes apagados siguen con `PANEL` y `BARRA`.
 4. Ya pasaba antes: al marcar un finding, la lista tapa los cuadros H1 a H3 de la grilla.
 
-## Voice mode (ejemplo píldora): sin "Say Exit" ni "Voice mode", información a la izquierda (2026-12-14, en rama)
+## Voice mode (ejemplo píldora): sin "Say Exit" ni "Voice mode", información a la izquierda (2026-12-14)
 
 **Pedido de Julián (2026-12-14):** "el Say to exit sacalo, está al pedo, el Voice mode también (sí dejá el nombre de la
 radiografía); en Intraoral y Extraoral usá el lado izquierdo para poner información, abajo que sólo quede la barra".
@@ -6309,3 +6309,31 @@ radiografía); en Intraoral y Extraoral usá el lado izquierdo para poner inform
 4. Con siete regiones, New Condition y cuatro opciones, la columna llega justo al alto de 1080: la lista de regiones
    tiene scroll interno por si no entra.
 
+
+## Voice mode: sin blanco a los costados, ícono de salida y detalle en los números (2026-12-14)
+
+**Pedido de Julián (2026-12-14):** "se sigue viendo el espacio blanco en los costados y me gustaría que esté el ícono
+para salir, que sea igual al que está en el Clinical Mode" y "ponele los detalles de cada finding en los números, si no
+el profesional no ve a simple vista nada".
+
+1. **Sin blanco a los costados.** La placa sigue entera y a 16:9; lo que sobra del visor (una ventana que no es 16:9, o
+   la placa achicada mientras se marca un punto) ya no muestra el lienzo blanco: detrás va la misma placa, desenfocada
+   sobre negro. No se recorta la placa para llenar: en una radiografía el recorte saca anatomía.
+2. **Ícono de salida.** La cabecera arranca con un botón redondo con el `ChevronLeft` de "Exit Clinical Mode"
+   (`aria-label="Exit voice mode"`). Reemplaza la ✕ que aparecía en la barra sólo cuando el micrófono no andaba: ahora
+   la salida está siempre, también al toque. "Exit voice mode" y Esc siguen andando.
+3. **Detalle en los números.** Cada punto de la placa lleva su etiqueta: el área en negrita y la condición debajo. El
+   estado lo sigue diciendo el color del punto. Va hacia afuera de los dientes (arriba en el maxilar, abajo en la
+   mandíbula) y, si pisa otro punto u otra etiqueta, a un costado (`ladosDe`). La lista de la derecha suma la condición
+   debajo del área.
+4. Mientras se marca o se carga un finding nuevo (grilla, cuadro, New Condition) quedan sólo los números, para no tapar
+   la placa.
+
+**Anomalías y pendientes:**
+
+1. Las etiquetas tapan parte de la placa, justo al lado del hallazgo. Hoy no hay una orden para ocultarlas; si molesta
+   al leer la placa, la salida es un "Hide labels" (a proponer, no está hecho).
+2. `ladosDe` calcula con el tamaño máximo de la etiqueta: con muchos findings muy juntos puede no encontrar lugar libre
+   y deja la etiqueta en su lado preferido, aunque pise.
+3. Una etiqueta cerca del borde derecho queda debajo de la lista de findings, igual que ya pasaba con el punto.
+4. El fondo desenfocado sólo está en Radiographic: Intraoral y Extraoral siguen sobre el lienzo de puntos.

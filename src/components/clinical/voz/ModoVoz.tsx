@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Mic, X } from 'lucide-react'
+import { ChevronLeft, Mic } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LIENZO_CHART, ROTULO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -32,7 +32,7 @@ import { EscenaPerio, type EstadoPerio } from './vozPerio'
    (propuesta A, Julián 2026-12-12). La pantalla se dibuja a 1920×1080 y se escala al visor. Escucha por el
    micrófono del navegador (useMicrofono). Ver design-reference/figma/modulos/clinical-mode.md (2026-12-12). */
 
-const PIN_BOLA = 'size-7 text-[12px] shadow-none ring-0'
+const PIN_BOLA = 'size-7 shrink-0 text-[12px] shadow-none ring-0'
 const AL_TV = { zoom: ESCALA_TV }
 /* Por qué no escucha, dicho en el dock (clinical-mode.md, 2026-12-13, micrófono que no arranca). */
 const SIN_MIC: Record<Exclude<EstadoMic, 'oyendo'>, string> = {
@@ -98,6 +98,35 @@ const DIAGRAMAS = {
   Extraoral: { titulo: 'Extra oral diagram', imagen: cabezas, ancho: 4096, alto: 1283, vb: [100, 210, 3990, 880], formas: FORMAS_EXTRAORAL },
 } as const
 
+/* El detalle de cada punto va hacia afuera de los dientes (arriba en el maxilar, abajo en la mandíbula) y, si pisa otro
+   punto u otro detalle, a un costado (clinical-mode.md, 2026-12-14, detalle en los números). */
+const ETIQUETA = { w: 144 * ESCALA_TV, h: 60 * ESCALA_TV, r: 16 * ESCALA_TV }
+const LADO = {
+  arriba: 'bottom-full left-1/2 mb-1.5 -translate-x-1/2', abajo: 'top-full left-1/2 mt-1.5 -translate-x-1/2',
+  izq: 'top-1/2 right-full mr-1.5 -translate-y-1/2', der: 'top-1/2 left-full ml-1.5 -translate-y-1/2',
+}
+type Lado = keyof typeof LADO
+type Rect = [number, number, number, number]
+function ladosDe(puntos: PuntoVoz[], pw: number, ph: number) {
+  const { w, h, r } = ETIQUETA, d = r + 8
+  const caja = (x: number, y: number, l: Lado): Rect => l === 'arriba' ? [x - w / 2, y - d - h, w, h] : l === 'abajo' ? [x - w / 2, y + d, w, h] : l === 'izq' ? [x - d - w, y - h / 2, w, h] : [x + d, y - h / 2, w, h]
+  const pisa = (a: Rect, b: Rect) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]
+  const en = (p: PuntoVoz) => [(p.x / 100) * pw, (p.y / 100) * ph] as const
+  const pines = puntos.map((p) => { const [x, y] = en(p); return { id: p.id, c: [x - r, y - r, r * 2, r * 2] as Rect } })
+  const puestas: Rect[] = [], lados: Record<string, Lado> = {}
+  for (const p of puntos) {
+    const [x, y] = en(p)
+    const orden: Lado[] = p.y < 50 ? ['arriba', 'der', 'izq', 'abajo'] : ['abajo', 'izq', 'der', 'arriba']
+    const lado = orden.find((l) => {
+      const c = caja(x, y, l)
+      return c[0] >= 0 && c[1] >= 0 && c[0] + w <= pw && c[1] + h <= ph && !pines.some((o) => o.id !== p.id && pisa(c, o.c)) && !puestas.some((o) => pisa(c, o))
+    }) ?? orden[0]!
+    lados[p.id] = lado
+    puestas.push(caja(x, y, lado))
+  }
+  return lados
+}
+
 function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: string; puntos: PuntoVoz[]; e: EstadoVoz }) {
   const fl = e.flujo
   /* La placa ocupa toda la pantalla, entera y sin recortar; sólo al marcar un punto se achica para que la grilla quede
@@ -118,7 +147,12 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
   /* Los puntos no se agrandan con el zoom, como en el visor. */
   const en = (x: number, y: number): CSSProperties => ({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) scale(${z ? 1 / z.z : 1})` })
   const nuevo = fl?.tipo === 'condicion' ? fl.punto : undefined
+  /* Mientras se marca o se carga un finding nuevo quedan sólo los números. */
+  const lados = fl ? null : ladosDe(puntos, pw, ph)
   return (
+    <>
+    {/* Detrás, la misma placa desenfocada: si el visor no es 16:9 no queda blanco a los costados (clinical-mode.md, 2026-12-14). */}
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-black"><div className="absolute -inset-24 opacity-70 blur-3xl"><Placa id={placa} /></div></div>
     <div className="absolute transition-[transform,left,top,width,height] duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: px, top: py, width: pw, height: ph, transform }}>
       <div className="absolute inset-0 overflow-hidden rounded-lg bg-black shadow-panel">
         <Placa id={placa} />
@@ -142,11 +176,20 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
       </div>
       {fl?.tipo !== 'celda' && puntos.map((p) => (
         <span key={p.id} style={en(p.x, p.y)} className="absolute transition-transform duration-[600ms]">
-          <span className="block" style={AL_TV}><PinRx punto={p} activo={p.id === e.sel} /></span>
+          <span className="relative block" style={AL_TV}>
+            <PinRx punto={p} activo={p.id === e.sel} />
+            {lados && (
+              <span className={cn(CAJA, 'pointer-events-none absolute flex w-max max-w-36 flex-col rounded-2xl px-2.5 py-1.5 text-[11px] leading-tight', LADO[lados[p.id]!])}>
+                <b className="text-[12px] font-semibold">{p.finding.area || mayuscula(p.finding.condition)}</b>
+                {p.finding.area && <span className="text-ink-medium">{mayuscula(p.finding.condition)}</span>}
+              </span>
+            )}
+          </span>
         </span>
       ))}
       {nuevo && <span style={en(nuevo.x, nuevo.y)} className="absolute"><span className="block" style={AL_TV}><PinRx punto={{ id: 'nuevo', n: 0, ...nuevo }} /></span></span>}
     </div>
+    </>
   )
 }
 
@@ -242,15 +285,18 @@ function PildoraFinding({ punto }: { punto: PuntoVoz }) {
 }
 
 /** Findings numerados en una columna: los de la placa o, en un gráfico, los del examen. */
-function ListaFindings({ filas, sel }: { filas: { punto: PuntoRx; texto: string }[]; sel: string | null }) {
+function ListaFindings({ filas, sel }: { filas: { punto: PuntoRx; texto: string; detalle?: string }[]; sel: string | null }) {
   return (
     <aside aria-label="Findings" className={cn(CAJA, 'flex min-h-0 flex-col gap-1 p-1.5')}>
       <p className="flex items-center gap-1 px-2.5 pt-1.5 pb-1 text-[13px] font-semibold">Findings <Globo n={filas.filter((f) => f.punto.finding).length} texto={['finding', 'findings']} /></p>
       <ul className="flex min-h-0 flex-col gap-0.5 overflow-y-auto">
         {filas.map((f) => (
-          <li key={f.punto.id} aria-current={f.punto.id === sel || undefined} className={cn('flex shrink-0 items-center gap-2.5 rounded-full p-1 pr-3', f.punto.id === sel && TARJETA_SELECCIONADA)}>
+          <li key={f.punto.id} aria-current={f.punto.id === sel || undefined} className={cn('flex shrink-0 items-center gap-2.5 rounded-[18px] p-1 pr-3', f.punto.id === sel && TARJETA_SELECCIONADA)}>
             <PinRx punto={f.punto} enLista className={PIN_BOLA} />
-            <span className="truncate text-[13px] font-medium">{f.texto}</span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-[13px] font-medium">{f.texto}</span>
+              {f.detalle && <span className="line-clamp-2 text-[11px] text-ink-medium">{f.detalle}</span>}
+            </span>
           </li>
         ))}
       </ul>
@@ -315,7 +361,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   const elegido = puntos.find((p) => p.id === e.sel)
   const activas = voz.delExamen.filter((f) => ['Active', 'Monitoring', 'In treatment'].includes(f.status)).flatMap((f) => f.area.split(', '))
   const estadoRegion = (r: string): EstadoRegion => (e.regiones.includes(r) ? 'pend' : activas.includes(r) ? 'act' : 'no')
-  const filaDe = (f: Finding, n: number, x = 0, y = 0) => ({ punto: { id: f.id, n, x, y, finding: f }, texto: f.area || mayuscula(f.condition) })
+  const filaDe = (f: Finding, n: number, x = 0, y = 0) => ({ punto: { id: f.id, n, x, y, finding: f }, texto: f.area || mayuscula(f.condition), detalle: f.area ? mayuscula(f.condition) : undefined })
   const filas = rx
     ? [...puntos.map((p) => ({ ...filaDe(p.finding, p.n), punto: p })), ...(condicion?.punto ? [{ punto: { id: 'nuevo', n: 0, ...condicion.punto }, texto: 'New finding' }] : [])]
     : voz.delExamen.map((f, i) => filaDe(f, i + 1))
@@ -340,10 +386,12 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
           <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-6" style={AL_TV}>
             <div className="flex min-h-0 flex-1 items-start justify-between gap-2">
               <div className="flex min-h-0 min-w-0 flex-col items-start gap-2 self-stretch">
-                <p className={cn(PILDORA, 'shrink-0 pl-4')}>
+                <div className={cn(PILDORA, 'shrink-0')}>
+                  {/* La salida, con el ícono de Exit Clinical Mode (clinical-mode.md, 2026-12-14, ícono de salida). */}
+                  <Button variant="secondary" size="lg" iconOnly aria-label="Exit voice mode" onClick={() => onSalir(e.examen)} className="pointer-events-auto rounded-full border-0 bg-surface-muted"><ChevronLeft aria-hidden /></Button>
                   <span className="font-semibold">{paciente}</span>
                   <span className={TRAMO}>{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
-                </p>
+                </div>
                 {elegido && <PildoraFinding punto={elegido} />}
                 {(e.examen === 'Intraoral' || e.examen === 'Extraoral') && <ListaRegiones regiones={voz.regiones} estado={estadoRegion} />}
                 {condicion && <PasosCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
@@ -371,8 +419,6 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                 )}
                 {/* El navegador a veces sólo prende el micrófono desde un toque. */}
                 {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto shrink-0 rounded-full" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}
-                {/* Sin micrófono no se puede decir "Exit voice mode": queda la ✕. */}
-                {sinMic && <Button variant="secondary" iconOnly aria-label="Exit voice mode" onClick={() => onSalir(e.examen)} className="pointer-events-auto -mr-2.5 shrink-0 rounded-full border-0 bg-surface-muted"><X aria-hidden /></Button>}
               </div>
               {escucha && <Trazo />}
             </div>

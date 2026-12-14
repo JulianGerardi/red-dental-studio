@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Voice mode: sin blanco a los costados, ícono de salida y detalle en los números ([#391](https://github.com/JulianGerardi/red-dental-studio/pull/391))
+- **Radiographic sin blanco a los costados:** la placa sigue entera y a 16:9; lo que sobra del visor muestra la misma
+  placa desenfocada sobre negro (`EscenaRx`), ya no el lienzo blanco. No se recorta la placa para llenar.
+- **Ícono de salida:** la cabecera del modo voz arranca con un botón redondo con el `ChevronLeft` de "Exit Clinical
+  Mode" (`aria-label="Exit voice mode"`). Reemplaza la ✕ que la barra mostraba sólo sin micrófono. "Exit voice mode" y
+  Esc siguen andando.
+- **Detalle en los números:** cada punto de la placa lleva una etiqueta con el área y la condición; `ladosDe` decide de
+  qué lado va para no pisar otros puntos. La lista de findings suma la condición debajo del área. Mientras se marca o
+  se carga un finding nuevo quedan sólo los números.
+- **Para el dev:** todo en `voz/ModoVoz.tsx`. No hay orden para ocultar las etiquetas. Detalle y pendientes en
+  `clinical-mode.md`, sección del 2026-12-14 (sin blanco a los costados).
+
 ### Voice mode: estilo píldora, información a la izquierda y sólo la barra abajo ([#390](https://github.com/JulianGerardi/red-dental-studio/pull/390))
 - **Estilo píldora:** las piezas del modo voz pasan a barras blancas redondas con tramos grises adentro (`PILDORA`,
   `BOLA`, `TRAMO` y `CAJA` en `voz/piezas.tsx`, sólo tokens que ya existen). Es un estilo propio del modo voz: dejan de
