@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
-### Accessibility: el Text reader lee más lento y sin cortes (#PR)
+### Accessibility: el Text reader lee más lento y sin cortes ([#400](https://github.com/JulianGerardi/red-dental-studio/pull/400))
 - `lib/accesibilidad.ts`: `rate` 0.85 (antes 0.95) y 120 ms de pausa después de `cancel()` antes de hablar. Sin cambios de UI.
 
 ### Tablas: el texto de las celdas en negro ([#399](https://github.com/JulianGerardi/red-dental-studio/pull/399))
