@@ -4,6 +4,10 @@ import { useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { CircleCheck, FileText, Trash2, LoaderCircle } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
+import { TextField } from '@/components/patients/form'
+import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO } from '@/lib/estilos'
+import { TIPOS_RX } from '@/data/clinical-mode'
+import { cn } from '@/lib/utils'
 
 /* Figma 4106:201810: zona de arrastre, carga por URL y la lista de archivos. El diseño es el del Figma; la lógica, la de
    red.dev y CON-1657 / CON-1658 (Julián, 2026-11-30: "alineá la lógica pero el diseño no"): PDF, JPG o PNG de hasta 10 MB,
@@ -11,9 +15,9 @@ import { aviso } from '@/components/ui/toaster'
    Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
 
 /** Lo que se guarda de cada archivo: el contenido va como data URL, como el base64 de red.dev. */
-export type ArchivoSubido = { nombre: string; bytes: number; tipo: string; src: string }
+export type ArchivoSubido = { nombre: string; bytes: number; tipo: string; src: string; clase?: string }
 
-type Archivo = { id: string; nombre: string; bytes: number; tipo: string; progreso: number; estado: 'subiendo' | 'listo'; src?: string }
+type Archivo = { id: string; nombre: string; bytes: number; tipo: string; progreso: number; estado: 'subiendo' | 'listo'; src?: string; clase: string }
 
 const FORMATOS = ['application/pdf', 'image/jpeg', 'image/png']
 const TOPE = 10 * 1024 * 1024
@@ -49,7 +53,7 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
       const igual = (x: { nombre: string; bytes: number }) => x.nombre === file.name && x.bytes === file.size
       if (cola.some(igual) || existentes.some(igual)) { aviso.error(REPETIDO); continue }
       const id = `f${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-      const nuevo: Archivo = { id, nombre: file.name, bytes: file.size, tipo: file.type, progreso: 0, estado: 'subiendo' }
+      const nuevo: Archivo = { id, nombre: file.name, bytes: file.size, tipo: file.type, progreso: 0, estado: 'subiendo', clase: '' }
       cola = [...cola, nuevo]
       setArchivos((a) => [...a, nuevo])
       const lector = new FileReader()
@@ -132,7 +136,8 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
 
       <div className="flex flex-col gap-2">
         {archivos.map((a) => (
-          <div key={a.id} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
+          <div key={a.id} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+          <div className="flex items-center gap-3">
             {a.src && a.tipo.startsWith('image/')
               ? <img src={a.src} alt="" className="size-6 shrink-0 rounded object-cover" />
               : <FileText className="size-6 shrink-0 text-ink" strokeWidth={1.5} />}
@@ -165,6 +170,17 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
               <Trash2 className="size-4" />
             </button>
           </div>
+          {/* Qué imagen es: se elige una de las que hay o se escribe (clinical-mode.md, 2026-12-14, tipo de imagen). */}
+          <div className="flex flex-col gap-2">
+            <TextField className="max-w-[420px]" label="Image type" placeholder="Describe the image or pick one below" value={a.clase} onChange={(v) => actualizar(a.id, { clase: v.slice(0, 40) })} />
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Suggested types for ${a.nombre}`}>
+              {TIPOS_RX.map((t) => {
+                const elegido = a.clase.trim().toLowerCase() === t.toLowerCase()
+                return <button key={t} type="button" aria-pressed={elegido} onClick={() => actualizar(a.id, { clase: elegido ? '' : t })} className={cn(CHIP_OPCION, elegido ? SELECCIONADO : CHIP_OPCION_LIBRE)}>{t}</button>
+              })}
+            </div>
+          </div>
+          </div>
         ))}
       </div>
 
@@ -178,7 +194,7 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
           disabled={subiendo}
           onClick={() => {
             if (!listos.length) return setIntentado(true)
-            onSave(listos.map((a) => ({ nombre: a.nombre, bytes: a.bytes, tipo: a.tipo, src: a.src! })))
+            onSave(listos.map((a) => ({ nombre: a.nombre, bytes: a.bytes, tipo: a.tipo, src: a.src!, clase: a.clase.trim() || undefined })))
             aviso.ok('Success: The exam has been successfully saved.')
           }}
           className={buttonClasses()}

@@ -151,3 +151,16 @@ de ancho; el nombre pasa de 126 a 174 px), en el mismo lugar al pie del panel.
 Auditoría de tablet y celular (`accesibilidad.md`, 9). Sin mover nada de lugar: *Forgot your password?* (16 → 28 px
 de alto), el ojo de la contraseña (16 → 36 px, con anillo de foco), las barras del carrusel (4 → 24 px de alto, la
 barra se sigue viendo de 4) y *Back to login* (20 → 28 px).
+
+## El panel sólo muestra lo que existe en la app (2026-12-14)
+
+Julián: "ver qué mostramos en la pantalla inicial, datos que no existen". Revisados los tres slides contra la app:
+
+- **Dashboard:** el aviso decía "… checked in · Operatory 2"; el de la app es "… checked in." Queda ése.
+- **Odontograma:** debajo de la arcada iba el detalle de un cargo del Ledger (D2740) y el aviso "Crown charted on tooth
+  19 · John Smith", que no existen así en ninguna pantalla. Ahora va la card de un finding real del paciente
+  (`INITIAL_FINDINGS`, Tooth 20) con su pieza marcada y el aviso real al guardar una condición. El titular "Chart a tooth
+  in one click" prometía algo que la app no hace: pasa a "Every finding, on its tooth."
+- **Ledger:** las métricas "Balance due / Last payment / Pending charges" no son las del Ledger. Ahora son las cuatro
+  reales (*Patient balance, Patient responsibility, Unapplied credits, Open charges*), calculadas con la misma función
+  que usa la pantalla (`ledger/metricas.ts`). El aviso usa el texto real de un pago ("… of $100.00 posted for John Smith.").

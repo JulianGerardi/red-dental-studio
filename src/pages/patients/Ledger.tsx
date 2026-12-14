@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { slug } from '@/data/patientsStore'
 import {
-  Receipt, Wallet, HandCoins, MoveHorizontal, FileText, MinusCircle, Plus, PlusCircle, House, UserRound, ShieldCheck, type LucideIcon,
+  Receipt, Wallet, HandCoins, MoveHorizontal, FileText, MinusCircle, Plus, PlusCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -16,8 +16,8 @@ import { Button, buttonClasses } from '@/components/ui/button'
 import { PostPaymentDialog } from '@/components/billing/PostPaymentDialog'
 import type { TipoAjusteBilling } from '@/data/billing'
 import {
-  APLICACIONES, MOVIMIENTOS, GUARANTOR, DEPENDIENTES, PROVIDERS_LEDGER, alcanceDe, coberturaSeguro, conSaldo, fechaCorta, moneda,
-  pendienteDe, tieneCredito, type Aplicacion, type Movimiento,
+  APLICACIONES, MOVIMIENTOS, GUARANTOR, DEPENDIENTES, PROVIDERS_LEDGER, alcanceDe, fechaCorta, moneda,
+  pendienteDe, tieneCredito, type Movimiento,
 } from '@/data/ledger'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsGroup, RowActionsMenu } from '@/components/ui/row-actions-menu'
@@ -27,6 +27,7 @@ import { PROCEDIMIENTOS } from '@/data/clinical-mode'
 import { ROTULO_DATO, TARJETA_INTERNA, TARJETA_PANEL, TOQUE_LINEA } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
 import { aviso } from '@/components/ui/toaster'
+import { filasDe, metricasLedger, type Fila } from '@/components/patients/ledger/metricas'
 import { Pill } from '@/components/ui/pill'
 import { ColumnPicker } from '@/components/patients/ledger/ColumnPicker'
 import { useAnchoColumnas, useAnchoVisible, ManijaResize } from '@/components/patients/ledger/useAnchoColumnas'
@@ -47,7 +48,6 @@ import { usePermisosClaims } from '@/components/claims/piezas'
 /* Type con los nombres de CON-3753 (Procedure, Patient Payment…); el código va en su propia columna, CDT Code.
    Ver ledger.md (2026-11-12). */
 /** Un cargo (procedimiento o Charge Adjustment): lo que tiene saldo propio. */
-const esCargo = (m: Movimiento) => m.tipo !== 'Insurance' && m.monto > 0
 
 
 /* Columnas de CON-3753 / CON-3755 (ledger.md, 2026-11-12). Unapplied Credit es opcional: arranca oculta. */
@@ -77,7 +77,6 @@ type ColumnaLedger = {
   titulo?: (m: Fila) => string
   celda: (m: Fila) => React.ReactNode
 }
-type Fila = Movimiento & { saldo: number; pendiente?: number }
 
 /* Celular: los cuatro datos que quedan a la vista en la card; el resto se ve al abrir la fila (ledger.md, 2026-12-14). */
 const A_LA_VISTA: ColLedger[] = ['fecha', 'monto', 'pendiente', 'saldo']
@@ -122,9 +121,6 @@ const COLUMNAS: ColumnaLedger[] = [
     },
   },
 ]
-/** Saldo corrido y lo que falta de cada cargo, de lo más nuevo a lo más viejo. */
-const filasDe = (lista: Movimiento[], apls: Aplicacion[]): Fila[] =>
-  conSaldo(lista).map((m) => ({ ...m, pendiente: esCargo(m) ? pendienteDe(m, apls) : undefined })).reverse()
 const cuentaDe = (m: Movimiento) => (alcanceDe(m) === 'guarantor' ? 'Guarantor / account' : m.paciente)
 
 /** El caso de Treatment Plan de un procedimiento, por su vínculo; de ahí sale Estimation details del ⋮. */
@@ -204,7 +200,6 @@ export function AccionesLedger({ onAccion, className, children }: { onAccion: (t
   )
 }
 
-type Metrica = { label: string; value: string; info: string; icon: LucideIcon }
 
 export default function Ledger() {
   const { id = 'john-smith' } = useParams()
@@ -318,27 +313,7 @@ export default function Ledger() {
     setExpandidas((p) => p.filter((id) => !filasPagina.some((m) => m.id === id)))
 
   /* Las cuatro de red.dev con los textos de sus ⓘ; las tres primeras salen de CON-3753 / CON-3755 (ledger.md, 2026-11-12). */
-  const stats: Metrica[] = useMemo(() => {
-    const cuenta = vista === 'Guarantor view'
-    const abiertos = delaVista.filter((m) => (m.pendiente ?? 0) > 0)
-    const saldo = delaVista.reduce((a, m) => a + m.monto, 0)
-    /* Con el reclamo pendiente, el paciente debe sólo lo que el seguro no cubriría. */
-    const responsabilidad = abiertos.reduce(
-      (a, m) => a + (m.pendiente ?? 0) * (m.estado === 'Pending' ? 1 - coberturaSeguro(m.codigo) : 1), 0,
-    )
-    const credito = delaVista.filter((m) => tieneCredito(m) && (cuenta || alcanceDe(m) === 'patient'))
-      .reduce((a, m) => a + (m.creditoDisponible ?? 0), 0)
-    return [
-      cuenta
-        ? { label: 'Guarantor balance', value: moneda(saldo), icon: House, info: 'Consolidated balance of the household ledger. A negative value means available credit.' }
-        : { label: 'Patient balance', value: moneda(saldo), icon: UserRound, info: 'What the patient owes in this ledger. A negative value means available credit.' },
-      cuenta
-        ? { label: 'Guarantor responsibility', value: moneda(responsabilidad), icon: ShieldCheck, info: 'The portion of the household balance the guarantor is responsible for.' }
-        : { label: 'Patient responsibility', value: moneda(responsabilidad), icon: ShieldCheck, info: 'The portion of the balance the patient is responsible for.' },
-      { label: 'Unapplied credits', value: moneda(credito), icon: PlusCircle, info: cuenta ? 'Household credit that is still available.' : 'Credit originated by this patient that is still available.' },
-      { label: 'Open charges', value: String(abiertos.length), icon: Receipt, info: 'Charges with a remaining balance greater than zero.' },
-    ]
-  }, [delaVista, vista])
+  const stats = useMemo(() => metricasLedger(delaVista, vista === 'Guarantor view'), [delaVista, vista])
 
   /* Lo guardado en el drawer entra a la tabla y, si aplicó algo, a qué cargos fue cada parte: así los cargos pagados dejan de
      figurar como abiertos y lo que quedó sin aplicar es crédito disponible (ledger.md, 2026-11-19). */

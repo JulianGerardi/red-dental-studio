@@ -29,7 +29,8 @@ test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, scre
   await expect(voz.getByText('Finding 3 · Tooth 30')).toBeVisible()
   // Lo que el navegador escribe por cómo suena también se entiende: "next image" con acento le llega "next emoji".
   await decir('Next emoji')
-  await expect(voz.getByText('Image 2 of 3')).toBeVisible()
+  // La cabecera dice qué imagen es (clinical-mode.md, 2026-12-14, tipo de imagen).
+  await expect(voz.getByText(/Image 2 of 3 · Bitewing/)).toBeVisible()
   await decir('Previous email')
   await expect(voz.getByText('Image 1 of 3')).toBeVisible()
   await decir('I dont think so')

@@ -58,6 +58,11 @@ export function Placa({ id, chica }: { id: string; chica?: boolean }) {
   )
 }
 
+/** Qué imagen es, escrito sobre la placa (clinical-mode.md, 2026-12-14, tipo de imagen). */
+export function RotuloPlaca({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn('truncate rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white', className)}>{children}</span>
+}
+
 export type PuntoRx = { id: string; n: number; x: number; y: number; finding?: Finding }
 
 /* La forma del punto numerado: la comparten la placa y el modo voz. */
@@ -80,8 +85,10 @@ export function PinRx({ punto, activo, enLista, className }: { punto: PuntoRx; a
 type Vista = { z: number; x: number; y: number }
 
 /** La placa con zoom (botones, rueda) y arrastre para moverse cuando está ampliada. Los puntos no se agrandan con el zoom. */
-export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, onElegir, onSoltar, marcando, marcarConClic, onMarcar, enfoque, encabezado, acciones, lateral }: {
+export function EscenaPlaca({ placa, rotulo, puntos, activo, elegido = null, onActivo, onElegir, onSoltar, marcando, marcarConClic, onMarcar, enfoque, encabezado, acciones, lateral }: {
   placa: string
+  /** Qué imagen es: queda fijo arriba a la izquierda, sin moverse con el zoom. */
+  rotulo?: string
   /** Dentro del lienzo, a la izquierda de la placa (las placas del estudio). */
   lateral?: ReactNode
   /** A la izquierda de la barra de arriba (fecha, número de placa). */
@@ -207,6 +214,7 @@ export function EscenaPlaca({ placa, puntos, activo, elegido = null, onActivo, o
       >
         <Placa id={placa} />
       </div>
+      {rotulo && <RotuloPlaca className="pointer-events-none absolute top-2 left-2 z-10 max-w-[60%] px-2 py-1 text-[12px]">{rotulo}</RotuloPlaca>}
 
       <TooltipProvider delayDuration={100}>
         {puntos.map((p) => {
@@ -273,7 +281,7 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, onBor
           <div key={p.id} className="group relative shrink-0">
           <button
             type="button" aria-pressed={p.id === actual}
-            aria-label={`Image ${i + 1}${n ? `, ${n} finding${n === 1 ? '' : 's'}` : ''}`}
+            aria-label={`Image ${i + 1}${p.clase ? `, ${p.clase}` : ''}${n ? `, ${n} finding${n === 1 ? '' : 's'}` : ''}`}
             onClick={() => onElegir(p.id)}
             className={cn(
               'focus-visible:outline-dash-blue relative h-16 w-[88px] shrink-0 overflow-hidden rounded-lg border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
@@ -281,6 +289,7 @@ export function TiraPlacas({ estudio, actual, conteo, onElegir, onAgregar, onBor
             )}
           >
             <Placa id={p.id} chica />
+            {p.clase && <RotuloPlaca className={cn('absolute bottom-1 left-1 max-w-[calc(100%-8px)] px-1 text-[10px]', onBorrar && 'pointer-coarse:max-w-[calc(100%-36px)]')}>{p.clase}</RotuloPlaca>}
             {n > 0 && (
               <span className="bg-dash-blue absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">{n}</span>
             )}
@@ -493,7 +502,7 @@ export function RadiographyViewer({ estudios, estudio, onCambiarEstudio, onVolve
 
       <div className="order-1 flex min-w-0 flex-1 flex-col gap-3 lg:order-2">
         <EscenaPlaca
-          placa={placa} puntos={puntos} activo={activo} elegido={elegido} onActivo={setActivo} onSoltar={() => setElegido(null)} enfoque={enfoque}
+          placa={placa} rotulo={estudio.placas[indice]?.clase} puntos={puntos} activo={activo} elegido={elegido} onActivo={setActivo} onSoltar={() => setElegido(null)} enfoque={enfoque}
           encabezado={(
             <div className="flex min-w-0 items-center gap-2">
               <Button variant="secondary" size="md" onClick={onVolver}><ChevronLeft /> All exams</Button>

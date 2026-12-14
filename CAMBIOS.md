@@ -5,6 +5,16 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Login con datos reales, ícono de acceso universal y tipo de imagen en Radiographic ([#402](https://github.com/JulianGerardi/red-dental-studio/pull/402))
+- **Qué cambia:** el panel del login sólo muestra lo que existe en la app (finding real, las cuatro métricas del Ledger y
+  los avisos reales); el botón Accessibility lleva el ícono de acceso universal; al subir una radiografía se puede decir
+  qué imagen es (*Image type*: siete tipos para tocar o texto libre) y ese rótulo se lee sobre la placa, en las
+  miniaturas, en la card del estudio y en la cabecera del voice mode.
+- **Para el dev:** `PlacaRx.clase` y `TIPOS_RX` en `data/clinical-mode.ts` (no está en red.dev: campo nuevo, opcional, hasta
+  40 letras); `RotuloPlaca` y la prop `rotulo` de `EscenaPlaca` en `RadiographyViewer`; `ledger/metricas.ts` junta
+  `filasDe` y `metricasLedger`, que usan el Ledger y el login; `IconoAccesibilidad` es un SVG propio (lucide no lo trae).
+- Detalle en `clinical-mode.md` (*tipo de imagen*), `login.md` y `accesibilidad.md` (regla 27), 2026-12-14.
+
 ### Voice mode: escucha sin huecos y "Add finding" en cualquier examen ([#401](https://github.com/JulianGerardi/red-dental-studio/pull/401))
 - **Qué cambia:** el micrófono ya no se corta solo cuando el navegador no cierra una frase; "Add finding" (y "at finding",
   como lo escribe el navegador con acento) abre la carga en cualquier examen en vez de tomarse como "Hide findings"; sin
