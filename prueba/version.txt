@@ -1,1 +1,1 @@
-claude/celular-ledger-tp beabecefef8fd1816c98d4fb333086dc0bc80926
+claude/voice-mode-reconocimiento b9fd378993792c22d1af2313f48150b098423541
