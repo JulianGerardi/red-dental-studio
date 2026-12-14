@@ -1,1 +1,1 @@
-claude/voice-mode-pildoras 31ad0844225ed5ae71863de8aefc6ad2856f90c5
+claude/voice-mode-pildoras 8bdbb7d46baeb8d11b27db5ecf8ca9b6de89e602
