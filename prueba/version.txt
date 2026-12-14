@@ -1,1 +1,1 @@
-claude/patients-tabla-ipad 646c335a913364cc2dd277ce40c9c1002d1074f9
+claude/voice-mode-escucha fc233e95966b271f9c97a58c4a2b7529bd7d05f1
