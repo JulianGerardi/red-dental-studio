@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Tablas: el texto de las celdas en negro ([#399](https://github.com/JulianGerardi/red-dental-studio/pull/399))
+- **Qué cambia:** en todas las tablas el texto de las celdas pasa de gris a negro; los links siguen en azul. Incluye el
+  Ledger, los procedimientos de Treatment plan, las tablas chicas y el detalle que se abre debajo de una fila.
+- **Para el dev:** `TABLA_TEXTO` y `TABLA_MINI_FILA` usan `text-ink`. Una celda nueva no lleva `text-ink-soft` ni
+  `text-ink-muted`: hereda el negro de la fila. Encabezados, rótulos de la card de celular, pills, fila deshabilitada y
+  colores con significado no cambian.
+- Regla en `figma/README.md` (Tablas estandarizadas v2, 2026-12-14).
+
 ### Accessibility: voz más clara en el Text reader ([#398](https://github.com/JulianGerardi/red-dental-studio/pull/398))
 - `lib/accesibilidad.ts`: el lector elige la voz femenina más clara del dispositivo (`vozClara`) y lee con `rate` 0.95.
   Sin cambios de UI. Misma pieza que en el portal del paciente.
