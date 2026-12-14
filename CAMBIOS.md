@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Voice mode: escucha sin huecos y "Add finding" en cualquier examen ([#401](https://github.com/JulianGerardi/red-dental-studio/pull/401))
+- **Qué cambia:** el micrófono ya no se corta solo cuando el navegador no cierra una frase; "Add finding" (y "at finding",
+  como lo escribe el navegador con acento) abre la carga en cualquier examen en vez de tomarse como "Hide findings"; sin
+  encuentro la barra dice *No active encounter · say “Start encounter”* y se ensancha para que el aviso entre.
+- **Para el dev:** `useMicrofono` toma la frase abierta tras 1,5 s sin `abort()` y no repite lo ya ejecutado (`alOir`
+  devuelve si la entendió); `AGREGAR` en `useVoz.ts` junta las formas de la orden; en `decir`, cada orden de una frase
+  compuesta se prueba tal cual y después por sonido. Sin cambios fuera de `clinical/voz/`.
+- Detalle en `clinical-mode.md` (2026-12-14, *escucha sin huecos* y *lo que mostró el video*).
+
 ### Accessibility: el Text reader lee más lento y sin cortes ([#400](https://github.com/JulianGerardi/red-dental-studio/pull/400))
 - `lib/accesibilidad.ts`: `rate` 0.85 (antes 0.95) y 120 ms de pausa después de `cancel()` antes de hablar. Sin cambios de UI.
 
