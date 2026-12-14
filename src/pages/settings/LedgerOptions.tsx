@@ -136,7 +136,7 @@ export function SettingsLedgerOptions() {
             columns={[
               /* Name y Description se reparten el ancho: sola, Description se llevaba media tabla (2026-11-24). */
               { key: 'tipo', header: 'Name', cell: (a) => <TextCell>{a.tipo}</TextCell> },
-              { key: 'descripcion', header: 'Description', cell: (a) => <TextCell>{a.descripcion}</TextCell> },
+              { key: 'descripcion', header: 'Description', larga: true, cell: (a) => <TextCell>{a.descripcion}</TextCell> },
               { key: 'categoria', header: 'Category', width: 120, cell: (a) => a.categoria },
               { key: 'direccion', header: 'Direction', width: 120, hideOnTablet: true, cell: (a) => a.direccion },
               { key: 'impacto', header: 'Impact', width: 120, hideOnTablet: true, cell: (a) => a.impacto },

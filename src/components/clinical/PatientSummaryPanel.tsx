@@ -131,7 +131,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
     ) },
     { key: 'estado', header: 'Status', width: 108, cell: (e) => <Pill tone={TONO_ENCUENTRO[e.estado]}>{e.estado}</Pill> },
     { key: 'nota', header: 'Clinical note', width: 136, cell: (e) => <NotaCelda nota={e.nota} /> },
-    { key: 'motivo', header: 'Reason for appt', cell: (e) => <TextCell>{e.motivo}</TextCell> },
+    { key: 'motivo', header: 'Reason for appt', larga: true, cell: (e) => <TextCell>{e.motivo}</TextCell> },
     { key: 'provider', header: 'Provider', width: 132, cell: (e) => <TextCell>{e.provider}</TextCell> },
     { key: 'procedimientos', header: 'Procedures', width: 124, cell: (e) => <ProcedimientosCelda e={e} /> },
     hecho('examenes', 'Exams', huboExamenes),

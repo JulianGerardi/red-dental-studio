@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Celular: campana directa, ⓘ alineado, menú ordenado y cards de tabla más cortas ([#392](https://github.com/JulianGerardi/red-dental-studio/pull/392))
+Sólo por debajo de 768 px; tablet y escritorio no cambian.
+- **Campana:** va directo a `/notifications` (un `Link`), sin la hoja con las últimas 5.
+- **ⓘ de `StatCard`:** en la fila compacta va siempre al final, en el mismo lugar en todas las cards.
+- **Hoja de Menu:** una lista pareja con su ícono y flecha (`FilaMenu` en `Sidebar.tsx`); *Currently being seen* sale de
+  la hoja (`EnSesionMenu` y la prop `enSesion` se fueron).
+- **`ui/data-table`:** el estado al lado del título, los datos de a dos y dos renglones a la vista; el resto se abre con
+  la flecha de la card. Props nuevas de columna: `enTitulo` (por defecto, *Status*) y `larga` (texto largo, renglón
+  entero). `repartir` reemplaza a `emparejar`: muestra primero `locked` y pliega primero `hideOnTablet`.
+- Las tablas propias (Ledger, procedimientos de Treatment plan) no cambian. Detalle en `figma/README.md` (Celular,
+  2026-12-14).
+
 ### Voice mode: sin blanco a los costados, ícono de salida y detalle en los números ([#391](https://github.com/JulianGerardi/red-dental-studio/pull/391))
 - **Radiographic sin blanco a los costados:** la placa sigue entera y a 16:9; lo que sobra del visor muestra la misma
   placa desenfocada sobre negro (`EscenaRx`), ya no el lienzo blanco. No se recorta la placa para llenar.

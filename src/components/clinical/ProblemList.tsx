@@ -176,7 +176,7 @@ export function ProblemList({ procedimientoInicial }: {
   ]
   const colsProblema: DataTableColumn<Problema>[] = [
     ...comunes<Problema>(),
-    { key: 'condicion', header: 'Condition', cell: (r) => texto(r.condicion) },
+    { key: 'condicion', header: 'Condition', larga: true, cell: (r) => texto(r.condicion) },
     /* Dos renglones antes que cortado: "ROS, Physical" y "Dental assessment" no entran en una línea (clinical-mode.md, 2026-12-02). */
     { key: 'examen', header: 'Exam', width: 76, cell: (r) => <span className="leading-tight">{r.examen || '-'}</span> },
     { key: 'proveedor', header: 'Provider', width: 96, cell: (r) => texto(r.proveedor) },
@@ -185,7 +185,7 @@ export function ProblemList({ procedimientoInicial }: {
   ]
   const colsProcedimiento: DataTableColumn<ProcedimientoPaciente>[] = [
     ...comunes<ProcedimientoPaciente>(),
-    { key: 'procedimiento', header: 'Procedure', cell: (r) => texto(`${r.codigo} - ${r.nombre}`) },
+    { key: 'procedimiento', header: 'Procedure', larga: true, cell: (r) => texto(`${r.codigo} - ${r.nombre}`) },
     { key: 'proveedor', header: 'Provider', width: 96, cell: (r) => texto(r.proveedor) },
     { key: 'nota', header: 'Note', width: 36, align: 'center', cell: (r) => <NoteCell nota={r.nota} /> },
     { key: 'estado', header: 'Status', width: 104, cell: (r) => estadoPill(TONO_PROCEDIMIENTO[r.estado], r.estado) },

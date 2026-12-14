@@ -48,29 +48,30 @@ export type DataTableColumn<T> = {
   hideOnTablet?: boolean
   /** Celular: esta columna es el título de la card; sin marcar ninguna, la primera. */
   primary?: boolean
+  /** Celular: va al lado del título, sin rótulo. Por defecto, la columna Status. */
+  enTitulo?: boolean
+  /** Celular: texto largo, ocupa todo el renglón de la card en vez de la mitad. */
+  larga?: boolean
 }
 
 /* Alto mínimo: una celda con dos líneas agranda la fila en vez de cortarse. */
 /* Con el dedo la casilla de 16 px se toca en 40 (README, Tablet táctil, 2026-12-11). */
 const TOQUE_CASILLA = 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3'
-/* Celular: un dato corto que quedaría solo en su renglón sube al lado del corto anterior, sólo si así la card ocupa
-   menos renglones (README, Celular). */
-const corto = (x: { width?: number }) => !!x.width && x.width < 200
-/* Una columna de ícono (tilde o cruz, hasta 80 px) entra de a cuatro. */
-const deIcono = (x: { width?: number }) => !!x.width && x.width <= 80
-const renglones = (cols: { width?: number }[]) => cols.reduce((m, x) => (corto(x) ? m + 0.5 : Math.ceil(m) + 1), 0)
-function emparejar<C extends { width?: number }>(cols: C[]) {
-  const out = [...cols]
-  let abierto = false
-  for (let i = 0; i < out.length; i++) {
-    if (!corto(out[i]!) || abierto) { abierto = false; continue }
-    if (i + 1 < out.length && !corto(out[i + 1]!)) {
-      const j = out.findIndex((x, k) => k > i + 1 && corto(x))
-      if (j > -1) out.splice(i + 1, 0, ...out.splice(j, 1))
-    }
-    abierto = true
-  }
-  return Math.ceil(renglones(out)) < Math.ceil(renglones(cols)) ? out : cols
+/* Celular (README, Celular, 2026-12-14): el estado va al lado del título; los datos, de a dos (los de ícono de a
+   cuatro, el texto largo a todo el ancho); a la vista quedan dos renglones, primero lo que no se puede ocultar y al
+   final lo secundario, y el resto se despliega con la flecha. */
+type ColCard = { header: string; width?: number; larga?: boolean; enTitulo?: boolean; locked?: boolean; hideOnTablet?: boolean }
+const esEstado = (x: ColCard) => x.enTitulo ?? x.header === 'Status'
+const deIcono = (x: ColCard) => !!x.width && x.width <= 80
+const cuartos = (x: ColCard) => (x.larga ? 4 : deIcono(x) ? 1 : 2)
+const peso = (x: ColCard) => (x.locked ? 0 : x.hideOnTablet ? 2 : 1)
+const A_LA_VISTA = 8
+function repartir<C extends ColCard>(cols: C[]) {
+  if (cols.reduce((a, x) => a + cuartos(x), 0) <= A_LA_VISTA + 2) return { vista: cols, plegadas: [] as C[] }
+  const vista = new Set<C>()
+  let usados = 0
+  for (const x of [...cols].sort((a, b) => peso(a) - peso(b))) if (usados + cuartos(x) <= A_LA_VISTA) { vista.add(x); usados += cuartos(x) }
+  return { vista: cols.filter((x) => vista.has(x)), plegadas: cols.filter((x) => !vista.has(x)) }
 }
 const ALTO_FILA = { regular: 'min-h-14 py-2', compact: 'min-h-11 py-1.5' } as const
 /* El ⋮ fijo tapa también el padding vertical de la fila. */
@@ -181,6 +182,7 @@ export function DataTable<T>({
   const ocultas = [...new Set([...(hiddenColumns ?? ocultasPropias), ...forzadas])]
   const [anchoVista, setAnchoVista] = useState(0)
   const [abiertas, setAbiertas] = useState<string[]>(defaultExpanded ?? [])
+  const [desplegadas, setDesplegadas] = useState<string[]>([])
   const refVisible = useAnchoVisible<HTMLDivElement>()
   useEffect(() => {
     const el = refVisible.current
@@ -491,7 +493,10 @@ export function DataTable<T>({
               )
               if (movil) {
                 const titulo = visiblesCols.find((x) => x.primary) ?? visiblesCols[0]
-                const resto = emparejar(visiblesCols.filter((x) => x !== titulo))
+                const estados = visiblesCols.filter((x) => x !== titulo && esEstado(x))
+                const { vista, plegadas } = repartir(visiblesCols.filter((x) => x !== titulo && !estados.includes(x)))
+                const desplegada = rowDetail ? abierta : desplegadas.includes(id)
+                const datos = desplegada ? [...vista, ...plegadas] : vista
                 return (
                   <div key={id} {...entra(id)} role="listitem" className="border-t border-line-row first:border-t-0">
                     <div
@@ -502,19 +507,25 @@ export function DataTable<T>({
                     >
                       <div className="flex min-h-8 items-center gap-3">
                         {selectable && <span className="flex"><Checkbox on={elegida} onChange={() => alternar(id)} label={`Select ${nombre(r)}`} disabled={off} className={TOQUE_CASILLA} /></span>}
-                        {titulo && <div data-col={titulo.key} inert={off || undefined} className="flex min-w-0 flex-1 items-center text-[14px] font-semibold text-ink">{titulo.cell(r)}</div>}
-                        {rowDetail && (
-                          <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${nombre(r)}`} disabled={off} onClick={(e) => { e.stopPropagation(); alHacerClic?.() }}
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          {titulo && <div data-col={titulo.key} inert={off || undefined} className="flex min-w-0 items-center text-[14px] font-semibold text-ink">{titulo.cell(r)}</div>}
+                          {estados.map((x) => (
+                            <span key={x.key} data-col={x.key} inert={off || undefined} className="flex shrink-0 items-center"><span className="sr-only">{x.header}: </span>{x.cell(r)}</span>
+                          ))}
+                        </div>
+                        {(rowDetail || plegadas.length > 0) && (
+                          <button type="button" aria-expanded={desplegada} aria-label={`Toggle details for ${nombre(r)}`} disabled={off}
+                            onClick={(e) => { e.stopPropagation(); if (rowDetail) alHacerClic?.(); else setDesplegadas((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])) }}
                             className="relative flex size-7 shrink-0 items-center justify-center rounded after:absolute after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
-                            <RowChevron open={abierta} />
+                            <RowChevron open={desplegada} />
                           </button>
                         )}
                         {menu && <span className="-mr-1.5 flex shrink-0">{menu}</span>}
                       </div>
-                      {resto.length > 0 && (
-                        <dl className="grid grid-cols-4 gap-x-4 gap-y-2.5">
-                          {resto.map((x) => (
-                            <div key={x.key} data-col={x.key} className={cn('min-w-0', !corto(x) ? 'col-span-4' : !deIcono(x) && 'col-span-2 last:odd:col-span-4')}>
+                      {datos.length > 0 && (
+                        <dl className="grid grid-flow-row-dense grid-cols-4 gap-x-4 gap-y-2.5">
+                          {datos.map((x) => (
+                            <div key={x.key} data-col={x.key} className={cn('min-w-0', x.larga ? 'col-span-4' : !deIcono(x) && 'col-span-2')}>
                               <dt className={cn(ROTULO_DATO, 'truncate')}>{x.header}</dt>
                               <dd inert={off || undefined} className="mt-0.5 flex min-h-5 min-w-0 flex-wrap items-center *:max-w-full [&_.whitespace-nowrap]:whitespace-normal">{x.cell(r)}</dd>
                             </div>

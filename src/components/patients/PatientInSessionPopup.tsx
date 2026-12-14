@@ -219,12 +219,6 @@ function useEnSesion() {
   return { visibles, hayEnCurso, primero, detalle }
 }
 
-/* Celular: sin pestaña en el borde; la lista va arriba de la hoja de Menu (header-sidebar.md, 2026-12-12). */
-export function EnSesionMenu() {
-  const { detalle } = useEnSesion()
-  return <div className="mx-3 mb-2 flex max-h-[236px] flex-col gap-2 border-b border-line-soft px-2 pb-3">{detalle}</div>
-}
-
 export function PatientInSessionPopup({ onRect }: {
   /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
   onRect?: (r: RectFlotante) => void

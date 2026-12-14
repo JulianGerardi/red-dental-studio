@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   BellDot, ChevronDown,
   CircleUserRound, CreditCard, CircleHelp, Info, LogOut, EyeOff, ArrowRight, CheckCheck, Moon, Sun,
@@ -24,6 +24,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import { inicialesDe, nombreDe, usePerfil } from '@/data/perfil'
 import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
 import { ConNombre } from '@/components/ui/tooltip'
+import { useMedia } from '@/lib/media'
 
 /* Botón de ícono del Topbar (la campana): 28 con mouse, 40 con dedo. */
 const BOTON_TOPBAR = 'relative flex shrink-0 items-center justify-center rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink pointer-coarse:p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
@@ -165,16 +166,20 @@ export function Campana({
   const navigate = useNavigate()
   const sinLeer = items.filter((n) => n.estado === 'unread').length
   const ultimas = [...items].sort((a, b) => a.hace - b.hace).slice(0, EN_CAMPANA)
+  const movil = useMedia('(max-width: 767px)')
+  const nombre = sinLeer ? `Notifications (${sinLeer} unread)` : 'Notifications'
+  const dibujo = (
+    <>
+      <BellDot className="size-5" />
+      <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso className="absolute -top-0.5 -right-0.5" />
+    </>
+  )
+  /* Celular: la campana va directo a la pantalla, sin el menú de las últimas 5 (notifications.md, 2026-12-14). */
+  if (movil) return <Link to="/notifications" aria-label={nombre} className={BOTON_TOPBAR}>{dibujo}</Link>
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={sinLeer ? `Notifications (${sinLeer} unread)` : 'Notifications'}
-        className={BOTON_TOPBAR}
-      >
-        <BellDot className="size-5" />
-        <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso className="absolute -top-0.5 -right-0.5" />
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger aria-label={nombre} className={BOTON_TOPBAR}>{dibujo}</DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-[360px] p-0">
         <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2">
