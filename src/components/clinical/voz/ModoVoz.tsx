@@ -396,7 +396,7 @@ export function ModoVoz({ examen, paciente, escrito = false, registro = false, o
                   {/* La salida, con el ícono de Exit Clinical Mode (clinical-mode.md, 2026-12-14, ícono de salida). */}
                   <Button variant="secondary" size="lg" iconOnly aria-label="Exit voice mode" onClick={() => onSalir(e.examen)} className="pointer-events-auto rounded-full border-0 bg-surface-muted"><ChevronLeft aria-hidden /></Button>
                   <span className="font-semibold">{paciente}</span>
-                  <span className={TRAMO}>{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
+                  <span className={TRAMO}>{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}${estudio.placas[e.placa]?.clase ? ` · ${estudio.placas[e.placa]!.clase}` : ''}` : e.examen}</span>
                 </div>
                 {(e.examen === 'Intraoral' || e.examen === 'Extraoral') && <ListaRegiones regiones={voz.regiones} estado={estadoRegion} />}
                 {condicion && <PasosCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}

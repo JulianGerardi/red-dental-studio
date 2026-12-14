@@ -6449,3 +6449,23 @@ aviso salió cortado: *You cannot perform actions without an active en…*
   ningún aviso de hoy queda cortado.
 
 Pendiente de validar con su voz: correr una sesión con `&voicelog=1` para ver qué más escribe el navegador.
+
+## Radiographic: tipo de imagen (2026-12-14)
+
+Pedido de Julián: al subir una imagen, poder decir qué es, con los tipos que existen para no tener que escribir y la
+opción de escribirlo; y que la placa lo diga. No está en red.dev ni en CON-1657 / CON-1658 (su subida sólo pide el
+archivo): es un agregado nuestro.
+
+- **Los tipos que se ofrecen** (`TIPOS_RX`, en `data/clinical-mode.ts`): *Panoramic, Bitewing, Periapical, Occlusal, Full
+  mouth series, Cephalometric, CBCT*. Son las radiografías dentales de uso corriente, intraorales y extraorales, con el
+  nombre de sus códigos CDT (D0330, D0270–D0277, D0220, D0240, D0210, D0340, D0367).
+- **Subida** (`RadiographyUpload`): cada archivo de la lista suma el campo *Image type* (`TextField`, hasta 40 letras) y,
+  debajo, los siete tipos como `CHIP_OPCION`. Tocar uno llena el campo (y volver a tocarlo lo vacía); escribir otra cosa
+  vale igual. Es opcional: sin tipo, la imagen se guarda como hasta ahora y no lleva rótulo.
+- **Dato:** `PlacaRx.clase` (`tipo` ya era el formato del archivo). Las placas de muestra lo traen (`CLASES`), según lo
+  que es cada imagen.
+- **Dónde se lee** (`RotuloPlaca`, el mismo recuadro de la fecha de la grilla): arriba a la izquierda de la placa en el
+  visor, fijo aunque se haga zoom; abajo a la izquierda de cada miniatura (y en su `aria-label`: "Image 2, Bitewing");
+  en la card del estudio, el de su primera imagen; y en la cabecera del voice mode ("… Image 2 of 3 · Bitewing").
+- **Pendiente, a proponer:** cambiar el tipo de una imagen ya subida (hoy sólo se elige al subirla) y buscar estudios
+  por tipo en la grilla.

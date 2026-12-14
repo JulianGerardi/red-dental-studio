@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Mail, Lock, GalleryVerticalEnd, Wallet, CreditCard, Clock } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, GalleryVerticalEnd } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Globo } from '@/components/ui/globo'
 import { Button } from '@/components/ui/button'
 import { TarjetaAviso } from '@/components/ui/toaster'
 import { Panel } from '@/components/dashboard/primitives'
-import { StatStrip, type Stat } from '@/components/dashboard/StatStrip'
+import { StatStrip } from '@/components/dashboard/StatStrip'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
 import { DIAS, pendientesDeLlegar } from '@/components/dashboard/dashboard-data'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { DetalleMovimiento } from '@/components/patients/ledger/LedgerRowDetail'
-import { MOVIMIENTOS, conSaldo, moneda } from '@/data/ledger'
+import { APLICACIONES, GUARANTOR, MOVIMIENTOS, conSaldo, moneda } from '@/data/ledger'
+import { filasDe, metricasLedger } from '@/components/patients/ledger/metricas'
+import { FindingCard } from '@/components/clinical/dental/FindingCard'
+import { INITIAL_FINDINGS } from '@/components/clinical/ExamLayout'
 import logoColor from '@/assets/logo-horizontal-color.png'
 import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
 import { ConNombre } from '@/components/ui/tooltip'
@@ -20,7 +23,7 @@ import { ConNombre } from '@/components/ui/tooltip'
    design-reference/figma/modulos/login.md ("Video: tres direcciones" y "A: ritmo y fondos"). */
 const PITCH = [
   { lead: 'Your whole day,', acento: 'at a glance.', nota: 'Appointments, rooms and the waiting list together from the first coffee.' },
-  { lead: 'Chart a tooth', acento: 'in one click.', nota: 'Findings land on the piece you are already looking at.' },
+  { lead: 'Every finding,', acento: 'on its tooth.', nota: 'Pick the tooth, add the condition and it stays on the patient’s chart.' },
   { lead: 'Every charge,', acento: 'accounted for.', nota: 'Charges, insurance and payments running on one balance you can trust.' },
 ]
 
@@ -29,14 +32,11 @@ export const RITMO = 3800
 
 const TURNOS = pendientesDeLlegar(DIAS['28-02-2026']!)
 const CUENTA = conSaldo(MOVIMIENTOS)
-const CORONA = CUENTA.find((m) => m.id === 'm6')!
 const PAGO = CUENTA.find((m) => m.id === 'm5')!
-const STATS_LEDGER: Stat[] = [
-  { label: 'Balance due', value: moneda(CUENTA.at(-1)!.saldo), icon: Wallet },
-  { label: 'Last payment', value: moneda(-PAGO.monto), icon: CreditCard },
-  { label: 'Pending charges', value: String(MOVIMIENTOS.filter((m) => m.paciente === 'John Smith' && m.tipo === 'Charge' && m.estado === 'Pending').length), icon: Clock },
-]
-const AVISOS = ['', `Crown charted on tooth ${CORONA.diente} · John Smith`, `Payment of ${moneda(-PAGO.monto)} posted · John Smith`]
+/* Lo que se ve existe en la app: el finding y las métricas son los del paciente, y cada aviso es el texto real de esa acción (login.md, 2026-12-14). */
+const FINDING = INITIAL_FINDINGS.find((f) => f.id === 'F-3')!
+const STATS_LEDGER = metricasLedger(filasDe(MOVIMIENTOS.filter((m) => m.paciente === GUARANTOR), APLICACIONES), false)
+const AVISOS = ['', 'The condition has been successfully saved to the exam.', `${PAGO.descripcion} of ${moneda(-PAGO.monto)} posted for ${PAGO.paciente}.`]
 /** Los turnos que se ven en la ronda: el primero hace check in y sale, y entra uno nuevo abajo (login.md). */
 const turnosDeRonda = (ronda: number) => Array.from({ length: 5 }, (_, k) => TURNOS[(ronda + k) % TURNOS.length]!)
 
@@ -58,7 +58,7 @@ export function DiaEnVivo({ slide }: { slide: number }) {
     return () => clearTimeout(t)
   }, [slide])
   const turnos = turnosDeRonda(ronda)
-  const aviso = slide === 0 ? `${turnos[0]!.name} checked in · ${turnos[0]!.operatory}` : AVISOS[slide]!
+  const aviso = slide === 0 ? `${turnos[0]!.name} checked in.` : AVISOS[slide]!
   const LLEGA = 'motion-safe:animate-[login-fila-entra_480ms_var(--ease-fluido)_both]'
 
   const pantallas = [
@@ -77,8 +77,8 @@ export function DiaEnVivo({ slide }: { slide: number }) {
       </Panel>
     </>,
     <Panel title="Teeth & surface · John Smith" bodyClassName="items-center gap-4">
-      <ArcadaAnatomica denticion="Permanent" marcados={diente ? [CORONA.diente!] : []} actual={diente ? CORONA.diente! : null} onToggle={() => {}} disabled className="h-[290px] [&_path]:duration-500" />
-      <div key={`corona-${slide === 1}`} style={{ animationDelay: '900ms' }} className={cn('w-full', slide === 1 && LLEGA)}><DetalleMovimiento m={CORONA} /></div>
+      <ArcadaAnatomica denticion="Permanent" marcados={diente ? [String(FINDING.tooth)] : []} actual={diente ? String(FINDING.tooth) : null} onToggle={() => {}} disabled className="h-[210px] [&_path]:duration-500" />
+      <div key={`finding-${slide === 1}`} style={{ animationDelay: '900ms' }} className={cn('w-full', slide === 1 && LLEGA)}><FindingCard finding={FINDING} /></div>
     </Panel>,
     <>
       <StatStrip apilada stats={STATS_LEDGER} />

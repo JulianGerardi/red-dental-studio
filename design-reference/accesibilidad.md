@@ -94,7 +94,9 @@ menú ya es un ítem.
 Sin historia de Jira (se buscó *accessibility*, *WCAG*, *contrast* y *font size* en `CON`). Lo pidió Julián con una
 grabación del panel de asteroidtechs.com: las mismas ayudas, armadas con las piezas de Confidentally.
 
-27. **El panel no reemplaza las reglas de arriba: suma ajustes de cada persona.** Botón con el ícono `Accessibility`
+27. **El panel no reemplaza las reglas de arriba: suma ajustes de cada persona.** Botón con el ícono de acceso universal
+    (`IconoAccesibilidad`: la figura de brazos abiertos en un círculo, dibujada con el trazo de lucide; el `Accessibility`
+    de lucide es una silla de ruedas en movimiento y a 20 px no se reconocía, Julián 2026-12-14)
     al lado de la campana (`layout/Topbar`) y arriba a la derecha del login; abre el drawer *Accessibility*
     (`components/accesibilidad/PanelAccesibilidad.tsx`). Todo se aplica al tocarlo, sin Save, como el tema de
     Preferences; se guarda en el navegador (`preferences:accessibility`) hasta que haya backend. `lib/accesibilidad.ts`

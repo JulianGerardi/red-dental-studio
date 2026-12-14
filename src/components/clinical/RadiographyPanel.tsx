@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { ESTUDIOS_RX, type EstudioRx, type PlacaRx } from '@/data/clinical-mode'
-import { RadiographyViewer, Placa, PLACAS_SUBIDAS } from '@/components/clinical/RadiographyViewer'
+import { RadiographyViewer, Placa, PLACAS_SUBIDAS, RotuloPlaca } from '@/components/clinical/RadiographyViewer'
 import { RadiographyUpload, type ArchivoSubido } from '@/components/clinical/RadiographyUpload'
 import { ExamLayout, HOY, useFindingsPaciente } from '@/components/clinical/ExamLayout'
 import type { ExamReview } from '@/components/clinical/dental/ReviewList'
@@ -41,6 +41,7 @@ export function EstudioCard({ estudio, hallazgos, revisado, onAbrir }: {
       <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-md bg-black">
         <Placa id={estudio.placas[0]?.id ?? estudio.id} chica />
         <span className="absolute right-2 bottom-2 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">{estudio.fecha}</span>
+        {estudio.placas[0]?.clase && <RotuloPlaca className="absolute bottom-2 left-2 max-w-[55%]">{estudio.placas[0].clase}</RotuloPlaca>}
         {imagenes > 1 && (
           <span className="absolute top-2 right-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">
             <Images className="size-3" /> {imagenes}
@@ -89,7 +90,7 @@ export function RadiographyPanel() {
     const placas: PlacaRx[] = archivos.map((a, i) => {
       const id = `${destino}-u${Date.now()}-${i}`
       PLACAS_SUBIDAS.set(id, { src: a.src, tipo: a.tipo })
-      return { id, src: a.src, tipo: a.tipo, nombre: a.nombre, bytes: a.bytes }
+      return { id, src: a.src, tipo: a.tipo, nombre: a.nombre, bytes: a.bytes, clase: a.clase }
     })
     /* Un estudio nuevo entra primero (el más reciente) y con el profesional de la sesión; al sumar, vuelve al visor. */
     setEstudios((es) => subiendo === 'nuevo'

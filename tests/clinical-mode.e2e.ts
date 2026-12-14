@@ -556,3 +556,13 @@ test('ROS: negativos, Save con encuentro y Muscle weakness compartido con Physic
   // Headache ya venía compartido; Muscle weakness es el segundo.
   await expect(screen.getByText('ROS, Physical')).toHaveCount(2)
 })
+
+/* Tipo de imagen de una radiografía (clinical-mode.md, 2026-12-14): se ve sobre la placa y en cada miniatura. */
+test('Radiographic dice qué es cada imagen', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?tab=Radiographic')
+  await screen.getByRole('button', /Open radiographic exam from 05\/14\/2026/).tap()
+  await expect(screen.getByRole('button', 'Image 1, Panoramic, 7 findings')).toBeVisible()
+  await screen.getByRole('button', /^Image 2, Bitewing/).tap()
+  await expect(screen.getByText(/Image 2 of 3/).first()).toBeVisible()
+  await expect(screen.getByText('Bitewing').first()).toBeVisible()
+})

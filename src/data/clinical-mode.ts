@@ -265,10 +265,18 @@ export const PROCEDIMIENTOS_ORDEN = ['pr15']
    visor muestra las placas de ese estudio. Los hallazgos van marcados con un punto sobre una placa (Finding.radiografia).
    Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
 /** Una placa; las subidas traen su archivo (data URL, como el base64 de red.dev), nombre y peso. */
-export type PlacaRx = { id: string; src?: string; tipo?: string; nombre?: string; bytes?: number }
+/* `clase`: qué imagen es (Panoramic, Bitewing… o lo que escriba quien la sube); `tipo` es el formato del archivo. */
+export type PlacaRx = { id: string; src?: string; tipo?: string; nombre?: string; bytes?: number; clase?: string }
+/** Los tipos de radiografía dental que se ofrecen al subir; también se puede escribir otro (clinical-mode.md, 2026-12-14). */
+export const TIPOS_RX = ['Panoramic', 'Bitewing', 'Periapical', 'Occlusal', 'Full mouth series', 'Cephalometric', 'CBCT']
 export type EstudioRx = { id: string; fecha: string; profesionales: string[]; placas: PlacaRx[] }
 
-const placas = (estudio: string, n: number): PlacaRx[] => Array.from({ length: n }, (_, i) => ({ id: `${estudio}-p${i + 1}` }))
+/* Qué es cada placa de muestra, en el orden del estudio. */
+const CLASES: Record<string, string[]> = {
+  rx1: ['Panoramic', 'Bitewing', 'Periapical'], rx2: ['Panoramic'], rx3: ['Panoramic', 'Bitewing', 'Periapical', 'Occlusal'],
+  rx4: ['Cephalometric', 'Panoramic'], rx5: ['Panoramic'], rx6: ['Panoramic', 'Periapical'],
+}
+const placas = (estudio: string, n: number): PlacaRx[] => Array.from({ length: n }, (_, i) => ({ id: `${estudio}-p${i + 1}`, clase: CLASES[estudio]?.[i] }))
 
 /* Del más nuevo al más viejo, como los ordena red.dev (createdAt desc). */
 export const ESTUDIOS_RX: EstudioRx[] = [
