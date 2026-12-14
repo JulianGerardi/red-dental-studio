@@ -6337,3 +6337,56 @@ el profesional no ve a simple vista nada".
    y deja la etiqueta en su lado preferido, aunque pise.
 3. Una etiqueta cerca del borde derecho queda debajo de la lista de findings, igual que ya pasaba con el punto.
 4. El fondo desenfocado sólo está en Radiographic: Intraoral y Extraoral siguen sobre el lienzo de puntos.
+
+## Voice mode: reconocimiento por sonido y detalle sólo del diente elegido (2026-12-14)
+
+Pedido de Julián: que entienda todo lo que dice, también con acento, y que en la placa el detalle no aparezca todo junto.
+En rama (`claude/voice-mode-reconocimiento`), sin publicar.
+
+**Cómo se midió.** 219 frases (órdenes, cuadros, números, áreas, regiones, condiciones y descriptores) leídas por voces
+del sistema, una nativa de control y una en castellano leyendo el inglés "como suena", y pasadas por el reconocedor de
+Chrome (`en-US`, 4 alternativas). Además, 208 frases de charla de consulta para contar falsos positivos. Es voz
+sintética: sirve para comparar antes y después, no reemplaza la prueba con la voz de un odontólogo.
+
+1. **Dos pasadas** (`decir` en `useVoz.ts`): primero todas las versiones de lo oído tal cual; recién después, por cómo
+   suena (`cual` en `comandos.ts`) contra lo que se puede decir en ese momento (`ordenesDe`). Si lo entendido por sonido
+   es un aviso ("This exam has 3 images."), se muestra ese aviso y no "Didn’t catch".
+2. **Clave de sonido** (`suena`): consonantes por familia y una "a" por grupo de vocales; distancia con cambios baratos
+   entre consonantes de la misma familia (b/p/f/v, k/g, s/x/j, m/n, l/r). Lo más cercano gana sólo si es único y entra en
+   el margen según el largo; claves de menos de 5 letras no se adivinan ("undo", "save" se tienen que oír tal cual).
+3. **Lo que el navegador escribe distinto y ahora se entiende** (medido): "previous email" → Previous image, "next
+   emoji" → Next image, "mixed finding" → Next finding, "swimming" → Zoom in, "extraordinary"/"extra oral" → Extraoral,
+   "intro oral" → Intraoral.
+4. **"Tooth N" llega como número**, también con voz nativa: "tooth nineteen" → "219", "2:19", "2019"; "tooth three" →
+   "23". En el paso Area y en la placa se toma como el diente N. "Tuesday" es "tooth eight".
+5. **El paso Area contesta el área que entendió** ("Tooth 19 · which condition?"), para que un diente mal oído se vea
+   antes de seguir. Antes de decir la condición se corrige diciendo el área otra vez ("Tooth 18") o con "Back"; no
+   hace falta cancelar y marcar de nuevo.
+6. **Condiciones por palabras enteras**: "no" ya no elige "No Findings" ni "tooth" una condición que lo contiene a
+   medias; con menos de 4 letras tiene que ser el nombre entero.
+7. **Cuadros de la grilla**: se acepta la letra escrita como suena ("see two" → C2). Lo ambiguo no se adivina: "before"
+   salió por D4 y E4, y "83" por A3 y D3.
+8. **Placa: al inicio, sólo los números.** El detalle aparece al elegir un finding ("Tooth 30", "Go to finding 3",
+   "Next finding" o el lugar, "Maxillary sinus"): quedan sólo los números de ese diente, cada uno con todo lo de su card
+   (estado, fecha, lugar, condición y descriptores; `DetalleFinding`). "Show all" o "Fit image" vuelve al inicio. Reemplaza
+   el punto 3 de la sección anterior (detalle en todos los números) y la píldora del finding elegido de la izquierda.
+9. **`?voicelog`** (como `?typed`, sólo para ajustar): guarda en `localStorage['voz-log']` lo oído con sus alternativas,
+   lo entendido, el examen y el paso (últimas 500). Sin el parámetro no se guarda nada.
+
+**Resultado** (entendidas, antes → ahora): órdenes fijas con acento 11 → 19 de 27 (nativa 22 → 25); findings con acento
+2 → 7 de 11; cambios de estado 1 → 6 de 9; áreas con acento 6 → 19 de 31 y nativa 0 → 23 de 28; cuadros nativa
+27 → 31–38 de 40 y con acento 3 → 8 de 40; descriptores 19 → 27 de 44; condiciones 3 → 10 de 31. Falsos positivos sobre
+208 frases de charla: 0 en órdenes, regiones, cuadros y áreas.
+
+**Anomalías y pendientes.**
+
+- Los cuadros por letra son lo más flojo: B, C, D, E y G riman y el navegador las cruza (una voz nativa diciendo "E1"
+  dio "A1" como mejor opción). Dicho por número ("Square 12") la voz nativa acertó 37 de 38 en la primera opción.
+  Numerar los cuadros es un cambio de la grilla: propuesto a Julián, sin implementar.
+- Palabras sueltas muy cortas ("red", "save", "nine") a veces no llegan al reconocedor en la medición; puede ser de los
+  audios sintéticos. A validar con voz real.
+- Términos clínicos largos con acento ("periodontitis", "subgingival") siguen sin entenderse: el navegador escribe
+  cualquier cosa. La salida es darle el vocabulario al reconocedor (`phrases`, disponible en Chrome 152 sólo con el
+  reconocimiento en el dispositivo), a evaluar aparte.
+- Un número suelto con dos lecturas ("2:30" es "tooth thirty" y también salió por "tooth eight" con acento) se toma por
+  la más probable; el paso Area lo muestra y se corrige diciéndolo de nuevo (punto 5).

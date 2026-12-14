@@ -98,9 +98,9 @@ const DIAGRAMAS = {
   Extraoral: { titulo: 'Extra oral diagram', imagen: cabezas, ancho: 4096, alto: 1283, vb: [100, 210, 3990, 880], formas: FORMAS_EXTRAORAL },
 } as const
 
-/* El detalle de cada punto va hacia afuera de los dientes (arriba en el maxilar, abajo en la mandíbula) y, si pisa otro
-   punto u otro detalle, a un costado (clinical-mode.md, 2026-12-14, detalle en los números). */
-const ETIQUETA = { w: 144 * ESCALA_TV, h: 60 * ESCALA_TV, r: 16 * ESCALA_TV }
+/* El detalle del punto elegido va hacia afuera de los dientes (arriba en el maxilar, abajo en la mandíbula) y, si pisa otro
+   punto u otro detalle, a un costado (clinical-mode.md, 2026-12-14, detalle en los números y detalle sólo del elegido). */
+const ETIQUETA = { w: 224 * ESCALA_TV, h: 110 * ESCALA_TV, r: 16 * ESCALA_TV }
 const LADO = {
   arriba: 'bottom-full left-1/2 mb-1.5 -translate-x-1/2', abajo: 'top-full left-1/2 mt-1.5 -translate-x-1/2',
   izq: 'top-1/2 right-full mr-1.5 -translate-y-1/2', der: 'top-1/2 left-full ml-1.5 -translate-y-1/2',
@@ -127,6 +127,18 @@ function ladosDe(puntos: PuntoVoz[], pw: number, ph: number) {
   return lados
 }
 
+/** Todo lo de un finding, junto a su número: lo mismo que su card en la app (estado, fecha, lugar, condición y descriptores). */
+function DetalleFinding({ f, className }: { f: Finding; className: string }) {
+  return (
+    <span data-voz-detalle className={cn(CAJA, ENTRA, 'pointer-events-none absolute flex w-max max-w-56 flex-col gap-1.5 rounded-2xl p-2.5 text-[12px] leading-tight', className)}>
+      <span className="flex items-center gap-2"><Pill tone={TONO_ESTADO[f.status]} size="sm">{f.status}</Pill><Fecha fecha={f.date} /></span>
+      <b className="text-[14px] font-semibold">{f.area || mayuscula(f.condition)}</b>
+      {f.area && <span>Condition: <span className="text-ink-medium">{mayuscula(f.condition)}</span></span>}
+      {f.descriptor && <span>Descriptors: <span className="text-ink-medium">{f.descriptor}</span></span>}
+    </span>
+  )
+}
+
 function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: string; puntos: PuntoVoz[]; e: EstadoVoz }) {
   const fl = e.flujo
   /* La placa ocupa toda la pantalla, entera y sin recortar; sólo al marcar un punto se achica para que la grilla quede
@@ -147,8 +159,11 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
   /* Los puntos no se agrandan con el zoom, como en el visor. */
   const en = (x: number, y: number): CSSProperties => ({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) scale(${z ? 1 / z.z : 1})` })
   const nuevo = fl?.tipo === 'condicion' ? fl.punto : undefined
-  /* Mientras se marca o se carga un finding nuevo quedan sólo los números. */
-  const lados = fl ? null : ladosDe(puntos, pw, ph)
+  /* Al inicio, todos los números y nada más; con un finding elegido quedan sólo los de su diente, con el detalle
+     completo (clinical-mode.md, 2026-12-14, detalle sólo del elegido). */
+  const elegido = fl ? undefined : puntos.find((p) => p.id === e.sel)
+  const visibles = elegido ? puntos.filter((p) => p.finding.area === elegido.finding.area) : puntos
+  const lados = elegido ? ladosDe(visibles, pw, ph) : null
   return (
     <>
     {/* Detrás, la misma placa desenfocada: si el visor no es 16:9 no queda blanco a los costados (clinical-mode.md, 2026-12-14). */}
@@ -174,16 +189,11 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
           </div>
         )}
       </div>
-      {fl?.tipo !== 'celda' && puntos.map((p) => (
+      {fl?.tipo !== 'celda' && visibles.map((p) => (
         <span key={p.id} style={en(p.x, p.y)} className="absolute transition-transform duration-[600ms]">
           <span className="relative block" style={AL_TV}>
             <PinRx punto={p} activo={p.id === e.sel} />
-            {lados && (
-              <span className={cn(CAJA, 'pointer-events-none absolute flex w-max max-w-36 flex-col rounded-2xl px-2.5 py-1.5 text-[11px] leading-tight', LADO[lados[p.id]!])}>
-                <b className="text-[12px] font-semibold">{p.finding.area || mayuscula(p.finding.condition)}</b>
-                {p.finding.area && <span className="text-ink-medium">{mayuscula(p.finding.condition)}</span>}
-              </span>
-            )}
+            {lados && <DetalleFinding f={p.finding} className={LADO[lados[p.id]!]} />}
           </span>
         </span>
       ))}
@@ -271,19 +281,6 @@ function PasosCondicion({ fl, area }: { fl: NuevaCondicion; area: string }) {
   )
 }
 
-/** El finding elegido, en una línea: su número, dónde, qué y el estado con la fecha en un tramo. */
-function PildoraFinding({ punto }: { punto: PuntoVoz }) {
-  const f = punto.finding
-  return (
-    <div className={cn(PILDORA, ENTRA, 'max-w-full')}>
-      <PinRx punto={punto} enLista className="size-9 text-[13px] shadow-none ring-0" />
-      <b className="font-semibold">{f.area || mayuscula(f.condition)}</b>
-      {f.area && <span className="min-w-0 truncate text-ink-medium">{mayuscula(f.condition)}</span>}
-      <span className={TRAMO}><Pill tone={TONO_ESTADO[f.status]} size="sm">{f.status}</Pill><Fecha fecha={f.date} /></span>
-    </div>
-  )
-}
-
 /** Findings numerados en una columna: los de la placa o, en un gráfico, los del examen. */
 function ListaFindings({ filas, sel }: { filas: { punto: PuntoRx; texto: string; detalle?: string }[]; sel: string | null }) {
   return (
@@ -304,7 +301,13 @@ function ListaFindings({ filas, sel }: { filas: { punto: PuntoRx; texto: string;
   )
 }
 
-export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen: ExamenVoz; paciente: string; escrito?: boolean; onSalir: (examen: ExamenVoz) => void }) {
+/* Sólo con ?voicelog: lo oído, con sus otras versiones, y lo entendido quedan en el navegador para ajustar el
+   reconocimiento con una voz real (clinical-mode.md, 2026-12-14, reconocimiento por sonido). */
+function registrarOido(fila: { oido: string[]; entendido: string; examen: string; paso: string }) {
+  try { localStorage.setItem('voz-log', JSON.stringify([...JSON.parse(localStorage.getItem('voz-log') ?? '[]'), fila].slice(-500))) } catch { /* sin almacenamiento */ }
+}
+
+export function ModoVoz({ examen, paciente, escrito = false, registro = false, onSalir }: { examen: ExamenVoz; paciente: string; escrito?: boolean; registro?: boolean; onSalir: (examen: ExamenVoz) => void }) {
   const voz = useVoz(examen, onSalir)
   const { e, puntos, estudio } = voz
   const rx = e.examen === 'Radiographic'
@@ -326,11 +329,14 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   /* Lo que el micrófono va oyendo se ve en vivo; entera, cada frase se ejecuta. Si no era una orden, no queda escrita. */
   const [dicho, setDicho] = useState({ texto: '', vivo: false })
   const oyendo = dicho.vivo
-  const ahora = useRef({ decir: voz.decir, pausado: e.pausado })
-  ahora.current = { decir: voz.decir, pausado: e.pausado }
-  const alOir = (texto: string, entera: boolean, otras?: string[]) => {
+  const paso = e.flujo ? (e.flujo.tipo === 'condicion' ? (e.flujo.punto && !e.flujo.area ? 'area' : e.flujo.condicion ? 'descriptor' : 'condicion') : e.flujo.tipo) : ''
+  const ahora = useRef({ decir: voz.decir, pausado: e.pausado, examen: e.examen, paso })
+  ahora.current = { decir: voz.decir, pausado: e.pausado, examen: e.examen, paso }
+  const alOir = (texto: string, entera: boolean, otras: string[] = []) => {
     if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return }
-    setDicho({ texto: ahora.current.decir(texto, otras), vivo: false })
+    const { examen, paso } = ahora.current, entendido = ahora.current.decir(texto, otras)
+    if (registro) registrarOido({ oido: [texto, ...otras], entendido, examen, paso })
+    setDicho({ texto: entendido, vivo: false })
   }
   const { estado: mic, prender } = useMicrofono(!escrito, alOir)
   const sinMic = !escrito && mic !== 'oyendo'
@@ -358,7 +364,6 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   const escucha = !e.pausado && !sinMic
   const fl = e.flujo
   const condicion = fl?.tipo === 'condicion' ? fl : (e.mod as { flujo?: NuevaCondicion | null } | undefined)?.flujo ?? null
-  const elegido = puntos.find((p) => p.id === e.sel)
   const activas = voz.delExamen.filter((f) => ['Active', 'Monitoring', 'In treatment'].includes(f.status)).flatMap((f) => f.area.split(', '))
   const estadoRegion = (r: string): EstadoRegion => (e.regiones.includes(r) ? 'pend' : activas.includes(r) ? 'act' : 'no')
   const filaDe = (f: Finding, n: number, x = 0, y = 0) => ({ punto: { id: f.id, n, x, y, finding: f }, texto: f.area || mayuscula(f.condition), detalle: f.area ? mayuscula(f.condition) : undefined })
@@ -392,7 +397,6 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
                   <span className="font-semibold">{paciente}</span>
                   <span className={TRAMO}>{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
                 </div>
-                {elegido && <PildoraFinding punto={elegido} />}
                 {(e.examen === 'Intraoral' || e.examen === 'Extraoral') && <ListaRegiones regiones={voz.regiones} estado={estadoRegion} />}
                 {condicion && <PasosCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
               </div>

@@ -21,6 +21,20 @@ test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, scre
   await decir('Start listening')
   await decir('Go to finding three')
   await expect(voz.getByText('Finding 3 · Tooth 30')).toBeVisible()
+  // El detalle aparece sólo en el diente que se elige; al inicio quedan los números solos (2026-12-14).
+  await expect(voz.getByText(/Condition: Periapical radiolucency/).first()).toBeVisible()
+  await decir('Show all')
+  await expect(voz.getByText(/Condition: Periapical radiolucency/)).toHaveCount(0)
+  await decir('Tooth 30')
+  await expect(voz.getByText('Finding 3 · Tooth 30')).toBeVisible()
+  // Lo que el navegador escribe por cómo suena también se entiende: "next image" con acento le llega "next emoji".
+  await decir('Next emoji')
+  await expect(voz.getByText('Image 2 of 3')).toBeVisible()
+  await decir('Previous email')
+  await expect(voz.getByText('Image 1 of 3')).toBeVisible()
+  await decir('I dont think so')
+  await expect(voz.getByText(/Didn’t catch “I dont think so”/)).toBeVisible()
+  await decir('Go to finding three')
   // Sin encuentro no se cambia nada, igual que en el examen.
   await decir('Mark as treated')
   await expect(voz.getByText('You cannot perform actions without an active encounter.')).toBeVisible()
