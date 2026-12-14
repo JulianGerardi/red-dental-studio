@@ -1,1 +1,1 @@
-claude/voz-lenta ffa6f5234f71531c94e98f7d36d3f4c3edd47ce3
+claude/voice-mode-escucha c50434999434fa1bf696c7aa54e2746d1e2ae6a3
