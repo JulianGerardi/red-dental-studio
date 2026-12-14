@@ -37,7 +37,7 @@ test('Voice mode responde a lo dicho y respeta el encuentro', async ({ app, scre
   await decir('Go to finding three')
   // Sin encuentro no se cambia nada, igual que en el examen.
   await decir('Mark as treated')
-  await expect(voz.getByText('You cannot perform actions without an active encounter.')).toBeVisible()
+  await expect(voz.getByText('No active encounter · say “Start encounter”')).toBeVisible()
   await decir('Start encounter')
   await expect(voz.getByText('The encounter has been updated to In progress.')).toBeVisible()
   await decir('Mark as treated')
@@ -61,8 +61,9 @@ test('Voice mode carga una condición en un gráfico, con el encuentro dicho por
     await voz.getByPlaceholder('Type what you would say').fill(texto)
     await voz.getByRole('button', 'Say').tap()
   }
-  await decir('Select right forehead. Add condition')
-  await expect(voz.getByText('You cannot perform actions without an active encounter.')).toBeVisible()
+  // "Add finding" vale en cualquier examen, también como lo escribe el navegador con acento ("at finding").
+  await decir('Select right forehead. At finding')
+  await expect(voz.getByText('No active encounter · say “Start encounter”')).toBeVisible()
   await decir('Start encounter. Add condition. Blister')
   await expect(voz.getByText('Condition set · add descriptors or save')).toBeVisible()
   await decir('Red. Save')

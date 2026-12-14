@@ -6427,3 +6427,25 @@ audio al micrófono de la app en Chrome, con una voz nativa y con una en castell
 reconocedor. Las salidas reales son del lado del reconocimiento: darle el vocabulario al reconocedor (`phrases`, que en
 Chrome pide el reconocimiento en el dispositivo y bajar su modelo), aceptar órdenes en castellano con el reconocedor en
 castellano, o un servicio de reconocimiento propio. Propuestas a Julián, sin implementar.
+
+## Voice mode: lo que mostró el video de Julián (2026-12-14)
+
+Julián grabó la pantalla (17 s, sin audio): en Intraoral, con *Soft palate* elegido, dijo "Add finding"; el navegador
+escribió "at finding" y la app contestó *Findings hidden*. Después, en Radiographic, "add finding" se entendió pero el
+aviso salió cortado: *You cannot perform actions without an active en…*
+
+- **"Add finding" vale en cualquier examen.** En los gráficos sólo existía "Add condition"; "Add finding", "New finding"
+  y "New condition" abren lo mismo que ese examen carga (`AGREGAR`, en `useVoz.ts`).
+- **"at finding" es "add finding".** Con acento castellano el navegador lo escribe así (también las dos voces de
+  prueba), por eso va como otra forma de la orden, no por sonido: por sonido "hide finding" y "add finding" dan la misma
+  clave, y de ahí salió *Findings hidden*. "Hide finding" y "Show finding" en singular también valen tal cual; lo que
+  queda igual de cerca de las dos no se adivina y se avisa *Didn’t catch…*.
+- **Una frase con dos órdenes** ("Select right forehead. At finding"): si la primera se entendía tal cual, la segunda no
+  llegaba a probarse por sonido. Ahora cada orden de la frase se prueba tal cual y después por sonido.
+- **Sin encuentro, la barra dice cómo seguir:** *No active encounter · say “Start encounter”*. El texto de la app
+  (*You cannot perform actions without an active encounter.*) no entraba y no decía la salida; el de los botones y el
+  módulo dental no cambian.
+- **La barra se ensancha** (640 → 800 px) cuando la respuesta pasa de 40 letras, y la respuesta ocupa hasta el 72 %:
+  ningún aviso de hoy queda cortado.
+
+Pendiente de validar con su voz: correr una sesión con `&voicelog=1` para ver qué más escribe el navegador.
