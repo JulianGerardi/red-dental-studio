@@ -1,1 +1,1 @@
-claude/panel-accesibilidad ebeeb90d031eb21bfd9487b07280e96964547205
+claude/voice-mode-pildoras 4bf6b182fdf1729f3b66183d46e19b8045da7209
