@@ -6396,3 +6396,34 @@ sintética: sirve para comparar antes y después, no reemplaza la prueba con la 
   reconocimiento en el dispositivo), a evaluar aparte.
 - Un número suelto con dos lecturas ("2:30" es "tooth thirty" y también salió por "tooth eight" con acento) se toma por
   la más probable; el paso Area lo muestra y se corrige diciéndolo de nuevo (punto 5).
+
+## Voice mode: escucha sin huecos (2026-12-14)
+
+Aviso de Julián tras #394: "no escucha bien lo que digo o no lo interpreta bien". No había registro de su voz
+(`?voicelog` sin usar), así que se probó una sesión continua: 18 órdenes seguidas, con pausas de 1 a 20 s, pasadas como
+audio al micrófono de la app en Chrome, con una voz nativa y con una en castellano leyendo el inglés.
+
+**Lo que se encontró.**
+
+- Con voz nativa se entendieron las 18. El problema es de acento, no del flujo.
+- Con acento, Chrome muestra lo que va oyendo pero a veces **no cierra la frase**: no llega el resultado final y la
+  descarta cuando empieza la siguiente. La app esperaba 1,5 s y **cortaba el micrófono** (`abort`) para tomarla: se
+  perdía lo que se decía mientras volvía a prender (0,3 a 1 s) y, si ya venía la orden siguiente, también esa.
+- Cuando el navegador corta solo tras un silencio largo, la app tardaba 0,3 s en volver a prender (1 s con la pestaña en
+  segundo plano).
+
+**Qué cambia** (`voz/useMicrofono.ts`).
+
+1. **La frase que no cierra se toma sin cortar el micrófono.** Tras 1,5 s sin novedades se da por entera y el
+   reconocedor sigue escuchando.
+2. **Sin órdenes repetidas.** Si de una frase abierta ya se ejecutó algo (`dado`), lo que llegue después de esa misma
+   frase sólo cuenta por lo que agrega: "next image" tomada y después "next image zoom in" ejecuta sólo "zoom in"; si
+   llega cerrada igual o corregida ("Next email."), no se repite. Si no se había entendido, la versión cerrada se prueba
+   entera con sus alternativas.
+3. **Vuelve a prender en el acto** cuando el navegador corta; sólo espera tras un error, o 0,3 s si se cortó apenas
+   prendió (para no entrar en bucle).
+
+**Pendiente.** Lo que el navegador oye mal con acento no se arregla desde acá: se ajustó todo lo que se puede después del
+reconocedor. Las salidas reales son del lado del reconocimiento: darle el vocabulario al reconocedor (`phrases`, que en
+Chrome pide el reconocimiento en el dispositivo y bajar su modelo), aceptar órdenes en castellano con el reconocedor en
+castellano, o un servicio de reconocimiento propio. Propuestas a Julián, sin implementar.

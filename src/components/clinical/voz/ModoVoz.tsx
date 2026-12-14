@@ -333,10 +333,11 @@ export function ModoVoz({ examen, paciente, escrito = false, registro = false, o
   const ahora = useRef({ decir: voz.decir, pausado: e.pausado, examen: e.examen, paso })
   ahora.current = { decir: voz.decir, pausado: e.pausado, examen: e.examen, paso }
   const alOir = (texto: string, entera: boolean, otras: string[] = []) => {
-    if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return }
+    if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return false }
     const { examen, paso } = ahora.current, entendido = ahora.current.decir(texto, otras)
     if (registro) registrarOido({ oido: [texto, ...otras], entendido, examen, paso })
     setDicho({ texto: entendido, vivo: false })
+    return !!entendido
   }
   const { estado: mic, prender } = useMicrofono(!escrito, alOir)
   const sinMic = !escrito && mic !== 'oyendo'
