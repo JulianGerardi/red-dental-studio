@@ -1,1 +1,1 @@
-claude/voice-mode-escucha c50434999434fa1bf696c7aa54e2746d1e2ae6a3
+claude/voice-mode-escucha e67f13ab88a8513bde04469fe32ad0e74de9662f
