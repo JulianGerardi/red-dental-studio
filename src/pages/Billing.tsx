@@ -91,7 +91,7 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
   monto: { key: 'monto', header: 'Amount', width: 84, align: 'right', locked: true, cell: (m) => <AmountCell value={m.monto} /> },
   pendiente: {
     key: 'pendiente', header: 'Trans. bal.', width: 80, align: 'right',
-    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-muted">—</span>),
+    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : '—'),
   },
   estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'}>{m.estado}</Pill> },
 }

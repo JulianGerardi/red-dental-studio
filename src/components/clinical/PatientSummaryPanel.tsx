@@ -43,7 +43,7 @@ function NotaCelda({ nota }: Pick<EncuentroHistorial, 'nota'>) {
    (clinical-mode.md, séptima vuelta). */
 function ProcedimientosCelda({ e }: { e: EncuentroHistorial }) {
   const todos = e.procedimientos
-  if (!todos.length) return <span className="text-ink-muted">No procedures</span>
+  if (!todos.length) return <span>No procedures</span>
   const [primero, ...resto] = todos
   const nombre = (p: typeof primero) => `${p.code} · ${p.description}`
   if (!resto.length) return <span title={nombre(primero)} className="truncate">{primero.code}</span>
@@ -126,7 +126,7 @@ export function PatientSummaryPanel({ paciente = PACIENTE }: { /** A nombre de q
     { key: 'fecha', header: 'Date', width: 156, locked: true, cell: (e) => (
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center gap-2 tabular-nums">{e.fecha}{e.id === encuentros[0]?.id && <Pill tone="info" size="sm">Latest</Pill>}</span>
-        <span title={e.zona} className="truncate text-[11px] text-ink-muted">{e.zona}</span>
+        <span title={e.zona} className="truncate text-[11px]">{e.zona}</span>
       </span>
     ) },
     { key: 'estado', header: 'Status', width: 108, cell: (e) => <Pill tone={TONO_ENCUENTRO[e.estado]}>{e.estado}</Pill> },

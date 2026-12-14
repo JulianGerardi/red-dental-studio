@@ -57,7 +57,7 @@ export function PanelHistorial({ estadoActual = 'Requested', onClose, onAbrir }:
               <span role="cell">
                 {i === 0 && onAbrir
                   ? <button type="button" onClick={onAbrir} className={cn(TABLA_LINK, 'rounded focus-visible:outline-2 focus-visible:outline-dash-blue')}>View consent</button>
-                  : <span className="text-ink-muted">—</span>}
+                  : <span>—</span>}
               </span>
             </div>
           ))}

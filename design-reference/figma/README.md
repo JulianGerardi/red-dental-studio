@@ -968,6 +968,18 @@ la misma forma en toda tabla, tenga 4 filas o 400, y no cambia de forma al filtr
 
 ## Tablas estandarizadas v2 (2026-11-24)
 
+**Texto de las celdas en negro (2026-12-14, pedido de Julián).** "Todas las tablas, en vez de gris, el color de los
+textos interiores, menos los hipervínculos, en negro." Sin historia de Jira.
+
+- El texto de una celda es `text-ink` (antes `text-ink-soft`): `TABLA_TEXTO` y `TABLA_MINI_FILA` en `lib/estilos`, las
+  filas del Ledger, las de procedimientos de Treatment plan y el detalle que se abre debajo de una fila.
+- También lo que iba en gris dentro de una celda: el guion de dato vacío ("—"), la zona horaria bajo la fecha (Patient
+  summary), la especialidad bajo el proveedor (Records) y "No procedures".
+- **Siguen como estaban:** los links (azul), los encabezados de columna y los rótulos de la card de celular (gris), las
+  pills, la fila deshabilitada (atenuada) y los colores con significado (monto a favor en verde, vencido en rojo,
+  aviso en ámbar).
+- Una celda nueva no lleva `text-ink-soft` ni `text-ink-muted`: hereda el negro de la fila.
+
 Sin historia de Jira: pedido de Julián con el HTML *Tablas estandarizadas v2* (13 tablas). Reglas para todas:
 
 1. **Pie** (`PieTabla` en `ui/data-table`, el mismo en DataTable, Ledger y Treatment Plan): a la izquierda "Showing 1 to

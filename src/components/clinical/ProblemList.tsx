@@ -46,7 +46,7 @@ const conCompletado = (id: string, procs: ProcedimientoPaciente[]) =>
 
 /* La nota de la fila: el ícono violeta con el texto en tooltip, o un guion si no hay. */
 export function NoteCell({ nota }: { nota?: string }) {
-  if (!nota) return <span aria-label="No note" className="text-[13px] text-ink-muted">—</span>
+  if (!nota) return <span aria-label="No note" className="text-[13px]">—</span>
   return (
     <ConAyuda texto={nota}>
       <button type="button" aria-label={`Note: ${nota}`} className="bg-purple-bg text-purple-fg flex size-6 items-center justify-center rounded-full">
@@ -194,7 +194,7 @@ export function ProblemList({ procedimientoInicial }: {
       key: 'consentimiento', header: 'Consent', width: 88,
       cell: (r) => {
         const c = consentimientoDe(r)
-        if (!c) return <span aria-label="No consent" className="text-[13px] text-ink-muted">—</span>
+        if (!c) return <span aria-label="No consent" className="text-[13px]">—</span>
         return <EstadoConsentimiento estado={c.estado} de={r.codigo} nombre={`${r.codigo} ${r.nombre}`} onAbrir={() => tocarConsentimiento(c)} />
       },
     },

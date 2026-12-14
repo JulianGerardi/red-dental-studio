@@ -94,7 +94,7 @@ const CONFIG: Record<TipoRegistro, {
       { key: 'derivado', header: 'Referred provider', cell: (r) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-ink">{r.derivacion?.proveedor || '—'}</span>
-          {especialidadDe(r.derivacion?.proveedor) && <span className="truncate text-[11px] text-ink-muted">{especialidadDe(r.derivacion?.proveedor)}</span>}
+          {especialidadDe(r.derivacion?.proveedor) && <span className="truncate text-[11px]">{especialidadDe(r.derivacion?.proveedor)}</span>}
         </span>
       ) },
       /* CON-2609: Referral date, provider referido, provider creador y Status; el vencimiento, como la lista de red.dev. */
