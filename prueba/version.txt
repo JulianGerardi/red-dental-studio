@@ -1,1 +1,1 @@
-claude/voice-mode-escucha fc233e95966b271f9c97a58c4a2b7529bd7d05f1
+claude/voz-lector 54e2e47593e863bad253aa007882d5fd8d0b83cf
