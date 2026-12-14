@@ -10,7 +10,7 @@ import { areaElegidaDe, motivoArea, tratamientoDe, type AreaRx } from '../dental
 import { REGION_CONDITIONS, type Finding, type FindingStatus } from '../dental/data'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import {
-  COLUMNAS, FILAS, FRASE_ACCION, REGIONES_VOZ, areaRx, cambioEstado, celda, examenDicho, frases, limpiar, numero, parecida, regionesDichas, enLetras,
+  COLUMNAS, EXAMENES_VOZ, FILAS, FRASE_ACCION, REGIONES_VOZ, areaRx, cambioEstado, celda, cual, examenDicho, frases, limpiar, numero, regionesDichas, enLetras, sinRelleno,
   type ExamenVoz,
 } from './comandos'
 import { dictarCondicion, type ContextoVoz, type ModuloVoz, type NuevaCondicion, type TonoVoz } from './modulos'
@@ -56,6 +56,13 @@ const hayEncuentro = () => estadoEncuentro() === 'enCurso'
 const SIN_ENCUENTRO: Cambio = { tono: 'warn', respuesta: SIN_ENCUENTRO_ACCIONES }
 const aviso = (respuesta: string): Cambio => ({ tono: 'warn', respuesta })
 const ZOOM_MAX = 4
+/* Las órdenes de cada pantalla, para reconocerlas por sonido (clinical-mode.md, 2026-12-14, reconocimiento por sonido). */
+const SIEMPRE = ['undo', 'exit voice mode', 'stop listening', 'start listening', 'start encounter', 'resume encounter']
+const DE_PLACA = ['next image', 'previous image', 'next finding', 'previous finding', 'zoom in', 'zoom out', 'fit image', 'reset zoom', 'show all', 'add finding']
+const DE_LISTA = ['show findings', 'hide findings']
+const DE_CHART = ['add condition', 'clear selection']
+const DE_ESTADO = Object.values(FRASE_ACCION).map((x) => x.toLowerCase())
+const EXAMENES = EXAMENES_VOZ.map((x) => x.toLowerCase())
 const ESTADOS: FindingStatus[] = ['Active', 'Monitoring', 'In treatment', 'Treated', 'Externally treated', 'No treatment needed', 'Patient declined', 'Clinic declined', 'Discarded', 'Referred']
 
 export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) => void) {
@@ -103,11 +110,20 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     return { ...anotar(quitar, `${c.label} removed`), flujo: null, regiones: [], tono: 'ok', respuesta: `Saved · ${area} · ${c.label}` }
   }
 
-  function enFlujo(s: EstadoVoz, f: string): Cambio {
+  /** Lo que se puede decir en este momento. */
+  function ordenesDe(s: EstadoVoz): string[] {
+    const fl = s.flujo
+    if (fl) return [...SIEMPRE, 'cancel', ...(fl.tipo === 'sub' || (fl.tipo === 'condicion' && fl.area && !fl.condicion) ? ['back'] : []), ...(fl.tipo === 'condicion' && fl.condicion ? ['save'] : [])]
+    const lista = CON_LISTA.includes(s.examen) ? DE_LISTA : []
+    if (s.examen !== 'Radiographic') return [...SIEMPRE, ...EXAMENES, ...lista, ...(MODULOS[s.examen] ? [] : DE_CHART)]
+    return [...SIEMPRE, ...EXAMENES, ...DE_PLACA, ...DE_ESTADO, ...puntos.map((p) => `go to finding ${enLetras(p.n)}`), ...puntos.map((p) => limpiar(p.finding.area)), ...estudio.placas.map((_, i) => `image ${enLetras(i + 1)}`)]
+  }
+
+  function enFlujo(s: EstadoVoz, f: string, aprox: boolean): Cambio {
     const fl = s.flujo!
     if (f === 'cancel') return { flujo: null, zoom: null, tono: 'ok', respuesta: fl.tipo === 'condicion' && fl.punto ? 'The mark was removed.' : 'Cancelled' }
     if (fl.tipo === 'celda') {
-      const c = celda(f)
+      const c = celda(f, aprox)
       if (!c) return aviso('Say a square, like F4.')
       return { flujo: { tipo: 'sub', ...c }, zoom: { x: (c.col + 0.5) * (100 / COLUMNAS.length), y: (c.fila + 0.5) * (100 / FILAS), z: 3 }, tono: 'listen', respuesta: `Square ${COLUMNAS[c.col]}${c.fila + 1} · say 1 to 9` }
     }
@@ -120,20 +136,27 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       return { flujo: { tipo: 'condicion', punto, descriptors: {} }, tono: 'listen', respuesta: 'Point placed · which area?' }
     }
     if (fl.punto && !fl.area) {
-      const area = areaRx(f)
-      return area ? { flujo: { ...fl, area }, tono: 'listen', respuesta: 'Area set · which condition?' } : aviso('Say the area, like “Tooth 19” or “Lower left”.')
+      const area = areaRx(f, aprox)
+      /* La respuesta dice el área que se entendió: con acento puede no ser la dicha. */
+      return area ? { flujo: { ...fl, area }, tono: 'listen', respuesta: `${areaElegidaDe(area).chips.join(', ')} · which condition?` } : aviso('Say the area, like “Tooth 19” or “Lower left”.')
+    }
+    /* Antes de la condición, el área se corrige diciéndola de nuevo, o con "Back" (clinical-mode.md, 2026-12-14). */
+    if (fl.punto && fl.area && !fl.condicion && !fl.opciones) {
+      if (f === 'back') return { flujo: { ...fl, area: undefined }, tono: 'listen', respuesta: 'Which area?' }
+      const otra = areaRx(f, false)
+      if (otra) return { flujo: { ...fl, area: otra }, tono: 'listen', respuesta: `${areaElegidaDe(otra).chips.join(', ')} · which condition?` }
     }
     /* Radiographic: sólo las condiciones que admiten el área elegida (motivoArea, CON-2069). */
     const todas = fl.area ? CONDICIONES_RX.filter((c) => c.areas.length) : []
     const nombres = fl.area ? todas.filter((c) => !motivoArea(c, fl.area!)).map((c) => c.nombre) : REGION_CONDITIONS.map((c) => c.label)
-    const r = dictarCondicion(fl, f, nombres)
+    const r = dictarCondicion(fl, f, nombres, undefined, aprox)
     if (r === 'save') return guardar(s, fl)
     if ('fl' in r) return { flujo: r.fl, tono: 'listen', respuesta: r.respuesta }
     const fuera = fl.condicion ? undefined : todas.find((c) => limpiar(c.nombre).includes(f))
     return aviso(fuera ? `${fuera.nombre}: ${motivoArea(fuera, fl.area!)}` : r.aviso)
   }
 
-  function enPlaca(s: EstadoVoz, f: string): Cambio {
+  function enPlaca(s: EstadoVoz, f: string, aprox: boolean): Cambio {
     const ir = (p: PuntoVoz): Cambio => ({ sel: p.id, zoom: { x: p.x, y: p.y, z: 2.4 }, tono: 'ok', respuesta: `Finding ${p.n} · ${p.finding.area}` })
     const pedido = f.match(/^(?:go to |show |select )?finding (?:number )?(.+)$/)
     if (pedido) {
@@ -141,6 +164,11 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       const p = puntos[(n ?? 0) - 1]
       return p ? ir(p) : aviso(`There is no finding ${n ?? pedido[1]} on this image.`)
     }
+    /* "Tooth 30", o el lugar del finding ("maxillary sinus"): va al finding de ese diente (clinical-mode.md, 2026-12-14). */
+    const lugar = f.replace(/^(?:go to |show |select )/, ''), area = areaRx(lugar, aprox, false)
+    const enLugar = puntos.find((x) => (area?.dientes.length ? x.finding.tooth === Number(area.dientes[0]) : limpiar(x.finding.area) === lugar))
+    if (enLugar) return ir(enLugar)
+    if (/^(?:tooth|teeth|toot|tuth) /.test(lugar)) return aviso(`There is no finding on ${area?.dientes.length ? `tooth ${area.dientes[0]}` : lugar} on this image.`)
     if (f === 'next finding' || f === 'previous finding') {
       if (!puntos.length) return aviso('No findings on this image.')
       const i = puntos.findIndex((p) => p.id === s.sel)
@@ -157,7 +185,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       if (z <= 1.05) return { zoom: null, tono: 'ok', respuesta: 'Whole image' }
       return { zoom: { x: s.zoom?.x ?? 50, y: s.zoom?.y ?? 50, z: Math.min(ZOOM_MAX, z) }, tono: 'ok', respuesta: `Zoom ${Math.round(Math.min(ZOOM_MAX, z) * 100)}%` }
     }
-    if (['fit', 'fit image', 'reset zoom'].includes(f)) return { zoom: null, sel: null, tono: 'ok', respuesta: 'Whole image' }
+    if (['fit', 'fit image', 'reset zoom', 'show all', 'all findings', 'show all findings'].includes(f)) return { zoom: null, sel: null, tono: 'ok', respuesta: 'Whole image' }
     if (f === 'add finding') return hayEncuentro() ? { flujo: { tipo: 'celda' }, sel: null, zoom: null, tono: 'listen', respuesta: 'Where is it? Say a square' } : SIN_ENCUENTRO
     const cambio = cambioEstado(f)
     const estado = cambio && !cambio.accion ? ESTADOS.find((x) => x.toLowerCase() === cambio.pedido) : undefined
@@ -174,7 +202,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     return { ...anotar(() => poner(antes), `Finding ${p.n} is ${antes} again`), tono: 'ok', respuesta: `Finding ${p.n} is now ${status}` }
   }
 
-  function enChart(s: EstadoVoz, f: string): Cambio {
+  function enChart(s: EstadoVoz, f: string, aprox: boolean): Cambio {
     const cuantas = (n: number) => `${n} ${n === 1 ? 'region' : 'regions'} selected`
     if (f === 'clear' || f === 'clear selection') return { regiones: [], tono: 'ok', respuesta: 'Selection cleared' }
     if (f === 'add condition' || f === 'add procedure') {
@@ -186,15 +214,16 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       return { flujo: { tipo: 'condicion', regiones: s.regiones, descriptors: {} }, tono: 'listen', respuesta: 'New condition · which one?' }
     }
     const orden = f.match(/^(select|deselect|remove) (.+)$/)
-    const dichas = regionesDichas(orden ? orden[2]! : f, regiones)
+    const dichas = regionesDichas(orden ? orden[2]! : f, regiones, aprox)
     if (!dichas) return orden ? aviso(`There is no region “${orden[2]}” on this chart.`) : ESCUCHA
     const nuevas = orden && orden[1] !== 'select' ? s.regiones.filter((r) => !dichas.includes(r)) : [...new Set([...s.regiones, ...dichas])]
     return { regiones: nuevas, tono: 'ok', respuesta: cuantas(nuevas.length) }
   }
 
-  function orden(s: EstadoVoz, dicho: string): Cambio {
-    /* Dictando un finding no se adivina; en la placa también valen "go to finding three" e "image two" mal oídos. */
-    const f = s.flujo ? dicho : parecida(dicho, s.examen === 'Radiographic' ? [...puntos.map((p) => `go to finding ${enLetras(p.n)}`), ...estudio.placas.map((_, i) => `image ${enLetras(i + 1)}`)] : [])
+  /** `aprox`: lo oído se toma también por cómo suena, contra lo que se puede decir en ese momento. */
+  function orden(s: EstadoVoz, dicho: string, aprox: boolean): Cambio {
+    const limpio = sinRelleno(dicho)
+    const f = aprox ? cual(limpio, ordenesDe(s)) ?? limpio : limpio
     if (s.pausado) return f === 'start listening' || f === 'resume' ? { pausado: false, ...ESCUCHA } : {}
     if (f === 'exit voice mode' || f === 'exit') { onSalir(s.examen); return {} }
     if (f === 'stop listening') return { pausado: true, tono: 'idle', respuesta: '' }
@@ -214,7 +243,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       deshacer.current = null
       return { ...(modulo && vuelve !== undefined ? { mod: vuelve } : {}), conDeshacer: false, tono: 'ok', respuesta: `Undone · ${texto}` }
     }
-    if (s.flujo) return enFlujo(s, f)
+    if (s.flujo) return enFlujo(s, f, aprox)
     const m = MODULOS[s.examen]
     /* Con New Condition a medio cargar no se cambia de examen: primero Save o Cancel. */
     const examen = (s.mod as { flujo?: unknown } | undefined)?.flujo ? undefined : examenDicho(f)
@@ -227,7 +256,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       const r = m.orden(s.mod, f, contexto(s.examen))
       return r ? { mod: r.s ?? s.mod, tono: r.tono, respuesta: r.respuesta, conDeshacer: !!deshacer.current } : ESCUCHA
     }
-    return s.examen === 'Radiographic' ? enPlaca(s, f) : enChart(s, f)
+    return s.examen === 'Radiographic' ? enPlaca(s, f, aprox) : enChart(s, f, aprox)
   }
 
   /** Lo que se dijo, entero: cada orden parte del estado que dejó la anterior. `otras`: lo que el navegador dudó haber oído. */
@@ -235,10 +264,10 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   function decir(texto: string, otras: string[] = []) {
     const opciones = [...new Map([texto, ...otras].map((t) => [frases(t).join('|'), t])).values()]
     /* Si lo primero que se entiende es un aviso, antes se prueba otra versión de lo oído: un aviso no cambia nada. */
-    const correr = (t: string, probar: boolean) => {
+    const correr = (t: string, probar: boolean, aprox: boolean) => {
       let s = e, hubo = false
       for (const f of frases(t)) {
-        const c = orden(s, f)
+        const c = orden(s, f, aprox)
         const es = c !== ESCUCHA && Object.keys(c).length > 0
         if (probar && es && !hubo && c.tono === 'warn') return null
         hubo ||= es
@@ -246,13 +275,14 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       }
       return { s, hubo, t }
     }
-    let conAviso: string | undefined, r: ReturnType<typeof correr> = null
-    for (const t of opciones) {
-      r = correr(t, opciones.length > 1)
-      if (r?.hubo) break
-      if (!r) conAviso ??= t
+    /* Primero tal cual se oyó, en todas sus versiones; recién después, por cómo suena. */
+    let conAviso: { t: string; aprox: boolean } | undefined, r: ReturnType<typeof correr> = null
+    buscar: for (const aprox of [false, true]) for (const t of opciones) {
+      r = correr(t, true, aprox)
+      if (r?.hubo) break buscar
+      if (!r) conAviso ??= { t, aprox }
     }
-    if (!r?.hubo) r = correr(conAviso ?? texto, false)!
+    if (!r?.hubo) r = correr(conAviso?.t ?? texto, false, conAviso?.aprox ?? false)!
     /* Dos a cuatro palabras que no se entendieron: parece una orden, se avisa qué se oyó (más largo es charla). */
     const palabras = limpiar(texto).split(' ').length
     if (!r.hubo && !e.pausado && palabras >= 2 && palabras <= 4) r = { ...r, s: { ...r.s, ...aviso(`Didn’t catch “${texto}” · say it again`) } }

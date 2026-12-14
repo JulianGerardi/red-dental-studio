@@ -211,7 +211,7 @@ export default function ClinicalMode() {
         {/* Al salir queda en el examen que se estaba viendo por voz. */}
         {voz && (
           <ModoVoz
-            examen={voz} paciente={nombrePaciente ?? 'John Smith'} escrito={busqueda.has('typed')}
+            examen={voz} paciente={nombrePaciente ?? 'John Smith'} escrito={busqueda.has('typed')} registro={busqueda.has('voicelog')}
             onSalir={(examen) => { setVoz(null); irA(examen); if (busqueda.has('voice')) setBusqueda((p) => { p.delete('voice'); return p }, { replace: true }) }}
           />
         )}
