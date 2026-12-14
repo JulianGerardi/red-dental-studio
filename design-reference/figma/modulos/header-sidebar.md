@@ -517,3 +517,14 @@ Julián: "el menú lo veo desordenado, los currently being no los pondría ahí"
 - *Currently being seen* ya no está en la hoja. En celular no tiene otro lugar propio: quién está en cada sala se ve
   en Dashboard › Rooms. Tablet y escritorio siguen con la pestaña del borde.
 
+## Menú general: letras e íconos en negro (2026-12-14)
+
+Pedido de Julián: "el menú quedó con letras gris, van con letras negras, y el ícono negro" (el menú general).
+
+1. Los ítems sin elegir del menú pasan de `dash-muted` a `ink`, texto e ícono, en el rail (58 y 176), en Settings al pie
+   y en la hoja de Menu del celular, donde el texto ya era `ink` y el ícono quedaba gris. La barra al pie del celular
+   (`ui/barra-inferior`) pasa de `ink-muted` a `ink`; como es la misma pieza, también cambia la de Clinical Mode.
+2. No cambian: el ítem elegido (blanco sobre azul en el rail, azul en la hoja y en la barra, que además lleva el punto), el hover, la flecha de cada fila de la
+   hoja (`ink-muted`, es la seña de que abre) ni el menú flotante de Settings.
+3. Reemplaza lo anotado en *Menú en blanco* (2026-10-13) sobre el texto `dash-muted`.
+
