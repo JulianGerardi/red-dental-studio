@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils'
 import { LIENZO_CHART, ROTULO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Chip } from '@/components/ui/chip'
 import { Globo } from '@/components/ui/globo'
 import { Pill } from '@/components/ui/pill'
 import { Fecha } from '@/components/ui/fecha'
@@ -151,58 +150,80 @@ function EscenaRx({ W, H, placa, puntos, e }: { W: number; H: number; placa: str
   )
 }
 
-/* El gráfico de regiones con su número encima y, debajo, la leyenda: el número se dice igual que el nombre. */
-function EscenaChart({ W, H, examen, regiones, e, activas, onRegion }: {
-  W: number; H: number; examen: 'Intraoral' | 'Extraoral'; regiones: RegionVoz[]; e: EstadoVoz; activas: string[]; onRegion: (r: string) => void
+/* Lo que ocupa la columna de la izquierda y la lista de la derecha, en la pantalla de 1920. */
+const COLUMNA = 31 + 256 * ESCALA_TV + 28, LISTA = 31 + 224 * ESCALA_TV + 28
+const GLOBO = { pend: 'bg-warn-fg', act: 'bg-region-active text-black', no: 'bg-surface text-ink' }
+type EstadoRegion = keyof typeof GLOBO
+
+/* El gráfico de regiones con su número encima; los nombres van en la columna de la izquierda (ListaRegiones). */
+function EscenaChart({ W, H, examen, regiones, e, activas, estado, onRegion }: {
+  W: number; H: number; examen: 'Intraoral' | 'Extraoral'; regiones: RegionVoz[]; e: EstadoVoz; activas: string[]; estado: (r: string) => EstadoRegion; onRegion: (r: string) => void
 }) {
   const d = DIAGRAMAS[examen]
   const [x0, y0, vw, vh] = d.vb
-  const alto = H - 430, ancho = Math.min(W - 192, alto * (vw / vh))
-  const estado = (r: string) => (e.regiones.includes(r) ? 'pend' : activas.includes(r) ? 'act' : 'no')
-  const GLOBO = { pend: 'bg-warn-fg', act: 'bg-region-active text-black', no: 'bg-surface text-ink' }
+  const der = e.verFindings ? LISTA : 64
+  const alto = H - ARRIBA - ALTO_DOCK - 16, ancho = Math.min(W - COLUMNA - der, alto * (vw / vh))
   return (
-    <>
-      <div className="absolute right-24 left-24 flex items-center justify-center" style={{ top: ARRIBA, height: alto }}>
-        <div className="relative" style={{ width: ancho }}>
-          <RegionDiagram<string>
-            titulo={d.titulo} imagen={d.imagen} ancho={d.ancho} alto={d.alto} viewBox={d.vb.join(' ')}
-            formas={[...d.formas]} pending={e.regiones} active={activas} onToggle={onRegion}
-          />
-          {regiones.flatMap((r) => r.centros.map(([x, y], i) => (
-            <span key={`${r.n}-${i}`} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${((x - x0) / vw) * 100}%`, top: `${((y - y0) / vh) * 100}%` }}>
-              <Numero n={r.n} style={AL_TV} className={GLOBO[estado(r.nombre)]} />
-            </span>
-          )))}
-        </div>
+    <div className="absolute flex items-center justify-center" style={{ left: COLUMNA, right: der, top: ARRIBA, height: alto }}>
+      <div className="relative" style={{ width: ancho }}>
+        <RegionDiagram<string>
+          titulo={d.titulo} imagen={d.imagen} ancho={d.ancho} alto={d.alto} viewBox={d.vb.join(' ')}
+          formas={[...d.formas]} pending={e.regiones} active={activas} onToggle={onRegion}
+        />
+        {regiones.flatMap((r) => r.centros.map(([x, y], i) => (
+          <span key={`${r.n}-${i}`} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${((x - x0) / vw) * 100}%`, top: `${((y - y0) / vh) * 100}%` }}>
+            <Numero n={r.n} style={AL_TV} className={GLOBO[estado(r.nombre)]} />
+          </span>
+        )))}
       </div>
-      <div className="absolute right-24 left-24" style={{ top: ARRIBA + alto + 20 }}>
-        <ul aria-label="Regions" className="flex flex-wrap justify-center gap-1.5" style={AL_TV}>
-          {regiones.map((r) => (
-            <li key={r.n} className="flex"><Chip tone={estado(r.nombre) === 'pend' ? 'blue' : 'neutral'}><b className="mr-1 font-bold">{r.n}</b>{r.nombre}</Chip></li>
-          ))}
-        </ul>
-      </div>
-    </>
+    </div>
   )
 }
 
-/* New Condition en una tira: los pasos del drawer (Area · Condition · Descriptors) con su insignia y cuál está escuchando. */
-function TiraCondicion({ fl, area }: { fl: NuevaCondicion; area: string }) {
+/** Las regiones del gráfico, numeradas: el número se dice igual que el nombre. */
+function ListaRegiones({ regiones, estado }: { regiones: RegionVoz[]; estado: (r: string) => EstadoRegion }) {
+  return (
+    <ul aria-label="Regions" className={cn(CAJA, 'flex min-h-0 w-64 flex-col gap-0.5 overflow-y-auto p-1.5')}>
+      {regiones.map((r) => {
+        const es = estado(r.nombre)
+        return (
+          <li key={r.n} aria-current={es === 'pend' || undefined} className={cn('flex shrink-0 items-center gap-2.5 rounded-full p-1 pr-3', es === 'pend' && TARJETA_SELECCIONADA)}>
+            <Numero n={r.n} className={cn('size-7 text-[12px] shadow-none ring-0', es === 'no' ? 'bg-surface-muted text-ink' : GLOBO[es])} />
+            <span className="truncate text-[13px] font-medium">{r.nombre}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/* New Condition en la columna: los pasos del drawer (Area · Condition · Descriptors), cuál está escuchando y, si hay
+   varias condiciones parecidas, las opciones numeradas. */
+function PasosCondicion({ fl, area }: { fl: NuevaCondicion; area: string }) {
   const activo = !area ? 0 : !fl.condicion ? 1 : 2
   const escucha = fl.opciones ? 'Say a number' : 'Listening…'
   const pasos = [['Area', area], ['Condition', fl.condicion ?? ''], ['Descriptors (optional)', textoDescriptores(fl.descriptors)]] as const
   return (
-    <div className={cn(PILDORA, ENTRA, 'h-14 gap-4 pr-5')}>
-      <p className={cn(TRAMO, 'h-12 px-4 font-semibold text-ink')}>New Condition</p>
+    <div className={cn(CAJA, ENTRA, 'flex w-64 shrink-0 flex-col gap-2.5 p-1.5 pb-3')}>
+      <p className={cn(TRAMO, 'self-start text-[13px] font-semibold text-ink')}>New Condition</p>
       {pasos.map(([rotulo, valor], i) => (
-        <div key={rotulo} aria-current={i === activo ? 'step' : undefined} className="flex min-w-0 flex-1 items-center gap-2">
+        <div key={rotulo} aria-current={i === activo ? 'step' : undefined} className="flex min-w-0 items-center gap-2.5 px-2">
           <Insignia estado={i < activo ? 'complete' : i === activo ? 'active' : 'pending'} numero={i + 1} label="" />
           <div className="flex min-w-0 flex-col">
             <span className={ROTULO_DATO}>{rotulo}</span>
-            <span className={cn('truncate text-[13px] leading-tight font-medium', !valor && (i === activo ? 'text-dash-blue' : 'text-ink-faint'))}>{valor || (i === activo ? escucha : '—')}</span>
+            <span className={cn('line-clamp-2 text-[13px] leading-tight font-medium', !valor && (i === activo ? 'text-dash-blue' : 'text-ink-faint'))}>{valor || (i === activo ? escucha : '—')}</span>
           </div>
         </div>
       ))}
+      {fl.opciones && (
+        <ol className="flex flex-col gap-1">
+          {fl.opciones.map((o, i) => (
+            <li key={o} className="flex h-9 items-center gap-2.5 rounded-full bg-surface-muted p-1 pr-3 text-[13px] font-medium">
+              <b className={cn(BOLA, 'size-7 bg-ink text-[12px] text-surface')}>{i + 1}</b><span className="truncate">{o}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }
@@ -293,6 +314,7 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
   const condicion = fl?.tipo === 'condicion' ? fl : (e.mod as { flujo?: NuevaCondicion | null } | undefined)?.flujo ?? null
   const elegido = puntos.find((p) => p.id === e.sel)
   const activas = voz.delExamen.filter((f) => ['Active', 'Monitoring', 'In treatment'].includes(f.status)).flatMap((f) => f.area.split(', '))
+  const estadoRegion = (r: string): EstadoRegion => (e.regiones.includes(r) ? 'pend' : activas.includes(r) ? 'act' : 'no')
   const filaDe = (f: Finding, n: number, x = 0, y = 0) => ({ punto: { id: f.id, n, x, y, finding: f }, texto: f.area || mayuscula(f.condition) })
   const filas = rx
     ? [...puntos.map((p) => ({ ...filaDe(p.finding, p.n), punto: p })), ...(condicion?.punto ? [{ punto: { id: 'nuevo', n: 0, ...condicion.punto }, texto: 'New finding' }] : [])]
@@ -311,59 +333,48 @@ export function ModoVoz({ examen, paciente, escrito = false, onSalir }: { examen
             : e.examen === 'ROS' || e.examen === 'Physical' ? <EscenaCondiciones key={e.examen} examen={e.examen} s={e.mod as EstadoCondiciones} findings={voz.findings} />
             : e.examen === 'Dental assessment' ? <EscenaDental W={W} H={H} />
             : e.examen === 'Periodontal' ? <EscenaPerio W={W} H={H} s={e.mod as EstadoPerio} />
-            : <EscenaChart W={W} H={H} examen={e.examen as 'Intraoral' | 'Extraoral'} regiones={voz.regiones} e={e} activas={activas} onRegion={voz.alternarRegion} />}
+            : <EscenaChart W={W} H={H} examen={e.examen as 'Intraoral' | 'Extraoral'} regiones={voz.regiones} e={e} activas={activas} estado={estadoRegion} onRegion={voz.alternarRegion} />}
 
-          {/* Los controles: las piezas de la app, al 150 % y con un solo margen (clinical-mode.md, 2026-12-13, piezas de la app). */}
+          {/* Los controles: la información a la izquierda, los findings a la derecha y abajo sólo la barra
+              (clinical-mode.md, 2026-12-14, información a la izquierda). */}
           <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-6" style={AL_TV}>
             <div className="flex min-h-0 flex-1 items-start justify-between gap-2">
-              <div className="flex min-w-0 flex-col items-start gap-2">
-                <p className={PILDORA}>
-                  <span className={cn(BOLA, 'bg-ink text-surface')}><Mic className="size-4" aria-hidden /></span>
-                  <span className="text-ink-medium">Voice mode</span>
+              <div className="flex min-h-0 min-w-0 flex-col items-start gap-2 self-stretch">
+                <p className={cn(PILDORA, 'shrink-0 pl-4')}>
                   <span className="font-semibold">{paciente}</span>
                   <span className={TRAMO}>{rx ? `Radiographic · ${estudio.fecha} · Image ${e.placa + 1} of ${estudio.placas.length}` : e.examen}</span>
                 </p>
                 {elegido && <PildoraFinding punto={elegido} />}
+                {(e.examen === 'Intraoral' || e.examen === 'Extraoral') && <ListaRegiones regiones={voz.regiones} estado={estadoRegion} />}
+                {condicion && <PasosCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
               </div>
               <div className="flex min-h-0 gap-2 self-stretch">
                 {voz.info && <p className={cn(PILDORA, 'max-w-[360px] px-4 text-ink-medium')}><span className="truncate">{voz.info}</span></p>}
-                {voz.conLista && <p className={cn(PILDORA, 'px-4 text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
-                {/* Salir y, debajo y del mismo ancho, la lista. */}
-                <div className="flex min-h-0 w-56 flex-col gap-2">
-                  <Button variant="secondary" size="lg" onClick={() => onSalir(e.examen)} className="pointer-events-auto h-11 justify-start gap-2.5 rounded-full border-0 p-1 pr-4 shadow-md ring-1 ring-foreground/5">
-                    <span className={cn(BOLA, 'bg-surface-muted')}><X aria-hidden /></span> Say “Exit voice mode”
-                  </Button>
-                  {(rx || e.verFindings) && <ListaFindings filas={filas} sel={e.sel} />}
+                <div className="flex min-h-0 flex-col items-end gap-2">
+                  {voz.conLista && <p className={cn(PILDORA, 'shrink-0 px-4 text-ink-medium')}>Findings · {voz.delExamen.length} · say “{e.verFindings ? 'Hide findings' : 'Show findings'}”</p>}
+                  {(rx || e.verFindings) && <div className="flex min-h-0 w-56 flex-col"><ListaFindings filas={filas} sel={e.sel} /></div>}
                 </div>
               </div>
             </div>
 
-            <div className="mx-auto flex w-[640px] flex-col gap-2">
-              {condicion?.opciones && (
-                <ol className={cn('flex flex-wrap gap-2', ENTRA)}>
-                  {condicion.opciones.map((o, i) => (
-                    <li key={o} className={cn(PILDORA, 'h-9 gap-2 pr-3.5 text-[12px] font-medium')}><b className={cn(BOLA, 'size-7 bg-ink text-[11px] text-surface')}>{i + 1}</b>{o}</li>
-                  ))}
-                </ol>
-              )}
-              {condicion && <TiraCondicion fl={condicion} area={condicion.area ? voz.areaDe(condicion.area) : (condicion.regiones ?? []).join(', ')} />}
-              {/* La barra de dictado: una línea, sin sugerencias; el borde corre mientras escucha (clinical-mode.md, 2026-12-13, barra de dictado). */}
-              <div className="relative">
-                {escucha && <Trazo resplandor />}
-                <div className={cn(CAJA, 'relative flex h-14 items-center gap-3 rounded-full pr-4 pl-1.5', escucha && 'motion-reduce:ring-2 motion-reduce:ring-dash-blue/40')}>
-                  <span className={cn(BOLA, 'size-11 text-white transition-colors', COLOR_TONO[tono].orbe)}><Mic className="size-5" aria-hidden /></span>
-                  <p data-voz-dicho className={cn('min-w-0 truncate text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
-                    {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : escucha ? 'Listening…' : SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>]}
-                  </p>
-                  {escucha ? <Onda viva={oyendo} /> : <span className="flex-1" />}
-                  {!oyendo && e.respuesta && e.respuesta !== SIN_RESPUESTA && (
-                    <span role="status" className={cn('max-w-[60%] shrink-0 truncate text-[15px] font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
-                  )}
-                  {/* El navegador a veces sólo prende el micrófono desde un toque. */}
-                  {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto -mr-2.5 shrink-0 rounded-full" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}
-                </div>
-                {escucha && <Trazo />}
+            {/* La barra de dictado: una línea, sin sugerencias; el borde corre mientras escucha (clinical-mode.md, 2026-12-13, barra de dictado). */}
+            <div className={cn('relative mx-auto', sinMic ? 'w-[800px]' : 'w-[640px]')}>
+              {escucha && <Trazo resplandor />}
+              <div className={cn(CAJA, 'relative flex h-14 items-center gap-3 rounded-full pr-4 pl-1.5', escucha && 'motion-reduce:ring-2 motion-reduce:ring-dash-blue/40')}>
+                <span className={cn(BOLA, 'size-11 text-white transition-colors', COLOR_TONO[tono].orbe)}><Mic className="size-5" aria-hidden /></span>
+                <p data-voz-dicho className={cn('min-w-0 truncate text-lg leading-tight font-semibold', sinDecir && 'text-ink-medium')}>
+                  {!sinDecir ? dicho.texto : e.pausado ? 'Paused · say “Start listening” to resume' : escucha ? 'Listening…' : SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>]}
+                </p>
+                {escucha ? <Onda viva={oyendo} /> : <span className="flex-1" />}
+                {!oyendo && e.respuesta && e.respuesta !== SIN_RESPUESTA && (
+                  <span role="status" className={cn('max-w-[60%] shrink-0 truncate text-[15px] font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
+                )}
+                {/* El navegador a veces sólo prende el micrófono desde un toque. */}
+                {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto shrink-0 rounded-full" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}
+                {/* Sin micrófono no se puede decir "Exit voice mode": queda la ✕. */}
+                {sinMic && <Button variant="secondary" iconOnly aria-label="Exit voice mode" onClick={() => onSalir(e.examen)} className="pointer-events-auto -mr-2.5 shrink-0 rounded-full border-0 bg-surface-muted"><X aria-hidden /></Button>}
               </div>
+              {escucha && <Trazo />}
             </div>
           </div>
         </div>

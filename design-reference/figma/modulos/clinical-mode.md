@@ -6284,3 +6284,28 @@ ese estilo de todos los componentes". Es un **ejemplo** en la rama `claude/voice
 2. La píldora del finding no muestra descriptores ni notas, que la `FindingCard` sí.
 3. Sólo Extraoral, Intraoral y Radiographic; los cinco exámenes apagados siguen con `PANEL` y `BARRA`.
 4. Ya pasaba antes: al marcar un finding, la lista tapa los cuadros H1 a H3 de la grilla.
+
+## Voice mode (ejemplo píldora): sin "Say Exit" ni "Voice mode", información a la izquierda (2026-12-14, en rama)
+
+**Pedido de Julián (2026-12-14):** "el Say to exit sacalo, está al pedo, el Voice mode también (sí dejá el nombre de la
+radiografía); en Intraoral y Extraoral usá el lado izquierdo para poner información, abajo que sólo quede la barra".
+
+1. **Se fue "Say “Exit voice mode”"** y, de la cabecera, el círculo del micrófono y "Voice mode". La cabecera queda con
+   el paciente y, en un tramo, el examen (en Radiographic: "Radiographic · fecha · Image N of M").
+2. **Información a la izquierda, en una columna** (`COLUMNA`): cabecera, regiones numeradas (`ListaRegiones`, reemplaza
+   los chips de debajo del gráfico), New Condition con los pasos apilados y las opciones numeradas adentro
+   (`PasosCondicion`, reemplaza `TiraCondicion`). En Radiographic, la misma columna lleva el finding elegido y New
+   Condition. A la derecha quedan los findings.
+3. **Abajo, sólo la barra de dictado.** `ALTO_DOCK` baja a 116. El gráfico ocupa desde la columna hasta el borde derecho
+   (o hasta la lista de findings, si está abierta) y gana alto: Intraoral crece, Extraoral queda algo más angosto.
+
+**Anomalías y pendientes:**
+
+1. **Salir sin botón:** se sale diciendo "Exit voice mode" o con Esc. Si el micrófono no anda (bloqueado, sin soporte,
+   sin red) no habría forma de salir en una tablet: **sólo en ese caso** la barra muestra una ✕ ("Exit voice mode").
+   Decisión propia, a confirmar con Julián.
+2. Se mantuvo el nombre del paciente en la cabecera: no lo nombró y es lo que dice de quién es lo que está en el TV.
+3. Sin el rótulo "Voice mode" nada en la pantalla dice cómo se sale: lo sabe quien lo usa. A validar con odontólogos.
+4. Con siete regiones, New Condition y cuatro opciones, la columna llega justo al alto de 1080: la lista de regiones
+   tiene scroll interno por si no entra.
+

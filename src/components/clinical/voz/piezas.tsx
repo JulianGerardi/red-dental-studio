@@ -17,7 +17,7 @@ export const TRAMO = 'flex h-9 shrink-0 items-center gap-2 rounded-full bg-surfa
 export const CAJA = 'rounded-[22px] bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/5'
 export const ENTRA = 'motion-safe:animate-[subir_.35s_ease]'
 /* Lo que ocupan el dock y su margen: el examen entero queda por arriba. */
-export const ALTO_DOCK = 134
+export const ALTO_DOCK = 116
 /* Donde empieza el examen, debajo de las cápsulas de arriba. */
 export const ARRIBA = 100
 /* Lo dicho y todavía sin guardar, y lo último que se nombró: mismos tonos que las regiones de los gráficos. */
