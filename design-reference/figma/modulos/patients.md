@@ -724,3 +724,20 @@ Ok de Julián. Entraban 3 pacientes por pantalla porque cada dato ocupaba un ren
 lado a lado y *Email* abajo: cada card pasa de 207 a 159 px. Mismos datos y acciones. La regla es de la tabla
 (README, *Celular*, "Datos cortos de a dos") y también acomoda Insurance y Claims.
 
+
+## iPad apaisado: la barra baja y la tabla entra (2026-12-14)
+
+Sin historia de Jira: salió de la revisión de la pantalla a 1024–1180 px. La tabla necesitaba 816 px y al lado de la
+barra le quedaban 536 a 1024 y 692 a 1180: Status quedaba fuera de vista, detrás del ⋮ fijo.
+
+- **La barra va al lado desde `xl` (1280), no desde `lg` (1024).** Entre 1024 y 1279 la tabla ocupa todo el ancho con
+  sus cuatro columnas y los dos paneles van abajo, de a dos: lo mismo que ya pasaba en el iPad vertical. Ocultar
+  *Date of birth* no alcanzaba (sin ella la tabla pide 644 px: recién entra al lado desde 1132 de pantalla).
+- **Anchos como los de Employees:** *Date of birth* 160 → 120 y *Status* 140 → 100. Con eso la tabla entra al lado de
+  la barra desde 1280 (antes desbordaba 24 px hasta 1304) y a 768 deja de sobrar 8 px.
+- **Medido** a 768, 820, 1023, 1024, 1080, 1133, 1180, 1194, 1279, 1280, 1304, 1366, 1440 y 1920: 0 px de desborde.
+  Con *Large* y *Extra large* también, salvo a 1280 (10 y 76 px, scrollea en su caja) y a 820 con *Extra large* (12).
+- **A validar:** en un iPad apaisado *Today appointments* queda debajo de las diez filas, hay que bajar para verlo.
+- **Pendiente, no tocado:** el mismo corte en otras tablas. A 1024–1280 desbordan Insurance, Claims y el Ledger del
+  paciente, Billing, Billing › Claims y Employees: `hideOnTablet` mira el ancho de la pantalla (< 1024) y no el de la
+  tabla. Propuesta: que `ui/data-table` oculte las secundarias cuando la tabla no entra en su caja.
