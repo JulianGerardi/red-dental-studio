@@ -1,1 +1,1 @@
-claude/tablas-texto-negro 84560bf38bf45e59823625ba0e7928742831cd37
+claude/tablas-texto-negro eefe738d5961917a4a0bf7527ed8c07542e7c854

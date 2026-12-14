@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-DwiP2j15.js";e();
