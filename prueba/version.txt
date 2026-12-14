@@ -1,1 +1,1 @@
-claude/voice-mode-escucha e67f13ab88a8513bde04469fe32ad0e74de9662f
+claude/correcciones-voz-rx 8cff3e1057511b84cb5f3301b8432dd9de382ded
