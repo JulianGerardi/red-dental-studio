@@ -9,7 +9,7 @@ import type { Posicion, RectFlotante } from '@/lib/useArrastrable'
 import { useHelp } from '@/components/help/HelpProvider'
 import { delBanner, useNotificaciones } from '@/data/notificacionesStore'
 import { aviso } from '@/components/ui/toaster'
-import { EnSesionMenu, PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
+import { PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
 import { NavigationPreview } from './navigation-preview'
 import { DockFlotantes } from './DockFlotantes'
 import { BarraInferior } from '@/components/ui/barra-inferior'
@@ -67,7 +67,6 @@ export function AppShell() {
     <div className="flex min-h-svh">
       <Sidebar
         expanded={expanded} onClose={() => setExpanded(false)} onToggle={() => setExpanded((v) => !v)}
-        enSesion={movil ? <EnSesionMenu /> : undefined}
         onConfibot={movil ? () => { setExpanded(false); openConfibot() } : undefined}
       />
       <div className="flex min-w-0 flex-1 flex-col">

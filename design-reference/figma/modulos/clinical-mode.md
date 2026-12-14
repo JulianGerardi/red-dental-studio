@@ -6338,10 +6338,16 @@ el profesional no ve a simple vista nada".
 3. Una etiqueta cerca del borde derecho queda debajo de la lista de findings, igual que ya pasaba con el punto.
 4. El fondo desenfocado sólo está en Radiographic: Intraoral y Extraoral siguen sobre el lienzo de puntos.
 
+## Procedimientos en celular: estado junto al nombre (2026-12-14)
+
+Pedido de Julián. Sin historia de Jira. La card de cada procedimiento (`TablaProcedimientos`, debajo de 768 px) lleva
+el estado y el del consentimiento en línea con el nombre, el ⋮ en el encabezado y los seis datos en dos renglones:
+Tooth, Surface, Location y Fee de a cuatro; Provider y Created date de a dos. Con los atajos de ícono (Complete,
+Imaging, Link) las acciones siguen en su renglón. Regla general en `figma/README.md` (Celular, 2026-12-14).
+
 ## Voice mode: reconocimiento por sonido y detalle sólo del diente elegido (2026-12-14)
 
 Pedido de Julián: que entienda todo lo que dice, también con acento, y que en la placa el detalle no aparezca todo junto.
-En rama (`claude/voice-mode-reconocimiento`), sin publicar.
 
 **Cómo se midió.** 219 frases (órdenes, cuadros, números, áreas, regiones, condiciones y descriptores) leídas por voces
 del sistema, una nativa de control y una en castellano leyendo el inglés "como suena", y pasadas por el reconocedor de

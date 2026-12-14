@@ -79,7 +79,7 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
     },
   },
   desc: {
-    key: 'desc', header: 'Description', locked: true, cell: (m) => (
+    key: 'desc', header: 'Description', larga: true, locked: true, cell: (m) => (
       <span className="flex w-full min-w-0 flex-col items-start gap-1">
         <span title={m.descripcion} className="w-full truncate">{m.descripcion}</span>
         {/* Plata del pago que todavía no se aplicó a un cargo, como red.dev. */}

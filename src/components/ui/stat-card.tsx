@@ -34,14 +34,15 @@ export function StatCard({ label, value, info, icon: Icon, interna, enFila, fila
       filaSiNoEntra && '[@container_hoy_(max-height:339px)]:flex [@container_hoy_(max-height:339px)]:flex-1 [@container_hoy_(max-height:339px)]:items-center [@container_hoy_(max-height:339px)]:gap-3 [@container_hoy_(max-height:339px)]:px-3 [@container_hoy_(max-height:339px)]:py-2',
       className,
     )}>
-      <div className={cn('flex min-h-9 items-center gap-2.5 self-start max-sm:min-w-0 max-sm:flex-1 max-sm:self-center', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:min-w-0 [@container_hoy_(max-height:339px)]:flex-1 [@container_hoy_(max-height:339px)]:self-center')}>
+      <div className={cn('flex min-h-9 items-center gap-2.5 self-start max-sm:contents', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:min-w-0 [@container_hoy_(max-height:339px)]:flex-1 [@container_hoy_(max-height:339px)]:self-center')}>
         {Icon && (
           <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-blue max-sm:size-8', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:size-8')}>
             <Icon className="size-[18px]" aria-hidden />
           </span>
         )}
         <p className={cn('min-w-0 flex-1 text-[13px] leading-snug font-medium text-ink-muted', filaSiNoEntra && '[@container_hoy_(max-height:339px)]:text-[12px]')}>{label}</p>
-        {info && <InfoTip title={label}>{info}</InfoTip>}
+        {/* En la fila compacta el ⓘ va siempre al final, en el mismo lugar en todas las cards (README, Celular, 2026-12-14). */}
+        {info && <InfoTip title={label} className="max-sm:order-last">{info}</InfoTip>}
       </div>
       <p className={cn(
         'mt-2 text-xl font-bold [overflow-wrap:break-word] text-dash-blue tabular-nums max-sm:mt-0 max-sm:shrink-0 max-sm:text-base max-sm:whitespace-nowrap',

@@ -5,6 +5,41 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Voice mode: reconocimiento por sonido y detalle sólo del diente elegido ([#394](https://github.com/JulianGerardi/red-dental-studio/pull/394))
+- **Reconocimiento en dos pasadas** (`decir` en `voz/useVoz.ts`): primero lo oído tal cual, con sus alternativas; después,
+  por cómo suena (`cual` en `voz/comandos.ts`) contra lo que se puede decir en ese momento (`ordenesDe`). Reemplaza la
+  lista fija de frases parecidas (`FIJAS`, `parecida`), que ya no existe.
+- **"Tooth N" oído como número** ("219", "2:19" es el diente 19), los exámenes escritos distinto ("extraordinary",
+  "intro oral") y la letra de un cuadro escrita como suena ("see two" es C2). Las condiciones se buscan por palabra
+  entera.
+- **Placa:** al inicio, sólo los números. Al elegir un finding ("Tooth 30", "Go to finding 3", "Next finding" o su
+  lugar) quedan los de ese diente con todo lo de su card (`DetalleFinding` en `voz/ModoVoz.tsx`); "Show all" o "Fit
+  image" vuelve al inicio. Sale la píldora del finding elegido de la columna.
+- **Paso Area:** contesta el área que entendió y, antes de la condición, se corrige diciéndola de nuevo o con "Back".
+- **Para el dev:** `?voicelog` (como `?typed`, sólo para ajustar) guarda en `localStorage['voz-log']` lo oído y lo
+  entendido; sin el parámetro no se guarda nada. Medición, resultados y pendientes (cuadros por letra, términos
+  clínicos largos) en `clinical-mode.md`, sección del 2026-12-14 (reconocimiento por sonido).
+
+### Celular: Ledger y procedimientos de Treatment plan con la card de las tablas ([#393](https://github.com/JulianGerardi/red-dental-studio/pull/393))
+Sólo por debajo de 768 px; la misma receta de `ui/data-table` (#392) en las dos tablas propias.
+- **Ledger:** el tipo va en línea con la descripción; a la vista quedan Trans. date, Amount, Trans. bal. y Ledger bal.
+  (`A_LA_VISTA` en `Ledger.tsx`) y el resto aparece al abrir la fila. La flecha de abrir pasa a la derecha.
+- **`TablaProcedimientos`:** el estado y el del consentimiento en línea con el nombre, el ⋮ en el encabezado y los seis
+  datos en dos renglones. Con `iconos` las acciones siguen en su renglón.
+- Detalle en `modulos/ledger.md` y `modulos/clinical-mode.md` (2026-12-14).
+
+### Celular: campana directa, ⓘ alineado, menú ordenado y cards de tabla más cortas ([#392](https://github.com/JulianGerardi/red-dental-studio/pull/392))
+Sólo por debajo de 768 px; tablet y escritorio no cambian.
+- **Campana:** va directo a `/notifications` (un `Link`), sin la hoja con las últimas 5.
+- **ⓘ de `StatCard`:** en la fila compacta va siempre al final, en el mismo lugar en todas las cards.
+- **Hoja de Menu:** una lista pareja con su ícono y flecha (`FilaMenu` en `Sidebar.tsx`); *Currently being seen* sale de
+  la hoja (`EnSesionMenu` y la prop `enSesion` se fueron).
+- **`ui/data-table`:** el estado al lado del título, los datos de a dos y dos renglones a la vista; el resto se abre con
+  la flecha de la card. Props nuevas de columna: `enTitulo` (por defecto, *Status*) y `larga` (texto largo, renglón
+  entero). `repartir` reemplaza a `emparejar`: muestra primero `locked` y pliega primero `hideOnTablet`.
+- Las tablas propias (Ledger, procedimientos de Treatment plan) no cambian. Detalle en `figma/README.md` (Celular,
+  2026-12-14).
+
 ### Voice mode: sin blanco a los costados, ícono de salida y detalle en los números ([#391](https://github.com/JulianGerardi/red-dental-studio/pull/391))
 - **Radiographic sin blanco a los costados:** la placa sigue entera y a 16:9; lo que sobra del visor muestra la misma
   placa desenfocada sobre negro (`EscenaRx`), ya no el lienzo blanco. No se recorta la placa para llenar.

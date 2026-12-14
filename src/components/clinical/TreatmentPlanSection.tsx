@@ -721,7 +721,8 @@ export function TablaProcedimientos({
     )
   }
   /* Celular: una card por procedimiento, con los mismos datos y acciones; la tabla pedía 860 px y dejaba Procedure
-     fuera de la vista (clinical-mode.md, 2026-12-11). */
+     fuera de la vista (clinical-mode.md, 2026-12-11). Estado junto al título y datos en dos renglones, como la card de
+     `ui/data-table` (2026-12-14). */
   const movil = useMedia('(max-width: 767px)')
   if (movil) return (
     <TooltipProvider delayDuration={200}>
@@ -743,27 +744,30 @@ export function TablaProcedimientos({
                   {conCasillas && (
                     <span className="mt-0.5 flex"><Casilla on={seleccion.includes(p.id)} label={`Select ${p.codigo} from ${p.fecha}`} onChange={(v) => onSeleccion(v ? [...seleccion, p.id] : seleccion.filter((x) => x !== p.id))} /></span>
                   )}
-                  <p className="min-w-0 flex-1 text-[14px] leading-snug font-semibold text-ink"><span className="tabular-nums">{p.codigo}</span> {p.nombre}</p>
+                  <p className="min-w-0 flex-1 text-[14px] leading-relaxed font-semibold text-ink">
+                    <span className="tabular-nums">{p.codigo}</span> {p.nombre}{'\u2002'}
+                    <span className="inline-flex items-center gap-2 align-middle">
+                      <Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill>
+                      {consentimiento && p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
+                    </span>
+                  </p>
                   {detalle && (
                     <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`} onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
                       className="relative flex size-7 shrink-0 items-center justify-center rounded after:absolute after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
                       <RowChevron open={abierta} />
                     </button>
                   )}
+                  {!iconos && <span className="-mr-1.5 flex shrink-0">{botones(p)}</span>}
                 </div>
-                <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
-                  {([['Tooth', p.pieza], ['Surface', p.superficie], ['Location', p.ubicacion], ['Provider', p.proveedor], ['Created date', p.fecha], ['Fee', p.fee]] as const).map(([rotulo, valor]) => (
-                    <div key={rotulo} className="min-w-0">
+                <dl className="grid grid-cols-4 gap-x-3 gap-y-2.5">
+                  {([['Tooth', p.pieza], ['Surface', p.superficie], ['Location', p.ubicacion], ['Fee', p.fee], ['Provider', p.proveedor], ['Created date', p.fecha]] as const).map(([rotulo, valor], i) => (
+                    <div key={rotulo} className={cn('min-w-0', i > 3 && 'col-span-2')}>
                       <dt className={ROTULO_DATO}>{rotulo}</dt>
                       <dd className="truncate text-[13px] text-ink tabular-nums" title={String(valor)}>{valor}</dd>
                     </div>
                   ))}
                 </dl>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill>
-                  {consentimiento && p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
-                  <span className="-my-1 ml-auto flex items-center gap-1.5">{botones(p)}</span>
-                </div>
+                {iconos && <div className="-my-1 flex items-center justify-end gap-1.5">{botones(p)}</div>}
               </div>
               {abierta && <div className="bg-surface-subtle px-4 pt-1 pb-3 text-[13px] text-ink-soft">{detalle(p)}</div>}
             </li>

@@ -1241,3 +1241,11 @@ un botón suelto adentro de `role="menu"`): se llega con las flechas. En **Creat
 elegir van en `ink-muted` en vez de 40 % de opacidad, que no llegaba al contraste mínimo: se lee cuál es y el motivo. Los links de
 paciente crecen a 36 px con el dedo. En tablet horizontal la manija para
 redimensionar una columna (10 px de ancho) tiene un área de 26 × 36 px al dedo.
+
+## Card de celular con la receta de las tablas (2026-12-14)
+
+Pedido de Julián ("hacé lo mismo con las tablas del Ledger y Treatment plan"). Sin historia de Jira. Debajo de 768 px
+cada movimiento muestra la descripción con su tipo en línea y cuatro datos: Trans. date, Amount, Trans. bal. y Ledger
+bal. (`A_LA_VISTA` en `Ledger.tsx`). Los demás (CDT code, Patient / account, Provider, Unapplied credit) aparecen al
+abrir la fila, arriba del detalle. Si con Columns se oculta alguno de los cuatro, su lugar lo toma el siguiente. La
+flecha de abrir va a la derecha. Regla general en `figma/README.md` (Celular, 2026-12-14).

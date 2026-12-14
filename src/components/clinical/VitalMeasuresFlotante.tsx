@@ -56,7 +56,7 @@ const COLUMNAS: DataTableColumn<RegistroVital>[] = [
   { key: 'peso', header: 'Weight', width: 88, cell: (r) => <Valor v={r.pesoLb} unidad=" lb" decimales={1} /> },
   { key: 'altura', header: 'Height', width: 72, cell: (r) => <Valor v={r.alturaIn} unidad=" in" /> },
   { key: 'bmi', header: 'BMI', width: 80, cell: (r) => <Valor v={r.bmi} zonas={BMI_ZONAS} decimales={2} /> },
-  { key: 'nota', header: 'Note', cell: (r) => (r.nota ? <span title={r.nota} className="truncate text-ink-medium">{r.nota}</span> : <span className="text-ink-muted">–</span>) },
+  { key: 'nota', header: 'Note', larga: true, cell: (r) => (r.nota ? <span title={r.nota} className="truncate text-ink-medium">{r.nota}</span> : <span className="text-ink-muted">–</span>) },
 ]
 
 /** El botón Vital measures y su tabla flotando sobre la pantalla, como la Problem List (no un drawer). */

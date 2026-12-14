@@ -72,7 +72,7 @@ const COLUMNAS: DataTableColumn<Cuenta>[] = [
   { key: 'locaciones', header: 'Locations', width: 80, align: 'right', cell: (c) => <span className="tabular-nums">{c.locaciones}</span> },
   { key: 'empleados', header: 'Employees', width: 85, align: 'right', cell: (c) => <span className="tabular-nums">{c.empleados}</span> },
   { key: 'licencias', header: 'Licenses', width: 75, align: 'right', cell: (c) => <span className="tabular-nums">{c.licencias}</span> },
-  { key: 'duenos', header: 'Owners', cell: (c) => <TextCell>{c.duenos}</TextCell> },
+  { key: 'duenos', header: 'Owners', larga: true, cell: (c) => <TextCell>{c.duenos}</TextCell> },
   { key: 'estado', header: 'Status', width: 85, cell: (c) => <Pill tone={ESTADO_TONO[c.estado]}>{c.estado}</Pill> },
 ]
 

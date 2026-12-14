@@ -302,3 +302,10 @@ de 70 px que lleva a su destino, y la campana abre el mismo listado en un panel 
 3. **Calendario del filtro:** flechas de mes y año con área de toque.
 
 Queda como está: *Mark all as read* marca lo que se ve con el filtro puesto (con una fecha elegida, sólo ese día).
+
+## Campana en celular: directo a la pantalla (2026-12-14)
+
+Pedido de Julián ("que lo abra directamente todo de una, como hicimos en patient"). Sin historia de Jira. Debajo de
+768 px la campana del Topbar es un link a `/notifications` con el mismo globo de no leídas; la hoja con las últimas 5
+queda para tablet y escritorio. Es la misma decisión del portal del paciente (portal.md, "Celular (22)").
+
