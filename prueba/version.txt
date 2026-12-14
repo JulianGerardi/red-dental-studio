@@ -1,1 +1,1 @@
-claude/celular-ledger-tp 57c141e8fe33e62139998b58f9a73cb5ae40f921
+claude/celular-ledger-tp beabecefef8fd1816c98d4fb333086dc0bc80926
