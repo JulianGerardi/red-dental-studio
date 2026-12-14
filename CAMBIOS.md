@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Patients: la tabla entra en iPad apaisado ([#397](https://github.com/JulianGerardi/red-dental-studio/pull/397))
+- La barra lateral va al costado desde `xl` (1280), no desde `lg` (1024): entre 1024 y 1279 px la tabla ocupa todo el
+  ancho y *Today appointments* y *Recent patients* van abajo, de a dos, como en el iPad vertical.
+- *Date of birth* 160 → 120 y *Status* 140 → 100, los anchos de Employees: entra también a 1280 y a 768.
+- **Para el dev:** queda pendiente el mismo desborde en otras tablas (Insurance, Claims, Ledger, Billing, Employees):
+  `hideOnTablet` mira el ancho de la pantalla y no el de la tabla. Detalle en `modulos/patients.md` (2026-12-14).
+
 ### Menú general: letras e íconos en negro ([#396](https://github.com/JulianGerardi/red-dental-studio/pull/396))
 - Los ítems sin elegir del menú pasan a `ink`, texto e ícono: el rail (`Sidebar.tsx`, antes `dash-muted`), Settings al
   pie, los íconos de la hoja de Menu del celular y la barra al pie (`ui/barra-inferior`, antes `ink-muted`).
