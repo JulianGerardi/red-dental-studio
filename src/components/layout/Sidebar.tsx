@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   House, Users, CalendarRange, CreditCard,
@@ -8,6 +8,7 @@ import {
 import { SETTINGS_NAV } from '@/data/settings-nav'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { CAJA_ICONO } from '@/lib/estilos'
 import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { NavigationPreview } from './navigation-preview'
 import logoBlanco from '@/assets/logo-confidentally-blanco.png'
@@ -64,15 +65,13 @@ export function Sidebar({
   expanded,
   onClose,
   onToggle,
-  enSesion,
   onConfibot,
 }: {
   expanded: boolean
   onClose?: () => void
   /** Colapsar / expandir desde el bloque del logo. */
   onToggle?: () => void
-  /** Celular: lo que en escritorio son las pestañas del borde va en la hoja (header-sidebar.md, 2026-12-12). */
-  enSesion?: ReactNode
+  /** Celular: Confibot no tiene pestaña en el borde y va como una fila de la hoja (header-sidebar.md, 2026-12-12). */
   onConfibot?: () => void
 }) {
   const { pathname } = useLocation()
@@ -182,13 +181,19 @@ export function Sidebar({
         <img src={nombreBlanco} alt="Confidentally" className={cn('-ml-[11px] h-auto w-[123px] shrink-0', expanded ? '' : 'md:hidden')} />
       </div>
 
-      {enSesion && <div className="md:hidden">{enSesion}</div>}
+      {/* Celular: la hoja de Menu, una lista pareja de filas con caja de ícono y flecha, como el menú del portal
+          (header-sidebar.md, 2026-12-14). */}
+      <nav aria-label="Menu" className="flex flex-col divide-y divide-line-soft px-4 pb-2 md:hidden">
+        {NAV.filter((n) => !EN_LA_BARRA.includes(n.to)).map(({ to, label, icon }) => <FilaMenu key={to} to={to} icon={icon} activa={activa(to)}>{label}</FilaMenu>)}
+        {onConfibot && <FilaMenu icon={Bot} onClick={onConfibot}>Confibot</FilaMenu>}
+        <FilaMenu to="/settings" icon={Settings} activa={pathname.startsWith('/settings')}>Settings</FilaMenu>
+      </nav>
       <nav
         aria-label="Main"
         ref={lista}
         {...hover.handlers}
         className={cn(
-          'relative flex flex-col gap-1 pt-6 max-md:pt-1',
+          'relative flex flex-col gap-1 pt-6 max-md:hidden',
           expanded ? '' : 'md:items-center md:gap-[18px]',
         )}
       >
@@ -196,26 +201,19 @@ export function Sidebar({
         <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue" />
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <ConTooltip key={to} label={label} mostrar={!expanded} abierto={vista.tooltip === label}>
-            <NavLink to={to} end={end} aria-label={label} data-fluido className={cn(itemFluido(activa(to, end)), EN_LA_BARRA.includes(to) && 'max-md:hidden')}>
+            <NavLink to={to} end={end} aria-label={label} data-fluido className={itemFluido(activa(to, end))}>
               <Icon className="size-4 shrink-0" />
               <span className={cn(expanded ? '' : 'md:hidden')}>{label}</span>
             </NavLink>
           </ConTooltip>
         ))}
-        {/* Confibot salió del menú: se abre desde su pestaña del borde derecho (help.md, 2026-12-01). En celular no hay pestaña y vuelve acá. */}
-        {onConfibot && (
-          <button type="button" data-fluido onClick={onConfibot} className={cn(itemFluido(false), 'md:hidden')}>
-            <Bot className="size-4 shrink-0" />
-            Confibot
-          </button>
-        )}
       </nav>
 
       {/* Settings va al pie del rail, en el mismo lugar colapsado y expandido:
           Julián pidió que no cambie de sitio al abrir o cerrar el menú. El
           ítem colapsado mide 32 y el expandido 36, así que se le suman 2px de
           padding abajo para que el ícono caiga exactamente en la misma altura. */}
-      <div className={cn('mt-auto flex flex-col pb-6', expanded ? '' : 'md:items-center md:pb-[26px]')}>
+      <div className={cn('mt-auto flex flex-col pb-6 max-md:hidden', expanded ? '' : 'md:items-center md:pb-[26px]')}>
           <SettingsItem clase={item} mostrarLabel={expanded} forzarAbierto={vista.settingsMenu} />
         </div>
       </aside>
@@ -223,6 +221,20 @@ export function Sidebar({
   )
 }
 
+
+function FilaMenu({ icon: Icon, children, activa, ...p }: { icon: LucideIcon; children: string; activa?: boolean } & ({ to: string } | { onClick: () => void })) {
+  const clase = cn('flex min-h-13 items-center gap-3 py-2 text-left text-[14px] font-medium text-ink active:bg-surface-muted', activa && 'font-semibold text-dash-blue')
+  const cuerpo = (
+    <>
+      <span className={cn(CAJA_ICONO, 'size-9')}><Icon className="size-[18px]" aria-hidden /></span>
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
+    </>
+  )
+  return 'to' in p
+    ? <NavLink to={p.to} aria-current={activa ? 'page' : undefined} className={clase}>{cuerpo}</NavLink>
+    : <button type="button" onClick={p.onClick} className={clase}>{cuerpo}</button>
+}
 
 /* Abrir con hover y cerrar con un respiro: si no, el menú desaparece al cruzar el hueco entre el ítem y el panel.
    Se cierra solo al navegar. */

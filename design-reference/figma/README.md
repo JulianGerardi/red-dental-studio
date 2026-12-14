@@ -492,6 +492,24 @@ ven enormes y con bugs", "veo como un desorden visual". Tablet y escritorio no c
 - **Sin probar en un iPhone real:** el simulador no está instalado en la Mac. Lo valida Julián en el link de prueba:
   que no haya zoom al enfocar un campo y que el teclado quede abierto al subir la hoja de búsqueda.
 
+**Ajustes (2026-12-14, recorrido de Julián en su iPhone).** Sólo por debajo de 768 px.
+
+- **La campana va directo a `/notifications`**, como en el portal del paciente: sin la hoja con las últimas 5
+  (`modulos/notifications.md`).
+- **El ⓘ de una métrica, siempre al final de la fila.** En la fila compacta de `StatCard` quedaba antes del valor y se
+  corría según el largo del número (Billing, Ledger); ahora va después, en el mismo lugar que en la tira del Dashboard.
+- **Hoja de *Menu*, una lista pareja:** cada destino es una fila con caja de ícono, nombre y flecha (las filas del menú
+  del portal), con Confibot y Settings como dos filas más. *Currently being seen* sale de la hoja (reemplaza lo del
+  12/12): en celular esa información ya está en el Dashboard, en Rooms ("Now: …"). `modulos/header-sidebar.md`.
+- **Card de una tabla** (`ui/data-table`, reemplaza "Datos cortos de a dos" del 12/12):
+  - el **estado va al lado del título**, sin rótulo (la columna *Status*, o la que marque `enTitulo`);
+  - los **datos van de a dos**, también los que no tienen ancho fijo (Date of birth y Email lado a lado); una columna
+    de ícono ocupa un cuarto y el texto largo (`larga`: Description, Address, Note…) todo el renglón;
+  - **a la vista quedan dos renglones** y el resto se abre con la flecha de la card (la misma del detalle de fila; si
+    la tabla tiene detalle, abre las dos cosas). Se muestra primero lo que no se puede ocultar (`locked`) y se pliega
+    primero lo secundario (`hideOnTablet`). Con hasta dos renglones y medio no se pliega nada.
+- **Sin hacer:** las tablas propias (Ledger, procedimientos de Treatment plan) siguen con su card completa.
+
 ### Tablet táctil (2026-12-09)
 
 Pedido de Julián a partir de un video del iPad Air (820×1180): botones chicos y poco claros, Rooms abajo de todo y

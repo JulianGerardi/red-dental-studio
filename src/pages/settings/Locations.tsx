@@ -66,7 +66,7 @@ export function SettingsLocations({ nuevo = false }: { nuevo?: boolean }) {
             { key: 'nombre', header: 'Name', width: 180, cell: (l) => <Link to={`/settings/locations/${l.id}`} title={l.nombre} className={TABLA_LINK}>{l.nombre}</Link> },
             { key: 'empleados', header: 'Employees', width: 100, align: 'right', cell: (l) => <span className="tabular-nums">{l.empleados}</span> },
             { key: 'salas', header: 'Rooms', width: 80, align: 'right', cell: (l) => <span className="tabular-nums">{l.salas}</span> },
-            { key: 'info', header: 'Address', cell: (l) => <TextCell>{l.info}</TextCell> },
+            { key: 'info', header: 'Address', larga: true, cell: (l) => <TextCell>{l.info}</TextCell> },
           ]}
           rows={visibles}
           rowKey={(l) => l.id}

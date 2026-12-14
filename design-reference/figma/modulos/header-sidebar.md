@@ -505,3 +505,14 @@ Ok de Julián a la propuesta de la auditoría de tablet. Entre 768 y 1279 px las
 `PESTANA_TABLET` en `lib/estilos`) y entran en el margen de 48 px de la página. Abiertas vuelven a mostrar la flecha
 y el nombre, como siempre. Escritorio y celular no cambian.
 
+## Hoja de Menu en celular, ordenada (2026-12-14)
+
+Julián: "el menú lo veo desordenado, los currently being no los pondría ahí". Sin historia de Jira.
+
+- La hoja es una sola lista: Message, Contacts, Documents, Reports, Help, Confibot y Settings, cada uno una fila con
+  caja de ícono (`CAJA_ICONO`), nombre y flecha (`FilaMenu` en `Sidebar.tsx`), como el menú *Patient* del portal.
+- Settings es una fila más y lleva a la portada de Settings; el desplegable con sus secciones queda para tablet y
+  escritorio.
+- *Currently being seen* ya no está en la hoja. En celular no tiene otro lugar propio: quién está en cada sala se ve
+  en Dashboard › Rooms. Tablet y escritorio siguen con la pestaña del borde.
+
