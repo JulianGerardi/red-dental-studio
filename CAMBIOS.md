@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-14
 
+### Celular: Ledger y procedimientos de Treatment plan con la card de las tablas ([#393](https://github.com/JulianGerardi/red-dental-studio/pull/393))
+Sólo por debajo de 768 px; la misma receta de `ui/data-table` (#392) en las dos tablas propias.
+- **Ledger:** el tipo va en línea con la descripción; a la vista quedan Trans. date, Amount, Trans. bal. y Ledger bal.
+  (`A_LA_VISTA` en `Ledger.tsx`) y el resto aparece al abrir la fila. La flecha de abrir pasa a la derecha.
+- **`TablaProcedimientos`:** el estado y el del consentimiento en línea con el nombre, el ⋮ en el encabezado y los seis
+  datos en dos renglones. Con `iconos` las acciones siguen en su renglón.
+- Detalle en `modulos/ledger.md` y `modulos/clinical-mode.md` (2026-12-14).
+
 ### Celular: campana directa, ⓘ alineado, menú ordenado y cards de tabla más cortas ([#392](https://github.com/JulianGerardi/red-dental-studio/pull/392))
 Sólo por debajo de 768 px; tablet y escritorio no cambian.
 - **Campana:** va directo a `/notifications` (un `Link`), sin la hoja con las últimas 5.

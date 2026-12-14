@@ -508,7 +508,13 @@ ven enormes y con bugs", "veo como un desorden visual". Tablet y escritorio no c
   - **a la vista quedan dos renglones** y el resto se abre con la flecha de la card (la misma del detalle de fila; si
     la tabla tiene detalle, abre las dos cosas). Se muestra primero lo que no se puede ocultar (`locked`) y se pliega
     primero lo secundario (`hideOnTablet`). Con hasta dos renglones y medio no se pliega nada.
-- **Sin hacer:** las tablas propias (Ledger, procedimientos de Treatment plan) siguen con su card completa.
+- **Las tablas propias, con la misma receta** (pedido de Julián, misma fecha):
+  - *Ledger:* el tipo (Pt Payment, Procedure…) va en línea con la descripción; a la vista quedan Trans. date, Amount,
+    Trans. bal. y Ledger bal.; CDT code, Patient / account, Provider y Unapplied credit aparecen al abrir la fila, junto
+    con su detalle. La flecha pasa a la derecha, como en las demás cards (`modulos/ledger.md`).
+  - *Procedimientos de Treatment plan:* el estado (y el del consentimiento) va en línea con el nombre; los datos, en la
+    grilla de cuartos: Tooth, Surface, Location y Fee en un renglón, Provider y Created date en el otro. El ⋮ sube al
+    encabezado; con los atajos de ícono (encuentro en curso) siguen en su renglón (`modulos/clinical-mode.md`).
 
 ### Tablet táctil (2026-12-09)
 

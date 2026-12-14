@@ -79,6 +79,8 @@ type ColumnaLedger = {
 }
 type Fila = Movimiento & { saldo: number; pendiente?: number }
 
+/* Celular: los cuatro datos que quedan a la vista en la card; el resto se ve al abrir la fila (ledger.md, 2026-12-14). */
+const A_LA_VISTA: ColLedger[] = ['fecha', 'monto', 'pendiente', 'saldo']
 const COLUMNAS: ColumnaLedger[] = [
   { id: 'fecha', label: 'Trans. date', bloqueada: true, claseCelda: 'tabular-nums', celda: (m) => fechaCorta(m.fecha) },
   { id: 'codigo', label: 'CDT code', claseCelda: 'text-[12px] font-medium tabular-nums', celda: (m) => (m.tipo === 'Charge' ? m.codigo : '—') },
@@ -268,6 +270,11 @@ export default function Ledger() {
     return { flex: `1 ${(1000 * (base - piso)) / base} ${base}px`, minWidth: piso }
   }
   const columnasVisibles = COLUMNAS.filter((c) => !ocultas.includes(c.id))
+  const tituloCard = columnasVisibles.find((c) => c.elastica)
+  const tipoCard = columnasVisibles.find((c) => c.id === 'tipo')
+  const restoCard = columnasVisibles.filter((c) => c !== tituloCard && c !== tipoCard)
+  const vistaCard = [...restoCard.filter((c) => A_LA_VISTA.includes(c.id)), ...restoCard.filter((c) => !A_LA_VISTA.includes(c.id))].slice(0, A_LA_VISTA.length)
+  const datosCard = { vista: restoCard.filter((c) => vistaCard.includes(c)), plegadas: restoCard.filter((c) => !vistaCard.includes(c)) }
   useEffect(() => {
     const el = refVisible.current
     if (!el) return
@@ -470,16 +477,20 @@ export default function Ledger() {
                       {/* Con teclado la fila se abre desde este botón: la fila tiene otros controles adentro (WCAG 4.1.2). */}
                       <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${m.descripcion}`}
                         onClick={(e) => { e.stopPropagation(); alternarFila(m.id) }}
-                        className="-m-1 flex shrink-0 rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                        className="-m-1 flex shrink-0 rounded p-1 focus-visible:outline-2 focus-visible:outline-dash-blue max-md:order-2 max-md:mt-0.5">
                         <RowChevron open={abierta} />
                       </button>
                       {movil ? (
-                        <span className="flex min-w-0 flex-1 flex-col gap-2">
-                          {columnasVisibles.filter((c) => c.elastica).slice(0, 1).map((c) => (
-                            <span key={c.id} data-col={c.id} className="min-w-0 text-[14px] leading-snug font-semibold text-ink">{c.celda(m)}</span>
-                          ))}
-                          <span className="grid grid-cols-2 gap-x-4 gap-y-2">
-                            {columnasVisibles.filter((c) => c !== columnasVisibles.find((x) => x.elastica)).map((c) => (
+                        /* La card de las tablas en celular: el tipo al lado del título, cuatro datos a la vista y el resto
+                           al abrir la fila (ledger.md, 2026-12-14). */
+                        <span className="flex min-w-0 flex-1 flex-col gap-2.5">
+                          <span className="min-w-0 text-[14px] leading-relaxed font-semibold text-ink">
+                            {tituloCard && <span data-col={tituloCard.id}>{tituloCard.celda(m)}</span>}
+                            {tipoCard && '\u2002'}
+                            {tipoCard && <span data-col={tipoCard.id} className="inline-flex align-middle"><span className="sr-only">{tipoCard.label}: </span>{tipoCard.celda(m)}</span>}
+                          </span>
+                          <span className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                            {(abierta ? [...datosCard.vista, ...datosCard.plegadas] : datosCard.vista).map((c) => (
                               <span key={c.id} data-col={c.id} className="min-w-0">
                                 <span className={cn(ROTULO_DATO, 'block truncate')}>{c.label}</span>
                                 <span className="mt-0.5 block min-w-0">{c.celda(m)}</span>
@@ -500,7 +511,7 @@ export default function Ledger() {
                       {/* El menú vive en un portal pero sus clics suben por React: se cortan acá para no abrir la fila. Las
                           teclas no: la fila ya ignora las que no son suyas, y cortarlas acá dejaba sin Escape al menú. */}
                       <span
-                        className={cn('flex w-7 shrink-0 items-center justify-end', fijo && cn(fijo, '-my-3 transition-colors duration-700 group-hover/fila:bg-surface-muted',
+                        className={cn('flex w-7 shrink-0 items-center justify-end max-md:order-3', fijo && cn(fijo, '-my-3 transition-colors duration-700 group-hover/fila:bg-surface-muted',
                           resaltada === m.id ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : 'bg-surface'))}
                         onClick={(e) => e.stopPropagation()}
                       >
