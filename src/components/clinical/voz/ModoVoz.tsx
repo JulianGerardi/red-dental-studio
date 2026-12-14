@@ -333,10 +333,11 @@ export function ModoVoz({ examen, paciente, escrito = false, registro = false, o
   const ahora = useRef({ decir: voz.decir, pausado: e.pausado, examen: e.examen, paso })
   ahora.current = { decir: voz.decir, pausado: e.pausado, examen: e.examen, paso }
   const alOir = (texto: string, entera: boolean, otras: string[] = []) => {
-    if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return }
+    if (!entera) { if (!ahora.current.pausado) setDicho({ texto, vivo: true }); return false }
     const { examen, paso } = ahora.current, entendido = ahora.current.decir(texto, otras)
     if (registro) registrarOido({ oido: [texto, ...otras], entendido, examen, paso })
     setDicho({ texto: entendido, vivo: false })
+    return !!entendido
   }
   const { estado: mic, prender } = useMicrofono(!escrito, alOir)
   const sinMic = !escrito && mic !== 'oyendo'
@@ -409,8 +410,9 @@ export function ModoVoz({ examen, paciente, escrito = false, registro = false, o
               </div>
             </div>
 
+            {/* Con una respuesta larga la barra se ensancha para que entre entera (clinical-mode.md, 2026-12-14, video). */}
             {/* La barra de dictado: una línea, sin sugerencias; el borde corre mientras escucha (clinical-mode.md, 2026-12-13, barra de dictado). */}
-            <div className={cn('relative mx-auto', sinMic ? 'w-[800px]' : 'w-[640px]')}>
+            <div className={cn('relative mx-auto transition-[width]', sinMic || (!oyendo && (e.respuesta?.length ?? 0) > 40) ? 'w-[800px]' : 'w-[640px]')}>
               {escucha && <Trazo resplandor />}
               <div className={cn(CAJA, 'relative flex h-14 items-center gap-3 rounded-full pr-4 pl-1.5', escucha && 'motion-reduce:ring-2 motion-reduce:ring-dash-blue/40')}>
                 <span className={cn(BOLA, 'size-11 text-white transition-colors', COLOR_TONO[tono].orbe)}><Mic className="size-5" aria-hidden /></span>
@@ -419,7 +421,7 @@ export function ModoVoz({ examen, paciente, escrito = false, registro = false, o
                 </p>
                 {escucha ? <Onda viva={oyendo} /> : <span className="flex-1" />}
                 {!oyendo && e.respuesta && e.respuesta !== SIN_RESPUESTA && (
-                  <span role="status" className={cn('max-w-[60%] shrink-0 truncate text-[15px] font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
+                  <span role="status" className={cn('max-w-[72%] shrink-0 truncate text-[15px] font-semibold', COLOR_TONO[tono].texto)}>{e.respuesta}</span>
                 )}
                 {/* El navegador a veces sólo prende el micrófono desde un toque. */}
                 {!escrito && (mic === 'esperando' || mic === 'bloqueado') && <Button className="pointer-events-auto shrink-0 rounded-full" onClick={prender}><Mic aria-hidden /> Turn on microphone</Button>}

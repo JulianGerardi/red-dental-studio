@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ESTUDIOS_RX } from '@/data/clinical-mode'
 import { HOY, PROFESIONAL_SESION, esDelExamen, useFindingsPaciente } from '../ExamLayout'
 import { NOMBRE_ESTADO, estadoEncuentro, setEstadoEncuentro } from '@/lib/encuentro'
-import { SIN_ENCUENTRO_ACCIONES, useConEncuentro } from '../AvisoEncuentro'
+import { useConEncuentro } from '../AvisoEncuentro'
 import { avisoEstado } from '../ClinicalTopBar'
 import { ACCION_CONDICION, accionesCondicion } from '../accionesCondicion'
 import { CONDICIONES_RX } from '../dental/condiciones'
@@ -53,14 +53,18 @@ type Cambio = Partial<EstadoVoz>
 const ESCUCHA = { tono: 'listen', respuesta: 'You can say' } as const satisfies Cambio
 /* En vivo: "Start encounter. Save" dicho de corrido tiene que ver el encuentro ya empezado. */
 const hayEncuentro = () => estadoEncuentro() === 'enCurso'
-const SIN_ENCUENTRO: Cambio = { tono: 'warn', respuesta: SIN_ENCUENTRO_ACCIONES }
+/* Corto y con la salida: el aviso de la app no entra en la barra y no dice cómo seguir (clinical-mode.md, 2026-12-14, video). */
+const SIN_ENCUENTRO: Cambio = { tono: 'warn', respuesta: 'No active encounter · say “Start encounter”' }
+/* "Add finding" y "Add condition" son lo mismo en cualquier examen; "at finding" es como lo escribe el navegador con acento. */
+const AGREGAR = ['add finding', 'add condition', 'new finding', 'new condition', 'add findings', 'at finding', 'at findings']
 const aviso = (respuesta: string): Cambio => ({ tono: 'warn', respuesta })
 const ZOOM_MAX = 4
 /* Las órdenes de cada pantalla, para reconocerlas por sonido (clinical-mode.md, 2026-12-14, reconocimiento por sonido). */
 const SIEMPRE = ['undo', 'exit voice mode', 'stop listening', 'start listening', 'start encounter', 'resume encounter']
-const DE_PLACA = ['next image', 'previous image', 'next finding', 'previous finding', 'zoom in', 'zoom out', 'fit image', 'reset zoom', 'show all', 'add finding']
-const DE_LISTA = ['show findings', 'hide findings']
-const DE_CHART = ['add condition', 'clear selection']
+const DE_PLACA = ['next image', 'previous image', 'next finding', 'previous finding', 'zoom in', 'zoom out', 'fit image', 'reset zoom', 'show all', ...AGREGAR]
+/* En singular también: por sonido "hide finding" y "add finding" son iguales, y lo ambiguo no se adivina. */
+const DE_LISTA = ['show findings', 'hide findings', 'show finding', 'hide finding']
+const DE_CHART = [...AGREGAR, 'clear selection']
 const DE_ESTADO = Object.values(FRASE_ACCION).map((x) => x.toLowerCase())
 const EXAMENES = EXAMENES_VOZ.map((x) => x.toLowerCase())
 const ESTADOS: FindingStatus[] = ['Active', 'Monitoring', 'In treatment', 'Treated', 'Externally treated', 'No treatment needed', 'Patient declined', 'Clinic declined', 'Discarded', 'Referred']
@@ -186,7 +190,7 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
       return { zoom: { x: s.zoom?.x ?? 50, y: s.zoom?.y ?? 50, z: Math.min(ZOOM_MAX, z) }, tono: 'ok', respuesta: `Zoom ${Math.round(Math.min(ZOOM_MAX, z) * 100)}%` }
     }
     if (['fit', 'fit image', 'reset zoom', 'show all', 'all findings', 'show all findings'].includes(f)) return { zoom: null, sel: null, tono: 'ok', respuesta: 'Whole image' }
-    if (f === 'add finding') return hayEncuentro() ? { flujo: { tipo: 'celda' }, sel: null, zoom: null, tono: 'listen', respuesta: 'Where is it? Say a square' } : SIN_ENCUENTRO
+    if (AGREGAR.includes(f)) return hayEncuentro() ? { flujo: { tipo: 'celda' }, sel: null, zoom: null, tono: 'listen', respuesta: 'Where is it? Say a square' } : SIN_ENCUENTRO
     const cambio = cambioEstado(f)
     const estado = cambio && !cambio.accion ? ESTADOS.find((x) => x.toLowerCase() === cambio.pedido) : undefined
     if (!cambio || (!cambio.accion && !estado)) return ESCUCHA
@@ -205,8 +209,8 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
   function enChart(s: EstadoVoz, f: string, aprox: boolean): Cambio {
     const cuantas = (n: number) => `${n} ${n === 1 ? 'region' : 'regions'} selected`
     if (f === 'clear' || f === 'clear selection') return { regiones: [], tono: 'ok', respuesta: 'Selection cleared' }
-    if (f === 'add condition' || f === 'add procedure') {
-      const que = f.slice(4)
+    if (AGREGAR.includes(f) || f === 'add procedure') {
+      const que = f === 'add procedure' ? 'procedure' : 'condition'
       /* El mismo aviso de los exámenes (ExamLayout, red.dev). */
       if (!s.regiones.length) return aviso(`Select at least one area on the chart to add a ${que}.`)
       if (!hayEncuentro()) return SIN_ENCUENTRO
@@ -249,8 +253,8 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     const examen = (s.mod as { flujo?: unknown } | undefined)?.flujo ? undefined : examenDicho(f)
     if (examen) return { examen, sel: null, zoom: null, regiones: [], verFindings: false, mod: MODULOS[examen]?.inicial(), tono: 'listen', respuesta: `${examen} exam` }
     if (CON_LISTA.includes(s.examen)) {
-      if (f === 'show findings') return { verFindings: true, tono: 'ok', respuesta: `${delExamen.length} ${delExamen.length === 1 ? 'finding' : 'findings'} in ${s.examen}` }
-      if (f === 'hide findings') return { verFindings: false, tono: 'ok', respuesta: 'Findings hidden' }
+      if (f === 'show findings' || f === 'show finding') return { verFindings: true, tono: 'ok', respuesta: `${delExamen.length} ${delExamen.length === 1 ? 'finding' : 'findings'} in ${s.examen}` }
+      if (f === 'hide findings' || f === 'hide finding') return { verFindings: false, tono: 'ok', respuesta: 'Findings hidden' }
     }
     if (m) {
       const r = m.orden(s.mod, f, contexto(s.examen))
@@ -265,21 +269,24 @@ export function useVoz(examenInicial: ExamenVoz, onSalir: (examen: ExamenVoz) =>
     const opciones = [...new Map([texto, ...otras].map((t) => [frases(t).join('|'), t])).values()]
     /* Si lo primero que se entiende es un aviso, antes se prueba otra versión de lo oído: un aviso no cambia nada. */
     const correr = (t: string, probar: boolean, aprox: boolean) => {
-      let s = e, hubo = false
+      let s = e, hubo = false, todas = true
+      const es = (c: Cambio) => c !== ESCUCHA && Object.keys(c).length > 0
       for (const f of frases(t)) {
-        const c = orden(s, f, aprox)
-        const es = c !== ESCUCHA && Object.keys(c).length > 0
-        if (probar && es && !hubo && c.tono === 'warn') return null
-        hubo ||= es
+        /* Cada orden de la frase, primero tal cual y después por sonido. */
+        let c = orden(s, f, false)
+        if (aprox && !es(c)) c = orden(s, f, true)
+        if (probar && es(c) && !hubo && c.tono === 'warn') return null
+        hubo ||= es(c); todas &&= es(c)
         s = { ...s, ...c }
       }
-      return { s, hubo, t }
+      return { s, hubo, todas, t }
     }
     /* Primero tal cual se oyó, en todas sus versiones; recién después, por cómo suena. */
     let conAviso: { t: string; aprox: boolean } | undefined, r: ReturnType<typeof correr> = null
     buscar: for (const aprox of [false, true]) for (const t of opciones) {
       r = correr(t, true, aprox)
-      if (r?.hubo) break buscar
+      /* Tal cual, tienen que entenderse todas las órdenes de la frase: si falta una, se prueba por sonido. */
+      if (aprox ? r?.hubo : r?.todas) break buscar
       if (!r) conAviso ??= { t, aprox }
     }
     if (!r?.hubo) r = correr(conAviso?.t ?? texto, false, conAviso?.aprox ?? false)!
