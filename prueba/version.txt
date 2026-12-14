@@ -1,1 +1,1 @@
-claude/data-table-hook-ancho 954742db4b5641082a13a47d8aceb14a267d851d
+claude/menu-letras-negras 5c8f1692fc2ecc118960de1aaa5653d9bcbbf559
