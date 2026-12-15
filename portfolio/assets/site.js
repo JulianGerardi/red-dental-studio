@@ -981,28 +981,3 @@
     document.addEventListener('visibilitychange', function () { vids.forEach(sync); });
   })();
 })();
-
-/* ---------- Case v2: mockups drift a little with the scroll ([data-drift] = share of the stage's height) ---------- */
-(function () {
-  var items = Array.prototype.slice.call(document.querySelectorAll('.c2-it[data-drift]'));
-  if (!items.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  var queued = false;
-  function update() {
-    queued = false;
-    var vh = window.innerHeight;
-    items.forEach(function (it) {
-      var st = it._stage || (it._stage = it.closest('.c2-stage'));
-      if (!st) return;
-      var r = st.getBoundingClientRect();
-      if (r.bottom < -vh * 0.3 || r.top > vh * 1.3) return;
-      var c = (r.top + r.height / 2 - vh / 2) / vh;
-      var f = parseFloat(it.getAttribute('data-drift')) || 0;
-      var v = (c * f * r.height).toFixed(1);
-      if (it._dy !== v) { it._dy = v; it.style.setProperty('--dy', v + 'px'); }
-    });
-  }
-  function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-  window.addEventListener('scroll', ask, { passive: true });
-  window.addEventListener('resize', ask);
-  update();
-})();
