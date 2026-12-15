@@ -24,12 +24,13 @@ def img(p, name, w, h, alt_en="", alt_es="", cls="", lazy=True, cap=True):
     return f'<img{c} src="{p}assets/img/{name}.webp" width="{w}" height="{h}" {_alt(alt_en, alt_es)}{ld}{st}>'
 
 
-def vid(p, name, w, h, label_en, label_es, hd=True):
-    """A muted loop that plays while it's on screen (site.js). -hd for screens 900 px and up."""
+def vid(p, name, w, h, label_en, label_es, hd=True, auto=True):
+    """A muted loop that plays while it's on screen (site.js). -hd for screens 900 px and up.
+    auto=False: case.js plays it instead (inside tabs, only while its tab is open)."""
     src = (f'<source src="{p}assets/video/{name}-hd.mp4" type="video/mp4" media="(min-width: 900px)">' if hd else "")
     poster = f"{name}-hd-poster" if hd else f"{name}-poster"  # one poster: the sharp one
     return (f'<video poster="{p}assets/img/{poster}.webp" width="{w}" height="{h}" muted loop playsinline preload="none" '
-            f'data-autoplay aria-label="{label_en}" data-label-es="{label_es}">{src}'
+            f'{"data-autoplay" if auto else "data-tabvideo"} aria-label="{label_en}" data-label-es="{label_es}">{src}'
             f'<source src="{p}assets/video/{name}.mp4" type="video/mp4"></video>')
 
 
@@ -41,18 +42,55 @@ def win(inner, nw, label="", cls="", speed=None):
             f'<i></i><i></i><i></i>{lab}</div><div class="cs-win__screen">{inner}</div></div>')
 
 
-def phone(p, name, alt_en, alt_es, cls="", speed=None, lazy=True):
-    sp = f' data-speed="{speed}"' if speed is not None else ""
-    return (f'<figure class="cs-phone {cls}"{sp}><div class="cs-phone__in">'
-            f'{img(p, name, 780, 1688, alt_en, alt_es, lazy=lazy, cap=False)}</div></figure>')
+SB = ('<svg viewBox="0 0 64 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="4.5" y="6" width="3" height="6" rx=".7"/>'
+      '<rect x="9" y="3.5" width="3" height="8.5" rx=".7"/><rect x="13.5" y="1" width="3" height="11" rx=".7"/>'
+      '<path d="M29.5 3.4a10.4 10.4 0 0 1 13.6 0l-1.5 1.6a8.2 8.2 0 0 0-10.6 0zM32.3 6.3a6.2 6.2 0 0 1 8 0l-1.5 1.6a4 4 0 0 0-5 0zM36.3 11.3l-1.9-2a2.7 2.7 0 0 1 3.8 0z"/>'
+      '<rect x="46.6" y="1.4" width="14.8" height="9.2" rx="2.7" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="48.2" y="3" width="11.6" height="6" rx="1.5"/>'
+      '<path d="M62.5 4.5v3a1.5 1.5 0 0 0 0-3z" fill-opacity=".4"/></g></svg>')
 
 
-def piece(p, name, w, h, alt_en, alt_es, cls="", speed=None, lazy=True):
-    sp = f' data-speed="{speed}"' if speed is not None else ""
-    return f'<div class="cs-piece {cls}" style="--nw:{w // 2}px"{sp}>{img(p, name, w, h, alt_en, alt_es, lazy=lazy, cap=False)}</div>'
+def _sp(speed):
+    return f' data-speed="{speed}"' if speed is not None else ""
+
+
+def phone(p, name, alt_en, alt_es, cls="", speed=None, lazy=True, video=None, bar="light"):
+    """A phone with a titanium frame, the island and a status bar over the screen.
+    video: (name, label_en, label_es) plays a 780 × 1688 clip instead of the screen."""
+    scr = (vid(p, video[0], 780, 1688, video[1], video[2], hd=False) if video
+           else img(p, name, 780, 1688, alt_en, alt_es, lazy=lazy, cap=False))
+    return (f'<figure class="cs-phone {cls}"{_sp(speed)}><div class="cs-phone__body"><div class="cs-phone__bezel">'
+            f'<div class="cs-phone__screen cs-phone__screen--{bar}"><div class="cs-phone__bar" aria-hidden="true"><b>9:41</b>{SB}</div>{scr}'
+            f'<i class="cs-phone__island" aria-hidden="true"></i></div></div></div></figure>')
+
+
+def laptop(inner, nw, cls="", speed=None):
+    """A laptop: lid with its bezel and camera, the screen, and the base. nw: the screen's widest crisp size."""
+    return (f'<figure class="cs-laptop {cls}" style="--nw:{nw}px"{_sp(speed)}><div class="cs-laptop__lid"><i class="cs-laptop__cam" aria-hidden="true"></i>'
+            f'<div class="cs-laptop__screen">{inner}</div></div><div class="cs-laptop__base" aria-hidden="true"><i></i></div></figure>')
+
+
+def tablet(p, name, w, h, alt_en, alt_es, cls="", speed=None, lazy=True):
+    return (f'<figure class="cs-tablet {cls}" style="--nw:{w // 2}px"{_sp(speed)}><div class="cs-tablet__body"><div class="cs-tablet__screen">'
+            f'{img(p, name, w, h, alt_en, alt_es, lazy=lazy, cap=False)}</div></div></figure>')
+
+
+ARROW = ('<svg class="cs-note__arrow" viewBox="0 0 80 56" aria-hidden="true"><path d="M74 6 C 52 4, 22 14, 10 44" pathLength="1"/>'
+         '<path d="M3 32 L10 46 L22 38" pathLength="1"/></svg>')
+
+
+def note(en, es, cls=""):
+    """A handwritten note with a drawn arrow. Place it with a class (position, arrow direction)."""
+    return f'<span class="cs-note {cls}" aria-hidden="true">{ARROW}<span class="cs-hand">{T(en, es)}</span></span>'
+
+
+def piece(p, name, w, h, alt_en, alt_es, cls="", speed=None, lazy=True, scale=2):
+    """scale: pixels per CSS px of the capture (2 for 2x, 1 for a 1x export)."""
+    sp = _sp(speed)
+    return f'<div class="cs-piece {cls}" style="--nw:{w // scale}px"{sp}>{img(p, name, w, h, alt_en, alt_es, lazy=lazy, cap=False)}</div>'
 
 
 def panel(inner, tone="", cls="", attrs=""):
+    """tone: tint, violet, mint or none; add "cs-live" to cls for the slow moving glow."""
     t = f" cs-panel--{tone}" if tone else ""
     return f'<div class="cs-panel{t} {cls}"{attrs}>{inner}</div>'
 
@@ -111,13 +149,31 @@ def section(sid, inner, cls="", chapter=None):
 
 
 # ---------- the problem, then the solution, then each stage: one line across ----------
-def journey(p, problem, solution, stages):
-    """problem / solution: (en, es) with <b>. stages: (name, w, h, n, en, es)."""
-    cards = (f'<article class="cs-jcard cs-jcard--note cs-jcard--problem"><p class="cs-tag">{T("The problem", "El problema")}</p><p>{T(*problem)}</p></article>'
-             f'<article class="cs-jcard cs-jcard--note cs-jcard--solution"><p class="cs-tag">{T("The solution", "La solución")}</p><p>{T(*solution)}</p></article>')
-    for i, (name, w, h, n, en, es) in enumerate(stages):
-        cards += (f'<figure class="cs-jcard cs-jcard--shot{" is-low" if i % 2 == 0 else ""}"><div class="cs-jcard__img">'
-                  f'{img(p, name, w, h, en, es, cap=False)}</div><figcaption><span>{n}</span>{T(en, es)}</figcaption></figure>')
+def journey(p, problem, solution, stages, tags=None):
+    """problem / solution: (en, es) with <b>. stages, each one of:
+    (name, w, h, n, en, es) a screen · ("step", n, title_en, title_es, text_en, text_es) a step in words ·
+    ("piece", name, w, h, n, en, es, scale) a piece of UI · ("html", inner, n, en, es) anything else.
+    tags: ((en, es), (en, es)) to rename the two notes."""
+    t1, t2 = tags or (("The problem", "El problema"), ("The solution", "La solución"))
+    cards = (f'<article class="cs-jcard cs-jcard--note cs-jcard--problem"><p class="cs-tag">{T(*t1)}</p><p>{T(*problem)}</p></article>'
+             f'<article class="cs-jcard cs-jcard--note cs-jcard--solution"><p class="cs-tag">{T(*t2)}</p><p>{T(*solution)}</p></article>')
+    for i, st in enumerate(stages):
+        low = " is-low" if i % 2 == 0 else ""
+        if st[0] == "step":
+            _, n, te, ts, xe, xs = st
+            cards += (f'<article class="cs-jcard cs-jcard--note cs-jcard--step{low}"><p class="cs-tag"><span>{n}</span></p>'
+                      f'<h3>{T(te, ts)}</h3><p>{T(xe, xs)}</p></article>')
+            continue
+        if st[0] == "piece":
+            _, name, w, h, n, en, es, sc = st
+            vis = f'<div class="cs-jcard__img cs-jcard__img--piece">{piece(p, name, w, h, en, es, scale=sc)}</div>'
+        elif st[0] == "html":
+            _, inner, n, en, es = st
+            vis = f'<div class="cs-jcard__img cs-jcard__img--piece">{inner}</div>'
+        else:
+            name, w, h, n, en, es = st
+            vis = f'<div class="cs-jcard__img">{img(p, name, w, h, en, es, cap=False)}</div>'
+        cards += f'<figure class="cs-jcard cs-jcard--shot{low}">{vis}<figcaption><span>{n}</span>{T(en, es)}</figcaption></figure>'
     return (f'<div class="cs-journey" data-cs="journey"><div class="cs-journey__pin"><div class="cs-journey__track">'
             f'<svg class="cs-journey__line" aria-hidden="true"><defs><linearGradient id="cs-grad" x1="0" x2="1" y1="0" y2="0">'
             f'<stop offset="0" stop-color="var(--cs-tint)"/><stop offset="1" stop-color="var(--cs-violet)"/></linearGradient></defs>'
@@ -154,13 +210,113 @@ def say(lines, pills):
             f'<ol class="cs-say__dots" aria-hidden="true"><li></li><li></li><li></li></ol></div></div>')
 
 
+# ---------- a video in a window, on a panel that opens as it arrives (sized so the title above stays in view) ----------
+def show(p, name, label_en, label_es, url, tone="tint", w=2880, h=1800, hd=True):
+    return ('<div class="cs-wrap">' + panel(win(vid(p, name, w, h, label_en, label_es, hd=hd), w // 2, url, "cs-show__win"),
+                                             tone, "cs-show cs-live", ' data-cs="expand"') + '</div>')
+
+
+# ---------- several screens in one device, with a list that switches them (and moves on by itself) ----------
+def tabs(items, device="laptop", nw=1000, url="", tone="tint", flip=False):
+    """items: (title_en, title_es, text_en, text_es, screen_html). The screens share one aspect ratio."""
+    btns = "".join(f'<button class="cs-tab" type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}">'
+                   f'<span class="cs-tab__n">{i + 1:02d}</span><span class="cs-tab__t">{T(te, ts)}</span>'
+                   f'<span class="cs-tab__x">{T(xe, xs)}</span><i class="cs-tab__bar" aria-hidden="true"></i></button>'
+                   for i, (te, ts, xe, xs, _) in enumerate(items))
+    screens = "".join(f'<div class="cs-tabs__screen{" is-on" if i == 0 else ""}" data-i="{i}" role="tabpanel">{scr}</div>'
+                      for i, (_, _, _, _, scr) in enumerate(items))
+    if device == "phone":
+        dev = (f'<figure class="cs-phone cs-tabs__phone"><div class="cs-phone__body"><div class="cs-phone__bezel"><div class="cs-phone__screen cs-phone__screen--light">'
+               f'<div class="cs-phone__bar" aria-hidden="true"><b>9:41</b>{SB}</div><div class="cs-tabs__stack">{screens}</div>'
+               f'<i class="cs-phone__island" aria-hidden="true"></i></div></div></div></figure>')
+    else:
+        dev = laptop(screens, nw) if device == "laptop" else win(screens, nw, url)
+    return (f'<div class="cs-wrap cs-tabs{" cs-tabs--flip" if flip else ""}" data-cs="tabs"><div class="cs-tabs__list" role="tablist">{btns}</div>'
+            + panel(dev, tone, "cs-tabs__vis cs-live") + '</div>')
+
+
+# ---------- phones that open like a fan as they arrive ----------
+def fan(center, left, right, notes="", tone="tint"):
+    return '<div class="cs-wrap">' + panel(f'<div class="cs-fan__in">{left}{right}{center}{notes}</div>', tone, "cs-fan cs-live", ' data-cs="fan"') + '</div>'
+
+
+# ---------- long pages that scroll inside their window while the section scrolls ----------
+def scrub(p, pages, url, nw=720):
+    """pages: (name, w, h, hand_en, hand_es, alt_en, alt_es); one or two, side by side."""
+    cols = "".join(f'<figure class="cs-scrub__col">{f"<figcaption class=cs-hand>{T(he, hs)}</figcaption>" if he else ""}'
+                   f'<div class="cs-win cs-scrub__win" style="--nw:{nw}px"><div class="cs-win__bar" aria-hidden="true"><i></i><i></i><i></i><span class="cs-win__url">{url}</span></div>'
+                   f'<div class="cs-scrub__view">{img(p, name, w, h, ae, as_, cap=False)}</div></div></figure>'
+                   for name, w, h, he, hs, ae, as_ in pages)
+    return (f'<div class="cs-scrub{" cs-scrub--two" if len(pages) > 1 else ""}" data-cs="scrub"><div class="cs-scrub__pin">'
+            f'<div class="cs-wrap">{panel(f"<div class=cs-scrub__row>{cols}</div>", "tint", "cs-scrub__panel cs-live")}</div></div></div>')
+
+
+# ---------- text on one side, a visual on the other ----------
+def split(head_html, visual, extra="", flip=False):
+    return (f'<div class="cs-wrap cs-split{" cs-split--flip" if flip else ""}">{head_html}'
+            f'{f"<div class=cs-split__btn data-cs-in style=--k:3>{extra}</div>" if extra else ""}<div class="cs-split__vis">{visual}</div></div>')
+
+
+# ---------- what people said ----------
+def quotes(items, tag=""):
+    """items: (text_en, text_es, who_en, who_es)."""
+    li = "".join(f'<blockquote class="cs-quote" data-cs-in style="--k:{i % 3}">{f"<span class=cs-quote__at>{tag}</span>" if tag else ""}'
+                 f'<p>{T(te, ts)}</p><footer>{T(we, ws)}</footer></blockquote>' for i, (te, ts, we, ws) in enumerate(items))
+    return f'<div class="cs-wrap cs-quotes">{li}</div>'
+
+
+# ---------- a notification, drawn in HTML ----------
+def notif(mark, title, sub, when="now", cls=""):
+    """mark: a letter or an SVG for the app icon; title / sub: (en, es)."""
+    return (f'<div class="cs-notif {cls}" aria-hidden="true"><span class="cs-notif__ic">{mark}</span>'
+            f'<span class="cs-notif__tx"><b>{T(*title)}</b><span>{T(*sub)}</span></span><em>{when}</em></div>')
+
+
+# ---------- a desktop and a phone, together ----------
+def duo(big, small, tone="tint", notes=""):
+    return '<div class="cs-wrap">' + panel(f'<div class="cs-duo__big">{big}</div><div class="cs-duo__small">{small}</div>{notes}', tone, "cs-duo cs-live", ' data-cs="expand"') + '</div>'
+
+
+# ---------- small clips in a grid, each with a line and its spec ----------
+def clips(p, items, w=1440, h=900):
+    """items: (name, title_en, title_es, text_en, text_es, spec)."""
+    li = "".join(f'<figure class="cs-clip" data-cs-in style="--k:{i % 2}">' + panel(win(vid(p, n, w, h, te, ts, hd=False), w // 2), "tint" if i % 3 == 0 else "violet" if i % 3 == 1 else "mint", "cs-clip__vis")
+                 + f'<figcaption><h3>{T(te, ts)}</h3><p>{T(xe, xs)}</p><code>{spec}</code></figcaption></figure>'
+                 for i, (n, te, ts, xe, xs, spec) in enumerate(items))
+    return f'<div class="cs-wrap cs-clips">{li}</div>'
+
+
+# ---------- the NDA gate (site.js checks the password against the hash) ----------
+def gate(cid, hash_, email):
+    return f"""  <section class="cs-wrap cs-gate" data-gate="{cid}" data-hash="{hash_}">
+    <div class="gate">
+      <span class="gate__icon"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
+      <h2>{T("This case study is under NDA", "Este caso está bajo NDA")}</h2>
+      <p>{T("The client and product details are confidential. Enter the password to read the process, the decisions and every screen.", "El cliente y los detalles del producto son confidenciales. Ingresá la contraseña para ver el proceso, las decisiones y todas las pantallas.")}</p>
+      <form>
+        <label class="sr-only" for="nda-password">Password</label>
+        <input id="nda-password" name="password" type="password" autocomplete="current-password" data-ph-en="Password" data-ph-es="Contraseña" placeholder="Password">
+        <button class="btn" type="submit">{T("Unlock case study", "Desbloquear caso")}</button>
+      </form>
+      <p class="gate__error" role="alert" aria-live="polite" data-err-empty-en="Type the password to open the case study." data-err-empty-es="Escribí la contraseña para abrir el caso." data-err-wrong-en="That password is not right. Check it and try again." data-err-wrong-es="La contraseña no es correcta. Revisala y probá de nuevo."></p>
+      <p class="gate__ask">{T("No password? Write to", "¿No tenés la contraseña? Escribime a")} <span>{email}</span> {T("and I’ll send it to you.", "y te la paso.")}</p>
+    </div>
+  </section>
+"""
+
+
+def aside(en, es):
+    """A quiet line with an info icon."""
+    return f'<p class="cs-wrap cs-aside" data-cs-in><svg aria-hidden="true"><use href="#i-info"/></svg><span>{T(en, es)}</span></p>'
+
+
 # ---------- three cards: a piece of UI on top, one idea below ----------
-def cards(items):
+def cards(items, cols=3):
     """items: (visual_html, title_en, title_es, text_en, text_es)."""
     li = "".join(f'<article class="cs-card" data-cs-in style="--k:{i}"><div class="cs-card__vis">{vis}</div>'
                  f'<h3>{T(te, ts)}</h3><p>{T(xe, xs)}</p></article>'
                  for i, (vis, te, ts, xe, xs) in enumerate(items))
-    return f'<div class="cs-wrap cs-cards">{li}</div>'
+    return f'<div class="cs-wrap cs-cards{" cs-cards--2" if cols == 2 else ""}">{li}</div>'
 
 
 # ---------- versions: the same screen, pass after pass ----------

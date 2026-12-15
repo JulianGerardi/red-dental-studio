@@ -1,7 +1,11 @@
-from common import *
-from common import video
-from scenes import rise, story, rail, rail_browser, rail_phone, fan, dev_browser, dev_phone
+"""Confidentally, Confidentally UI and GRILL, on the case template (cs.py).
+
+Confidentally is under NDA: only the dashboard, the patient dashboard, scheduling, the buttons and
+the way into Clinical Mode are shown, on invented data, and never a link to the live app.
+"""
+from common import T, EMAIL
 from builder_ui import pipeline, builder
+import cs
 import os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
@@ -12,304 +16,320 @@ GRILL_EMP = "https://claude.ai/code/artifact/b8691278-bb38-469f-89b1-a323dd661d5
 GRILL_TEAM = "https://claude.ai/code/artifact/44a2be1f-d2b3-462a-acbd-382cd5c76347"
 
 
-def write(fn, title, title_es, de, ds, body, noindex=False):
-    page = case_page(p, fn, title, title_es, de, ds, body, noindex)
+def write(fn, title, de, ds, body, tint, noindex=False):
+    page = cs.page(p, fn, title, title, de, ds, body, tint, noindex)
     open(os.path.join(ROOT, "work", fn), "w").write(page)
     print(fn, len(page))
 
 
-def f(name, title, ae, as_, ce="", cs="", kind="soft", w=1600, h=1000):
-    return fig(p, name, w, h, title, ae, as_, ce, cs, kind)
-
-
-def fig_card(name, w, h, ae, as_, kind, ce="", cs=""):
-    c = f"<figcaption>{T(ce, cs)}</figcaption>" if ce else ""
-    return (f'<figure class="shot" data-reveal><div class="panel panel--{kind} panel--center">'
-            f'<div class="card-shot">{screen(p, name, w, h, ae, as_, zoom=True)}</div></div>{c}</figure>')
-
-
-def numbers(items):
-    return '      <div class="numbers" data-reveal>' + "".join(
-        f'<div><b data-count="{n}"{f" data-suffix={chr(34)}{s}{chr(34)}" if s else ""}>{n}{s}</b><span>{T(e, es)}</span></div>' for n, s, e, es in items) + "</div>\n"
-
-
-def btns(html):
-    return f'      <div class="btns" data-reveal>{html}</div>\n'
+def shot(name, w, h, ae, as_, lazy=True):
+    return cs.img(p, name, w, h, ae, as_, lazy=lazy, cap=False)
 
 
 # ======================= Confidentally (NDA) =======================
 FN = "confidentally.html"
-b = case_head(
-    "Confidentally",
-    T("A dental practice platform, redesigned from the front desk to the dental chair and rebuilt as a prototype the whole team can click through.",
-      "Una plataforma para clínicas dentales, rediseñada de la recepción al sillón y reconstruida como un prototipo que todo el equipo puede recorrer."),
-    [(T("Role", "Rol"), "Lead Product Designer"), (T("Client", "Cliente"), T("Confidential · US", "Confidencial · EE. UU.")), (T("Year", "Año"), "2026"),
-     (T("Platform", "Plataforma"), T("Web app · desktop, tablet, phone", "Web app · escritorio, tablet, celular")), (T("Scope", "Alcance"), T("Audit, UX, UI, prototype", "Auditoría, UX, UI, prototipo")),
-     (T("Tools", "Herramientas"), "Figma, Claude Code, React, Storybook")],
-)
-b += rise(f'<div class="bs bs--dental"><div class="bs__dev bs__dev--win">{browser(p, "cn-dashboard", 2000, 1250, "app.confidentally.com", lazy=False, view="fit")}</div>'
-          f'{notif("<span class=logo-dental>C</span>", T("Elias Calvo checked in", "Elias Calvo llegó"), T("Waiting room · Operatory 2", "Sala de espera · Consultorio 2"), "9:41", "bs__nt bs__nt--a")}</div>', "dental")
-b += f"""  <section class="wrap gate-wrap" data-gate="nda-content" data-hash="dd113f6caa9a677a96e4c3a57f6dd18ea4a3e421f85fe9e4a70a3c2f9bd278fb">
-    <div class="gate">
-      <span class="gate__icon"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
-      <h2>{T("This case study is under NDA", "Este caso está bajo NDA")}</h2>
-      <p>{T("The client and product details are confidential. Enter the password to read the process, the decisions and every screen.", "El cliente y los detalles del producto son confidenciales. Ingresá la contraseña para ver el proceso, las decisiones y todas las pantallas.")}</p>
-      <form>
-        <label class="sr-only" for="nda-password">Password</label>
-        <input id="nda-password" name="password" type="password" autocomplete="current-password" data-ph-en="Password" data-ph-es="Contraseña" placeholder="Password">
-        <button class="btn" type="submit">{T("Unlock case study", "Desbloquear caso")}</button>
-      </form>
-      <p class="gate__error" role="alert" aria-live="polite" data-err-empty-en="Type the password to open the case study." data-err-empty-es="Escribí la contraseña para abrir el caso." data-err-wrong-en="That password is not right. Check it and try again." data-err-wrong-es="La contraseña no es correcta. Revisala y probá de nuevo."></p>
-      <p class="gate__ask">{T("No password? Write to", "¿No tenés la contraseña? Escribime a")} <span>{EMAIL}</span> {T("and I’ll send it to you.", "y te la paso.")}</p>
-    </div>
-  </section>
-  <div id="nda-content" hidden>
-"""
-b += chapter(T("Overview", "Resumen"), h2("One product for everyone who works in a dental clinic.", "Un producto para todos los que trabajan en una clínica dental.") + prose(
-    ("Confidentally is a practice-management platform for dental clinics. The front desk checks patients in and manages the waiting room, dentists chart teeth and plan treatments, and the billing team closes the day with insurance claims and patient balances.",
-     "Confidentally es una plataforma de gestión para clínicas dentales. La recepción registra la llegada de pacientes y maneja la sala de espera, los odontólogos cargan el odontograma y planifican tratamientos, y facturación cierra el día con obras sociales y saldos de pacientes."),
-    ("I led the redesign of the interface. Instead of stopping at Figma, I rebuilt the product as a <strong>working prototype with mock data</strong>, so every flow could be tried in a browser, and documented every piece in <strong>Confidentally UI</strong>, a design system that reads the same code.",
-     "Lideré el rediseño de la interfaz. En vez de quedarme en Figma, reconstruí el producto como un <strong>prototipo funcional con datos de prueba</strong>, para que cada flujo se pueda probar en el navegador, y documenté cada pieza en <strong>Confidentally UI</strong>, un design system que lee el mismo código."),
-    ("The prototype keeps growing with the product, and it was redesigned twice more: <strong>for the finger on a tablet</strong> and <strong>for the phone</strong>, where it stops being the desktop made smaller. Because the product is confidential, this case shows only a few of its screens.",
-     "El prototipo sigue creciendo con el producto y se rediseñó dos veces más: <strong>para el dedo en la tablet</strong> y <strong>para el celular</strong>, donde deja de ser el escritorio achicado. Como el producto es confidencial, este caso muestra sólo algunas de sus pantallas.")) +
-    f'      <div class="note" data-reveal><svg aria-hidden="true"><use href="#i-info"/></svg><p>{T("Everything shown here is my redesign running on invented data. No real patient, clinic or client information appears in this case study.", "Todo lo que se ve acá es mi rediseño funcionando con datos inventados. No aparece información real de pacientes, clínicas ni del cliente.")}</p></div>\n', "overview")
-b += chapter(T("The challenge", "El desafío"), h2("A product that grew module by module.", "Un producto que creció módulo por módulo.") + prose(
-    ("Each area had been designed on its own. Screens didn’t share a grid, appointment cards were rewritten by hand in several places, and Spanish strings slipped into English modals. For people who keep the app open all day, those small breaks add up to slower work and more errors.",
-     "Cada área se había diseñado por separado. Las pantallas no compartían grilla, las tarjetas de turnos estaban reescritas a mano en varios lugares y se colaban textos en español en modales en inglés. Para quien tiene la app abierta todo el día, esos cortes chicos suman trabajo más lento y más errores.")) +
-    "", "challenge")
-b += big_words("One coherent system from the front desk to the dental chair, without slowing down anyone who already knows the product.",
-               "Un sistema coherente de la recepción al sillón, sin frenar a nadie que ya conoce el producto.")
-steps = [("Inventory the live product", "Relevar el producto en producción", "Every route of the production app mapped at 1440×900 and rated by complexity, from the login to the seven Clinical Mode modules.", "Cada ruta de la app en producción relevada a 1440×900 y clasificada por complejidad, del login a los siete módulos de Clinical Mode."),
-         ("Audit the Figma file, module by module", "Auditar el Figma, módulo por módulo", "Dashboard, Patients, Scheduling, Treatments, Documents and Relationships: <strong>44 anomalies</strong> logged and numbered so the team could cite them without ambiguity.", "Dashboard, Patients, Scheduling, Treatments, Documents y Relationships: <strong>44 anomalías</strong> registradas y numeradas para que el equipo las pueda citar sin ambigüedad."),
-         ("Agree on conventions", "Acordar convenciones", "Keep the Figma proportions with an 11px floor for text in cards, open two- and three-column grids at 1024px, fix what is visual and document the rest.", "Mantener las proporciones del Figma con un mínimo de 11px para el texto en tarjetas, abrir las grillas de dos y tres columnas a 1024px, corregir lo visual y documentar el resto."),
-         ("Rebuild it as a working prototype", "Reconstruirlo como prototipo funcional", "React, TypeScript and Tailwind on mock data, built with Claude Code. Real flows, such as booking an appointment with a treatment plan, can be tried in a browser and tested with users, on a desktop, a tablet or a phone.", "React, TypeScript y Tailwind con datos de prueba, hecho con Claude Code. Los flujos reales, como dar un turno con plan de tratamiento, se pueden probar en el navegador y testear con usuarios, en escritorio, tablet o celular."),
-         ("Turn the result into a system", "Convertir el resultado en un sistema", "Every button, card and screen went into Confidentally UI, with the reasons behind each decision and scripts that flag when the code drifts.", "Cada botón, tarjeta y pantalla pasó a Confidentally UI, con el porqué de cada decisión y scripts que avisan cuando el código se desvía.")]
-ol = '      <ol class="steps">' + "".join(f'<li data-reveal><span class="steps__n">{i + 1:02d}</span><div><h3>{T(a, c)}</h3><p>{T(d, e)}</p></div></li>' for i, (a, c, d, e) in enumerate(steps)) + "</ol>\n"
-anom = [("#02 · Dashboard", "The date picker shows 30-02-2026, a date that doesn’t exist.", "El selector de fecha muestra 30-02-2026, una fecha que no existe."),
-        ("#08 · Dashboard", "Type inside cards drops as low as 5.87px.", "El texto dentro de las tarjetas baja hasta 5,87px."),
-        ("#14 · Patients", "Two different primary blues, #0056ef and #1d56bc.", "Dos azules primarios distintos, #0056ef y #1d56bc."),
-        ("#21 · Scheduling", "All seven calendar columns are labelled “THUR”.", "Las siete columnas del calendario dicen “THUR”."),
-        ("#34 · Documents", "A banner says the patient is a minor; the profile says 50 years old.", "Un banner dice que el paciente es menor; el perfil dice 50 años."),
-        ("#42 · Relationships", "No button on any screen leads to “Add Relationship”.", "Ningún botón de ninguna pantalla lleva a “Add Relationship”.")]
-grid = f'      <h3 class="sub" data-reveal>{T("A few of the 44 anomalies", "Algunas de las 44 anomalías")}</h3>\n      <div class="grid-cards" data-reveal>' + "".join(f"<div><b>{k}</b><span>{T(e, s)}</span></div>" for k, e, s in anom) + "</div>\n"
-b += chapter(T("Approach", "Enfoque"), h2("Audit first, then design, then build.", "Primero auditar, después diseñar, después construir.") + ol + grid, "approach")
-tour = [("Dashboard: the day at a glance", "Dashboard: el día de un vistazo",
-         "The front desk lives here. Appointments, the waiting room and the operatories sit side by side, and one date control drives all three, with a 1-of-4 signature banner instead of a stack of alerts.",
-         "La recepción vive acá. Turnos, sala de espera y consultorios van uno al lado del otro, y un solo control de fecha maneja los tres, con un banner de firmas de 1 de 4 en vez de una pila de alertas."),
-        ("Patient dashboard", "Ficha del paciente",
-         "Identity and the two actions that matter most, Start Encounter and Clinical Mode, stay in reach while tabs change. Clinical accordions show allergies and medication counts before they’re opened.",
-         "La identidad y las dos acciones más importantes, Start Encounter y Clinical Mode, quedan a mano mientras cambian las pestañas. Los acordeones clínicos muestran alergias y medicación antes de abrirlos."),
-        ("Scheduling", "Agenda",
-         "Day, week and month share one legend with seven appointment states, and the same control switches between them.",
-         "Día, semana y mes comparten una leyenda con siete estados de turno, y el mismo control pasa de uno a otro."),
-        ("Entering Clinical Mode", "Entrar a Clinical Mode",
-         "One click takes the dentist into a full-screen view without the app shell. While the chart loads, the screen says what it is preparing, so the wait reads as progress and not as a freeze.",
-         "Un clic lleva al odontólogo a una vista a pantalla completa, sin el marco de la app. Mientras carga el odontograma, la pantalla dice qué está preparando, así la espera se lee como avance y no como un cuelgue.")]
-shots = [("cn-dashboard", "Dashboard with appointments, waiting room and operatories", "Dashboard con turnos, sala de espera y consultorios"),
-         ("cn-patient", "Patient dashboard with side panel and clinical accordions", "Ficha del paciente con panel lateral y acordeones clínicos"),
-         ("cn-scheduling", "Weekly calendar with appointments by status", "Calendario semanal con turnos por estado")]
-layers = [([i], dev_browser(p, n, 2000, 1250, "app.confidentally.com", alt_en=ae, alt_es=as_)) for i, (n, ae, as_) in enumerate(shots)]
-layers.append(([3], dev_browser(p, "", 1440, 900, "app.confidentally.com", body=video(p, "cf-clinical", 1440, 900, "Entering Clinical Mode from the patient dashboard", "Entrar a Clinical Mode desde la ficha del paciente"))))
-b += scene_head(T("Key screens", "Pantallas clave"), "Designed around the moment each person is in.", "Diseñado alrededor del momento de cada persona.",
-                "Each screen is organised around one role: the front desk in the morning, the dentist at the chair.",
-                "Cada pantalla se organiza alrededor de un rol: la recepción a la mañana, el odontólogo en el sillón.", "screens")
-b += story(tour, layers, "dental", "Key screens")
+b = cs.hero(
+    cs.panel(cs.laptop(shot("cn-dashboard", 2000, 1250, "Dashboard with appointments, waiting room and operatories", "Dashboard con turnos, sala de espera y consultorios", lazy=False), 1000, "cs-hero__lap", speed=0.04)
+             + cs.notif('C', ("Elias Calvo checked in", "Elias Calvo llegó"), ("Waiting room · Operatory 2", "Sala de espera · Consultorio 2"), "9:41", "cs-hero__nt"),
+             "tint", "cs-reveal cs-live"),
+    cs.panel(cs.phone(p, "cn-m-dashboard", "The dashboard on a phone", "El dashboard en el celular", "cs-hero__phone", speed=0.1, lazy=False), "violet", "cs-reveal"),
+    cs.panel(cs.tablet(p, "cn-t-patient", 2000, 1390, "Patient dashboard on a tablet", "Ficha del paciente en una tablet", "cs-hero__tab", speed=0.08, lazy=False), "", "cs-reveal"),
+    T("Confidentally · Product redesign · 2026", "Confidentally · Rediseño de producto · 2026"),
+    ("One product for everyone in a dental clinic.", "Un producto para todos en una clínica dental."),
+    ("A practice platform redesigned from the front desk to the dental chair, and rebuilt as a prototype the whole team can click through.",
+     "Una plataforma para clínicas rediseñada de la recepción al sillón, y reconstruida como un prototipo que todo el equipo puede recorrer."),
+    cs.btn("confidentally-ui.html", "Its design system", "Su design system", True),
+    cs.stats([(50, "", "+", "screens working in the browser", "pantallas funcionando en el navegador"),
+              (139, "", "", "documented pieces", "piezas documentadas"),
+              (481, "", "", "live examples", "ejemplos en vivo"),
+              (44, "", "", "anomalies found and cited", "anomalías encontradas y citadas")]),
+    cs.meta([(T("Role", "Rol"), "Lead Product Designer"), (T("Client", "Cliente"), T("Confidential · US", "Confidencial · EE. UU.")),
+             (T("Platform", "Plataforma"), T("Web app · desktop, tablet, phone", "Web app · escritorio, tablet, celular")),
+             (T("Tools", "Herramientas"), "Figma, Claude Code, React, Storybook")]))
+b += cs.gate("nda-content", "dd113f6caa9a677a96e4c3a57f6dd18ea4a3e421f85fe9e4a70a3c2f9bd278fb", EMAIL)
+b += '  <div id="nda-content" hidden>\n'
+b += cs.aside("Everything shown here is my redesign running on invented data. No real patient, clinic or client information appears in this case study.",
+              "Todo lo que se ve acá es mi rediseño funcionando con datos inventados. No aparece información real de pacientes, clínicas ni del cliente.")
 
+b += cs.section("challenge", cs.head_(1, ("The challenge", "El desafío"), ("A product that grew module by module.", "Un producto que creció módulo por módulo."),
+                                      ("Each area had been designed on its own: <b>screens didn’t share a grid</b>, cards were rewritten by hand and Spanish slipped into English modals.",
+                                       "Cada área se había diseñado por separado: <b>las pantallas no compartían grilla</b>, las tarjetas se reescribían a mano y se colaba español en modales en inglés."), "cs-wrap")
+                + cs.journey(p, ("For people who keep the app open all day, <b>small breaks add up</b> to slower work and more errors.",
+                                 "Para quien tiene la app abierta todo el día, <b>los cortes chicos suman</b> trabajo más lento y más errores."),
+                             ("<b>One coherent system</b> from the front desk to the dental chair, without slowing down anyone who already knows the product.",
+                              "<b>Un sistema coherente</b> de la recepción al sillón, sin frenar a nadie que ya conoce el producto."),
+                             [("step", "1", "Inventory the live product", "Relevar el producto", "Every route mapped at 1440 × 900 and rated by complexity.", "Cada ruta relevada a 1440 × 900 y clasificada por complejidad."),
+                              ("step", "2", "Audit the Figma file", "Auditar el Figma", "<b>44 anomalies</b>, numbered so the team could cite them.", "<b>44 anomalías</b>, numeradas para que el equipo las pueda citar."),
+                              ("step", "3", "Agree on conventions", "Acordar convenciones", "An 11 px floor for text in cards; two and three columns from 1024 px.", "Un mínimo de 11 px para texto en tarjetas; dos y tres columnas desde 1024 px."),
+                              ("step", "4", "Rebuild it as a prototype", "Reconstruirlo como prototipo", "React and Tailwind on mock data, built with Claude Code, on any screen.", "React y Tailwind con datos de prueba, hecho con Claude Code, en cualquier pantalla."),
+                              ("step", "5", "Turn it into a system", "Convertirlo en sistema", "Every piece in Confidentally UI, with the reason behind it.", "Cada pieza en Confidentally UI, con el porqué detrás.")],
+                             (("The problem", "El problema"), ("The goal", "El objetivo"))),
+                "cs-sec--journey", ("The challenge", "El desafío"))
 
-# ---- recorded from the live prototype: two walkthroughs and the buttons up close ----
-def mo_item(n, w, h, te, ts, ce, cs, spec):
-    return (f'<figure class="mo__item" style="--ar:{round(w / h, 4)}" data-reveal><div class="mo__frame">{video(p, n, w, h, te, ts)}</div>'
-            f'<figcaption><h3>{T(te, ts)}</h3><p>{T(ce, cs)}</p><code>{spec}</code></figcaption></figure>')
+b += cs.say([("44 anomalies across six modules.", "44 anomalías en seis módulos."),
+             ("Small breaks <s>don’t matter</s> <em>add up</em>.", "Los cortes chicos <s>no importan</s> <em>suman</em>."),
+             ("So: audit first, then design, then build.", "Entonces: primero auditar, después diseñar, después construir.")],
+            [("30-02-2026", "30-02-2026"), ("5.87 px text", "texto de 5,87 px"), ("#0056ef ≠ #1d56bc", "#0056ef ≠ #1d56bc"),
+             ("THUR × 7", "THUR × 7"), ("No “Add Relationship”", "Sin “Add Relationship”")])
 
+b += cs.section("screens", cs.head_(2, ("Key screens", "Pantallas clave"), ("Designed around the moment each person is in.", "Diseñado alrededor del momento de cada persona."),
+                                    ("Each screen is organised around one role: <b>the front desk in the morning, the dentist at the chair</b>.",
+                                     "Cada pantalla se organiza alrededor de un rol: <b>la recepción a la mañana, el odontólogo en el sillón</b>."), "cs-wrap")
+                + cs.tabs([("Dashboard", "Dashboard", "Appointments, the waiting room and the operatories side by side, driven by one date control.",
+                            "Turnos, sala de espera y consultorios uno al lado del otro, con un solo control de fecha.",
+                            shot("cn-dashboard", 2000, 1250, "Dashboard with appointments, waiting room and operatories", "Dashboard con turnos, sala de espera y consultorios")),
+                           ("Patient dashboard", "Ficha del paciente", "Identity and the two main actions stay in reach; clinical accordions show their counts before they open.",
+                            "La identidad y las dos acciones principales quedan a mano; los acordeones clínicos muestran sus cantidades antes de abrirse.",
+                            shot("cn-patient", 2000, 1250, "Patient dashboard with side panel and clinical accordions", "Ficha del paciente con panel lateral y acordeones clínicos")),
+                           ("Scheduling", "Agenda", "Day, week and month share one legend with seven appointment states.",
+                            "Día, semana y mes comparten una leyenda con siete estados de turno.",
+                            shot("cn-scheduling", 2000, 1250, "Weekly calendar with appointments by status", "Calendario semanal con turnos por estado")),
+                           ("Entering Clinical Mode", "Entrar a Clinical Mode", "One click into a full-screen view; while the chart loads, the screen says what it’s preparing.",
+                            "Un clic a una vista a pantalla completa; mientras carga el odontograma, la pantalla dice qué está preparando.",
+                            cs.vid(p, "cf-clinical", 1440, 900, "Entering Clinical Mode from the patient dashboard", "Entrar a Clinical Mode desde la ficha del paciente", hd=False, auto=False))],
+                          "laptop", 1000), "", ("Key screens", "Pantallas clave"))
 
-walk = [mo_item("cf-tour", 1440, 900, "A morning at the front desk, then the chair", "Una mañana en la recepción, después el sillón",
-                "Check a patient in and look at the week; then the patient dashboard and the way into Clinical Mode.",
-                "Registrar la llegada de un paciente y mirar la semana; después la ficha del paciente y la entrada a Clinical Mode.",
-                "Dashboard → Scheduling → Patient → Clinical Mode"),
-        mo_item("cf-tour-m", 780, 1688, "The same product, on the phone", "El mismo producto, en el celular",
-                "A bar at the bottom, the day as a list and sheets that rise from below.",
-                "Una barra al pie, el día como lista y hojas que suben desde abajo.",
-                "< 768 px · bottom bar · sheets")]
-b += scene_head(T("In motion", "En movimiento"), "Click through it, on any screen.", "Recorrelo, en cualquier pantalla.",
-                "Two walks through the prototype as it runs today, recorded straight from the browser.",
-                "Dos recorridos por el prototipo tal como funciona hoy, grabados directo del navegador.", "motion")
-b += f'  <section class="wrap mo mo--cf"><div class="mo__row">{walk[0]}{walk[1]}</div></section>\n'
-btn = [mo_item("cf-b-checkin", 1440, 900, "Check in", "Check in",
-               "On hover the button gets the ring the appointment card uses for focus, in its own green, and the arrow starts to step forward. A click moves the patient to the waiting room and both counters update.",
-               "Con el mouse encima, el botón toma el anillo de foco de la card del turno, en su propio verde, y la flecha empieza a avanzar. Un clic pasa al paciente a la sala de espera y los dos contadores se actualizan.",
-               "outline-offset 0 → 2px · 220ms · arrow translateX(3px) · 900ms"),
-       mo_item("cf-b-encounter", 1440, 900, "Start encounter and Clinical Mode", "Start encounter y Clinical Mode",
-               "The two main actions answer differently: Start encounter with the green ring, Clinical Mode with a blue gradient that keeps running. In the menu, the hover background slides from item to item instead of blinking on each one.",
-               "Las dos acciones principales responden distinto: Start encounter con el anillo verde, Clinical Mode con un degradé azul que corre. En el menú, el fondo del hover se desliza de un ítem a otro en vez de prenderse en cada uno.",
-               "degradado-corre · 2400ms linear · hover 120ms"),
-       mo_item("cf-b-tabs", 1440, 900, "Tabs that travel", "Pestañas que viajan",
-               "The active tab is one layer that travels to the next one, and the text changes colour with it.",
-               "La pestaña activa es una capa que viaja hasta la siguiente, y el texto cambia de color con ella.",
-               "transform + width · 320ms · cubic-bezier(.22, 1, .36, 1)"),
-       mo_item("cf-b-schedule", 1440, 900, "Day, week, month", "Día, semana, mes",
-               "The same layer in the scheduling control, so switching views feels like one piece moving and not three buttons.",
-               "La misma capa en el control de la agenda, así cambiar de vista se siente como una pieza que se mueve y no como tres botones.",
-               "CapaActiva · 320ms · reduced motion: no travel")]
-b += scene_head(T("Micro-interactions", "Microinteracciones"), "Buttons that answer, quietly.", "Botones que responden, en voz baja.",
-                "Small, fast and the same across the app, written once in CSS and React and turned off when the system asks for reduced motion.",
-                "Chicas, rápidas e iguales en toda la app, escritas una vez en CSS y React y apagadas cuando el sistema pide menos movimiento.", "buttons")
-b += f'  <section class="wrap mo mo--cf"><div class="mo__row">{btn[0]}{btn[1]}</div><div class="mo__row">{btn[2]}{btn[3]}</div></section>\n'
-b += chapter(T("Tablet", "Tablet"), h2("Built for a finger, not only a mouse.", "Pensado para el dedo, no sólo para el mouse.") + prose(
-    ("Dentists carry a tablet between chairs, so every screen was walked at 820 and 1180 px with touch. Controls grow their touch area only on a coarse pointer, nothing appears only on hover, and drawers no longer close on a stray tap.",
-     "Los odontólogos llevan una tablet de un sillón a otro, así que cada pantalla se recorrió a 820 y 1180 px con el dedo. Los controles agrandan su área táctil sólo con un puntero grueso, nada aparece sólo al pasar el mouse y los paneles ya no se cierran con un toque perdido.")) +
-    pair(f("cn-t-patient", "Patient", "Patient dashboard on a tablet", "Ficha del paciente en una tablet", "<b>1180 px.</b> The patient dashboard, with the same side menu.", "<b>1180 px.</b> La ficha del paciente, con el mismo menú lateral.", w=2000, h=1390),
-         f("cn-t-scheduling", "Scheduling", "Weekly calendar on a tablet", "Agenda semanal en una tablet", "<b>1180 px.</b> The week, with the names in two lines under a finger.", "<b>1180 px.</b> La semana, con los nombres en dos renglones bajo el dedo.", kind="dental", w=2000, h=1390)), "tablet")
-b += fan(p, ["cn-m-dashboard", "cn-m-patient", "cn-m-scheduling"], "Designed for the phone, not shrunk to fit.", "Diseñado para el celular, no achicado.",
-         "Below 768 px the app gets its own layout: a navigation bar at the bottom, drawers and menus that rise as sheets, one card per row instead of tables and the day as a list by hour.",
-         "Debajo de 768 px la app tiene su propio diseño: navegación en una barra al pie, paneles y menús que suben como hojas, una card por fila en vez de tablas y el día como una lista por hora.")
-b += chapter("Design system", h2("Confidentally UI keeps the redesign from drifting.", "Confidentally UI evita que el rediseño se desvíe.") + prose(
-    ("The design system went from Figma to code with Claude Code and lives in Storybook, where the developers take each component. It has its own case study.",
-     "El design system pasó de Figma al código con Claude Code y vive en Storybook, de donde los devs toman cada componente. Tiene su propio caso.")) +
-    btns(f'<a class="btn btn--ghost" href="confidentally-ui.html">{T("Read the design system case study", "Ver el caso del design system")} {arrow("i-right")}</a>'), "system")
-b += chapter(T("Outcome", "Resultado"), h2("A product the team can open, click and build from.", "Un producto que el equipo puede abrir, recorrer y usar de base.") +
-             numbers([(50, "+", "screens working in the browser", "pantallas funcionando en el navegador"), (139, "", "documented pieces", "piezas documentadas"),
-                      (481, "", "live examples", "ejemplos en vivo"), (44, "", "anomalies found and cited", "anomalías encontradas y citadas")]) +
-             prose(("Developers get components that already exist in code, product gets a prototype to test with clinics, and design gets one place where every decision is written down.",
-                    "Desarrollo recibe componentes que ya existen en código, producto recibe un prototipo para probar con clínicas y diseño tiene un solo lugar donde cada decisión queda escrita.")) +
-             btns(f'<a class="btn" href="{DS}" target="_blank" rel="noopener">{T("Open the design system", "Abrir el design system")} {arrow()}</a>'), "outcome")
+b += cs.section("motion", cs.head_(3, ("In motion", "En movimiento"), ("Click through it, on any screen.", "Recorrelo, en cualquier pantalla."),
+                                   ("Two walks through the prototype as it runs today: <b>the front desk and the chair</b> on a desktop, and the same product on a phone.",
+                                    "Dos recorridos por el prototipo tal como funciona hoy: <b>la recepción y el sillón</b> en escritorio, y el mismo producto en el celular."), "cs-wrap")
+                + cs.duo(cs.win(cs.vid(p, "cf-tour", 1440, 900, "A morning at the front desk, then the chair", "Una mañana en la recepción, después el sillón", hd=False), 1440, "Confidentally"),
+                         cs.phone(p, "", "", "", video=("cf-tour-m", "The same product, on the phone", "El mismo producto, en el celular")), "tint",
+                         cs.note("the same flow, on a phone", "el mismo flujo, en el celular", "cs-note--right")),
+                "", ("In motion", "En movimiento"))
+
+b += cs.section("buttons", cs.head_(4, ("Micro-interactions", "Microinteracciones"), ("Buttons that answer, quietly.", "Botones que responden, en voz baja."),
+                                    ("Small, fast and the same across the app, written once in CSS and React and <b>turned off when the system asks for reduced motion</b>.",
+                                     "Chicas, rápidas e iguales en toda la app, escritas una vez en CSS y React y <b>apagadas cuando el sistema pide menos movimiento</b>."), "cs-wrap")
+                + cs.clips(p, [("cf-b-checkin", "Check in", "Check in", "On hover, the ring the card uses for focus, in green, and an arrow that steps forward.",
+                                "Con el mouse encima, el anillo de foco de la card, en verde, y una flecha que avanza.", "outline-offset 0 → 2px · 220ms"),
+                               ("cf-b-encounter", "Start encounter and Clinical Mode", "Start encounter y Clinical Mode", "Two main actions, two answers: a green ring, and a blue gradient that keeps running.",
+                                "Dos acciones principales, dos respuestas: un anillo verde, y un degradé azul que corre.", "degradado-corre · 2400ms linear"),
+                               ("cf-b-tabs", "Tabs that travel", "Pestañas que viajan", "The active tab is one layer that travels to the next one.",
+                                "La pestaña activa es una capa que viaja hasta la siguiente.", "transform + width · 320ms"),
+                               ("cf-b-schedule", "Day, week, month", "Día, semana, mes", "The same layer in the scheduling control: one piece moving, not three buttons.",
+                                "La misma capa en el control de la agenda: una pieza que se mueve, no tres botones.", "CapaActiva · 320ms")]),
+                "", ("Micro-interactions", "Microinteracciones"))
+
+b += cs.section("tablet", cs.head_(5, ("Tablet", "Tablet"), ("Built for a finger, not only a mouse.", "Pensado para el dedo, no sólo para el mouse."),
+                                   ("Dentists carry a tablet between chairs: every screen was walked at 820 and 1180 px, and <b>nothing appears only on hover</b>.",
+                                    "Los odontólogos llevan una tablet de un sillón a otro: cada pantalla se recorrió a 820 y 1180 px, y <b>nada aparece sólo al pasar el mouse</b>."), "cs-wrap")
+                + '<div class="cs-wrap">' + cs.panel(cs.tablet(p, "cn-t-scheduling", 2000, 1390, "Weekly calendar on a tablet", "Agenda semanal en una tablet", "cs-tablets__a")
+                                                     + cs.tablet(p, "cn-t-patient", 2000, 1390, "Patient dashboard on a tablet", "Ficha del paciente en una tablet", "cs-tablets__b")
+                                                     + cs.note("bigger touch areas, only on touch", "áreas táctiles más grandes, sólo con el dedo", "cs-tablets__n cs-note--up cs-note--right"),
+                                                     "violet", "cs-tablets cs-live", ' data-cs="fan"') + '</div>',
+                "", ("Tablet", "Tablet"))
+
+b += cs.section("phone", cs.head_(6, ("On the phone", "En el celular"), ("Designed for the phone, not shrunk to fit.", "Diseñado para el celular, no achicado."),
+                                  ("Below 768 px the app gets its own layout: <b>a bar at the bottom</b>, sheets that rise from below and one card per row.",
+                                   "Debajo de 768 px la app tiene su propio diseño: <b>una barra al pie</b>, hojas que suben desde abajo y una card por fila."), "cs-wrap")
+                + cs.fan(cs.phone(p, "cn-m-patient", "Patient dashboard on a phone", "Ficha del paciente en el celular", "cs-fan__c"),
+                         cs.phone(p, "cn-m-dashboard", "Dashboard on a phone", "Dashboard en el celular", "cs-fan__l"),
+                         cs.phone(p, "cn-m-scheduling", "The day as a list by hour", "El día como lista por hora", "cs-fan__r"),
+                         cs.note("the day, as a list", "el día, como lista", "cs-fan__n2"), "tint"),
+                "", ("On the phone", "En el celular"))
+
+b += cs.section("system", cs.split(cs.head_(7, ("Design system", "Design system"), ("Confidentally UI keeps the redesign from drifting.", "Confidentally UI evita que el rediseño se desvíe."),
+                                            ("The design system went from Figma to code with Claude Code and lives in Storybook, where developers take each component. <b>It has its own case study.</b>",
+                                             "El design system pasó de Figma al código con Claude Code y vive en Storybook, de donde los devs toman cada componente. <b>Tiene su propio caso.</b>"), "cs-split__text"),
+                                   cs.panel(cs.win(shot("ds-welcome", 1600, 1000, "Confidentally UI, the welcome page", "Confidentally UI, la página de inicio"), 800, "Confidentally UI"), "violet", "cs-show cs-live", ' data-cs="expand"'),
+                                   cs.btn("confidentally-ui.html", "Read the design system case", "Ver el caso del design system")),
+                "", ("Design system", "Design system"))
+
+b += cs.section("outcome", cs.outcome(("Developers get components that already exist in code, product gets a prototype to test with clinics, and design gets one place where every decision is written down.",
+                                       "Desarrollo recibe componentes que ya existen en código, producto un prototipo para probar con clínicas, y diseño un solo lugar donde cada decisión queda escrita."),
+                                      ("The outcome", "El resultado"),
+                                      cs.btn(DS, "Open the design system", "Abrir el design system") + cs.btn("confidentally-ui.html", "Read the design system case", "Ver el caso del design system", True)))
 b += "  </div>\n"
-write(FN, "Confidentally", "Confidentally", "Redesign of a dental practice platform. Case study by Julián Gerardi.", "Rediseño de una plataforma para clínicas dentales. Caso de Julián Gerardi.", b, noindex=True)
+write(FN, "Confidentally", "Redesign of a dental practice platform. Case study by Julián Gerardi.", "Rediseño de una plataforma para clínicas dentales. Caso de Julián Gerardi.", b, "#3f7ae0", noindex=True)
 
 
 # ======================= Confidentally UI =======================
 FN = "confidentally-ui.html"
-b = case_head(
-    "Confidentally UI",
-    T("A living design system: every button, table and screen of the app, working and explained, plus a Builder that assembles new screens from the real components.",
-      "Un design system vivo: cada botón, tabla y pantalla de la app, funcionando y explicado, más un Builder que arma pantallas nuevas con los componentes reales."),
-    [(T("Role", "Rol"), "Design system lead"), (T("Product", "Producto"), "Confidentally"), (T("Year", "Año"), "2026"),
-     (T("Built with", "Hecho con"), "Figma, Claude Code, Storybook"), ("AI", T("Gemini API in the Builder", "Gemini API en el Builder")), (T("Scope", "Alcance"), T("Tokens, docs, audit, builder", "Tokens, docs, auditoría, builder"))],
-    links=f'<a class="btn" href="{DS}" target="_blank" rel="noopener">{T("Open the design system", "Abrir el design system")} {arrow()}</a><a class="btn btn--ghost" href="{BUILDER}" target="_blank" rel="noopener">{T("Try the Builder", "Probar el Builder")} {arrow()}</a>',
-)
-b += rise(f'<div class="bs bs--ds"><div class="bs__dev bs__dev--win" style="left:14%;top:8%;width:72%">{browser(p, "ds-welcome", 1600, 1000, "juliangerardi.github.io/red-dental-studio/storybook", lazy=False, view="fit")}</div></div>', "ds")
-b += chapter(T("Overview", "Resumen"), h2("Documentation that can’t fall out of date.", "Documentación que no se puede desactualizar.") + prose(
-    ("The design system was designed in Figma. With Claude Code I took it to code, component by component, and published it in Storybook, where the developers take each piece. Storybook imports the same components the app uses, so <strong>when the code changes, the documentation changes with it.</strong>",
-     "El design system se diseñó en Figma. Con Claude Code lo llevé al código, componente por componente, y lo publiqué en Storybook, de donde los devs toman cada pieza. Storybook importa los mismos componentes que usa la app, así que <strong>cuando cambia el código, la documentación cambia con él.</strong>"),
-    ("I hid Storybook’s own chrome and designed a documentation site on top: a top bar with six sections, a search, a menu per section and the same page layout for every component.",
-     "Oculté la interfaz propia de Storybook y diseñé encima un sitio de documentación: una barra superior con seis secciones, un buscador, un menú por sección y el mismo layout de página para cada componente.")) +
-    numbers([(139, "", "pieces", "piezas"), (32, "", "screens", "pantallas"), (481, "", "live examples", "ejemplos en vivo"), (174, "", "documentation pages", "páginas de documentación")]), "overview")
-b += pipeline("From Figma to Storybook, through Claude Code.", "De Figma a Storybook, pasando por Claude Code.")
-b += chapter(T("The problem", "El problema"), h2("The same thing, built several ways.", "Lo mismo, hecho de varias formas.") + prose(
-    ("Screen titles came in at 20, 24 and 36px. The appointment card of the patient overview was written by hand, and the calendar one was repeated three times in the same file. Colors were typed as hex values instead of tokens. Designers and developers needed one answer to the same question: <strong>which one do I use?</strong>",
-     "Los títulos de pantalla aparecían en 20, 24 y 36px. La tarjeta de turno del resumen del paciente estaba escrita a mano y la del calendario se repetía tres veces en el mismo archivo. Los colores se escribían como hexadecimales en vez de tokens. Diseño y desarrollo necesitaban una respuesta a la misma pregunta: <strong>¿cuál uso?</strong>")), "problem")
-b += big_words("Designers and developers needed one answer to the same question: which one do I use?",
-               "Diseño y desarrollo necesitaban una respuesta a la misma pregunta: ¿cuál uso?")
-st = [("Foundations", "Foundations", "Colors, typography, radius and shadows, read from the app’s CSS, each token with its light and dark value.", "Colores, tipografía, radios y sombras, leídos del CSS de la app, cada token con su valor claro y oscuro."),
-      ("Elements", "Elements", "Ten standard pieces: page header, buttons, fields, tabs, pills, cards, appointment cards, tables, navigation and the patient menu.", "Diez piezas estándar: encabezado, botones, campos, pestañas, pills, tarjetas, tarjetas de turno, tablas, navegación y el menú del paciente."),
-      ("Components", "Components", "128 pieces by module: Clinical 39, UI 20, Dashboard 12, Patients 12, Ledger 11, Settings 11, Scheduling 9, Layout 8, Help 5, Billing 1.", "128 piezas por módulo: Clinical 39, UI 20, Dashboard 12, Patients 12, Ledger 11, Settings 11, Scheduling 9, Layout 8, Help 5, Billing 1."),
-      ("Pages", "Pages", "Every route of the app, mounted from the same router.", "Cada ruta de la app, montada desde el mismo router."),
-      ("Audit", "Audit", "What the code does today that departs from the standard, measured by scripts.", "Lo que hoy hace el código que se aparta del estándar, medido con scripts."),
-      ("Builder", "Builder", "Where the pieces come together into new screens, by hand or described in words.", "Donde las piezas se juntan en pantallas nuevas, a mano o describiéndolas con palabras.")]
-ol = '      <ol class="steps">' + "".join(f'<li data-reveal><span class="steps__n">{i + 1:02d}</span><div><h3>{T(a, c)}</h3><p>{T(d, e)}</p></div></li>' for i, (a, c, d, e) in enumerate(st)) + "</ol>\n"
-b += chapter(T("Structure", "Estructura"), h2("From the smallest decision to the whole screen.", "De la decisión más chica a la pantalla entera.") + ol +
-             "      " + f("ds-components", "Components", "Components overview grouped by module", "Resumen de componentes agrupados por módulo", kind="ds") + "\n", "structure")
-b += chapter(T("A component page", "Una página de componente"), h2("Three questions answered before anyone scrolls.", "Tres preguntas respondidas antes de scrollear.") +
-             '      <div class="prose" data-reveal>' + f"<p>{T('Every page follows the same order: breadcrumb, name, one sentence, and Overview, Guidelines and Code tabs. Three status cards answer what a team asks first:', 'Cada página sigue el mismo orden: breadcrumb, nombre, una frase y las pestañas Overview, Guidelines y Code. Tres tarjetas de estado responden lo primero que pregunta un equipo:')}</p>"
-             + bullets(("Component · Ready", "Component · Ready", "when it has a playground and documented decisions.", "cuando tiene playground y decisiones documentadas."),
-                       ("Usage", "Usage", "counted in the code, such as “Used in 10 files”.", "contado en el código, como “Used in 10 files”."),
-                       ("Design", "Design", "with the decisions behind it, under “Why it looks like this”.", "con las decisiones detrás, bajo “Why it looks like this”."))
-             + f"<p>{T('Specs are measured from the rendered component, not typed by hand.', 'Las medidas se toman del componente dibujado, no se escriben a mano.')}</p></div>\n"
-             + "      " + f("ds-buttons", "Elements · Buttons", "Buttons documentation page with status cards", "Página de documentación de botones con tarjetas de estado") + "\n", "anatomy")
-b += chapter(T("Designed from the code", "Diseñado desde el código"), h2("I measured the button before I designed it.", "Medí el botón antes de diseñarlo.") +
-             '      <div class="pair" data-reveal>' + f"<div class=\"prose\"><p>{T('Each variant, <strong>primary, secondary, ghost, link and destructive</strong>, is the look the code already used most for that kind of action. The sizes, <strong>28, 32 and 36px</strong>, are the three heights the app used most. Hover, pressed, focus, disabled and loading are solved once, in one component.', 'Cada variante, <strong>primary, secondary, ghost, link y destructive</strong>, es el aspecto que el código ya usaba más para ese tipo de acción. Los tamaños, <strong>28, 32 y 36px</strong>, son las tres alturas más usadas en la app. Hover, presionado, foco, deshabilitado y cargando se resuelven una sola vez, en un componente.')}</p></div>"
-             + f"<div class=\"prose\"><p>{T('The same logic shaped the <strong>appointment cards</strong>: one appointment appears in four places, and each place gets the card that serves it. Same patient, same time, same status.', 'La misma lógica definió las <strong>tarjetas de turno</strong>: un turno aparece en cuatro lugares y cada lugar tiene la tarjeta que le sirve. Mismo paciente, mismo horario, mismo estado.')}</p></div></div>\n"
-             + "      " + f("ds-appt-cards", "Elements · Appointment cards", "Appointment cards documentation page", "Página de documentación de tarjetas de turno", kind="ds") + "\n", "from-code")
-b += chapter(T("Search", "Buscador"), h2("Search in the words people actually use.", "Buscar con las palabras que la gente usa.") + prose(
-    ("The search reads names, descriptions, examples and Spanish synonyms. Typing <strong>“turno”</strong> finds every appointment component, even though none of them is called that in the code.",
-     "El buscador lee nombres, descripciones, ejemplos y sinónimos en español. Escribir <strong>“turno”</strong> encuentra todos los componentes de turnos, aunque ninguno se llame así en el código.")) +
-    "      " + f("ds-search", "Confidentally UI · Search", "Search results for the word turno", "Resultados de búsqueda para la palabra turno") + "\n", "search")
-b += chapter(T("Builder with AI", "Builder con IA"), h2("An AI that builds screens with the design system’s own components.", "Una IA que arma pantallas con los componentes del propio design system.") +
-             '      <div class="prose" data-reveal>' + f"<p>{T('The Builder assembles screens from the app’s own components on a canvas that starts with the real sidebar and top bar. <strong>Layers</strong> shows the tree, <strong>Code</strong> gives the TSX with its imports, <strong>PNG</strong> exports the design and <strong>Share link</strong> compresses it into the URL, with nothing uploaded to a server.', 'El Builder arma pantallas con los componentes de la propia app, sobre un lienzo que arranca con la barra lateral y la barra superior reales. <strong>Layers</strong> muestra el árbol, <strong>Code</strong> da el TSX con sus imports, <strong>PNG</strong> exporta el diseño y <strong>Share link</strong> lo comprime en la URL, sin subir nada a un servidor.')}</p>"
-             + f"<p>{T('<strong>Describe</strong> goes further: write “a patients screen with metrics, the table and today’s appointments on the right”, and it searches 379 pieces and 33 blocks and builds the screen block by block.', '<strong>Describe</strong> va más allá: escribís “una pantalla de pacientes con métricas, la tabla y a la derecha los turnos del día” y busca entre 379 piezas y 33 bloques y arma la pantalla bloque por bloque.')}</p>"
-             + bullets(("With a free Gemini key,", "Con una clave gratis de Gemini,", "the model streams its reasoning and can only answer with pieces from the catalog.", "el modelo muestra su razonamiento y solo puede responder con piezas del catálogo."),
-                       ("Without a key,", "Sin clave,", "a parser splits the sentence and recognizes about 45 kinds of data for fields.", "un parser divide la frase y reconoce unos 45 tipos de dato para los campos."),
-                       ("Every result can be undone,", "Todo se puede deshacer,", "and each block keeps its alternatives.", "y cada bloque guarda sus alternativas."),
-                       ("A privacy note", "Un aviso de privacidad", "asks people not to type real patient data.", "pide no escribir datos reales de pacientes.")) + "</div>\n"
-             , "builder")
-b += builder()
-b += chapter(T("Governance", "Gobierno"), h2("The system tells you when the code drifts.", "El sistema avisa cuando el código se desvía.") +
-             '      <div class="prose" data-reveal>' + bullets(("Audit pages", "Las páginas de Audit", "list colors without a token, pieces written outside the components, duplicates and missing states.", "listan colores sin token, piezas escritas fuera de los componentes, duplicados y estados faltantes."),
-                                                          ("In CI,", "En CI,", "a check reports hard-coded colors that already have a token.", "un chequeo reporta colores escritos a mano que ya tienen token."),
-                                                          ("Headers in the app", "Headers in the app", "detects which header each screen uses and flags the ones that differ.", "detecta qué encabezado usa cada pantalla y marca los que no coinciden.")) + "</div>\n"
-             + "      " + pair(f("ds-audit", "Audit", "Audit overview", "Resumen de auditoría"), f("ds-colors", "Foundations · Colors", "Color tokens with light and dark values", "Tokens de color con valores claro y oscuro")) + "\n", "governance")
-b += chapter(T("Outcome", "Resultado"), h2("One answer to “which one do I use?”", "Una respuesta a “¿cuál uso?”") + prose(
-    ("Published next to the app, updated from the code, and shared by design, development and product. The Builder turns it into a tool: a new screen starts from real components instead of a blank frame.",
-     "Publicado junto a la app, actualizado desde el código y compartido por diseño, desarrollo y producto. El Builder lo convierte en una herramienta: una pantalla nueva arranca desde componentes reales y no desde un frame en blanco.")) +
-    btns(f'<a class="btn" href="{DS}" target="_blank" rel="noopener">{T("Open the design system", "Abrir el design system")} {arrow()}</a><a class="btn btn--ghost" href="confidentally.html">{T("Read the product case study", "Ver el caso del producto")}</a>'), "outcome")
-write(FN, "Confidentally UI", "Confidentally UI", "A living design system with search and an AI Builder. Case study by Julián Gerardi.", "Un design system vivo con buscador y un Builder con IA. Caso de Julián Gerardi.", b)
+b = cs.hero(
+    cs.panel(cs.win(shot("ds-welcome", 1600, 1000, "Confidentally UI, the welcome page", "Confidentally UI, la página de inicio", lazy=False), 800, "Confidentally UI · Storybook", "cs-hero__win", speed=0.04),
+             "tint", "cs-reveal cs-live"),
+    cs.panel(cs.piece(p, "ds-crop-search", 1100, 891, "Search results for the word turno", "Resultados de búsqueda para la palabra turno", "cs-hero__piece", speed=0.1, lazy=False), "violet", "cs-reveal"),
+    cs.panel(cs.piece(p, "ds-crop-describe", 731, 393, "The Builder building a screen from a description", "El Builder armando una pantalla desde una descripción", "cs-hero__piece cs-hero__piece--wide", speed=0.08, lazy=False), "", "cs-reveal"),
+    T("Confidentally UI · Design system · 2026", "Confidentally UI · Design system · 2026"),
+    ("A living design system, read from the app’s own code.", "Un design system vivo, leído del código de la app."),
+    ("Every button, table and screen of the app, working and explained, plus a Builder that assembles new screens from the real components.",
+     "Cada botón, tabla y pantalla de la app, funcionando y explicado, más un Builder que arma pantallas nuevas con los componentes reales."),
+    cs.btn(DS, "Open the design system", "Abrir el design system") + cs.btn(BUILDER, "Try the Builder", "Probar el Builder", True),
+    cs.stats([(139, "", "", "pieces", "piezas"), (32, "", "", "screens", "pantallas"), (481, "", "", "live examples", "ejemplos en vivo"),
+              (174, "", "", "documentation pages", "páginas de documentación")]),
+    cs.meta([(T("Role", "Rol"), "Design system lead"), (T("Product", "Producto"), "Confidentally"),
+             (T("Built with", "Hecho con"), "Figma, Claude Code, Storybook"), ("AI", T("Gemini API in the Builder", "Gemini API en el Builder"))]))
+
+b += cs.section("problem", cs.head_(1, ("The problem", "El problema"), ("The same thing, built several ways.", "Lo mismo, hecho de varias formas."),
+                                    ("Screen titles at three sizes, an appointment card repeated by hand, colours typed as hex. <b>Design and development needed one answer.</b>",
+                                     "Títulos de pantalla en tres tamaños, una tarjeta de turno repetida a mano, colores escritos en hexadecimal. <b>Diseño y desarrollo necesitaban una respuesta.</b>"), "cs-wrap"),
+                "", ("The problem", "El problema"))
+b += cs.say([("Titles at 20, 24 and 36 px.", "Títulos de 20, 24 y 36 px."),
+             ("Which one do I use? <s>Ask around.</s> <em>Look it up.</em>", "¿Cuál uso? <s>Preguntar.</s> <em>Buscarlo.</em>"),
+             ("One answer, read from the code.", "Una respuesta, leída del código.")],
+            [("20 px", "20 px"), ("24 px", "24 px"), ("36 px", "36 px"), ("#0056ef", "#0056ef"), ("#1d56bc", "#1d56bc")])
+
+b += cs.section("pipeline", cs.head_(2, ("How it’s made", "Cómo se hizo"), ("From Figma to Storybook, through Claude Code.", "De Figma a Storybook, pasando por Claude Code."),
+                                     ("Storybook imports the same components the app uses, so <b>when the code changes, the documentation changes with it</b>.",
+                                      "Storybook importa los mismos componentes que usa la app, así que <b>cuando cambia el código, cambia la documentación</b>."), "cs-wrap")
+                + pipeline("From Figma to Storybook, through Claude Code.", "De Figma a Storybook, pasando por Claude Code."),
+                "", ("How it’s made", "Cómo se hizo"))
+
+b += cs.section("structure", cs.head_(3, ("Structure", "Estructura"), ("From the smallest decision to the whole screen.", "De la decisión más chica a la pantalla entera."),
+                                      ("I hid Storybook’s own chrome and designed a documentation site on top: <b>six sections, one search, the same page for every piece</b>.",
+                                       "Oculté la interfaz de Storybook y diseñé encima un sitio de documentación: <b>seis secciones, un buscador, la misma página para cada pieza</b>."), "cs-wrap")
+                + cs.tabs([("Foundations", "Foundations", "Colours, type, radius and shadows, read from the app’s CSS, each token in light and dark.",
+                            "Colores, tipografía, radios y sombras, leídos del CSS de la app, cada token en claro y oscuro.",
+                            shot("ds-colors", 1600, 1000, "Colour tokens with light and dark values", "Tokens de color con valores claro y oscuro")),
+                           ("Elements", "Elements", "Ten standard pieces, from the page header to the patient menu.",
+                            "Diez piezas estándar, del encabezado al menú del paciente.",
+                            shot("ds-buttons", 1600, 1000, "Buttons documentation page with status cards", "Página de documentación de botones con tarjetas de estado")),
+                           ("Components", "Components", "128 pieces by module, from Clinical to Billing.",
+                            "128 piezas por módulo, de Clinical a Billing.",
+                            shot("ds-components", 1600, 1000, "Components overview grouped by module", "Resumen de componentes agrupados por módulo")),
+                           ("Audit", "Audit", "What the code does today that departs from the standard, measured by scripts.",
+                            "Lo que hoy hace el código que se aparta del estándar, medido con scripts.",
+                            shot("ds-audit", 1600, 1000, "Audit overview", "Resumen de auditoría")),
+                           ("Builder", "Builder", "Where the pieces come together into new screens.",
+                            "Donde las piezas se juntan en pantallas nuevas.",
+                            shot("ds-builder-built", 1600, 1000, "The Builder with a screen built", "El Builder con una pantalla armada"))],
+                          "browser", 800, "Confidentally UI · Storybook", "violet"),
+                "", ("Structure", "Estructura"))
+
+ann = ('<div class="cs-annot">' + cs.win(shot("ds-buttons", 1600, 1000, "Buttons documentation page with status cards", "Página de documentación de botones con tarjetas de estado"), 800, "Elements · Buttons")
+       + cs.note("three answers, before scrolling", "tres respuestas, antes de scrollear", "cs-annot__n1") + '</div>')
+b += cs.section("anatomy", cs.split(cs.head_(4, ("A component page", "Una página de componente"), ("Three questions answered before anyone scrolls.", "Tres preguntas respondidas antes de scrollear."),
+                                             ("<b>Is it ready</b>, <b>where is it used</b> (counted in the code) and <b>why it looks like this</b>. Specs are measured from the rendered component, not typed by hand.",
+                                              "<b>Si está lista</b>, <b>dónde se usa</b> (contado en el código) y <b>por qué se ve así</b>. Las medidas se toman del componente dibujado, no se escriben a mano."), "cs-split__text"),
+                                    cs.panel(ann, "tint", "cs-show cs-live", ' data-cs="expand"')),
+                "", ("A component page", "Una página de componente"))
+
+b += cs.section("from-code", cs.split(cs.head_(5, ("Designed from the code", "Diseñado desde el código"), ("I measured the button before I designed it.", "Medí el botón antes de diseñarlo."),
+                                               ("Five variants and <b>28, 32 and 36 px</b>: the looks and heights the code already used most. One appointment appears in four places, and <b>each place gets the card that serves it</b>.",
+                                                "Cinco variantes y <b>28, 32 y 36 px</b>: los aspectos y alturas que el código ya usaba más. Un turno aparece en cuatro lugares, y <b>cada lugar tiene la tarjeta que le sirve</b>."), "cs-split__text"),
+                                      cs.panel(cs.win(shot("ds-appt-cards", 1600, 1000, "Appointment cards documentation page", "Página de documentación de tarjetas de turno"), 800, "Elements · Appointment cards"),
+                                               "violet", "cs-show cs-live", ' data-cs="expand"'), flip=True),
+                "", ("Designed from the code", "Diseñado desde el código"))
+
+srch = ('<div class="cs-annot cs-annot--piece">' + cs.piece(p, "ds-crop-search", 1100, 891, "Search results for the word turno", "Resultados de búsqueda para la palabra turno")
+        + cs.note("“turno” is in no file name", "“turno” no está en ningún nombre", "cs-annot__n2") + '</div>')
+b += cs.section("search", cs.split(cs.head_(6, ("Search", "Buscador"), ("Search in the words people actually use.", "Buscar con las palabras que la gente usa."),
+                                            ("The search reads names, descriptions, examples and Spanish synonyms: <b>“turno” finds every appointment component</b>, though none is called that.",
+                                             "El buscador lee nombres, descripciones, ejemplos y sinónimos en español: <b>“turno” encuentra todos los componentes de turnos</b>, aunque ninguno se llame así."), "cs-split__text"),
+                                   cs.panel(srch, "tint", "cs-pad cs-live")),
+                "", ("Search", "Buscador"))
+
+b += cs.section("builder", cs.head_(7, ("Builder with AI", "Builder con IA"), ("An AI that builds screens with the system’s own components.", "Una IA que arma pantallas con los componentes del propio sistema."),
+                                    ("Describe “a patients screen with metrics, the table and today’s appointments” and it searches <b>379 pieces and 33 blocks</b> and builds it block by block. Code, PNG and a share link, with nothing uploaded.",
+                                     "Describís “una pantalla de pacientes con métricas, la tabla y los turnos del día” y busca entre <b>379 piezas y 33 bloques</b> y la arma bloque por bloque. Código, PNG y un link para compartir, sin subir nada."), "cs-wrap")
+                + builder(), "", ("Builder with AI", "Builder con IA"))
+
+b += cs.section("governance", cs.head_(8, ("Governance", "Gobierno"), ("The system tells you when the code drifts.", "El sistema avisa cuando el código se desvía."),
+                                       ("Audit pages list colours without a token and pieces written outside the components; <b>a check in CI reports hard-coded colours</b>.",
+                                        "Las páginas de Audit listan colores sin token y piezas escritas fuera de los componentes; <b>un chequeo en CI reporta colores escritos a mano</b>."), "cs-wrap")
+                + cs.tabs([("Audit", "Audit", "Duplicates, missing states and pieces outside the system, counted.",
+                            "Duplicados, estados faltantes y piezas fuera del sistema, contados.",
+                            shot("ds-audit", 1600, 1000, "Audit overview", "Resumen de auditoría")),
+                           ("Colour tokens", "Tokens de color", "Every colour with its light and dark value, and where it’s used.",
+                            "Cada color con su valor claro y oscuro, y dónde se usa.",
+                            shot("ds-colors", 1600, 1000, "Color tokens with light and dark values", "Tokens de color con valores claro y oscuro"))],
+                          "laptop", 800, tone="tint", flip=True),
+                "", ("Governance", "Gobierno"))
+
+b += cs.section("outcome", cs.outcome(("Published next to the app, updated from the code and shared by design, development and product. A new screen starts from real components, not a blank frame.",
+                                       "Publicado junto a la app, actualizado desde el código y compartido por diseño, desarrollo y producto. Una pantalla nueva arranca de componentes reales, no de un frame en blanco."),
+                                      ("The outcome", "El resultado"),
+                                      cs.btn(DS, "Open the design system", "Abrir el design system") + cs.btn(BUILDER, "Try the Builder", "Probar el Builder", True)
+                                      + cs.btn("confidentally.html", "Read the product case", "Ver el caso del producto", True)))
+write(FN, "Confidentally UI", "A living design system with search and an AI Builder. Case study by Julián Gerardi.", "Un design system vivo con buscador y un Builder con IA. Caso de Julián Gerardi.", b, "#5b8def")
 
 
 # ======================= GRILL =======================
 FN = "grill.html"
-b = case_head(
-    "GRILL Empresas",
-    T("Lunch for companies, ordered from the phone. Two connected web apps for a kitchen in Mercedes: one for the people who eat, one for the team that cooks.",
-      "Almuerzos para empresas, pedidos desde el celular. Dos web apps conectadas para una cocina de Mercedes: una para quienes comen y otra para el equipo que cocina."),
-    [(T("Role", "Rol"), T("Product designer, UX/UI", "Diseñador de producto, UX/UI")), (T("Client", "Cliente"), "GRILL · Mercedes, AR"), (T("Year", "Año"), "2026"),
-     (T("Platform", "Plataforma"), T("Mobile web + desktop panel", "Web mobile + panel de escritorio")), (T("Language", "Idioma"), T("Rioplatense Spanish", "Español rioplatense")), (T("Tools", "Herramientas"), "Figma, Claude Code, React")],
-    links=f'<a class="btn" href="{GRILL_EMP}" target="_blank" rel="noopener">{T("Try the employee app", "Probar la app de empleados")} {arrow()}</a><a class="btn btn--ghost" href="{GRILL_TEAM}" target="_blank" rel="noopener">{T("Try the kitchen panel", "Probar el panel de cocina")} {arrow()}</a>',
-    note=T("Demo: sign in with any email and password.", "Demo: ingresá con cualquier email y contraseña."),
-)
-b += rise(brand_scene(p, "grill", T, big=True), "grill")
-b += chapter(T("Overview", "Resumen"), h2("A kitchen that feeds whole offices, one tray at a time.", "Una cocina que alimenta oficinas enteras, bandeja por bandeja.") + prose(
-    ("GRILL is a kitchen in Mercedes, Buenos Aires that delivers lunch to companies. Each company covers a daily amount per employee and pays at the end of the month; each employee chooses what they eat.",
-     "GRILL es una cocina de Mercedes, Buenos Aires, que lleva el almuerzo a empresas. Cada empresa cubre un monto diario por empleado y paga a fin de mes; cada empleado elige qué come."),
-    ("I designed both sides of the service and built them as working web apps with an AI-assisted workflow: <strong>GRILL Empresas</strong> for employees and <strong>GRILL Team</strong>, the panel the kitchen runs the day from.",
-     "Diseñé los dos lados del servicio y los construí como web apps funcionales con un flujo asistido por IA: <strong>GRILL Empresas</strong> para los empleados y <strong>GRILL Team</strong>, el panel desde el que la cocina maneja el día.")), "overview")
-b += chapter(T("The problem", "El problema"), h2("Everything lived on paper and in WhatsApp.", "Todo vivía en papel y en WhatsApp.") + prose(
-    ("Kitchen tickets, orders per company, new employee accounts and the monthly account closing. Every day the team gathers choices, counts dishes, labels trays, plans the delivery run and keeps each company’s account, all before 11:30.",
-     "Comandas de cocina, pedidos por empresa, altas de empleados y el cierre de cuenta corriente. Cada día el equipo junta los pedidos, cuenta platos, etiqueta bandejas, arma el reparto y lleva la cuenta de cada empresa, todo antes de las 11:30.")) +
-    "", "problem")
-b += big_words("Make ordering take less than a minute, and turn the kitchen’s morning into a checklist.",
-               "Que pedir lleve menos de un minuto, y que la mañana de la cocina sea una lista de tareas.")
-b += chapter(T("Two users", "Dos usuarios"), h2("Same orders, two very different mornings.", "Los mismos pedidos, dos mañanas muy distintas.") +
-             f'      <div class="grid-cards" data-reveal><div><b>{T("EMPLOYEE · PHONE", "EMPLEADO · CELULAR")}</b><span>{T("<strong>A minute between meetings, before the cutoff.</strong> When is the next delivery, what does the kitchen suggest, how much does the company cover, which side dish.", "<strong>Un minuto entre reuniones, antes del cierre.</strong> Cuándo es la próxima entrega, qué sugiere la cocina, cuánto cubre la empresa, qué guarnición.")}</span></div>'
-             f'<div><b>{T("KITCHEN TEAM · DESKTOP", "EQUIPO DE COCINA · ESCRITORIO")}</b><span>{T("<strong>The whole morning, hands busy.</strong> How many of each dish, a label for every tray, the delivery run by company, and what to bill each one.", "<strong>Toda la mañana, con las manos ocupadas.</strong> Cuántos de cada plato, una etiqueta por bandeja, el reparto por empresa y qué facturarle a cada una.")}</span></div></div>\n', "users")
-emp = [("The cutoff comes first", "Primero, el horario de cierre",
-        "The app opens on the next delivery and a countdown to the 10:30 cutoff. When today’s cutoff has passed, a banner says the order goes to the next delivery.",
-        "La app abre con la próxima entrega y una cuenta regresiva al cierre de las 10:30. Si el cierre de hoy ya pasó, un aviso explica que el pedido entra en la próxima entrega."),
-       ("Choosing is one step", "Elegir es un solo paso",
-        "A dish opens a sheet to pick the side and leave a note for the kitchen, up to 140 characters. The button carries the price, so there’s no surprise.",
-        "Un plato abre una hoja para elegir la guarnición y dejar una nota para la cocina, de hasta 140 caracteres. El botón lleva el precio, así no hay sorpresas."),
-       ("The full menu, one link away", "La carta completa, a un link",
-        "A short selection first, and 59 dishes in 9 categories behind it, filtered by gluten-free and vegetarian. The company allowance stays visible.",
-        "Primero una selección corta, y detrás 59 platos en 9 categorías, con filtros sin TACC y vegetariano. El tope de la empresa queda siempre visible."),
-       ("My orders", "Mis pedidos",
-        "The week or the month day by day, with a summary to download. The copy talks the way people in Mercedes do: “Elegí”, “Tocá”, “¿La olvidaste?”.",
-        "La semana o el mes día por día, con un resumen para descargar. Los textos hablan como se habla en Mercedes: “Elegí”, “Tocá”, “¿La olvidaste?”."),
-       ("Light and dark", "Claro y oscuro",
-        "Both themes come from the same tokens, so the lime accent and the cards read the same at noon and at night.",
-        "Los dos temas salen de los mismos tokens, así el verde lima y las tarjetas se leen igual al mediodía y a la noche.")]
-phones = [("g-emp-m-app", "Order of the day with the cutoff countdown", "Pedido del día con la cuenta regresiva"),
-          ("g-emp-m-modal", "Side dish sheet with a note for the kitchen", "Hoja de guarnición con nota para la cocina"),
-          ("g-emp-m-carta", "Full menu by category", "Carta completa por categoría"),
-          ("g-emp-m-historial", "Order history by week", "Historial de pedidos por semana"),
-          ("g-emp-m-dark-app", "Order of the day in dark mode", "Pedido del día en modo oscuro")]
-b += scene_head(T("Employee app", "App de empleados"), "Order lunch in a few taps.", "Pedir el almuerzo en pocos toques.",
-                "Employees order from their phones, between meetings, in under a minute. The same orders reach the kitchen panel.",
-                "Los empleados piden desde el celular, entre reuniones, en menos de un minuto. Los mismos pedidos llegan al panel de la cocina.", "employees")
-b += story(emp, [([i], dev_phone(p, n, ae, as_)) for i, (n, ae, as_) in enumerate(phones)], "grill", "Employee app")
-b += rail("The kitchen’s morning, as a checklist.", "La mañana de la cocina, como lista de tareas.",
-          "GRILL Team, the panel the kitchen runs the day from. Scroll through the morning, from the summary to the delivery run.",
-          "GRILL Team, el panel desde el que la cocina maneja el día. Recorré la mañana, del resumen al reparto.", [
-    rail_browser(p, "g-corp-hoy", 1600, 1000, "team.grill.com.ar", T("<b>Summary of the day.</b> Units, orders and companies with the departure time, and one card per job of the morning.", "<b>Resumen del día.</b> Unidades, pedidos y empresas con el horario de salida, y una tarjeta por cada tarea de la mañana.")),
-    rail_browser(p, "g-corp-dark-cocina", 1600, 1000, "team.grill.com.ar/cocina", T("<b>Kitchen ticket.</b> Every order added up by dish and side, ticked as it’s cooked, in dark mode for the kitchen.", "<b>Comanda.</b> Todos los pedidos sumados por plato y guarnición, tildados a medida que se cocinan, en modo oscuro para la cocina."), True),
-    rail_browser(p, "g-corp-etiquetas", 1600, 1000, "team.grill.com.ar/etiquetas", T("<b>Labels that fit the real sheet</b> of 70 × 25.4 mm. “Start from” reuses a half-used sheet.", "<b>Etiquetas que calzan en la hoja real</b> de 70 × 25,4 mm. “Empezar desde” reutiliza una hoja a medio usar.")),
-    rail_browser(p, "g-corp-reparto", 1600, 1000, "team.grill.com.ar/reparto", T("<b>Delivery run</b> by company, with trays per person and a checklist per stop.", "<b>Reparto</b> por empresa, con bandejas por persona y una lista por parada.")),
-    rail_browser(p, "g-corp-pedidos", 1600, 1000, "team.grill.com.ar/pedidos", T("<b>Orders</b> for any period and status, with the amount to invoice each company.", "<b>Pedidos</b> de cualquier período y estado, con el monto a facturar a cada empresa.")),
-    rail_browser(p, "g-corp-empleados", 1600, 1000, "team.grill.com.ar/empleados", T("<b>Companies and employees.</b> A registration code per company; block an account or make someone admin.", "<b>Empresas y empleados.</b> Un código de registro por empresa; bloquear una cuenta o hacer admin a alguien.")),
-])
-b += chapter(T("Access", "Acceso"), h2("Two doors, each one explained.", "Dos puertas, cada una explicada.") + prose(
-    ("Employees don’t sign up on their own: their company creates the account. The login says so, tells them who to ask and offers companies a proposal. The kitchen has its own internal entrance, with a link back for employees who land there by mistake.",
-     "Los empleados no se registran solos: la cuenta la crea su empresa. El login lo explica, dice a quién pedirla y ofrece una propuesta a las empresas. La cocina tiene su propia entrada interna, con un link de vuelta para el empleado que llega ahí por error.")) +
-    "      " + pair(f("g-emp-login", "GRILL Empresas · Ingresar", "Employee login", "Login de empleados", kind="grill"), f("g-corp-login", "GRILL Team · Acceso interno", "Internal login for the kitchen panel", "Login interno del panel de cocina", kind="grill")) + "\n", "access")
-b += chapter(T("Outcome", "Resultado"), h2("Two apps, one language.", "Dos apps, un mismo lenguaje.") +
-             numbers([(2, "", "connected apps", "apps conectadas"), (12, "", "screens", "pantallas"), (59, "", "dishes in the menu", "platos en la carta"), (2, "", "themes, light and dark", "temas, claro y oscuro")]) +
-             prose(("Both apps share the GRILL wordmark, the lime accent and the same components, so the kitchen and its clients read the same order the same way.",
-                    "Las dos apps comparten el logo de GRILL, el verde lima y los mismos componentes, así la cocina y sus clientes leen el mismo pedido de la misma forma.")), "outcome")
-write(FN, "GRILL Empresas", "GRILL Empresas", "Corporate lunch ordering for a kitchen in Mercedes, Buenos Aires. Case study by Julián Gerardi.", "Pedidos de almuerzo para empresas de una cocina en Mercedes, Buenos Aires. Caso de Julián Gerardi.", b)
+b = cs.hero(
+    cs.panel(cs.laptop(shot("g-corp-hoy", 1600, 1000, "GRILL Team, summary of the day", "GRILL Team, resumen del día", lazy=False), 800, "cs-hero__lap", speed=0.04),
+             "tint", "cs-reveal cs-live"),
+    cs.panel(cs.phone(p, "g-emp-m-app", "Order of the day with the cutoff countdown", "Pedido del día con la cuenta regresiva", "cs-hero__phone", speed=0.1, lazy=False), "mint", "cs-reveal"),
+    cs.panel(cs.phone(p, "g-emp-m-dark-app", "Order of the day in dark mode", "Pedido del día en modo oscuro", "cs-hero__phone", speed=0.08, lazy=False, bar="dark"), "", "cs-reveal"),
+    T("GRILL Empresas · Product design · 2026", "GRILL Empresas · Diseño de producto · 2026"),
+    ("Lunch for companies, ordered from the phone.", "Almuerzos para empresas, pedidos desde el celular."),
+    ("Two connected web apps for a kitchen in Mercedes: one for the people who eat, one for the team that cooks.",
+     "Dos web apps conectadas para una cocina de Mercedes: una para quienes comen y otra para el equipo que cocina."),
+    cs.btn(GRILL_EMP, "Try the employee app", "Probar la app de empleados") + cs.btn(GRILL_TEAM, "Try the kitchen panel", "Probar el panel de cocina", True)
+    + f'<p class="cs-demo">{T("Demo: sign in with any email and password.", "Demo: ingresá con cualquier email y contraseña.")}</p>',
+    cs.stats([(2, "", "", "connected apps", "apps conectadas"), (12, "", "", "screens", "pantallas"), (59, "", "", "dishes in the menu", "platos en la carta"),
+              (2, "", "", "themes, light and dark", "temas, claro y oscuro")]),
+    cs.meta([(T("Role", "Rol"), T("Product designer, UX/UI", "Diseñador de producto, UX/UI")), (T("Client", "Cliente"), "GRILL · Mercedes, AR"),
+             (T("Platform", "Plataforma"), T("Mobile web + desktop panel", "Web mobile + panel de escritorio")), (T("Tools", "Herramientas"), "Figma, Claude Code, React")]))
+
+b += cs.section("problem", cs.head_(1, ("The problem", "El problema"), ("Everything lived on paper and in WhatsApp.", "Todo vivía en papel y en WhatsApp."),
+                                    ("Each company covers a daily amount per employee; each employee chooses. The kitchen gathers it all, counts, labels and delivers, <b>every day before 11:30</b>.",
+                                     "Cada empresa cubre un monto diario por empleado; cada empleado elige. La cocina junta todo, cuenta, etiqueta y reparte, <b>todos los días antes de las 11:30</b>."), "cs-wrap"),
+                "", ("The problem", "El problema"))
+b += cs.say([("Orders on WhatsApp. Tickets on paper.", "Pedidos por WhatsApp. Comandas en papel."),
+             ("The kitchen’s morning: <s>a pile of paper</s> <em>a checklist</em>.", "La mañana de la cocina: <s>una pila de papeles</s> <em>una lista de tareas</em>."),
+             ("And ordering lunch takes less than a minute.", "Y pedir el almuerzo lleva menos de un minuto.")],
+            [("Kitchen tickets", "Comandas"), ("Orders per company", "Pedidos por empresa"), ("New accounts", "Altas de empleados"),
+             ("Monthly closing", "Cierre del mes"), ("Tray labels", "Etiquetas")])
+
+b += cs.section("users", cs.head_(2, ("Two users", "Dos usuarios"), ("Same orders, two very different mornings.", "Los mismos pedidos, dos mañanas muy distintas."), None, "cs-wrap")
+                + cs.cards([(cs.phone(p, "g-emp-m-app", "The employee app", "La app de empleados", "cs-card__phone"),
+                             "Employee · phone", "Empleado · celular",
+                             "A minute between meetings, before the cutoff: when is the next delivery, how much the company covers, which side dish.",
+                             "Un minuto entre reuniones, antes del cierre: cuándo es la próxima entrega, cuánto cubre la empresa, qué guarnición."),
+                            (cs.laptop(shot("g-corp-dark-cocina", 1600, 1000, "Kitchen ticket in dark mode", "Comanda en modo oscuro"), 800, "cs-card__lap"),
+                             "Kitchen team · desktop", "Equipo de cocina · escritorio",
+                             "The whole morning, hands busy: how many of each dish, a label per tray, the run by company and what to bill.",
+                             "Toda la mañana, con las manos ocupadas: cuántos de cada plato, una etiqueta por bandeja, el reparto y qué facturar.")], 2),
+                "", ("Two users", "Dos usuarios"))
+
+b += cs.section("employees", cs.head_(3, ("Employee app", "App de empleados"), ("Order lunch in a few taps.", "Pedir el almuerzo en pocos toques."),
+                                      ("From the phone, between meetings, <b>in under a minute</b>. The copy talks the way people in Mercedes do: “Elegí”, “Tocá”, “¿La olvidaste?”.",
+                                       "Desde el celular, entre reuniones, <b>en menos de un minuto</b>. Los textos hablan como se habla en Mercedes: “Elegí”, “Tocá”, “¿La olvidaste?”."), "cs-wrap")
+                + cs.tabs([("The cutoff comes first", "Primero, el cierre", "The next delivery and a countdown to 10:30; after it, the order goes to the next one.",
+                            "La próxima entrega y una cuenta regresiva a las 10:30; después, el pedido pasa a la siguiente.",
+                            shot("g-emp-m-app", 780, 1688, "Order of the day with the cutoff countdown", "Pedido del día con la cuenta regresiva")),
+                           ("Choosing is one step", "Elegir es un paso", "A sheet for the side and a note for the kitchen; the button carries the price.",
+                            "Una hoja para la guarnición y una nota para la cocina; el botón lleva el precio.",
+                            shot("g-emp-m-modal", 780, 1688, "Side dish sheet with a note for the kitchen", "Hoja de guarnición con nota para la cocina")),
+                           ("The full menu, one link away", "La carta, a un link", "59 dishes in 9 categories, filtered by gluten-free and vegetarian.",
+                            "59 platos en 9 categorías, con filtros sin TACC y vegetariano.",
+                            shot("g-emp-m-carta", 780, 1688, "Full menu by category", "Carta completa por categoría")),
+                           ("My orders", "Mis pedidos", "The week or the month day by day, with a summary to download.",
+                            "La semana o el mes día por día, con un resumen para descargar.",
+                            shot("g-emp-m-historial", 780, 1688, "Order history by week", "Historial de pedidos por semana"))],
+                          "phone", tone="mint"),
+                "", ("Employee app", "App de empleados"))
+
+b += cs.section("kitchen", cs.head_(4, ("Kitchen panel", "Panel de cocina"), ("The kitchen’s morning, as a checklist.", "La mañana de la cocina, como lista de tareas."),
+                                    ("GRILL Team runs the day: <b>from the summary to the delivery run</b>, with the same orders the employees placed.",
+                                     "GRILL Team maneja el día: <b>del resumen al reparto</b>, con los mismos pedidos que hicieron los empleados."), "cs-wrap")
+                + cs.tabs([("Summary of the day", "Resumen del día", "Units, orders and companies with the departure time, and a card per job.",
+                            "Unidades, pedidos y empresas con el horario de salida, y una tarjeta por tarea.", shot("g-corp-hoy", 1600, 1000, "Summary of the day", "Resumen del día")),
+                           ("Kitchen ticket", "Comanda", "Every order added up by dish and side, ticked as it’s cooked, in dark mode.",
+                            "Todos los pedidos sumados por plato y guarnición, tildados a medida que se cocinan, en modo oscuro.", shot("g-corp-dark-cocina", 1600, 1000, "Kitchen ticket in dark mode", "Comanda en modo oscuro")),
+                           ("Labels", "Etiquetas", "Labels that fit the real 70 × 25.4 mm sheet; “Start from” reuses a half-used one.",
+                            "Etiquetas que calzan en la hoja real de 70 × 25,4 mm; “Empezar desde” reutiliza una a medio usar.", shot("g-corp-etiquetas", 1600, 1000, "Tray labels", "Etiquetas de bandejas")),
+                           ("Delivery run", "Reparto", "By company, with trays per person and a checklist per stop.",
+                            "Por empresa, con bandejas por persona y una lista por parada.", shot("g-corp-reparto", 1600, 1000, "Delivery run by company", "Reparto por empresa")),
+                           ("Orders", "Pedidos", "Any period and status, with the amount to invoice each company.",
+                            "Cualquier período y estado, con el monto a facturar a cada empresa.", shot("g-corp-pedidos", 1600, 1000, "Orders and amounts", "Pedidos y montos")),
+                           ("Companies and employees", "Empresas y empleados", "A registration code per company; block an account or make someone admin.",
+                            "Un código de registro por empresa; bloquear una cuenta o hacer admin a alguien.", shot("g-corp-empleados", 1600, 1000, "Companies and employees", "Empresas y empleados"))],
+                          "laptop", 800, tone="tint", flip=True),
+                "", ("Kitchen panel", "Panel de cocina"))
+
+b += cs.section("access", cs.head_(5, ("Access", "Acceso"), ("Two doors, each one explained.", "Dos puertas, cada una explicada."),
+                                   ("Employees don’t sign up on their own: <b>their company creates the account</b>, and the login says who to ask. The kitchen has its own entrance.",
+                                    "Los empleados no se registran solos: <b>la cuenta la crea su empresa</b>, y el login dice a quién pedirla. La cocina tiene su propia entrada."), "cs-wrap")
+                + cs.duo(cs.win(shot("g-corp-login", 1600, 1000, "Internal login for the kitchen panel", "Login interno del panel de cocina"), 800, "GRILL Team · Acceso interno"),
+                         cs.phone(p, "g-emp-m-login", "Employee login", "Login de empleados"), "mint",
+                         cs.note("the employee’s door", "la puerta del empleado", "cs-note--right")),
+                "", ("Access", "Acceso"))
+
+b += cs.section("outcome", cs.outcome(("Both apps share the GRILL wordmark, the lime accent and the same components, so the kitchen and its clients read the same order the same way.",
+                                       "Las dos apps comparten el logo de GRILL, el verde lima y los mismos componentes, así la cocina y sus clientes leen el mismo pedido de la misma forma."),
+                                      ("The outcome", "El resultado"),
+                                      cs.btn(GRILL_EMP, "Try the employee app", "Probar la app de empleados") + cs.btn(GRILL_TEAM, "Try the kitchen panel", "Probar el panel de cocina", True)))
+write(FN, "GRILL Empresas", "Corporate lunch ordering for a kitchen in Mercedes, Buenos Aires. Case study by Julián Gerardi.",
+      "Pedidos de almuerzo para empresas de una cocina en Mercedes, Buenos Aires. Caso de Julián Gerardi.", b, "#9cbf3b")

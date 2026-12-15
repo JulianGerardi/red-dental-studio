@@ -16,8 +16,10 @@ portfolio/
   work/confidentally.html     caso con NDA (bloqueado con contraseña)
   work/confidentally-ui.html  design system y Builder con IA
   work/grill.html             GRILL Empresas (app de empleados + panel de cocina)
-  work/mercado-play.html      challenge de Mercado Play: problema, benchmarking, arquetipos (como en la página del Figma, con las fotos de Sofía y Ricardo), solución, baja y alta fidelidad, y la página del UI Kit de Figma pieza por pieza con cada estado (`mp-kit-*`, recortadas de la página UI Kit a su tamaño real)
-  assets/site.css             tokens (claro y oscuro), layout, trabajos, casos, intro, agente, cursor
+  work/mercado-play.html      challenge de Mercado Play: problema y citas, benchmarking, arquetipos (con las fotos de Sofía y Ricardo), solución, baja y alta fidelidad, cada estado y el UI Kit de Figma pieza por pieza (`mp-kit-*`)
+  work/strike.html            challenge de Strike: el flujo guiado, con prototipo, videos y design system
+  assets/site.css             tokens (claro y oscuro), layout, trabajos, intro, agente, cursor
+  assets/case.css, case.js    la plantilla de los casos (solo se cargan en work/)
   assets/site.js              idioma, intro, scroll suave, reveals, escenas de scroll, trabajos, cursor, tema, lightbox, NDA, CV
   assets/hero.js              movimiento del degradé del inicio (solo en la home)
   assets/agent.js             asistente que responde con lo del CV y el contenido del sitio
@@ -57,45 +59,42 @@ Cada texto se escribe dos veces con `T(en, es)` en `_build/`, que genera `<span 
 
 - **Intro**: cada vez que se entra a la home desde afuera del sitio, una pantalla negra cuenta de 0 a 100 con palabras que pasan (Research, Systems, Interfaces, Prototypes) y se levanta. Navegando entre páginas del sitio no se repite.
 - **Scroll suave** con [Lenis](https://github.com/darkroomengineering/lenis) (CDN). Cada paso de la rueda tiene un tope y el destino del scroll nunca se adelanta más de una pantalla, así un scroll rápido no salta hasta el final. Los bloques con `data-reveal` suben al entrar, los títulos `.lines` aparecen palabra por palabra detrás de una máscara, y los números con `data-count` cuentan.
-- **Portadas de los casos**: parallax suave del mockup.
 - **Transición entre páginas**: una cortina cubre la pantalla al salir y se levanta al entrar.
 - **Inicio**: una tarjeta clara con el mismo brillo verde y violeta del final de la página, que se mueve solo y sigue el puntero. Las palabras clave de la frase (sin subrayado hasta pasar el mouse) muestran el proyecto al que apuntan en su escena de marca: una ventana de Safari sobre un degradé suave con una notificación (Confidentally, GRILL, Strike), el monitor con el diagrama Figma → Claude Code → Storybook (Confidentally UI) o la ventana inclinada sobre el amarillo de Mercado Play (design systems → Confidentally UI, IA → Strike, prototipos → Confidentally, productos de punta a punta → GRILL, que la gente usa → Mercado Play). En el celular el primer toque muestra la tarjeta y tocarla (o tocar la palabra otra vez) abre el caso. Se configuran en `HOT` de `_build/index_page.py` y `brand_scene()` de `_build/mockups.py`.
 - **UX/UI**: debajo del banner, una frase corta cuyas palabras se encienden a medida que se scrollea, con los años, los cuatro países con sus banderas y las áreas de práctica.
 - **Proceso**: las cinco etapas son cards; al pasar el mouse se eleva un poco y se enciende al estilo IA: el degradé verde y violeta del orbe del asistente (botón "Preguntame") corre por el borde con un haz de luz que lo recorre, y detrás respira un halo suave de los mismos colores.
-- **Escenas de scroll (los casos)**, al estilo de las páginas de producto de Apple. El JS le da a cada escena su avance (`--p`, de 0 a 1) y cada una lo usa a su manera:
-  - `rise`: la portada arranca apenas recostada, se endereza y crece hasta ocupar la pantalla.
-  - `story`: un dispositivo queda fijo y cambia de pantalla a medida que pasan los pasos. En el celular los pasos son un carrusel: una card por paso con su captura arriba del texto, la siguiente asomando al costado, y cada deslizamiento avanza exactamente un paso, con puntos que marcan dónde estás.
-  - `rail`: una fila de pantallas que se mueve de costado con el scroll.
-  - `fan`: los celulares se abren en abanico.
-  - `wipe`: la baja fidelidad pasa a alta fidelidad bajo una línea (Mercado Play).
-  - `scrub`: una página larga se desplaza dentro de su ventana.
-  - `pipe` y `builder` (Confidentally UI): no quedan fijas ni siguen el scroll. Se reproducen solas cuando aparecen en pantalla (`data-play`, en ms) y tienen un botón "Ver de nuevo". El diagrama Figma → Claude Code → Storybook → devs se enciende paso a paso con sus cinco pasos debajo (en el celular el diagrama pasa a ser un flujo vertical, sin recortes); el Builder escribe el pedido, la IA elige piezas del catálogo y la pantalla se arma hasta mostrar el código, y cada chip de arriba salta a su etapa.
-  En el celular `wipe`, `scrub` y `fan` no quedan fijas. El abanico se abre mientras cruza la pantalla; `wipe` y `scrub` se reproducen solos a su ritmo al aparecer (`data-play-narrow`), así un deslizamiento rápido no los apura. Las capturas de los casos entran sin inclinación. Con "reducir movimiento" todas muestran su estado final.
-- **Pantallas de los casos** (`.shot`): al entrar con el scroll, el panel de color se abre apenas y la pantalla sube y se asienta con una leve inclinación, al estilo Apple. El avance (`--t`, de 0 a 1) lo calcula `site.js`.
+- **Casos**: usan la plantilla de `_build/cs.py` (ver *Casos, la plantilla*). De las escenas de `site.js` (`data-scene`) quedan en uso `pipe` y `builder` en Confidentally UI: se reproducen solas cuando aparecen (`data-play`, en ms), con un botón "Ver de nuevo".
 - Con "reducir movimiento" activado en el sistema, todo queda quieto.
 
 ## Pantallas en detalle y UI Kit
 
-Mercado Play tiene esta lógica: una sección con las pantallas en detalle (cada decisión con su pantalla en una ventana de Safari sobre el color del proyecto, `swin()` en `_build/common.py`) y un **UI Kit** con cada componente y sus estados (`kit_section()`, `kit_comp()` y `kit_state()`). El kit toma el estilo de cada proyecto con variables CSS: Mercado Play oscuro y amarillo (por defecto). Confidentally ya no tiene esta sección (ver abajo); `.kd--dental` queda en el CSS por si vuelve.
+El UI Kit de Mercado Play va en la sección negra del caso, con cada componente y sus estados (`comp()` y `state()` en `_build/mercado_page.py`, estilos `.kd` de `site.css`).
 
 - **Confidentally**: ya no muestra la ficha del paciente de Figma ni su UI Kit, ni enlaza al prototipo en vivo (tampoco en el pie): el producto es confidencial. Sólo enlaza al design system, que tiene su propio caso.
-- **Confidentally, la app de hoy**: el producto es confidencial, así que el caso muestra sólo el Dashboard, Scheduling, la ficha del paciente (patient dashboard), las animaciones de los botones y la entrada a Clinical Mode; nada de claims, facturación, exámenes ni otras pantallas. Las capturas salen de la app publicada (`juliangerardi.github.io/red-dental-studio`, la rama `main` de este repo) con Playwright a 2x: escritorio a 1440 px (`cn-dashboard`, `cn-patient`, `cn-scheduling`, reducidas a 2000 × 1250), tablet a 1180 px con toque (`cn-t-patient`, `cn-t-scheduling`) y celular a 390 px (`cn-m-dashboard`, `cn-m-patient`, `cn-m-scheduling`, 780 × 1688). Las mismas pantallas van en la portada, la tarjeta de la home y la tira del índice.
-- **Confidentally, videos** (H.264 sin audio, con póster `cf-*-poster.webp`): `cf-clinical.mp4` es el cuarto paso de las pantallas clave (de la ficha a Clinical Mode, con su pantalla de carga). *En movimiento* tiene `cf-tour.mp4` (escritorio: check-in, la semana, la ficha y la entrada a Clinical Mode) y `cf-tour-m.mp4` (celular). *Microinteracciones* tiene cuatro clips de cerca, grabados a 2x y recortados a 720 × 450 px de pantalla: `cf-b-checkin`, `cf-b-encounter`, `cf-b-tabs` y `cf-b-schedule`, cada uno con la duración y la curva reales del CSS de la app. Se graban con el mismo método que Strike (screencast de Chrome con `--force-device-scale-factor=2`, cursor dibujado en escritorio y un punto de toque en el celular); los recorridos se arman en tramos unidos con un fundido de 0,4 s.
+- **Confidentally, la app de hoy**: el producto es confidencial, así que el caso muestra sólo el Dashboard, Scheduling, la ficha del paciente (patient dashboard), las animaciones de los botones y la entrada a Clinical Mode; nada de claims, facturación, exámenes ni otras pantallas. Las capturas salen de la app publicada (`juliangerardi.github.io/red-dental-studio`, la rama `main` de este repo) con Playwright a 2x: escritorio a 1440 px (`cn-dashboard`, `cn-patient`, `cn-scheduling`, reducidas a 2000 × 1250), tablet a 1180 px con toque (`cn-t-patient`, `cn-t-scheduling`) y celular a 390 px (`cn-m-dashboard`, `cn-m-patient`, `cn-m-scheduling`, 780 × 1688). Las mismas pantallas van en el hero, la tarjeta de la home y la tira del índice.
+- **Confidentally, videos** (H.264 sin audio, con póster `cf-*-poster.webp`): `cf-clinical.mp4` es la cuarta pestaña de las pantallas clave (de la ficha a Clinical Mode, con su pantalla de carga). *En movimiento* tiene `cf-tour.mp4` (escritorio: check-in, la semana, la ficha y la entrada a Clinical Mode) junto a `cf-tour-m.mp4` (celular). *Microinteracciones* tiene cuatro clips de cerca, grabados a 2x y recortados a 720 × 450 px de pantalla: `cf-b-checkin`, `cf-b-encounter`, `cf-b-tabs` y `cf-b-schedule`, cada uno con la duración y la curva reales del CSS de la app. Se graban con el mismo método que Strike (screencast de Chrome con `--force-device-scale-factor=2`, cursor dibujado en escritorio y un punto de toque en el celular); los recorridos se arman en tramos unidos con un fundido de 0,4 s.
 
-## Casos, versión 3 (Strike)
+## Casos, la plantilla
 
-Strike es el primer caso con la plantilla nueva, hecha desde cero: `_build/cs.py`, estilos en `assets/case.css` y movimiento en `assets/case.js` (solo se cargan en los casos que la usan). La idea: el producto primero, textos cortos y un movimiento que acompaña el scroll, con la identidad del sitio (blanco/negro, Geist, el verde y el violeta de la marca) y el color de cada proyecto (`tint`, el cian en Strike).
+Los cinco casos usan la misma plantilla, hecha desde cero: `_build/cs.py`, estilos en `assets/case.css` y movimiento en `assets/case.js` (solo se cargan en los casos). La idea: el producto primero, textos cortos y un movimiento que acompaña el scroll, con la identidad del sitio (blanco/negro, Geist, el verde y el violeta de la marca) y el color de cada proyecto (`tint`: el azul de Confidentally, el lima de GRILL, el cian de Strike, el amarillo de Mercado Play).
 
-- **Nitidez, como regla:** ninguna imagen se muestra más ancha que la mitad de sus píxeles (`--nw`, todas son capturas a 2x), los videos vienen en dos tamaños (`-hd.mp4` a 2880 px para pantallas de 900 px o más y el normal a 1440 px para el celular, con un póster `-hd-poster.webp`), y el movimiento solo desplaza o recorta: nunca escala una captura ni le deja un filtro puesto.
-- **Hero:** un bento de tres paneles (la ventana del producto que se sale por el borde, el celular y el asistente), que se abren desde abajo y enfocan al cargar; después el título palabra por palabra, la bajada con botones, métricas en tarjetas (los números en verde cuentan) y la ficha.
-- **Secciones** (`head_` + `section`): número y etiqueta, un título y una línea con la idea clave en negrita, en dos columnas. Cada sección es un capítulo de la píldora de abajo (número, nombre y progreso; se esconde en el celular).
-- **Piezas:** `journey` (el problema, la solución y cada etapa en una fila que avanza de costado con el scroll, unidas por una línea con el degradé de la marca que se dibuja; en el celular se desliza a mano), `say` (una frase en tres pasos sobre un degradé a todo el ancho, con los campos del producto flotando como píldoras de vidrio: pocas, muchas, ordenadas; el segundo paso tacha una palabra y la corrige a mano con Caveat), paneles que se abren al entrar con el video apoyado en el borde (`data-cs="expand"`), `cards` (una pieza de UI arriba, una idea abajo), un bloque de texto y producto lado a lado (`cs-split`), `versions` (boceto → baja → alta, con flechas dibujadas y etiquetas a mano), los celulares con profundidad (`data-speed`), el design system sobre negro en tres columnas que se mueven a distinta velocidad, el resultado que se enciende palabra por palabra y el próximo proyecto en grande.
-- **Movimiento reducido:** todo queda quieto y visible, la fila del recorrido se desliza a mano, la frase muestra sus tres líneas y los videos no arrancan solos (muestran controles).
-- **Recortes del recorrido** (`st-j-*.webp`): zonas de las pantallas del prototipo (`s-*.webp`) recortadas a 4:3 para que se lean en una tarjeta.
+- **Nitidez, como regla:** ninguna imagen se muestra más ancha que la mitad de sus píxeles (`--nw`; las capturas son a 2x). Las de Mercado Play son exportaciones de Figma a 1x (frames de 1440 px): se muestran a 720 px como máximo y las piezas del kit a su tamaño, sin agrandar; para verlas nítidas en pantallas retina hay que volver a exportarlas a 2x. Los videos de Strike vienen en dos tamaños (`-hd.mp4` a 2880 px desde 900 px de pantalla y el normal a 1440 px, con póster `-hd-poster.webp`). El movimiento solo desplaza, recorta o inclina en 3D: nunca agranda una captura ni le deja un filtro puesto.
+- **Videos del tamaño justo:** cada video con un título arriba se achica según el alto de la pantalla, para leer el título y ver el video a la vez (`show`, `duo`).
+- **Mockups ilustrativos, dibujados en CSS:** celular con marco de titanio, Dynamic Island, botones y barra de estado (9:41, señal, wifi, batería; clara u oscura) (`phone`, también con un video adentro); notebook con cámara y base (`laptop`); tablet (`tablet`); ventana de navegador (`win`); piezas de UI con sombra (`piece`); una notificación (`notif`). Van sobre paneles con el degradé de la marca y del proyecto (`panel`, tonos `tint`, `violet`, `mint`), y con `cs-live` un brillo que se mueve despacio. Las notas a mano (Caveat, en violeta) con una flecha que se dibuja sola señalan lo importante (`note`, la flecha apunta abajo por defecto; `--up` y `--right` la dan vuelta).
+- **Hero:** un bento de tres paneles con el producto, que se abren desde abajo y enfocan al cargar; después el título palabra por palabra, la bajada con botones, métricas en tarjetas (los números cuentan) y la ficha.
+- **Secciones** (`head_` + `section`): número y etiqueta, un título y una línea con la idea clave en negrita. Cada sección es un capítulo de la píldora de abajo (número, nombre y progreso; se esconde en el celular).
+- **Piezas:**
+  - `journey`: el problema, la solución (o el objetivo) y cada paso en una fila que avanza de costado con el scroll, unidas por una línea con el degradé de la marca que se dibuja. Cada paso puede ser una pantalla, un texto, una pieza de UI o HTML. En el celular se desliza a mano.
+  - `say`: una frase en tres pasos sobre un degradé a todo el ancho, con cinco píldoras de vidrio alrededor (pocas, muchas, ordenadas); el segundo paso tacha una palabra y la corrige a mano.
+  - `tabs`: un dispositivo (notebook, navegador o celular) con varias pantallas y una lista que las cambia; avanza sola mientras se ve, con una barra de progreso, hasta que alguien elige una. Los videos adentro se reproducen solo en su pestaña.
+  - `fan`: tres celulares que se abren en abanico en 3D al entrar (Strike tiene el flujo grabado en el celular en el del medio, `st-phone.mp4`).
+  - `duo`: un video de escritorio y un celular juntos; `clips`: videos chicos en grilla con su spec; `cards`: una pieza de UI arriba y una idea abajo; `split`: texto y producto lado a lado; `versions`: boceto → baja → alta; `scrub`: páginas largas que se desplazan dentro de su ventana mientras la sección queda fija; `quotes`; el design system sobre negro; el resultado que se enciende palabra por palabra y el próximo proyecto en grande.
+- **NDA** (`gate`): Confidentally muestra el hero y la puerta; el resto está en `#nda-content` y `case.js` vuelve a medir cuando se desbloquea.
+- **Movimiento reducido:** todo queda quieto y visible, las filas se deslizan a mano, la frase muestra sus tres líneas, las pestañas no avanzan solas y los videos muestran controles.
 
 ## Strike
 
-`_build/strike_page.py` arma el caso del challenge de Strike (ciberseguridad): un flujo guiado para crear un ejercicio de seguridad sobre varios assets, con la plantilla de la versión 3: el desafío y sus etapas, la frase, el flujo, las decisiones, la edición masiva, el prototipo con Strike Bot, el proceso, el celular, el design system y el resultado.
+`_build/strike_page.py` arma el caso del challenge de Strike (ciberseguridad): un flujo guiado para crear un ejercicio de seguridad sobre varios assets, con la plantilla de casos: el desafío y sus etapas, la frase, el flujo, las decisiones, la edición masiva, el prototipo con Strike Bot, el proceso, el celular (con el flujo grabado en el teléfono, `st-phone.mp4`), el design system y el resultado.
 
 - **Videos** (`assets/video/st-*.mp4`, H.264, sin audio): grabados del prototipo con Playwright (screencast de Chrome con `--force-device-scale-factor=2` y un cursor dibujado) y codificados con ffmpeg (CRF 20). `st-flow` es el happy path completo, `st-m-bulk` la edición masiva y `st-m-bot` Strike Bot con su tour. Cada uno en `-hd.mp4` (2880 px) y normal (1440 px). `site.js` los reproduce solo mientras se ven.
 - Pantallas del prototipo (`s-*.webp`): capturadas a 2x del prototipo en React (`JulianGerardi/Strike-Challenge`, publicado en `juliangerardi.github.io/Strike-Challenge/`), recorriendo el happy path completo con Playwright; las de celular (`s-m-*.webp`) a 390 px.
@@ -110,7 +109,7 @@ El cursor es un cuadrado blanco con `mix-blend-mode: difference`: invierte lo qu
 
 ## Casos
 
-Cada caso tiene una barra con breadcrumbs (Inicio / Trabajos / Proyecto), el número de proyecto, flechas a anterior y siguiente, y una línea de progreso de lectura. La portada usa una pantalla que no se repite en el resto del caso.
+Cada caso tiene una barra con breadcrumbs (Inicio / Trabajos / Proyecto), el número de proyecto, flechas a anterior y siguiente, y una línea de progreso de lectura. Al final, el próximo proyecto en grande y los demás.
 
 ## CV y asistente
 
@@ -126,8 +125,10 @@ python3 portfolio/_build/build.py
 - `_build/common.py`: head, menú, breadcrumbs, agente, pie, mockups, portadas y tiras de trabajos.
 - `_build/index_page.py`: la home (intro, banner, about).
 - `_build/experience.py`: la experiencia tal cual el CV; cada rol se despliega con sus logros, el lugar y la modalidad.
+- `_build/cs.py`: la plantilla de los casos.
 - `_build/cases_page.py`: Confidentally, Confidentally UI y GRILL.
 - `_build/mercado_page.py`: Mercado Play.
+- `_build/strike_page.py`: Strike.
 
 Los colores de marca de cada portada están en `assets/site.css` (`--dental-*`, `--ds-*`, `--grill-*`, `--mp-*`).
 

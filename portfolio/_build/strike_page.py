@@ -68,8 +68,8 @@ b += cs.say([("With three assets, one by one works.", "Con tres activos, uno por
 b += cs.section("flow", cs.head_(2, ("The flow", "El flujo"), ("Five stages, one stepper.", "Cinco etapas, un stepper."),
                                  ("The stepper keeps the whole flow in sight: where you are and what’s left. <b>The happy path runs in under 40 seconds.</b>",
                                   "El stepper mantiene todo el flujo a la vista: dónde estás y qué falta. <b>El happy path corre en menos de 40 segundos.</b>"), "cs-wrap")
-                + '<div class="cs-wrap">' + cs.panel(cs.win(cs.vid(p, "st-flow", 2880, 1800, "The prototype, from the list of exercises to a new one", "El prototipo, del listado de ejercicios a uno nuevo"),
-                                                           1440, T("Strike · Exercises", "Strike · Ejercicios"), "cs-show__win"), "tint", "cs-show", ' data-cs="expand"') + '</div>',
+                + cs.show(p, "st-flow", "The prototype, from the list of exercises to a new one", "El prototipo, del listado de ejercicios a uno nuevo",
+                          T("Strike · Exercises", "Strike · Ejercicios")),
                 "", ("The flow", "El flujo"))
 
 # ---------- 03 decisions ----------
@@ -97,8 +97,8 @@ b += cs.section("decisions", cs.head_(3, ("Decisions", "Decisiones"), ("Decide o
 b += cs.section("bulk", cs.head_(4, ("Bulk edit", "Edición masiva"), ("Many assets, one change.", "Muchos activos, un solo cambio."),
                                  ("<b>Keep, apply new or reset</b>, field by field. The confirmation lists what will change, and a toast closes the loop.",
                                   "<b>Mantener, aplicar nuevo o volver al valor</b>, campo por campo. La confirmación lista lo que cambia y un aviso cierra el circuito."), "cs-wrap")
-                + '<div class="cs-wrap">' + cs.panel(cs.win(cs.vid(p, "st-m-bulk", 2880, 1800, "Bulk edit: keep, apply new or reset, then confirm", "Edición masiva: mantener, aplicar nuevo o volver al valor, y confirmar"),
-                                                           1440, T("Strike · Configure assets", "Strike · Configurar activos"), "cs-show__win"), "violet", "cs-show", ' data-cs="expand"') + '</div>',
+                + cs.show(p, "st-m-bulk", "Bulk edit: keep, apply new or reset, then confirm", "Edición masiva: mantener, aplicar nuevo o volver al valor, y confirmar",
+                          T("Strike · Configure assets", "Strike · Configurar activos"), "violet"),
                 "", ("Bulk edit", "Edición masiva"))
 
 # ---------- 05 the prototype: text on one side, the bot on the other ----------
@@ -127,11 +127,11 @@ b += cs.section("process", cs.head_(6, ("Process", "Proceso"), ("From a sketch t
 b += cs.section("phone", cs.head_(7, ("On the phone", "En el celular"), ("The same flow, in a pocket.", "El mismo flujo, en el bolsillo."),
                                   ("Tables keep their columns and scroll sideways; <b>drawers and dialogs fill the screen</b>.",
                                    "Las tablas mantienen sus columnas y se desplazan de costado; <b>paneles y diálogos ocupan la pantalla</b>."), "cs-wrap")
-                + '<div class="cs-wrap">' + cs.panel(
-                    cs.phone(p, "s-m-list", "Exercise list on a phone", "Listado de ejercicios en el celular", speed=0.05)
-                    + cs.phone(p, "s-m-bulk", "Bulk edit on a phone", "Edición masiva en el celular", "is-up", speed=-0.08)
-                    + cs.phone(p, "s-m-review", "Review on a phone", "Revisión en el celular", speed=0.1),
-                    "tint", "cs-phones", ' data-cs="float"') + '</div>',
+                + cs.fan(cs.phone(p, "", "", "", "cs-fan__c", video=("st-phone", "The whole flow on a phone, from the list to a new exercise", "Todo el flujo en el celular, del listado a un ejercicio nuevo")),
+                         cs.phone(p, "s-m-list", "Exercise list on a phone", "Listado de ejercicios en el celular", "cs-fan__l"),
+                         cs.phone(p, "s-m-review", "Review on a phone", "Revisión en el celular", "cs-fan__r"),
+                         cs.note("tables scroll sideways", "las tablas se deslizan", "cs-fan__n1 cs-note--right")
+                         + cs.note("sheets fill the screen", "las hojas ocupan la pantalla", "cs-fan__n2")),
                 "", ("On the phone", "En el celular"))
 
 # ---------- 08 design system: the pieces, on dark ----------
