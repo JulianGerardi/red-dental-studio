@@ -95,7 +95,7 @@ const DEGRADE = 'linear-gradient(100deg,#ffffff 0px,#ffffff 280px,#e8eef8 380px,
 function cabecera(remitente: Remitente): string {
   const contenido = remitente === 'clinica'
     // Logo de la clínica: PNG de 88 px de alto (se ve a 44) y hasta 480 de ancho (240). Si no carga, el alt muestra su nombre.
-    ? `<img src="{{practice_logo_url}}" height="44" alt="{{practice_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:${COLOR.tinta};">`
+    ? `<img src="{{account_logo_url}}" height="44" alt="{{account_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:${COLOR.tinta};">`
     : `<img src="{{assets_url}}/confidentally-logo.png" width="150" height="48" alt="Confidentally" style="display:block;border:0;width:150px;height:auto;">`
   return `<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;background-image:${DEGRADE};padding:28px 40px;">${contenido}</td></tr>`
 }
@@ -107,14 +107,14 @@ const LEGALES = `<p style="margin:0;font-size:12px;line-height:18px;"><a href="{
    Confidentally, el copyright y su dirección. */
 function pie(remitente: Remitente): string {
   const contenido = remitente === 'clinica'
-    ? `<p style="margin:0 0 4px;${PIE_TEXTO}">{{practice_name}}</p>
-<p style="margin:0 0 8px;${PIE_TEXTO}">{{practice_address}}</p>
+    ? `<p style="margin:0 0 4px;${PIE_TEXTO}">{{account_name}}</p>
+<p style="margin:0 0 8px;${PIE_TEXTO}">{{account_address}}</p>
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 4px;"><tr>
 <td style="${PIE_TEXTO}">Powered by&nbsp;</td>
 <td style="padding:0 3px 0 2px;"><img src="{{assets_url}}/confidentally-mark.png" width="12" height="14" alt="" style="display:block;border:0;width:12px;height:14px;"></td>
 <td style="${PIE_TEXTO}">Confidentally</td>
 </tr></table>
-<p style="margin:0 0 8px;${PIE_TEXTO}">${enlace('mailto:{{practice_email}}', '{{practice_email}}')}<span>&nbsp;&middot;&nbsp;</span>${enlace('tel:{{practice_phone}}', '{{practice_phone}}')}</p>`
+<p style="margin:0 0 8px;${PIE_TEXTO}">${enlace('mailto:{{account_email}}', '{{account_email}}')}<span>&nbsp;&middot;&nbsp;</span>${enlace('tel:{{account_phone}}', '{{account_phone}}')}</p>`
     : `<p style="margin:0 0 4px;${PIE_TEXTO}">&copy; {{year}} Confidentally. All rights reserved.</p>
 <p style="margin:0 0 8px;${PIE_TEXTO}">{{company_address}}</p>`
   return `<tr><td align="center" class="px" bgcolor="${COLOR.caja}" style="background:${COLOR.caja};border-top:1px solid ${COLOR.linea};padding:28px 40px;font-family:${FUENTE};">

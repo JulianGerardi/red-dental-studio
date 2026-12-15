@@ -201,10 +201,20 @@ Documento: [figma/modulos/dashboard.md](figma/modulos/dashboard.md)
 
 ## emails
 
-Documento: [figma/modulos/emails.md](figma/modulos/emails.md). No hay un epic de mails: cada historia vive en el epic
-de su módulo.
+Documento: [figma/modulos/emails.md](figma/modulos/emails.md). Desde el 2026-12-11 hay un epic de mails,
+[CON-4272](https://confidetally.atlassian.net/browse/CON-4272) (*Emails*), con una historia por mail (la plantilla, su
+subject, preheader, cuerpo y variables); el título de cada historia es el nombre del mail. Las demás historias viven en
+el epic de su módulo.
 
-**Historias**
+**Historias de los mails (CON-4272)**
+
+- CON-4273 Clinic account created · CON-4274 Appointment proposed · CON-4275 Appointment scheduled · CON-4276 Appointment
+  confirmed · CON-4277 Appointment rescheduled (scheduled) · CON-4278 Appointment rescheduled (proposed) · CON-4279
+  Appointment canceled · CON-4280 Treatment plan ready · CON-4281 Document ready to sign · CON-4282 Patient account
+  created · CON-4283 Employee account created · CON-4284 Subscription suspended · CON-4285 Subscription canceled ·
+  CON-4286 Subscription expired · CON-4287 Guardian account created · CON-4288 Guardian access granted
+
+**Historias de la app que los disparan**
 
 - [CON-3325](https://confidetally.atlassian.net/browse/CON-3325) [Manager] Account Onboarding Email · epic CON-895
 - [CON-3451](https://confidetally.atlassian.net/browse/CON-3451) Re enviar email de onboarding · epic CON-895

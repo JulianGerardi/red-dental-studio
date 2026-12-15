@@ -5,16 +5,16 @@ import { expect } from 'e2e'
 
 test('Elegir un mail muestra su asunto, de dónde sale el texto y sus variables', async ({ app, screen }) => {
   await app.open('/emails/')
-  await expect(screen.getByRole('heading', /Your clinic account is ready$/)).toBeVisible()
+  await expect(screen.getByRole('heading', /Your Confidentally account has been created$/)).toBeVisible()
 
   await screen.getByRole('link', 'Appointment canceled').tap()
   await expect(screen.getByRole('heading', /Your appointment has been canceled$/)).toBeVisible()
-  await expect(screen.getByText(/^From the Figma$/)).toBeVisible()
+  await expect(screen.getByText(/^Reviewed in Jira$/)).toBeVisible()
+  await expect(screen.getByRole('link', 'CON-4279')).toBeVisible()
   await expect(screen.getByText(/^\{\{appointment_date\}\}$/)).toBeVisible()
 
-  await screen.getByRole('link', /^Treatment plan ready/).tap()
-  await expect(screen.getByText(/^Proposal · pending approval$/)).toBeVisible()
-  await expect(screen.getByText(/^\{\{portal_link\}\}$/)).toBeVisible()
+  await screen.getByRole('link', /^Subscription canceled/).tap()
+  await expect(screen.getByText(/^\{\{cancellation_date\}\}$/)).toBeVisible()
 })
 
 test('La vista previa cambia entre escritorio y celular, y entre datos de ejemplo y variables', async ({ app, screen }) => {
@@ -33,7 +33,7 @@ test('En los mails de la clínica se prueba el logo de ejemplo en otros colores'
   const azul = screen.getByRole('button', 'Blue logo')
   await azul.tap()
   await expect(azul).toHaveAttribute('aria-pressed', 'true')
-  await screen.getByRole('link', 'Clinic account ready').tap()
+  await screen.getByRole('link', 'Clinic account created').tap()
   await expect(screen.getByRole('button', 'Blue logo')).not.toBeVisible()
 })
 

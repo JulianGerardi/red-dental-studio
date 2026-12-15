@@ -25,7 +25,7 @@ const LOGOS = [
   { id: 'black', nombre: 'Black', color: '#18181b' },
 ] as const
 type Logo = (typeof LOGOS)[number]['id']
-const imagenes = (logo: Logo) => ({ assets_url: ASSETS, practice_logo_url: `${ASSETS}/sample-practice-logo-${logo}.png` })
+const imagenes = (logo: Logo) => ({ assets_url: ASSETS, account_logo_url: `${ASSETS}/sample-practice-logo-${logo}.png` })
 const CATEGORIAS = [...new Set(MAILS.map((m) => m.categoria))]
 const JIRA = 'https://confidetally.atlassian.net/browse/'
 
@@ -89,8 +89,7 @@ export default function Emails() {
                     m.id === mail.id ? 'bg-dash-count-bg font-semibold text-dash-blue' : 'text-ink-soft hover:bg-surface-muted',
                   )}
                 >
-                  <span className="min-w-0 flex-1 truncate">{m.nombre}</span>
-                  {m.origen === 'propuesta' && <Pill tone="warning" size="sm">Proposal</Pill>}
+                  <span className="min-w-0 flex-1">{m.nombre}</span>
                 </a>
               ))}
             </div>
@@ -145,19 +144,15 @@ function FichaMail({ mail }: { mail: Mail }) {
   const filas: [string, React.ReactNode][] = [
     ['Sent when', mail.disparador],
     ['To', mail.destinatario],
-    ['From', mail.remitente === 'clinica' ? 'The clinic ({{practice_name}})' : 'Confidentally'],
+    ['From', mail.remitente === 'clinica' ? 'The clinic ({{account_name}})' : 'Confidentally'],
     ['Preheader', mail.preheader],
-    ['Jira', mail.jira.length
-      ? <span className="flex flex-wrap gap-x-2">{mail.jira.map((k) => <a key={k} href={JIRA + k} target="_blank" rel="noreferrer" className="text-dash-blue hover:underline">{k}</a>)}</span>
-      : <span className="text-ink-muted">No story yet</span>],
+    ['Jira', <span key="jira" className="flex flex-wrap gap-x-2">{[mail.historia, ...mail.jira].map((k) => <a key={k} href={JIRA + k} target="_blank" rel="noreferrer" className="text-dash-blue hover:underline">{k}</a>)}</span>],
   ]
   return (
     <section className={cn(TARJETA_PANEL, 'p-5')} aria-label="Email details">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{mail.categoria}</p>
-        {mail.origen === 'propuesta'
-          ? <Pill tone="warning">Proposal · pending approval</Pill>
-          : <Pill tone="success">From the Figma</Pill>}
+        <Pill tone="success">Reviewed in Jira</Pill>
       </div>
       <h2 className="mt-1 text-base font-semibold text-ink">
         <span className="sr-only">Subject: </span>{mail.asunto}
@@ -169,12 +164,6 @@ function FichaMail({ mail }: { mail: Mail }) {
             <dd className="min-w-0 text-ink">{v}</dd>
           </div>
         ))}
-        {mail.completado && (
-          <>
-            <dt className="text-ink-muted">Not in the Figma</dt>
-            <dd className="text-ink">{mail.completado.join(' · ')}</dd>
-          </>
-        )}
       </dl>
       <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">Variables ({variables.length})</p>
       <ul className="flex flex-wrap gap-1.5">
@@ -221,7 +210,7 @@ function VistaMail({ marco: ref, mail, ancho, modo, logo }: {
   const html = useMemo(() => {
     const crudo = htmlDe(mail)
     const img = imagenes(logo)
-    return modo === 'sample' ? completar(crudo, { ...EJEMPLO, ...img }) : completar(crudo, img)
+    return modo === 'sample' ? completar(crudo, { ...EJEMPLO, ...mail.ejemplo, ...img }) : completar(crudo, img)
   }, [mail, modo, logo])
 
   const alCargar = () => {

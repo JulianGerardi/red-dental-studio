@@ -116,6 +116,11 @@ de la página aparte `/emails/`, no de la app. Tres cosas del proceso:
   tocar: el orden se corrió salteando esas dos secciones. Motores de la library corridos: 152 Pill y 19 Button, 0 instancias
   locales; otros 19 botones (fuera de la escala 28/32/36) quedaron como capas.
 
+2026-12-15 (mails, CON-4272): se recapturó **📧 Email** (`138:4`) con los nombres de las historias de Abril (19 pantallas, un lote).
+Se vació la página y se importó de nuevo; `html_to_figma` respondió bien, `ordenar` y `arreglar` con `use_figma` (0 pendientes),
+Roboto Mono en las chips. Los motores de la library no se corrieron. Ojo: `verMail` espera el título del iframe con el asunto
+completado con los datos de ejemplo.
+
 2026-11-26 (PDFs de la plataforma, CON-4115): la página **📄 PDFs** (`597:4`, entre 📧 Email y Scheduling) suma 4 flujos y 13
 pantallas: *Template & preview* (con datos de ejemplo, sin firmar y con variables) y los 10 documentos por categoría. Se
 capturan de la página aparte `/pdfs/`. Como en los mails, la hoja va en un iframe y `sinIframe` (`flujos/pdfs.mjs`) la

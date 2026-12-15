@@ -3,6 +3,21 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-15
+
+### Mails: nombres, textos y variables de las historias de Jira (CON-4272, CON-4273 a CON-4288)
+- **Fuente nueva:** las historias del epic CON-4272, revisadas por Abril. El título de cada historia es el nombre del mail
+  (p. ej. *Appointment proposed*, *Document ready to sign*, *Guardian account created*). Los **ids y las URLs
+  (`<id>.html`, `#<id>`) no cambian**.
+- **Para el backend:** las 16 plantillas de `public/emails/` se regeneraron con los asuntos, preheaders y cuerpos de las
+  historias. Variables nuevas: `{{first_name}}` (quien recibe), `{{account_name}}`, `{{account_logo_url}}`,
+  `{{account_address}}`, `{{account_email}}`, `{{account_phone}}`, `{{document_type}}`, `{{suspension_date}}`,
+  `{{cancellation_date}}`, `{{expiration_date}}`. **Dejar de usar:** `practice_*`, `patient_name` como saludo (sólo queda
+  en los dos de Guardian), `guardian_name`, `employee_name`, `account_owner_name`, `previous_appointment_date`,
+  `subscription_end_date` y `support_email`. Ningún mail lleva ya la nota "Questions? Contact…".
+- **Vista previa** (`/emails/`): etiqueta *Reviewed in Jira* y la historia del mail primero en la fila *Jira*;
+  `emails.json` suma `story`. Ver `modulos/emails.md` (2026-12-14).
+
 ## 2026-12-14
 
 ### Login con datos reales, ícono de acceso universal y tipo de imagen en Radiographic ([#402](https://github.com/JulianGerardi/red-dental-studio/pull/402))
