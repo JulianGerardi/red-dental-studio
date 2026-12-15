@@ -86,10 +86,6 @@ GRILL_MARK = '<span class="logo-grill">G</span>'
 MP_MARK = '<span class="logo-mp">' + ICO["gift"] + '</span>'
 STRIKE_MARK = '<span class="logo-strike">S</span>'
 STRIKE_URL = "juliangerardi.github.io/Strike-Challenge"
-BATECH_MARK = ('<svg class="logo-batech" viewBox="2 2 22 28" aria-hidden="true">'
-               '<path d="M12 4.4c5.6 2.6 9.2 7.6 9.2 13 0 6-4.6 10.6-11.2 11.2 2.9-2.7 4.3-6.5 4.1-10.7-.2-4.6-.9-9.1-2.1-13.5Z" fill="#2ba9e1"/>'
-               '<circle cx="7.3" cy="24.3" r="2.8" fill="#fff"/></svg>')
-
 
 def pipeline_mini(T):
     """Figma -> Claude Code -> Storybook -> developers, small enough for a card."""
@@ -109,11 +105,6 @@ def pipeline_mini(T):
 def brand_scene(p, kind, T, big=False):
     """The composition for each project (hero previews and case covers)."""
     lazy = not big
-    if kind == "batech":
-        return (f'<div class="bs bs--batech">'
-                f'<div class="bs__dev bs__dev--win">{browser(p, "b-eventos", 1200, 932, "app.batech.ai", dark=True, lazy=lazy, view="fit")}</div>'
-                f'{notif(ICO["cam"], "Batech AI", T("Cash drawer opened · Branch 12", "Apertura de caja · Sucursal 12"), T("now", "ahora"), "bs__nt bs__nt--a nt--dark")}'
-                f'</div>')
     if kind == "dental":
         return (f'<div class="bs bs--dental">'
                 f'<div class="bs__dev bs__dev--win">{browser(p, "cn-dashboard", 2000, 1250, "app.confidentally.com", lazy=lazy, view="fit")}</div>'

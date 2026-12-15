@@ -27,7 +27,6 @@ def V(name):
 
 
 PROJECTS = [  # order of the work index and of prev/next
-    ("batech.html", "Batech AI Platform"),
     ("confidentally.html", "Confidentally"),
     ("confidentally-ui.html", "Confidentally UI"),
     ("grill.html", "GRILL Empresas"),
@@ -194,7 +193,7 @@ def agent(p=""):
 def footer(p=""):
     w = f"{p}work/"
     cols = [
-        (T("Work", "Trabajos"), [(f"{w}batech.html", "Batech AI Platform"), (f"{w}confidentally.html", "Confidentally"),
+        (T("Work", "Trabajos"), [(f"{w}confidentally.html", "Confidentally"),
                                  (f"{w}confidentally-ui.html", "Confidentally UI"), (f"{w}grill.html", "GRILL Empresas"), (f"{w}strike.html", "Strike"), (f"{w}mercado-play.html", "Mercado Play")]),
         (T("Site", "Sitio"), [(f"{p}index.html#work", T("Selected work", "Trabajos")), (f"{p}index.html#process", T("Process", "Proceso")),
                               (f"{p}index.html#experience", T("Experience", "Experiencia")), (f"{p}index.html#about", T("About", "Sobre mí")), (f"{p}index.html#contact", T("Contact", "Contacto"))]),
@@ -337,16 +336,6 @@ def tile_card(p, cls, name, w, h, k):
     return f'<span class="tile tile--{cls}" style="--k:{k}"><span class="tile__obj tile__card" style="width:{wf}%">{screen(p, name, w, h)}</span></span>'
 
 
-def tiles_batech(p):
-    return "".join([
-        tile_screen(p, "batech", "b-dashboard", 1200, 857, 0, True),
-        tile_screen(p, "batech", "b-eventos", 1200, 932, 1, True),
-        tile_screen(p, "batech", "b-geocerca", 1200, 1233, 2, True),
-        tile_screen(p, "batech", "b-resultado", 1200, 1021, 3, True),
-        tile_screen(p, "batech", "b-ai", 1200, 857, 4, True),
-    ])
-
-
 def tiles_dental(p):
     return "".join([
         tile_screen(p, "dental", "cn-dashboard", 2000, 1250, 0),
@@ -475,7 +464,7 @@ def pair(a, b):
     return f'<div class="pair">{a}{b}</div>'
 
 
-# ---------- UI kit: each component with its states (Mercado Play, Confidentally, Batech) ----------
+# ---------- UI kit: each component with its states (Mercado Play) ----------
 def _plain(html):
     """The English text of a label, without tags (for alt text)."""
     return re.sub(r"<[^>]+>", "", re.sub(r'<span lang="es">.*?</span>', "", html)).strip()

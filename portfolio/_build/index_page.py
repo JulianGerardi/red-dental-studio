@@ -26,27 +26,23 @@ steps = "".join(f"""      <li class="step" data-reveal style="--k:{i}"><span cla
 tools = "".join(f'<span class="badge">{t}</span>' for t in ["Figma", "Claude", "Claude Code", "Storybook", "Gemini", "Midjourney", "Freepik Spaces", "Photoshop", "Illustrator", "InDesign"])
 
 work = "".join([
-    wl_item(p, 1, "work/batech.html", "Batech AI Platform", T("AI · Computer vision · Dashboard", "IA · Visión artificial · Dashboard"), "2022–26", tiles_batech(p),
-            T("Computer-vision analytics for retail branches: camera events, geofences drawn on live video, operational times and an AI assistant for every store.",
-              "Analítica con visión artificial para sucursales: eventos de cámaras, geocercas dibujadas sobre el video, tiempos operativos y un asistente de IA para cada tienda."),
-            T("Lead UX/UI — research, flows, UI, design system", "Lead UX/UI — research, flujos, UI, design system")),
-    wl_item(p, 2, "work/confidentally.html", "Confidentally", T("SaaS · Healthcare · Prototype", "SaaS · Salud · Prototipo"), "2026", tiles_dental(p),
+    wl_item(p, 1, "work/confidentally.html", "Confidentally", T("SaaS · Healthcare · Prototype", "SaaS · Salud · Prototipo"), "2026", tiles_dental(p),
             T("Redesign of a dental practice platform, from the front desk to the dental chair, rebuilt as a working prototype on mock data.",
               "Rediseño de una plataforma para clínicas dentales, de la recepción al sillón, reconstruida como prototipo funcional con datos de prueba."),
             T("Lead product designer — audit, UX, UI, coded prototype", "Lead product designer — auditoría, UX, UI, prototipo en código"), nda=True),
-    wl_item(p, 3, "work/confidentally-ui.html", "Confidentally UI", T("Design system · AI builder", "Design system · Builder con IA"), "2026", tiles_ds(p),
+    wl_item(p, 2, "work/confidentally-ui.html", "Confidentally UI", T("Design system · AI builder", "Design system · Builder con IA"), "2026", tiles_ds(p),
             T("A living design system that reads the app’s own code, with a search that understands Spanish and a Builder that assembles screens with AI.",
               "Un design system vivo que lee el código de la app, con un buscador que entiende español y un Builder que arma pantallas con IA."),
             T("Design system lead — tokens, docs site, audit scripts, builder", "Design system lead — tokens, sitio de documentación, auditoría, builder")),
-    wl_item(p, 4, "work/grill.html", "GRILL Empresas", T("Food service · Mobile · Two apps", "Gastronomía · Mobile · Dos apps"), "2026", tiles_grill(p),
+    wl_item(p, 3, "work/grill.html", "GRILL Empresas", T("Food service · Mobile · Two apps", "Gastronomía · Mobile · Dos apps"), "2026", tiles_grill(p),
             T("Corporate lunch ordering for a kitchen in Mercedes: employees pick the day’s meal on their phone, the kitchen runs tickets, labels and delivery.",
               "Pedidos de almuerzo para empresas de una cocina en Mercedes: los empleados eligen la vianda desde el celular y la cocina maneja comandas, etiquetas y reparto."),
             T("Product design — flows, UI, working prototype", "Diseño de producto — flujos, UI, prototipo funcional")),
-    wl_item(p, 5, "work/strike.html", "Strike", T("Cybersecurity · UX/UI challenge", "Ciberseguridad · Challenge UX/UI"), "2026", tiles_strike(p),
+    wl_item(p, 4, "work/strike.html", "Strike", T("Cybersecurity · UX/UI challenge", "Ciberseguridad · Challenge UX/UI"), "2026", tiles_strike(p),
             T("A UX/UI challenge for Strike: one guided flow to create a security exercise across many assets, with shared settings, exceptions per asset and a prototype that guides you through it.",
               "Un challenge UX/UI para Strike: un flujo guiado para crear un ejercicio de seguridad sobre varios assets, con configuración compartida, excepciones por asset y un prototipo que te guía."),
             T("Analysis, flows, wireframes, UI, design system, prototype", "Análisis, flujos, wireframes, UI, design system, prototipo")),
-    wl_item(p, 6, "work/mercado-play.html", "Mercado Play", T("Streaming · UX/UI challenge", "Streaming · Challenge UX/UI"), "2026", tiles_mp(p),
+    wl_item(p, 5, "work/mercado-play.html", "Mercado Play", T("Streaming · UX/UI challenge", "Streaming · Challenge UX/UI"), "2026", tiles_mp(p),
             T("A UX/UI challenge for Mercado Libre’s free streaming service: social recommendations that reward people with points when a friend watches what they shared.",
               "Un challenge UX/UI para el streaming gratuito de Mercado Libre: recomendaciones sociales que suman puntos cuando un amigo ve lo que compartiste."),
             T("Research, benchmarking, UX, UI, prototype", "Research, benchmarking, UX, UI, prototipo")),
@@ -63,10 +59,10 @@ LOADER = f"""<div class="loader" aria-hidden="true">
 """
 
 HOT = {
-    "batech": ("work/batech.html", "t-b-ai", "Batech AI Platform", ("AI video analytics for retail", "Analítica de video con IA para retail"), "2022–26", "batech"),
     "dental": ("work/confidentally.html", "t-cn-dashboard", "Confidentally", ("Dental platform, rebuilt as a working prototype", "Plataforma dental, reconstruida como prototipo funcional"), "2026 · NDA", "dental"),
     "ds": ("work/confidentally-ui.html", "t-ds-welcome", "Confidentally UI", ("A living design system with an AI Builder", "Un design system vivo con un Builder con IA"), "2026", "ds"),
     "grill": ("work/grill.html", "t-g-emp-app", "GRILL Empresas", ("Two connected apps, from order to delivery", "Dos apps conectadas, del pedido al reparto"), "2026", "grill"),
+    "strike": ("work/strike.html", "", "Strike", ("A guided flow with an assistant that explains it", "Un flujo guiado con un asistente que lo explica"), "2026", "strike"),
     "mp": ("work/mercado-play.html", "t-mp-home", "Mercado Play", ("Social recommendations for streaming", "Recomendaciones sociales para streaming"), "2026", "mp"),
 }
 
@@ -98,8 +94,8 @@ page = head("Julián Gerardi · Senior Product Designer", "Julián Gerardi · Se
       <div class="hero-card__mesh" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i><i class="m5"></i><i class="m-spot"></i></div>
       <div class="hero-card__body">
         <p class="hero-card__hi rise" style="--d:.15s">{T("Hey, I’m Julián", "Hey, soy Julián")}</p>
-        <h1 class="hero-card__title split">{T(f"Fewer standalone screens. More {hot('grill', 'end-to-end products')}, living {hot('ds', 'design systems')} and {hot('batech', 'AI')} {hot('dental', 'prototypes')} {hot('mp', 'people actually use')}.",
-                                              f"Menos pantallas sueltas. Más {hot('grill', 'productos de punta a punta')}, {hot('ds', 'design systems')} vivos y {hot('dental', 'prototipos')} con {hot('batech', 'IA')} {hot('mp', 'que la gente usa')}.")}</h1>
+        <h1 class="hero-card__title split">{T(f"Fewer standalone screens. More {hot('grill', 'end-to-end products')}, living {hot('ds', 'design systems')} and {hot('strike', 'AI')} {hot('dental', 'prototypes')} {hot('mp', 'people actually use')}.",
+                                              f"Menos pantallas sueltas. Más {hot('grill', 'productos de punta a punta')}, {hot('ds', 'design systems')} vivos y {hot('dental', 'prototipos')} con {hot('strike', 'IA')} {hot('mp', 'que la gente usa')}.")}</h1>
       </div>
       <div class="hot-cards" aria-hidden="true">{HOT_CARDS}</div>
       <div class="hero-card__foot">

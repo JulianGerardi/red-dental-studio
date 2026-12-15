@@ -23,7 +23,6 @@
 
   var EMAIL = 'juliangerardi266@gmail.com';
   var LINKS = {
-    batech: { en: 'Batech case study', es: 'Caso Batech', href: base + 'work/batech.html' },
     confidentally: { en: 'Confidentally case study', es: 'Caso Confidentally', href: base + 'work/confidentally.html' },
     'confidentally-ui': { en: 'Confidentally UI case study', es: 'Caso Confidentally UI', href: base + 'work/confidentally-ui.html' },
     grill: { en: 'GRILL case study', es: 'Caso GRILL', href: base + 'work/grill.html' },
@@ -42,7 +41,7 @@
   var INTENTS = [
     { id: 'batech', re: /(batech|video|c[aá]mara|camera|retail|geocerca|geofence|visi[oó]n artificial|computer vision)/i,
       en: 'At Batech (2022–2026) Julián led the design of an AI video analytics platform for retail: cameras become events, alerts and reports, geofences are drawn on live video, a six-step flow sets up an analysis, and every store has an AI assistant. He also built the Figma design system and led the design team to 10% faster delivery.',
-      es: 'En Batech (2022–2026) Julián lideró el diseño de una plataforma de análisis de video con IA para retail: las cámaras se convierten en eventos, alertas y reportes, las geocercas se dibujan sobre el video, un flujo de seis pasos configura cada análisis y cada tienda tiene un asistente de IA. También armó el design system en Figma y llevó al equipo a entregas un 10% más rápidas.', links: ['batech'] },
+      es: 'En Batech (2022–2026) Julián lideró el diseño de una plataforma de análisis de video con IA para retail: las cámaras se convierten en eventos, alertas y reportes, las geocercas se dibujan sobre el video, un flujo de seis pasos configura cada análisis y cada tienda tiene un asistente de IA. También armó el design system en Figma y llevó al equipo a entregas un 10% más rápidas.', links: ['experience'] },
     { id: 'ds', re: /(design system|storybook|builder|componente|component|token|confidentally ui|sistema de dise|handoff|hand-off)/i,
       en: 'Confidentally UI is the design system Julián took from Figma to code: the tokens and components designed in Figma went through Claude Code into React and Storybook, so developers take each piece straight from there. It documents 139 pieces with 481 live examples, flags when the code drifts, and has a Builder: you describe a screen in words and the AI assembles it with the system’s real components.',
       es: 'Confidentally UI es el design system que Julián llevó de Figma al código: los tokens y componentes diseñados en Figma pasaron con Claude Code a React y a Storybook, y los devs toman cada pieza directamente de ahí. Documenta 139 piezas con 481 ejemplos en vivo, avisa cuando el código se desvía y tiene un Builder: describís una pantalla con palabras y la IA la arma con los componentes reales del sistema.', links: ['confidentally-ui'] },
@@ -97,8 +96,8 @@
       en: 'He lives in Mercedes, Buenos Aires, Argentina (GMT-3) and works remotely with teams in the Americas and Europe.',
       es: 'Vive en Mercedes, Buenos Aires, Argentina (GMT-3) y trabaja en remoto con equipos de América y Europa.', links: ['contact'] },
     { id: 'projects', re: /(project|proyecto|portfolio|work|trabajos|casos|case)/i,
-      en: 'There are six case studies: Batech AI Platform, Confidentally (under NDA), Confidentally UI, GRILL Empresas, Strike and Mercado Play. Which one should I tell you about?',
-      es: 'Hay seis casos: Batech AI Platform, Confidentally (bajo NDA), Confidentally UI, GRILL Empresas, Strike y Mercado Play. ¿De cuál te cuento?', links: ['work'] },
+      en: 'There are five case studies: Confidentally (under NDA), Confidentally UI, GRILL Empresas, Strike and Mercado Play. Which one should I tell you about?',
+      es: 'Hay cinco casos: Confidentally (bajo NDA), Confidentally UI, GRILL Empresas, Strike y Mercado Play. ¿De cuál te cuento?', links: ['work'] },
     { id: 'about', re: /(who|quién|quien|about him|sobre él|sobre el|perfil|profile|summary|resum|what does he do|qué hace|que hace|present)/i,
       en: 'Julián Gerardi is a Senior Product Designer and Lead UX/UI designer from Mercedes, Buenos Aires. For 8+ years he has designed SaaS products, brands and visual systems for teams in the US, Mexico, Ireland and Argentina: user research, flows, design systems and high-fidelity UI, working with developers, stakeholders and CEOs, and using Claude Code to turn ideas into working prototypes.',
       es: 'Julián Gerardi es Senior Product Designer y Lead UX/UI de Mercedes, Buenos Aires. Hace más de 8 años diseña productos SaaS, marcas y sistemas visuales para equipos de EE. UU., México, Irlanda y Argentina: research con usuarios, flujos, design systems y UI de alta fidelidad, trabajando con devs, stakeholders y CEOs, y con Claude Code para convertir ideas en prototipos funcionales.', links: ['work', 'cv'] },
@@ -167,7 +166,6 @@
   /* ---------- The website as the knowledge base ---------- */
   var PAGES = [
     { file: 'index.html', en: 'Home', es: 'Inicio' },
-    { file: 'work/batech.html', en: 'Batech AI Platform', es: 'Batech AI Platform' },
     { file: 'work/confidentally.html', en: 'Confidentally', es: 'Confidentally' },
     { file: 'work/confidentally-ui.html', en: 'Confidentally UI', es: 'Confidentally UI' },
     { file: 'work/grill.html', en: 'GRILL Empresas', es: 'GRILL Empresas' },
@@ -342,8 +340,8 @@
 
   /* ---------- Chips and welcome ---------- */
   var CHIPS = {
-    en: ['Who is Julián?', 'How does he work with devs?', 'How does he use AI?', 'Tell me about Batech', 'Is he available?', 'Download CV'],
-    es: ['¿Quién es Julián?', '¿Cómo trabaja con los devs?', '¿Cómo usa la IA?', 'Contame de Batech', '¿Está disponible?', 'Descargar CV']
+    en: ['Who is Julián?', 'How does he work with devs?', 'How does he use AI?', 'Tell me about Strike', 'Is he available?', 'Download CV'],
+    es: ['¿Quién es Julián?', '¿Cómo trabaja con los devs?', '¿Cómo usa la IA?', 'Contame de Strike', '¿Está disponible?', 'Descargar CV']
   };
   function renderChips() {
     chipsEl.textContent = '';
