@@ -4,7 +4,7 @@ Confidentally is under NDA: only the dashboard, the patient dashboard, schedulin
 the way into Clinical Mode are shown, on invented data, and never a link to the live app.
 """
 from common import T, EMAIL
-from builder_ui import pipeline, builder
+from builder_ui import builder, I
 import cs
 import os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -169,10 +169,57 @@ b += cs.say([("Titles at 20, 24 and 36 px.", "Títulos de 20, 24 y 36 px."),
              ("One answer, read from the code.", "Una respuesta, leída del código.")],
             [("20 px", "20 px"), ("24 px", "24 px"), ("36 px", "36 px"), ("#0056ef", "#0056ef"), ("#1d56bc", "#1d56bc")])
 
+SW = "".join(f'<i class="cs-sw" style="background:{c}"></i>' for c in ("#1d56bc", "#16a34a", "#f59e0b", "#18181b"))
+flow_cards = (
+    '<svg class="cs-flow__wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+    '<path data-at="1" d="M22 20 C 34 20, 40 28, 54 28"/><path data-at="2" d="M54 28 C 56 46, 34 48, 28 62"/>'
+    '<path data-at="3" d="M28 62 C 44 70, 56 62, 72 58"/><path data-at="4" d="M72 58 C 84 52, 90 34, 86 16"/></svg>'
+    # 1 · the Figma file
+    f'<div class="cs-fc cs-fc--figma" data-at="0"><div class="cs-fc__h"><span class="cs-fc__ic">{I["comp"]}</span>{T("Figma file", "Archivo de Figma")}<small>{T("the source", "la fuente")}</small></div>'
+    f'<div class="cs-fc__row"><b>Variables</b><span>{T("Colour, type, radius", "Color, tipografía, radios")}</span><em>{SW}</em></div>'
+    f'<div class="cs-fc__row"><b>Components</b><span>{T("Buttons, fields, cards", "Botones, campos, tarjetas")}</span>'
+    f'<em><i class="cs-mini" style="background:#1d56bc;color:#fff">Primary</i><i class="cs-mini" style="box-shadow:inset 0 0 0 1px #d4d4d8">Cancel</i></em></div>'
+    f'<div class="cs-fc__row"><b>Styles</b><span>{T("Text and effects", "Textos y efectos")}</span><em style="font:600 20px/1 var(--font-sans)">Aa</em></div></div>'
+    # 2 · Claude Code reads both
+    f'<div class="cs-fc cs-fc--claude" data-at="1"><div class="cs-fc__h"><span class="cs-fc__ic">{I["spark"]}</span>Claude Code<small>{T("reads both", "lee los dos")}</small></div>'
+    f'<pre class="cs-fc__term"><span class="p">›</span> {T("Compare the Figma file with src/components", "Compará el Figma con src/components")}\n'
+    f'<span class="ok">✓</span> {T("139 components, named as in Figma", "139 componentes, con los nombres de Figma")}\n'
+    f'<span class="ar">→</span> Button: {T("5 variants · 28, 32, 36 px", "5 variantes · 28, 32, 36 px")}</pre>'
+    f'<span class="cs-fc__pill">human in the loop · {T("I review every decision", "reviso cada decisión")}</span></div>'
+    # 3 · the real code of the button
+    '<div class="cs-fc cs-fc--code" data-at="2"><div class="cs-fc__h"><span class="cs-fc__ic">&lt;/&gt;</span>React + Tailwind<small>src/components/ui/button.tsx</small></div>'
+    '<pre class="cs-fc__code"><span class="k">export const</span> <span class="n">BUTTON_VARIANTS</span> = {\n'
+    "  primary: <span class=\"s\">'bg-dash-blue text-white …'</span>,\n"
+    "  secondary: <span class=\"s\">'border border-line bg-white …'</span>,\n"
+    "  ghost: <span class=\"s\">'text-ink-soft …'</span>,\n"
+    "  link: <span class=\"s\">'text-dash-blue …'</span>,\n"
+    "  destructive: <span class=\"s\">'bg-dash-bad-fg …'</span>,\n}\n"
+    '<span class="k">export const</span> <span class="n">BUTTON_SIZES</span> = {\n'
+    "  sm: <span class=\"s\">'h-7 …'</span>,  <span class=\"c\">// 28 px</span>\n"
+    "  md: <span class=\"s\">'h-8 …'</span>,  <span class=\"c\">// 32 px</span>\n"
+    "  lg: <span class=\"s\">'h-9 …'</span>,  <span class=\"c\">// 36 px</span>\n}</pre></div>"
+    # 4 · Storybook documents it
+    + '<div class="cs-fc cs-fc--sb" data-at="3">' + cs.win(shot("ds-buttons", 1600, 1000, "Buttons documentation page in Storybook", "Página de botones en Storybook"), 800, "Confidentally UI · Storybook") + '</div>'
+    # 5 · who takes it from there
+    + f'<div class="cs-fc cs-fc--use" data-at="4">'
+    f'<div class="cs-use"><span class="cs-fc__ic" style="background:#1f8a6a">{I["users"]}</span><b>{T("Developers", "Devs")}</b><span>{T("take each piece", "toman cada pieza")}</span></div>'
+    f'<div class="cs-use"><span class="cs-fc__ic" style="background:#1d56bc">{I["box"]}</span><b>App</b><span>{T("50+ screens", "50+ pantallas")}</span></div>'
+    f'<div class="cs-use"><span class="cs-fc__ic" style="background:#5b45e0">{I["spark"]}</span><b>{T("AI Builder", "Builder con IA")}</b><span>{T("new screens", "pantallas nuevas")}</span></div>'
+    f'<span class="cs-fc__ci">{T("Audit in CI flags drift", "La auditoría en CI avisa desvíos")}</span></div>')
 b += cs.section("pipeline", cs.head_(2, ("How it’s made", "Cómo se hizo"), ("From Figma to Storybook, through Claude Code.", "De Figma a Storybook, pasando por Claude Code."),
                                      ("Storybook imports the same components the app uses, so <b>when the code changes, the documentation changes with it</b>.",
                                       "Storybook importa los mismos componentes que usa la app, así que <b>cuando cambia el código, cambia la documentación</b>."), "cs-wrap")
-                + pipeline("From Figma to Storybook, through Claude Code.", "De Figma a Storybook, pasando por Claude Code."),
+                + cs.flow([("Figma", "Figma", "Tokens, components and styles are designed and named in one Figma file: one source for the whole product.",
+                            "Tokens, componentes y estilos se diseñan y se nombran en un archivo de Figma: una sola fuente para todo el producto."),
+                           ("Claude Code", "Claude Code", "It compares the Figma file with the app’s components and proposes each piece. I review every decision.",
+                            "Compara el Figma con los componentes de la app y propone cada pieza. Yo reviso cada decisión."),
+                           ("React + Tailwind", "React + Tailwind", "139 pieces in code, with the same names, variants and states as in Figma.",
+                            "139 piezas en código, con los mismos nombres, variantes y estados que en Figma."),
+                           ("Storybook", "Storybook", "Each one documented, with live examples, guidelines and an audit.",
+                            "Cada una documentada, con ejemplos en vivo, guías y una auditoría."),
+                           ("Devs, the app and the Builder", "Devs, la app y el Builder", "The app imports the same components, and the AI Builder assembles new screens from them.",
+                            "La app importa los mismos componentes, y el Builder con IA arma pantallas nuevas con ellos.")],
+                          flow_cards, "violet"),
                 "", ("How it’s made", "Cómo se hizo"))
 
 b += cs.section("structure", cs.head_(3, ("Structure", "Estructura"), ("From the smallest decision to the whole screen.", "De la decisión más chica a la pantalla entera."),

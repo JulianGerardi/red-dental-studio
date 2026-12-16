@@ -551,22 +551,16 @@
     rows.forEach(function (row) { row.classList.add('is-seen'); });
   }
 
-  /* Each screen tilts toward the pointer and lifts */
+  /* Each project's preview follows the pointer a little: the big screen back, the small pieces forward */
   if (finePointer && !reduced) {
-    document.querySelectorAll('.tile').forEach(function (tile) {
-      tile.addEventListener('pointermove', function (e) {
-        var r = tile.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width;
-        var py = (e.clientY - r.top) / r.height;
-        tile.style.setProperty('--rx', ((px - 0.5) * 6).toFixed(2) + 'deg');
-        tile.style.setProperty('--ry', ((0.5 - py) * 4).toFixed(2) + 'deg');
-        tile.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-        tile.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    document.querySelectorAll('.wl-bento').forEach(function (bento) {
+      var box = bento.closest('.wl-strip') || bento;
+      box.addEventListener('pointermove', function (e) {
+        var r = bento.getBoundingClientRect();
+        bento.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        bento.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
       });
-      tile.addEventListener('pointerleave', function () {
-        tile.style.removeProperty('--rx');
-        tile.style.removeProperty('--ry');
-      });
+      box.addEventListener('pointerleave', function () { bento.style.removeProperty('--px'); bento.style.removeProperty('--py'); });
     });
   }
 

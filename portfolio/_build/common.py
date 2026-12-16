@@ -314,78 +314,6 @@ def cover_mp(mod=""):
     return cover("mp", mp_slide(), mod)
 
 
-# ---------- Presentation tiles: one whole screen, device or piece each ----------
-TILE_INNER = 1.203     # tile inner height / width (6:7 tile with 9% padding)
-TILE_BAR = 0.08        # browser bar / mock width at tile size
-
-
-def tile_screen(p, cls, name, w, h, k, dark=False):
-    wf = round(min(1, TILE_INNER / (h / w + TILE_BAR)) * 100, 1)
-    d = " mock--dark" if dark else ""
-    return (f'<span class="tile tile--{cls}" style="--k:{k}"><span class="tile__obj mock{d}" style="width:{wf}%">'
-            f'<span class="mock__bar"><i></i><i></i><i></i></span>{screen(p, name, w, h)}</span></span>')
-
-
-def tile_phone(p, cls, name, k):
-    wf = round(TILE_INNER / PHONE_RATIO * 100, 1)
-    return f'<span class="tile tile--{cls}" style="--k:{k}"><span class="tile__obj phone" style="width:{wf}%">{screen(p, name, 780, 1688)}</span></span>'
-
-
-def tile_card(p, cls, name, w, h, k):
-    wf = round(min(1, TILE_INNER / (h / w)) * 100, 1)
-    return f'<span class="tile tile--{cls}" style="--k:{k}"><span class="tile__obj tile__card" style="width:{wf}%">{screen(p, name, w, h)}</span></span>'
-
-
-def tiles_dental(p):
-    return "".join([
-        tile_screen(p, "dental", "cn-dashboard", 2000, 1250, 0),
-        tile_phone(p, "ds", "cn-m-dashboard", 1),
-        tile_screen(p, "dental", "cn-patient", 2000, 1250, 2),
-        tile_phone(p, "ds", "cn-m-patient", 3),
-        tile_screen(p, "dental", "cn-scheduling", 2000, 1250, 4),
-    ])
-
-
-def tiles_ds(p):
-    return "".join([
-        tile_screen(p, "ds", "ds-welcome", 1600, 1000, 0),
-        tile_card(p, "ds-deep", "ds-crop-describe", 731, 393, 1),
-        tile_screen(p, "ds", "ds-buttons", 1600, 1000, 2),
-        tile_screen(p, "ds", "ds-builder-built", 1600, 1000, 3),
-        tile_screen(p, "ds", "ds-colors", 1600, 1000, 4),
-    ])
-
-
-def tiles_grill(p):
-    return "".join([
-        tile_phone(p, "grill", "g-emp-m-app", 0),
-        tile_phone(p, "grill-deep", "g-emp-m-dark-app", 1),
-        tile_card(p, "cream", "g-crop-label", 532, 195, 2),
-        tile_card(p, "grill", "g-crop-modal", 896, 1268, 3),
-        tile_screen(p, "cream", "g-corp-cocina", 1600, 1000, 4),
-    ])
-
-
-def tiles_mp(p, with_cover=False):
-    return "".join([
-        tile_screen(p, "mp", "mp-hero", 1440, 900, 0, True),
-        tile_screen(p, "mp", "mp-s-rows", 1440, 900, 1, True),
-        tile_screen(p, "mp", "mp-s-comments", 1440, 900, 2, True),
-        tile_screen(p, "mp", "mp-s-share", 1440, 900, 3, True),
-        tile_screen(p, "mp", "mp-s-points", 1440, 900, 4, True),
-    ])
-
-
-def tiles_strike(p):
-    return "".join([
-        tile_screen(p, "strike", "s-list-new", 2000, 1250, 0),
-        tile_card(p, "strike", "st-kit-p-readiness", 560, 600, 1),
-        tile_screen(p, "strike", "s-bulk", 2000, 1250, 2),
-        tile_phone(p, "strike", "s-m-review", 3),
-        tile_screen(p, "strike", "s-assistant-answer", 2000, 1250, 4),
-    ])
-
-
 def wl_item(p, n, href, title, tags, year, tiles, desc, credit, is_open=False, nda=False):
     o = " is-open" if is_open else ""
     lock = '<svg class="wl-lock" aria-hidden="true"><use href="#i-lock"/></svg>NDA · ' if nda else ""
@@ -397,7 +325,7 @@ def wl_item(p, n, href, title, tags, year, tiles, desc, credit, is_open=False, n
           <span class="wl-tags">{lock}{tags}</span>
         </a>
         <div class="wl-body"><div class="wl-clip"><div class="wl-inner">
-          <a class="wl-strip" href="{href}" tabindex="-1" aria-hidden="true">{tiles}</a>
+          <a class="wl-strip wl-bento-link" href="{href}" tabindex="-1" aria-hidden="true">{tiles}</a>
           <div class="wl-desc">
             <p>{desc}</p>
             <p class="wl-credit">{credit}</p>

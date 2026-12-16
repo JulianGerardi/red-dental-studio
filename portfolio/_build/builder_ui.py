@@ -1,7 +1,6 @@
-"""Confidentally UI, rebuilt in HTML. Both scenes play on their own when they come
+"""Confidentally UI, rebuilt in HTML. The scene plays on its own when it comes
 into view (data-play, in ms, see site.js) and can be played again:
 
-pipeline()  Figma → Claude Code → React → Storybook → developers, app and the AI Builder
 builder()   the Builder's Describe panel: the prompt types itself, the AI picks pieces
             from the catalog and the Patients screen assembles on the canvas.
 
@@ -57,71 +56,6 @@ REPLAY = (f'<button class="replay" type="button" data-replay hidden>'
 
 
 # ---------------- Figma → Claude Code → Storybook ----------------
-def _node(cls, x, y, w, h, on, icon, title, sub, small=False):
-    sm = " pd__n--sm" if small else ""
-    sub_html = f"<span>{sub}</span>" if sub else ""
-    if small:
-        inner = f'<span class="ic">{icon}</span><span><b>{title}</b>{sub_html}</span>'
-    else:
-        inner = f'<span class="ic">{icon}</span><b>{title}</b>{sub_html}'
-    return f'<div class="pd__n pd__n--{cls}{sm}" data-on="{on}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px">{inner}</div>'
-
-
-def pipeline(title_en, title_es):
-    # One baseline (y = 310) and a fixed rhythm: every wire is horizontal or a right angle.
-    nodes = "".join([
-        f'<div class="pd__group" style="left:40px;top:146px;width:266px;height:300px"><em>{T("Figma file", "Archivo de Figma")}</em></div>',
-        _node("tok", 56, 190, 234, 72, 0, I["sliders"], "Variables", T("Colour, type, radius", "Color, tipografía, radios"), True),
-        _node("cmp", 56, 274, 234, 72, 0, I["comp"], "Components", T("Buttons, fields, cards", "Botones, campos, tarjetas"), True),
-        _node("sty", 56, 358, 234, 72, 0, I["type"], "Styles", T("Text and effects", "Textos y efectos"), True),
-        _node("figma", 340, 240, 130, 140, 0.5, "<i></i>", "Figma", T("design source", "fuente de diseño")),
-        _node("claude", 525, 210, 200, 200, 1, "", "Claude Code", T("reads the design<br>and the code", "lee el diseño<br>y el código")),
-        f'<span class="pd__pill pd__pill--hl pd__pill--c" data-on="1" style="left:625px;top:166px">human-in-the-loop</span>',
-        _node("code", 770, 240, 180, 140, 2, "&lt;/&gt;", "React + Tailwind", T("139 components,<br>named as in Figma", "139 componentes,<br>con los nombres de Figma")),
-        _node("sb", 990, 240, 180, 140, 3, "S", "Storybook", T("Confidentally UI ·<br>481 live examples", "Confidentally UI ·<br>481 ejemplos en vivo")),
-        _node("dev", 1220, 162, 180, 84, 4, I["users"], T("Developers", "Devs"), T("take each piece", "toman cada pieza"), True),
-        _node("app", 1220, 268, 180, 84, 4, I["box"], "App", T("50+ screens", "50+ pantallas"), True),
-        _node("ai", 1220, 374, 180, 84, 4.2, I["spark"], T("AI Builder", "Builder IA"), T("new screens", "pantallas nuevas"), True),
-        f'<span class="pd__pill pd__pill--c" data-on="4.4" style="left:1080px;top:516px">{T("Audit in CI flags drift", "La auditoría en CI avisa desvíos")}</span>',
-    ])
-    paths = [("M306 310H340", 0.2, ""), ("M470 310H525", 0.75, ""), ("M725 310H770", 1.55, ""), ("M950 310H990", 2.55, ""),
-             ("M1170 310H1195V204H1220", 3.45, ""), ("M1170 310H1220", 3.45, ""), ("M1170 310H1195V416H1220", 3.65, ""),
-             ("M1080 380V516", 4.3, " loop")]
-    wires = "".join(f'<path class="b" d="{d}"/>' for d, _, _ in paths) + "".join(
-        f'<path class="f{c}" d="{d}" pathLength="1" data-wire="{w}" style="stroke-dashoffset:0"/>' for d, w, c in paths)
-    caps = [("It starts in Figma.", "Arranca en Figma.",
-             "Tokens, components and styles are designed and named in the Figma file: one source for the whole product.",
-             "Tokens, componentes y estilos se diseñan y se nombran en el archivo de Figma: una sola fuente para todo el producto."),
-            ("Claude Code reads the design and the code.", "Claude Code lee el diseño y el código.",
-             "It compares the Figma file with the app’s components and proposes each piece. I review every decision: human in the loop.",
-             "Compara el archivo de Figma con los componentes de la app y propone cada pieza. Yo reviso cada decisión: human in the loop."),
-            ("Components, written in React.", "Componentes, escritos en React.",
-             "139 pieces in React and Tailwind, with the same names, variants and states as in Figma.",
-             "139 piezas en React y Tailwind, con los mismos nombres, variantes y estados que en Figma."),
-            ("Storybook documents each one.", "Storybook documenta cada una.",
-             "Confidentally UI: live examples, guidelines and an audit that flags when the code drifts from the system.",
-             "Confidentally UI: ejemplos en vivo, guías y una auditoría que avisa cuando el código se aparta del sistema."),
-            ("Developers take them from there.", "Los devs los toman de ahí.",
-             "The app imports the same components, and the AI Builder assembles new screens from the catalog.",
-             "La app importa los mismos componentes, y el Builder con IA arma pantallas nuevas desde el catálogo.")]
-    # Each step also carries a small version of its nodes: on phones the diagram turns into
-    # a vertical flow made of these, so nothing is cropped or panned.
-    def chip(icon, name, cls=""):
-        return f'<span class="pv{cls}"><i>{icon}</i>{name}</span>'
-    vis = [chip(I["sliders"], "Variables") + chip(I["comp"], "Components") + chip(I["type"], "Styles"),
-           chip("", "Claude Code", " pv--claude") + '<span class="pv pv--pill">human-in-the-loop</span>',
-           chip("&lt;/&gt;", "React + Tailwind", " pv--code"),
-           chip("S", "Storybook", " pv--sb") + f'<span class="pv pv--pill pv--dark">{T("Audit in CI", "Auditoría en CI")}</span>',
-           chip(I["users"], T("Developers", "Devs"), " pv--dev") + chip(I["box"], "App", " pv--app") + chip(I["spark"], T("AI Builder", "Builder IA"), " pv--ai")]
-    steps = "".join(f'<li class="pipe__step" data-i="{i}"><span class="pipe__vis">{vis[i]}</span><span class="pipe__n">{i + 1:02d}</span>'
-                    f'<b>{T(a, b)}</b><span class="pipe__t">{T(c, d)}</span></li>' for i, (a, b, c, d) in enumerate(caps))
-    return (f'  <section class="scene pipe" data-scene="pipe" data-play="9000">\n    <div class="pipe__in">'
-            f'<div class="pipe__head"><h2 class="scene__h">{T(title_en, title_es)}</h2>{REPLAY}</div>'
-            f'<div class="pipe__screen"><div class="mon"><div class="mon__screen fitbox" data-fit="1440x620" data-fit-keep><div class="fit"><div class="pd">'
-            f'<svg class="pd__wires" viewBox="0 0 1440 620" aria-hidden="true">{wires}</svg>{nodes}</div></div></div></div></div>'
-            f'<ol class="pipe__steps">{steps}</ol></div>\n  </section>\n')
-
-
 # ---------------- the Builder ----------------
 PROMPT = "Una pantalla de pacientes con métricas, la tabla de pacientes y a la derecha los turnos del día"
 STEPS = ["Leyendo lo que pediste", "Buscando entre 379 piezas y 33 bloques de la app", "“métricas” → Stats",

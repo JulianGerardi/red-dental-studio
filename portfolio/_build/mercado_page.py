@@ -32,59 +32,6 @@ QUOTES = [
     ("Creo que lo mejor es ver el tráiler y decidir si la película me atrae personalmente.",
      "I think the best thing is to watch the trailer and decide whether the film appeals to me.", "Laura Gómez", 64, "a"),
 ]
-BENCH_COLS = [("Service", "Tipo de servicio"), ("Business model", "Modelo de negocio"), ("Catalogue", "Catálogo"), ("Audience", "Público objetivo"),
-              ("Differentiator", "Diferenciador"), ("Onboarding", "Onboarding"), ("UX strengths", "Fortalezas UX"), ("UX weaknesses", "Debilidades UX")]
-BENCH = [
-    ("Mercado Play", [("Integrated streaming", "Streaming integrado"), ("Free with ads", "Gratis con publicidad"), ("Medium", "Medio"), ("Mercado Libre users", "Usuarios de Mercado Libre"),
-                      ("E-commerce integration", "Integración con ecommerce"), ("Very low friction (existing Mercado Libre account)", "Muy baja fricción (cuenta existente de Mercado Libre)"),
-                      ("Instant access, part of the ecosystem", "Acceso inmediato, integrado al ecosistema"), ("Smaller catalogue, limited recommendations", "Catálogo menor, recomendaciones limitadas")]),
-    ("Netflix", [("Premium streaming", "Streaming premium"), ("Subscription", "Suscripción"), ("Very high", "Muy alto"), ("General audience", "Público general"),
-                 ("Recommendation algorithm", "Algoritmo de recomendación"), ("Medium (sign-up + payment)", "Media (registro + pago)"), ("Best-in-class recommendations", "UX líder en recomendación"), ("High price", "Precio alto")]),
-    ("Prime Video", [("Streaming + marketplace", "Streaming + marketplace"), ("Subscription", "Suscripción"), ("High", "Alto"), ("Amazon users", "Usuarios Amazon"),
-                     ("Amazon ecosystem", "Ecosistema Amazon"), ("Medium", "Media"), ("Integration with Amazon services", "Integración con servicios Amazon"), ("Confusing navigation", "Navegación confusa")]),
-    ("Disney+", [("Franchise streaming", "Streaming de franquicias"), ("Subscription", "Suscripción"), ("Medium / High", "Medio / Alto"), ("Families", "Familias"),
-                 ("Exclusive content", "Contenido exclusivo"), ("Medium", "Media"), ("Exclusive content", "Contenido exclusivo"), ("Less personalisation", "Menos personalización")]),
-    ("Pluto TV", [("Free streaming", "Streaming gratuito"), ("Free with ads", "Gratis con publicidad"), ("High", "Alto"), ("People looking for free TV", "Usuarios que buscan TV gratis"),
-                  ("TV-like experience", "Experiencia tipo TV"), ("Low friction", "Baja fricción"), ("TV-like experience", "Experiencia tipo TV"), ("Less user control", "Menor control del usuario")]),
-]
-US = ' class="is-us"'
-bench = ('      <div class="bench" data-reveal data-lenis-prevent><table><thead><tr><th>' + T("Platform", "Plataforma") + "</th>"
-         + "".join(f"<th>{T(e, s)}</th>" for e, s in BENCH_COLS) + "</tr></thead><tbody>"
-         + "".join(f'<tr{US if name == "Mercado Play" else ""}><th>{name}</th>' + "".join(f"<td>{T(e, s)}</td>" for e, s in cells) + "</tr>" for name, cells in BENCH)
-         + "</tbody></table></div>\n")
-
-
-def persona(name, photo, role_en, role_es, quote_en, quote_es, data, beh, mot, fru, k):
-    """A user archetype, laid out as in the Figma page “Arquetipos de usuario”."""
-    rows = "".join(f"<div><dt>{T(a, b)}</dt><dd>{T(c, d)}</dd></div>" for a, b, c, d in data)
-    lst = lambda items: "<ul>" + "".join(f"<li>{T(e, s)}</li>" for e, s in items) + "</ul>"
-    block = lambda en, es, body: f'<section class="persona__block"><h4>{T(en, es)}</h4>{body}</section>'
-    return (f'<article class="persona" data-reveal style="--k:{k}">'
-            f'<div class="persona__photo"><img src="{p}assets/img/mp-persona-{photo}.webp" width="1000" height="960" alt="{name}" loading="lazy" decoding="async"></div>'
-            f'<header class="persona__head"><h3><i aria-hidden="true"></i>{name}</h3><span>{T(role_en, role_es)}</span><p>{T(quote_en, quote_es)}</p></header>'
-            + block("Personal details", "Datos personales", f"<dl>{rows}</dl>")
-            + block("Behaviour", "Comportamiento", lst(beh)) + block("Motivations", "Motivaciones", lst(mot)) + block("Frustrations", "Frustraciones", lst(fru))
-            + '</article>')
-
-
-personas = ('      <p class="personas__lead" data-reveal>' + T('Mercado Play users:', 'Usuarios de <b>Mercado Play</b>:') + '</p>\n'
-             '      <div class="personas">' + persona(
-    "Sofía", "sofia", "Casual user", "Usuaria casual",
-    "Streaming works as complementary content inside the Mercado Libre ecosystem.", "El streaming funciona como contenido complementario dentro del ecosistema Mercado Libre.",
-    [("Age", "Edad", "29", "29 años"), ("Job", "Ocupación", "Administrative", "Administrativa"), ("Main device", "Dispositivo principal", "Phone", "Celular"),
-     ("Mercado Libre use", "Uso de Mercado Libre", "Frequent purchases", "Compras frecuentes"), ("Streaming", "Consumo de streaming", "Casual", "Casual")],
-    [("Opens Mercado Libre every day", "Entra a Mercado Libre todos los días"), ("Finds Mercado Play inside the app", "Descubre Mercado Play dentro de la app"), ("Watches short content before bed", "Mira contenido corto antes de dormir")],
-    [("Watch something quickly", "Ver algo rápido"), ("Not paying for another subscription", "No pagar otra suscripción"), ("Use apps she already knows", "Usar apps que ya conoce")],
-    [("Too much time looking for something to watch", "Mucho tiempo buscando contenido"), ("Too many paid platforms", "Tener muchas plataformas pagas")], 0) + persona(
-    "Ricardo", "ricardo", "Recurring user", "Usuario recurrente",
-    "He values the free, ad-supported model, as long as content is easy to find.", "Este usuario valora el modelo gratuito con publicidad, siempre que el contenido sea fácil de encontrar.",
-    [("Age", "Edad", "50", "50 años"), ("Job", "Ocupación", "Shop owner / self-employed", "Comerciante / independiente"), ("Main device", "Dispositivo principal", "Desktop", "Desktop"),
-     ("Mercado Libre use", "Uso de Mercado Libre", "Very frequent", "Muy frecuentes"), ("Streaming", "Consumo de streaming", "High", "Alta")],
-    [("Browses Mercado Libre several times a week", "Navega Mercado Libre varias veces por semana"), ("Finds Mercado Play while using the app", "Descubre Mercado Play mientras usa la app"),
-     ("Watches at night on the TV", "Consume contenido por la noche en la televisión"), ("Prefers well-known, easy-to-pick films", "Prefiere películas conocidas o fáciles de elegir")],
-    [("Watch without paying another subscription", "Ver contenido sin pagar otra suscripción"), ("Find something to watch fast", "Encontrar algo para ver rápidamente"), ("Simple platforms", "Usar plataformas simples")],
-    [("Complicated interfaces", "Interfaces complicadas"), ("Too many options", "Demasiadas opciones para elegir"), ("Creating new accounts", "Tener que crear cuentas nuevas")], 1) + "</div>\n")
-
 def state(name, w, h, label, disp=None):
     dw = disp or w
     return (f'<figure class="kd__st" data-reveal><div class="kd__img" style="--w:{dw}px"><img src="{p}assets/img/mp-kit-{name}.webp" width="{w}" height="{h}" alt="{label}" loading="lazy" decoding="async"></div>'
@@ -130,7 +77,7 @@ b = cs.hero(
      "Un challenge para el streaming gratuito de Mercado Libre: la gente recomienda pelis a quien confía en ella y suma puntos cuando un amigo la ve completa."),
     cs.btn(FIGMA, "View in Figma", "Ver en Figma", True),
     cs.stats([(4, "−", "%", "usage in one month", "de uso en un mes"), (6, "", "", "users quoted", "personas citadas"),
-              (5, "", "", "platforms benchmarked", "plataformas comparadas"), (100, "", "", "points per watched recommendation", "puntos por recomendación vista")]),
+              (4, "", "", "steps from sharing to the points", "pasos de compartir a sumar"), (100, "", "", "points per watched recommendation", "puntos por recomendación vista")]),
     cs.meta([(T("Role", "Rol"), "UX/UI Designer"), (T("Company", "Empresa"), "Mercado Libre · Challenge"),
              (T("Platform", "Plataforma"), "Web · desktop"), (T("Tools", "Herramientas"), "Figma")]))
 
@@ -146,17 +93,7 @@ b += cs.say([("Usage fell 4% in one month.", "El uso cayó un 4% en un mes."),
              ("“My own opinion”", "“Mi propia opinión”"), ("“My dad forgets the names”", "“Mi papá se olvida los nombres”"),
              ("“What my family highlighted”", "“Lo que destacó mi familia”")])
 
-b += cs.section("benchmarking", cs.head_(2, ("Benchmarking", "Benchmarking"), ("Five platforms, eight dimensions.", "Cinco plataformas, ocho dimensiones."),
-                                         ("Netflix, Prime Video, Disney+ and Pluto TV next to Mercado Play: <b>it wins on access and loses on discovery</b>.",
-                                          "Netflix, Prime Video, Disney+ y Pluto TV al lado de Mercado Play: <b>gana en acceso y pierde en descubrimiento</b>."), "cs-wrap")
-                + '<div class="cs-wrap">' + bench + '</div>', "", ("Benchmarking", "Benchmarking"))
-
-b += cs.section("archetypes", cs.head_(3, ("User archetypes", "Arquetipos de usuario"), ("People don’t come looking for content. They find it.", "La gente no llega buscando contenido. Lo encuentra."),
-                                       ("They discover it while using the rest of Mercado Libre: <b>an opportunity for engagement inside the main product</b>.",
-                                        "Lo descubren mientras usan el resto de Mercado Libre: <b>una oportunidad de engagement dentro del producto principal</b>."), "cs-wrap")
-                + '<div class="cs-wrap">' + personas + '</div>', "", ("User archetypes", "Arquetipos"))
-
-b += cs.section("solution", cs.head_(4, ("The solution", "La solución"), ("Recommend, a friend watches, you earn.", "Recomendás, un amigo la ve, sumás."),
+b += cs.section("solution", cs.head_(2, ("The solution", "La solución"), ("Recommend, a friend watches, you earn.", "Recomendás, un amigo la ve, sumás."),
                                      ("Share a film from its card by email or with a link; <b>if the friend watches it all, you earn points</b> for benefits across Mercado Libre.",
                                       "Compartís una peli desde su card por mail o con un enlace; <b>si el amigo la ve completa, sumás puntos</b> para beneficios de Mercado Libre."), "cs-wrap")
                 + cs.journey(p, ("Mercado Play wins on access, a Mercado Libre account is all it takes, and <b>loses on discovery</b>.",
@@ -169,14 +106,14 @@ b += cs.section("solution", cs.head_(4, ("The solution", "La solución"), ("Reco
                               ("html", notif, "4", "Points when they watch it all", "Puntos cuando la ve completa")]),
                 "cs-sec--journey", ("The solution", "La solución"))
 
-b += cs.section("lofi", cs.head_(5, ("Low to high fidelity", "De baja a alta fidelidad"), ("Structure first, then colour.", "Primero la estructura, después el color."),
+b += cs.section("lofi", cs.head_(3, ("Low to high fidelity", "De baja a alta fidelidad"), ("Structure first, then colour.", "Primero la estructura, después el color."),
                                  ("The wireframes settle the hierarchy and where the new actions live; <b>the high fidelity keeps every block where it was</b>.",
                                   "Los wireframes definen la jerarquía y dónde viven las acciones nuevas; <b>la alta fidelidad mantiene cada bloque donde estaba</b>."), "cs-wrap")
                 + cs.scrub(p, [("mp-lofi", 1440, 4319, "low fidelity", "baja fidelidad", "Home in low fidelity", "Home en baja fidelidad"),
                                ("mp-points", 1440, 4320, "high fidelity", "alta fidelidad", "Home in high fidelity", "Home en alta fidelidad")], "play.mercadolibre.com"),
                 "", ("Fidelity", "Fidelidad"))
 
-b += cs.section("states", cs.head_(6, ("Every state", "Cada estado"), ("Share, and see it pay off.", "Compartir, y ver que suma."),
+b += cs.section("states", cs.head_(4, ("Every state", "Cada estado"), ("Share, and see it pay off.", "Compartir, y ver que suma."),
                                    ("Saving confirms with a toast, sharing is a short modal, and <b>the bell tells you when a friend finished</b> what you shared.",
                                     "Guardar confirma con un toast, compartir es un modal corto, y <b>la campana avisa cuando un amigo terminó</b> lo que compartiste."), "cs-wrap")
                 + cs.tabs([("Saved", "Guardado", "A toast confirms it at the top: “Agregaste a tu lista de favoritos”.",
@@ -204,7 +141,7 @@ kit_grid = ('<div class="cs-wrap kd kd--cs"><div class="kd__grid">'
            + comp("Links and wide card", "Links y card ancha", "“Discover more” turns yellow on hover; the wide card keeps the same two actions.", "“Descubrí más” se vuelve amarilla al pasar el mouse; la card ancha mantiene las mismas dos acciones.",
                   [state("more-default", 260, 47, "Default"), state("more-hover", 260, 47, "Hover"), state("wide", 437, 240, "Card ancha")], "kd__comp--wide")
            + '</div></div>')
-b += cs.section("kit", cs.head_(7, ("UI kit", "UI kit"), ("Every component, every state.", "Cada componente, cada estado."),
+b += cs.section("kit", cs.head_(5, ("UI kit", "UI kit"), ("Every component, every state.", "Cada componente, cada estado."),
                                 ("The new pieces were documented in Figma with all their states, <b>so development builds each one once</b>.",
                                  "Las piezas nuevas se documentaron en Figma con todos sus estados, <b>para que desarrollo construya cada una una sola vez</b>."), "cs-wrap")
                 + kit_grid + '<div class="cs-wrap cs-btns" data-cs-in style="margin-top:40px">' + cs.btn("https://www.figma.com/design/MTQT0AwdScSnoRK3m3SHeB/Challenge---UX-UI?node-id=11-291", "Open the UI kit in Figma", "Abrir el UI kit en Figma", True) + '</div>',

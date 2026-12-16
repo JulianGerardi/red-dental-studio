@@ -216,23 +216,46 @@ def show(p, name, label_en, label_es, url, tone="tint", w=2880, h=1800, hd=True)
                                              tone, "cs-show cs-live", ' data-cs="expand"') + '</div>')
 
 
-# ---------- several screens in one device, with a list that switches them (and moves on by itself) ----------
+# ---------- several screens in one device; the scroll moves from one to the next ----------
+def _tablist(items):
+    return "".join(f'<button class="cs-tab" type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}">'
+                   f'<span class="cs-tab__n">{i + 1:02d}</span><span class="cs-tab__t">{T(it[0], it[1])}</span>'
+                   f'<span class="cs-tab__x">{T(it[2], it[3])}</span><i class="cs-tab__bar" aria-hidden="true"></i></button>'
+                   for i, it in enumerate(items))
+
+
+def _steps(n, inner):
+    """A tall box whose content stays pinned while the scroll walks through n steps (case.js)."""
+    return f'<div class="cs-steps" data-cs="steps" style="--n:{n}"><div class="cs-steps__pin">{inner}</div></div>'
+
+
 def tabs(items, device="laptop", nw=1000, url="", tone="tint", flip=False):
-    """items: (title_en, title_es, text_en, text_es, screen_html). The screens share one aspect ratio."""
-    btns = "".join(f'<button class="cs-tab" type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}">'
-                   f'<span class="cs-tab__n">{i + 1:02d}</span><span class="cs-tab__t">{T(te, ts)}</span>'
-                   f'<span class="cs-tab__x">{T(xe, xs)}</span><i class="cs-tab__bar" aria-hidden="true"></i></button>'
-                   for i, (te, ts, xe, xs, _) in enumerate(items))
-    screens = "".join(f'<div class="cs-tabs__screen{" is-on" if i == 0 else ""}" data-i="{i}" role="tabpanel">{scr}</div>'
-                      for i, (_, _, _, _, scr) in enumerate(items))
+    """items: (title_en, title_es, text_en, text_es, screen_html). The screens share one aspect ratio.
+    The section stays pinned and each screen takes its turn as the page scrolls; a click jumps to it."""
+    screens = "".join(f'<div class="cs-tabs__screen{" is-on" if i == 0 else ""}" data-i="{i}" role="tabpanel">{it[4]}</div>'
+                      for i, it in enumerate(items))
     if device == "phone":
         dev = (f'<figure class="cs-phone cs-tabs__phone"><div class="cs-phone__body"><div class="cs-phone__bezel"><div class="cs-phone__screen cs-phone__screen--light">'
                f'<div class="cs-phone__bar" aria-hidden="true"><b>9:41</b>{SB}</div><div class="cs-tabs__stack">{screens}</div>'
                f'<i class="cs-phone__island" aria-hidden="true"></i></div></div></div></figure>')
     else:
         dev = laptop(screens, nw) if device == "laptop" else win(screens, nw, url)
-    return (f'<div class="cs-wrap cs-tabs{" cs-tabs--flip" if flip else ""}" data-cs="tabs"><div class="cs-tabs__list" role="tablist">{btns}</div>'
-            + panel(dev, tone, "cs-tabs__vis cs-live") + '</div>')
+    dots = '<ol class="cs-tabs__dots" aria-hidden="true">' + "<li></li>" * len(items) + "</ol>"
+    return _steps(len(items), f'<div class="cs-wrap cs-tabs{" cs-tabs--flip" if flip else ""}"><div class="cs-tabs__list" role="tablist">{_tablist(items)}{dots}</div>'
+                  + panel(dev, tone, "cs-tabs__vis cs-live") + '</div>')
+
+
+# ---------- a diagram that builds itself, one piece per step ----------
+def flow(items, cards, tone="tint"):
+    """items: (title_en, title_es, text_en, text_es); cards: HTML pieces carrying data-at="step"."""
+    dots = '<ol class="cs-tabs__dots" aria-hidden="true">' + "<li></li>" * len(items) + "</ol>"
+    return _steps(len(items), f'<div class="cs-wrap cs-tabs cs-tabs--flow"><div class="cs-tabs__list" role="tablist">{_tablist(items)}{dots}</div>'
+                  + panel(f'<div class="cs-flow">{cards}</div>', tone, "cs-tabs__vis cs-flow__panel cs-live") + '</div>')
+
+
+# ---------- the home: a project's preview, as the same bento as its case ----------
+def preview(big, a, b, tint):
+    return f'<div class="cs wl-cs" style="--cs-tint:{tint}"><div class="wl-bento">{big}{a}{b}</div></div>'
 
 
 # ---------- phones that open like a fan as they arrive ----------

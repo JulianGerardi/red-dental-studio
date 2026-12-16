@@ -183,56 +183,69 @@
     });
   }
 
-  /* ---------- tabs: one device, several screens; moves on by itself until someone picks one ---------- */
-  Array.prototype.forEach.call(main.querySelectorAll('[data-cs="tabs"]'), function (tb) {
-    var btns = Array.prototype.slice.call(tb.querySelectorAll('.cs-tab'));
-    var scr = Array.prototype.slice.call(tb.querySelectorAll('.cs-tabs__screen'));
-    var cur = 0, timer = 0, manual = reduced, visible = false;
+  /* ---------- steps: the section stays pinned and the scroll walks through its steps
+     (tabs swap the screen; a flow adds its pieces). A click on a step scrolls to it. ---------- */
+  var ST = Array.prototype.slice.call(main.querySelectorAll('[data-cs="steps"]'));
+  ST.forEach(function (st) {
+    var pin = st.querySelector('.cs-steps__pin');
+    var btns = Array.prototype.slice.call(st.querySelectorAll('.cs-tab'));
+    var scr = Array.prototype.slice.call(st.querySelectorAll('.cs-tabs__screen'));
+    var marks = Array.prototype.slice.call(st.querySelectorAll('[data-at]'));
+    var n = btns.length, cur = -1, seen = false, staticMode = reduced;
+    if (staticMode) st.classList.add('is-static');
     scr.forEach(function (s) { var v = s.querySelector('video'); if (v && reduced) v.controls = true; });
     function videos() {
       scr.forEach(function (s, i) {
         var v = s.querySelector('video');
         if (!v || reduced) return;
         v.muted = true;
-        if (i === cur && visible) { if (v.paused) { try { v.currentTime = 0; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+        if (i === cur && seen) { if (v.paused) { try { v.currentTime = 0; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
         else if (!v.paused) v.pause();
       });
     }
-    function restart() {
-      clearTimeout(timer);
-      tb.classList.remove('is-auto');
-      if (manual || !visible) return;
-      var v = scr[cur].querySelector('video');
-      var ms = v ? Math.min(14000, Math.max(6000, (v.duration || 9) * 1000)) : 5200;
-      tb.style.setProperty('--cs-tab-ms', ms + 'ms');
-      void tb.offsetWidth;
-      tb.classList.add('is-auto');
-      timer = setTimeout(function () { set((cur + 1) % btns.length, false); }, ms);
-    }
-    function set(i, user) {
+    function set(i) {
+      if (i === cur) return;
       cur = i;
       btns.forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.tabIndex = k === i ? 0 : -1; });
       scr.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
-      if (user) manual = true;
-      restart(); videos();
+      marks.forEach(function (m) { var at = +m.getAttribute('data-at'); m.classList.toggle('is-set', at <= i); m.classList.toggle('is-cur', at === i); });
+      st.setAttribute('data-step', i);
+      videos();
+    }
+    function span() { return st.offsetHeight - pin.offsetHeight; }
+    function pinTop() { return st._top != null ? st._top : (st._top = parseFloat(getComputedStyle(pin).top) || 0); }
+    set(0);
+    st._tick = function (vh) {
+      var r = st.getBoundingClientRect();
+      var on = r.top < vh && r.bottom > 0;
+      if (on !== seen) { seen = on; videos(); }
+      if (staticMode || !on) return;
+      var sp = span();
+      var p = sp > 0 ? clamp01((pinTop() - r.top) / sp) : 0;
+      var f = p * n, i = Math.min(n - 1, Math.floor(f));
+      set(i);
+      var q = (i === n - 1 && p >= 1) ? 1 : clamp01(f - i);
+      st.style.setProperty('--sp', q.toFixed(3));
+    };
+    function go(k) {
+      if (staticMode) { set(k); return; }
+      var y = window.scrollY + st.getBoundingClientRect().top - pinTop() + (k + 0.5) / n * span();
+      if (window.__jgLenis) window.__jgLenis.scrollTo(y, { duration: 1.1 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
     }
     btns.forEach(function (b, k) {
       b.tabIndex = k === 0 ? 0 : -1;
-      b.addEventListener('click', function () { set(k, true); });
+      b.addEventListener('click', function () { go(k); });
       b.addEventListener('keydown', function (e) {
         var d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
         if (!d) return;
         e.preventDefault();
-        var n = (cur + d + btns.length) % btns.length;
-        set(n, true); btns[n].focus();
+        var k2 = Math.max(0, Math.min(n - 1, cur + d));
+        go(k2); btns[k2].focus();
       });
     });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (en) { visible = en.isIntersecting; restart(); videos(); });
-      }, { threshold: 0.45 }).observe(tb);
-    }
   });
+  function stepsTick(vh) { ST.forEach(function (st) { st._tick(vh); }); }
 
   /* ---------- chapter pill ---------- */
   var pill = document.querySelector('.cs-chapters');
@@ -265,11 +278,11 @@
   function tick() {
     queued = false;
     var vh = window.innerHeight;
-    journeyTick(vh); sayTick(vh); expandTick(vh); fanTick(vh); scrubTick(vh); depthTick(vh); pillTick(vh);
+    journeyTick(vh); sayTick(vh); expandTick(vh); fanTick(vh); scrubTick(vh); stepsTick(vh); depthTick(vh); pillTick(vh);
   }
   function onScroll() { if (!queued) { queued = true; requestAnimationFrame(tick); } }
   var rw = 0;
-  function onResize() { clearTimeout(rw); rw = setTimeout(function () { dpr = window.devicePixelRatio || 1; journeyLayout(); tick(); }, 120); }
+  function onResize() { clearTimeout(rw); rw = setTimeout(function () { dpr = window.devicePixelRatio || 1; ST.forEach(function (st) { st._top = null; }); journeyLayout(); tick(); }, 120); }
   journeyLayout(); tick();
   /* content behind the NDA gate appears later: measure again when it does */
   if ('MutationObserver' in window) {

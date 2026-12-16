@@ -16,7 +16,7 @@ portfolio/
   work/confidentally.html     caso con NDA (bloqueado con contraseña)
   work/confidentally-ui.html  design system y Builder con IA
   work/grill.html             GRILL Empresas (app de empleados + panel de cocina)
-  work/mercado-play.html      challenge de Mercado Play: problema y citas, benchmarking, arquetipos (con las fotos de Sofía y Ricardo), solución, baja y alta fidelidad, cada estado y el UI Kit de Figma pieza por pieza (`mp-kit-*`)
+  work/mercado-play.html      challenge de Mercado Play: problema y citas, solución, baja y alta fidelidad, cada estado y el UI Kit de Figma pieza por pieza (`mp-kit-*`)
   work/strike.html            challenge de Strike: el flujo guiado, con prototipo, videos y design system
   assets/site.css             tokens (claro y oscuro), layout, trabajos, intro, agente, cursor
   assets/case.css, case.js    la plantilla de los casos (solo se cargan en work/)
@@ -26,7 +26,7 @@ portfolio/
   assets/favicon.svg          el ícono: el globo negro con el triángulo blanco (más favicon-32.png y apple-touch-icon.png)
   assets/Julian_Gerardi_CV.pdf  CV para descargar
   assets/img/                 capturas en WebP (cn-/cf- Confidentally, ds- design system, g- GRILL, mp- Mercado Play)
-  _build/                     scripts que generan los HTML (mockups.py: Safari, iPhone y notificaciones; scenes.py: escenas de scroll; builder_ui.py: pipeline y Builder de Confidentally UI)
+  _build/                     scripts que generan los HTML (mockups.py: Safari, iPhone y notificaciones; scenes.py: escenas de scroll; builder_ui.py: el Builder de Confidentally UI y sus íconos; cs.py: la plantilla de los casos)
 ```
 
 ## Marca y tamaño
@@ -63,7 +63,7 @@ Cada texto se escribe dos veces con `T(en, es)` en `_build/`, que genera `<span 
 - **Inicio**: una tarjeta clara con el mismo brillo verde y violeta del final de la página, que se mueve solo y sigue el puntero. Las palabras clave de la frase (sin subrayado hasta pasar el mouse) muestran el proyecto al que apuntan en su escena de marca: una ventana de Safari sobre un degradé suave con una notificación (Confidentally, GRILL, Strike), el monitor con el diagrama Figma → Claude Code → Storybook (Confidentally UI) o la ventana inclinada sobre el amarillo de Mercado Play (design systems → Confidentally UI, IA → Strike, prototipos → Confidentally, productos de punta a punta → GRILL, que la gente usa → Mercado Play). En el celular el primer toque muestra la tarjeta y tocarla (o tocar la palabra otra vez) abre el caso. Se configuran en `HOT` de `_build/index_page.py` y `brand_scene()` de `_build/mockups.py`.
 - **UX/UI**: debajo del banner, una frase corta cuyas palabras se encienden a medida que se scrollea, con los años, los cuatro países con sus banderas y las áreas de práctica.
 - **Proceso**: las cinco etapas son cards; al pasar el mouse se eleva un poco y se enciende al estilo IA: el degradé verde y violeta del orbe del asistente (botón "Preguntame") corre por el borde con un haz de luz que lo recorre, y detrás respira un halo suave de los mismos colores.
-- **Casos**: usan la plantilla de `_build/cs.py` (ver *Casos, la plantilla*). De las escenas de `site.js` (`data-scene`) quedan en uso `pipe` y `builder` en Confidentally UI: se reproducen solas cuando aparecen (`data-play`, en ms), con un botón "Ver de nuevo".
+- **Casos**: usan la plantilla de `_build/cs.py` (ver *Casos, la plantilla*). De las escenas de `site.js` (`data-scene`) queda en uso `builder` en Confidentally UI: se reproduce sola cuando aparece (`data-play`, en ms), con un botón "Ver de nuevo".
 - Con "reducir movimiento" activado en el sistema, todo queda quieto.
 
 ## Pantallas en detalle y UI Kit
@@ -86,7 +86,8 @@ Los cinco casos usan la misma plantilla, hecha desde cero: `_build/cs.py`, estil
 - **Piezas:**
   - `journey`: el problema, la solución (o el objetivo) y cada paso en una fila que avanza de costado con el scroll, unidas por una línea con el degradé de la marca que se dibuja. Cada paso puede ser una pantalla, un texto, una pieza de UI o HTML. En el celular se desliza a mano.
   - `say`: una frase en tres pasos sobre un degradé a todo el ancho, con cinco píldoras de vidrio alrededor (pocas, muchas, ordenadas); el segundo paso tacha una palabra y la corrige a mano.
-  - `tabs`: un dispositivo (notebook, navegador o celular) con varias pantallas y una lista que las cambia; avanza sola mientras se ve, con una barra de progreso, hasta que alguien elige una. Los videos adentro se reproducen solo en su pestaña.
+  - `tabs`: un dispositivo (notebook, navegador o celular) con varias pantallas y una lista al costado. La sección queda fija y el scroll pasa de una pantalla a la otra (cada paso ocupa la mitad de una pantalla de scroll), con una barra que marca el avance dentro del paso; un clic en la lista lleva el scroll a ese paso. Los videos adentro se reproducen solo en su paso. En el celular se ve el dispositivo arriba y sólo el paso actual con puntos de progreso.
+  - `flow`: un diagrama que se arma con el scroll, una pieza por paso, sobre el mismo mecanismo (`data-at` en cada pieza; `is-set` cuando ya llegó, `is-cur` la actual). En Confidentally UI muestra cómo se hizo: el archivo de Figma (variables, componentes, estilos), Claude Code comparando el diseño con el código, el código real del botón (`src/components/ui/button.tsx`), la página de botones en Storybook y quién lo usa (devs, la app, el Builder). En el celular se ve una pieza por vez.
   - `fan`: tres celulares que se abren en abanico en 3D al entrar (Strike tiene el flujo grabado en el celular en el del medio, `st-phone.mp4`).
   - `duo`: un video de escritorio y un celular juntos; `clips`: videos chicos en grilla con su spec; `cards`: una pieza de UI arriba y una idea abajo; `split`: texto y producto lado a lado; `versions`: boceto → baja → alta; `scrub`: páginas largas que se desplazan dentro de su ventana mientras la sección queda fija; `quotes`; el design system sobre negro; el resultado que se enciende palabra por palabra y el próximo proyecto en grande.
 - **NDA** (`gate`): Confidentally muestra el hero y la puerta; el resto está en `#nda-content` y `case.js` vuelve a medir cuando se desbloquea.
@@ -103,7 +104,7 @@ Los cinco casos usan la misma plantilla, hecha desde cero: `_build/cs.py`, estil
 
 ## Selected work
 
-Sigue el tema: blanca en modo claro y negra en modo oscuro, con líneas finas entre filas y el número en verde. Cada fila tiene número, título y etiquetas; al pasar el mouse se invierte y se despliega una tira de 5 pantallas a todo el ancho con la descripción debajo. Al abrirse una fila, cada panel sube suave, uno tras otro, y la pantalla de adentro sube un poco más detrás, así las dos capas se leen como profundidad (en el celular pasa lo mismo cuando el proyecto aparece en pantalla). Después cada pantalla flota, y al pasar el mouse se inclina hacia el puntero y se eleva. Las tiras se arman en `_build/common.py` (`tiles_dental`, `tiles_ds`, `tiles_grill`, `tiles_mp`) con `tile_screen` (navegador), `tile_phone` (celular) y `tile_card` (una pieza). El ancho de cada objeto se calcula en el build para que la pantalla entre **entera**, sin recortes.
+Sigue el tema: blanca en modo claro y negra en modo oscuro, con líneas finas entre filas y el número en verde. Cada fila tiene número, título y etiquetas; al pasar el mouse se invierte y se abre la vista previa del proyecto: el mismo bento del hero de su caso (la notebook o el navegador, el celular y una pieza, sobre el degradé del proyecto), armado con `cs.preview()` en `_build/index_page.py` (`PREVIEW`). Los paneles se abren desde abajo uno tras otro y los dispositivos siguen un poco al puntero (la pantalla grande hacia atrás, las piezas chicas hacia adelante). En el celular las filas están siempre abiertas y el bento se arma en dos filas cuando el proyecto aparece. La home carga `case.css` para estos mockups.
 
 El cursor es un cuadrado blanco con `mix-blend-mode: difference`: invierte lo que tiene debajo, crece sobre links y, sobre el título de un proyecto, se agranda y muestra el año (`data-cursor`).
 
