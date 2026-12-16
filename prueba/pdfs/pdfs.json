@@ -3,9 +3,9 @@
     "id": "clinical-note",
     "category": "Clinical records",
     "name": "Clinical note",
-    "generated": "Generate Clinical Note in Clinical Mode (as many times as needed until it is signed), or on its own when the encounter closes after 48 hours. View PDF in Patient Summary (the eye of each encounter), Pending tasks and patient documents; Download in Patient Summary.",
-    "signed_by": "Only the provider: name and date. Addenda are signed by their author.",
-    "layout": "same as the app",
+    "generated": "Generate Clinical Note in Clinical Mode (as many times as needed until it is signed), or on its own when the encounter closes after 48 hours. View PDF in Pending tasks, Treatment history and patient documents.",
+    "signed_by": "Only the provider: name, date and time, and the content hash. Addenda are signed by their author.",
+    "layout": "proposal, pending approval",
     "template": "clinical-note.html",
     "sample_pdf": "clinical-note.pdf",
     "variables": [
@@ -16,21 +16,25 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
-      "patient_birth_date",
       "visit_date",
-      "visit_time",
-      "patient_phone",
       "auto_generated",
-      "has_history_questionnaires",
-      "has_exams",
-      "has_ros",
+      "patient_birth_date",
+      "visit_time",
+      "provider_name",
+      "patient_phone",
       "has_vitals",
+      "height_in",
+      "weight_lb",
+      "bmi",
+      "blood_pressure",
+      "heart_rate",
+      "respiratory_rate",
+      "temperature",
+      "oxygen_saturation",
       "out_of_range_values",
       "vitals_notes",
-      "has_physical",
-      "has_extraoral",
-      "has_intraoral",
+      "has_history_questionnaires",
+      "has_exams",
       "dental_assessment",
       "dental_assessment_date",
       "dental_assessment_no_findings",
@@ -48,6 +52,7 @@
       "clinical_notes_html",
       "provider_signed_date",
       "provider_signature_image",
+      "provider_signature_hash",
       "has_addenda"
     ],
     "lists": {
@@ -89,30 +94,15 @@
         "completed_at",
         "narrative"
       ],
-      "ros": [
-        "system",
-        "negative",
-        "positive"
+      "exams": [
+        "exam_name",
+        "exam_date"
       ],
-      "vitals": [
-        "measurement",
-        "value"
-      ],
-      "physical": [
-        "area",
-        "positive",
-        "term",
+      "exams.findings": [
+        "finding",
+        "location",
+        "details",
         "note"
-      ],
-      "extraoral_findings": [
-        "finding",
-        "location",
-        "details"
-      ],
-      "intraoral_findings": [
-        "finding",
-        "location",
-        "details"
       ],
       "dental_assessment_findings": [
         "finding",
@@ -124,32 +114,48 @@
         "exam_date",
         "no_findings",
         "has_findings",
-        "findings",
+        "reviewed",
+        "review_note"
+      ],
+      "radiographic_exams.findings": [
         "finding",
         "location",
         "details",
-        "note",
-        "reviewed",
-        "review_note"
+        "note"
       ],
       "periodontal_exams": [
         "exam_date",
         "reviewed",
         "new_charting",
         "has_probing_depths",
-        "probing_depths",
-        "tooth",
-        "surface",
-        "value",
         "has_gingival_margin",
         "has_recession",
-        "recession",
         "has_overgrowth",
-        "overgrowth",
         "has_bleeding",
-        "bleeding",
-        "has_suppuration",
-        "suppuration"
+        "has_suppuration"
+      ],
+      "periodontal_exams.probing_depths": [
+        "tooth",
+        "surface",
+        "value"
+      ],
+      "periodontal_exams.recession": [
+        "tooth",
+        "surface",
+        "value"
+      ],
+      "periodontal_exams.overgrowth": [
+        "tooth",
+        "surface",
+        "value"
+      ],
+      "periodontal_exams.bleeding": [
+        "tooth",
+        "surface"
+      ],
+      "periodontal_exams.suppuration": [
+        "tooth",
+        "surface"
       ],
       "treatment_cases": [
         "name",
@@ -182,38 +188,49 @@
         "narrative"
       ],
       "prescriptions": [
+        "status",
         "indications",
-        "documents_sent"
+        "document_sent"
       ],
       "prescriptions.medications": [
+        "drug_brand",
         "drug",
         "strength",
+        "strength_unit",
+        "dosage_form",
         "dose",
+        "dose_unit",
         "frequency",
-        "duration",
-        "dosage_form"
+        "duration_number",
+        "duration_unit"
       ],
       "lab_orders": [
         "laboratory",
+        "status",
         "work_requested",
-        "case",
         "special_instructions",
-        "documents_sent",
-        "expected_return"
+        "asap",
+        "mandatory_to_continue_treatment",
+        "expiration_date",
+        "document_sent"
       ],
       "lab_orders.lab_treatments": [
+        "cdt_code",
         "description",
-        "tooth"
+        "anatomic_area",
+        "treatment_plan"
       ],
       "referrals": [
         "referral",
         "specialties",
+        "status",
         "notes",
-        "documents_sent"
+        "document_sent"
       ],
       "referrals.referral_procedures": [
+        "cdt_code",
         "description",
-        "tooth"
+        "anatomic_area"
       ],
       "addenda": [
         "author",
@@ -234,163 +251,192 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_id": "12345432",
       "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
-      "visit_date": "August 20, 2026",
-      "visit_time": "02:34 PM to 03:20 PM",
+      "provider_email": "emartinez@confidentally.com",
+      "visit_date": "November 25, 2026",
+      "visit_time": "09:00 AM to 09:45 AM",
       "auto_generated": false,
+      "has_vitals": true,
+      "height_in": "68",
+      "weight_lb": "187",
+      "bmi": "28.4",
+      "blood_pressure": "145/92",
+      "heart_rate": "74",
+      "respiratory_rate": "16",
+      "temperature": "98.4",
+      "oxygen_saturation": "98",
+      "out_of_range_values": "Blood pressure",
+      "vitals_notes": "Taken seated, before local anesthesia.",
       "past_medical_conditions": [
         {
-          "name": "Diabetes mellitus type 1",
-          "status": "Chronic",
-          "start_date": "06/02/2026",
-          "notes": "Controlled with insulin."
+          "name": "Hypertension",
+          "status": "Active",
+          "start_date": "03/15/2019",
+          "notes": "Controlled with medication."
         }
       ],
       "current_medications": [
         {
-          "name": "Clonazepam",
-          "dose": "2",
+          "name": "Lisinopril",
+          "dose": "10",
           "unit": "mg",
-          "frequency": "as needed",
-          "status": "Suspended",
-          "start_date": "06/02/2026",
-          "notes": ""
-        },
-        {
-          "name": "Ibuprofen",
-          "dose": "400",
-          "unit": "mg",
-          "frequency": "as needed",
-          "status": "Suspended",
-          "start_date": "07/02/2026",
-          "notes": ""
+          "frequency": "once daily",
+          "status": "Active",
+          "start_date": "03/15/2019",
+          "notes": "The patient has to take it for life."
         }
       ],
       "known_allergies": [
         {
-          "allergen": "sulfa drugs",
-          "start_date": "05/11/2026",
-          "notes": "",
+          "allergen": "latex",
+          "start_date": "01/01/2015",
+          "notes": "Use nitrile gloves.",
           "reactions": [
             {
-              "category": "Anaphylactic",
-              "symptom": "Difficulty Breathing"
+              "category": "Dermatological",
+              "symptom": "Skin rash"
             }
           ],
-          "severity": "Moderate"
-        },
-        {
-          "allergen": "lidocaine",
-          "start_date": "06/02/2026",
-          "notes": "",
-          "reactions": [
-            {
-              "category": "Anaphylactic",
-              "symptom": "Difficulty Breathing"
-            },
-            {
-              "category": "Anaphylactic",
-              "symptom": "Dizziness or Fainting"
-            }
-          ],
-          "severity": "Moderate"
+          "severity": "Mild"
         }
       ],
       "past_surgeries": [
         {
-          "name": "Hip replacement",
-          "date": "12/01/2025"
+          "name": "Appendectomy",
+          "date": "06/10/2012"
         }
       ],
-      "encounter_questionnaires": [],
-      "has_history_questionnaires": false,
+      "encounter_questionnaires": [
+        {
+          "name": "Chief Complaint",
+          "narrative": "Patient reports throbbing pain in the lower left back tooth for five days, worse when chewing and with cold drinks."
+        },
+        {
+          "name": "Triage",
+          "narrative": "Pain severity: 7/10. No facial swelling reported. Patient denies fever or difficulty swallowing."
+        }
+      ],
+      "has_history_questionnaires": true,
       "history_questionnaires": [
         {
           "name": "Family History",
-          "completed_at": "August 20, 2026 at 2:30 PM",
-          "narrative": "Patient reports a family history of diabetes."
+          "completed_at": "November 20, 2026 at 10:15 AM",
+          "narrative": "Patient reports a family history of diabetes in mother and hypertension in father."
+        },
+        {
+          "name": "Oral History",
+          "completed_at": "November 20, 2026 at 10:12 AM",
+          "narrative": "Patient reports occasional gum bleeding during brushing and sensitivity to cold. Last dental visit two years ago."
+        },
+        {
+          "name": "Social History",
+          "completed_at": "November 20, 2026 at 10:16 AM",
+          "narrative": "Patient reports no tobacco use and occasional alcohol consumption."
         }
       ],
       "has_exams": true,
-      "has_ros": true,
-      "ros": [
+      "exams": [
         {
-          "system": "General",
-          "negative": "-",
-          "positive": "Abnormal weight gain (since the last visit)"
+          "exam_name": "Intraoral Examination",
+          "exam_date": "11/25/2026",
+          "findings": [
+            {
+              "finding": "Gingival inflammation",
+              "location": "Left Mandibular Gingiva",
+              "details": "Severity: Mild; Bleeding: Yes",
+              "note": ""
+            }
+          ]
         }
       ],
-      "has_vitals": true,
-      "vitals": [
-        {
-          "measurement": "Height",
-          "value": "68 in"
-        },
-        {
-          "measurement": "Weight",
-          "value": "187 lbs"
-        },
-        {
-          "measurement": "BMI",
-          "value": "28.4"
-        }
-      ],
-      "out_of_range_values": "",
-      "vitals_notes": "",
-      "has_physical": true,
-      "physical": [
-        {
-          "area": "General Appearance",
-          "positive": true,
-          "term": "generally unwell",
-          "note": "tired, poor sleep"
-        },
-        {
-          "area": "Neck",
-          "positive": false,
-          "term": "tenderness of neck",
-          "note": ""
-        }
-      ],
-      "has_extraoral": true,
-      "extraoral_findings": [
-        {
-          "finding": "Atrophy (morphologic abnormality)",
-          "location": "Left Eye",
-          "details": "quantity: solitary; symmetry: unilateral; size: small (e.g., 0.5 cm); shape: round; borders: well demarcated"
-        },
-        {
-          "finding": "Abscess (morphologic abnormality)",
-          "location": "Right Temple Area",
-          "details": "symmetry: bilateral"
-        }
-      ],
-      "has_intraoral": true,
-      "intraoral_findings": [
-        {
-          "finding": "Abscess (morphologic abnormality)",
-          "location": "Soft Palate",
-          "details": "size: large (e.g., >2 cm)"
-        }
-      ],
-      "dental_assessment": false,
-      "dental_assessment_date": "08/20/2026",
+      "dental_assessment": true,
+      "dental_assessment_date": "11/25/2026",
       "dental_assessment_no_findings": false,
-      "dental_assessment_reviewed": false,
-      "dental_assessment_review_note": "",
       "dental_assessment_findings": [
         {
           "finding": "Deep caries",
           "location": "#19/O, D",
           "details": "Extent: Deep",
-          "note": ""
+          "note": "Caries close to the pulp."
         }
       ],
-      "radiographic_exams": [],
-      "periodontal_exams": [],
-      "has_treatment_plan": false,
-      "has_treatment_cases": false,
+      "dental_assessment_reviewed": false,
+      "dental_assessment_review_note": "",
+      "radiographic_exams": [
+        {
+          "exam_date": "11/25/2026",
+          "no_findings": false,
+          "has_findings": true,
+          "reviewed": false,
+          "review_note": "",
+          "findings": [
+            {
+              "finding": "Periapical radiolucency",
+              "location": "#19",
+              "details": "Size: 3 mm; Root: Mesial",
+              "note": "Consistent with chronic apical periodontitis."
+            }
+          ]
+        },
+        {
+          "exam_date": "05/12/2026",
+          "no_findings": false,
+          "has_findings": false,
+          "reviewed": true,
+          "review_note": "Compared with today’s periapical image.",
+          "findings": []
+        }
+      ],
+      "periodontal_exams": [
+        {
+          "exam_date": "11/25/2026",
+          "reviewed": false,
+          "new_charting": true,
+          "has_probing_depths": true,
+          "probing_depths": [
+            {
+              "tooth": "18",
+              "surface": "DB",
+              "value": "5"
+            },
+            {
+              "tooth": "19",
+              "surface": "B",
+              "value": "6"
+            }
+          ],
+          "has_gingival_margin": true,
+          "has_recession": true,
+          "recession": [
+            {
+              "tooth": "19",
+              "surface": "L",
+              "value": "2"
+            }
+          ],
+          "has_overgrowth": false,
+          "overgrowth": [],
+          "has_bleeding": true,
+          "bleeding": [
+            {
+              "tooth": "19",
+              "surface": "B"
+            },
+            {
+              "tooth": "19",
+              "surface": "DB"
+            }
+          ],
+          "has_suppuration": false,
+          "suppuration": []
+        }
+      ],
+      "has_treatment_plan": true,
+      "has_treatment_cases": true,
       "treatment_cases": [
         {
           "name": "Restorative plan",
@@ -407,49 +453,129 @@
                   "code": "D3330",
                   "description": "Endodontic therapy, molar tooth",
                   "anatomic_area": "#19"
+                },
+                {
+                  "code": "D1110",
+                  "description": "Prophylaxis, adult",
+                  "anatomic_area": ""
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_cost": "$1,250.00",
+              "procedures": [
+                {
+                  "code": "D2740",
+                  "description": "Crown, porcelain/ceramic",
+                  "anatomic_area": "#19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Extraction and implant",
+          "case_type": "Definitive / Rehabilitation",
+          "recommended": false,
+          "total": "$2,350.00",
+          "decision": "Declined",
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_cost": "$250.00",
+              "procedures": [
+                {
+                  "code": "D7140",
+                  "description": "Extraction, erupted tooth",
+                  "anatomic_area": "#19"
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_cost": "$2,100.00",
+              "procedures": [
+                {
+                  "code": "D6010",
+                  "description": "Implant body, endosteal",
+                  "anatomic_area": "#19"
                 }
               ]
             }
           ]
         }
       ],
-      "consent_presented": false,
-      "has_accepted_consents": false,
+      "consent_presented": true,
+      "has_accepted_consents": true,
       "accepted_consents": [
         {
           "consent_name": "Informed Consent for Dental Treatment",
           "plan_name": "Restorative plan"
+        },
+        {
+          "consent_name": "Informed Refusal of Dental Treatment",
+          "plan_name": "Extraction and implant"
         }
       ],
-      "has_procedures": false,
+      "has_procedures": true,
       "procedures": [
         {
-          "code": "D2140",
-          "description": "Amalgam – one surface, primary or permanent",
-          "location": "#32",
+          "code": "D0140",
+          "description": "Limited oral evaluation – problem focused",
+          "location": "",
+          "status": "completed"
+        },
+        {
+          "code": "D0220",
+          "description": "Intraoral – periapical first radiographic image",
+          "location": "#19",
+          "status": "completed"
+        },
+        {
+          "code": "D3221",
+          "description": "Pulpal debridement, primary and permanent teeth",
+          "location": "#19",
           "status": "completed"
         }
       ],
-      "has_workflows": false,
+      "has_workflows": true,
       "workflows": [
         {
           "workflow_name": "Local anesthesia",
-          "narrative": "Infiltration with 1.7 ml of 2% lidocaine."
+          "narrative": "Inferior alveolar nerve block with 1.7 ml of 2% lidocaine with 1:100,000 epinephrine. Aspiration negative. Patient tolerated the procedure well."
         }
       ],
       "has_prescriptions": true,
       "prescriptions": [
         {
-          "documents_sent": "No",
-          "indications": "",
+          "status": "Active",
+          "indications": "Take after meals. Stop ibuprofen if stomach pain appears.",
+          "document_sent": false,
           "medications": [
             {
-              "drug": "Clonazepam",
-              "strength": "500 mg",
-              "dose": "1.0 applications",
-              "frequency": "as needed",
-              "duration": "7 days",
-              "dosage_form": "buccal tablet"
+              "drug_brand": "Amoxil",
+              "drug": "Amoxicillin",
+              "strength": "500",
+              "strength_unit": "mg",
+              "dosage_form": "capsule",
+              "dose": "1",
+              "dose_unit": "capsule",
+              "frequency": "every 8 hours",
+              "duration_number": "7",
+              "duration_unit": "days"
+            },
+            {
+              "drug_brand": "Advil",
+              "drug": "Ibuprofen",
+              "strength": "400",
+              "strength_unit": "mg",
+              "dosage_form": "tablet",
+              "dose": "1",
+              "dose_unit": "tablet",
+              "frequency": "every 6 hours",
+              "duration_number": "3",
+              "duration_unit": "days"
             }
           ]
         }
@@ -458,69 +584,54 @@
       "lab_orders": [
         {
           "laboratory": "Olivos Laboratory",
-          "work_requested": "Amalgam restoration model.",
-          "case": "Restorative plan",
-          "special_instructions": "Send the try-in before final polishing.",
-          "documents_sent": "No",
-          "expected_return": "2026-09-30",
+          "status": "Requested",
+          "work_requested": "Zirconia crown, shade A2.",
+          "special_instructions": "Send the try-in before final glazing.",
+          "asap": "No",
+          "mandatory_to_continue_treatment": "Yes",
+          "expiration_date": "12/09/2026",
+          "document_sent": true,
           "lab_treatments": [
             {
-              "description": "Amalgam – one surface, primary or permanent",
-              "tooth": "32"
+              "cdt_code": "D2740",
+              "description": "Crown, porcelain/ceramic",
+              "anatomic_area": "19",
+              "treatment_plan": "Restorative plan"
             }
           ]
         }
       ],
-      "has_referrals": false,
+      "has_referrals": true,
       "referrals": [
         {
           "referral": "Dr. Mark Bennett",
           "specialties": "Endodontics",
-          "notes": "Please evaluate #19.",
-          "documents_sent": "No",
+          "status": "Sent",
+          "notes": "Please evaluate #19 for root canal treatment before we place the crown.",
+          "document_sent": true,
           "referral_procedures": [
             {
+              "cdt_code": "D3330",
               "description": "Endodontic therapy, molar tooth",
-              "tooth": "19"
+              "anatomic_area": "19"
             }
           ]
         }
       ],
       "clinical_notes_html": "<p>Patient responsibilities were discussed including but not limited to daily care, use/misuse, regular maintenance appointments, and routine examination of underlying oral tissues.</p><p>The patient was discharged to return home in satisfactory condition.</p>",
-      "provider_signed_date": "August 20, 2026",
+      "provider_signed_date": "November 25, 2026 at 10:02 AM",
       "provider_signature_image": "",
+      "provider_signature_hash": "sha256:9f2c4e1a7b3d5e8f0a6c2b9d4e7f1a3c5b8d0e2f4a6c8b1d3e5f7a9c0b2d4e6f",
       "has_addenda": true,
       "addenda": [
         {
           "author": "Elena Martinez",
-          "created_at": "August 21, 2026 at 8:40 AM",
-          "text": "Patient called: the abscess drained and pain went down. Keep the follow-up visit.",
-          "signed_date": "August 21, 2026"
+          "created_at": "November 26, 2026 at 8:40 AM",
+          "text": "Patient called: pain went down to 2/10. Continue the antibiotic as prescribed.",
+          "signed_date": "November 26, 2026"
         }
       ]
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb"
-      },
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Complete note from the reconstruction spec: Vital Signs, Medical History, Exams, Consent Summary, Operative Report, Workflows, orders and addenda after the signature; strict omission (a section without activity does not print)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-2975",
       "CON-3081",
@@ -528,8 +639,6 @@
       "CON-3668",
       "CON-2727",
       "CON-2728",
-      "CON-2730",
-      "CON-2731",
       "CON-2816",
       "CON-2617",
       "CON-1619",
@@ -540,6 +649,7 @@
       "CON-2616",
       "CON-2620",
       "CON-2621",
+      "CON-2730",
       "CON-2937",
       "CON-2641",
       "CON-2643",
@@ -563,10 +673,10 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
+      "exam_date",
       "patient_birth_date",
       "patient_id",
-      "exam_date",
+      "provider_name",
       "exam_notes",
       "provider_signed_date",
       "provider_signature_image"
@@ -599,7 +709,11 @@
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
       "patient_id": "12345432",
+      "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
+      "provider_email": "emartinez@confidentally.com",
       "exam_date": "November 25, 2026",
       "teeth": [
         {
@@ -669,20 +783,6 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-1122",
       "CON-1418",
@@ -707,10 +807,10 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
+      "exam_date",
       "patient_birth_date",
       "patient_id",
-      "exam_date",
+      "provider_name",
       "image_count",
       "exam_notes",
       "provider_signed_date",
@@ -740,7 +840,11 @@
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
       "patient_id": "12345432",
+      "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
+      "provider_email": "emartinez@confidentally.com",
       "exam_date": "November 25, 2026",
       "image_count": "2",
       "images": [
@@ -768,20 +872,6 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-1649",
       "CON-1657",
@@ -793,7 +883,7 @@
     "id": "lab-order",
     "category": "Orders",
     "name": "Lab order",
-    "generated": "When the lab order changes to Requested; the document icon in the lab orders table, in the lab order and in Pending tasks.",
+    "generated": "When the lab order changes to Requested; PDF in Pending tasks and in the lab order.",
     "signed_by": "Not signed. It goes to the receiving laboratory.",
     "layout": "same as the app",
     "template": "lab-order.html",
@@ -806,36 +896,23 @@
       "location_address",
       "practice_phone",
       "practice_email",
+      "expiration_date",
       "provider_name",
-      "lab_order_id",
+      "lab_name",
       "patient_phone",
       "provider_email",
-      "expiration_date",
       "patient_email",
       "patient_address",
-      "lab_name",
       "lab_phone",
       "lab_email",
       "lab_address",
       "work_request",
-      "has_teeth",
-      "dentition",
-      "special_instructions",
-      "has_documents"
+      "dentition"
     ],
     "lists": {
       "teeth": [
         "tooth",
         "surfaces"
-      ],
-      "attachments": [
-        "has_file",
-        "annex_label",
-        "name",
-        "file_type",
-        "file_size",
-        "is_image",
-        "file_url"
       ]
     },
     "raw_html": [],
@@ -847,12 +924,13 @@
       "practice_phone": "+54 312321322",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
+      "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_id": "12345432",
       "patient_phone": "(555) 234-5678",
       "patient_email": "john.smith@email.com",
       "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
       "provider_email": "emartinez@confidentally.com",
-      "lab_order_id": "019d699e-935f-7ee6-9945-46a1628442d0",
       "expiration_date": "December 9, 2026",
       "lab_name": "Olivos Laboratory",
       "lab_phone": "+1 212 5550142",
@@ -860,7 +938,6 @@
       "lab_address": "410 Park Ave, 3, New York, 10022, NY, US",
       "work_request": "Zirconia bridge, three units, shade B1.",
       "dentition": "Permanent",
-      "has_teeth": true,
       "teeth": [
         {
           "tooth": "19",
@@ -874,43 +951,11 @@
           "tooth": "21",
           "surfaces": "M, D"
         }
-      ],
-      "special_instructions": "Send the try-in before final glazing.",
-      "has_documents": true,
-      "attachments": [
-        {
-          "annex_label": "A",
-          "name": "Shade_photo_19.jpg",
-          "file_type": "Image",
-          "file_size": "185 KB",
-          "has_file": true,
-          "is_image": true,
-          "file_url": "https://juliangerardi.github.io/red-dental-studio/pdfs/sample-periapical.jpg"
-        }
       ]
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Everything in the red.dev document, in its order: Lab Order ID, Patient Phone, Email and Expiration Date in the header; Patient Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications (the red.dev arches: Permanent, Primary or Mixed), Special Instructions and Documents Uploaded. New: has_teeth, special_instructions, has_documents, dentition = Mixed"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Attachments as annexes, one page each (annex_label, name, file_type, is_image, file_url)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-2215",
       "CON-2220",
-      "CON-2584",
       "CON-2643",
       "CON-4115"
     ]
@@ -921,7 +966,7 @@
     "name": "Prescription",
     "generated": "PDF icon of an Active prescription (Pending tasks, Clinical Mode, patient documents).",
     "signed_by": "The prescriber.",
-    "layout": "same as the app",
+    "layout": "proposal, pending approval",
     "template": "prescription.html",
     "sample_pdf": "prescription.pdf",
     "variables": [
@@ -932,15 +977,11 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
-      "prescription_id",
-      "patient_phone",
-      "provider_email",
       "issued_date",
-      "expiration_date",
       "patient_birth_date",
-      "patient_email",
-      "patient_address",
+      "patient_phone",
+      "provider_name",
+      "expiration_date",
       "additional_indications",
       "provider_signed_date",
       "provider_signature_image"
@@ -970,12 +1011,12 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_id": "12345432",
       "patient_phone": "(555) 234-5678",
       "patient_email": "john.smith@email.com",
       "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
       "provider_email": "emartinez@confidentally.com",
-      "prescription_id": "019E8941",
       "issued_date": "November 25, 2026",
       "expiration_date": "May 25, 2027",
       "medications": [
@@ -1010,30 +1051,10 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Prescription ID back (eight characters, as red.dev), Valid From and Patient Information; header like red.dev. The app opens this template from the prescription (Clinical Mode, Pending tasks): it is now the same as the app"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Medications without boxes, like the rest of the sections"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-2230",
       "CON-2287",
       "CON-3034",
-      "CON-2212",
-      "CON-2354",
       "CON-4115"
     ]
   },
@@ -1041,7 +1062,7 @@
     "id": "referral",
     "category": "Orders",
     "name": "Referral",
-    "generated": "While the referral is Requested; the document icon in the referrals table, in the referral and in Pending tasks.",
+    "generated": "PDF of a referral (Pending tasks, Clinical Mode, patient documents).",
     "signed_by": "The referring provider. It goes to the referred contact.",
     "layout": "proposal, pending approval",
     "template": "referral.html",
@@ -1054,15 +1075,12 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
-      "patient_phone",
-      "provider_email",
       "created_date",
+      "patient_birth_date",
+      "patient_phone",
+      "provider_name",
       "asap",
       "mandatory",
-      "patient_birth_date",
-      "patient_email",
-      "patient_address",
       "contact_name",
       "contact_type",
       "contact_specialty",
@@ -1070,7 +1088,6 @@
       "contact_email",
       "contact_address",
       "referral_note",
-      "has_documents",
       "provider_signed_date",
       "provider_signature_image"
     ],
@@ -1088,11 +1105,9 @@
         "description"
       ],
       "attachments": [
-        "has_file",
         "annex_label",
         "name",
         "file_type",
-        "file_size",
         "is_image",
         "file_url"
       ]
@@ -1107,6 +1122,7 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_id": "12345432",
       "patient_phone": "(555) 234-5678",
       "patient_email": "john.smith@email.com",
       "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
@@ -1140,14 +1156,11 @@
         }
       ],
       "referral_note": "Periapical radiolucency on #19. Please evaluate for root canal treatment before we place the crown.",
-      "has_documents": true,
       "attachments": [
         {
           "annex_label": "A",
           "name": "Periapical_19.jpg",
           "file_type": "Image",
-          "file_size": "185 KB",
-          "has_file": true,
           "is_image": true,
           "file_url": "https://juliangerardi.github.io/red-dental-studio/pdfs/sample-periapical.jpg"
         },
@@ -1155,8 +1168,6 @@
           "annex_label": "B",
           "name": "Radiographic report.pdf",
           "file_type": "PDF",
-          "file_size": "412 KB",
-          "has_file": true,
           "is_image": false,
           "file_url": ""
         }
@@ -1164,31 +1175,11 @@
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Findings and diagnoses of each procedure (CON-2616); attachments as annexes, one page each"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-2322",
       "CON-3033",
       "CON-3128",
       "CON-2616",
-      "CON-2321",
-      "CON-2323",
       "CON-4115"
     ]
   },
@@ -1210,12 +1201,12 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
+      "presented_date",
       "patient_birth_date",
       "patient_id",
+      "provider_name",
       "case_status",
       "insurance_name",
-      "presented_date",
       "case_total",
       "total_insurance_portion",
       "total_insurance_adjustments",
@@ -1259,7 +1250,11 @@
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
       "patient_id": "12345432",
+      "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
+      "provider_email": "emartinez@confidentally.com",
       "case_name": "Restorative plan",
       "presented_date": "November 25, 2026",
       "case_status": "Presented",
@@ -1273,7 +1268,6 @@
           "visit_patient_portion": "$227.00",
           "procedures": [
             {
-              "phase": "1",
               "code": "D3330",
               "description": "Endodontic therapy, molar tooth",
               "anatomic_area": "19",
@@ -1294,7 +1288,6 @@
               ]
             },
             {
-              "phase": "1",
               "code": "D1110",
               "description": "Prophylaxis, adult",
               "anatomic_area": "Full mouth",
@@ -1315,7 +1308,6 @@
           "visit_patient_portion": "$212.50",
           "procedures": [
             {
-              "phase": "1",
               "code": "D2740",
               "description": "Crown, porcelain/ceramic",
               "anatomic_area": "19",
@@ -1345,24 +1337,6 @@
       "deductible_applied": "$50.00",
       "case_notes": "Root canal first; crown once the tooth is asymptomatic."
     },
-    "changes": [
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Findings and diagnoses under each procedure (CON-2204); Area instead of Tooth; the same amounts as the acceptance consent (Fee, Insurance, Adjustment, Patient and the Estimate block)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-1634",
       "CON-2036",
@@ -1377,7 +1351,7 @@
     "category": "Treatment & consent",
     "name": "Procedure consent",
     "generated": "When the consent is requested; View consent and Download PDF in the treatment plan.",
-    "signed_by": "The patient (or legal guardian).",
+    "signed_by": "The patient (or legal guardian) and the provider.",
     "layout": "same as the app",
     "template": "procedure-consent.html",
     "sample_pdf": "procedure-consent.pdf",
@@ -1390,17 +1364,19 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
+      "sent_date",
       "patient_birth_date",
       "patient_id",
+      "provider_name",
       "appointment",
       "procedure_name",
-      "sent_date",
       "diagnosis",
       "clinical_findings",
       "nature_of_procedure",
       "patient_signed_date",
-      "patient_signature_image"
+      "patient_signature_image",
+      "provider_signed_date",
+      "provider_signature_image"
     ],
     "lists": {
       "risks": [
@@ -1418,7 +1394,11 @@
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
       "patient_id": "12345432",
+      "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
+      "provider_email": "emartinez@confidentally.com",
       "consent_title": "Tooth extraction consent",
       "sent_date": "09/23/2026 — 10:30 AM",
       "appointment": "10/15/2026 · 9:00 AM",
@@ -1441,26 +1421,10 @@
         }
       ],
       "patient_signed_date": "November 25, 2026",
-      "patient_signature_image": ""
+      "patient_signature_image": "",
+      "provider_signed_date": "November 25, 2026",
+      "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-29",
-        "what": "Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes"
-      },
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-195",
       "CON-4119",
@@ -1471,12 +1435,13 @@
     "id": "treatment-acceptance",
     "category": "Treatment & consent",
     "name": "Treatment acceptance consent",
-    "generated": "Generated and sent when every case of the treatment plan has a decision; one for the accepted case. Opens from the consent card of the case.",
+    "generated": "Generated and sent when every case of the treatment plan has a decision; one for the accepted case.",
     "signed_by": "The patient (or legal guardian) and the provider.",
-    "layout": "same as the app",
+    "layout": "proposal, pending approval",
     "template": "treatment-acceptance.html",
     "sample_pdf": "treatment-acceptance.pdf",
     "variables": [
+      "case_name",
       "patient_name",
       "practice_name",
       "practice_initials",
@@ -1484,59 +1449,43 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
-      "patient_birth_date",
-      "case_name",
-      "plan_date",
-      "plan_type",
       "sent_date",
-      "plan_type_description",
+      "patient_birth_date",
+      "patient_id",
+      "provider_name",
+      "treatment_plan_name",
+      "total_patient_portion",
       "case_total",
       "total_insurance_portion",
-      "deductible_applied",
       "total_insurance_adjustments",
-      "total_patient_portion",
+      "deductible_applied",
+      "consent_text_html",
       "patient_signed_date",
       "patient_signature_image",
       "provider_signed_date",
       "provider_signature_image"
     ],
     "lists": {
-      "visits": [
-        "visit_name",
-        "visit_fee"
-      ],
-      "visits.procedures": [
+      "procedures": [
         "code",
         "description",
         "anatomic_area",
-        "phase",
-        "fee"
+        "fee",
+        "insurance_portion",
+        "insurance_adjustment",
+        "patient_portion"
       ],
-      "visits.procedures.findings": [
+      "procedures.findings": [
         "description"
       ],
-      "visits.procedures.diagnoses": [
+      "procedures.diagnoses": [
         "code",
         "description"
-      ],
-      "benefits": [
-        "text"
-      ],
-      "risks": [
-        "text"
-      ],
-      "alternatives": [
-        "text"
-      ],
-      "indications": [
-        "text"
-      ],
-      "consequences": [
-        "text"
       ]
     },
-    "raw_html": [],
+    "raw_html": [
+      "consent_text_html"
+    ],
     "sample_data": {
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
@@ -1546,146 +1495,64 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_id": "12345432",
+      "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
+      "provider_email": "emartinez@confidentally.com",
       "case_name": "Restorative plan",
-      "plan_date": "11/20/2026",
+      "treatment_plan_name": "Treatment plan 2026",
       "sent_date": "11/25/2026 — 10:30 AM",
-      "plan_type": "Definitive / Rehabilitation",
-      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
-      "benefits": [
+      "procedures": [
         {
-          "text": "Assessment of condition and risks."
-        },
-        {
-          "text": "Aim to improve treatment predictability and long-term stability."
-        },
-        {
-          "text": "Align care with patient goals, timeline, and budget."
-        },
-        {
-          "text": "Management of disease burden."
-        },
-        {
-          "text": "Dental risk reduction."
-        }
-      ],
-      "risks": [
-        {
-          "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
-        },
-        {
-          "text": "Treatment plan may need modification based on response to therapy or new information."
-        },
-        {
-          "text": "Staged treatment requires multiple visits and time commitment."
-        },
-        {
-          "text": "No guarantee of outcomes; may require retreatment or different approach."
-        },
-        {
-          "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
-        }
-      ],
-      "alternatives": [
-        {
-          "text": "Palliative care / temporization only."
-        },
-        {
-          "text": "Different sequencing or phased approach."
-        },
-        {
-          "text": "Referral to specialist."
-        },
-        {
-          "text": "No treatment."
-        },
-        {
-          "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
-        }
-      ],
-      "indications": [
-        {
-          "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
-        },
-        {
-          "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
-        }
-      ],
-      "consequences": [
-        {
-          "text": "Irreversible progression of disease."
-        },
-        {
-          "text": "Loss of currently available treatment options."
-        },
-        {
-          "text": "Worsening treatment conditions."
-        }
-      ],
-      "visits": [
-        {
-          "visit_name": "Visit 1",
-          "visit_fee": "$1,180.00",
-          "procedures": [
+          "code": "D3330",
+          "description": "Endodontic therapy, molar tooth",
+          "anatomic_area": "19",
+          "fee": "$1,100.00",
+          "insurance_portion": "$708.00",
+          "insurance_adjustment": "$165.00",
+          "patient_portion": "$227.00",
+          "findings": [
             {
-              "phase": "1",
-              "code": "D3330",
-              "description": "Endodontic therapy, molar tooth",
-              "anatomic_area": "19",
-              "fee": "$1,100.00",
-              "insurance_portion": "$708.00",
-              "insurance_adjustment": "$165.00",
-              "patient_portion": "$227.00",
-              "findings": [
-                {
-                  "description": "Periapical radiolucency"
-                }
-              ],
-              "diagnoses": [
-                {
-                  "code": "K04.5",
-                  "description": "Chronic apical periodontitis"
-                }
-              ]
-            },
+              "description": "Periapical radiolucency"
+            }
+          ],
+          "diagnoses": [
             {
-              "phase": "1",
-              "code": "D1110",
-              "description": "Prophylaxis, adult",
-              "anatomic_area": "Full mouth",
-              "fee": "$80.00",
-              "insurance_portion": "$72.00",
-              "insurance_adjustment": "$8.00",
-              "patient_portion": "$0.00",
-              "findings": [],
-              "diagnoses": []
+              "code": "K04.5",
+              "description": "Chronic apical periodontitis"
             }
           ]
         },
         {
-          "visit_name": "Visit 2",
-          "visit_fee": "$1,250.00",
-          "procedures": [
+          "code": "D1110",
+          "description": "Prophylaxis, adult",
+          "anatomic_area": "Full mouth",
+          "fee": "$80.00",
+          "insurance_portion": "$72.00",
+          "insurance_adjustment": "$8.00",
+          "patient_portion": "$0.00",
+          "findings": [],
+          "diagnoses": []
+        },
+        {
+          "code": "D2740",
+          "description": "Crown, porcelain/ceramic",
+          "anatomic_area": "19",
+          "fee": "$1,250.00",
+          "insurance_portion": "$850.00",
+          "insurance_adjustment": "$187.50",
+          "patient_portion": "$212.50",
+          "findings": [
             {
-              "phase": "1",
-              "code": "D2740",
-              "description": "Crown, porcelain/ceramic",
-              "anatomic_area": "19",
-              "fee": "$1,250.00",
-              "insurance_portion": "$850.00",
-              "insurance_adjustment": "$187.50",
-              "patient_portion": "$212.50",
-              "findings": [
-                {
-                  "description": "Deep caries"
-                }
-              ],
-              "diagnoses": [
-                {
-                  "code": "K02.52",
-                  "description": "Dental caries penetrating into dentin"
-                }
-              ]
+              "description": "Deep caries"
+            }
+          ],
+          "diagnoses": [
+            {
+              "code": "K02.52",
+              "description": "Dental caries penetrating into dentin"
             }
           ]
         }
@@ -1695,33 +1562,12 @@
       "total_insurance_adjustments": "$360.50",
       "total_patient_portion": "$439.50",
       "deductible_applied": "$50.00",
+      "consent_text_html": "<p>Your provider explained the treatment described above, why it is recommended, what it involves and what you can expect afterwards.</p><ul><li>Results can vary from patient to patient.</li><li>Follow the care instructions your provider gives you.</li></ul>",
       "patient_signed_date": "November 25, 2026",
       "patient_signature_image": "",
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-29",
-        "what": "Rebuilt like the red.dev \"Dental Treatment Plan & Informed Consent\": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, authorization and consent and provider attestation. The app opens it from the consent card"
-      },
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Findings and diagnoses under each procedure; amounts like the treatment plan"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-2923",
       "CON-2715",
@@ -1734,12 +1580,13 @@
     "id": "treatment-refusal",
     "category": "Treatment & consent",
     "name": "Informed refusal",
-    "generated": "Generated and sent with the acceptance consent; one for each discarded case. Opens from the consent card of the case.",
+    "generated": "Generated and sent with the acceptance consent; one for each discarded case.",
     "signed_by": "The patient (or legal guardian) and the provider.",
-    "layout": "same as the app",
+    "layout": "proposal, pending approval",
     "template": "treatment-refusal.html",
     "sample_pdf": "treatment-refusal.pdf",
     "variables": [
+      "case_name",
       "patient_name",
       "practice_name",
       "practice_initials",
@@ -1747,55 +1594,35 @@
       "location_address",
       "practice_phone",
       "practice_email",
-      "provider_name",
-      "patient_birth_date",
-      "case_name",
-      "plan_date",
-      "plan_type",
       "sent_date",
-      "plan_type_description",
-      "case_total",
+      "patient_birth_date",
+      "patient_id",
+      "provider_name",
+      "treatment_plan_name",
+      "decision_date",
+      "consent_text_html",
       "patient_signed_date",
       "patient_signature_image",
       "provider_signed_date",
       "provider_signature_image"
     ],
     "lists": {
-      "visits": [
-        "visit_name",
-        "visit_fee"
-      ],
-      "visits.procedures": [
+      "procedures": [
         "code",
         "description",
-        "anatomic_area",
-        "phase",
-        "fee"
+        "anatomic_area"
       ],
-      "visits.procedures.findings": [
+      "procedures.findings": [
         "description"
       ],
-      "visits.procedures.diagnoses": [
+      "procedures.diagnoses": [
         "code",
         "description"
-      ],
-      "benefits": [
-        "text"
-      ],
-      "risks": [
-        "text"
-      ],
-      "alternatives": [
-        "text"
-      ],
-      "indications": [
-        "text"
-      ],
-      "consequences": [
-        "text"
       ]
     },
-    "raw_html": [],
+    "raw_html": [
+      "consent_text_html"
+    ],
     "sample_data": {
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
@@ -1805,145 +1632,47 @@
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_id": "12345432",
+      "patient_phone": "(555) 234-5678",
+      "patient_email": "john.smith@email.com",
+      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
       "provider_name": "Elena Martinez",
+      "provider_email": "emartinez@confidentally.com",
       "case_name": "Extraction and implant",
-      "plan_date": "11/20/2026",
+      "treatment_plan_name": "Treatment plan 2026",
       "sent_date": "11/25/2026 — 10:30 AM",
-      "plan_type": "Definitive / Rehabilitation",
-      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
-      "benefits": [
+      "decision_date": "November 25, 2026",
+      "procedures": [
         {
-          "text": "Assessment of condition and risks."
-        },
-        {
-          "text": "Aim to improve treatment predictability and long-term stability."
-        },
-        {
-          "text": "Align care with patient goals, timeline, and budget."
-        },
-        {
-          "text": "Management of disease burden."
-        },
-        {
-          "text": "Dental risk reduction."
-        }
-      ],
-      "risks": [
-        {
-          "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
-        },
-        {
-          "text": "Treatment plan may need modification based on response to therapy or new information."
-        },
-        {
-          "text": "Staged treatment requires multiple visits and time commitment."
-        },
-        {
-          "text": "No guarantee of outcomes; may require retreatment or different approach."
-        },
-        {
-          "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
-        }
-      ],
-      "alternatives": [
-        {
-          "text": "Palliative care / temporization only."
-        },
-        {
-          "text": "Different sequencing or phased approach."
-        },
-        {
-          "text": "Referral to specialist."
-        },
-        {
-          "text": "No treatment."
-        },
-        {
-          "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
-        }
-      ],
-      "indications": [
-        {
-          "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
-        },
-        {
-          "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
-        }
-      ],
-      "consequences": [
-        {
-          "text": "Irreversible progression of disease."
-        },
-        {
-          "text": "Loss of currently available treatment options."
-        },
-        {
-          "text": "Worsening treatment conditions."
-        }
-      ],
-      "visits": [
-        {
-          "visit_name": "Visit 1",
-          "visit_fee": "$2,350.00",
-          "procedures": [
+          "code": "D7140",
+          "description": "Extraction, erupted tooth",
+          "anatomic_area": "19",
+          "findings": [
             {
-              "phase": "1",
-              "code": "D7140",
-              "description": "Extraction, erupted tooth",
-              "anatomic_area": "19",
-              "fee": "$250.00",
-              "findings": [
-                {
-                  "description": "Periapical radiolucency"
-                }
-              ],
-              "diagnoses": [
-                {
-                  "code": "K04.5",
-                  "description": "Chronic apical periodontitis"
-                }
-              ]
-            },
+              "description": "Periapical radiolucency"
+            }
+          ],
+          "diagnoses": [
             {
-              "phase": "2",
-              "code": "D6010",
-              "description": "Implant body, endosteal",
-              "anatomic_area": "19",
-              "fee": "$2,100.00",
-              "findings": [],
-              "diagnoses": []
+              "code": "K04.5",
+              "description": "Chronic apical periodontitis"
             }
           ]
+        },
+        {
+          "code": "D6010",
+          "description": "Implant body, endosteal",
+          "anatomic_area": "19",
+          "findings": [],
+          "diagnoses": []
         }
       ],
-      "case_total": "$2,350.00",
+      "consent_text_html": "<p>Your provider explained the treatment described above and what can happen if it is not done, including worsening infection, pain, and the loss of the tooth.</p><p>You can ask for this treatment again at any time.</p>",
       "patient_signed_date": "November 25, 2026",
       "patient_signature_image": "",
       "provider_signed_date": "November 25, 2026",
       "provider_signature_image": ""
     },
-    "changes": [
-      {
-        "date": "2026-11-29",
-        "what": "Rebuilt like the red.dev \"Dental Treatment Plan & Informed Consent\": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, declination / informed refusal and provider attestation. The app opens it from the consent card"
-      },
-      {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Findings and diagnoses under each procedure"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
-      }
-    ],
     "jira": [
       "CON-2923",
       "CON-2716",
