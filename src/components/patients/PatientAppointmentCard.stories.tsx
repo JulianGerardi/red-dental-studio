@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PatientAppointmentCard } from './PatientAppointmentCard'
 
 /* La página completa, con las otras tres cards de turno, está en
-   Elements / Appointment cards. */
+   Components / Text and data display / Appointment cards. */
 const meta = {
-  title: 'Components/Patients/PatientAppointmentCard',
+  title: 'Modules/Patients/PatientAppointmentCard',
   component: PatientAppointmentCard,
   args: {
     name: 'Maria Abril Viola', initials: 'av', status: 'Booked', reason: 'Routine cleaning appointment',

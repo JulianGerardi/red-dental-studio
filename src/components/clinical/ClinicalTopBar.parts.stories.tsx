@@ -5,7 +5,7 @@ import { RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { ClinicalNoteDialog, Flotante, ListaContador, OpcionesEncuentro, ResumenWorkflow } from './ClinicalTopBar'
 
 const meta = {
-  title: 'Components/Clinical/ClinicalTopBar parts',
+  title: 'Modules/Clinical/ClinicalTopBar parts',
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 360 } } },
 } satisfies Meta
 

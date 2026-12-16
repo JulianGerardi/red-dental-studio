@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Check, ChevronDown, TriangleAlert } from 'lucide-react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
+import { SELECCIONADO } from '@/lib/estilos'
 
 /* Panel de controles del odontograma, dibujado con los componentes de esta
    app en vez de estilar el markup de la librería.
@@ -147,8 +148,8 @@ export function CruzSuperficies({ celdas, onCambio, bloqueo }: { celdas: Celda[]
               'flex items-center justify-center rounded-md border text-[13px] font-semibold transition-colors',
               LUGAR[c.pos] ?? '',
               c.activo
-                ? 'border-dash-blue bg-dash-blue text-white'
-                : 'border-line bg-surface text-ink-muted hover:border-dash-blue hover:text-dash-blue',
+                ? SELECCIONADO
+                : 'border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink',
             )}
           >
             {c.letra}
@@ -205,7 +206,7 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
   const acciones = controles.filter((c): c is Extract<Control, { tipo: 'accion' }> => c.tipo === 'accion')
 
   if (controles.length === 0) {
-    return <div className="px-1 py-6 text-center text-[13px] text-ink-faint">{vacio ?? 'Nothing to set for this tooth.'}</div>
+    return <div className="px-1 py-6 text-center text-[13px] text-ink-muted">{vacio ?? 'Nothing to set for this tooth.'}</div>
   }
 
   /* Sin pieza elegida la librería deshabilita todo. Sin un aviso parecía que
@@ -234,9 +235,9 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
                 disabled={c.off}
                 onChange={(e) => { elegirEnSelect(c.el, e.target.value); releer(); onTocar?.() }}
                 className={cn(
-                  'h-9 w-full min-w-0 appearance-none rounded-md border pr-8 pl-2.5 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors',
+                  'h-9 w-full min-w-0 appearance-none rounded-md border pr-8 pl-2.5 text-[13px] shadow-xs transition-colors',
                   'focus:border-dash-blue focus:ring-2 focus:ring-dash-blue/20 focus:outline-none',
-                  c.off ? 'border-line bg-surface-subtle text-ink-faint' : 'border-line bg-surface text-ink hover:border-line-strong',
+                  c.off ? 'border-line bg-surface-subtle text-ink-faint' : 'border-line bg-surface text-ink hover:bg-surface-muted',
                 )}
               >
                 {c.opciones.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
@@ -272,8 +273,8 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
               disabled={c.off}
               onClick={() => { tocarCheckbox(c.el); releer(); onTocar?.() }}
               className={cn(
-                'flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors disabled:opacity-50',
-                c.activo ? 'border-dash-blue bg-dash-count-bg text-dash-blue font-medium' : 'border-line bg-surface text-ink-soft hover:bg-surface-subtle',
+                'flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] transition-colors disabled:opacity-40',
+                c.activo ? cn(SELECCIONADO, 'font-medium') : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',
               )}
             >
               <span className={cn('flex size-3.5 shrink-0 items-center justify-center rounded-[3px] border', c.activo ? 'bg-dash-blue border-dash-blue' : 'border-ink-faint')}>
@@ -319,10 +320,10 @@ export function OdontogramPanel({ card, vacio, onTocar }: {
                 onTocar?.()
               }}
               className={cn(
-                'h-8 rounded-md border px-3 text-[12px] font-medium transition-colors disabled:opacity-50',
+                'h-8 rounded-md border px-3 text-[12px] font-medium transition-colors disabled:opacity-40',
                 accionActiva === c.clave
-                  ? 'border-dash-blue bg-dash-blue text-white'
-                  : 'border-line bg-surface text-ink-soft hover:bg-surface-subtle',
+                  ? SELECCIONADO
+                  : 'border-line bg-surface text-ink-soft hover:bg-surface-muted',
               )}
             >
               {c.label}

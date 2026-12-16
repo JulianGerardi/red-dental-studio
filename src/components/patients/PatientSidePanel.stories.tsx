@@ -3,7 +3,7 @@ import { conPacientes } from '@/design-system/decorators'
 import { PatientSidePanel } from './PatientSidePanel'
 
 const meta = {
-  title: 'Components/Patients/PatientSidePanel',
+  title: 'Modules/Patients/PatientSidePanel',
   component: PatientSidePanel,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { name: 'Sarah Stone', initials: 'SS', section: 'Dashboard', basePath: '/patients/patient-0001' },

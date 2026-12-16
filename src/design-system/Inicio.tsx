@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { Blocks, ChevronRight, Layers, Lightbulb, MousePointer2, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react'
+import { Blocks, ChevronRight, CircleCheck, Layers, Lightbulb, MousePointer2, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react'
 import { ICONO_SECCION, Buscador } from './Buscador'
 import { QUE_SECCION, type Seccion } from './buscar'
 import { useIndice } from './Mapa'
@@ -18,6 +18,7 @@ const PASOS: { icono: LucideIcon; titulo: string; texto: string }[] = [
   { icono: SlidersHorizontal, titulo: 'Probalo', texto: 'Cada pieza tiene un Playground: cambiás texto, tamaño o estado y la ves en vivo.' },
   { icono: Layers, titulo: 'Mirá todos sus estados', texto: 'Vacío, cargando, error, deshabilitado… y cómo se ve en celular, tablet y computadora.' },
   { icono: Lightbulb, titulo: 'Entendé por qué', texto: 'Cada decisión de diseño explicada, leída del código de la app.' },
+  { icono: CircleCheck, titulo: 'Usalo bien', texto: 'Do and don\'t con piezas reales: cuándo va y cuándo no (pestaña Guidelines).' },
 ]
 
 function Titulo({ children, nota }: { children: ReactNode; nota?: ReactNode }) {
@@ -67,7 +68,7 @@ export function Inicio() {
             <p className="m-0 min-h-5 text-[12.5px] text-ink-muted tabular-nums">
               {indice && (
                 <>
-                  <b className="font-semibold text-ink">{cuenta('Components') + cuenta('Elements')}</b> piezas · <b className="font-semibold text-ink">{indice.filter((p) => p.grupo === 'Screens').length}</b> pantallas · <b className="font-semibold text-ink">{ejemplos}</b> ejemplos en vivo, leídos del mismo código que la app.
+                  <b className="font-semibold text-ink">{cuenta('Modules') + cuenta('Components')}</b> piezas · <b className="font-semibold text-ink">{indice.filter((p) => p.grupo === 'Screens').length}</b> pantallas · <b className="font-semibold text-ink">{ejemplos}</b> ejemplos en vivo, leídos del mismo código que la app.
                 </>
               )}
             </p>
@@ -104,7 +105,7 @@ export function Inicio() {
         </section>
 
         <section className="flex flex-col gap-8">
-          <Titulo nota="El design system está ordenado en cinco secciones, las mismas de la barra de arriba.">Secciones</Titulo>
+          <Titulo nota="Ordenado como atlassian.design: siete secciones, las mismas de la barra de arriba.">Secciones</Titulo>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SECCIONES.map((s) => {
               const Icono = ICONO_SECCION[s]
@@ -145,7 +146,7 @@ export function Inicio() {
           <details className="mt-4">
             <summary className="cursor-pointer font-semibold text-ink">Para quien programa</summary>
             <ul className="mt-3 mb-0 flex flex-col gap-1.5 pl-5 text-[14px]">
-              <li>Un color escrito a mano cambia sólo ese lugar: conviene pasarlo a token (ver <i>Audit / Colors in code</i>).</li>
+              <li>Un color escrito a mano cambia sólo ese lugar: conviene pasarlo a token (ver <i>Resources / Audit / Colors in code</i>).</li>
               <li>Un componente nuevo necesita su <code>.stories.tsx</code>. <code>npm run ds:coverage</code> lista lo que falta.</li>
             </ul>
             <pre className="mt-3 mb-0 overflow-x-auto rounded-lg bg-surface-subtle p-3 text-[12.5px] ring-1 ring-line">{'npm run storybook        # el design system en localhost:6006\nnpm run ds:coverage      # lo que todavía no tiene story\nnpm run build-storybook  # versión estática'}</pre>

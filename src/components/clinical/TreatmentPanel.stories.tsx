@@ -5,7 +5,7 @@ import { WorkflowsProvider } from './WorkflowsContext'
 import { escribir, esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPanel',
+  title: 'Modules/Clinical/TreatmentPanel',
   component: TreatmentPanel,
   parameters: {
     layout: 'padded',
@@ -69,9 +69,9 @@ export const Parts: Story = {
       </Bloque>
       <Bloque titulo="Right column">
         <Tabla encabezado={["Part", "What it does"]} minimo={560}>
-          <tr><td className="font-semibold">Workflows</td><td>Lista con el filtro de Elements / Filter (búsqueda primero, tipos con ícono y cantidad) y los filtros aplicados en chips.</td></tr>
+          <tr><td className="font-semibold">Workflows</td><td>Lista con el filtro de Components / Forms and input / Filter (búsqueda primero, tipos con ícono y cantidad) y los filtros aplicados en chips.</td></tr>
           <tr><td className="font-semibold">Progress</td><td>Pasos guardados del workflow elegido; tocar uno lo abre.</td></tr>
-          <tr><td className="font-semibold">Treatment plans</td><td>Components / Clinical / Treatment plans card.</td></tr>
+          <tr><td className="font-semibold">Treatment plans</td><td>Modules / Clinical / Treatment plans card.</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>

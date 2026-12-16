@@ -1,7 +1,9 @@
-import { FileText, TriangleAlert, ArrowRight } from 'lucide-react'
+import { FileText, ArrowRight } from 'lucide-react'
 import { InnerCard } from './primitives'
 import { aviso } from '@/components/ui/toaster'
 import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Globo } from '@/components/ui/globo'
 
 export type PendingTask = {
   /** Identifica la tarea: el menú y Complete this Task la cambian por id (dashboard.md, 2026-11-20). */
@@ -38,16 +40,10 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
         <p className="text-dash-name min-w-0 flex-1 truncate text-[13px] font-semibold">
           {task.person}
         </p>
-        <button
-          type="button"
-          aria-label="Open document"
-          className="bg-dash-bad-chip border-dash-bad-fg flex size-7 shrink-0 items-center justify-center rounded-md border"
-        >
-          <FileText className="text-dash-bad-fg size-3.5" />
-        </button>
-        <span className="flex shrink-0 items-center gap-1 rounded-md border border-amber-400 bg-amber-50 px-2 py-1.5 text-[11px] font-medium text-amber-700">
-          <TriangleAlert className="size-3" /> Expired date
-        </span>
+        <Button variant="secondary" size="sm" iconOnly aria-label="Open document" title="Open PDF" className="relative">
+          <FileText />
+          <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
+        </Button>
       </div>
 
       <div className="flex items-end justify-between gap-2 text-[11px]">
@@ -56,18 +52,14 @@ export function PendingTaskCard({ task }: { task: PendingTask }) {
           <span className="text-dash-blue font-medium">{task.register}</span>
         </span>
         <span className="flex flex-col gap-0.5 text-right">
-          <span className="text-dash-delta">Expiration date</span>
+          <span className="text-dash-delta">{new Date(task.expiration) < new Date(new Date().toDateString()) ? 'Expired' : 'Expires'}</span>
           <span className="text-dash-bad-fg font-medium">{task.expiration}</span>
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={() => completarTarea(task)}
-        className="bg-dash-blue hover:bg-dash-blue-hover flex w-full items-center justify-center gap-1.5 rounded-lg py-2.5 text-[13px] font-medium text-white transition-colors"
-      >
-        Complete this task <ArrowRight className="size-3.5" />
-      </button>
+      <Button onClick={() => completarTarea(task)} className="w-full">
+        Complete this task <ArrowRight />
+      </Button>
     </InnerCard>
   )
 }

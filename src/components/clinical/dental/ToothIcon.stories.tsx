@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ToothChip, ToothIcon } from './ToothIcon'
 
 const meta = {
-  title: 'Components/Clinical/Dental/ToothIcon',
+  title: 'Modules/Clinical/Dental/ToothIcon',
   component: ToothIcon,
   args: { className: 'size-8 text-dash-blue' },
 } satisfies Meta<typeof ToothIcon>

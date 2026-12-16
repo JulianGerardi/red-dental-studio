@@ -36,6 +36,10 @@ reporte queda en `.e2e/report.json` (ignorado en git, como el resto de `.e2e/`).
 - `tests/breadcrumb-titulo.e2e.ts` (2026-11-27): en cada pantalla con rastro el H1 es el último tramo; en la ficha de
   una locación y de un empleado el título no cambia con la pestaña; el editor de Consents y de Fee schedules se titula con
   el ítem elegido. Ver README.md, *Regla: breadcrumb y título van de la mano*.
+- `tests/claims.e2e.ts` (2026-12-11, CON-4056): Create claim agrupa lo elegido en dos borradores y vuelve al listado; un
+  borrador de otra Location se genera y abre su PDF; con algo sin resolver Generate claim queda apagado y Delete draft lo
+  saca del listado; el Claims Manager se abre desde Billing, busca y abre el claim de otro paciente; en Roles, Manage Claim
+  tilda Read Claim.
 - `tests/roles.e2e.ts` (2026-11-25, CON-3130 / CON-3131 / CON-3181 / CON-4065): New role pide Name, Description y un
   permiso y no acepta un nombre repetido; un rol del sistema se abre en sólo lectura; uno con empleados no se desactiva.
 - `tests/billing-settings.e2e.ts` suma (2026-11-25): irse de un fee schedule con cambios pregunta *Are you sure you want
@@ -148,3 +152,8 @@ Los tests usan locators (`screen.getByRole(...)`, `expect(...)`): no llaman a ni
   al Chromium que trae la máquina (`/opt/pw-browsers`).
 - No se instalaron la skill de e2e para agentes (`.claude/skills/e2e`) ni su servidor MCP (`.mcp.json`), que
   `npx e2e init` agrega por defecto.
+- `tests/patient-summary.e2e.ts` (2026-11-27, CON-2731 / CON-2727 / CON-2728 / CON-2730): Patient Summary pagina de a 10,
+  filtra por estado y un encuentro sin nota no se abre ni se elige; el ojo abre la nota y al volver siguen la página y lo
+  elegido; una nota de un encuentro Completed se firma con el login, el encuentro pasa a Fulfilled y se le suma un
+  addendum; con el encuentro en curso o de otro provider no hay *Sign clinical note*; Download pide elegir y avisa
+  *Download started*.

@@ -1,4 +1,5 @@
 import { DrawerActions } from '@/components/ui/drawer'
+import { ICONO_TACHO } from '@/lib/estilos'
 import { useState } from 'react'
 import { Trash2, Save } from 'lucide-react'
 import {
@@ -64,7 +65,7 @@ export function NewExceptionModal({
       width="max-w-[420px]"
       actions={<DrawerActions onCancel={onClose} onSave={guardar} />}
     >
-      {/* Campos de a dos y del mismo ancho (Components / UI / Drawer → Specs → Fields): el recuadro del frame se saca
+      {/* Campos de a dos y del mismo ancho (Components / Overlays / Drawer → Specs → Fields): el recuadro del frame se saca
           para que el rango no quede más angosto que el resto. Ver locations.md. */}
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -103,7 +104,7 @@ export function NewExceptionModal({
               type="button"
               aria-label="Clear range"
               onClick={() => { setInicio(''); setFin(''); aviso.info('Time range cleared.') }}
-              className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-dash-bad-bg hover:text-dash-bad-fg"
+              className={ICONO_TACHO}
             >
               <Trash2 className="size-4" />
             </button>

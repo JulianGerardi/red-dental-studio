@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { GuarantorBanner } from './GuarantorBanner'
 
 const meta = {
-  title: 'Components/Patients/GuarantorBanner',
+  title: 'Modules/Patients/GuarantorBanner',
   component: GuarantorBanner,
   decorators: [(Story) => <div className="w-[520px]"><Story /></div>],
 } satisfies Meta<typeof GuarantorBanner>

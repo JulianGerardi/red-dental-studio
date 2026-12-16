@@ -4,7 +4,7 @@ import { ManijaResize, useAnchoColumnas } from './useAnchoColumnas'
 const BASE = { fecha: 120, descripcion: 260, monto: 110 }
 
 const meta = {
-  title: 'Components/Ledger/Column resize handle',
+  title: 'Modules/Ledger/Column resize handle',
   parameters: { layout: 'padded', docs: { description: { component: 'Manija para ajustar el ancho de una columna arrastrando. `useAnchoColumnas` guarda los anchos y `ManijaResize` dibuja el agarre.' } } },
 } satisfies Meta
 

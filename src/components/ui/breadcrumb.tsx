@@ -10,11 +10,11 @@ export function Breadcrumb({ items }: { items: Miga[] }) {
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px]">
       {items.map((m, i) => (
         <Fragment key={`${m.label}-${i}`}>
-          {i > 0 && <span aria-hidden className="text-ink-faint">/</span>}
+          {i > 0 && <span aria-hidden className="text-ink-muted">/</span>}
           {m.to ? (
             <Link
               to={m.to}
-              className="text-dash-blue rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+              className="text-dash-blue relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
             >
               {m.label}
             </Link>

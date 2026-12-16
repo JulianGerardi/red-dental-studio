@@ -1200,3 +1200,52 @@ a dos hasta 896px y cuatro en fila desde ahí (con menú y ficha abiertos, a 102
 
 Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ver `design-reference/figma/README.md`
 (*Tablas estandarizadas v2*, 2026-11-24).
+
+## Permisos de posteo y de lectura (2026-12-09)
+
+**CON-4218, CON-3517.** Regla en README, "Regla: permisos". Sin `create.ledgerTransaction` (Riverside Care) los tres
+botones quedan apagados con *You do not have permission to post transactions on this ledger.* Sin `read.ledgerTransaction`,
+el aviso *Read permission denied* va arriba de la tabla, que sigue a la vista como dice la guía (pendiente de validar:
+ver la tabla con el aviso de que no se puede leer es contradictorio).
+
+## Tablet: la tabla entra entera y Applied queda a la vista (2026-12-11)
+
+Recorrido de tablet con Julián, probado con toque a 820 × 1180 y 1180 × 820. Es de layout: sin comparativo de red.dev.
+
+1. **La tabla desbordaba 49 px en vertical** y dejaba el ⋮ fuera de la vista. Los factores de encogido de las columnas
+   sumaban menos de 1 (con cinco columnas sólo cede Description) y flex repartía sólo esa parte del sobrante. Se
+   multiplican por 1000: la proporción es la misma y la tabla entra (Description cede hasta su piso).
+2. **iPad horizontal:** las columnas secundarias (CDT code, Patient / account, Type, Provider) arrancan ocultas hasta
+   1279, no hasta 1023: con las nueve y el menú del paciente abierto la tabla no entra en 810 px. Se prenden desde
+   *Columns*.
+3. **El ⋮ queda fijo a la derecha cuando la tabla desborda** (por prender columnas, o entre 1280 y ~1330), con su línea,
+   como en `ui/data-table`. El pie (results, Rows per page, paginador) se ancla al ancho visible.
+4. **Patient payment / Credit adjustment — Ledger transactions:** debajo de 1024 la tabla (mínimo 940 px) no entra en el
+   drawer y la columna *Applied*, que es donde se escribe, arrancaba cortada. *Applied* y *Balance* quedan fijas a la
+   derecha con su línea; las otras ocho columnas scrollean por detrás. Mismo contenido, nada oculto.
+
+**A validar:** si en vertical alcanza con Charge a la vista al repartir un pago, o si conviene que *Guar Estimate* (el
+tope de cada línea) también quede fija.
+
+## Celular: una card por movimiento (2026-12-12)
+
+README, *Celular*. La tabla propia del Ledger sigue la receta de `ui/data-table`: sin encabezado ni scroll de costado,
+cada movimiento es una card con la descripción arriba y el resto de las columnas visibles como rótulo + valor de a
+dos; el chevron sigue abriendo el detalle y el ⋮ queda en la card. *Columns* sigue eligiendo qué se ve; en celular no
+se fuerzan las ocultas de tablet. Las cuatro acciones de arriba van en grilla de 2 × 2.
+
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app (`accesibilidad.md`, 14 y 24). En **Columns**, *Reset to default* es un ítem del menú (antes
+un botón suelto adentro de `role="menu"`): se llega con las flechas. En **Create claim**, las filas que no se pueden
+elegir van en `ink-muted` en vez de 40 % de opacidad, que no llegaba al contraste mínimo: se lee cuál es y el motivo. Los links de
+paciente crecen a 36 px con el dedo. En tablet horizontal la manija para
+redimensionar una columna (10 px de ancho) tiene un área de 26 × 36 px al dedo.
+
+## Card de celular con la receta de las tablas (2026-12-14)
+
+Pedido de Julián ("hacé lo mismo con las tablas del Ledger y Treatment plan"). Sin historia de Jira. Debajo de 768 px
+cada movimiento muestra la descripción con su tipo en línea y cuatro datos: Trans. date, Amount, Trans. bal. y Ledger
+bal. (`A_LA_VISTA` en `Ledger.tsx`). Los demás (CDT code, Patient / account, Provider, Unapplied credit) aparecen al
+abrir la fila, arriba del detalle. Si con Columns se oculta alguno de los cuatro, su lugar lo toma el siguiente. La
+flecha de abrir va a la derecha. Regla general en `figma/README.md` (Celular, 2026-12-14).

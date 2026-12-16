@@ -1,9 +1,9 @@
 import { SearchInput } from '@/components/ui/search-input'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Plus, CalendarDays, Users } from 'lucide-react'
+import { Plus, CalendarDays } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { PatientsTable, type PatientRow } from '@/components/patients/PatientsTable'
-import { PatientCard } from '@/components/patients/PatientCard'
+import { RecentPatientsPanel } from '@/components/patients/RecentPatientsPanel'
 import { usePatients } from '@/data/patientsStore'
 import { PageTitle } from '@/components/ui/page-title'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ShowMore } from '@/components/ui/show-more'
 import { NewPatientModal } from '@/pages/patients/NewPatientModal'
-import { Globo, Panel } from '@/components/dashboard/primitives'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
+import { Globo } from '@/components/ui/globo'
 import { AppointmentCard, type Appointment } from '@/components/dashboard/AppointmentCard'
 import { NewAppointmentModal, type DatosTurno } from '@/components/scheduling/NewAppointmentModal'
 import { HORAS, hora24 } from '@/components/scheduling/AppointmentSlotPicker'
@@ -24,16 +25,13 @@ import { CONTENEDOR_PAGINA } from '@/lib/estilos'
    mismo Panel que el Dashboard y la card compacta de cada fila. Cada lista muestra unas pocas filas enteras y "Show N
    more" abre el resto con scroll adentro (ui/show-more): nunca queda una fila cortada ni la barra se estira con la
    tabla. Decisiones en design-reference/figma/modulos/patients.md (2026-10-13 y 2026-10-19). */
-/* Recent Patients (la última card) termina siempre a la altura de la tabla: la barra entera toma el alto medido de la
-   tabla (`altoTabla` más abajo) y su `ShowMore llenarAlto` mide cuántas filas enteras entran ahí, no un número fijo
-   (patients.md, 2026-10-19). Today Appointments sigue con `limit` fijo: no tiene un alto propio del que tirar.
-   Estos dos valores son sólo el arranque, antes de medir. */
+/* Los dos paneles igual: 4 filas fijas y el resto con scroll adentro, y la barra termina a la altura de la tabla
+   (patients.md, 2026-11-30). */
 const LIMITE_TURNOS = 4
-const LIMITE_RECIENTES = 3
 const CANTIDAD_RECIENTES = 10
 
-/* Globo con el total -no el filtrado ni el visible- al lado del título del
-   panel, mismo color que el de notificaciones de la campana. Vive en dashboard/primitives: lo usa también el Dashboard. */
+/* El total -no el filtrado ni el visible- al lado del título del panel: el Globo de la campana. Vive en
+   dashboard/primitives (dashboard.md, 2026-11-28). */
 export { Globo }
 
 /* Figma 3638:59529 "Patients — List".
@@ -41,29 +39,26 @@ export { Globo }
    y las iniciales en minúscula son del original y se dejan tal cual. */
 
 export default function Patients() {
-  const { patients } = usePatients()
+  const { patients, setStatus } = usePatients()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState<'new' | null>(null)
   /* Edit Patient es una pantalla, como la ficha de una Location (patients.md, 2026-11-17). */
   const editar = (r: PatientRow) => navigate(`/patients/${r.id}/edit`)
+  const desactivar = (r: PatientRow) => {
+    setStatus(r.id, 'Inactive')
+    aviso.ok(`${r.name} deactivated.`, { label: 'Undo', onClick: () => setStatus(r.id, 'Active') })
+  }
   const [buscarTurno, setBuscarTurno] = useState('')
-  const [buscarReciente, setBuscarReciente] = useState('')
   const [turnoEditando, setTurnoEditando] = useState<DatosTurno | null>(null)
 
-  /* Alto de la columna de la tabla, para que la barra lateral termine a esa misma altura (más abajo). Se mide ésta,
-     no al revés: si en cambio las dos columnas se estiran entre sí (`items-stretch`), cuántas filas entran en la
-     barra depende de su propio alto ya estirado, que a su vez depende de cuántas filas decide mostrar -un bucle que
-     nunca termina de asentarse exacto. Midiendo sólo la tabla, independiente de la barra, no hay vuelta (Julián,
-     2026-10-19; design-reference/figma/modulos/patients.md). */
+  /* La barra toma como mínimo el alto de la tabla y Recent Patients se estira al pie (patients.md, 2026-11-30). */
   const refTabla = useRef<HTMLDivElement>(null)
   const [altoTabla, setAltoTabla] = useState(0)
   useEffect(() => {
     const el = refTabla.current
     if (!el) return
-    const medir = () => setAltoTabla(el.offsetHeight)
-    medir()
-    const ro = new ResizeObserver(medir)
+    const ro = new ResizeObserver(() => setAltoTabla(el.offsetHeight))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -77,10 +72,6 @@ export default function Patients() {
      las cards de resumen de Billing; cada panel tiene su buscador. Los nuevos pacientes entran primero en el store:
      los 10 primeros son los recientes. */
   const recientes = useMemo(() => patients.slice(0, CANTIDAD_RECIENTES), [patients])
-  const recientesFiltrados = useMemo(
-    () => recientes.filter((r) => r.name.toLowerCase().includes(buscarReciente.toLowerCase())),
-    [recientes, buscarReciente],
-  )
   const turnosFiltrados = useMemo(
     () => TURNOS_PATIENTS.filter((a) => a.name.toLowerCase().includes(buscarTurno.toLowerCase())),
     [buscarTurno],
@@ -103,11 +94,9 @@ export default function Patients() {
   return (
     <div className={CONTENEDOR_PAGINA}>
       {/* Dos columnas desde el título: la tabla con su encabezado, y la barra lateral arrancando a la misma altura.
-          Abajo de lg la barra va debajo de la tabla. Antes llevaba un link "Patients ⌄" arriba -no abría nada
-          distinto de esta misma pantalla- (patients.md, 2026-10-18). lg:items-start, no stretch (2026-10-19): la
-          barra toma el alto medido de la tabla (`--alto-tabla`) en vez de estirarse contra ella -estirarse las dos
-          entre sí crea un bucle (ver altoTabla más arriba). */}
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start" style={{ '--alto-tabla': altoTabla ? `${altoTabla}px` : undefined } as CSSProperties}>
+          Abajo de xl la barra va debajo: al lado, en un iPad apaisado la tabla no entraba (patients.md, 2026-12-14).
+          Antes llevaba un link "Patients ⌄" arriba que abría esta misma pantalla (patients.md, 2026-10-18). */}
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start" style={{ '--alto-tabla': altoTabla ? `${altoTabla}px` : undefined } as CSSProperties}>
         <div className="min-w-0 flex-1" ref={refTabla}>
           {/* El botón principal va en la fila del título, al borde derecho de la columna de la tabla. */}
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -130,10 +119,9 @@ export default function Patients() {
         </div>
 
         {/* Mismo Panel que usa el Dashboard. Sin overflow-hidden acá: recortaba la sombra del panel (patients.md,
-            2026-10-10); el scroll va adentro de cada panel, en ShowMore. lg:h-[var(--alto-tabla)]: el alto de la
-            tabla, medido arriba. */}
-        <div className="flex w-full flex-col gap-4 lg:h-[var(--alto-tabla,auto)] lg:w-[336px] lg:shrink-0">
-          <Panel title={<>Today appointments <Globo n={TURNOS_PATIENTS.length} /></>} bodyClassName="gap-2 pt-0" className="shrink-0 [&>header]:min-h-10">
+            2026-10-10); el scroll va adentro de cada panel, en ShowMore. */}
+        <div className="flex w-full flex-col gap-4 md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:items-start xl:min-h-[var(--alto-tabla,auto)] xl:w-[336px] xl:shrink-0">
+          <Panel title={<>Today appointments <Globo n={TURNOS_PATIENTS.length} texto={['appointment today', 'appointments today']} /></>} bodyClassName="gap-2 pt-0" className={`shrink-0 ${TITULO_PEGADO}`}>
             {buscador(buscarTurno, setBuscarTurno, "Search today's appointments")}
             {turnosFiltrados.length === 0 ? (
               <EmptyState
@@ -143,31 +131,13 @@ export default function Patients() {
                 className="py-6"
               />
             ) : (
-              <ShowMore total={turnosFiltrados.length} limit={LIMITE_TURNOS} label="appointments" enCaja className="flex flex-col gap-3">
+              <ShowMore total={turnosFiltrados.length} limit={LIMITE_TURNOS} label="appointments" className="flex flex-col gap-2">
                 {(n) => turnosFiltrados.slice(0, n).map((a, i) => <AppointmentCard key={i} appt={a} onEdit={editarTurno} compact />)}
               </ShowMore>
             )}
           </Panel>
 
-          {/* flex-1: abraza el resto de la altura de la barra (ya tomó el alto de la tabla más arriba); min-h-0 para
-              que no se niegue a achicarse por debajo de su contenido. min-h-[220px]: una tabla muy corta (la última
-              página, con un solo paciente) deja a Today Appointments -shrink-0- de igual pidiendo más alto que toda la
-              barra; sin este piso, Recent Patients quedaba en 0 y desaparecía entera. */}
-          <Panel title={<>Recent patients <Globo n={recientes.length} /></>} bodyClassName="gap-2 pt-0" className="min-h-[220px] flex-1 [&>header]:min-h-10">
-            {buscador(buscarReciente, setBuscarReciente, 'Search recent patients')}
-            {recientesFiltrados.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title={buscarReciente ? 'No matching patients' : 'No patients yet'}
-                detail={buscarReciente ? 'Try a different name.' : 'New patients will show up here.'}
-                className="py-6"
-              />
-            ) : (
-              <ShowMore total={recientesFiltrados.length} limit={LIMITE_RECIENTES} label="recent patients" enCaja llenarAlto className="flex flex-col gap-3">
-                {(n) => recientesFiltrados.slice(0, n).map((r) => <PatientCard key={r.id} row={r} onEdit={editar} />)}
-              </ShowMore>
-            )}
-          </Panel>
+          <RecentPatientsPanel patients={recientes} onEdit={editar} onDeactivate={desactivar} className="flex-1" />
         </div>
       </div>
 

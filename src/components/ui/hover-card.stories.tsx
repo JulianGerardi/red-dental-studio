@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card'
 
 const meta = {
-  title: 'Components/UI/HoverCard',
+  title: 'Components/Overlays/HoverCard',
   component: HoverCard,
   parameters: { docs: { description: { component: 'Información para leer que aparece al pasar el mouse (la ficha de un diente). **Probalo** en *Playground*: contenido, lado y demora.' } } },
 } satisfies Meta<typeof HoverCard>

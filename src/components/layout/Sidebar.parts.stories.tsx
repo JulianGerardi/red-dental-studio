@@ -3,7 +3,7 @@ import { Home } from 'lucide-react'
 import { conHelp } from '@/design-system/decorators'
 import { ConTooltip, SettingsItem } from './Sidebar'
 
-const meta = { title: 'Components/Layout/Sidebar parts', parameters: { layout: 'padded' }, decorators: [conHelp] } satisfies Meta
+const meta = { title: 'Modules/Layout/Sidebar parts', parameters: { layout: 'padded' }, decorators: [conHelp] } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

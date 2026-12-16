@@ -4,11 +4,13 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { CASOS } from '@/data/treatment-plan'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 import {
-  Dialogo, DialogoBorrarCaso, DialogoCompletar, DialogoMover, DialogoNuevoGrupo, OpcionRadio, Rail, VistaCaso, EstadoConsentimiento, AccionCaso, CitaVisita, AvisoEstimacion, BotonTotal,
+  Dialogo, DialogoBorrarCaso, DialogoCompletar, DialogoMover, DialogoNuevoGrupo, OpcionRadio, Rail, VistaCaso, EstadoConsentimiento, AccionCaso, CitaVisita, AvisoEstimacion, EstadoEstimacion, DialogoCierreBloqueado, BotonTotal, ItemsCaso,
 } from './TreatmentPlanSection'
+import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import type { EstadoCaso } from '@/data/treatment-plan'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPlanSection parts',
+  title: 'Modules/Clinical/TreatmentPlanSection parts',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 560 } } },
 } satisfies Meta
 
@@ -38,7 +40,7 @@ export const CaseRail: Story = {
   render: () => <div className="w-[300px]"><Rail casos={CASOS} vista="caso" casoId={CASOS[0].id} onUnassigned={() => {}} onCaso={() => {}} /></div>,
 }
 
-/* La tabla de procedimientos tiene su página: Components / Clinical / TreatmentPlanSection table. */
+/* La tabla de procedimientos tiene su página: Modules / Clinical / TreatmentPlanSection table. */
 
 export const CaseView: Story = {
   render: () => <VistaCaso caso={CASOS[0]} favorito={false} onFavorito={() => {}} onDialogo={() => {}} onMover={() => {}} onCompletar={() => {}} />,
@@ -71,7 +73,7 @@ export const ConsentStatus: Story = {
 /* El caso plegado: el encabezado conserva el estado y el total, y la categoría, las notas y las fechas se esconden. */
 export const CaseViewCollapsed: Story = {
   render: () => <VistaCaso caso={CASOS[0]} favorito={false} onFavorito={() => {}} onDialogo={() => {}} onMover={() => {}} onCompletar={() => {}} />,
-  play: secuencia(pulsar(/collapse case/i), esperar(/^total:/i)),
+  play: secuencia(pulsar(/collapse case/i), esperar(/^Total amount$/)),
 }
 
 /* Ícono de acción del encabezado del caso: habilitado en su estado; fuera de él, deshabilitado con el tooltip que dice cuándo se usa. */
@@ -105,3 +107,31 @@ export const CaseViewLimitedAccess: Story = {
 export const TotalAmountButton: Story = { render: () => <BotonTotal total="$1,872.00" onClick={() => {}} /> }
 /* CON-2529: cambió algo que afecta las estimaciones. El aviso pregunta antes de recalcular. */
 export const EstimateNotice: Story = { render: () => <AvisoEstimacion onActualizar={() => {}} /> }
+/* Expire / Cancel con lab orders o referrals activos: no se confirma hasta resolverlos (como red.dev). */
+export const ExpireBlocked: Story = {
+  render: () => (
+    <DialogoCierreBloqueado accion="expire" onClose={() => {}} grupos={[{ kind: 'Lab orders', filas: [
+      { id: 'l1', kind: 'Lab orders', state: 'Requested', person: 'Mara Otero', initials: 'MO', provider: 'Dr. Salgado', register: '01/28/2026', expiration: '01/29/2026', updated: '01/28/2026', lab: { laboratorio: 'Test Lab' } as never },
+    ] }]} />
+  ),
+}
+/* La card de estado de la estimación, como red.dev (clinical-mode.md, 2026-11-29). */
+export const EstimateStatus: Story = {
+  render: () => (
+    <div className="flex max-w-[480px] flex-col gap-3">
+      <EstadoEstimacion estado="sin-calcular" onCalcular={() => {}} />
+      <EstadoEstimacion estado="al-dia" />
+    </div>
+  ),
+}
+
+/* El ⋮ del caso (README, botoneras por entidad y estado): subtítulos Case y Treatment sólo si los dos tienen acciones. */
+const menuCaso = (estado: EstadoCaso) => (
+  <div className="flex h-72 flex-col items-start gap-1">
+    <span className="text-[12px] font-semibold text-ink">{estado}</span>
+    <RowActionsMenu label={`Case in ${estado}`} abierto><ItemsCaso estado={estado} onElegir={() => {}} /></RowActionsMenu>
+  </div>
+)
+export const CaseMenuPlanning: Story = { render: () => menuCaso('Planning') }
+export const CaseMenuPresented: Story = { render: () => menuCaso('Presented') }
+export const CaseMenuAccepted: Story = { render: () => menuCaso('Accepted') }

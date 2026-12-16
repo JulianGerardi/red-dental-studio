@@ -20,7 +20,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Pages/Parts/Consents',
+  title: 'Screens/Parts/Consents',
   parameters: {
     layout: 'padded',
     docs: {
@@ -28,7 +28,7 @@ const meta = {
       decisionsFrom: 'pages/settings/Consents.tsx',
       description: {
         component: [
-          'Los consentimientos que firma el paciente (`@/pages/settings/Consents`): a la izquierda los templates y al lado el editor. La hoja tal como la recibe el paciente se abre en un drawer desde *Preview*, en el pie del editor. La pantalla completa está en *Pages*.',
+          'Los consentimientos que firma el paciente (`@/pages/settings/Consents`): a la izquierda los templates y al lado el editor. La hoja tal como la recibe el paciente se abre en un drawer desde *Preview*, en el pie del editor. La pantalla completa está en *Screens*.',
           '',
           '**Cómo se usa:** se elige un template (o *New template*), se le pone título, uno o más procedimientos y el texto; *Preview* muestra la hoja con lo escrito hasta ahí y *Save* lo guarda, desde el editor o desde el preview. El interruptor de cada tarjeta lo activa o desactiva sin abrirlo. *System* dice que viene con el producto; es independiente de activo.',
           '',
@@ -119,7 +119,7 @@ const PARTES: [string, string, string][] = [
   ['Formatting toolbar', 'Barra de formato con tooltips. Con los dos campos avisa que el formato enriquecido no está disponible.', 'ToolbarFormato'],
   ['Footer', 'Fijo al pie del editor: Preview a la izquierda, Cancel y Save a la derecha. En angosto Cancel y Save bajan juntos a una segunda línea y Preview queda solo arriba.', 'EditorTemplate'],
   ['Preview drawer', 'Drawer lg sobre el escritorio gris con la hoja que recibe el paciente (lo escrito hasta ahí), Patient View y el pie Back to editor / Save.', 'DrawerPreview'],
-  ['Consent sheet', 'La hoja del paciente: membrete, datos, secciones, acknowledgment y firma. Tiene su página en Components / Settings / ConsentDocument.', 'ConsentDocument'],
+  ['Consent sheet', 'La hoja del paciente: membrete, datos, secciones, acknowledgment y firma. Tiene su página en Modules / Settings / ConsentDocument.', 'ConsentDocument'],
 ]
 
 export const Parts: Story = {
@@ -236,7 +236,7 @@ export const States: Story = {
             <Estado titulo="New" nota="New Consent Template, sin botón de activar. Tocá Save para ver los errores." ancho={560}><Editor /></Estado>
             <Estado titulo="Validation errors" nota="Save con faltantes: el aviso rojo arriba y cada campo obligatorio con su error." ancho={560}><Editor intentado /></Estado>
             <Estado titulo="Narrow footer" nota="En 320px Cancel y Save bajan juntos a una segunda línea y Preview queda solo arriba. Es un iframe de 320px: el pie fijo queda al pie de la ventana." ancho={320}>
-              <iframe title="Narrow footer" src="iframe.html?id=pages-parts-consents--narrow-footer&viewMode=story" className="h-[568px] w-[320px] border-0 bg-page-background" />
+              <iframe title="Narrow footer" src="iframe.html?id=screens-parts-consents--narrow-footer&viewMode=story" className="h-[568px] w-[320px] border-0 bg-page-background" />
             </Estado>
           </Fila>
         </Bloque>

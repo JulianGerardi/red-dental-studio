@@ -7,7 +7,7 @@ import { TELEFONO_VACIO, type Telefono } from '@/data/finanzas'
 type Args = { campo: 'Unit field' | 'Phone fields' | 'Money input'; unit: string; country: string; error: boolean; disabled: boolean }
 
 const meta = {
-  title: 'Components/Finance/Fields',
+  title: 'Modules/Finance/Fields',
   parameters: {
     layout: 'padded',
     docs: {

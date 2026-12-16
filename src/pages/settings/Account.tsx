@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { PADDING_PAGINA } from '@/lib/estilos'
 import { useState } from 'react'
 import { PageTitle } from '@/components/ui/page-title'
@@ -15,6 +16,8 @@ import { CUENTAS, ESTADO_TONO as ESTADO_TONO_CUENTA } from '@/pages/settings/Acc
 import { Tabs } from '@/components/ui/tabs'
 import { Avatar } from '@/components/ui/avatar'
 import { StatCard } from '@/components/ui/stat-card'
+import { Alert } from '@/components/ui/alert'
+import { avisoDe, usePermiso } from '@/lib/permisos'
 
 /* Settings → Account. Calcado de red.dev.confidentally.com/settings/account
    -la referencia de flujo real, no el Figma-, tab por tab, tras poder
@@ -53,10 +56,10 @@ const HISTORIAL_PROPIO: { plan: string; estado: EstadoSuscripcion; vence: string
 type FilaHistorial = (typeof HISTORIAL_PROPIO)[number]
 const COLUMNAS_HISTORIAL: DataTableColumn<FilaHistorial>[] = [
   { key: 'plan', header: 'Plan', cell: (h) => <TextCell strong>{h.plan}</TextCell> },
-  { key: 'estado', header: 'Status', cell: (h) => <Pill tone={ESTADO_TONO[h.estado]} size="sm">{h.estado}</Pill> },
+  { key: 'estado', header: 'Status', cell: (h) => <Pill tone={ESTADO_TONO[h.estado]}>{h.estado}</Pill> },
   { key: 'vence', header: 'Expired on', cell: (h) => <span className="tabular-nums">{h.vence}</span> },
-  { key: 'licencias', header: 'License', cell: (h) => <span className="tabular-nums">{h.licencias}</span> },
-  { key: 'creado', header: 'Created at', cell: (h) => <span className="tabular-nums">{h.creado}</span> },
+  { key: 'licencias', header: 'License', hideOnTablet: true, cell: (h) => <span className="tabular-nums">{h.licencias}</span> },
+  { key: 'creado', header: 'Created at', hideOnTablet: true, cell: (h) => <span className="tabular-nums">{h.creado}</span> },
 ]
 
 const iniciales = (nombre: string) => nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase()
@@ -100,6 +103,9 @@ export function SettingsAccount() {
   const [duenioDomicilio, setDuenioDomicilio] = useState({ linea1: '', linea2: '', pais: '', region: '', ciudad: '', cp: '' })
 
   const sinDuenio = !!cuenta && cuenta.duenos === '—'
+  /* Sin update.account, todo de sólo lectura: aviso arriba, campos apagados y Save con el motivo (README, "Regla: permisos"). */
+  const editar = usePermiso('update.account', 'You do not have permission to update account settings.')
+  const sinPermiso = avisoDe(editar)
 
   return (
     <div className={PADDING_PAGINA}>
@@ -108,7 +114,9 @@ export function SettingsAccount() {
 
       <Tabs size="sm" className="mt-4" aria-label="Account sections" tabs={TABS} value={tab} onChange={setTab} />
 
-      <div className="mt-4 flex flex-col gap-4">
+      {sinPermiso && tab !== 'Subscription' && <Alert tone="warning" title="Read-only access" className="mt-4">{sinPermiso}</Alert>}
+
+      <fieldset disabled={!!sinPermiso && tab !== 'Subscription'} className="mt-4 flex min-w-0 flex-col gap-4">
         {tab === 'Information' && (
           <>
             <Card title="General information">
@@ -129,11 +137,11 @@ export function SettingsAccount() {
             <Card title="Contact information">
               <div className="grid gap-4 sm:grid-cols-2">
                 <CountryCodeField required value={contacto.codigo} onChange={(v) => setContacto((c) => ({ ...c, codigo: v }))} />
-                <TextField label="Area code (3 digits)" required placeholder="Placeholder" value={contacto.areaCode} onChange={(v) => setContacto((c) => ({ ...c, areaCode: v }))} />
-                <TextField label="Number (7 digits)" required placeholder="Placeholder" value={contacto.numero} onChange={(v) => setContacto((c) => ({ ...c, numero: v }))} />
+                <TextField teclado="tel" label="Area code (3 digits)" required placeholder="Placeholder" value={contacto.areaCode} onChange={(v) => setContacto((c) => ({ ...c, areaCode: v }))} />
+                <TextField teclado="tel" label="Number (7 digits)" required placeholder="Placeholder" value={contacto.numero} onChange={(v) => setContacto((c) => ({ ...c, numero: v }))} />
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <TextField label="Email" placeholder="Placeholder" value={contacto.email} onChange={(v) => setContacto((c) => ({ ...c, email: v }))} />
+                <TextField teclado="email" label="Email" placeholder="Placeholder" value={contacto.email} onChange={(v) => setContacto((c) => ({ ...c, email: v }))} />
                 <TextField label="Website" placeholder="Placeholder" value={contacto.sitio} onChange={(v) => setContacto((c) => ({ ...c, sitio: v }))} />
               </div>
             </Card>
@@ -195,9 +203,9 @@ export function SettingsAccount() {
                   {cuenta && (
                     <div className="mb-4 flex items-center gap-3">
                       <Avatar initials={iniciales(cuenta.duenos)} size={44} />
-                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-fg bg-purple-bg px-2 py-[2px] text-[11px] font-semibold text-purple-fg">
+                      <Pill tone="purple" className="gap-1">
                         <Crown className="size-3" /> Practice owner
-                      </span>
+                      </Pill>
                     </div>
                   )}
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -206,17 +214,12 @@ export function SettingsAccount() {
                     <TextField label="Last name" required placeholder="Brujis" value={duenio.last} onChange={(v) => setDuenio((d) => ({ ...d, last: v }))} />
                     <DateField label="Birthdate" required placeholder="Select" />
                   </div>
-                  <TextField className="mt-4" label="Email" required placeholder="sbrujis@confidentally.com" value={duenio.email} onChange={(v) => setDuenio((d) => ({ ...d, email: v }))} />
+                  <TextField teclado="email" className="mt-4" label="Email" required placeholder="sbrujis@confidentally.com" value={duenio.email} onChange={(v) => setDuenio((d) => ({ ...d, email: v }))} />
                 </Card>
 
                 <Card title="Contact information">
                   <label className="mb-4 flex items-center gap-2 text-[13px] text-ink-soft">
-                    <input
-                      type="checkbox"
-                      checked={copiarContacto}
-                      onChange={(e) => setCopiarContacto(e.target.checked)}
-                      className="accent-dash-blue size-4 rounded border-line"
-                    />
+                    <Checkbox on={copiarContacto} onChange={setCopiarContacto} label="Copy contact information from account" />
                     Copy contact information from account
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -240,12 +243,7 @@ export function SettingsAccount() {
 
                 <Card title="Address information">
                   <label className="mb-4 flex items-center gap-2 text-[13px] text-ink-soft">
-                    <input
-                      type="checkbox"
-                      checked={copiarDomicilio}
-                      onChange={(e) => setCopiarDomicilio(e.target.checked)}
-                      className="accent-dash-blue size-4 rounded border-line"
-                    />
+                    <Checkbox on={copiarDomicilio} onChange={setCopiarDomicilio} label="Copy address information from account" />
                     Copy address information from account
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -291,7 +289,7 @@ export function SettingsAccount() {
             )}
           </>
         )}
-      </div>
+      </fieldset>
 
       {/* Subscription es de lectura: sin Cancel / Save debajo de la tabla, como Billing en Employee (settings-accounts.md, 2026-11-25). */}
       {tab !== 'Subscription' && (
@@ -299,6 +297,7 @@ export function SettingsAccount() {
           <FormFooter
             onCancel={() => aviso.info('Changes discarded.')}
             onSave={() => aviso.ok('Account information saved.')}
+            saveMotivo={editar.motivo}
           />
         </div>
       )}

@@ -7,10 +7,10 @@
 
    `BOTON_ICONO` (cuadrado) queda para los flotantes que no son redondos. */
 export const BOTON_ICONO =
-  'flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-subtle'
+  'flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink shadow-xs transition-colors hover:bg-surface-muted'
 
 export const BOTON_ICONO_REDONDO =
-  'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] transition-colors hover:bg-surface-subtle'
+  'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] transition-colors hover:bg-surface-muted'
 
 /** Ícono suelto dentro de una card o una tabla: sin caja, pero **en negro**.
     Un ícono que hace algo —el kebab, el history, el ojo— se dibuja con el
@@ -18,8 +18,22 @@ export const BOTON_ICONO_REDONDO =
 /* En pantallas táctiles el área de toque crece a 36px con un ::after invisible, sin mover nada (AREA_TOQUE). */
 export const AREA_TOQUE = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
 
+/* Un ícono que nombra algo (no una acción) va en cuadrado celeste: Pending task, notificaciones, bloques clínicos (README, 2026-11-30). */
+export const CAJA_ICONO = 'flex shrink-0 items-center justify-center rounded-lg bg-info-bg text-dash-busy-fg'
+
 export const ICONO_SUELTO =
   `${AREA_TOQUE} flex size-7 shrink-0 items-center justify-center rounded-md text-ink transition-colors hover:bg-surface-muted`
+
+/* Un dato con ícono (Date of birth, Phone, Carrier…): ícono y rótulo en el mismo gris, el valor en negro (README, 2026-11-30). */
+export const ICONO_DATO = 'size-3.5 shrink-0 text-ink-muted'
+export const ROTULO_DATO = 'text-[11px] text-ink-muted'
+
+/* El tacho, con un solo formato en toda la app (README, "el tacho va en rojo", 2026-11-27): rojo en reposo y fondo rojo
+   claro al pasar el mouse. ICONO_TACHO es el de sólo ícono (una fila, un ítem), con Trash2 de 16 px; BOTON_BORRAR va
+   sobre un `ui/button` secondary o ghost con texto (Remove, Delete, Discard draft). */
+export const ICONO_TACHO =
+  `${AREA_TOQUE} flex size-7 shrink-0 items-center justify-center rounded-md text-dash-bad-fg transition-colors hover:bg-dash-bad-bg`
+export const BOTON_BORRAR = 'text-dash-bad-fg hover:bg-dash-bad-bg hover:text-dash-bad-fg active:bg-dash-bad-bg'
 
 /* Contenedor de página del módulo de Patients (Dashboard, Scheduling,
    Billing, Patients y todo /patients/:id/*): a 1400px fijo, una pantalla de
@@ -47,10 +61,24 @@ export const TARJETA_PANEL = 'rounded-lg bg-surface shadow-panel'
    shadow-inner-card (Julián, 2026-10-06: "el stroke de las cards, un gris más tenue y la línea más finita"). */
 export const TARJETA_INTERNA = 'rounded-lg bg-surface shadow-inner-card'
 
+/* La card con barra de color a la izquierda (turnos, hallazgos, eventos del calendario, consentimientos): la interna con
+   una barra de 3 px que sigue el redondeo; el color va aparte (border-l-<tono> o borderLeftColor). README, "Cards con
+   barra", 2026-11-28. */
+export const TARJETA_CON_BARRA = `${TARJETA_INTERNA} border-l-[3px]`
+
+/* Lo elegido, abierto o aplicado (README, "Seleccionado", 2026-11-28). SELECCIONADO, en controles (pestañas, filtros,
+   chips, segmentados, Today): azul pleno con texto blanco, como el botón principal. TARJETA_SELECCIONADA, en cards y
+   filas (turnos, salas, cards clínicas, opciones de una lista): el celeste grisáceo y el stroke gris de Find patient. */
+/** Opción de una respuesta (Yes / No, Negative / Positive): chip chico; la elegida con SELECCIONADO. */
+export const CHIP_OPCION = 'h-7 rounded-md border px-3 text-[11px] font-medium transition-colors md:pointer-coarse:h-9 md:pointer-coarse:px-4 md:pointer-coarse:text-[12px]'
+export const CHIP_OPCION_LIBRE = 'border-line bg-surface text-ink hover:bg-surface-muted'
+export const SELECCIONADO = 'border-dash-blue bg-dash-blue text-white hover:bg-dash-blue-hover'
+export const TARJETA_SELECCIONADA = 'bg-dash-count-bg shadow-inner-card hover:bg-dash-count-bg [&_.text-ink-muted]:text-ink-medium'
+
 /* Botón de ícono que al pasar el mouse (o con el foco) muestra su caja y se abre con el texto adentro: Exit clinical Mode,
    Overwiev y las acciones del examen en Clinical Mode. El texto va en un span con ETIQUETA_EXPANDIBLE. */
 export const BOTON_EXPANDIBLE =
-  'group/btn flex h-9 shrink-0 items-center justify-center rounded-lg border border-transparent px-2 text-[13px] font-medium text-ink transition-colors hover:border-line hover:bg-surface hover:shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus-visible:border-line focus-visible:bg-surface'
+  'group/btn flex h-9 shrink-0 items-center justify-center rounded-lg border border-transparent px-2 text-[13px] font-medium text-ink transition-colors hover:border-line hover:bg-surface hover:shadow-xs focus-visible:border-line focus-visible:bg-surface'
 /* El texto está siempre en el DOM, sólo sin ancho: se abre con el hover o con el foco del teclado. El tope (128) apenas
    pasa la etiqueta más larga (View Problem List, 111): con más aire la animación tardaba en arrancar al cerrarse. */
 export const ETIQUETA_EXPANDIBLE =
@@ -61,8 +89,24 @@ export const ETIQUETA_EXPANDIBLE =
    tablas propias (role="table"). Ver design-system.md › Tablas.
    El marco no recorta (sin overflow-hidden): las listas de los SelectField de una celda se abren por encima de la tabla.
    Por eso las esquinas redondeadas las ponen el encabezado y la última fila. */
-export const TABLA_TEXTO = 'text-[13px] text-ink-soft'
+/* El texto de las celdas va en negro; los links siguen azules (README, Tablas, 2026-12-14). */
+export const TABLA_TEXTO = 'text-[13px] text-ink'
 export const TABLA_MARCO = 'rounded-lg border border-line-row bg-surface'
 export const TABLA_ENCABEZADO = 'min-h-11 items-center rounded-t-[7px] bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted'
 export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:rounded-b-[7px] ${TABLA_TEXTO}`
-export const TABLA_LINK = 'truncate font-semibold text-dash-blue hover:underline'
+/* La tabla chica que va adentro de una card, un popover o un drawer (Code / Procedure, Apply credit): 36 px. */
+export const TABLA_MINI_ENCABEZADO = 'flex h-9 items-center gap-3 bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted'
+export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink'
+/* Con el dedo el link se toca en 36 px de alto; con padding y no ::after, que el truncate recorta (README, Tablet táctil). */
+/* Tablet: la pestaña del borde cerrada es sólo el ícono, para entrar en el margen de la página (header-sidebar.md). */
+export const PESTANA_TABLET = 'md:max-xl:gap-0 md:max-xl:px-2.5 md:max-xl:[&>:not(:nth-child(2))]:hidden'
+/* Un link o nombre suelto de una línea: con el dedo su área crece a 36 px sin mover nada. */
+export const TOQUE_LINEA = 'pointer-coarse:-my-2 pointer-coarse:py-2'
+export const TABLA_LINK = `truncate font-semibold text-dash-blue hover:underline ${TOQUE_LINEA}`
+
+/* Lienzo de los charts (Overview, Dental assessment, Intra/Extra oral): blanco con el punteado del frame, con tokens
+   (clinical-mode.md, 2026-11-28). */
+export const LIENZO_CHART = 'bg-surface bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] bg-[length:16px_16px]'
+
+/* Celular: la caja de una hoja que sube desde abajo, con `ui/agarre-hoja` arriba (README, Responsive · celular, 2026-12-11). */
+export const HOJA_CELULAR = 'hoja-celular fixed inset-x-0 bottom-0 z-50 max-h-[80svh] overflow-y-auto rounded-t-2xl bg-popover px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-popover-foreground'

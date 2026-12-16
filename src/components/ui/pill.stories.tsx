@@ -16,7 +16,7 @@ const USO: Record<PillTone, string> = {
 }
 
 const meta = {
-  title: 'Elements/Pills',
+  title: 'Components/Status indicators/Pills',
   component: Pill,
   parameters: {
     layout: 'padded',

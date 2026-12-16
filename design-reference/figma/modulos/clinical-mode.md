@@ -3708,3 +3708,2764 @@ Código: `clinical/{FichaClinica,LabOrderDetail,ReferralDetail,LabOrderPanel,Cre
 NewLaboratoryDrawer}.tsx`, `clinical/dental/RuedaSuperficies.tsx`, `dashboard/tareas.tsx`, `patients/form.tsx`
 (`TextArea.crecer`), `settings/primitives.tsx` (`Card.bodyClassName`); e2e en `tests/pending-tasks.e2e.ts`. Storybook sin
 tocar.
+
+## CON-2230 · CON-2354 · CON-2356 · Prescription: la lista y New / Edit prescription (2026-11-27)
+
+**Jira:** CON-2212 (epic) · CON-2230 (New Prescription: campos, listas y validaciones) · CON-2354 (Edit: sólo Pending, al
+menos una medicación) · CON-2355 (Cancel: Pending o Active) · CON-2356 (Delete: sólo Pending) · CON-2358 (Expired al
+vencer) · CON-2286 (Consult: lista con filtros y detalle) · CON-2287 (PDF de una Active) · CON-2337 (Update Patient
+Medications por medicación) · CON-2846 (reutilizar la medicación ya activa) · CON-2347 (valores por defecto). Dos videos
+de red.dev de Julián: la lista con *Filters* (Status, Provider, Expiration From / To), ⋮ → *Edit*, y *New Prescription*
+con *Medication 1 / 2*, *Medication Details*, *Directions for Use*, *Additional* y el error *Uncompleted fields*. Pedido:
+"respetando el diseño de nosotros, estética y también tablas". Antes la pestaña era el placeholder *Planned*.
+
+Código: `clinical/PrescriptionPanel.tsx` (lista, ⋮, preguntas, PDF), `clinical/PrescriptionForm.tsx` (la ficha),
+`data/prescripciones.ts` (catálogos y mock), `pages/ClinicalMode.tsx`, `tests/clinical-mode.e2e.ts`.
+
+Qué se copió del video (contenido) y cómo quedó (diseño):
+
+1. **Lista = tabla estándar**, como Lab order: sin card alrededor, *Search prescriptions* con su botón Search, **Filter**
+   (`FilterMenu` con dos grupos, Status y Provider, con cantidades) y la fecha de vencimiento con `DateFilter` (*Any
+   expiration date*; atajos Next 7 / Next 30 / Last 30 / Last 90 days). red.dev arma las filas como cards con el avatar
+   del provider, un chip azul con la droga y tres íconos sueltos; acá son columnas: *Medication* (la primera y "+N
+   more"), *Provider* (sólo el nombre: el avatar queda para Patients y Employees), *Status*, *Created date*, *Last
+   update*, *Expiration date*. La fila abre la ficha.
+2. **El ⋮ según el estado** (los íconos de PDF y tacho de red.dev pasan al menú, como en toda tabla): Pending → Edit
+   prescription, Activate, Cancel prescription, Delete prescription; Active → View prescription, Download PDF, Cancel
+   prescription; Expired / Canceled → View prescription.
+3. **Ficha con la estructura de Edit account** (`FichaClinica`), igual que Lab order y Referral: título *New
+   prescription* / *Prescription* con el estado; PDF y ⋮ a la derecha en una Active; dos cards apiladas y Cancel / Save
+   abajo a la derecha.
+   - *General information*: **Expiration date\*** (en red.dev iba suelta en la barra del título) y **Additional
+     instructions** (500 caracteres con contador). Se juntaron en la misma card: son de toda la receta y así no queda una
+     card de un solo campo al final.
+   - *Medications*: *New medication* en el título de la card; una pestaña por medicación (`ui/tabs`, *Medication 1*,
+     *Medication 2*…) con el punto rojo si tiene errores; *Remove medication N* (sólo con más de una, CON-2354) en vez
+     de la ✕ chiquita de la pestaña. Adentro, *Medication details* | *Directions for use* en dos columnas desde 1280px
+     (abajo, una debajo de la otra) y los campos de a dos.
+   - Valor y unidad en la misma fila (Strength, Dose, Duration): un rótulo, el número y la unidad.
+   - **Casillas y no switches** para Allow generic substitution, Controlled substance y Update patient medications: se
+     guardan con Save (regla de `ui/switch`; CON-2230 también dice Checkbox).
+4. **Validaciones (CON-2230):** obligatorios con *This field is required.* por campo y el aviso *Uncompleted fields: All
+   required fields marked with (\*) must be completed before proceeding.*; si el error está en otra medicación, se abre
+   esa. Medication tiene que salir de la lista (*Select a medication from the list.*; sin coincidencias, *No results
+   found.*). Números positivos (decimales en Strength y Dose) y mayores a 0. El calendario sólo deja elegir de mañana a
+   seis meses; una Pending vieja que abre con la fecha vencida avisa *Date cannot be in the past* al guardar.
+5. **Mensajes de Jira:** *The prescription has been successfully created / updated / canceled / deleted.* Cancel y Delete
+   preguntan con los textos de CON-2355 y CON-2356. **Activate** pregunta sólo si una medicación con *Update patient
+   medications* ya está activa en el paciente: *This medication is already active for the patient. Do you want to reuse
+   the existing medication?* → *Reuse existing medication* / *Cancel* (CON-2846, que reemplaza el error de CON-2337).
+6. **Sólo lectura** fuera de Pending: aviso *This prescription can't be edited · Only pending prescriptions can be
+   edited.* y *Back to prescriptions* en lugar de Cancel / Save.
+7. **Pending Task:** *Complete this task* de una Prescription abre la pestaña con su ficha (`?tab=Prescription&task=`).
+   Activate, Cancel o Delete desde ahí también la sacan de Pending Task (`aplicarAccion(…, { sinAviso })`).
+8. **Piezas que cambian:** `ui/date-picker` suma `min`, `max`, `disabled` y `label` (y `MonthCalendar`, `min`);
+   `ui/date-filter`, `emptyLabel`. El Storybook no se tocó (se documenta al final, si se pide).
+
+Anomalías y supuestos:
+
+1. **Inventado para el mock:** las 14 recetas, la lista de drogas (las de uso dental), las unidades, las vías y la
+   medicación activa del paciente (Ibuprofen, para ver la pregunta de CON-2846). CON-2230 deja Unit of Measure y Route
+   con "etc.". El video tiene un solo provider y drogas sin unidad real ("clonazepam 1 G").
+2. El video escribe **Cancelled**; Jira y el resto de la app, **Canceled**. Se sigue Jira.
+3. El video pinta todas las fechas de vencimiento en rojo; acá sólo las de recetas *Expired* (el color dice algo).
+4. Los placeholders del video (500, 30, 1, 7) parecían valores cargados: van como *e.g. 500*.
+5. **Activate no tiene historia propia:** el cambio a Active sale de CON-2337 / CON-2846 y del ⋮ de Pending Task. No pide
+   encuentro abierto (ninguna historia de Prescription lo pide; Lab order y Referral sí). **A confirmar con Julián.**
+6. CON-2354 dice que en Edit "puede mantener Draft o cambiarlo a Active" desde el formulario; acá Activate queda en el ⋮
+   (un solo lugar para cambiar de estado, como Lab order y Referral).
+7. *Expired* es automático (CON-2358): el mock trae los estados fijos.
+
+**A validar con usuarios:** si el odontólogo prefiere ver todas las medicaciones a la vez (filas) en vez de pestañas cuando
+receta tres o más; si *Update patient medications* se entiende sin explicación; y si el filtro de vencimiento se usa más
+para lo que vence pronto o para lo ya vencido.
+
+### Prescription: el funcionamiento de red.dev (2026-11-27, 2ª vuelta)
+
+Julián pasó acceso a red.dev para relevar cómo funciona Prescription. Se miró sin cambiar nada (sin guardar, activar,
+cancelar ni borrar): la lista de *Aaa Test Aaa*, Edit de una Pending, New Prescription con Save vacío, el ⋮ de cada
+estado, los filtros y Pending Tasks; los textos de las preguntas salen del código publicado de la app. Lo que cambió acá
+para funcionar igual (el diseño sigue siendo el nuestro):
+
+1. **Listas de opciones de red.dev**, no las de CON-2230 (la app real las cambió por unas odontológicas): Dosage form
+   (33, de *Buccal tablet* a *Vaginal tablet*), Strength unit (g, mcg, mEq, mg, ml, mmol, %, IU, Unknown), Dose unit
+   (Applications, Capsules, Drops, Puffs, Sprays, Suppository, Tablespoons, Tablets, Teaspoons, Unknown), Route (Buccal,
+   Dental, Intramuscular, Intrathecal, Intravenous, Oral, Periodontal, Sublingual, Submucosal, Topical), Frequency (As
+   needed, At bedtime, Every 4 to 6 hours, Four times daily, Immediately, Once daily, Three times daily, Twice daily,
+   Unknown) y Duration (Days, Weeks, Months). Los códigos en mayúsculas de red.dev (MG, APPLICATIONS) se escriben como se
+   leen.
+2. **La indicación armada** debajo de Directions for use, como red.dev: *Take 1 tablet orally every 4-6 hours for 5 days*
+   (`indicacionesDeUso`), sólo con todos los datos.
+3. **La pestaña lleva el nombre de la droga** elegida (red.dev: *clonazepam*); sin droga, *Medication N*. *Remove …* usa
+   el mismo nombre.
+4. **Cada cambio de estado pregunta antes**, con los textos de red.dev:
+   - *Activate prescription* (Pending): *…Once marked as Active, you will no longer be able to edit this prescription.* →
+     *The prescription has been successfully marked as Active.*
+   - *Cancel prescription* (Pending o Active) → *…successfully marked as Canceled.*
+   - **Expire** (nuevo, sólo Active): *Expire prescription* → *…successfully marked as Expired.*
+   - *Delete prescription* (Pending, el tacho de la fila): el texto de CON-2356, igual en red.dev.
+5. **Medicación ya activa: al guardar**, no al activar. red.dev la detecta al crear o editar, cuando una medicación con
+   *Update patient medications* ya está activa en el paciente: *Medication already active* · *This medication is already
+   active for the patient. Do you want to reuse the existing medication?* → *Reuse existing medication* guarda
+   reutilizándola; *Cancel* vuelve al formulario. El campo de red.dev se llama `activated` (CON-2854 lo renombró a
+   *Update Patient Medications*).
+6. **Textos:** sólo lectura *This prescription can only be edited while Pending.*; vacío *No prescriptions* · *This
+   patient doesn't have any prescriptions yet.*; con filtros *No prescriptions match the current filters*.
+7. Se confirmó lo que ya estaba: PDF sólo en Active y tacho sólo en Pending (en red.dev, deshabilitados en el resto);
+   Expired y Cancelled sólo tienen *Edit* deshabilitado (acá, *View prescription*); New Prescription sin ⋮ ni PDF; los
+   campos numéricos vacíos con placeholder; Refills opcional; error *Uncompleted fields*.
+
+Diferencias que se dejan como están (a confirmar con Julián):
+
+1. **Expiration date:** red.dev deja elegir desde hoy y sin tope; CON-2230 pide posterior a hoy y hasta 6 meses. Se sigue
+   Jira.
+2. **Strength** en red.dev sólo acepta enteros; acá admite decimales (clonazepam 0.5 mg no se podría recetar).
+3. red.dev escribe **Cancelled** y agrega una "s" de más en la indicación (*applicationss*); acá *Canceled* y el plural
+   bien hecho. La unidad **UI** de red.dev va como *IU*.
+4. **Filters** en red.dev se aplican con *Apply Filters*; acá al tocar, como todos los filtros de la app.
+5. **Pending Tasks** de red.dev marca con *Expired date* las Pending vencidas, y su ⋮ (Edit, Activate, Cancel) aparece
+   deshabilitado sin encuentro abierto. No se sumó acá: es otra pantalla (dashboard.md).
+6. El buscador de red.dev consulta una base de drogas real (amoxapine, AMOXICILINA, Soltamox…); acá, la lista corta del mock.
+
+### Prescription: la ficha en dos columnas, como Lab order y Referral (2026-11-27, 3ª vuelta)
+
+Al traer `main` (#209 a #211), Lab order y Referral ya no eran cards apiladas: pasaron a dos columnas 7:5
+(`COLUMNAS_FICHA`). Prescription se alinea para que las tres fichas sean iguales:
+
+- **Izquierda, *Medications*** (lo que define la receta): pestañas, *Medication details* y debajo *Directions for use*,
+  campos de a dos. Reemplaza las dos columnas internas de la primera versión.
+- **Derecha, *Details*** (lo de toda la receta): *Expiration date* y *Additional instructions*, que se lleva el alto que
+  deja la columna de la izquierda (`TextArea crecer`). Reemplaza la card *General information* de arriba.
+- En celular y tablet, una columna: primero las medicaciones.
+- La unidad de Strength / Dose / Duration se ensancha para que entren *Applications* y *Tablespoons*.
+
+**A confirmar con Julián:** Lab order y Referral muestran arriba *Ordering provider* y *Order date* de sólo lectura
+(CON-2215). Prescription no los lleva: red.dev no los muestra en el formulario y ninguna historia los pide ahí.
+
+## CON-2212 · CON-2214 · CON-2321 · Prescription, Lab order y Referral: el flujo completo con las mismas piezas (2026-11-27, 2ª tanda)
+
+**Jira:** Prescription — CON-2212 (epic), CON-2230 (New), CON-2354 (Edit), CON-2355 (Cancel), CON-2356 (Delete), CON-2357
+(máquina de estados), CON-2358 (Expired), CON-2286 (lista), CON-2287 (PDF), CON-2337 (Update Patient Medications). Lab
+order — CON-2215 (New), CON-2218 (Edit), CON-2219 (lista), CON-2221 (Requested), CON-2222 (máquina), CON-2224 a CON-2228
+(Rejected, Delivered, Delayed, Delete, Canceled), CON-2584. Referral — CON-2322 (New), CON-2323 (Edit), CON-2324
+(máquina), CON-2391, CON-2392, CON-2394, CON-2398, CON-2609 (lista), CON-3436. Pedido de Julián: "armá el flujo completo
+de Prescription, Lab order y Referrals, identificá los componentes que venimos usando y usá lo mismo para todo (tablas,
+editar, new); adecuá el diseño al de la app, red.dev sirve de guía para el flujo real". Se recorrió red.dev con su
+usuario (sólo lectura: listas, ⋮ por estado, Filters, formularios, validaciones y diálogos; no se guardó ni cambió nada).
+
+**Una sola estructura para los tres** (`clinical/RegistrosPanel`, `clinical/registros`, `dashboard/tareas`):
+
+1. **Lista = tabla estándar** (`DataTable`): buscador con *Search* (`SettingsSearch`), *Filter* por estado y *New …* a la
+   derecha; columnas Provider, lo propio de cada uno (Laboratory / Medication en chip con *+N* / Referred provider con
+   su especialidad), Status, Last update, Created date y Expiration date (en rojo si vence en una semana y sigue
+   abierto). red.dev lista Prescription y Referral en cards y Lab order en tabla: acá las tres en tabla. Referral no
+   lleva Expiration date (CON-2609 no la lista y la ficha no tiene ese campo).
+2. **La fila abre la ficha**; el ⋮ trae *View* (si ya no se edita), *View PDF* (si hay documento) y las acciones del
+   estado. En red.dev una orden que ya no se edita sólo se puede ver por el PDF (Edit apagado): acá se abre en sólo
+   lectura, con su contenido.
+3. **Una ficha para New, Edit y sólo lectura** (`LabOrderDetail`, `PrescriptionDetail`, `ReferralDetail`, sobre
+   `FichaClinica`): flecha de vuelta a la lista, título (*New prescription* / *Prescription*), estado, PDF y ⋮; *General
+   information* a la izquierda, que abre con quién lo hizo y cuándo (de sólo lectura), y *Details* a la derecha; *Cancel*
+   / *Save* abajo a la derecha (*Back* si no se edita). Los avisos son los mismos (`AvisosFicha`): *Read-only mode* sin
+   encuentro o fuera de Pending (*This … cannot be edited because it is not in an editable state.*, CON-2218) y, al
+   guardar con faltantes, *Uncompleted fields* (el texto de Jira) arriba más *This field is required.* en cada campo.
+   Antes Lab order tenía mensajes propios por campo y Referral un toast.
+4. **Máquina de estados única** (`MAQUINA` en `dashboard/tareas`): Lab order Pending → Edit, Request, Cancel, Delete ·
+   Requested → Deliver, Delay, Reject, Cancel · Delayed → Deliver, Reject, Cancel. Prescription Pending → Edit, Activate,
+   Cancel, Delete · Active → Cancel. Referral Pending → Edit, Request, Cancel, Delete · Requested → Complete, Reject,
+   Cancel. Un estado final no tiene ⋮. Vale igual en Pending Task (Dashboard y Patient Dashboard), en la tabla y en la
+   ficha (la ficha no repite Edit).
+5. **Toda acción pregunta antes** (`ConfirmDialog`, `PREGUNTAS`), con el título y el texto de red.dev (*Activate
+   prescription*, *Deliver lab order*, *Cancel Referral*…); el botón dice lo que hace (*Mark as delivered*) y no
+   *Confirm*. Los avisos siguen a Jira: *The lab order has been successfully marked as Requested.*, *The prescription has
+   been successfully created / updated / canceled / deleted.* Sale el *Undo* de Request / Activate / Cancel order: ahora
+   se confirma antes.
+6. **Un solo almacén** (`clinical/registros`): cada registro es la tarea (estado, provider, fechas, documento) más su
+   contenido. Lo que se crea o edita se ve en la tabla, al reabrir la ficha, en Pending Task y en el PDF
+   (`documentoRegistro`). La tarea que abre *Complete this task* entra a su tabla con el mismo contenido que su PDF.
+   New laboratory / New provider quedan para los registros siguientes.
+7. **Sin encuentro abierto**: *New …* y las acciones se ven apagadas con el tooltip de siempre; la ficha abre en sólo
+   lectura. En sólo lectura se siguen recorriendo las medicaciones y los dientes (quedan fuera del `fieldset`).
+8. **PDF** cuando el documento existe, como red.dev: Lab order desde Requested (cancelada desde Pending no tiene,
+   CON-2584), Prescription sólo Active (CON-2287), Referral sólo Requested.
+
+**Prescription (nueva)**
+
+- Campos y listas de red.dev: Expiration date\*; por medicación *Medication\** (buscador), *Strength\** + unidad,
+  *Dosage form\**, *Quantity to dispense\**, *Refills*, *Update patient medications*, *Allow generic substitution* (sí por
+  defecto), *Controlled substance*; *Directions for use*: *Dose\** + unidad, *Route\**, *Frequency\**, *Duration\** +
+  unidad; *Additional instructions* (500). Debajo de Directions, la indicación en una frase (*Take 1 tablet orally three
+  times daily for 5 days*), como red.dev.
+- **Varias medicaciones en pestañas** (`ui/tabs`, aparecen desde la segunda) con el nombre de cada una (*Ibuprofen 400
+  mg*; red.dev dice *Medication 1*) y el punto rojo en la que tiene faltantes; *Add medication* y *Remove medication*
+  (queda al menos una).
+- **Details = Summary + Additional instructions**: todas las medicaciones a la vista con su frase, cantidad y refills, y
+  las marcas (controlled, sin genérico, actualiza las medicaciones del paciente); tocar una lleva a su pestaña. Es
+  contenido derivado de los mismos campos: red.dev muestra la frase sólo de la medicación abierta. La columna queda fija
+  arriba mientras se recorre el formulario.
+- Campos cortos de a tres en desktop ancho, de a dos y de a uno en tablet y celular.
+- Vencimiento: no se eligen días pasados ni más allá de 6 meses (CON-2230; `DatePicker` suma `min` / `max`). Números sin
+  negativos ni letras.
+- Los tres interruptores de red.dev son **casillas**: se guardan con Save (regla de `ui/switch`).
+
+**Lab order (lo que se sumó)**: *New lab order*; Deliver, Delay y Reject; contador 500 en los dos textos (CON-2215);
+vencimiento sin días pasados; vincular un procedimiento con diente lo trae marcado en *Teeth & surface* (CON-2215); la
+tabla cambia *Patient* por *Laboratory* (estaba dentro de un paciente) y pierde *View history* y el *New prescription*
+que venía del Figma (anomalía 85).
+
+**Referral (lo que se sumó)**: la lista (no existía: la pestaña decía *Planned*), *New referral*, *Referring provider* y
+*Referral date* arriba, Delete en la ficha como las otras dos.
+
+**Anomalías de red.dev / decisiones a validar con Julián**
+
+1. Unidades como enum crudo (*MG*, *APPLICATIONS*, *PERCENT*) y dos campos llamados *Unit*: acá *mg*, *Applications*, *%*
+   y *Strength unit* / *Dose unit* / *Duration unit*. La frase de red.dev dice *applicationss*.
+2. red.dev usa *Cancelled*; la app y Jira, *Canceled*.
+3. Delayed → Deliver / Reject / Cancel es un supuesto (CON-2222 es una imagen y red.dev no tenía una orden Delayed).
+4. Una Referral Completed o Rejected no tiene PDF en red.dev (el ícono queda apagado): se respetó, pero el documento
+   existió. A confirmar.
+5. **CON-2337**: la casilla *Update patient medications* se guarda, pero activar la receta todavía no escribe en las
+   Medications del paciente (los estados de ese mock son los del Figma de Medical History, sin *Active* / *Prescribed*).
+6. **CON-2398 / CON-2392**: Complete y Reject de una Referral con findings vinculados piden revisar esos findings en el
+   mismo modal; hoy sólo preguntan.
+7. **CON-2358**: Expired es automático por fecha; acá es un estado de los datos de ejemplo.
+8. CON-2221 (firma del dentista para Requested) sigue sin implementarse: su historia (CON-2338) está cancelada.
+9. Los filtros de red.dev también filtran por laboratorio, provider y rango de fechas; acá Filter es por estado y el
+   buscador cubre provider, laboratorio, medicación y derivado. Si hace falta el rango, va con `DateFilter`.
+10. El `SelectField` compartido no asocia su rótulo al botón (se nombra por el placeholder): en Prescription cada lista
+    lleva un placeholder propio. Arreglarlo en el componente cambia el nombre accesible de todos los selects de la app.
+
+**A validar con usuarios:** si el odontólogo prefiere pestañas o las medicaciones apiladas cuando son dos o tres; si el
+resumen de la derecha alcanza para revisar antes de activar; si recepción distingue *View* de *Edit* en el ⋮; y si
+*Deliver* / *Delay* se entienden como "el laboratorio entregó / avisó demora".
+
+Código: `clinical/{RegistrosPanel,registros,PrescriptionDetail,LabOrderDetail,ReferralDetail,FichaClinica,LabOrderPanel}`,
+`data/recetas.ts`, `dashboard/{tareas,documentoTarea}`, `ui/date-picker` (`min`, `max`, `ariaLabel`), `pages/ClinicalMode`.
+e2e: `tests/registros-clinicos.e2e.ts` (nuevo), `tests/pending-tasks.e2e.ts`, `tests/clinical-mode.e2e.ts`. Storybook sin
+tocar (la story de `LabOrderPanel` describe la tabla anterior; se rehace al documentar).
+
+### Una sola Prescription: se une con la de #214 según red.dev (2026-11-27, 3ª vuelta)
+
+Mientras se armaba la tanda de arriba, otra sesión publicó una Prescription propia (#214: `PrescriptionPanel`,
+`PrescriptionForm`, `data/prescripciones.ts`, la sección *Prescription: la lista y New / Edit prescription*). Julián: "fijate
+cómo está en red". Queda **una sola**, la del panel compartido (`RegistrosPanel` + `PrescriptionDetail` + `data/recetas`),
+con lo que #214 había relevado de red.dev y esta no tenía; los tres archivos de #214 se borran.
+
+- **Filtros como red.dev en las tres tablas** (`FilterMenu` con grupos + `DateFilter`): Prescription → Status, Provider y
+  vencimiento; Lab order → Status, Laboratory, Provider y vencimiento; Referral → Status y fecha de la derivación
+  (confirmado en red.dev). Reemplaza el punto 9 de la lista de arriba.
+- **Expire** en una Prescription Active (*Expire prescription* → *…successfully marked as Expired.*), además de Cancel.
+- **Reuse existing medication** (CON-2846, reemplaza el error de CON-2337): al guardar una receta con una medicación en
+  *Update patient medications* que el paciente ya tiene activa (Ibuprofen en el mock) pregunta *Medication already
+  active*. Activar sigue sin escribir en las Medications del paciente.
+- **Validaciones de #214:** la medicación sale de la lista (*Select a medication from the list.*), números mayores a 0
+  (*Enter a number greater than 0.*), vencimiento de mañana a seis meses (*Date cannot be in the past* en una Pending
+  vieja) y placeholders *e.g. 500*.
+- **Avisos como red.dev** en Lab order y Prescription: *…successfully marked as Canceled / Rejected.*; Referral conserva
+  *…successfully canceled / completed / rejected.*
+- **Lo que queda de esta tanda y no de #214:** Activate, Cancel, Expire y Delete piden encuentro abierto (como Lab order
+  y Referral; #214 no lo pedía y lo dejó "a confirmar"); la ficha es *General information* (con las medicaciones) |
+  *Details* (resumen e indicaciones), no *Medications* | *Details*; número y unidad son dos campos con su rótulo; el ⋮
+  dice *Edit / View / View PDF* (no *Edit prescription / Download PDF*); el vencimiento va en rojo si vence en una
+  semana y sigue abierta (no sólo las Expired); los datos de ejemplo son los 7 de `registros` (no los 14 de #214).
+- `ui/date-picker` queda con la firma de #214 (`min`, `max`, `disabled`, `label`); `aplicarAccion` pierde `sinAviso`.
+
+## CON-2214 · CON-2212 · CON-2321 · Teeth & surface de red.dev, datos en el título, fichas apiladas y el PDF nuevo (2026-11-27, 4ª vuelta)
+
+**Jira:** CON-2215 (Lab order), CON-2230 / CON-2287 (Prescription y su PDF), CON-2322 / CON-2609 (Referral), CON-4115
+(PDFs). Pedido de Julián sobre lo publicado en #216, con dos links de red.dev (una Prescription Active y la lista de
+Referral), que se recorrieron otra vez sin cambiar nada.
+
+1. **Teeth & surface como está armado en red.dev** (`dental/ArcadaAnatomica`, reemplaza a `DentalArch`, que se borra): el
+   dibujo de las dos arcadas con la anatomía de cada diente, su número afuera y *Maxillary* / *Mandibular* adentro, para
+   Permanent y Primary. Sale del SVG de red.dev (`dental/arcadasRed.ts`, generado: un trazo por diente; los colores son
+   los tokens de la app). Cada diente es un botón (`aria-pressed`, teclado). La dentición va debajo del rótulo
+   (`ui/tabs`), el dibujo a la izquierda y, a la derecha, *Permanent* / *Primary* con los dientes marcados, la rueda y
+   *Toggle all* / *Apply to unset*. La **rueda** usa las cinco formas de red.dev (`RuedaSuperficies`).
+2. **Quién y cuándo, en el título** (`EncabezadoFicha` suma `datos` y `campo`): pares rótulo / valor separados por una
+   línea, a la derecha del título y junto al PDF y el ⋮; en celular bajan a su fila. Lab order: *Ordering provider* y
+   *Order date*. Prescription: *Prescribing provider*, *Prescription date* y **Expiration date\*** (el `DatePicker`,
+   como red.dev, con su error debajo). Referral: *Referring provider*, *Referral date* y *Expiration date*. Salen de
+   *General information*.
+3. **New siempre activo**: *New lab order / prescription / referral* no piden encuentro abierto (en red.dev se crean con
+   el paciente en *Pending Signature*) y la ficha nueva se carga y se guarda. Lo ya cargado sigue pidiendo encuentro para
+   editar y para las acciones del ⋮ (CON-2643). **A confirmar con Julián** si eso también se saca.
+4. **Prescription y Referral, una card debajo de la otra**, como los formularios de la app (Lab order sigue en dos
+   columnas). Prescription: *Medications* (*Add medication* en el título de la card, pestañas, y *Medication details* |
+   *Directions for use* lado a lado desde 1280 px con los campos de a dos, como red.dev) y *Details* con *Additional
+   instructions*. **Sale el *Summary***. Referral: *General information* (provider + *New provider* | ASAP y Mandatory,
+   Procedures) y *Details* (Referral note | Attachments).
+5. **Prescription Active como red.dev**: campos apagados, Save apagado, PDF en el título y ⋮ con *Expire* y *Cancel*.
+6. **El documento sale de las plantillas de PDF** (`src/pdfs/plantillas`, las que recibe el backend), completadas con lo
+   cargado en la ficha (`hojaDeRegistro` + `completar`) y abiertas en una pestaña (`abrirHoja`): Lab order, Prescription
+   y Referral. La Clinical note sigue con el PDF de la tarea. Se va `documentoRegistro`.
+7. **PDF en la fila** de las tres tablas (columna *PDF*, el ícono de red.dev): se abre cuando el documento existe y se ve
+   apagado cuando todavía no. Sale *View PDF* del ⋮.
+8. **Referral con Expiration date** en la tabla (y en el título), en rojo cuando vence en una semana o ya venció y sigue
+   abierta, como Lab order y Prescription (`urge`).
+
+Anomalías y supuestos:
+
+- La ficha de Referral de red.dev no tiene campo de vencimiento y su lista muestra la misma fecha que *Created*. Acá una
+  derivación nueva vence a los 30 días (supuesto, no hay regla en Jira): **a confirmar**.
+- La plantilla de Lab order no tiene *Special instructions*, *ASAP* ni procedimientos: van dentro de *Dental Work
+  Request*. Dibuja una sola dentición; con dientes de las dos, la permanente (los temporarios quedan en la lista).
+- El PDF de red.dev de Prescription trae *Prescription ID*, *Valid From* y una tabla de medicación; el nuestro es el de
+  `pdfs.md` (sin ID, una medicación por bloque).
+- El documento se abre como hoja HTML (la plantilla), no como archivo .pdf: el PDF lo arma el backend. Desde la pestaña
+  se imprime o se guarda como PDF.
+- El dibujo de las arcadas pesa unos 85 KB en el módulo de Clinical Mode.
+
+**A validar con usuarios:** si el vencimiento en el título se ve como un campo obligatorio (queda lejos del resto); y si
+el dibujo anatómico se toca bien en celular (los dientes anteriores son chicos).
+
+Código: `clinical/dental/{ArcadaAnatomica,arcadasRed,RuedaSuperficies}`, `clinical/{FichaClinica,LabOrderDetail,
+PrescriptionDetail,ReferralDetail,RegistrosPanel,registros}`, `dashboard/{tareas,documentoTarea}`, `data/recetas`;
+`tests/{registros-clinicos,pending-tasks}.e2e.ts`.
+
+### Fichas apiladas en las tres, fechas y "+N" con las piezas de la app (2026-11-27, 5ª vuelta)
+
+**CON-2214 · CON-2212 · CON-2321.** Pedido de Julián sobre el link de prueba; corrige la 4ª vuelta donde la contradice.
+
+- **Lab order con la misma diagramación que Prescription y Referral**: una card debajo de la otra (*General information*
+  con Teeth & surface, y *Details* con *Dental work requested* | *Special instructions* y los adjuntos). Ya no hay
+  ficha en dos columnas: salen `COLUMNAS_FICHA`, `DatoFicha`, `TextArea.crecer` y `Card.bodyClassName`.
+- **Prescription:** el rótulo *Expiration date\** va arriba del campo, en el título.
+- **Referral:** *Referral note* a todo el ancho y *Attachments* debajo.
+- **Fechas con los componentes de la app:** el `DatePicker` de las fichas no apaga días (igual que en el resto de los
+  formularios); que el vencimiento no quede en el pasado (*Date cannot be in the past*) ni a más de seis meses en una
+  receta se revisa al guardar, con el aviso arriba y debajo del campo. Una Lab order Pending ya vencida pide una fecha
+  nueva para guardarse. CON-2230 pide bloquear la selección en el calendario: se cambió por pedido de Julián. El filtro
+  de las tablas es el `DateFilter` de toda la app (*All dates*, Today, Last 7 / 30 / 90 days); en Lab order y
+  Prescription también deja elegir días que vienen, y abre en el mes actual. Sale `emptyLabel`.
+- **"+N" de Medication** (`ui/chip` › `ChipMas`, el mismo "+N" de Working hours, sin la ✕): despliega el resto de las
+  medicaciones en la fila, sin abrir la ficha.
+- **Corregido en la revisión:** *New* después de entrar por una tarea de Pending Task tomaba el id y el estado de esa
+  tarea y la pisaba al guardar; ahora crea un registro nuevo en Pending. El documento de una tarea pedida desde el
+  Dashboard firmaba con la fecha de creación. El foco de un diente se distingue del diente elegido (trazo negro).
+
+### Sin encuentro, la fecha del Dashboard y Lab order a lo ancho (2026-11-27, 6ª vuelta)
+
+**CON-2214 · CON-2212 · CON-2321.** Pedido de Julián sobre el link de prueba; reemplaza lo que la 4ª y la 5ª vuelta dicen
+del encuentro y del filtro de fecha.
+
+- **Nada pide un encuentro abierto en estas tres pestañas**: ni *New*, ni editar una Pending, ni las acciones del ⋮
+  ("no tengo que poner siempre Start encounter para iniciar algo"). La ficha sólo queda en *Read-only mode* cuando el
+  registro ya no está en Pending. `RegistrosPanel` y las fichas pierden `encuentroAbierto` / `abierto`; `AvisosFicha`,
+  el aviso de *no open encounter*. **Pending Task del Dashboard y del Patient Dashboard no cambia**: su ⋮ sigue apagado
+  sin encuentro (CON-2643), pero *Complete this task* abre la ficha y desde ahí sí se edita. A unificar si Julián lo
+  pide.
+- **El filtro de fecha de las tablas es el bloque del Dashboard** (`ui/date-nav`: ‹ Today › + calendario), por mes:
+  filtra por el mes del vencimiento (Lab order, Prescription) o de la derivación (Referral). Para servir de filtro,
+  `DateNav` admite `value: null` con `vacio` (*All dates*) y `onClear` (la ✕ al final del bloque). Sale `DateFilter` de
+  estas tablas.
+- **Lab order sin aire a los costados**: dentro de *General information*, desde 1280 px, los campos (laboratorio, fecha,
+  ASAP, procedimientos) van a la izquierda y *Teeth & surface* (dentición, arcadas, dientes marcados, rueda y sus botones)
+  a la derecha. Más angosto, uno debajo del otro. La lógica no cambia.
+- **Details de Lab order**: *Dental work requested* y, debajo, *Special instructions*, los dos a todo el ancho.
+- **Expiration date de Prescription en el título**: los tres datos comparten grilla (rótulo arriba a 8 px y el valor a la
+  altura del campo, 36 px), separados por una línea; antes el rótulo quedaba pegado al campo porque los otros dos eran
+  texto chico (`EncabezadoFicha`: con `campo`, `datos` toma la grilla de formulario).
+
+**A validar con usuarios:** si filtrar por mes alcanza o piden un rango libre; y si *Today* se entiende como "este mes"
+en una tabla.
+
+## CON-4157 · CON-4156 · End Encounter: sin rótulo y Edit / historial dentro del mismo drawer (2026-11-27)
+
+**Jira:** CON-4157 (HU 4, el drawer End Encounter), CON-4156 (HU 3: *Edit* "respeta las reglas existentes", o sea el Edit
+procedure de siempre), CON-4158 (HU 5, el historial), CON-4211 y CON-2529 (el estimado dentro de Edit procedure). Pedido
+de Julián sobre el drawer: "el título *appointment procedure* aparece expandido, no debe ser así, sacalo" y "cuando pongo
+edit procedure el flujo es el de la tabla de Procedures; no me gusta cómo se superpone en el drawer, buscaría otra idea
+pero que no se superponga".
+
+**El problema.** *Edit* y *View execution history* abrían un segundo drawer encima de End Encounter. El de Edit es más
+angosto (480 px contra 560), así que a su izquierda quedaba asomando una franja del de atrás con los nombres cortados:
+dos paneles, dos X y dos pies a la vista.
+
+**Decisiones**
+
+1. **Sin el rótulo *APPOINTMENT PROCEDURES · N*.** El drawer tiene una sola lista y el título ya dice qué es; el rótulo
+   en versalitas repetía. `ListGroup` va sin `title`, con `label` para el lector de pantalla (ahora nombra la sección
+   también sin título).
+2. **Un solo drawer con tres vistas** (`EndEncounterDrawer`): la lista, *Edit procedure* y *Execution history*. Lo que se
+   abre desde el ⋮ de una fila **reemplaza** el contenido del drawer (título, pestañas, contenido y pie) en vez de apilar
+   otro: entra desde la derecha (`paso-entra`, la animación de los pasos) y al volver la lista entra desde la izquierda.
+   Mismo ancho (`lg`) en las tres, para que el panel no salte.
+3. **Cómo se vuelve:** en Edit procedure, *Cancel* y *Save* (con el aviso `D3330 updated.`); en el historial, *Back*. La X
+   y Escape vuelven **un paso** (a la lista), no cierran End Encounter: es lo que hacía antes la X del drawer de arriba, y
+   evita perder el cierre del encuentro por querer salir de la edición. Al volver, el foco queda en el ⋮ de la fila de la
+   que se salió y esa fila queda a la vista.
+4. **Edit es el Edit procedure de las tablas** (cierra el "a confirmar" del 2026-11-25): General information, Findings,
+   Diagnostic y Estimate, con un solo Save. `EditProcedureDrawer` expone sus partes con `useEdicionProcedimiento` (título,
+   pestañas, pie y contenido) para mostrarse en un drawer que ya está abierto; el componente sigue igual para el resto.
+   Se guarda nota, proveedor, vínculos y estimado en el procedimiento del turno (`guardarEdicionCita`, reemplaza a
+   `guardarNotaCita`); no toca el estado ni las fases.
+5. **El estimado se ve bloqueado** (*Estimate locked*): un procedimiento del turno ya está en un caso aceptado, y el
+   estimado sólo se edita en Planning (CON-2529). El texto es el de `bloqueoEstimadoDe`, con "This treatment case" en
+   lugar del nombre del caso.
+6. Las preguntas sí/no (*Complete procedure?*, Refer, Discard, Discontinue) siguen como `ConfirmDialog`, y *View clinical
+   note* del historial sigue abriendo el visor de documentos a pantalla completa: no son drawers apilados.
+
+**Alternativas descartadas:** Edit al costado del drawer (el `aside` de New Appointment): no se superpone y deja la lista
+a la vista, pero necesita más de 1000 px y en tablet y celular habría que caer igual en el reemplazo, o sea dos
+comportamientos. Edit desplegado dentro de la fila: cuatro pestañas no entran en una fila compacta. Cerrar End Encounter
+y abrir Edit como drawer aparte: parpadea el fondo y el panel vuelve a entrar.
+
+**Anomalías y pendientes**
+
+1. **Inventado para el mock:** la *Creation date* de cada procedimiento del turno (`fecha` en `data/ejecucion.ts`). El
+   proveedor es el del turno hasta que se cambia en Edit; el fee, el UCR del código.
+2. Los procedimientos del turno no dicen de qué caso son (el mock no los une con `treatment-plan.ts`, pendiente desde el
+   2026-11-25): por eso el aviso del estimado no nombra el caso.
+3. `DialogoEditar` (el drawer que sólo editaba la nota) ya no se usa en la app: queda en `accionesProcedimiento` y en su
+   story hasta que se limpie.
+4. Al cambiar de vista el título del drawer cambia pero el lector de pantalla no lo anuncia solo (el foco queda en el
+   panel). A revisar si se documenta el patrón para otros drawers.
+
+**A validar con usuarios:** si queda claro que *Edit procedure* es un paso dentro de End Encounter y no otra pantalla (se
+vuelve con Cancel, Save o la X); si esperan que la X cierre todo; y si en el cierre del encuentro alguien necesita ver la
+lista mientras edita (ahí pesaría la opción del costado).
+
+Código: `clinical/EndEncounterDrawer.tsx` (`HistorialEjecucion` reemplaza a `ExecutionHistoryDrawer`),
+`clinical/dental/EditProcedureDrawer.tsx`, `ui/list-group.tsx`, `lib/ejecucion.ts`, `data/ejecucion.ts`,
+`tests/clinical-mode.e2e.ts`. Storybook sin tocar.
+
+## CON-2214 · CON-2212 · CON-2321 · Recorrido de QA de Lab order y sus arreglos (2026-11-28)
+
+Julián pidió recorrer la app para ver si lo nuevo está bien. Un agente recorrió Lab order de punta a punta sobre el link
+de prueba (tabla, filtros, New, Teeth & surface, acciones por estado, documento) y lo que sigue se confirmó en el código y
+en pantalla antes de corregirlo. Los arreglos de formulario se aplican igual a Prescription y Referral.
+
+1. **Request / Activate desde la ficha con cambios sin guardar perdía esos cambios.** El ⋮ de la ficha cambiaba el estado
+   sin guardar el formulario: la orden quedaba Requested (ya no se edita) con el contenido viejo, y la ficha seguía
+   mostrando lo nuevo como si se hubiera guardado. Ahora, si hay cambios, *Request* (Lab order, Referral) y *Activate*
+   (Prescription) validan y guardan antes de preguntar; con errores, los muestra y no pregunta. Sin cambios, pasa como
+   desde la tabla. Además la ficha se vuelve a armar cuando cambia el estado (`key` con el estado): después de *Cancel* no
+   queda a la vista lo que no se guardó.
+2. **El documento de una orden nueva salía a nombre de otra paciente.** `ClinicalMode` buscaba al paciente en `PATIENTS`
+   y, si no estaba (la ficha de prueba `john-smith`), tomaba el primero de la lista. Ahora sólo pasa el nombre si el
+   paciente existe; si no, queda el de la ficha de prueba, igual que los registros de ejemplo.
+3. **Los procedimientos vinculados no salían en el documento** aunque la 4ª vuelta decía que van dentro de *Dental Work
+   Request*. Salen debajo del trabajo y las indicaciones, uno por renglón con su código y su diente. El texto libre de los
+   PDF conserva los saltos de línea (`.texto { white-space: pre-line }` en `pdfs/marco`).
+4. **Lo creado con New no aparecía en Pending task del paciente.** Ahora entra al Patient Dashboard mientras siga
+   pendiente (`creadosDe`), y *Complete this task* abre su ficha (`ClinicalMode` busca la tarea también entre los
+   registros). El Dashboard de la clínica no cambia: sus tareas son las del día de ejemplo.
+5. **Formulario:** el error de un campo se va al corregirlo, sin esperar al próximo *Save*; un laboratorio o un provider
+   escrito a mano vale si coincide con uno de la lista (sin distinguir mayúsculas) y, si no coincide, el mensaje dice
+   *Select a laboratory from the list.* / *Select a provider from the list.* en vez de *This field is required.*; *New
+   laboratory* y *New provider* quedan alineados con su campo también cuando hay error.
+6. **Rueda de superficies:** la letra de arriba y la de abajo caían sobre la línea que separa las dos franjas de su
+   zona; van en la franja de adentro.
+
+**Segunda pasada: Prescription y Referral** (mismo día, recorrido acotado de dos agentes, confirmado acá antes de tocar):
+
+7. **Activate con la medicación ya activa no activaba.** Desde el ⋮ de la ficha con cambios, la pregunta de CON-2846
+   (*Medication already active*) guardaba y volvía a la tabla sin seguir con *Activate*. Ahora *Reuse existing medication*
+   guarda y sigue con la pregunta de *Activate*.
+8. **La pregunta de CON-2846 se repetía en cada Save.** *Reuse existing medication* deja *Update patient medications* sin
+   tildar en esas medicaciones: el paciente ya la tiene, no hay que volver a sumarla. Si se vuelve a tildar, pregunta otra vez.
+9. **Vencimiento de la receta en el día de hoy:** decía *Date cannot be in the past*. CON-2230 pide de mañana a seis
+   meses; ahora dice *The expiration date must be after today.* y lo pasado sigue con *Date cannot be in the past*.
+10. **New provider no validaba el formato** (sí lo hacía New laboratory): mail (*Enter a valid email.*), ZIP sólo números,
+    *Area code* de 3 y *Number* de 7 dígitos, con los mismos mensajes. Y **sus datos no llegaban al documento**: *Referred
+    to* decía *Phone: - · Email: - · Address: -*; ahora lleva teléfono, mail y dirección del provider creado (los de
+    ejemplo no tienen esos datos y siguen con *-*).
+11. **El documento de la receta decía *Additional indications*** y la ficha *Additional instructions*: queda el de la ficha.
+12. **El título para lector de pantalla de Clinical Mode** decía *Mara Otero* en la ficha de prueba (mismo origen que el
+    punto 2); dice *John Smith*.
+13. **Tablet (768 px):** el buscador de las tres tablas se achicaba hasta mostrar *Sea*; con un ancho mínimo, la barra
+    baja de renglón.
+
+**Anotado y sin tocar** (detalles, no rompen el flujo): al pasar a Expired o Canceled, el PDF de la fila se apaga (es la
+regla de `conPdf`, a confirmar si el documento de una receta vencida tiene que seguir a mano); la tabla no se reordena cuando cambia *Last update*; volver de
+una ficha abierta desde la página 2 deja la tabla en la 1; cambiar de pestaña con una ficha nueva cargada la descarta sin
+avisar; el contador 0/500 se oculta mientras el campo muestra un error (es así en toda la app).
+
+## CON-2731 · CON-2727 · CON-2728 · CON-2730 · Patient Summary: el flujo completo (2026-11-27)
+
+**Jira:** epic CON-2724 *Nota Clinica*. CON-2731 (la lista), CON-2728 y CON-2816 (la nota se genera al abrirla),
+CON-2937 (la que se genera sola a las 48 h), CON-2726 y CON-2727 (firma), CON-2730 (addendum), CON-3508 (quién ve y
+quién firma), CON-4158 (los textos *No clinical note* y *Access restricted*) y los bugs que fijan el comportamiento de la
+lista: CON-3016 (la pestaña se llama *Patient Summary*), CON-3773 (al volver se conserva la página), CON-3166 (el estado
+se actualiza sin recargar), CON-3023 (*Download started*), CON-3012 y CON-3539 (el tilde verde).
+
+Pedido de Julián: armar el flujo de `red.dev/…/clinical-mode/treatment-history` alineado a la app, sin piezas nuevas. La
+pestaña era el placeholder *Planned*. **red.dev pide login y no se pudo entrar desde la sesión**: la lista sale de la
+réplica que ya había en `clinical/panels.tsx` (hecha mirando red.dev), de sus rutas públicas
+(`/treatment-history` y `/treatment-history/:clinicalNoteId`) y de Jira; la nota y su PDF, de los videos del 2026-11-20
+(dashboard.md). Lo que no se pudo ver está en *A validar*.
+
+Código: `clinical/PatientSummaryPanel` (la tabla), `clinical/PatientSummaryNote` (lo que abre el ojo), `data/historial`
+(los encuentros de ejemplo, con las variables de la plantilla *Clinical note*), `lib/historial` (firmar, addendum y la
+hoja de cada encuentro) y `ui/document-html` (la hoja de una plantilla dentro del visor). Se borra la réplica de
+`panels.tsx` y `TREATMENT_HISTORY` de `data/mock`.
+
+### La lista
+
+- **Mismas columnas que red.dev**, con `ui/data-table`: *Date* (con *Latest* en el más nuevo y la zona horaria debajo),
+  *Status*, *Clinical note*, *Reason for appt*, *Provider*, *Procedures*, *Exams*, *Ref*, *Lab*, *Prescription* y
+  *Actions* (el ojo). Pie estándar: *Showing 1 to 10 of N results*, *Rows per page* y paginador; 10 por página.
+- **Pills con los tonos de la app:** el encuentro, con los de los turnos (Fulfilled verde, Cancelled rojo) más In
+  progress azul, On hold ámbar, Completed violeta y Discharged gris (`TONO_ENCUENTRO`); la nota, *Signed* verde y
+  *Unsigned* ámbar, como en el historial de un procedimiento (End Encounter). Sin nota, *No clinical note*; sin permiso,
+  el candado y *Access restricted* (CON-4158).
+- **Procedures:** el primer código en un chip y el resto detrás de "+N", que los despliega en la fila (`ChipMas`, como
+  las medicaciones de una receta). El nombre, el diente y el estado, al pasar el mouse. Chip gris: el celeste se pierde
+  sobre la fila elegida.
+- **Exams, Ref, Lab y Prescription:** tilde verde si en el encuentro hubo (CON-3012, CON-3539) y cruz roja si no, como
+  red.dev. Las reglas son las de los eventos del encuentro: un examen con hallazgos (CON-3668), una orden o derivación
+  que salió de Pending, una receta que pasó a Active (CON-2614 a CON-2616).
+- **Barra:** *Filter* (Status y Provider, CON-2731), la fecha y *Download*.
+- **Selección y Download:** casilla por fila y en el encabezado. *Download* junta las notas elegidas, con sus addenda, y
+  avisa *Download started* (CON-3023). El archivo lo arma el backend con la plantilla; en el prototipo se abren en una
+  pestaña con ese diseño, una nota por página (`hojasJuntas`). Sin nada elegido avisa *Select at least one clinical note
+  to download.*, como Documents.
+- **Sin nota o sin permiso** (encuentro cancelado; nota de otro provider sin *Read Clinical Note*): la fila se ve
+  atenuada, sin ojo ni casilla (`isRowDisabled`).
+- **El encuentro de hoy** entra a la lista cuando se toca *Start encounter* y toma su estado de la barra: In progress,
+  On hold y, al cerrarlo, Completed o Discharged (`cerrarEncuentroHoy`). *Review and sign* del diálogo de cierre lo deja
+  Fulfilled y Signed. Antes de empezar no aparece: Planned no se lista.
+
+### El ojo
+
+Abre la Clinical Note del encuentro en `ui/document-viewer`, a pantalla completa, **sin salir de la pestaña**: al volver,
+la página, los filtros y lo elegido siguen como estaban (CON-3773). La nota abierta va en la URL (`?note=<id>`), como la
+ruta de red.dev: se puede compartir y el Atrás del navegador la cierra. Tocar la fila hace lo mismo que el ojo.
+
+Siempre: *Back to history*, *Clinical note - <paciente>*, la pill de la nota, *View PDF* y *Preparing document...* un
+momento, como red.dev. Lo demás depende del encuentro y de la nota; el aviso aparece sólo cuando no se puede firmar:
+
+| Encuentro · nota | Aviso | Acción |
+|---|---|---|
+| In progress, On hold o Discharged · Unsigned | *The clinical note can only be signed when the encounter is completed.* (CON-2727) | Ninguna |
+| Completed o Fulfilled · Unsigned, propia | Ninguno | *Sign clinical note* |
+| Completed o Fulfilled · Unsigned, de otro provider | *Only <provider>, the provider of this encounter, can sign this clinical note.* (CON-3508) | Ninguna |
+| Signed | Ninguno | *Add addendum* |
+
+- **Firmar** pide el usuario y la contraseña otra vez (*Login to sign document*, el mismo diálogo de la nota de Pending
+  Task). Firmada, la nota no cambia más, el encuentro Completed pasa a Fulfilled y la lista lo muestra sin recargar
+  (CON-2727, CON-3166).
+- **Add addendum** (CON-2730, CON-3008): en toda nota firmada. Drawer de un solo campo y *Sign and save*, que también
+  pide el login. Queda en *Addenda*, después de la firma, a nombre de quien lo escribe; no se edita ni se borra. Se
+  pueden sumar varios.
+- "Propia" es la del provider de la sesión (`PROVIDER_SESION`, el de la barra de la app). No hay permiso de firma: firma
+  quien atendió (CON-3306, cancelada, lo decía así; CON-3508 lo mantiene).
+- La nota que se generó sola a las 48 h lo dice adentro del documento (el aviso de la plantilla) y no trae *Workflows*
+  (CON-2937).
+
+### La nota y el PDF
+
+- **El documento es la plantilla *Clinical note* de `src/pdfs`** (el diseño nuevo de los PDF, el que recibe el backend),
+  completada con los eventos del encuentro (`datosNota`, `hojaNota`). **La misma hoja se ve en el visor y abre *View
+  PDF***: lo que se lee es lo que se imprime. `ui/document-html` la muestra en un iframe que toma el alto del contenido;
+  en el celular la hoja se acomoda al ancho.
+- **Contenido, el de la plantilla y en su orden, sólo lo que se hizo** (CON-2975): *Vital Signs*; *Medical History*
+  (condiciones, medicación, alergias, cirugías, *Chief Complaint* y *Triage* del encuentro, y *Patient History* con
+  Family, Oral y Social, CON-3081 y CON-3605); *Exams* (CON-3668); *Treatment Plan* con el *Consent Summary*;
+  *Operative Report*; *Workflows*; *Prescriptions*; *Lab Orders*; *Referrals*; *Additional Notes*; la firma del
+  provider con fecha y hash (CON-2727) y, después, *Addenda*. Sin firma del paciente.
+- *View PDF* abre la hoja en una pestaña nueva, titulada *Dental Clinical Note — <paciente>*, como los documentos de Lab
+  order, Prescription y Referral (`abrirHoja`).
+- La historia médica es del paciente (`HISTORIA_PACIENTE`): va igual en todas sus notas.
+
+### Decisiones
+
+1. **La fecha se filtra con el bloque del Dashboard, por mes** (`ui/date-nav`), como Lab order, Prescription y Referral
+   desde la 6ª vuelta del mismo día. red.dev y CON-2731 piden un rango: queda en *A validar*, junto con el de las otras
+   tres tablas.
+2. **Filter con Status y Provider**: red.dev sólo tiene la fecha; CON-2731 pide los tres. Se usa el `FilterMenu` de las
+   tablas hermanas.
+3. **Tilde verde y cruz roja, como red.dev** (`CircleCheck` y `CircleX`). La primera versión ponía una raya en lugar de
+   la cruz; Julián pidió la cruz (2026-11-28).
+4. **El ojo queda a la vista**, no dentro de un ⋮: es la única acción de la fila y la que se usa siempre.
+5. **La columna se llama *Clinical note***, como en el resto de la app; red.dev dice *Clinic note* (anomalía).
+6. **Download habilitado siempre**: red.dev lo apaga sin selección, sin decir por qué. Acá avisa qué falta, como
+   Documents. El botón lleva la cantidad elegida.
+7. **El aviso del visor sólo cuando algo impide firmar.** La primera versión avisaba en todos los casos (firmada, a la
+   espera de firma, generada sola): era ruido que red.dev no tiene.
+
+### Anomalías y límites
+
+1. CON-2731 nombra la columna de recetas *Active*; red.dev, *Prescription*. Se deja la de red.dev.
+2. CON-3058 (bug): "al seleccionar *Date* deben marcarse todos los encounters de esa fecha". No queda claro qué control
+   es; la casilla del encabezado elige toda la página.
+3. *Review and sign* del cierre del encuentro firma sin mostrar la nota (Figma 4540:27072); CON-2726 dice que la muestra
+   y que firmar es otro paso. No se tocó: se propone aparte que abra esta misma nota con *Sign clinical note*.
+4. Cerrar el encuentro desde la ficha del paciente (no desde Clinical Mode) no deja la fila en la lista: sólo la barra de
+   Clinical Mode llama a `cerrarEncuentroHoy`.
+5. Los encuentros de la lista y los del historial de un procedimiento (`data/ejecucion`) son datos de ejemplo distintos.
+6. Las credenciales del login no se validan (CON-3648 pide que sean las del provider que firma).
+7. El paciente es el de la barra de Clinical Mode (Julio Perez), con cualquier id de la ruta.
+
+**A validar (con red.dev abierto y con usuarios):**
+
+- Qué hace el ojo de red.dev en un encuentro cancelado y en uno In progress, y si el detalle muestra algo más que *Back
+  to history*, *View PDF* y *Sign clinical note*.
+- Dónde está *Add addendum* en red.dev y cómo se ve el addendum en su PDF (acá sale de CON-2730).
+- Si *Download* de varias notas baja un archivo por nota, un ZIP o un PDF combinado.
+- Si el provider necesita ver el motivo de *Access restricted* o pedir el acceso desde la fila.
+- Si el filtro por mes alcanza para buscar una visita vieja o hace falta el rango (también en las otras tres tablas).
+- Que el texto de la nota coincida con el de red.dev sección por sección: sale de la plantilla de `src/pdfs`, no de
+  mirar la nota real.
+
+### Segunda vuelta (2026-11-28): devolución de Julián
+
+Sobre el link de prueba: *"faltan las cruces rojas"*, *"el pdf no está alineado al nuevo diseño de pdf y el documento no
+dice lo mismo… le falta información, le falta el add addendum… le sumaste cosas que no van"*. Lo de arriba ya está
+corregido con esto:
+
+1. Vuelve la cruz roja en Exams, Ref, Lab y Prescription.
+2. La nota deja de dibujarse con `VistaDocumento` y `pdfDeDocumento` (el formato de una página de la nota de Pending
+   Task, con secciones numeradas) y pasa a la plantilla *Clinical note* de `src/pdfs`, en pantalla y en el PDF. Con eso
+   entra lo que faltaba: Chief Complaint, Triage, Patient History, Treatment Plan y Consent Summary, el detalle de cada
+   orden y el hash de la firma.
+3. *Add addendum* aparece en toda nota firmada (antes sólo en las propias).
+4. Se van los avisos informativos del visor y el subtítulo con fecha y provider.
+5. Se vuelve atrás lo que la primera versión le había sumado a `documentoTarea` (páginas, `aviso`, `adendas`,
+   `descargarDocumento`) y a `ui/document-sheet` (`appendix`): ya no hace falta.
+
+**Queda distinto:** la Clinical note de Pending Task (`pages/ClinicalNote`) sigue con el formato anterior. Pasarla a la
+misma plantilla es un cambio chico; espera el ok.
+
+### Tercera vuelta (2026-11-28): el contenido de las notas de red.dev
+
+Julián pasó dos Clinical Notes de red.dev en PDF (la más completa, del 08/20/2026, y una con sólo el peso, del
+08/13/2026) y los links a esas notas (`/treatment-history/<encounter>?page=2`). Los links piden login y no se pudieron
+abrir; los PDF sí. Con eso:
+
+1. **La plantilla *Clinical note* de `src/pdfs` pasa al contenido de red.dev**, con el diseño nuevo de los PDF (ver
+   `pdfs.md`). Orden de red.dev: *Medical History*; *Exams* con *Review of Systems (ROS)* (tabla System / Negative /
+   Positive), *Vital Signs* (tabla Measurement / Value; antes era una lista y una sección aparte), *Physical
+   Examination* (*Positive for …* / *Negative for …* por zona), *Extraoral Examination* (*The extraoral examination
+   revealed:* … *All other extraoral structures appeared normal.*) e *Intraoral Examination* (igual, con *identified*);
+   *Prescription* (*The following medication(s) was prescribed to the patient:*, la droga, *Take … for …*, *Dosage
+   form*, *Documents sent*); *Lab Order* (*Lab order sent to …*, *Lab work requested*, *Case* con sus procedimientos,
+   *Special instructions*, *Documents sent*, *Expected return*); *Additional Notes*; *Provider* con nombre y fecha.
+   *Prescription* y *Lab Order* en singular, como red.dev.
+2. **Sale lo que red.dev no imprime:** Chief Complaint, Triage, Patient History, Treatment Plan y Consent Summary,
+   Operative Report, Workflows y el hash de la firma. Dental Assessment, Radiographic, Periodontal y Referral quedan en la
+   plantilla porque los pide Jira (CON-2975), y sólo salen si el encuentro los tiene.
+3. ~~La columna *Exams* no cuenta los signos vitales~~ — corregido en la cuarta vuelta: en red.dev sí cuentan. Se suma
+   un encuentro con sólo el peso (08/12/2026, Andy Davis).
+4. **La columna *Procedures* no sale de la nota:** en la de red.dev el D2140 de la fila aparece dentro de la orden de
+   laboratorio (*Case*), no como un *Operative Report*. Cada encuentro tiene sus procedimientos aparte (`procedimientos`).
+5. Los encuentros de ejemplo (`data/historial`) usan los campos nuevos (`ros`, `vitals`, `physical`,
+   `extraoral_findings`, `intraoral_findings`…).
+
+**Anomalías de red.dev** (se copian donde aplica, se anotan):
+
+- La fecha de la nota de Andy Davis dice 08/13 y la fila de la lista, 08/12: es el corrimiento de zona horaria de
+  CON-3038.
+- En la lista de red.dev la fila del 08/20 tiene tilde en *Ref*, pero la nota no trae ninguna derivación.
+- *Take 1.0 applications as needed* y *Expected return: 2026-09-30* (fecha ISO, no MM/DD/YYYY): se copia el formato.
+- La firma de red.dev dice *Date:* vacío aunque la nota esté firmada.
+
+**Todavía sin ver en red.dev:** qué hace el ojo en una fila cancelada (red.dev muestra *Unsigned* también ahí), cómo
+se ven *Add addendum* y los addenda, y el *Download* de varias.
+
+### Cuarta vuelta (2026-11-28): recorrido en red.dev
+
+Julián pasó un usuario de red.dev y se recorrió Patient Summary (página 2 del paciente *AAA test AAA*) sin guardar ni
+firmar nada. Pidió además: *"el add addendum no funciona así, fijalo bien como está en red"* y *"el mensaje 'the clinical
+note…' eso no va"*.
+
+**Cómo se comporta red.dev:**
+
+| Qué | red.dev |
+|---|---|
+| Barra | *Filter by date range* (dos meses, *Clear Filter*) y *Download*, apagado hasta elegir; con elegidas, *2 Selected · Clear*. Sin buscador ni Filter. |
+| Filas | Todas con casilla y ojo, también la cancelada (que dice *Unsigned*). *Procedures* abre un desplegable *Procedures (1)* con código y nombre. |
+| Exams, Ref, Lab, Prescription | Tilde verde o cruz roja. Los signos vitales solos marcan *Exams*. |
+| Ojo · firmada | *Back to History*, *Clinical Note - <paciente>*, *View PDF*, la nota y, abajo al centro, *Add Addendum*. Sin aviso. |
+| Ojo · sin firmar | Igual, con *Sign Clinical Note* abajo; también en la nota de otro provider. Sin aviso. |
+| Ojo · cancelada | *Clinical note can only be rendered for an active or finished encounter* y *Return*; *View PDF* apagado. |
+| Add Addendum | Pop up centrado *Add Clinical Note Addendum*: *Authentication required to sign this addendum*, *Addendum Content* (*Type your addendum here...*), una línea, otra vez *Authentication required…*, *Email* y *Password* lado a lado y *Save Addendum*, apagado hasta completar. |
+| Sign Clinical Note | *Login to Sign Document* (el mismo de Pending Task). |
+| Download | Un PDF por nota elegida (`document-<id>.pdf`). La firmada dice *Date: <fecha>*; los signos vitales fuera de rango, *(Out of range)*. |
+
+**Lo que cambia en la app:**
+
+1. **Add addendum como red.dev:** un solo pop up con el texto y el login, y *Save addendum*. Es el mismo diálogo de la
+   firma (`FirmarDialog` con `addendum`); se va el drawer. Botón primario, como *Sign clinical note*.
+2. **Sin avisos arriba de la nota:** se va *The clinical note can only be signed…* (y cualquier otro).
+3. **Cancelada:** se abre con el error de red.dev (`EmptyState` con *Return*) y *View PDF* apagado; en la lista dice
+   *Unsigned*, como red.dev. *Download* no baja nada de un encuentro cancelado.
+4. **Firmar una nota ajena:** *Sign clinical note* aparece en toda nota sin firmar de un encuentro cerrado; el login dice
+   quién firma (CON-3648). Con el encuentro abierto, sigue sin aparecer.
+5. **Exams cuenta los signos vitales.**
+6. **Download apagado** hasta elegir alguna fila.
+
+**Se mantiene distinto de red.dev, a propósito:** la fecha con el bloque de mes (`ui/date-nav`, como las otras tres
+pestañas, decisión de Julián del 2026-11-27) en lugar del rango; *Filter* (Status y Provider, CON-2731); los
+procedimientos con chip y "+N" (como Medication); la pill de la nota en la barra del visor; *Download* abre las notas
+juntas en una pestaña, una por página, porque el PDF de cada una lo genera el backend.
+
+
+## CON-2214 · CON-2212 · CON-2321 · Lab order, Prescription y Referral como red.dev: ⋮, Confirm en azul, sólo Filter y fichas (2026-11-28)
+
+Devolución de Julián con cuatro videos de red.dev y los links a las tres pestañas. Se relevó red.dev en sólo lectura
+(menús por estado, los 12 diálogos, las fichas, New y los PDF reales) además de los videos; nada de esto está en una
+historia nueva: son correcciones sobre CON-2214, CON-2212 y CON-2321 (y CON-2584, CON-2356, CON-2220).
+
+### Qué cambió
+
+1. **El ⋮ de las tablas, como red.dev.** Encabezado *Options* y, fuera de Pending, **Edit sigue primero pero apagado**,
+   con el tooltip de red.dev ("This lab order can only be edited while Pending."). Un estado final muestra sólo ese Edit.
+   Sale *View*: la fila abre la ficha. Orden e íconos de red.dev (lucide):
+   - Lab order · Pending: Edit (pencil), Request (send), Cancel (ban), Delete (trash-2). Requested: Edit apagado, Reject
+     (circle-x), Deliver (package-check), Delay (clock), Cancel. Delayed (red.dev no tiene ninguna): Edit apagado, Reject,
+     Deliver, Cancel.
+   - Prescription · Pending: Edit, Activate (power), Cancel. Active: Edit apagado, Cancel, Expire (timer-off).
+   - Referral · Pending: Edit, Request, Cancel. Requested: Edit apagado, Complete (check-check), Reject, Cancel.
+   `ItemsTarea` / `MenuTarea` suman `editarApagado`; el ⋮ de la ficha y el de Pending Task siguen como estaban.
+2. **Delete de Prescription y Referral es el tacho de la fila** (columna *Delete*, entre el PDF y el ⋮, como red.dev), con
+   `ICONO_TACHO`; sólo en Pending (CON-2356), apagado en el resto. En Lab order sigue en el ⋮, como red.dev.
+3. **Toda pregunta se contesta con *Cancel* / *Confirm*, y el Confirm va en azul**, también en Reject, Cancel y Delete
+   ("pasamos todos los botones en vez de rojo azul"). Ícono de aviso en el título, como red.dev. Los textos no cambian.
+   Vale para las tres pestañas, sus fichas y Pending Task (comparten `PREGUNTAS`). El rojo queda en las opciones del ⋮.
+4. **La barra de la tabla trae sólo *Filter*** (a la izquierda, donde estaba) y *New …* a la derecha: salen el buscador y
+   el filtro de fecha. En las tres, como red.dev.
+5. **El documento, sin cambios** (ya seguía a red.dev): Lab order desde que se pide; Prescription mientras está Active;
+   Referral mientras está Requested (el código de red.dev: `documentId: "REQUESTED" === status ? … : undefined`). En
+   el resto, el ícono se ve apagado.
+6. **Fichas.**
+   - *New*: sin quién ni cuándo en el título (todavía no existe), en las tres.
+   - Lab order: *Delivery expiration date* sube al título, como en Prescription y en red.dev; *ASAP* queda debajo del
+     laboratorio.
+   - Prescription: los tres checks pasan a switch con Yes / No (`settings/primitives` › `Toggle`, que suma `disabled`);
+     *Add medication* pasa a **New medication**, botón azul; quitar una medicación es el tacho de sólo ícono al lado de
+     las pestañas.
+   - Referral: *ASAP* y *Mandatory to continue treatment* van debajo de *Procedures*; salen "Only planned procedures can
+     be referred." y "No procedures linked." (este último también en Lab order: es el mismo bloque).
+
+### Anomalías y supuestos
+
+1. **"El ícono del trash acomodalo como hicimos en waiting room"**: no encontré un tacho en Waiting Room. Se tomó como el
+   formato único del tacho (`ICONO_TACHO`, el de *Set working hours*): en la fila de la tabla y al lado de las pestañas
+   de medicación. A confirmar con Julián.
+2. **El documento de la Referral sólo existe en Requested** en red.dev (se apaga al completarla o rechazarla). Julián:
+   "el pdf sólo se puede ver si pasó del estado request": se leyó como esa misma regla. Si quiere que siga a la vista
+   después, es un cambio de una línea (`conPdf`).
+3. **Delete en red.dev dice *Continue*** en Prescription; acá, *Confirm* como el resto.
+4. **Estados:** red.dev escribe *Cancelled*; la app, *Canceled* (decisión anterior). No se tocó.
+5. **Filter de red.dev** trae además un rango de fechas adentro; Julián pidió sacar el filtro de fecha y no se sumó.
+6. El primer Escape sobre el Edit apagado cierra su tooltip y el segundo, el menú (igual que las opciones apagadas de
+   Pending Task).
+
+### Para validar
+
+- Con odontólogos: si alcanza con Edit apagado + abrir la fila para ver una orden que ya no se edita, o hace falta un
+  *View* explícito.
+- Con recepción: Confirm en azul para Cancel y Delete (acciones que no se deshacen): que no se confirme sin leer.
+
+### Revisión (2026-11-28, misma tanda)
+
+- *Medication already active* (CON-2846) también se contesta con *Confirm*, como el resto de las preguntas.
+- Lab order: el error de la fecha se borra al cambiarla (ya lo resolvió #220: los errores se derivan de los valores).
+- La tira de medicaciones no baja de renglón en celular: el tacho queda al lado y las pestañas scrollean.
+- Vacío con filtros: "Try different filters." (Referral no filtra por provider).
+- Clinical Mode con un paciente que no está en la lista (`john-smith`): los registros nuevos quedan a nombre de John
+  Smith y no del primero de la lista.
+- Pendientes (baja): el foco se pierde después de borrar con el tacho de la fila; el tacho y el PDF apagados explican el
+  motivo sólo con `title` (no por teclado); `ui/date-nav` conserva `vacio` / `onClear` sin uso.
+
+## CON-2214 · CON-2212 · CON-2321 · Lo que faltaba para coincidir con red.dev (2026-11-28, segunda pasada)
+
+Julián pidió navegar red.dev y que el flujo coincida "perfectamente". Se recorrió en sólo lectura (sin crear, cambiar ni
+borrar nada): las tres tablas con su *Filter* y el ⋮ por estado, *New* de cada una con *Save* vacío, la ficha de una
+Pending y de una cerrada, el tacho de Referral y Pending Task del Dashboard. Casi todo ya coincidía después de la sección
+anterior; esto es lo que quedaba:
+
+1. **Teeth & surface arranca con el dibujo a la vista**, en *Permanent*, sin los botones *Initialize permanent / primary
+   dentition*: red.dev ya no los tiene. Vincular un procedimiento con un diente temporario pasa a *Primary*.
+2. **La lista de dientes temporarios se llama *Pediatric***, como en red.dev (las pestañas siguen *Permanent* / *Primary*,
+   también como red.dev).
+3. **Prescription muestra la pestaña desde la primera medicación** (*Medication 1*), como red.dev; el tacho para quitar
+   una aparece desde la segunda.
+4. **El estado *Cancelled*** se escribe como en red.dev y en el resto de la app (Scheduling). Los textos de las preguntas y
+   los avisos no cambian ("…mark this lab order as Canceled?", "…marked as Canceled."): son los de red.dev.
+
+**Distinto de red.dev a propósito** (ya decidido, se deja igual):
+- *Pending Task* no pide encuentro abierto (red.dev apaga el ⋮ con el tooltip *…no open encounter…*; Julián, 2026-11-27).
+- *Delete* de una Prescription Pending: red.dev no lo ofrece, CON-2356 sí; va en el ⋮ (#227).
+- *Save* vacío en Referral muestra el aviso *Uncompleted fields* (red.dev sólo pinta los campos), igual que Lab order y
+  Prescription; y debajo de cada campo, *This field is required.* (red.dev sólo lo pinta de rojo).
+- Pending Task de red.dev lista también Lab orders *Cancelled* y *Rejected*; acá sólo las pendientes (CON-2641, CON-2643).
+- El pie de la tabla dice *results* en las tres (red.dev dice *lab orders* en Lab order): es el pie de todas las tablas.
+
+## CON-2212 · CON-2214 · CON-2321 · Delete de Prescription en el ⋮ y el documento siempre en la ficha (2026-11-28, 2ª vuelta)
+
+Julián: "en prescription el delete lo pondría dentro del elipsis" y "fijate en red que el documento cuando pongo editar
+alguna fila se muestra dentro del archivo, mismo caso para referral".
+
+1. **Delete vuelve al ⋮ en Prescription y en Referral** (Pending: Edit, Activate/Request, Cancel, Delete), como Lab
+   order; sale la columna del tacho de la tabla (Julián: "sí, pasalo al elipsis"). red.dev lo tiene en la fila.
+2. **El documento siempre en la ficha** (`FichaClinica` › `BotonDocumento`), en las tres: en red.dev la ficha de Lab order
+   y la de Prescription muestran el botón del documento en todos los estados, apagado cuando no hay; la de Referral no lo
+   tiene y Julián lo pide igual. Prendido cuando el documento existe (la misma regla que la tabla); apagado, con el
+   motivo en un tooltip ("The document is generated when the referral is requested."). En New no va.
+
+3. **Igual que red.dev** (Julián: "no debe haber diferencias con red"): la ficha de una Prescription prende el
+   documento en Active, Expired y Canceled, y la tabla sólo en Active (`DOCUMENTO_EN_FICHA`). Lab order y Referral, la
+   misma regla en ficha y tabla.
+
+### Quinta vuelta (2026-11-28): casi todas las notas van sin firmar, como red.dev
+
+Julián: *"en red no todo tiene el add addendum, es más, en casi todo lo que vi está el botón de sign"*. Se recorrieron
+las cuatro páginas de Patient Summary en red.dev (unas 35 notas del paciente *AAA test AAA*), sin firmar ni guardar:
+
+| Encuentro · nota | Botón | Cuántas |
+|---|---|---|
+| Fulfilled · Unsigned (de cualquier provider) | *Sign Clinical Note* | casi todas |
+| Fulfilled · Signed | *Add Addendum* | 2 |
+| Cancelled · Unsigned | Error *Clinical note can only be rendered…* y *Return* | 8 |
+| Discharged · Unsigned | Ninguno | 1 |
+
+La regla de la app ya era esa (cuarta vuelta); lo que no se parecía eran los datos de ejemplo: las visitas anteriores
+(`control` en `data/historial`) salían firmadas, así que casi todas mostraban *Add addendum*. Ahora salen sin firmar y
+sólo dos quedan firmadas (10/06/2026, con su addendum, y 08/05/2026).
+
+**Anomalía de red.dev:** dos notas Fulfilled sin firmar no muestran *Sign*: la de *Abel Dentist* abre con *Return* y la
+de *Candy Candy*, sin botón. Parecen errores de datos de esos providers; no se replican.
+
+### Sexta vuelta (2026-11-28): Procedures como texto
+
+Julián: *"las pills de las procedures no me gustan, hacé algo más simple como está lo de provider"*. La columna
+*Procedures* deja el chip y el "+N" y pasa a texto como *Provider*: los códigos separados por coma (`D2950, D2750,
+D0220`), cortados con "…" si no entran y con el código, el nombre, la zona y el estado de cada uno al pasar el mouse.
+Sin procedimientos, *No procedures* en gris. red.dev usa un desplegable (*Procedures (1)*); queda anotado como
+diferencia.
+
+## CON-2212 · CON-2214 · CON-2321 · El paginador en las tres tablas (2026-11-28, 3ª vuelta)
+
+Julián: "las tablas de prescription, referral y lab order les falta el paginado que usamos en todas las tablas".
+
+- **Ya era el mismo pie** (`PieTabla` de `ui/data-table`), pero el paginador sólo aparece con más de una página (regla de
+  *Tablas estandarizadas v2*, figma/README.md) y las tablas tenían 9, 7 y 7 registros. Se dejó la regla como está y se
+  sumaron registros viejos, todos cerrados (Delivered, Rejected, Canceled, Expired, Completed), hasta las cantidades del
+  paciente de red.dev: **15 lab orders, 20 prescriptions y 14 referrals**. Así se ve `‹ 1 2 ›`, como en red.dev.
+- No cambian Pending Task ni los filtros probados (no hay registros abiertos nuevos).
+- Si Julián prefiere el paginador también con una sola página, es un cambio de la regla para todas las tablas.
+
+### Séptima vuelta (2026-11-28): varios procedimientos
+
+Julián: *"cuando tenés varios debería ver cómo mostramos varios procedures; hacé varios escenarios"*. El texto con comas
+de la sexta vuelta se cortaba con "…" y no dejaba ver el resto. Ahora:
+
+| Procedimientos | Celda |
+|---|---|
+| Ninguno | *No procedures*, en gris |
+| Uno | El código como texto, igual que Provider (el nombre al pasar el mouse) |
+| Varios | El primer código y "+N" en azul (texto, sin pill). "+N" abre *Procedures (N)*: cada uno con código, nombre y zona · estado; con muchos, la lista scrollea adentro |
+
+Es el desplegable *Procedures (N)* de red.dev con `ui/popover`, sin abrir la nota (no dispara el clic de la fila).
+Escenarios en `data/historial`: 1 (09/14, 09/01…), 2 (11/03, 08/25), 3 (10/06) y 6 (08/05/2026, la limpieza con
+radiografías y selladores).
+
+**A validar:** si "+N" se entiende como "ver todos"; en red.dev la flecha aparece aunque haya uno solo.
+
+### Octava vuelta (2026-11-28): a la ficha se entra sólo desde el ⋮
+
+Julián: *"para acceder al interior de cada lista, tanto en Patient Summary como en Lab order, Prescription y Referral,
+sólo entrás desde el ellipsis, de acuerdo a las acciones que ya armamos"*. En red.dev, la fila de Lab order no abre nada
+y el ⋮ de una Pending trae *Edit, Request, Cancel, Delete*.
+
+- **Las cuatro tablas pierden el clic en la fila** (`onRowClick`). Lo que sí queda en la fila: la casilla, el "+N" de
+  Procedures y el PDF.
+- **Lab order, Prescription y Referral:** en Pending se entra con *Edit*. Fuera de Pending, *Edit* sigue apagado (con
+  su tooltip, como red.dev) y se suma *View* arriba, que abre la ficha en sólo lectura; sin él, una orden entregada o una
+  receta vencida no tendrían cómo abrirse, y la ficha es donde está su documento siempre.
+- **Patient Summary:** el ojo pasa a un ⋮ con *View clinical note*. Una nota ajena sin permiso no tiene menú.
+
+**Regla para las tablas de Clinical Mode:** el contenido de una fila se abre desde su ⋮, nunca tocando la fila.
+
+## Barra y botonera en una card (2026-11-28)
+
+Sin historia de Jira: pedido de diseño de Julián. Se le mostraron cuatro propuestas con la misma información (ficha
+del paciente en una card, barra liviana en grupos, banda de modo clínico y botonera lateral) y eligió la **A**, con
+dos cambios suyos: Exit y Overview quedan como estaban y la botonera conserva sus pestañas.
+
+- **Una sola card** (`TARJETA_PANEL`) con dos filas: la barra arriba y la botonera abajo, separadas por una línea.
+- **Barra**: Exit y Overview (íconos que se abren con su texto, igual que antes) · las constantes con su rótulo
+  (Age / Sex / Height / Weight) · los contadores **con su nombre** y el número en una pastilla; el 0 va en gris ·
+  al final CC y TR, el profesional y el botón del encuentro.
+- **Botón del encuentro igual al del Patient Dashboard**: el mismo verde (`bg-green`), radio de 8, texto de 13/600 y
+  chevron separado. Los estilos viven en `lib/encuentro` (`BOTON_ENCUENTRO`) y los usan las dos pantallas.
+- **Switch Exams / Records** en lugar del desplegable "Exams" (resuelve la anomalía 79). Cada lado vuelve al último
+  examen o registro abierto (por defecto Vitals y Treatment plan). Las pestañas no cambian.
+- **Anchos**: en una fila desde 1440px (era 1420 antes de dejar Exit siempre visible). Más angosto, los contadores bajan a su propia línea: la fila completa más el
+  hover de Exit no entraba (a 1440 queda justa). En tablet el grupo del encuentro también envuelve; en el teléfono
+  todo envuelve y el botón del encuentro ocupa el ancho entero.
+- e2e: los que abrían el menú "Exams" ahora usan el switch Records.
+
+### Ajustes de Julián sobre la card (2026-11-28)
+
+- **Sombra**: la card ya usaba `shadow-panel`, la misma de Treatment plan, el odontograma y las cards del Patient
+  Dashboard (medido con los estilos calculados).
+- **Contadores más chicos, con el hover de la app**: son el botón secundario `sm` (28 px) en pill, con `ui/count`; el
+  0 en gris y el abierto en `surface-muted`. **Overview** inactivo tiene el mismo hover gris que Exit; activo sigue azul.
+- **Paciente junto a sus constantes**: avatar y nombre con el mismo rótulo y valor (Patient / Age / Sex / Height /
+  Weight). Ahora es el nombre real del paciente (`John Smith` en `/patients/1`). **Anomalía:** el "Julio Perez" del
+  Figma era el profesional (es un proveedor en los datos, "Dr. Julio Perez"); Julián lo leyó como el paciente. El
+  profesional dejó de verse en la barra.
+- **Un solo verde**: el CC completo usa `bg-green`, el de Start encounter y la ficha del paciente (antes
+  `status-ok`, #28c563). `ClinicalBadge` sólo se usa en esta barra.
+- **El popover de los contadores con el lenguaje de la app** (`ClinicalPopover`, también en el Patient Dashboard):
+  fondo blanco con el borde y la sombra de los menús, filas con hover gris en vez del azul, estado con `ui/pill`,
+  editar con el botón ghost y "Add …" como botón secundario a lo ancho. El de Referrals y CC/TR, igual.
+
+### Avatar fuera y todo con piezas de la app (2026-11-28)
+
+- **Sin avatar del paciente.** Su cuadrado azul quedaba al lado del de Overview y se leían como dos botones iguales.
+  Se descartaron achicarlo (seguía siendo un cuadrado azul junto a otro) y separarlo (costaba ancho en una fila que
+  ya entra justa). El nombre queda como un dato más: rótulo Patient y valor, igual que Age o Sex. El avatar sigue
+  siendo uno solo para toda la app (azul): no se inventó una variante gris.
+- **Contador abierto en azul**, con `Count active`: el mismo lenguaje que las cards clínicas del Patient Dashboard
+  (Medication, Allergies) cuando están abiertas. Cerrado, hover del botón secundario (`surface-subtle`), el de Cancel,
+  Export o Filter.
+- **Switch Exams / Records = `ui/tabs`** (sm): el segmentado de la app, con la activa en azul. Es `role=tab`; los e2e
+  lo buscan así.
+
+### Globo, Exit visible y aire (2026-11-28)
+
+- Los contadores llevan el **`Globo`** de la app (`dashboard/primitives`, "el único contador"): azul con número
+  blanco; abierto, invertido. Con 0 no se muestra, como en toda la app (Referrals queda sólo con su nombre).
+- **Exit Clinical Mode siempre con su texto**, a pedido de Julián; Overview sigue abriéndose al pasar el mouse.
+- Más aire entre el bloque del paciente y los contadores (8 px más a cada lado de la regla).
+- La fila entra en una línea desde **1440px** (medido con el hover de Overview: 1294 de 1304).
+
+## Patient Summary: Exams, Ref, Lab y Prescription alineados (2026-11-28)
+
+Sin historia de Jira; pedido de Julián: el ícono de *Prescription* no quedaba alineado como los otros y dejaba mucho
+espacio. Las cuatro columnas de tilde y cruz medían distinto (52, 40, 40 y 84 px, la última por el título más largo) y el
+ícono iba a la izquierda: el de Prescription quedaba corrido y con un hueco antes de *Actions*. Ahora las cuatro miden
+72 px y van centradas (título e ícono), así quedan a la misma distancia una de otra. Para que la tabla no crezca a 1440,
+*Date* pasa de 172 a 156, *Provider* de 144 a 132 y *Procedures* de 132 a 124. Debajo de ~1400 px la tabla ya
+scrolleaba de costado y sigue igual.
+
+
+### Overview dentro del switch (2026-11-28)
+
+- **Overview pasa al switch de la botonera**: `Overview · Exams · Records` (`ui/tabs`), a pedido de Julián, para
+  despejar la barra. Sale el botón de Overview de arriba y la barra queda con Exit, paciente, contadores, CC/TR y el
+  encuentro. Con Overview elegido, la tira muestra las pestañas del último juego (exámenes o registros), sin ninguna
+  marcada, para entrar directo a una.
+- Sin nada que se abra con el hover, la fila entra en una línea desde **1320px** (mide ~1180 de contenido).
+- El switch se llama "Clinical sections" para el lector; el e2e del Overview lo toca como `tab`.
+
+### Lienzo de los charts en blanco (2026-11-28)
+
+- Julián marcó en una grabación que el fondo alrededor del Dental chart del Overview se veía **transparente**: era el
+  punteado sobre `#fafbfe`, el mismo gris de la página. Pasa a **blanco** con el punteado suave.
+- Normalizado en una sola clase, `LIENZO_CHART` (`lib/estilos`), con tokens (`bg-surface` y `--color-line`) en vez de
+  los `style` con hex: Overview, Dental assessment (tenía el mismo gris) e Intra/Extra oral (ya era blanco).
+
+### Switch y pestañas del mismo tamaño (2026-11-28)
+
+- Julián: las pestañas quedaban muy grandes al lado del switch (switch 28 px y 12 px de texto; pestañas 34 px,
+  padding de 21 px). Probamos las pestañas en el botón `sm` (28 px) y las vio chicas y desalineadas: la tira terminaba
+  antes del borde de la card.
+- Quedó todo del **mismo tamaño**: las pestañas con el botón **md** de la app (`buttonClasses`, secondary y primary la
+  activa) y las opciones del switch (`ui/tabs` md, caja sin padding) miden **32 px, radio 8 y letra de 12 px / 500**,
+  sobre la misma línea. Antes la caja del switch medía 40 (se veía más grande) y, con `p-0.5`, las opciones quedaban
+  en 28 (se veían más chicas que las pestañas).
+- En desktop las pestañas se reparten el ancho (`lg:grow`) y la tira termina en el mismo borde que Start encounter;
+  en angosto scrollean. La fila de la botonera, 12 px arriba y abajo.
+
+## CON-3745 · CON-3746 · CON-3748 · CON-3750 · CON-1780 · CON-1781 · Dental assessment y Periodontal como red.dev (2026-11-28)
+
+Pedido de Julián: copiar a la perfección el funcionamiento de Dental assessment y Periodontal de red.dev, con el diseño de
+la app, y dejar visibles Add Procedure, Add Condition y View Problem List. Recorrido en red.dev el mismo día (sin guardar
+nada allá).
+
+**Lo que hace red.dev y quedó igual acá**
+
+1. **Acciones visibles.** Add Procedure, Add Condition y View Problem List con su texto siempre a la vista (`ui/button`
+   secondary md), ya no los íconos que se abrían con el hover. Además quedan **fijas arriba** al scrollear el chart (en
+   red.dev se van con el scroll: es lo que pidió Julián con "visibles"). Vale para todos los exámenes (`ExamLayout`).
+   `ProblemListFlotante` suma `conTexto`; el Overview sigue con el botón que se abre.
+2. **Botonera de selección** (`BotoneraDientes`): Permanent / Primary, Upper arch / Lower arch, Q1–Q4, Mouth, Clear y
+   ← →, con la ayuda "Click: one tooth · Ctrl/Cmd + click: multiple" abajo a la derecha. Se fue "All" (en red.dev es
+   Mouth). En Periodontal va sin Permanent / Primary, como allá.
+3. **Un examen, una vista.** Dental assessment muestra sólo el Dental chart y Periodontal sólo el sondaje: se oculta el
+   switch Odontogram / Periodontal Status de la librería (`OdontogramEmbed vista`). En Dental assessment también se va
+   Status / Plan, que red.dev no tiene.
+4. **Selected area = lo elegido en el chart** (`dental/seleccionChart.ts`). Antes el drawer abría siempre con "Upper
+   left" fijo. Ahora: piezas sueltas como chips ("3", "14"), o Mouth / Upper arch / Lower arch / Q1–Q4 si se eligió con la
+   botonera. Cada chip se saca con su ✕. Sin nada elegido, el procedimiento va a la boca (Full mouth).
+5. **New Condition** (`dental/NewConditionDrawer.tsx`, lista en `dental/condiciones.ts`): la lista de condiciones de cada
+   examen, copiada de red.dev (15 en Dental assessment, 8 en Periodontal), con búsqueda, **Filter → Treatment Area** y los
+   íconos de área a la derecha. Cada fila se valida contra las piezas elegidas: "Applies" en verde o **"Does not apply:
+   Tooth 3: … requires a present tooth (slot missing)."** en rojo, y esa no se puede elegir. Las ausentes salen del
+   odontograma (`getOdontogramSummary().missingList`).
+6. **New Procedure** valida igual cada código (por pieza o superficie) y, si el área elegida no es la que pide el
+   procedimiento (uno de arcada con un cuadrante, uno de pieza sin pieza), frena con el **Validation warning** de red.dev
+   ("The current treatment area selection does not match…", sólo Cancel).
+7. **Periodontal** (`PeriodontalExam.tsx`, antes "Planned"): el aviso "To record findings, a periodontal exam must
+   exist…", **Exams** (selector) + **New exam**, **Summary** (Avg PD, Avg CAL, BOP%, Charted sites, Worst CAL, Max PD,
+   Max furcation, PI%: los números que calcula la librería), **Maxilar / Mandibular** arriba a la derecha (`ui/tabs`,
+   controla `PeriodontalTabs`), la botonera y el chart de sondaje con sus chips (None, PD, CAL, Recession… ≥6mm).
+8. **Cada examen periodontal con su sondaje** (`dental/examenesPerio.ts`): al cambiar de examen se guarda el que se deja
+   (`teeth[n].perio` y `mobility` del export) y se carga el elegido, sin tocar el odontograma. El de 10/13/2025 trae datos
+   de ejemplo (piezas 2–5 y 30); New exam arranca en blanco con la fecha y hora de ahora.
+
+**Decisiones**
+
+- **Descriptors sigue en New Condition** como paso opcional (Julián, 2026-10-22), aunque red.dev guarda en un solo paso.
+  Por eso el pie del primer paso dice Next Step y no Save.
+- Títulos en Title Case como red.dev: "New Procedure", "New Condition".
+- **Librería a 2.9.0** (de 2.5.0): trae la visibilidad de filas del perio. Se dejan las de red.dev (BOP, CAL, GM, PD,
+  Furcation, Plaque, palatal/lingual, Mobility, KG, GT) y se ocultan Miller, PI, GI, mPI, mBI, CEJ y concavidad.
+  `npm run odontogram:css` regeneró el CSS acotado.
+- La 2.9 escribe las columnas como `repeat(16, 46px)` y rearma la grilla al cambiar qué filas se ven: `PeriodontalTabs`
+  expande el `repeat` y vuelve a tomar los arcos nuevos (antes quedaban dos copias). Usa `setTimeout` en vez de
+  `requestAnimationFrame`, que no corre con el pane oculto.
+
+**Anomalías de red.dev**
+
+- "Partial edentulism" dice "**Total acquired absence** requires a present tooth": copiado tal cual.
+- Con Mouth elegido en Periodontal, el Selected area de red.dev decía "Mandibular". Acá dice "Mouth".
+- El cartel "Loading chart / Syncing procedures…" de red.dev queda trabado sobre el chart (hay que recargar): acá no hay
+  carga.
+
+**Lo que no se pudo copiar**
+
+- Las filas **SUP** y **CALC** del perio de red.dev no existen en la librería pública (ni en 2.9.0); el dato `sup` sí
+  está en el export. Quedan pendientes hasta que la librería las traiga.
+- En la vista periodontal no hay piezas dibujadas: elegir un cuadrante, una arcada o Mouth funciona (chip y validación
+  por su rango), pero ← → y el clic por pieza no marcan columnas.
+
+### Segunda vuelta (2026-11-28): correcciones de Julián
+
+- **View Problem List** abierto ya no se pinta celeste con borde azul: queda con el gris del hover de `ui/button`
+  secondary (`bg-surface-muted`), como Add Procedure y Add Condition.
+- **Paginador en la Problem List flotante.** Es el mismo pie de todas las tablas (`PieTabla`) y sólo aparece con más de
+  una página: con 6 activos no se veía. Como en Prescription / Lab order, se sumaron 8 activos que el paciente tiene en
+  red.dev (Dental calculus 10 y 11, Localized moderate chronic periodontitis Upper left, los implantes de 13 y 15, Acute
+  apical abscess y dos Root caries): 14 activos, `‹ 1 2 ›`.
+- **Periodontal Status con los colores de red.dev**: cada chip con el borde de su medida y relleno al activarse (PD
+  #3b82f6, CAL #8b5cf6, Recession #38bdf8, Cairo #0369a1, KG #a16207, BOP #dc2626, Plaque #38bdf8, PI #6366f1, GI #84cc16,
+  mPI #94a3b8, mBI #78716c, ≥5mm #fb923c, ≥6mm #dc2626) y el punto de color en cada fila (`.perio-measure-dot`, lo pone
+  `PeriodontalTabs`; GM #14b8a6, Furcation #f97316, Mobility #ec4899, GT #0e7490). Son colores del chart clínico, en el
+  CSS del tema de la librería como el resto de su paleta.
+- **Findings sin blanco abajo** (corregido en la tercera vuelta, abajo).
+- **Review exam** estaba: pestaña con "+ Review Exam" (ahora en Title Case como red.dev), su diálogo con la firma y el
+  historial.
+- **New exam abre un borrador, como red.dev**: se van el aviso, el selector, New exam, Add Condition y la botonera; el
+  chart queda en blanco y al pie van **Cancel** y **Save measures**. El examen se suma a la lista recién con Save
+  measures (con la fecha y hora de ese momento). Cancel, o salir del examen con el borrador abierto, vuelve al examen que
+  estaba elegido con su sondaje (`examenesPerio`: `empezarBorrador`, `guardarBorrador`, `descartarBorrador`).
+
+### Tercera vuelta (2026-11-28): Findings del mismo alto en todos los exámenes
+
+Julián: la idea no era que el panel se acomode al alto de cada examen, sino sumar cards y que scrolleen adentro, con el
+mismo alto que en Dental assessment.
+
+- La lista vuelve a su tope de **70vh** con scroll adentro, igual en todos los exámenes, y el panel termina donde termina
+  la lista (`lg:self-start`): sin blanco abajo aunque el examen sea más alto.
+- **8 findings más** (los del paciente de red.dev: calculus en 10 y 11, periodontitis Upper left, implante en 15, pieza
+  16 ausente, absceso en 5, root caries en 24 y bleeding gums en 2): 13 cards, la lista scrollea.
+- El chart periodontal vuelve a su scroll interno de 70vh (se saca el "entero" de la segunda vuelta).
+
+### Cuarta vuelta (2026-11-28): Periodontal del alto de Dental assessment y Findings hasta el final
+
+Julián, con captura de Dental assessment: el panel de Findings quedaba más corto que el chart (blanco abajo); tiene que
+llegar hasta el final del examen. Y Periodontal, cortado al mismo alto que Dental assessment, con scroll adentro. Los
+otros exámenes no se tocan.
+
+- **Findings hasta el final del examen, sólo en Dental assessment y Periodontal** (`ExamLayout findingsAlAlto`): el panel
+  mide lo que el examen y la lista lo llena con scroll adentro. El resto de los exámenes sigue con 70vh y el panel
+  termina con la lista (tercera vuelta).
+- **Periodontal mide lo mismo que Dental assessment** (`dental/altoExamen.ts`): Dental assessment guarda el alto de su
+  chart al verse; Periodontal corta su grilla (`.perio-tabs-cuerpo`) a lo que sobra y scrollea adentro, también en el
+  borrador de New exam. Sin medida (se entra directo a Periodontal), sale de la proporción del chart: 607 px + 14,45 % del
+  ancho. Desde `lg`; mínimo 160 px de grilla.
+- Para poder achicar, en Periodontal se sacan los mínimos de la librería (`.perio-inline-panel` 480 px y
+  `.perio-overlay-body` 240 px).
+- Medido: 1280 → 776 / 776, 1536 y 1920 → 813 / 813 (Dental assessment / Periodontal); Extraoral sin cambios.
+
+### Quinta vuelta (2026-11-28): cards de los exámenes y tooltips como red.dev
+
+Julián: unas cards tenían stroke y otras no (Extraoral, Intraoral, Dental assessment, Periodontal, Radiographic); todas
+con el mismo estilo que el panel de Findings y la barra de Clinical Mode. Y sacar los tooltips de los botones que red.dev
+no tiene.
+
+- **Card del examen = `TARJETA_PANEL`** (sombra, sin borde, radio 8) en Dental assessment, Periodontal, Extraoral e
+  Intraoral, con el punteado de `LIENZO_CHART`. Radiographic y Vitals ya lo eran.
+- **Las cards de adentro** (Dental chart y Periodontal Status, `.chart` de la librería) pasan a `TARJETA_INTERNA`: sin
+  borde, línea fina con `--shadow-inner-card` y radio 8. La grilla del perio mantiene su borde (es una tabla).
+- **Extraoral e Intraoral**: el gráfico va centrado en el alto de la card; en Extraoral las cabezas quedaban arriba y
+  el resto vacío.
+- **Tooltips como red.dev** (revisado el `title` de cada botón): Add Procedure, Add Condition, View Problem List,
+  Permanent / Primary y No finding **no** tienen; se sacaron. Sí tienen y quedan, con el texto de red.dev: Upper arch
+  "Select upper arch", Lower arch "Select lower arch", Q1–Q4 "Quadrant N (upper right…)", Mouth "Select all visible
+  teeth", Clear "Clear selection" y las flechas "Previous tooth" / "Next tooth". Los textos de la botonera ya no se
+  esconden en pantallas angostas (red.dev los muestra siempre).
+- El botón de View Problem List del Overview (sólo ícono) conserva su tooltip: sin él no se sabe qué hace.
+
+### Sexta vuelta (2026-11-28): pills de Referrals, Medications, Conditions y Allergy como el Patient Dashboard
+
+Julián: igualar esas pills a las cards clínicas del Patient Dashboard, manteniendo lo que ya tienen: el radio y el
+desplegable, que se veía muy junto.
+
+- **Radio de 8 px** (`rounded-lg`), el de las cards clínicas del dashboard, en vez de pill redonda. Mismo botón
+  secondary sm, mismo Globo y mismo abierto en azul pleno (`SELECCIONADO`).
+- **El desplegable mide 560 px** (`ClinicalPopover anchoMinimo`), como el que cuelga de una card del dashboard (~576 a
+  1536). Con 360 px el nombre, la dosis, la fecha, el estado y las acciones quedaban apretados. Mismo separación al
+  ancla (6 px) y mismo contenido. En pantallas angostas no pasa del ancho de la ventana.
+
+## CON-3710 · CON-2529 · Estimate details con las métricas y la tabla del sistema (2026-11-29)
+
+**CON-3710, CON-2529.** Julián: rediseñar Estimate "en base a lo que armamos en tablas"; "las métricas no están alineadas
+a lo que usamos como métricas".
+
+- **Métricas = `ui/stat-card`** (`interna enFila`), como Ledger, Billing y Edit Account: ícono, rótulo, ⓘ con qué cuenta
+  y el valor en azul. Se fueron la bajada (*Presented estimate* / *Previous calculation* / *Estimated amount*) y el fondo
+  celeste de *Patient portion*: la regla de StatCard es sin bajada y todas iguales. Que los montos son la foto presentada o
+  el cálculo anterior lo siguen diciendo la pill, la bajada del título y el rótulo de *Procedure breakdown*. Grilla por
+  contenedor: 1 → 2 → 3 → 5 columnas. Íconos: Receipt, CircleMinus, ShieldCheck, Scale, UserRound. Los ⓘ son textos
+  nuevos (explican la métrica; no cambian datos).
+- **Tabla**: marco `TABLA_MARCO`, texto `TABLA_TEXTO`, encabezado de 44 y filas de 44 (la densidad compact de DataTable),
+  `px-4` en los bordes. La flecha de la visita es `RowChevron`. Código y nombre del procedimiento como en la tabla de las
+  visitas del caso (sin el código en negrita), y la columna *Patient portion* sin el tinte celeste ni el azul: ninguna
+  tabla de la app destaca una columna. Sigue siendo `<table>` (no DataTable) por las filas de visita y el total del pie.
+- Figma: reemplazada la pantalla *06 · Estimate details* de *Treatment Plan — Cases* (Flows, nodo 722:4393).
+
+Código: `clinical/EstimateDetails.tsx`.
+
+## Relevamiento en red.dev: consentimientos del caso, del procedimiento y Estimate details (2026-11-29)
+
+Pedido de Julián: "los pdf de esta sección no están alineados a los pdf que tenemos diseñados" y "fijate en red todo este flujo". Sin cambios todavía; esperan su ok.
+
+## Consentimiento del caso (card arriba del caso)
+- Card: ícono naranja, título "{Informed Consent for Dental Treatment | Informed Refusal of Dental Treatment} – {case}",
+  "Provider: Pending/Signed • Patient: Pending/Signed", pill de estado (Accepted / Discarded), botón historial, ⋮ "Consent Actions"
+  (discarded: "No consent actions available").
+- Clic en el título → /clinical-mode/treatment-plan/consent/{id}?caseId= : Back | título | View PDF; "Preparing document…";
+  hoja en iframe. Discarded: banner abajo naranja "Consent discarded / This consent is no longer available for signature or decisions."
+
+## Documento (mismo para aceptación y rechazo; cambia la sección final)
+1. Membrete: círculo con inicial "D", "Red Dental Studio" en azul + "TREATMENT PLAN & CONSENT"; derecha: nombre en negrita, Address:, Phone:, Email:.
+2. Caja gris: "This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent."
+3. Barra: "Dental Treatment Plan & Informed Consent"
+4. Provider / Patient Name / Patient DOB / Treatment Plan Name / Treatment Plan Date / Treatment Plan Type (+ descripción de la categoría, ej. "Ongoing recall and preventive care after active treatment; monitor outcomes.")
+5. "Treatment Plan Summary": por visita (Visit 1 $X), tabla CDT PROCEDURE | TOOTH/AREA | FINDING | DIAGNOSIS | PHASE | FEE.
+   "Total Case Est $X"; (aceptación) Estimated Insurance Portion / Estimated Deductible Applied / Estimated Insurance Adjustments / Estimated Patient Portion;
+   "Insurance estimates are NOT guarantees of payment. Patient responsible for all balances."
+6. "Plan Discussion": Benefits and Goals, Risks, Alternatives, Indications, Consequences No Treatment (listas, dependen de la categoría del plan).
+7. Purpose, Scope, and Shared Understanding · Plan Modification · Changes in Goals or Preferences · Partial Treatment / Withdrawal ·
+   Patient Responsibilities · Provider Discretion and Safety (+ HIPAA) · Affirmations (3).
+8. Aceptación: "Authorization and Consent" (texto). Rechazo: "Declination of Treatment / Informed Refusal" (texto largo).
+9. Patient/Guardian Signature: + Date. 10. "Provider Attestation": "I, {provider}, hereby attest that:" 8 ítems; caja gris con firma,
+   "Provider Signature:", "Provider Printed Name:", "Date:".
+
+## Diferencias con nuestras plantillas (src/pdfs)
+- Nuestro treatment-acceptance / treatment-refusal: secciones Accepted/Declined treatment (tabla Code|Description|Area|Fee|Insurance|Adjustment|Patient),
+  Estimate, Consent (html), Patient acknowledgment (4 casillas), firmas. red.dev: un solo documento "Treatment Plan & Consent" con
+  Plan Discussion por categoría, condiciones, Affirmations, Authorization o Declination y Provider Attestation; columnas Finding, Diagnosis, Phase, Fee.
+- La app (ConsentBlock) muestra el consentimiento del caso pero "Open document" dice not available.
+- Procedure consent de la app (ConsentDocument) sigue con el diseño viejo (grilla de 3 columnas, secciones numeradas) — la plantilla procedure-consent ya cambió el 27 y 28/11.
+
+## Procedure consent en red.dev
+- Columna Consent: tooltip "Procedure Consent - {código} {nombre}" / "Consent requested, pending patient signature."
+- Hoja: arriba a la derecha "Consent created" + fecha; "INFORMED CONSENT"; título del template; cajas Patient (nombre, DOB, Patient ID),
+  Provider (nombre, rol), Appointment, Procedure (código — nombre, Tooth/area), Diagnosis, Clinical findings, el texto del template,
+  Patient acknowledgment (4 viñetas, no casillas), Patient/Guardian Signature (Date and time [Completed when signed]).
+- Requested: pie sólo con *Patient Signature*. Menú ⋮ de la fila: Actions → Edit.
+
+## Estimate details en red.dev (/clinical-mode/treatment-plan/estimation?caseId=)
+- "Back to Case"; "Estimate details" + "Locked at presentation"; "These amounts are the estimate frozen when the treatment plan was presented."
+- Métricas: Plan case total · Estimated deductible applied · Estimated insurance coverage · Estimated insurance adjustments · Patient Portion
+  (cards blancas con borde, valor negro, sin ícono ni ⓘ).
+- Columnas: Procedure · Amount Charged · Allowable Amount · Coverage, % (naranja) · Copayment, $ (azul) · Deductibles Applied (ⓘ:
+  Deductible Type, Deductible Remaining) · Insurance Port. · Credit Adj. · Guarantor (celda verde). Fila de visita plegable; sin total.
+- En la app los rótulos vienen del prototipo de Julián (2026-10-28): Insurance portion, Insurance adjustments, Patient portion, Case total.
+
+## CON-2923 · CON-4119 · Los consentimientos de Treatment plan con las plantillas de PDF (2026-11-29)
+
+Julián dijo "sí, todo" a la propuesta del relevamiento de arriba.
+
+- **Consentimiento del procedimiento** (`ConsentDetail`, `VistaConsentimiento`): la hoja es la plantilla
+  `procedure-consent` en `DocumentHtml`, como la nota clínica (`clinical/hojasConsentimiento.ts`). Como la hoja es un
+  iframe, el paciente marca los cinco reconocimientos en la ventana *Patient signature* (Adopt and sign apagado hasta
+  marcarlos); firmado, la hoja los muestra marcados. *Patient signature* ya no espera las casillas en la hoja.
+- **Consentimiento del caso** (`ConsentBlock`): título con el nombre del caso, como red.dev ("Informed Consent for Dental
+  Treatment – {caso}"; descartado: "Informed Refusal of Dental Treatment – {caso}", estado *Discarded* y sin firmas). El
+  título y *Open document* abren el visor con la plantilla de aceptación o rechazo; abajo *Patient signature* y *Provider
+  signature* (las afirmaciones se marcan en la ventana del paciente). *Sign as…* del menú abre el visor con esa firma.
+  Descartado: aviso "Consent discarded. This consent is no longer available for signature or decisions." y sin pie.
+- **Total de cada visita** con dos decimales, calculado de los fees como el del caso (`sumaFees`); decía "$96.000".
+- **Estimate details** sigue con los rótulos del prototipo de Julián; los de red.dev quedan anotados arriba.
+
+Anomalías: el tipo de plan de red.dev (Maintenance, Disease Control, Definitive / Rehabilitation…) no está en los datos: la
+app usa las categorías Preventive, Restorative… y la hoja de ejemplo va con *Definitive / Rehabilitation*. El paciente del
+consentimiento del caso es el de sus firmas (John Smith), el del procedimiento es Julio Perez y la ficha es Mara Otero: datos
+de ejemplo que ya no coincidían. Sin recapturar en Figma (se hace al documentar).
+
+Código: `clinical/{hojasConsentimiento.ts,ConsentBlock,ConsentDetail,TreatmentPlanSection}.tsx`, `data/treatment-plan.ts`,
+`pdfs/plantillas.ts`, `tests/treatment-plan.e2e.ts`.
+
+## CON-1575 · CON-1576 · CON-2806 · CON-2827 · CON-2828 · CON-2829 · CON-2830 · CON-3188 · Vitals: el flujo de red.dev y los gráficos rediseñados (2026-11-29)
+
+Pedido de Julián: recorrer Vitals en red.dev, ver si está bien y rediseñar los gráficos. Se recorrió red.dev (valores de
+prueba, sin guardar) y se propuso el rediseño; Julián eligió las cuatro opciones recomendadas.
+
+**Lo que hace red.dev y quedó igual acá**
+
+- Seis cards que arrancan vacías ("--"): Anthropometry (Weight / Height / BMI), Blood pressure, Temperature,
+  Respiration, Heart rate y SpO2, más la card **Note** ("Observations for this vitals session") y **Save** abajo a la
+  derecha, deshabilitado hasta que haya al menos una medición (CON-1575).
+- Las **categorías de Jira** en la pill: presión con los dos valores juntos (Normal, Elevated, Stage 1 HTN, Stage 2 HTN,
+  Crisis), Temperature (Out of range / Normal), Respiration y Heart rate (Dangerously low, Normal, Elevated, High), SpO2
+  (Dangerously low, Low / Warning, Mild desaturation, Normal) y BMI (Underweight … Obesity Class II). Antes salían de
+  porcentajes inventados (Heart rate 25 decía "Dangerously low" con un mínimo de 40).
+- **Rangos y mensajes de Jira**: sólo números ("Only numeric values are allowed.") y dentro del rango, con el mensaje de
+  cada historia ("Temperature must be between 93.0°F and 108.0°F"…); un valor inválido no se aplica.
+- **Anthropometry** (CON-3188): Weight en lb o kg (convierte al cambiar), Height en ft/in (inches 0–11) o cm, y BMI
+  calculado con la fórmula métrica, 2 decimales y sin -/+ (CON-2936). Con 180 lb y 5'9" da 26.58 Overweight, igual que
+  red.dev. Sin datos: "Add weight and height to calculate the BMI."; con datos inválidos, "BMI calculation error".
+- Arriba, sólo **Vital measures** (red.dev no tiene Add Procedure / Add Condition / View Problem List en Vitals):
+  `ExamLayout` suma `acciones`.
+
+**Los gráficos (la propuesta aprobada)**
+
+1. **Medidor con zonas.** La pista se pinta con las zonas clínicas (tono de la zona al 20 %) y lleva marcados los bordes
+   de lo normal (95 · 99.5). El arco del valor y la perilla toman el color de la pill: en red.dev la pill decía Stage 1 HTN
+   en naranja y el arco iba rojo, y Normal iba verde en la pill y azul en el arco. Weight y Height no tienen categoría: azul.
+   Se sigue arrastrando y anda con teclado (cada arco es un `slider`).
+2. **Blood pressure con dos arcos concéntricos**: afuera la sistólica (50–250) y adentro la diastólica (30–150), cada una
+   con su escala y sus zonas. En red.dev iban en un solo arco con dos perillas, aunque las escalas son distintas.
+3. **Vital measures con tendencia** (nuevo, CON-1576): el historial **flota sobre la pantalla como View Problem List**
+   (Julián: "la tabla no abre como drawer, como flotante como en todo el clinical mode"), con *Trend* y *Table*. Trend: una
+   línea por vital con la banda normal sombreada (presión: las líneas de 120 y 80 y la diastólica punteada, con leyenda),
+   cada punto del color de su estado, el último valor al final y el detalle al pasar el mouse. Table: la tabla estándar con
+   el triángulo del color del estado en lo que está fuera de rango, la más reciente arriba. Save suma la medición al
+   historial y el aviso trae "View".
+- Colores: sólo tokens (`dash-ok-fg`, `warn-fg`, `dash-bad-fg`, `dash-blue`, `dash-count-bg`).
+
+**Para el dev**: datos y reglas en `src/data/vitales.ts` (zonas, categorías, conversiones, historial de ejemplo);
+`VitalsPanel` (Medidor, CampoVitalInput) y `VitalMeasuresFlotante` (la tabla; la tendencia se sacó en la segunda vuelta). Se van de `data/clinical-mode`
+`VITALES`, `VITAL_COLOR` y `AVISO_PRESION` (el aviso con texto de otra pantalla).
+
+**Anomalías de red.dev**: con valores cargados el Save seguía deshabilitado (no había encuentro iniciado); la tabla del
+historial titula "Action" a la columna de la fecha y muestra "-/-mmHg", "- in", "-bpm" vacíos con la unidad; la pill y el
+arco no coinciden en color.
+
+**No incluido**: los rangos por edad (niño / adulto) de CON-1644 a CON-1648 se reemplazaron en CON-2806; el mensaje de
+percentil para menores de 18 (BMI y presión) queda pendiente porque el paciente de prueba es adulto.
+
+**A validar con usuarios**: si la banda normal en la pista se lee de un vistazo durante la carga, y si dos arcos en
+Blood pressure se entienden sin la leyenda del pie.
+
+### Chequeo final contra red.dev (2026-11-29)
+
+Antes de subir, Julián preguntó si cada flujo, botón y decisión estaba chequeado con red.dev. Se volvió a recorrer:
+
+- **Igualado**: "+" con el campo vacío arranca en el mínimo más un paso (Temperature 93.1) y "−" en el mínimo
+  (Respiration 4); la pill del BMI se ve sólo en la pestaña BMI; lb → kg convierte (180 → 81.6).
+- **Distinto a propósito** (gana Jira, que es la fuente de la lógica):
+  - Un valor fuera de rango en red.dev **se corta solo al máximo sin avisar** (Heart rate 300 → 220): un dato clínico
+    cambiado en silencio. Acá queda el mensaje de la historia y el valor no se toma.
+  - En red.dev el **Save siguió deshabilitado con valores cargados** (sin encuentro iniciado, a confirmar). Acá se habilita
+    con al menos una medición, como pide CON-1575.
+  - Con kg, red.dev sigue diciendo "Range: 0 - 900 lb"; acá dice 0 - 408 kg (CON-3188).
+- **Rediseño aprobado por Julián** (no es copia): medidor con zonas, presión con dos arcos y la tendencia en Vital
+  measures; el historial flota como la Problem List en vez del modal de red.dev.
+- **No verificado**: qué hace red.dev después de guardar (no se guardó nada allá). Acá se limpian las cards y el aviso
+  ofrece "View".
+
+## CON-2529 · CON-4052 · Auditoría de Treatment plan contra red.dev (2026-11-29)
+
+Julián: "¿Todo coincide con red? Cada decisión, cada botón, cada acción, cada flujo" → "Sí, auditá todo". Se recorrió red.dev
+con un caso de prueba ("Audit RDS A" de Juan Fernando Quintero, encuentro de hoy): Unassigned, Planning, Calculate,
+Present, Preview, Accept, consentimiento del caso, Expire y Cancel. Start / Complete con el caso Accepted no se recorrió: la
+firma del provider pide la contraseña del usuario. El caso de prueba queda en Waiting for consent y el encuentro abierto.
+
+**Alineado hoy:**
+- Present: "Present treatment" / "Are you sure you want to present this treatment to the patient?"; aviso "The treatment
+  case has been successfully presented." Accept: "…This will send the corresponding consent forms to the patient.", botón
+  *Accept case*, aviso "The case has been successfully accepted. The consent form has been sent." Nuevo grupo: "The case
+  has been successfully created."
+- Card de estado de la estimación (`EstadoEstimacion`) antes de aceptar: "Estimates not calculated / Calculate the
+  insurance estimates for this plan." con *Calculate* mientras se planea, o "Estimates status / Estimates are up to date."
+  Desactualizada sigue con *Ins. est. update available* (CON-2529).
+- *Preview* (el ojo) en Pending y Presented: abre el consentimiento del caso sin firmas, como red.dev.
+- *Treatment plan category* con las seis de red.dev: Acute / Emergency, Disease Control, Definitive / Rehabilitation,
+  Maintenance, Limited Care (Focused), Comprehensive Care.
+- Fila del caso en Planning: suma *Remove from case* (diálogo Remove procedure; va a Unassigned).
+- Pie de las visitas fuera de Planning: "You cannot create new visits on a treatment plan that has already been
+  presented, accepted, or discarded." / "New visits cannot be created for an accepted treatment case."
+- Consentimiento del caso: estados *Requested · Accepted · Discarded*; primero el provider; menú *Consent actions* sólo con
+  *Discard* (confirmación "Discard consent", texto inferido del aviso de red.dev); se firma desde el documento; la firma del
+  paciente no pide casillas.
+- Expire / Cancel con lab orders o referrals en Requested: "There are active lab orders or referrals associated with this
+  treatment…", aviso "Resolve all items below before you can confirm the expiry/cancellation.", la lista y "Confirm
+  (Resolve items first)" apagado (`DialogoCierreBloqueado`). Como red.dev, se listan los activos del paciente.
+
+**Distinto, espera la decisión de Julián:**
+1. red.dev no deja crear un caso sin encuentro en curso ("You cannot create a new case without an encounter in progress.");
+   acá nada pide encuentro (Julián, 2026-11-25: "no tengo que poner siempre Start encounter para iniciar algo").
+2. red.dev presenta desde Planning (no hay *Finish planning* ni Pending); acá Planning → Finish planning → Pending → Present
+   (2026-10-05; Pending sale de CON-2529).
+3. Visita: red.dev "Visit 1 - $220" como texto; acá la barra azul (Julián, 2026-10-05).
+4. Estimate details al día: red.dev "Last calculated …", "No changes affecting estimates have been detected since the last
+   calculation." y *Recalculate* con "Updates all treatment alternatives."; acá al día no lleva bajada (Julián, 2026-10-28)
+   y los rótulos son los de su prototipo.
+5. Consentimiento del procedimiento: red.dev no pide marcar los reconocimientos y sólo muestra *Patient Signature* en
+   Requested; acá se marcan en la ventana de firma y firman los dos.
+6. Historial: red.dev popover con versiones; acá drawer con la línea de tiempo de caso y procedimientos (2026-11-02).
+7. red.dev tiene *Delete Treatment* en el menú de Planning y el lápiz para renombrar en todos los estados; acá no hay Delete
+   Treatment y renombrar avisa "not available".
+8. Waiting for consent: red.dev muestra *Remove from case* apagado en la fila; acá no aparece.
+9. Visual: *Move to* botón primario, estados en mayúsculas, "Discarded" como acción del menú de Presented (acá *Discard*).
+   Quedan con el design system.
+
+## CON-2529 · CON-4052 · CON-4119 · Treatment plan igual a red.dev (2026-11-29, segunda vuelta)
+
+Julián: "Alineá todo a red". Se relevaron en red.dev (caso "Audit RDS B") los diálogos que faltaban y se aplicaron las nueve
+diferencias de la sección anterior:
+
+1. **Encuentro en curso** (`useEstadoEncuentro`): sin él, New treatment group, New alternative case y Move to quedan
+   apagados con "You cannot create a new case without an encounter in progress." y el ⋮ de Unassigned, bloqueado con el
+   mismo motivo. Con encuentro, piden filas marcadas ("Select procedures first."). Reemplaza la decisión del 2026-11-25
+   sólo para Treatment plan.
+2. **Sin Finish planning**: Planning → Present (el caso c8 pasa de Pending a Presented). Present pide categoría: "The case
+   status cannot be changed to presented because no Treatment Plan Category has been selected." Menú como red.dev: Planning
+   *Actions case*: Delete · *Treatment actions*: Present, Expire, Cancel · Delete treatment; Presented *Actions case*:
+   Accept, **Discarded** (así en red.dev) · Expire, Cancel. Discard Case: "…This will send the corresponding consent forms
+   to the patient." La categoría vive por caso en la sección (`Caso.categoria`) y es el tipo de plan del consentimiento.
+3. **Visitas**: "Visit 1 - $220" como texto y el turno a la derecha en todos los estados (sin barra azul).
+4. **Estimate details**: métricas *Estimated deductible applied · Estimated insurance coverage · Estimated insurance
+   adjustments · Patient portion*; columnas *Coverage, % · Copayment, $ · Deductibles applied (ⓘ Deductible type /
+   Deductible remaining) · Insurance port. · Credit adj. · Guarantor*; sin fila de total; al día: "Last calculated …" y "No
+   changes affecting estimates have been detected since the last calculation."; Recalculate con "Updates all treatment
+   alternatives." Se mantienen StatCard y la tabla del sistema (pedido de Julián del mismo día).
+5. **Consentimiento del procedimiento**: lo firma sólo el paciente, sin casillas previas; los cuatro reconocimientos de
+   red.dev como viñetas (también en Settings › Consents). `estadoTrasFirma`: con la firma del paciente, Accepted.
+6. **Consent history**: popover con las versiones (estado, "Version N", fecha), no el drawer con la línea de tiempo.
+7. **Delete treatment** (Delete Treatment Plan con "Select deletion type") y **Delete del caso** con la copia de red.dev
+   ("Delete {caso}", Delete apagado hasta elegir). El lápiz va al lado del nombre en todos los estados y, como en red.dev,
+   no edita.
+8. **Remove from case** también en Waiting for consent, apagado con "Procedures cannot be removed from an accepted treatment
+   case."; su diálogo: "This procedure only appears in {visita}, so it will be removed from this case and return to
+   Unassigned…". Delete de la fila: "Delete procedure" / "Are you sure you want to delete this procedure?" (sin Delete from
+   Tx, que ahora es Remove from case).
+9. **Move to** y **New alternative case** como botones primarios; **Status** como texto en mayúsculas debajo de Create by.
+   Preview es un botón debajo de la categoría, en Presented.
+
+Se mantienen por el design system: las pills de estado de la tabla (sentence case y colores del sistema) y "Back to case".
+
+Código: `clinical/{TreatmentPlanSection,ConsentBlock,ConsentDetail,EstimateDetails,accionesProcedimiento,hojasConsentimiento}`,
+`data/{treatment-plan,estimaciones}.ts`, `pdfs/plantillas.ts`, `settings/ConsentDocument.tsx`, `tests/treatment-plan.e2e.ts`.
+
+## CON-4119 · El consentimiento del caso con las piezas de los consentimientos (2026-11-29, tercera vuelta)
+
+Julián: alinear el diseño al de los consentimientos sin perder la lógica; el estado en texto en minúscula como los otros
+datos; Consent history como se aplica ese componente en otros lados.
+
+- **Status** del caso en texto normal ("Status: Presented"), como Create on y Create by.
+- **Card del consentimiento del caso**: el ícono y el tono del estado son los de `CONSENT` (los consentimientos de cada
+  procedimiento: Requested ámbar con el reloj, Accepted verde, Discarded gris); la pill es `Pill tone`, no clases propias.
+- **Consent history** como *View execution history* (EndEncounterDrawer): `ui/drawer` con la tabla del sistema (Version ·
+  Date · Status · Document). La versión vigente lleva *View consent*, que abre el documento; las anteriores, *Replaced*.
+  Reemplaza el popover de la vuelta anterior (el contenido sigue siendo el de red.dev: versión, estado y fecha).
+
+## Treatment plan con el diseño de Settings › Consents y Fee schedules (2026-11-29, cuarta vuelta)
+
+Julián: "tener el mismo diseño que hicimos en consent, en fee schedule y replicarlo en treatment plan".
+
+- **El rail de los planes es `PanelLista` + `ItemLista`** (`settings/ListaEditor`, el patrón lista + editor de Consents y
+  Fee schedules): card con título *Treatment plans*, buscador *Search cases* y la lista en cards (nombre, pill de estado,
+  cantidad de procedimientos y ⋮), la elegida con `TARJETA_SELECCIONADA`. *Unassigned items* es la primera card (sin ⋮,
+  con los procedimientos sueltos). Los casos siguen agrupados por la fecha del plan (alternativas), ahora con un rótulo
+  (fecha y estado del grupo) en lugar del árbol desplegable. El ⋮ de cada caso tiene las mismas acciones que el menú del
+  caso y las abre sobre ese caso.
+- `ItemLista` suma `etiqueta` (nombre accesible: "caso, estado"), `sinMenu` e `icono` (el marcador del caso).
+- La lógica no cambia: estados, menús, encuentro, consentimientos y Estimate details siguen como la vuelta anterior.
+
+## Treatment plan: fechas plegables, consentimiento como fila de documento y propuesta de la card del caso (2026-11-30)
+
+Pedido de Julián sobre el link de prueba:
+
+- **Fechas del rail plegables** con `RowChevron` (son muchas): cada rótulo (fecha, estado del grupo, cantidad de casos) abre y
+  cierra sus casos; arranca abierta la del caso elegido y, al buscar, se abren todas.
+- **Card del consentimiento del caso**: la barra de color y los íconos verde / ámbar no se usaban así en el resto de la app.
+  Pasa a la fila de documento de `TaskRow` (Dashboard): `TARJETA_PANEL`, caja de ícono celeste (`bg-info-bg`), nombre con
+  su pill (tono de `CONSENT`) y una línea de datos en gris ("Provider: … · Pending   Patient: … · Signed …").
+- **Propuesta de la card del caso**: `EncabezadoFicha` (el encabezado de Lab order y Prescription) con `datosAbajo` (nuevo):
+  nombre y pill de estado, a la derecha favorito, New alternative case, Move to, ⋮ y plegar; debajo los datos rótulo /
+  valor separados por líneas (Created on · Created by · Total amount, que abre Estimate details). Después, campos de a dos:
+  Treatment plan category y Additional discussion notes; Preview y el aviso de CON-2529 en su fila. Sale el lápiz que no
+  editaba y el texto "Status: …" (el estado es la pill, como en las fichas).
+- **Visitas**: "Visit 1 - $468.00" y el turno encabezan su tabla, dentro de la caja (marca cada tabla como la barra azul de
+  antes, con los colores del sistema).
+
+### Segunda vuelta (2026-11-29): sin Trend, tabla estándar y stepper nuevo
+
+Julián: "no te salgas de lo que hay acá, le sumaste eso en la tabla de trend que no va"; los + y − "poco lindos"; la tabla
+"le falta alinear la paginación a como está estandarizada".
+
+- **Sin Trend**: Vital measures es sólo la tabla, como el modal de red.dev (se van *Trend/Table*, el selector de vital y
+  `TendenciaVital`). Queda flotando como View Problem List, con la misma card: título, `DataTable` compacta y el pie
+  estándar (Showing…, Rows per page y el paginado). La columna de la hora se llama **Taken at** como en red.dev; la de la
+  fecha, *Date* (red.dev la titula "Action", anomalía ya anotada).
+- **Paginado visible**: el historial de ejemplo pasa a 14 registros (2025–2026) para que se vea `‹ 1 2 ›`, como en
+  Problem List y Lab order; el paginado sólo aparece con más de una página.
+- **Stepper rediseñado**: un solo campo de 36 px como los del formulario (borde `line`, foco `dash-blue`, error
+  `field-error`) con − y + adentro como botones fantasma de 28 px; el valor al centro en semibold y la unidad al lado.
+  En el mínimo el − se apaga y en el máximo el +. Antes eran dos botones redondos sueltos a los costados del input.
+
+### Tercera vuelta (2026-11-29): sólo los textos de red.dev en las cards
+
+Julián: "los textos en las cards, si están en red ponelos de otra manera así queda todo alineado; si no está, sacalo".
+En red.dev cada card lleva título, subtítulo y una línea "Range: …" (BMI, ninguna).
+
+- **Fuera** (no están en red.dev): "Outer arc systolic · inner arc diastolic · Normal: below 120/80 mmHg", "Normal: 95 – 99.5
+  °F" y sus pares, "Calculated from weight and height.", "Normal weight: 18.5 – 24.9", "Add weight and height to calculate
+  the BMI." y los números de los bordes normales sobre la pista del medidor. Las zonas siguen pintadas en el arco.
+- **Mismo texto, otra forma**: el rango es el pie de la card, separado por una línea, con "Range" a la izquierda y el valor
+  a la derecha (Weight dice "lb" como red.dev, no "lbs"). Campos y pie van abajo de todo, así en cada fila de cards quedan
+  a la misma altura aunque una tenga pestañas o rótulos de más. BMI no lleva pie, como en red.dev.
+- Quedan los mensajes de error de Jira (no son textos fijos de la card).
+
+### Cuarta vuelta (2026-11-29): los switches de Anthropometry arriba
+
+Julián: "para que quede todo igual, los switch ponelos arriba a la izquierda".
+
+- El switch de unidad (lb / kg en Weight, ft / in / cm en Height) sube a la fila de Weight / Height / BMI, a la derecha de
+  esas pestañas. Así la card queda como las demás: switches, medidor, campo y pie, sin un switch entre el medidor y el
+  campo. BMI no tiene unidad, así que en esa pestaña no aparece el segundo switch.
+- BMI se probó: con 180 lb y 5'9" da 26.58 Overweight, igual que red.dev. Sin peso y altura cargados muestra "--".
+
+## Contadores con ícono en cuadrado celeste (2026-11-30)
+
+Pedido de Julián junto con los bloques clínicos del Patient Dashboard (`patient-dashboard.md`, misma fecha): los
+contadores de la barra (Referrals, Medications, Conditions, Allergy) llevan el ícono del bloque en el cuadrado celeste
+(`CAJA_ICONO`, 20 px por el botón de 28; ícono de 14). Elegido, el cuadrado pasa a blanco translúcido sobre el azul.
+Los íconos salen de `ICONO_CATEGORIA`; Referrals, que no es una categoría clínica, lleva `Link2`.
+
+- **Ancho**: los cuatro cuadrados suman ~85 px, así que la barra entra en una fila desde **1420 px** (antes 1320). Más
+  angosto, los contadores bajan a su propia línea como antes. Medido sin desborde a 1420 y 1320.
+
+## CON-1659 · CON-1657 · Radiographic: estudios con placas y visor con puntos (2026-11-30)
+
+Rediseño pedido por Julián, bloque 1 de la propuesta ("modelo y visor"). El flujo de red.dev se recorrió con un paciente
+real y lo que red.dev bloquea sin encounter activo (marcar sobre la placa, borrar imágenes, cambiar estados) se leyó de su
+código. Reemplaza lo de *El flujo de Radiography (2026-08-31)*.
+
+**Modelo, como red.dev.** La grilla lista **estudios**, no imágenes (`ESTUDIOS_RX` en `data/clinical-mode.ts`): cada uno
+con fecha, profesionales y una o más placas, del más nuevo al más viejo. Un hallazgo marcado sobre una placa es un
+`Finding` común con `radiografia: { estudio, placa, x, y }` (x e y en % de la imagen), así que es el mismo que ven los
+otros exámenes y la Problem List. El campo "tipo" de placa (Panoramic, Bitewing…) se fue: red.dev no lo tiene; pedirlo
+al subir queda para el bloque de subida.
+
+**Grilla** (`EstudioCard`): primera placa con la fecha, cantidad de imágenes si hay más de una, avatares y nombre de los
+profesionales (+N), cantidad de findings y **Reviewed** si el estudio tiene una revisión. Búsqueda por fecha o
+profesional; vacío "No exams found". El botón pasa a **Add Exam**, el nombre de red.dev (abre la misma subida de antes).
+
+**Visor** (`RadiographyViewer`), **vista propia, no drawer** (Julián, misma fecha: "el drawer superpuesto ahí no va… tenés
+que manipular más información"). Al abrir un estudio la grilla se reemplaza por una vista de trabajo con **la misma
+geometría que los otros exámenes** (Julián: "debería tener la misma proporción que los exámenes extra oral"):
+
+- A la izquierda, el panel de findings de 300 px, como `ExamLayout`.
+- A la derecha, la fila de acciones (**All exams**, el estudio, los profesionales, el zoom y **Add finding**) y el lienzo
+  punteado de los charts (`LIENZO_CHART`) con todo el resto: las placas del estudio en columna y la placa lo más grande
+  que entra (unos 780×570 a 1440×900).
+- **Cambiar de estudio** sin volver: el botón con la fecha ("05/14/2026 · Image 1 of 3") abre la lista de estudios
+  (`ListaEstudios`) en un popover. Antes fue una columna a la izquierda (opción A) y después una franja arriba (opción
+  B); las dos le quitaban alto a la placa.
+
+**Fondo negro descartado** (Julián: "el background negro no va"): se probó la placa sobre un panel negro, tipo visor de
+radiología, y no entraba con el resto de Clinical Mode.
+
+New Condition abre su drawer solo, no uno encima de otro. En red.dev el visor es un drawer.
+
+**Número en la card** (`FilaHallazgo`): va adentro del encabezado, antes del estado, en un círculo chico con el color del
+estado, igual al punto de la placa (`FindingCard` suma la ranura `marca`). Se mostraron tres variantes con capturas
+(A adentro del encabezado, B "#1" en texto, C pestaña de color) y Julián eligió la A. El número afuera de la card, a la
+izquierda, se agrandaba al resaltar y el scroll de la lista lo recortaba; el resaltado ahora es un anillo alrededor de la
+card, con aire para que no se corte.
+
+- **Puntos numerados con el color del estado** (`STATUS_STYLE`, el de las cards). En red.dev son círculos azules iguales y
+  hay que pasar el mouse por cada uno para saber qué es. Tooltip: condición, área, estado y fecha.
+- **Columna de findings de la placa**, sincronizada: pasar el mouse por una card resalta su punto y al revés; tocar el
+  número de la card centra y amplía el punto; tocar el punto lleva a su card. Las cards y el kebab son los de los otros
+  exámenes (`FindingCard`, `FindingActionsMenu`, Edit, confirmaciones), con el hook nuevo `useGestionFindings`
+  (sacado de `ExamLayout`). Antes tenían tacho y lápiz propios.
+- **Zoom con arrastre**: botones (×1.5), rueda donde está el puntero, de 100 a 400 %, y arrastrar para moverse por la
+  imagen ampliada. **Fit** vuelve al 100. red.dev amplía al centro y no deja moverse: lo que queda afuera no se ve.
+- **El zoom va en la barra de arriba**, no sobre la placa como en el frame (abajo a la derecha): en celular los botones
+  tapaban un punto. Ningún control queda encima de la radiografía.
+- **Miniaturas = placas del estudio**, con la cantidad de findings de cada una; el + suma placas (por ahora abre la
+  subida). Antes la tira mostraba otros estudios. Con el teclado, ←/→ cambia de placa.
+- **Add finding**: modo de marcado explícito (cursor en cruz, aviso arriba de la placa, Escape sale sin cerrar el
+  drawer). El clic deja un punto pendiente en ámbar y abre New Condition (el de Dental assessment, con el catálogo real);
+  al guardar queda numerado, y al cancelar se borra. En red.dev cualquier clic en la placa crea un punto, también sin
+  querer.
+- **Review exam** por estudio, con `ReviewExamDialog` y `ReviewList`. Antes era un toast de "no disponible".
+- **No finding** es el del header compartido. Antes abría New Condition.
+
+**Active queda verde**, como en todos los exámenes de la app. En red.dev es rojo con barra roja; se usa el de la app por
+consistencia.
+
+**Pendiente** (bloques siguientes de la propuesta): elegir el área en New Condition (hoy dice "Nothing selected on the
+chart" y guarda Mouth), banner de encounter, subida con pasos, borrado de placas con Undo, textos.
+
+### Anomalías de red.dev
+
+| # | Qué | Dónde |
+|---|---|---|
+| 102 | El tooltip del punto mezcla idiomas: **"Estado: ACTIVE"**, "Pendiente", "Sin condición", "Eliminar punto" | Visor |
+| 103 | **"Last Update:2026-05-14 19:08hs"**: sin espacio y con formato propio | Visor |
+| 104 | El drawer de subida se titula **"Uploads Files"** | Subida |
+| 105 | **"No Treat. Needed"** abreviado en el menú de estados | Findings |
+| 106 | Error de guardado en español: **"Error inesperado"** | Subida |
+
+No se replican: son textos del código de red.dev, no del Figma, y la app ya los escribe bien.
+
+### Radiographic: punto elegido, placa a todo el ancho y Review exam como red.dev (2026-11-30, segunda vuelta)
+
+Pedido de Julián sobre lo publicado (#265), con captura marcada.
+
+- **Punto elegido** (CON-1659): tocar un punto de la placa o el número de una card lo deja **elegido**: el detalle (la
+  condición, el área, el estado y la fecha) queda abierto sobre la placa sin tener que dejar el mouse encima, y la card va
+  con borde azul. Tocar la card también la elige. Se suelta con Escape, al tocar la placa fuera de un punto o al cambiar de
+  placa. Pasar el mouse sigue mostrando el detalle como antes.
+- **La placa ocupa todo el lienzo**: se fue el tope de ancho según el alto de la ventana, que dejaba franjas vacías a
+  los costados (marcadas en rojo en la captura). Ahora la vista scrollea un poco a 1440×900, como Extraoral.
+- **El panel de findings mide lo mismo que el bloque de la placa** (en verde en la captura), como Dental assessment
+  (`findingsAlAlto`): la lista scrollea adentro.
+- **Más findings de ejemplo** en la primera placa del 05/14/2026 (siete), para ver la lista llena: dientes 8, 11, 25 y 28,
+  que no usan los e2e.
+- **Review exam vacío como red.dev**: "No reviews" / "No reviews registered for this exam." con `ui/empty-state`, en todos
+  los exámenes (`ReviewList`). Antes decía "This exam hasn't been reviewed yet. / Use Review exam to sign it off.", que
+  venía de Confidentally 2.0, no de red.dev. El vacío de findings del visor usa la misma pieza ("No findings").
+
+### CON-2069 · CON-2999 · Radiographic: elegir el área del finding (2026-11-30, tercera vuelta)
+
+Bloque 3 de la propuesta. Antes, el finding marcado sobre la placa se guardaba siempre en "Mouth" porque New Condition
+esperaba el área del chart y la placa no tiene chart.
+
+- **Paso nuevo "Area"** antes de Condition, sólo en Radiographic (`NewConditionDrawer elegirArea`; los otros exámenes no
+  cambian). Pasos: **Area · Condition · Descriptors**.
+- **Teeth** (CON-2069 "Select teeth", uno o más): el selector gráfico de Lab order, `ArcadaAnatomica`, como pide CON-2999,
+  con Permanent / Primary y los dientes marcados como chips.
+- **Other areas** (CON-2069 "Other treatment areas", una opción a la vez): Arch (Maxillary / Mandibular), Mouth, Quadrant
+  (Upper right…Lower right) o **Anatomical landmarks**: los 38 de red.dev (`LANDMARKS`, de su código), con buscador.
+- **Sin nada elegido** va a toda la boca, con el aviso en el paso. CON-2069 dice "se muestra un mensaje informando al
+  usuario que si no selecciona nada," y se corta; el resto es inferido: anotado para confirmar.
+- **Compatibilidad** (etapa 3 de CON-2069): la condición tiene que admitir el área (`motivoArea`). Teeth pide Tooth o
+  Surface, Quadrant pide Quadrant, Arch y Mouth piden Mouth, un landmark pide Landmark. Las que no van quedan en rojo con
+  "Does not apply: it can't be recorded on …" y, en este paso, **las que aplican van primero**.
+- **Catálogo de Radiographic** (`CONDICIONES_RX`, mock): las dos condiciones que se vieron en red.dev (Impacted tooth,
+  Ameloblastoma of jaw), las de los findings de ejemplo y las de Dental assessment que se leen en una placa. `AreaCondicion`
+  suma `Landmark`, con el ícono de Extraoral.
+- **Cómo se guarda**: un diente → Tooth (con `tooth`); varios → Range ("Teeth 3, 4"), un solo finding como en Dental
+  assessment; Quadrant y Arch con su valor; landmark → Extraoral (el backend tiene un único INTRA_EXTRA_ORAL); nada → Mouth.
+  El finding de ejemplo de Maxillary sinus pasa de Intraoral a Extraoral para que coincida.
+- **Pendiente**: superficies por diente (red.dev las pide para Tooth; acá no hay rueda en este paso) y la "visualización
+  dinámica de campos" de la etapa 4, que la historia no detalla.
+
+### Radiographic: aviso de encuentro y marcar tocando la placa (2026-11-30, cuarta vuelta)
+
+Bloque 5 de la propuesta, más dos pedidos de Julián: "cuando toque abra el add finding también" y "que todo se alinee al
+flujo de red".
+
+**Qué pide encuentro en curso, como red.dev** (leído de su código: cada control mira `lastPatientEncounter`; el texto, el
+que muestra red.dev en el tooltip: "You cannot perform actions without an active encounter."):
+
+| Acción | red.dev | Acá |
+|---|---|---|
+| Add Exam | apagado sin encuentro | igual |
+| Marcar un finding (Add finding o tocar la placa) | el formulario se abre apagado | no se abre: avisa el motivo en un toast |
+| Menú de estados del finding (Edit, Monitoring…, Delete) | todo apagado, motivo en tooltip | todo apagado, motivo arriba del menú; *View full record* sigue (sólo lectura) |
+| Review exam | no pide encuentro | igual |
+| Sumar placas a un estudio (+) | sólo permiso, no encuentro | igual |
+
+- **Un solo aviso** (`AvisoEncuentro`, `ui/alert` warning) arriba de la grilla y del visor, en vez de un tooltip por control:
+  "No active encounter" o, en pausa, "The encounter is paused", con el mismo botón de la barra (*Start encounter* /
+  *Resume encounter*, `BOTON_ENCUENTRO`). Al arrancarlo desde ahí, la barra pasa a *Complete encounter*. Usa el estado
+  compartido `useEstadoEncuentro` (en curso = `enCurso`), como Treatment plan.
+- `FindingActionsMenu` suma `bloqueo` (el motivo); `useGestionFindings().menu(f, bloqueo)`.
+- **Tocar la placa marca** (`EscenaPlaca marcarConClic`): un clic sin arrastrar pone el marcador pendiente y abre New
+  Condition, como red.dev, sin pasar por *Add finding* (que queda como atajo con la ayuda "Click on the image…"). Tocar un
+  punto lo elige; tocarlo de nuevo lo suelta; Escape también.
+- **Pendiente, fuera de Radiographic**: Add Procedure y Add Condition de la fila de acciones de todos los exámenes
+  (`ExamLayout`) también piden encuentro en red.dev y acá no.
+
+### CON-1657 · CON-1658 · Radiographic: la subida con la lógica de red.dev (2026-11-30, quinta vuelta)
+
+Julián pidió el bloque "subida en pasos" **sólo si está en red.dev**: no está. red.dev sube en una sola pantalla (drawer
+"Create exam" / "Uploads Files": arrastre, URL, lista con avance y *Continue*), sin tipo de placa, fecha ni área. Así que
+no hay pasos. Pidió después "alineá la lógica pero el diseño no": **la pantalla queda como el Figma (4106:201810)** y
+cambia lo que hace.
+
+- **La lista arranca vacía** (antes, cuatro "Report name_T1.pdf" de ejemplo congelados).
+- **Formatos y tope de red.dev**: PDF, JPG y PNG de hasta 10 MB; el texto de la zona lo dice ("PDF, JPG, and PNG formats,
+  up to 10MB"; reemplaza la anomalía 89, "JPEG, PND, PDF, and MP4 formats, up to 50MB", que no coincidía con lo que se
+  acepta). Varios archivos a la vez, arrastrados o elegidos.
+- **Avance real**: el navegador lee el archivo (como el base64 de red.dev) y la barra sigue esa lectura; *Uploading* con el
+  spinner y después *Completed*. Se fue el "37 sec left" fijo.
+- **Validaciones de Jira**: "Invalid file type or size." (CON-1658) y "This image already exists." (CON-1657/1658; mismo
+  nombre y peso, en la cola o en el estudio al que se suman). Save pide al menos una imagen lista y espera a las que se
+  están leyendo (CON-1657: "no se permite crear un examen sin al menos una imagen válida").
+- **URL**: baja el archivo de verdad; si el sitio no lo permite, el mismo error de red.dev ("Network error or CORS block…").
+- **Al guardar**, "Success: The exam has been successfully saved." (CON-1657) y:
+  - desde **Add Exam**: crea el estudio (hoy, profesional de la sesión) y queda primero en la grilla;
+  - desde el **+ del visor**: suma las placas a ese estudio y vuelve al visor (CON-1658).
+- Las placas subidas se ven con su imagen (`PLACAS_SUBIDAS`); un PDF, como documento.
+- Normalizado: Cancel pasa a `ui/button` (se ve igual).
+- **Pendiente** de CON-1658: reordenar las placas (drag & drop) y borrar una (CON-1541), que es el bloque siguiente.
+
+### CON-1541 · Radiographic: borrar una placa (2026-11-30, sexta vuelta)
+
+Julián pidió el bloque "borrado de placas" **sólo si está en red.dev**: está (CON-1541 y el código de red.dev). Se arma como
+allá, **sin Undo**: red.dev dice que no se puede deshacer, y la regla de la app (toda eliminación con Undo) queda a un lado
+acá por esa decisión.
+
+- **Tacho** abajo a la derecha de cada miniatura, sólo al pasar el mouse (o con foco de teclado), como red.dev.
+- **Con findings**: "This image cannot be deleted" / "It has associated clinical findings. Please remove all associated
+  conditions before deleting the image.", con una sola salida, *Cancel* (`ConfirmDialog hideCancel`).
+- **Sin findings**: "Do you want to delete this image?" / "This action can’t be undone. The image will be permanently
+  removed from the patient’s medical record.", *Cancel* y *Confirm* en rojo. Al confirmar, "The image has been
+  successfully deleted.".
+- **La última placa** se lleva el estudio: sale de la grilla y se vuelve a ella (red.dev: `removeRadiographicCard`).
+- No pide encuentro: en red.dev depende sólo del permiso de manejar imágenes.
+- Pendiente de CON-1658: reordenar las placas (drag & drop).
+
+### CON-1612 · El botón del encuentro igual a red.dev (2026-11-30, séptima vuelta)
+
+Julián: "es raro que esté el botón en dos lados… y lo que no coincide, que coincida". Se leyó el botón de red.dev en su
+código (en la ubicación Abril no hay paciente con encuentro para capturarlo) y se alineó:
+
+- **Un solo componente** (`BotonEncuentro`, en `ClinicalTopBar.tsx`) para la barra de Clinical Mode y la ficha
+  (`EncounterButton`); antes eran dos copias.
+- **Estados** (`lib/encuentro`): suma *sin encuentro* (`sinEncuentro`) y *completado*.
+  | Estado | Botón | Menú |
+  |---|---|---|
+  | sin encuentro creado, cancelado o con alta | no hay botón | — |
+  | Planned | *Start encounter* (verde) | *Cancel encounter* (pide motivo) |
+  | In progress | *Complete encounter* (verde) | *Pause encounter* · *Discharge patient* |
+  | On hold | *Resume encounter* (ámbar; antes *Pending encounter*) | *Discharge patient* (se fue *Complete*) |
+  | Completed | *Completed* apagado | — |
+- **Cancel encounter**: pregunta con el motivo obligatorio ("Please select the reason for cancelling this encounter."),
+  los 21 de red.dev (`MOTIVOS_CANCELACION`, de su enum).
+- **Avisos** como red.dev: "The encounter has been updated to In progress / On hold / Completed / Discharged / Cancelled."
+- **Al completar**: "Encounter completed" / "The encounter has been completed successfully. Would you like to review and
+  sign the Clinical Note now?" con *Remind me later* / *Review and sign* (antes "Clinical note" y el texto del Figma
+  4540:27072). Firmada la nota, el encuentro pasa a Fulfilled y no hay botón.
+- **El encuentro sale del turno**: desde el Dashboard, un paciente con check-in abre en Planned y uno sin turno, sin
+  encuentro (sin botón). John Smith arranca en Planned para poder probar el flujo.
+- **Sin el aviso de Radiographic**: red.dev no tiene aviso; pone el motivo en cada control. *Add Exam* y *Add finding*
+  apagados llevan el tooltip "You cannot perform actions without an active encounter." (`MotivoSinEncuentro`); tocar la
+  placa lo avisa en un toast y el menú de estados lo dice arriba. Se va `AvisoEncuentro` como aviso (el archivo queda con
+  `useConEncuentro`, `SIN_ENCUENTRO_ACCIONES` y `MotivoSinEncuentro`).
+
+### Radiographic: la lógica de red.dev que faltaba (2026-11-30, octava vuelta)
+
+Julián pidió el bloque de textos sólo si está en red.dev y después "avanzá con lo que veas de flujo y lógica que no
+tengamos en nuestra app que sí en red". Leído del código de red.dev:
+
+- **Review Exam** (todos los exámenes, `ExamPanelHeader review`): un review por profesional por día; después el botón dice
+  *Reviewed* y queda apagado con "You have already reviewed this exam."; sin findings en el examen no se puede revisar
+  ("This exam cannot be reviewed because no conditions are registered."). La nota tiene tope de 250 caracteres (con
+  contador) y al guardar avisa "Exam has been successfully reviewed.".
+- **No Finding** (todos los exámenes, `ExamPanelHeader noFinding`): era un botón muerto. Ahora pregunta "Mark as No
+  Findings" / "Are you sure you want to mark this exam as No Findings?" y deja el finding *No Findings* (Mouth). Apagado,
+  con su motivo, si el examen ya tiene condiciones ("…because conditions are already present.") o si ya se marcó hoy
+  ("You have already marked this exam as No Findings."). En Radiographic el finding es del estudio entero
+  (`Finding.estudioRx`) y va arriba de la lista, sin punto. Las reglas miran los findings de ese examen
+  (`reglasReview`, `reglasNoFinding` en `ExamLayout`).
+- **Profesionales del estudio** (CON-1659, "providers que colaboraron"): quien carga un finding, un review, No Findings o
+  placas pasa a figurar en el estudio.
+- **Grilla sin estudios**: "There are no results for this exam" (el vacío de red.dev).
+- **Aviso al guardar un finding** sobre la placa: "The condition has been successfully saved to the exam." (CON-2069).
+- **Textos que no se tocaron** (el md de Julián no se pudo leer: es una sesión compartida): *Select File*/*Continue* de la
+  subida (el diseño queda), mayúsculas del menú de estados (regla de la app, commit d8e1fb8) y el título del diálogo de
+  review.
+
+## Findings, avisos y área elegida, con las piezas del sistema (2026-11-30)
+
+Pedido de Julián sobre Radiographic y los drawers de findings, con capturas. Sin historia de Jira: es normalización
+visual del design system (README, *Seleccionado* y *Globos y hovers*).
+
+- **Estado del finding = `ui/pill`** (`TONO_ESTADO` de `DatosHallazgo`, `size="sm"`), el mismo de Edit Finding y de
+  toda la app. Se va la píldora a mano sin borde con tilde / cruz (`FindingCard`, `OpcionFinding` de los buscadores) y el
+  punto con texto de `LinkedFindingCard`. `STATUS_STYLE` queda sólo con la barra y el punto de la placa (se fue el
+  `bg-[#fef2f2]` suelto).
+- **Card de finding en Radiographic**: elegida con `TARJETA_SELECCIONADA` y hover gris (`surface-muted`), como
+  ConfirmProcedureDialog y el resto de las cards; antes, anillo azul (elegida) y anillo azul tenue (hover).
+  `LinkedDiagnosisCard` pasa de borde azul a `TARJETA_INTERNA` + `TARJETA_SELECCIONADA`.
+- **Avisos = `ui/alert`**: "With nothing selected…" (paso Area), "The review is signed…" (Review exam), el aviso del
+  visor de documentos (`DocumentViewer notice`, ahora texto o `{ title, detail }`; el de firmar un procedimiento lleva
+  título y detalle) y el "required fields" del editor de Consents (`Uncompleted fields`, como Roles y Carriers).
+- **Lo elegido de sólo lectura = fila de dato, no chips** (Julián eligió entre fila, Pill neutral y texto): *Selected
+  surface* de Edit finding es un `FilaDato` con el ícono de superficie en el cuadrado azul (`CuadradoArea`, nuevo export
+  de `DatosHallazgo`) y "None" sin superficies; *Selected area* del paso Condition (Radiographic) es `FilaArea` con el
+  área que se guarda (`tratamientoDe`). Los chips con ✕ (lo elegido en el chart, que se puede sacar) siguen siendo `Chip`.
+- **Mouth se lee "Entire oral cavity"** en el valor del área (Radiographic, No finding), como ya lo hacían los
+  procedimientos: la fila decía "Mouth · Mouth".
+
+## Fecha junto a la pill e iconografía dental (2026-11-30)
+
+Pedido de Julián con captura del panel de Findings y un video de New Condition. Sin historia de Jira: es diseño.
+
+- **`ui/fecha` (nuevo)**: la fecha de un registro al lado de su pill, en `FindingCard`, `OpcionFinding`,
+  `LinkedFindingCard` y la fila de condición de Treatment plan (que pasa a `Pill sm`, como toda card). Es un dato y no un
+  link, así que deja el azul: gris (`ink-muted`, 12 px) con el calendario, `<time>` con `dateTime` y tooltip "Created on …".
+  Se mostraron tres propuestas (dato, etiqueta gris del alto de la pill, separada con "·" sin ícono); Julián probó la
+  etiqueta y se quedó con **dato**. El workflow de Treatment tiene la fecha debajo del nombre, sin pill: no
+  se tocó.
+- **Iconografía dental nueva** (`IconoDental` en `ScopeIcons`): diente, superficie (cinco caras), cuadrante (la boca con
+  un cuarto marcado), arcada (herradura) y boca (abierta, con las dos filas de dientes), con el trazo de lucide para que
+  se lean a 13-15 px. Reemplaza a `tooth.svg`, `arch.svg` y `mouth.svg` del Figma 2.0, ilustrados con líneas finas y
+  rellenos `#2D2D2D` que a ese tamaño se ensuciaban (el de *Partial edentulism*).
+- **Mouth lleva la boca, no la arcada**: las condiciones de toda la boca (Partial edentulism) mostraban el ícono de arcada.
+- **La cara de Anatomical landmark salía negra** en New Condition (`text-current` heredaba el color del texto): ahora
+  blanca, como el resto.
+- **Filas de Existing / Planned (New Procedure) y de New Condition, con el diseño de las cards de la app** (pedido de
+  Julián después de la fecha): card interna sin borde (`TARJETA_INTERNA`), hover gris, elegida con
+  `TARJETA_SELECCIONADA` y el error en rojo suave sin stroke (`CAJA_FILA` en `ProcedureRow`, compartido con New
+  Condition y `ConditionRow`). Como la card de finding: arriba el código con su área en `Pill sm` (info; neutral si está
+  apagada) y los íconos a la derecha, debajo la descripción. Las etiquetas a mano del área y de los alcances del buscador
+  (`OpcionProcedimiento`) pasan a `Pill`. El botón de la fila se anuncia "D0120 - descripción, área" y suma foco visible.
+
+## Selected surface: una por línea, sin desbordar la card (2026-11-30)
+
+Bug que marcó Julián con una grabación: con varias superficies elegidas en Edit finding, el rótulo *Selected surface* se
+partía en dos líneas y el valor (todas juntas, separadas por coma) se salía de la card. Sin historia de Jira.
+
+- **Causa:** en `FilaDato` el valor tenía `shrink-0` y el rótulo se encogía. Ahora es al revés: el rótulo no se corta
+  (`shrink-0`, `whitespace-nowrap`) y el valor ocupa el resto y baja de línea adentro de la card. Arregla también
+  cualquier otra fila con un valor largo (Insurance, Edit procedure).
+- **Lista:** las superficies van una al lado de la otra ("DB - Disto-buccal | L - Lingual"), separadas por una línea
+  (`border-line`), y bajan de renglón si no entran; la línea del final de cada renglón queda recortada. Julián descartó
+  una por línea: con muchas, la card quedaba muy larga. Van en el orden de la rueda (MB, B, DB, O, ML, L, DL, y después
+  M, D, I, F), no en el orden en que se hizo clic.
+
+## Entrada a Clinical mode y Start encounter (2026-11-30)
+
+Pedido de Julián (microanimaciones). Detalle en el README de figma, sección de movimiento, puntos 29 y 30.
+
+1. **Al entrar**, una grilla de puntos con manchas de luz azul, *Preparing Clinical mode* / *Loading the dental chart*
+   y un porcentaje (`EntradaClinica`, 2,9 s). Eligió esta entre tres (brillo en el contorno y skeleton). Anomalía: el
+   porcentaje sigue el tiempo de la animación, no una carga real.
+2. **Start encounter**, con el mouse encima, muestra el trazo del foco de la card del turno (2 px, separado 2 px) en
+   verde. Sólo Start; Resume, Complete y Completed no se animan.
+
+## Treatment Plan: decisión del caso en la fecha (2026-12-02)
+
+Pedido de Julián. En el rail, cada fecha es el **caso** y lo de adentro son los **treatment groups**. Son dos estados
+distintos: el del treatment group (Planning, Pending, Presented, Waiting for consent, Accepted, In progress, Discarded,
+Cancelled, Expired) va en cada card; el del caso va en la pastilla de la fecha. En red.dev el caso tiene su propio enum,
+`ACCEPTED | DISCARDED | UNKNOWN` (visto en el chunk público de Next, 2026-12-02). **UNKNOWN se escribe "Pending
+decision"** (a Julián no le gusta Unknown).
+
+- **Accepted** (`success`): algún treatment group se aceptó (`aceptado`, o Accepted / In progress). Waiting for consent ya
+  cuenta como aceptado.
+- **Discarded** (`danger`): todos cerrados (Discarded, Cancelled o Expired) sin haberse aceptado.
+- **Pending decision** (`neutral`): lo demás (Planning, Pending, Presented).
+
+La derivación es nuestra: red.dev guarda el valor en el backend y no se ve cómo lo calcula. En el detalle de un registro
+(RecordDetail) la decisión sale como texto, "Case decision: …", sólo cuando no repite el estado del treatment group.
+
+## Acciones del ⋮: mismo nombre, mismo ícono (2026-12-02)
+
+Comentarios de Julián sobre el ⋮ del caso:
+
+- **Discard lleva siempre el círculo con cruz** (`CircleX`): el del consentimiento del caso (`ConsentBlock`) tenía la
+  caja de archivo y el del plan y los procedimientos, el círculo. **Regla:** una acción con el mismo nombre usa el mismo
+  ícono en todos los menús.
+- **Patient Summary: la nota clínica se ve, no se edita.** El ⋮ de cada encuentro dice *View* con el ojo (decía *Edit*
+  con el lápiz); abre la misma nota que antes.
+
+## Edit nunca gris en Unassigned items (2026-12-02)
+
+Guía de botoneras de Julián (punto 1.2: *Edit va siempre primero, siempre habilitado y nunca gris*). Sin encuentro en
+curso, el ⋮ de un procedimiento de *Unassigned items* apagaba todo, Edit incluido; ahora Edit queda habilitado y el
+resto sigue gris con su motivo.
+
+## Treatment Plan: la categoría fuera de Planning va en la fila de datos (2026-12-02)
+
+Pedido de Julián (captura de Restorative Plan, Waiting for consent): el bloque de sólo lectura de *Treatment plan
+category* quedaba con el rótulo negro y el valor suelto, lejos. Fuera de Planning la categoría pasa a ser un dato más del
+encabezado (`EncabezadoFicha`): *Created on · Created by · Total amount · Treatment plan category*, con el mismo rótulo
+gris y valor. En Planning sigue siendo el combo obligatorio al lado de las notas; fuera de Planning las notas quedan solas
+en la primera columna, del mismo ancho.
+
+## Treatment Plan: Collapse all / Expand all en el rail (2026-12-02)
+
+Pedido de Julián: el mismo control del Ledger (`BotonExpandirTodo`) debajo del buscador del rail, para plegar o
+desplegar todas las fechas. Misma regla que el Ledger: aparece desde que hay una fecha abierta; *Expand all* mientras
+quede alguna cerrada. Buscando no se muestra (todo queda abierto).
+
+## CON-1404 · CON-1406 · CON-1412 · CON-1452 · CON-2295 · CON-2305 · CON-2497 · CON-2810 · CON-2996 · CON-1836 · ROS, Physical y Treatment completos (2026-12-02)
+
+Relevado en red.dev con un encuentro abierto (paciente de prueba *Aa harta Test*); capturas y textos en
+`design-reference/red-dev/clinical-ros-physical-treatment/`. Las cuatro dudas del comparativo las aprobó Julián tal como
+se recomendaron.
+
+### ROS y Physical (`CondicionesExam`, datos en `src/data/examenesCondiciones.ts`)
+
+1. **El mismo formulario para los dos**, con las categorías y condiciones de red.dev (ROS 12, Physical 10). Categorías en
+   `ui/tabs` (una fila con scroll, CON-1836); tabla Conditions · Results · Description con las clases de tabla propia
+   (`TABLA_*`), condiciones en orden alfabético (CON-1747).
+2. **Results**: Negative / Positive con los chips de las opciones de Treatment (`CHIP_OPCION`, la elegida con
+   `SELECCIONADO`). **Decisión:** red.dev pinta Negative en rojo y Positive en verde; acá van en el azul de lo elegido,
+   como cualquier respuesta: un síntoma negativo no es un error y un positivo no es "bien" (era la anomalía 7 del Figma).
+   A validar con odontólogos si extrañan el color.
+3. **Description** hasta 300 caracteres (CON-1404). Al salir del campo con texto y sin resultado, la condición queda en
+   Positive (red.dev). Cada condición guarda la suya (CON-1768).
+4. **Mark Category as Negative** y **Negative All Categories** (CON-2996) en **casilla**, no switch: se guardan con Save
+   (regla de `ui/switch`). Se ven marcadas cuando todo está en Negative, así que se desmarcan solas al pasar algo a
+   Positive (CON-2305); desmarcarlas vuelve a lo guardado, como red.dev.
+5. **Save** abajo, apagado sin encuentro en curso ("Start an encounter for this patient before saving the exam.") o sin
+   cambios. Aviso: *The condition has been successfully saved to the exam.* Positive deja un finding Active; Negative uno
+   Discarded; Positive sobre uno descartado o tratado crea uno nuevo (CON-1406, CON-1452). In treatment y Externally
+   treated no se tocan desde el formulario (se ven sin resultado, como red.dev).
+6. **La misma condición en ROS y Physical es un solo finding** con `examen: 'ROS, Physical'` y las notas una debajo de la
+   otra (CON-2295, CON-2497; red.dev hace exactamente eso). `esDelExamen` (ExamLayout) lo lee de los dos lados.
+7. **Panel**: sólo los findings del examen (`soloDelExamen`, decisión de Julián: en ROS una caries no tiene sentido), con
+   el vacío *No findings · No findings registered for this exam.* Sin **No finding** (CON-2810) ni **Add Condition**
+   (`sinNoFinding`, `sinCondicion`), como red.dev. Los Discarded se ven en el panel: red.dev los muestra aunque CON-1404
+   diga lo contrario; se sigue a red.dev.
+8. **FindingCard** sin lugar (ROS, Physical): el título es la condición y abajo *Exam:* y *Note:* (con sus saltos de
+   línea), como la card de red.dev.
+9. **Mock**: Abnormal weight gain (ROS), Generally unwell (Physical), Diplopia descartada (ROS) y Headache compartido,
+   los mismos de la Problem List (p3, p4, p13).
+
+### Problem List
+
+- La columna *Exam* pasa a dos renglones en vez de cortarse ("ROS, Physical", "Dental assessment").
+- **Límite que ya existía:** la Problem List es un mock propio (`PROBLEMAS`), no lee los findings de los exámenes. Lo que
+  se guarda en ROS o Physical aparece en el panel del examen, no en la tabla. Conectarlas es un cambio aparte.
+
+### Treatment
+
+1. **Sin encuentro en curso** se ve y se contesta, pero no se guarda: `ui/alert` *Encounter required · Start an encounter
+   for this patient before saving workflow answers.* y Save Step apagado con el mismo texto (decisión de Julián; red.dev
+   tapa la pantalla con *No Active Encounter Found*).
+2. **Textos de red.dev**: *Save Step*, aviso *Step Saved*, *Search a section by Name*, *No workflows found*.
+3. **Create Narrative / Review Narrative** arriba a la derecha, como red.dev; apagado sin pasos guardados con *You must save
+   at least one workflow step to generate the narrative.*
+4. **Tipos de pregunta de red.dev que faltaban**: Number (`ui/input`), Range number (los chips de las opciones, uno por
+   valor — **decisión**: no hay slider en el sistema y una escala de dolor 0–10 se toca de una), Date (`ui/date-picker`),
+   Check (casilla al lado de la pregunta, como red.dev), One teeth selection y Multiple tooth selection
+   (`dental/DientesSuperficies`).
+5. **`DientesSuperficies`** sale del *Teeth & surface* de Lab order (mismo dibujo, Permanent / Primary, rueda de
+   superficies, Toggle all y Apply to unset) y lo usan los dos. En una sola pieza no hay Apply to unset.
+6. **Mock** (red.dev no muestra preguntas clínicas de estos tipos; las vistas son workflows de QA): Chief Complaint › HPI
+   suma la escala de dolor 0–10 y *Which tooth hurts?*; Dental and Oral Health History, la fecha de la última limpieza y la
+   casilla de cepillado; Prophylaxis › Tooth and Location, *Teeth with calculus* y *Sites bleeding on probing*.
+
+### Workflows, Progress y Treatment plans con las piezas de la app (Julián: "no lo veo alineado", dos vueltas)
+
+- Las tres cards son `Panel` (dashboard/primitives): el encabezado de 15 px y el cuerpo de Appointments, Waiting Room o
+  Billing. El filtro de Workflows va en `controls` (sm, como en el Dashboard).
+- **Filtro de Workflows sin íconos** en las opciones: ningún otro filtro de la app los lleva.
+- **Workflows**: fila con la barra de color de su estado, como los findings, las preguntas y los procedimientos del módulo
+  (`TARJETA_CON_BARRA` + `BARRA_TONOS`): gris sin empezar, azul en curso, verde completo. La elegida, en celeste
+  (`CAJA_FILA`). Lista con `ShowMore` (ver abajo); sin resultados, `EmptyState` *No workflows found*.
+- **Progress** (rediseño con lo que hay): título del panel con la Pill del estado del workflow; el nombre, la barra de avance
+  de la card de plan (`BarraAvance`, ahora compartida) y "N of M steps completed"; los pasos con la `Insignia` de los
+  drawers (tilde verde guardado, azul el abierto, gris pendiente). `Insignia` con `label=""` va sin el renglón del rótulo.
+- **Treatment plans** (rediseño con lo que hay): la card de plan del Overview (`PlanCard`), sólo los planes aceptados o en
+  curso, como red.dev (*No active treatment plans · Please ensure the patient has an accepted plan to view it here.* si no
+  hay). La card abre el caso en Treatment plan y el Total amount, Estimate details; *All
+  treatment ›* arriba, como en el Overview. Antes mostraba los procedimientos de tres planes cualquiera.
+
+### Título pegado a las cards (Julián: "que no quede tanto espacio")
+
+- Los paneles de Treatment (Workflows, Progress, Treatment plans) y el de Treatment plan del Overview usan la regla de los
+  paneles laterales de lista (Today appointments, Recent patients, Billing): encabezado de 40 px (`TITULO_PEGADO`) y cuerpo
+  sin padding arriba (`pt-0`). `TITULO_PEGADO` pasa a `dashboard/primitives` y lo usan también Billing, Patients y Recent
+  patients (antes cada uno lo escribía a mano).
+
+### Show more como en los paneles laterales (Julián: "el show more no lo mostramos de esa manera")
+
+- Workflows y Treatment plans son paneles apilados en una columna lateral, como Today appointments y Recent patients de
+  Patients: título con la cuenta (`Globo`), los primeros a la vista (4 workflows, 2 planes) y `ShowMore enCaja`, que al
+  abrir scrollea adentro sin estirar el panel. Antes iban con `ListGroup`, que crecía al abrir.
+- Revisado en la app: las listas de cards ya usan `ShowMore` con la variante de su lugar (columna lateral `enCaja`,
+  columnas del Dashboard `alPie`, listas de una card de Settings sin variante). Los "+N" de celdas y detalles (`MasItems`,
+  `ChipMas`) son otro patrón y no cambian.
+
+### Auditoría del módulo (mismos detalles)
+
+- Filtros: los de Problem List, Procedures, Lab order, Patient summary, registros y New procedure / New condition no
+  llevan íconos ni tamaños distintos; el único con íconos era Workflows.
+- El panel de Treatment plan del Overview pasa a `Panel` con `AllTreatment` (era un título y un link a mano).
+- Las cards de panel sueltas del módulo (Problem List, odontograma del Overview, Treatment Plan, panel de Findings, Treatment,
+  Clinical Mode) usan `TARJETA_PANEL` en vez de repetir sus clases.
+
+### Para validar
+
+- Negative / Positive en azul en vez de rojo y verde (punto 2 de ROS).
+- Si en Treatment se entiende que se puede contestar sin encuentro y guardar recién al empezarlo.
+
+## Treatment plan: el favorito del caso en amarillo (2026-12-02)
+
+- El botón de favorito del encabezado del caso, marcado, iba en el azul de "seleccionado" (`SELECCIONADO`), mientras la
+  marca del caso en la lista de la izquierda es amarilla (`bg-warning`). Julián pidió un solo color: el amarillo. Ahora
+  usa los tokens `warning` (fondo, hover, active y borde); sin marcar sigue como ícono suelto.
+
+## Treatment y ROS / Physical: los campos de los formularios de la app (2026-12-02)
+
+- Julián: el campo de fecha no estaba alineado con los de la app. Las respuestas de Treatment y la descripción de ROS y
+  Physical usaban medidas propias (fecha de barra h-8 y ancho al texto, número h-8 a 12 px, texto con `CAMPO_TEXTO_LARGO`
+  a 12 px). Ahora son los campos de los formularios: `control()` de `patients/form` (13 px, borde `line`, foco azul),
+  alto h-9, la fecha con el `DatePicker` de formulario (`h-9 w-full`, como Lab order o New appointment) y el número con
+  `TextField` (`hideLabel`, `numero`). Número y fecha a 300 px (como red.dev); el texto a todo el ancho. Sale
+  `CAMPO_TEXTO_LARGO` de `lib/estilos`.
+- Treatment plan, caso abierto (Julián: "también cuando entrás a un treatment"): *Additional discussion notes* tenía el
+  rótulo y el textarea a mano (sin fondo ni sombra, padding propio). Pasa a `FieldLabel` + `control()`, como el `TextArea`
+  de los formularios, con el guardar adentro; queda parejo con *Treatment plan category* (mismo rótulo, misma altura).
+
+## Extraoral e Intraoral: la página scrolleaba de más (2026-12-02)
+
+- Julián (grabación): en Extraoral e Intraoral la página bajaba bastante más allá del lienzo y dejaba una franja blanca.
+- Causa: la lista de findings que scrollea (70vh) no era `relative`. El `sr-only` de la fecha de cada `FindingCard` es
+  `absolute`, así que tomaba como referencia el contenedor de afuera, escapaba del recorte y estiraba el documento hasta
+  ~3300 px. Dental assessment y Periodontal no lo tenían porque ahí la lista ya es `absolute`.
+- Arreglo: `relative` en la lista (`ExamLayout`). Cubre también ROS, Physical y los exámenes en construcción.
+
+## Treatment plan: el turno de la visita con la forma del selector de fecha (2026-12-02)
+
+- Julián: el botón del turno de cada visita ("09/02/2026 · 10:00 AM" / "No appointment") no estaba alineado. Era un botón a
+  mano (h-7, 12 px, texto azul o gris). Pasa a `fechaTriggerClasses('toolbar')` + `PartesFecha`, como el selector de fecha
+  del Dashboard: 32 px, 13 px, calendario azul y texto oscuro; con turno lleva ⌄ (abre el detalle) y "No appointment"
+  va sin flecha, con `CalendarX2`, porque sólo avisa. Ver también "Campo de fecha" en `figma/README.md`.
+- El desplegable del turno (Julián: "que se alinee a lo que usamos en appointment") pasa a la ficha de turno de la app
+  (`ui/ficha-turno`, la de Scheduling y el Dashboard): card flotante con la barra del estado (`BARRA_TONOS.info`, Booked),
+  cabecera con *Appointment* y la pill, y filas `FichaFila` (Date, Time, Provider) con ícono, rótulo y valor. Mismos
+  datos que antes; sin avatar ni acciones, que la visita no tiene. Sin ✕ (Julián): se abre y se cierra desde el campo
+  de la fecha, o tocando afuera.
+- Segunda vuelta (Julián: "la card no está igualada a la de appointment"): la ficha de la visita es ahora la de Scheduling
+  entera, sin Edit ni ✕: `FichaCabecera` con el paciente (avatar, nombre que lleva a su ficha, edad), el estado con el color
+  del calendario (`BLOCK_STYLE.Booked`, también en la barra), el bloque gris con la hora y la fecha larga, y la fila del
+  profesional (`FichaFila`, ícono `User`). 336 px, como la de Scheduling. Sin fin ni duración: la visita no los tiene.
+- **La ficha de turno pierde la ✕** (Julián: redundante) en Scheduling y el Dashboard: `FichaCabecera` ya no la dibuja.
+  Se cierra con Escape, tocando afuera (o el velo en el celular) o desde lo que la abrió.
+
+## Feedback de Abril: Save siempre activo y sin íconos (2026-12-03)
+
+Aplicación en Clinical Mode de la regla de `figma/README.md` ("Feedback de Abril", 2026-12-03):
+
+- New Condition, New Procedure y la condición por región: Next step / Save avisan qué falta ("Select a condition.",
+  "Select a procedure.", "Select at least one surface.", "Select at least one area on the chart.").
+- Review exam (Confirm), Cancel encounter (Confirm, "A reason is required."), Vitals ("Enter at least one measurement to
+  save."), subida de radiografías ("Add at least one image to save the exam."), firma del paciente y del proveedor, Login
+  to sign y Add addendum: el botón ya no se deshabilita; al tocarlo, el aviso dice qué falta.
+- Treatment: **Save** (antes "Save Step") avisa "Answer the required questions to save this step."; sin encuentro sigue
+  deshabilitado con su motivo (precondición, no validación). ROS/Physical: sin cambios, "No changes to save.".
+- Textos: *Save* en vez de "Save measures" (Periodontal), "Save Step", "Save addendum" y "Save notes". **Anomalía con
+  red.dev:** red dice "Save measures" y "Save addendum"; se unifica por pedido de diseño.
+- Sin íconos en los pies: Cancel, Close, Save, Edit, Sign clinical note, Patient signature, Download, Apply changes y
+  Regenerate.
+
+## Treatment: Workflows con scroll adentro y Treatment plans sin tope (2026-12-03)
+
+Regla de figma/README.md, "Listas largas con scroll interno". Reemplaza el `ShowMore enCaja` de 2026-12-02.
+
+- **Workflows:** sin "Show N more". Caja de 4 cards con scroll adentro y el degradé (`ShowMore limit={4}`). Con el
+  buscador o el filtro, se achica a lo que queda.
+- **Treatment plans:** se ven todos los activos (hoy 3; antes 2 y "Show 1 more").
+
+## Permisos en Lab order, Prescription, Referral y Add Procedure (2026-12-09)
+
+**CON-4218, CON-4131.** Regla en README, "Regla: permisos". *New lab order / prescription / referral* se apaga sin el grant
+de crear; el ⋮ de las tres tablas pide los permisos al abrir (spinner) y, sin `update`, deja *Edit* y apaga el resto con
+*You do not have permission to request this referral.* (y así cada acción). En la ficha, sin permiso: *Update permission
+denied* (o *Access denied* al crear) arriba, Save apagado con el motivo y *Back*. En los exámenes, *Add Procedure* se apaga
+sin `create.patientProcedure`. Para verlo: Location → Riverside Care.
+
+## Tablet: cabecera compacta, barra de selección y odontograma con el dedo (2026-12-09)
+
+Sin historia de Jira: es de layout y de toque (pedido de Julián con el video del iPad; tercera tanda de la propuesta,
+"seguí con Clinical Mode y el odontograma"). Mismos datos y acciones. Regla general en `figma/README.md` (Responsive ·
+Tablet táctil). No se pudo recorrer red.dev: la sesión no tenía `RED_DEV_EMAIL` / `RED_DEV_PASSWORD`.
+
+- **Cabecera en tablet (768–1279):** Exit pasa a un botón de ícono (44px con el dedo, `aria-label` *Exit Clinical
+  Mode*); el paciente va en dos líneas (nombre y `34 yrs · Male · 1.68 m · 85 kg`) y CC, TR y el botón del encuentro
+  quedan en esa misma fila. Los contadores, en la fila de abajo, con **Allergy primero** (como en la ficha del
+  paciente). De tres filas a dos: el examen empieza ~40px más arriba. Desde 1280, sin cambios.
+  - La propuesta mostraba Allergy en rojo: **no se hizo**, cambia el color de una pieza que ya existe; espera el ok.
+- **Barra de selección** (`ui/barra-seleccion`, pieza nueva aprobada en la propuesta): hasta 1279px, con algo elegido
+  aparece al pie una barra con cuántos y cuáles (*2 regions selected · Soft palate, Tongue*; *3 teeth selected · Teeth
+  3, 4, 5*; con un grupo, *Upper arch selected · 16 teeth*), Clear y Add Procedure / Add Condition a 44px. Abren los
+  mismos drawers. Sin nada elegido no aparece y las acciones de arriba siguen como siempre. La arma `ExamLayout` para
+  Extraoral, Intraoral, Dental assessment y Periodontal.
+- **Extraoral e Intraoral:** arriba del gráfico, las regiones elegidas como `ui/chip` (la X la saca) o la ayuda *Tap a
+  region to select it.*
+- **Odontograma, tocar suma:** con el dedo la librería abría una lupa por pieza con Select / Deselect (dos toques por
+  diente). Ahora el toque resuelve esa lupa ahí mismo (`BotoneraDientes`, listener de `touchend`): tocar suma la pieza y
+  volver a tocarla la saca. El toque largo sigue abriendo el menú de la librería. Con mouse, igual que antes
+  (Ctrl/Cmd + clic). La ayuda dice *Tap teeth to select them. Tap again to remove one.* y la de la librería se oculta.
+- **Menú Select** (hasta 1279px): arcadas, cuadrantes y Mouth entran en un desplegable con el nombre completo
+  (*Q1 · Upper right*…), que antes sólo explicaba un tooltip. Con un grupo elegido, el botón muestra su nombre en azul.
+- **Menú View** (hasta 1279px, Dental assessment): los cuatro interruptores de vista de la librería (Occlusal view,
+  Wisdom teeth, Bone, Pulp; el nombre es el `title` de la librería sin "visibility") pasan a un menú con tilde. El
+  quinto ícono era *Clear selection*, que ya está en la botonera. **Pendiente:** confirmar esos nombres contra red.dev.
+- El grupo elegido en la botonera pasó de estado local a un store (`seleccionChart`: `useGrupoChart`,
+  `useAreaElegida`), para que la barra y la botonera digan lo mismo.
+- Con el dedo, los segmentos de la botonera miden 40px y los chips 32 (la X, 24).
+
+## Tablet: mismas reglas en la cabecera, el Overview y todos los exámenes (2026-12-10)
+
+Pedido de Julián mirando el iPad (820 px): "el header está como partido", el botón de tabla del Overview "debe estar
+arriba de los treatments", ROS "lo veo mal", Extraoral "lo veo chico y no alineado a como mostrás el intraoral", y "las
+mismas reglas para todos: botones arriba, mismo tamaño, tablas que se comporten igual, Treatment igual". Es posición,
+alineación y consistencia: sale del design system, sin comparativo de red.dev. Escritorio (1280 en adelante) no cambia.
+
+1. **Cabecera en dos filas con cada cosa en su fila** (hasta 1419 px, donde la barra ya se partía): arriba, salir + datos
+   del paciente y, a la derecha, el botón del encuentro; abajo, los contadores (Allergy, Medications, Conditions,
+   Referrals) y, a la derecha, CC y TR. Antes CC y TR iban arriba, pegados al botón, y la fila de contadores quedaba
+   coja. Desde 1420 sigue en una sola fila.
+2. **Overview apilado (debajo de 1024): View Problem List primero**, arriba de Treatment plan, como en los exámenes; y
+   hasta 1279 el botón lleva su texto (antes era sólo el ícono, suelto entre Treatment plan y el chart). En escritorio
+   sigue el ícono solo.
+3. **Extraoral en grilla de 2 × 2** hasta 1279, con el gráfico limitado a 560 px: cada cabeza mide como el dibujo de
+   Intraoral (antes las cuatro iban en una fila de ~130 px de alto). Corrección de Julián el mismo día: "que las imágenes
+   queden una abajo de la otra perfectamente y un poco separadas". Cada vista es su propio `RegionDiagram` (mismo PNG,
+   otro `viewBox`; `VISTAS`), en dos columnas proporcionales al dibujo (660 : 1172): los perfiles en la primera y frente
+   y nuca en la segunda, que miden lo mismo de a pares, así cada vista cae justo debajo de la otra; 32 px entre columnas
+   y 40 px entre filas. Por eso la segunda fila va perfil izquierdo + nuca (en la fila única de escritorio el orden sigue
+   siendo perfil, frente, nuca, perfil). Regiones y colores, los mismos; cada forma va sólo en su vista y una región que
+   está en dos vistas (Left posterior head) se marca en ambas.
+4. **ROS y Physical:** Description crece con el texto (`field-sizing: content`) y debajo de 1024 arranca en dos
+   renglones: antes el texto guardado y el placeholder se cortaban a la mitad. Negative / Positive (`CHIP_OPCION`, también
+   las respuestas de Treatment) pasan a 36 px con el dedo. **Save a la derecha y `md`**, como el pie de Periodontal (era
+   `lg` y centrado).
+5. **Botones de acción arriba y todos `md`** (40 px con el dedo): Add Exam de Radiographic (era `lg`) y New treatment
+   group / New alternative case / Move to de Treatment plan (eran `lg` por defecto). Con el dedo, Filter (`ui/filter-menu`),
+   el buscador (`ui/search-input`) y el selector de fechas (`ui/date-nav`) miden lo mismo que el botón de al lado.
+6. **La tabla de procedimientos de Treatment plan se comporta como `ui/data-table`:** si no entra, Actions queda fija a
+   la derecha con su línea y el resto se desliza por debajo. Antes Status y Actions quedaban cortados en el borde.
+
+Sin cambios: Vitals, Intraoral, Dental assessment, Periodontal, Treatment, Patient summary, Lab order, Prescription y
+Referral ya seguían estas reglas (acciones arriba, tabla con Actions fija).
+
+**A validar con odontólogos:** si en Extraoral horizontal (1180 px) prefieren las cuatro vistas en una fila aunque queden
+más chicas.
+
+## Selección en los exámenes: una sola barra, arriba, en todos los anchos (2026-12-10)
+
+Pedido de Julián sobre la tanda de tablet: "en modo tablet me gusta cómo pusiste el tema de la selección, lo sumaría a la
+parte de desktop, pero armaría nuevo diseño de eso; sacaría la barra de tarea que aparece abajo cuando selecciona una
+location porque puede tender a confundir, dejemos sólo la de arriba". Es de layout: sale del design system, sin
+comparativo de red.dev. Reemplaza la *Barra de selección* al pie del 2026-12-09.
+
+1. **Se va la barra flotante del pie** (hasta 1279 px repetía Add Procedure / Add Condition con otro tamaño y en otro
+   lugar). Las acciones quedan sólo en la barra del examen, arriba, que ya queda fija al scrollear.
+2. **Extraoral e Intraoral: `ui/barra-seleccion` pasa a ser una bandeja arriba del gráfico, en todos los anchos**
+   (antes los chips sueltos se veían sólo hasta 1279 px). Blanca, con línea y sombra como los controles de la botonera
+   de dientes: *2 regions selected*, las regiones como `ui/chip` (la ✕ saca una) y **Clear** a la derecha (`ui/button`
+   ghost `sm`). Sin nada elegido, la misma bandeja con la ayuda *Click a region to select it.* (*Tap* con el dedo), así
+   el gráfico no salta al elegir. 40 px de alto, 48 con el dedo.
+3. **Dental assessment y Periodontal:** la botonera ya está arriba y trae Clear. La línea de ayuda de la botonera pasa a
+   decir lo elegido cuando hay algo (*2 teeth selected · Teeth 3, 4*; con un grupo, *Upper arch selected · 16 teeth*),
+   que era lo único que la barra del pie agregaba; sin nada elegido, la ayuda de siempre. Sin cambio de alto.
+4. `ExamLayout` ya no recibe `elegido` ni arma la barra; `limpiarArea` se fue de `seleccionChart`.
+
+**A validar con odontólogos:** si en Dental assessment hace falta ver las piezas elegidas como chips, igual que las
+regiones, o alcanza con la línea de texto y el resaltado del chart.
+
+## Tablet: menos scroll en Clinical Mode (2026-12-11)
+
+Pedido de Julián mirando el iPad: "haría que las cards estén una al lado de la otra, dos por fila, así no hacemos tanto
+scroll"; "la parte de treatment plan buscaría la manera de que se esconda… más integrado, sin perder funcionalidad";
+"lab order, prescription, que la data no quede abajo sino alineada al texto, como hiciste en referral"; "el overview, las
+cards una al lado de la otra". Es de layout: sale del design system, sin comparativo de red.dev. Desde 1024 (el panel de
+Findings y la lista de planes ya van al costado) nada cambia, salvo el punto 4, que llega hasta 1279.
+
+1. **Findings de los exámenes, de a dos por fila** (640 a 1023, donde el panel va debajo del gráfico). Intraoral pasó de
+   ~3900 a ~2450 px de alto. Review exam sigue en una columna. El visor de Radiographic arma su propio panel
+   (`RadiographyViewer`) y había quedado afuera: sumado el mismo día a pedido de Julián.
+2. **Overview: las cards de Treatment plan de a dos** (640 a 1023) y la caja baja a 340 px: se ve una fila entera y el
+   asomo de la siguiente, con el scroll adentro. El Dental chart sube ~300 px.
+3. **Treatment plan: la lista de planes se pliega** (debajo de 1024). Queda una barra con lo elegido (*Unassigned items ·
+   Unassigned · 15 procedures*, o el caso con su estado) y, a la derecha, *Treatment plans · 11* con el chevron. Tocarla
+   abre la lista de siempre (buscador, Collapse / Expand all, fechas, el ⋮ de cada caso); elegir un caso o Unassigned la
+   vuelve a plegar. La tabla de procedimientos queda a la vista sin scrollear (la página pasó de ~1630 a 1180 px).
+4. **Lab order y Prescription: los datos en la fila del título**, como Referral (desde 800 px; antes caían debajo, a la
+   derecha). `EncabezadoFicha` con `campo` no parte la fila: hasta 1279 achica separaciones, el campo de fecha mide 144 px
+   y el botón PDF muestra sólo el ícono (`BotonDocumento compacto`, con `title` y el texto para lector de pantalla). Si un
+   nombre no entra, se corta el valor con puntos suspensivos (el `title` lo muestra entero). Referral, sin cambios.
+
+**A validar con odontólogos:** si la lista de planes plegada se encuentra sin ayuda, y si en Prescription alcanza el
+ícono del PDF sin el texto.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 con toque, las quince pestañas. Sin historia de Jira: es de layout y de
+toque. Regla general en `figma/README.md` (*Tablet táctil*). Con mouse nada cambia, salvo los puntos 3 y 4.
+
+1. **Periodontal: el dibujo ya no carga valores con el dedo.** Arrastrar sobre el gráfico carga *PD* de un trazo
+   (`PerioPdArrastre`); con el dedo, tocar o deslizar el dibujo para ver más piezas escribía una profundidad sin querer
+   (medido: un toque dejó un 6 y un deslizamiento un 1). Ahora el arrastre es sólo del mouse; con el dedo o el lápiz el
+   dibujo desliza la grilla y los valores se cargan tocando la celda (el foco sigue saltando solo al sitio siguiente).
+2. **Periodontal: celdas para el dedo** (`@media (pointer: coarse)` en `odontogram-theme.css`). Las de sondaje pasan de
+   15 × 23 a 28 × 32 px, las casillas de BOP de 12 a 22, las de placa de 13 a 22, furcación de 17 a 26 y la ⓘ de cada
+   fila suma área de toque. Para eso cada arcada mide 1500 px: se ven unas seis piezas y el resto se desliza de costado
+   con el rótulo de la fila fijo. En horizontal la grilla quedaba además en una caja de ~280 px con scroll propio: con el
+   dedo scrollea la página, como en vertical (`PeriodontalExam`). Julián lo confirmó el mismo día ("Celdas grandes").
+   **A validar con odontólogos:** si prefieren ver las 16 piezas juntas aunque las celdas queden chicas.
+3. **Overview: el chart entra en el iPad horizontal.** A 1180 la pieza 16 quedaba cortada (708 px de caja, 752 de
+   chart) y, ampliado a 820, se cortaban la 14, 15 y 16 (pedía 900 px). El mínimo del chart pasa a 676 px en los dos
+   estados; ampliado sigue llegando a 1100. **Pendiente:** entre 1024 y 1179 px (iPad de 9,7" y 10,2" en horizontal) el
+   chart sigue cortado al lado de Treatment plan; la salida es apilar hasta 1180, como debajo de 1024.
+4. **Problem list flotante: fechas enteras.** A 820 las fechas salían como *08/20/20…*: el panel entra con una escala y
+   las columnas se medían un 4 % más chicas (`lib/columnasParejas`, vale para toda tabla dentro de un panel animado).
+5. **Áreas de toque** (36 px o más, sin mover nada): CC y TR, el desplegable de *Start encounter*, *All treatment*,
+   *Expand chart*, los − / + de Vitals, *Mark Category as Negative* y *Negative All Categories*, la flecha y la casilla
+   de las filas de Treatment plan, el *+N* de procedimientos de Patient summary y el de medicaciones de Prescription
+   (`ChipMas`), y la flecha de detalle de `ui/data-table`.
+
+Funciona con el dedo sin cambios: la cabecera (contadores, CC, TR, *Start / Complete encounter*), las tres pestañas y la
+tira de exámenes (se desliza), Problem list, *Show details*, Vitals, ROS y Physical, las regiones de Extraoral e
+Intraoral, el odontograma (tocar suma, tocar de nuevo saca; menús *Select* y *View*), Add Procedure / Add Condition, el
+visor de Radiographic, la barra plegada de Treatment plan, las filas que se despliegan y los ⋮.
+
+Queda como está: las tablas de Treatment plan (Fee y Status), Patient summary (de Provider en adelante) y Lab order,
+Prescription y Referral (Expiration date y PDF) se deslizan de costado con Actions fija, que es la regla del 2026-12-10.
+Sin probar: reordenar procedimientos entre visitas arrastrando (HTML5 `draggable`, pide un iPad real) y el selector de
+piezas de *New lab order*, cuyas piezas miden unos 20 px.
+
+
+## Treatment plan: la lista plegada es una tira de casos (2026-12-11)
+
+Pedido de Julián el mismo día ("el treatment en el clinical mode quedó mal y poco intuitivo, arreglalo"). Reemplaza el
+punto 3 de *Tablet: menos scroll*: la barra con lo elegido y *Treatment plans · 11* no decía que ahí se cambiaba de
+caso, y cambiar eran tres toques (abrir, buscar la fecha, elegir).
+
+- Plegada, la lista es **una tira con todos los casos** (`PanelLista` plegado, `settings/ListaEditor`; regla en el
+  README, *Tablet táctil*): *Unassigned items* primero y después cada caso con su marcador y su estado, agrupados por
+  la fecha, que va como rótulo entre ellos. Se desliza de costado, el elegido queda centrado y resaltado, y un toque
+  cambia de caso sin abrir nada.
+- El botón *List*, a la izquierda, abre la lista de siempre (buscador, Collapse / Expand all, fechas con su decisión,
+  el ⋮ de cada caso). Debajo de 1024 elegir un caso la vuelve a plegar.
+- **Desde 1024 también se puede plegar** (botón al lado del buscador): la tabla de procedimientos pasa de 728 a
+  1084 px a 1180 y la columna Fee deja de cortarse. Arranca abierta; lo elegido se recuerda mientras dure la sesión.
+- En la tira no van la decisión de la fecha (*Accepted*, *Pending decision*), la cantidad de procedimientos ni el ⋮:
+  están en la lista abierta.
+
+**A validar con odontólogos:** si con muchos casos (11 en el mock) la tira alcanza o terminan abriendo siempre la lista.
+
+## Treatment: Workflows arriba, en una tira (2026-12-11)
+
+Pedido de Julián ("el treatment en el clinical mode quedó mal y poco intuitivo, arreglalo"). Debajo de 1024 la columna
+de la derecha (Workflows, Progress, Treatment plans) caía debajo del formulario: con Triage abierto, la lista de
+workflows quedaba a ~1500 px y no había forma de saber que existían otros ni de cambiar sin bajar hasta el fondo.
+
+- Debajo de 1024, **Workflows va arriba del formulario, plegado en una tira** (`TiraLista` + `ChipLista` de
+  `settings/ListaEditor`, la misma de Treatment plan): un chip por workflow con su estado (*Not started*, *In
+  progress*, *Completed*, los de Progress). El elegido queda resaltado; tocar otro cambia el formulario.
+- *List* abre el panel de siempre en ese lugar (Filter, la categoría, la fecha y el ⋮ de cada workflow); elegir uno, o
+  el botón al lado de Filter, lo vuelve a plegar.
+- La tira muestra siempre los seis: el filtro sólo vale para la lista abierta, donde se ve aplicado.
+- Progress y Treatment plans siguen debajo del formulario. Desde 1024 no cambia nada.
+
+## Celular: Clinical Mode pensado para el teléfono (2026-12-11)
+
+Pedido de Julián con un video del iPhone en Treatment plan ("se ve todo mal; buscaría hacer algo como estamos
+haciendo en patient portal, un diseño pensado para celular"). Es de layout: sale del design system y de los patrones
+que ya aprobó en el portal (`patient-portal/design-reference/celular-propuesta.md`: barra de abajo, hojas desde
+abajo, sin tablas que se deslizan). Sin historia de Jira. Vale por debajo de 768 px; tablet y escritorio no cambian.
+
+Medido a 390 × 844 antes del cambio: la cabecera ocupaba 383 px (el contenido arrancaba al 45 % de la pantalla); la
+tira de exámenes o registros compartía la fila con Overview / Exams / Records y se veía una sola pestaña, cortada; la
+lista de Medications tapaba el contenido y la de Referrals se montaba sobre los otros contadores; la tabla de
+procedimientos pedía 860 px en 358 y dejaba Procedure, Fee y Status fuera de la vista.
+
+1. **Cabecera compacta.** Una fila con la flecha de salir (ícono), el nombre (hasta dos líneas) y el botón del
+   encuentro; debajo, las constantes en un renglón con CC y TR a la derecha; y los contadores (Allergy primero, como en
+   tablet) en una tira que se desliza. El contenido arranca a 248 px (antes 383).
+2. **Overview / Exams / Records, en una barra fija al pie** (`ClinicalToolbar`), al alcance del pulgar: ícono, nombre y
+   la activa en negrita con un punto, como la del portal. Arriba queda sólo la tira de exámenes o registros, a todo el
+   ancho y **pegada arriba al bajar** (en Periodontal la página mide 5200 px y había que volver al principio para
+   cambiar de examen). Los avisos (`ui/toaster`) suben por encima de la barra.
+3. **Lo que colgaba de un botón sube desde abajo como hoja** (`HOJA_CELULAR` + `ui/agarre-hoja`): Allergy, Medications,
+   Conditions, Referrals, CC y TR. Con título, fondo oscurecido y manija; se cierra arrastrando para abajo, tocando
+   afuera o con Escape.
+4. **Treatment plan: un procedimiento, una card** (`TablaProcedimientos`). Nombre y código arriba (dos líneas si hace
+   falta), Tooth, Surface, Location, Provider, Created date y Fee de a tres con su rótulo, y abajo el estado, el
+   consentimiento, el ⋮ y los íconos de la fila. Mismos datos y mismas acciones que la tabla; la casilla, *Select all* y
+   el detalle que se despliega siguen igual. Sin la manija de arrastre: con el dedo no arrastra, y mover a otra visita
+   está en *Move to*.
+5. **Encabezado del caso** (`EncabezadoFicha datosAbajo`): favorito, ⋮ y plegar en la fila del título; *New alternative
+   case* y *Move to* en su fila, de a dos y del mismo ancho; los datos de a tres y la categoría debajo, sin la sangría
+   que le quedaba al bajar de renglón.
+
+**Queda para la próxima vuelta (propuesta, sin hacer):** las tablas de `ui/data-table` en el celular (Patient summary,
+Lab order, Prescription, Referral y las del resto de la app) siguen deslizándose de costado con la columna Actions
+fija; la salida es la misma card por fila, resuelta una vez en `DataTable`. Y el resto de la app fuera de Clinical
+Mode (Dashboard, Patients, la ficha, Scheduling) no se tocó.
+
+**A validar con odontólogos:** si en el teléfono usan Clinical Mode para cargar o sólo para consultar; de eso depende
+cuánto conviene simplificar los exámenes (odontograma, periodontal) en este ancho.
+
+## Celular: detalles afinados (2026-12-12)
+
+Segunda pasada tras el "me gusta" de Julián (README, *Celular*):
+
+- La barra del pie es la pieza compartida `ui/barra-inferior`.
+- **Condiciones de los exámenes** (`CondicionesExam`: ROS, Physical, Intraoral…): cada condición apilada (nombre,
+  Negative / Positive y la descripción a todo el ancho), sin encabezado ni scroll de costado.
+- **Radiographic:** el buscador comparte el renglón con *Add Exam* sin cortarse.
+- Patient summary, Lab order, Prescription y Referral salen como cards por fila (vienen de `ui/data-table`).
+- Menús, drawers y confirmaciones abren como hoja desde abajo.
+
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app en tablet y celular (`accesibilidad.md`, 21 a 24). En Clinical Mode:
+
+- **Odontograma:** su `<main>` propio pasa a `role="presentation"`, como el de la grilla periodontal.
+- **Radiographic:** la tira de placas es un grupo de botones (`aria-pressed`), no un `listbox`. En pantallas táctiles
+  el tacho de cada placa queda a la vista: sólo aparecía con el mouse encima y con el dedo no se podía borrar.
+- **Add Procedure / Add Condition:** los cuadrados de alcance (tooth, surface, quadrant, arch) medían 23 px; con el
+  dedo su área es de 31 px.
+- **Barra clínica:** al abrir Chief Complaint, Triage, Allergy, Medications, Conditions o Referrals el foco entra al
+  panel y al cerrar vuelve al botón. Las respuestas de Chief Complaint, que tienen scroll, se alcanzan con Tab.
+- **Patient summary** (celular): la tira de *Select all* queda fuera de la lista.
+- **Treatment › Workflows:** el botón de cada paso ocupa todo el alto de la fila (36 px; medía 20) y muestra el foco.
+
+## Celular: orden visual (2026-12-12)
+
+Recorrido de Julián en su iPhone, con capturas. Detalle transversal en `figma/README.md`, *Orden visual*.
+
+- **Treatment plan, Unassigned:** el título se encimaba con *New treatment group*. Ahora *Move to* queda en el renglón
+  del título y los dos *New…* debajo, de a dos y del mismo ancho. El orden del DOM no cambia.
+- **Encabezado de Lab order, Prescription y Referral** (`EncabezadoFicha`): el PDF y el ⋮ suben al renglón del título;
+  debajo, quién y cuándo de a dos (rótulo gris arriba, valor abajo, sin línea divisoria) y el vencimiento a todo el
+  ancho. Antes cada parte caía en un renglón propio y con otra alineación.
+- **Patient summary:** Exams, Ref, Lab y Prescription en un renglón (columnas de ícono, de a cuatro).
+- **Buscadores** (procedimientos, medicación, laboratorio): suben como hoja (`ui/hoja-busqueda`).
+
+
+## Voice mode para el TV (2026-12-12)
+
+**Jira:** no hay historia (buscado en `CON` el 2026-12-12); avisado a Julián. red.dev no tiene nada equivalente, así
+que no hubo comparativo. Es un **prototipo navegable**: la voz está simulada, no hay reconocimiento real.
+
+**Para qué:** el odontólogo atiende con las manos ocupadas y el examen en un TV. Con la voz recorre los findings,
+cambia su estado y carga uno nuevo, en Radiographic, Extraoral e Intraoral. Julián eligió la propuesta A (controles
+chicos flotando sobre la imagen, tipografía chica) entre tres del tablero de diseño.
+
+**Dónde está:** `src/components/clinical/voz/` (`comandos.ts` interpreta, `useVoz.ts` aplica sobre los findings de la
+app, `ModoVoz.tsx` es la pantalla, `BotonVoz.tsx` la entrada). Se abre con el botón *Voice mode* de cada uno de los
+tres exámenes (desde tablet; en celular no aparece) o con `?voice=radiographic|intraoral|extraoral`. Sale con
+"Exit voice mode", el botón de arriba a la derecha o Escape, y queda en el examen que se estaba viendo.
+
+**Decisiones:**
+
+1. **Pantalla de 1920×1080 escalada al visor.** Todo se mide para un TV visto a distancia y se achica entero en
+   pantallas menores. Escala nueva, sólo de este modo: textos de 16 a 28 px, puntos de 40 px. No está en el design
+   system; queda propuesta hasta que Julián la apruebe (los colores, sombras y radios sí son los tokens de siempre).
+2. ~~Fondo negro sólo en Radiographic~~: desde el 2026-12-13 los tres van sobre el lienzo punteado (ver
+   *Radiographic a pantalla completa*).
+3. **Escucha siempre, sin frase de activación** (pedido de Julián, 2026-12-12: "que hable y sea automático"). Entrar
+   al modo ya es prender el micrófono. "Stop listening" lo pausa y "Start listening" lo reanuda; pausado no hace
+   nada más. Micrófono cercano: el modo no cambia de pantalla según quién hable.
+4. **Comandos en inglés**, como los textos de la app. Cada respuesta muestra qué se puede decir ahora.
+5. **Lo que se toca es lo de la app:** los findings son los del examen (`useFindingsPaciente`), no una copia. Lo
+   guardado por voz aparece en el examen al salir y viceversa.
+6. **Las reglas son las de la app:** sin encuentro activo no se agrega ni se cambia nada (mismo texto que el examen);
+   los estados que se pueden decir son las acciones manuales de `accionesCondicion`; el área y la condición de una
+   placa se validan con `motivoArea`; en un gráfico hace falta elegir una región antes (mismo texto).
+7. **Marcar un punto sin mouse:** "Add finding" abre una grilla de 8×5 ("F four") y después una de 3×3 dentro del
+   cuadro ("Five"). New Condition sigue los pasos del drawer (Area · Condition · Descriptors) en una tira.
+8. **Si hay varias condiciones posibles**, se numeran (hasta cuatro) y se elige con el número.
+9. **Los cambios de estado no piden confirmación**; se deshacen con "Undo", que dice qué deshizo. Lo que no es
+   una orden se deja pasar sin aviso (en la consulta se habla con el paciente); sólo avisa cuando el modo hizo una
+   pregunta (área, condición, cuadro) y la respuesta no sirve.
+10. **Regiones con número:** en los gráficos cada región lleva su número y se elige por nombre o por número.
+
+**Comandos:** Stop listening · Start listening · Exit voice mode · Help · Undo · Cancel · Radiographic / Intraoral /
+Extraoral. En la placa: Go to finding N · Next / Previous finding · Next / Previous image · Image N · Zoom in / out ·
+Fit · Add finding · Mark as treated · Monitor · Refer · Reactivate (y el resto de las acciones manuales). En los
+gráficos: Select / Deselect <región o número> · Clear · Add condition · Show / Hide findings. Al cargar: el área
+("Tooth 19", "Lower left", "Maxillary sinus"), la condición, los descriptores ("Red", "Bleeding absent") y Save.
+
+**Anomalías y pendientes:**
+
+1. El prototipo decía "Change status to in treatment"; en la app ese estado no se pone a mano (sale de aceptar un
+   Treatment Case, CON-2835). La demo usa "Mark as treated" y, si se pide In treatment, responde que no se puede.
+2. Usa el primer estudio de ejemplo: una placa subida en la sesión no se ve en este modo.
+3. No registra al profesional como colaborador del estudio, como sí hace el visor.
+4. Los procedimientos no se cargan por voz ("Procedures can’t be added by voice yet.") y borrar tampoco.
+5. ~~La barra de abajo (*Simulated voice*)~~: se sacó el 2026-12-13 (ver *Voice mode: micrófono real*).
+6. En un celular en vertical la pantalla queda muy chica: el modo es para TV, tablet o el teléfono acostado.
+
+**A validar con odontólogos:** si al escuchar siempre alguna frase de la charla con el paciente dispara una orden
+sin querer (las órdenes son frases exactas; un número suelto en un gráfico elige esa región); si la grilla en
+dos pasos alcanza para marcar con precisión; si los tamaños se leen a la distancia real del sillón al TV; y si
+cambiar un estado sin confirmación (con Undo) da confianza.
+
+## Voice mode en todos los exámenes (2026-12-13)
+
+**Jira:** sigue sin historia. Pedido de Julián (2026-12-13): "sería para todos los exámenes". Se suma a Radiographic,
+Extraoral e Intraoral lo que faltaba: **Vitals, ROS, Physical, Dental assessment y Periodontal**. Mismo esquema (A),
+misma voz simulada.
+
+**Dónde está:** cada examen nuevo es un *módulo* (`voz/modulos.ts`: su estado, qué hace cada orden, qué sugerir) con
+su pantalla al lado: `vozVitals.tsx`, `vozCondiciones.tsx` (ROS y Physical), `vozDental.tsx`, `vozPerio.tsx`.
+`voz/piezas.tsx` tiene lo que comparten las pantallas. El botón *Voice mode* está en los ocho exámenes y
+`?voice=` acepta los ocho (`vitals`, `ros`, `physical`, `extraoral`, `intraoral`, `dental`, `perio`, `radiographic`).
+Se pasa de uno a otro diciendo su nombre.
+
+**Decisiones:**
+
+1. **Cada pantalla es el examen, no una versión nueva:** las cards de Vitals con su medidor y su categoría; las
+   categorías y condiciones de ROS/Physical con su resultado; el Dental chart y el chart periodontal de la librería.
+2. **Las reglas de cada Save son las del examen.** Vitals valida con los rangos de `data/vitales` (mismos textos de
+   error), pide al menos una medición y se guarda sin encuentro. ROS/Physical dejan lo dicho *pendiente* (marcado en
+   la lista y contado arriba) hasta "Save", que pide encuentro y algo cambiado; una categoría entera o todas sólo en
+   Negative (CON-2305); una descripción sin resultado marca Positive. Dental y Periodontal: New Condition pide
+   encuentro y valida la condición contra el área y las piezas ausentes (`motivoCondicion`).
+3. **Vitals se dicta con el nombre de la medición:** "Blood pressure 128 over 84", "Temperature 98.6", "Weight 182
+   pounds", "Height 5 feet 9". La respuesta repite el valor con su categoría; la card recién dictada queda marcada.
+4. **ROS/Physical:** "Chest pain positive", "No palpitations", "Musculoskeletal negative", "All negative", "Note …"
+   (va a la última condición nombrada). Un nombre que no es una condición se deja pasar, como cualquier charla.
+5. **Dental assessment:** "Tooth 19", "Add tooth 20", "Teeth 3 to 6", "Upper arch", "Upper right" / "Quadrant 1",
+   "Mouth", "Next tooth", "Clear"; después "Add condition", la condición, descriptores y "Save".
+6. **Periodontal:** "New exam" abre el borrador (Save / Cancel, como en el examen). Se dice la pieza y después tres
+   profundidades por cara, **en el orden en que el chart las dibuja**; pasa sola de vestibular a palatino/lingual y a
+   la pieza que sigue. "Bleeding" (o "Bleeding 1 and 3") y "Mobility 2" van a la cara recién dictada. Al lado del
+   chart, la pieza actual en grande y el Summary del examen. Salir con el borrador abierto lo descarta.
+7. **El chart no se toca en este modo** (`inert`): lo elegido se dice. La barra y la cabecera de la librería (vistas,
+   resaltados) no se muestran.
+8. **"Undo"** deshace lo último dicho en cualquiera de los exámenes (una medición, un resultado, un guardado). Al
+   guardar o cambiar de examen periodontal ya no hay nada que deshacer.
+
+**Comandos nuevos:** Vitals · ROS · Physical · Dental assessment · Periodontal (y sus atajos "dental", "perio").
+Vitals: Blood pressure A over B · Heart rate / Pulse N · Respiration N · Temperature N · SpO2 / Oxygen N · Weight N
+pounds|kilos · Height A feet B | N centimeters · Note … · Clear · Save. ROS/Physical: <condición> positive|negative ·
+No <condición> · <categoría> negative · All negative · Note … · Clear · Save. Dental: lo del punto 5. Periodontal:
+New exam · Save · Cancel · Previous / Next / Latest exam · Maxillary / Mandibular · Tooth N · Next / Previous tooth ·
+Buccal / Palatal / Lingual · tres números · Bleeding [sitios] · No bleeding · Mobility N · Add condition.
+
+**Anomalías y pendientes:**
+
+1. La librería del odontograma no admite dos montadas: **con el modo voz abierto el examen de atrás no se dibuja**
+   (`ClinicalMode`). Lo tipeado sin guardar en ese examen (valores de Vitals, respuestas de ROS, un borrador
+   periodontal) se pierde al entrar al modo.
+2. Los findings de Vitals no existen (son registros de *Vital measures*); en ROS/Physical la lista ya es la
+   pantalla. "Show findings" queda en Extraoral, Intraoral, Dental assessment y Periodontal.
+3. Periodontal por voz carga profundidad, sangrado y movilidad. Margen gingival, furca, placa, KG y GT no se dictan
+   todavía. El chart entero entra en la pantalla pero queda chico: lo que se lee a distancia es la pieza actual.
+4. En Dental assessment no se eligen superficies por voz (la condición se guarda a nivel pieza o grupo) y no se
+   cambia el estado de un finding existente; tampoco se cargan procedimientos.
+5. La prueba `notifications.e2e.ts` ("Today acota la lista…") falla si se corre apenas pasada la medianoche: los
+   datos de ejemplo se arman con la hora. No es de esta tanda.
+
+**A validar con odontólogos:** el orden en que dictan las profundidades (acá, el del chart; hay quien dicta
+distal → mesial según el cuadrante); si prefieren avanzar solos de cara y de pieza o decirlo cada vez; si en ROS
+alcanza con decir la condición o hace falta recorrerlas por categoría ("Next category"); y si en Periodontal conviene
+ver el chart entero o sólo la cara que se está dictando, más grande.
+
+## Voice mode: micrófono real, sin barra de prueba (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "El start encounter y toda la barra de abajo no va porque sería hablado por voz."
+
+1. **Se sacó la barra *Simulated voice*** (campo para tipear, Say, Start encounter y el guion "Next"). En la pantalla
+   no queda ningún control de demo.
+2. **Escucha de verdad:** `voz/useMicrofono.ts` usa el reconocimiento del navegador (Web Speech API, `en-US`,
+   continuo). Lo que va oyendo se ve en vivo en el dock; cada frase entera se ejecuta. El navegador pide permiso de
+   micrófono la primera vez; si corta por silencio, se vuelve a prender solo.
+3. **Lo que no es una orden no queda escrito:** se ve mientras se habla y, si no era una orden, el dock vuelve a
+   "Listening…". Pausado, ni siquiera se muestra.
+4. **"Start encounter" (y "Resume encounter") se dicen.** Responde con el aviso del botón de la cabecera ("The
+   encounter has been updated to In progress."). Cuando una orden falla por falta de encuentro, la primera sugerencia
+   es "Start encounter". Vale de corrido: "Start encounter. Save".
+5. **Sin micrófono:** el dock dice "Microphone blocked · allow it in the browser" (permiso negado) o "Voice
+   recognition isn’t available in this browser" (Firefox, o sin red). No hay forma alternativa de operar el modo.
+6. **Pruebas automáticas:** `?typed` suma un campo para escribir lo dicho (sólo así; lo usan los e2e).
+
+**Anomalías y pendientes:**
+
+1. El reconocimiento es el dictado genérico del navegador, sin vocabulario dental: nombres largos de condiciones o
+   "SpO2" pueden salir mal transcriptos. Acepta "128/84", "98.6°" y "323" por "three two three".
+2. **Privacidad:** en Chrome el audio se manda a los servidores de Google para transcribirlo (en Safari, a Apple).
+   Sirve para el prototipo con datos de ejemplo; con pacientes reales hace falta un servicio de voz con acuerdo de
+   datos de salud. A decidir con el equipo antes de llevarlo a producción.
+3. Web Speech funciona en Chrome, Edge y Safari; no en Firefox. Hay que confirmar el navegador del TV.
+
+**A validar con odontólogos:** qué tan bien toma las órdenes con ruido de consultorio (turbina, aspiración) y con
+barbijo; y si molesta ver en el TV, mientras se habla, lo que se le dice al paciente.
+
+## Voice mode: sólo en Extraoral, Intraoral y Radiographic (2026-12-13)
+
+**Decisión de Julián (2026-12-13), al publicar:** "pondría solo en extra oral, intra oral, radiographic". El modo voz
+se publica en esos tres. Vitals, ROS, Physical, Dental assessment y Periodontal **quedan armados y apagados**: no
+muestran el botón, `?voice=` no los abre y nombrarlos por voz no cambia de examen.
+
+- La lista está en `EXAMENES_VOZ` (`voz/comandos.ts`); para prender otro se lo suma ahí. Lo de las secciones de
+  arriba sobre esos cinco exámenes describe lo que está armado, no lo que se ve hoy.
+- Con sólo estos tres, el examen de atrás se sigue dibujando mientras el modo está abierto (`VOZ_CON_ODONTOGRAMA`):
+  no se pierde lo tipeado sin guardar.
+- El micrófono real, "Start encounter" por voz y la pantalla sin barra de prueba sí se publican.
+
+## Voice mode: Radiographic a pantalla completa, sin fondo negro (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "en el radiographic no pongas fondo negro, que quede fondo blanco con puntos como
+los otros […] la idea es que en el radiographic la imagen en una tele ocupe toda la pantalla".
+
+1. **Mismo fondo que los otros exámenes:** el lienzo blanco punteado (`LIENZO_CHART`). Sólo se ve donde la placa no
+   llega.
+2. **La placa ocupa toda la pantalla:** se ajusta al alto o al ancho completos, lo que tope primero, **entera y sin
+   recortar** (una placa recortada esconde anatomía). Ya no reserva lugar para el dock ni para la lista: los
+   controles flotan encima.
+3. **Al marcar un punto ("Add finding")** la placa se achica hasta quedar por arriba del dock, para que la grilla se
+   vea completa; al terminar vuelve a pantalla completa.
+
+**Anomalías y pendientes:**
+
+1. La placa de ejemplo es 760×558 (más cuadrada que un TV 16:9): llena el alto y deja una franja punteada a cada
+   lado. Una panorámica real (≈2:1) llena el ancho y deja franjas arriba y abajo.
+2. El dock y la lista tapan parte de la placa: un finding en esa zona (el 7 del ejemplo) queda detrás hasta que se
+   lo nombra, que es cuando la placa se acerca y lo centra.
+
+**A validar con odontólogos:** si prefieren la placa entera (como está) o llenando toda la pantalla aunque se
+recorte un borde; y si el dock sobre la parte baja de la placa molesta para leer la zona mandibular.
+
+## Voice mode: armado con las piezas de la app (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** "los componentes deben ser los que usamos en toda la app; fijate que todo esté
+alineado, el rounded, todo".
+
+El modo voz tenía piezas dibujadas a mano y con medidas propias (paneles con radio de 14 px, chips, pines, una ficha
+del finding). Ahora **cada control es la pieza de la app, sin cambios, vista al 150 %** (`ESCALA_TV`, con `zoom`) para
+que se lea desde lejos: los radios, tipografías y espaciados son los del design system, sólo más grandes.
+
+| En el modo voz | Pieza de la app |
+| --- | --- |
+| Paneles que flotan (findings, dock, New Condition) | la receta de `ui/popover`: `rounded-lg`, anillo y sombra |
+| Barras de una línea (Voice mode · paciente, aviso de findings) | la caja de `BOTON_ICONO`: `rounded-md`, borde y `shadow-xs`, alto de botón |
+| Salir | `ui/button` secondary, lg |
+| Ficha del finding nombrado | `FindingCard`, la misma del panel Findings, sola: sin panel blanco alrededor (pedido de Julián, 2026-12-13) |
+| Puntos sobre la placa y números de la lista | `PinRx` (elegido: el mismo anillo azul del visor) |
+| Números de las regiones | la forma del pin (`PIN`, exportada de `RadiographyViewer`) |
+| Cuenta de findings | `Globo` ("Findings · 7") |
+| Fila elegida de la lista | `TARJETA_SELECCIONADA` |
+| Leyenda de regiones y sugerencias ("You can say") | `ui/chip` (azul = región elegida, neutro = el resto) |
+| Pasos de New Condition | `Insignia` de `ui/step-indicator` + `ROTULO_DATO` |
+| Opciones numeradas | `CHIP_OPCION` |
+| La placa | redondeada y con sombra, como en el visor (`rounded-lg`, `shadow-panel`) |
+
+**Alineación:** un solo margen para todo (24 px de la app, 36 en el TV); la lista de findings va debajo del botón de
+salir y con su mismo ancho; la ficha, debajo de la barra de arriba y al mismo borde; el dock, centrado.
+
+**Anomalías y pendientes:**
+
+1. **El micrófono del dock es la única pieza sin gemelo en la app** (círculo de color con el estado: azul escucha,
+   verde hecho, ámbar aviso). Usa tokens y el alto de un botón; si se aprueba, entra al design system al documentar.
+2. Las sugerencias del dock van en una línea: la que no entra, no se muestra (antes se cortaban a 2, 3 o 4 según el
+   largo de la respuesta).
+3. La leyenda de regiones ya no marca en verde la región que tiene un finding activo: eso se ve en el gráfico.
+4. Los cinco exámenes apagados (Vitals, ROS, Physical, Dental assessment, Periodontal) siguen con sus pantallas a
+   medida: al prenderlos hay que pasarlos por esta misma tabla.
+5. La grilla para marcar un punto (A1…H5 y 1–9) no tiene gemelo: es texto blanco sobre la placa.
+
+## Voice mode: micrófono que no arranca (2026-12-13)
+
+**Aviso de Julián (2026-12-13):** "cuando hablo no reconoce la voz ni nada". El dock quedaba en "Listening…" aunque el
+navegador no estuviera escuchando. No se pudo reproducir con voz real desde la sesión; se corrigieron las causas
+conocidas y ahora el dock dice por qué no escucha.
+
+1. **Si el reconocimiento no arranca en 4 s, se avisa.** "Microphone is off · allow it when the browser asks", con el
+   botón **Turn on microphone** (`ui/button`): algunos navegadores sólo prenden el micrófono desde un toque (pasa al
+   entrar por un link con `?voice=`). El botón también aparece con el permiso negado.
+2. **iPhone y iPad fuera de Safari** (Chrome, el navegador de una app): el reconocimiento figura pero nunca arranca.
+   El dock dice "Voice doesn’t work in this browser · open the page in Safari", también si ahí el navegador devuelve
+   un error.
+3. **Safari:** escucha de a una frase (`continuous` apagado) y se vuelve a prender sola; con `continuous` junta todo en
+   una frase que no cierra.
+4. **Frase que el navegador no cierra:** tras 1,5 s sin cambios se da por entera, se ejecuta y el reconocimiento se
+   reinicia.
+5. **Un aviso por causa:** permiso negado, dictado apagado en el dispositivo (`service-not-allowed`), sin micrófono
+   (`audio-capture`), sin servicio de voz (se reintenta) y navegador sin reconocimiento. Textos en `SIN_MIC`
+   (`ModoVoz.tsx`); estados en `useMicrofono.ts`.
+
+**Anomalías y pendientes:**
+
+1. **El botón Turn on microphone es el único control que se toca** en el modo, además de salir: es la salida cuando el
+   navegador exige un toque.
+2. **Probado en el Chrome de Julián (152, Mac) con audio real, el mismo día.** El permiso del micrófono ya estaba
+   concedido y el reconocimiento arranca. Con cuatro órdenes grabadas pasadas directo al reconocedor
+   (`start(track)` con un `MediaStreamTrackGenerator`, sin parlantes) Chrome devolvió las cuatro y la app las ejecutó:
+   "next image", "go to finding three", "zoom in", "previous image". En una corrida Chrome no cerró la primera frase y
+   la ejecutó el silencio de 1,5 s (decisión 4). Por los parlantes de la misma Mac llega cortado ("go to find…"): es el
+   eco, no sirve como prueba. **Falta la prueba con una persona hablando** (acento, órdenes en castellano: el
+   reconocedor está en `en-US`), Safari de iPad y el navegador del TV.
+3. Android sin probar: ahí `continuous` repite resultados y sin `continuous` suena un pitido en cada reinicio.
+4. Un TV con su navegador propio (Tizen, webOS) no trae reconocimiento de voz ni micrófono: el modo necesita una
+   computadora o tablet conectada al TV, o un servicio de voz propio.
+
+## Voice mode: voz con acento, barra de dictado y placas distintas (2026-12-13)
+
+**Avisos de Julián (2026-12-13):** probando en Chrome de la Mac y hablando en inglés, "no funciona bien". Después, con
+dos videos del dictado de Gemini y de ChatGPT: la barra con ese estilo, más sencilla y "sin esos atajos rápidos";
+mientras escucha, "el stroke del color de la app como pasando por todo el contenedor"; la radiografía "se ve cortada en
+los costados" y tiene que ocupar toda la pantalla; y "radiografías nuevas random de todas las cards".
+
+1. **Órdenes dichas con acento.** Reproducido en su Chrome con voces en castellano leyendo las órdenes en inglés: el
+   reconocedor (`en-US`) devuelve "next emoji", "swimming" o "go to finding tree" y antes no pasaba nada. Ahora:
+   - se piden cuatro versiones de lo oído (`maxAlternatives`) y se prueba cada una (`decir(texto, otras)` en `useVoz.ts`);
+     si la primera sólo da un aviso, antes se prueban las otras;
+   - `parecida()` (`comandos.ts`) lleva lo oído a la orden a la que se parece, escrita ("next images") o por sonido
+     ("next emoji" → "next image", "swimming" → "zoom in", "go to Indian tree" → "go to finding three"): sin vocales,
+     `d` y `t` iguales, igual si es corta y con una o dos letras de diferencia si es larga, nunca cambiando las dos
+     primeras. En Radiographic también valen "go to finding N" e "image N" del momento. Dictando un finding no se adivina;
+   - números mal oídos (`SUENA`): "tree" y "free" son 3, "to" es 2, "for" es 4…; también "finding number 3" y "go to image 2".
+2. **Aviso de lo que no se entendió.** Dos a cuatro palabras que no son una orden: "Didn’t catch “…” · say it again"
+   (tono de aviso). Más largo se toma como charla y no se muestra, como antes.
+3. **Barra de dictado** (reemplaza el dock de dos líneas): una píldora de una línea (`PANEL` con `rounded-full`), con el
+   micrófono, lo que se oye o "Listening…", una onda (`Onda`: puntos en reposo, barras mientras llegan palabras) y, a la
+   derecha, la respuesta con el color de su tono. **Sin sugerencias** ("You can say" y sus chips ya no se muestran;
+   `tips` sigue en `useVoz` por si vuelven). Mientras escucha, un trazo recorre el borde (`Trazo` + `voz-borde`).
+   **Trazo en degradé con resplandor** (pedido de Julián, 2026-12-13: "en degradé y con sombra del mismo color que la
+   línea", sumando "el color que tiene el Clinical Mode el botón"): la cola arranca en el celeste del botón Clinical
+   Mode (`tonal`: `info-line`), pasa por `dash-blue-glow` y termina en `dash-blue` en la punta. Son 30 `rect` SVG con
+   `pathLength`, uno dentro del otro, cada uno más corto y más azul (un `stroke` no admite degradé a lo largo del
+   recorrido). **Se desvanece en las dos puntas** (pedido de Julián, 2026-12-13: "que no corte tan brusco… más en
+   degradé al final y al principio"): cola larga (`COLA`) y frente más corto (`PUNTA`), sin extremo redondeado; una copia más gruesa y desenfocada detrás de la barra hace de sombra del mismo color. Con movimiento
+   reducido no hay trazo: queda un anillo `dash-blue` quieto.
+4. **Placas distintas, enteras y a 16:9.** Cada placa de ejemplo tiene su imagen (`src/assets/rx/<id>.jpg` y
+   `chicas/`): seis panorámicas, dos bitewing, tres periapicales, una cefalométrica y una oclusal. `ASPECTO` pasa de
+   760/558 a 16/9: el visor de la app y el modo voz muestran la placa entera, sin recortar los costados, y en un TV
+   16:9 el modo voz la muestra a pantalla completa. Los puntos de los findings de ejemplo se reubicaron sobre las
+   imágenes nuevas (`ExamLayout.tsx`). Se fue `assets/panoramic.ts` y el filtro por id.
+
+**Anomalías y pendientes:**
+
+1. **El visor se aparta del Figma** (4106:202592, marco 760×558 con la panorámica recortada): ahora es 16:9.
+2. **Las imágenes son sintéticas**, generadas con Magnific (cuenta de Julián, 13 imágenes): sirven de ejemplo, no son
+   radiografías de pacientes ni tienen valor clínico.
+3. **El parecido por sonido puede tomar charla corta por una orden** ("someone" → "zoom in", "the finding" → "add
+   finding", "next time" → "next image"). Se eligió porque sin palabra de activación no hay otra forma de tolerar el
+   acento con el reconocedor del navegador. A validar con odontólogos hablando durante una consulta real.
+4. **El aviso "Didn’t catch"** es texto nuevo en la app y muestra charla corta en la pantalla: espera el ok de Julián.
+5. La onda no mide el volumen del micrófono: se mueve cuando llegan palabras del reconocedor. Medirlo pide abrir el
+   micrófono por segunda vez, que en iPhone corta el reconocimiento.
+6. Sin probar con una persona: las voces de prueba son sintéticas (dos con acento ejecutaron la mayoría de las órdenes,
+   una tercera muy distorsionada casi ninguna). Mejor salida a futuro: reconocimiento en el dispositivo con frases
+   esperadas (`processLocally` + `phrases`, Chrome 140+ de escritorio; pide bajar un paquete de idioma) o un servicio
+   de voz propio.
+7. El build de una sola página (Artifact) ahora embebe 3,6 MB de placas.
+
+## Voice mode: ejemplo en estilo píldora (2026-12-13)
+
+**Pedido de Julián (2026-12-13):** con la captura de una barra flotante de un visor 3D (píldora blanca, un círculo
+oscuro a la izquierda, un tramo gris adentro): "fijate la barra blanca cómo está diseñada y si hacemos un ejemplo con
+ese estilo de todos los componentes". Es un **ejemplo** en la rama `claude/voice-mode-pildoras`; espera su ok.
+
+1. **Tres piezas** (`voz/piezas.tsx`): `PILDORA` (barra blanca `rounded-full`, 44 px, 4 px de aire, sombra), `BOLA`
+   (círculo de 36 px a la izquierda) y `TRAMO` (grupo gris `surface-muted` adentro). Lo que tiene más de una línea usa
+   `CAJA` (mismo blanco y sombra, radio de 22 px). Sólo tokens que ya existen.
+2. **Cabecera:** círculo `ink` con el micrófono, "Voice mode", el paciente y, en un tramo, el examen (en Radiographic,
+   con la fecha y "Image 1 of 3").
+3. **Salir:** píldora con la ✕ en un círculo gris. **Avisos** ("Findings · N · say…"): píldoras.
+4. **Lista de findings:** `CAJA`; cada fila es una píldora con su pin de 28 px y la elegida queda pintada entera.
+5. **Finding elegido:** deja de ser la `FindingCard` y pasa a una píldora de una línea (`PildoraFinding`): pin, área,
+   condición y, en un tramo, el estado (`Pill`) con la fecha.
+6. **New Condition:** una píldora de 56 px con el título en un tramo y los tres pasos al lado. **Opciones numeradas:**
+   píldoras con el número en un círculo `ink`.
+7. **Barra de dictado:** el micrófono pasa a 44 px y queda a 6 px del borde, como el círculo de la referencia.
+8. **Todo un poco más chico** (Julián, 2026-12-13: "haría todo un poco más chico"): `ESCALA_TV` baja de 1,5 a 1,3
+   (el texto de 13 px se ve a 17 px en un TV de 1080). `ALTO_DOCK` y `ARRIBA` se ajustan y el gráfico de regiones gana
+   el lugar que quedó. A validar a tres metros del TV: es el límite de lo que se lee cómodo.
+
+**Anomalías y pendientes:**
+
+1. **Se aparta de las piezas de la app** (decisión del 2026-12-13, "piezas de la app"): la barra, el panel y la
+   `FindingCard` dejan de ser los de la app. Si se aprueba, es un estilo propio del modo voz y hay que decidir si entra
+   al design system.
+2. La píldora del finding no muestra descriptores ni notas, que la `FindingCard` sí.
+3. Sólo Extraoral, Intraoral y Radiographic; los cinco exámenes apagados siguen con `PANEL` y `BARRA`.
+4. Ya pasaba antes: al marcar un finding, la lista tapa los cuadros H1 a H3 de la grilla.
+
+## Voice mode (ejemplo píldora): sin "Say Exit" ni "Voice mode", información a la izquierda (2026-12-14)
+
+**Pedido de Julián (2026-12-14):** "el Say to exit sacalo, está al pedo, el Voice mode también (sí dejá el nombre de la
+radiografía); en Intraoral y Extraoral usá el lado izquierdo para poner información, abajo que sólo quede la barra".
+
+1. **Se fue "Say “Exit voice mode”"** y, de la cabecera, el círculo del micrófono y "Voice mode". La cabecera queda con
+   el paciente y, en un tramo, el examen (en Radiographic: "Radiographic · fecha · Image N of M").
+2. **Información a la izquierda, en una columna** (`COLUMNA`): cabecera, regiones numeradas (`ListaRegiones`, reemplaza
+   los chips de debajo del gráfico), New Condition con los pasos apilados y las opciones numeradas adentro
+   (`PasosCondicion`, reemplaza `TiraCondicion`). En Radiographic, la misma columna lleva el finding elegido y New
+   Condition. A la derecha quedan los findings.
+3. **Abajo, sólo la barra de dictado.** `ALTO_DOCK` baja a 116. El gráfico ocupa desde la columna hasta el borde derecho
+   (o hasta la lista de findings, si está abierta) y gana alto: Intraoral crece, Extraoral queda algo más angosto.
+
+**Anomalías y pendientes:**
+
+1. **Salir sin botón:** se sale diciendo "Exit voice mode" o con Esc. Si el micrófono no anda (bloqueado, sin soporte,
+   sin red) no habría forma de salir en una tablet: **sólo en ese caso** la barra muestra una ✕ ("Exit voice mode").
+   Decisión propia, a confirmar con Julián.
+2. Se mantuvo el nombre del paciente en la cabecera: no lo nombró y es lo que dice de quién es lo que está en el TV.
+3. Sin el rótulo "Voice mode" nada en la pantalla dice cómo se sale: lo sabe quien lo usa. A validar con odontólogos.
+4. Con siete regiones, New Condition y cuatro opciones, la columna llega justo al alto de 1080: la lista de regiones
+   tiene scroll interno por si no entra.
+
+
+## Voice mode: sin blanco a los costados, ícono de salida y detalle en los números (2026-12-14)
+
+**Pedido de Julián (2026-12-14):** "se sigue viendo el espacio blanco en los costados y me gustaría que esté el ícono
+para salir, que sea igual al que está en el Clinical Mode" y "ponele los detalles de cada finding en los números, si no
+el profesional no ve a simple vista nada".
+
+1. **Sin blanco a los costados.** La placa sigue entera y a 16:9; lo que sobra del visor (una ventana que no es 16:9, o
+   la placa achicada mientras se marca un punto) ya no muestra el lienzo blanco: detrás va la misma placa, desenfocada
+   sobre negro. No se recorta la placa para llenar: en una radiografía el recorte saca anatomía.
+2. **Ícono de salida.** La cabecera arranca con un botón redondo con el `ChevronLeft` de "Exit Clinical Mode"
+   (`aria-label="Exit voice mode"`). Reemplaza la ✕ que aparecía en la barra sólo cuando el micrófono no andaba: ahora
+   la salida está siempre, también al toque. "Exit voice mode" y Esc siguen andando.
+3. **Detalle en los números.** Cada punto de la placa lleva su etiqueta: el área en negrita y la condición debajo. El
+   estado lo sigue diciendo el color del punto. Va hacia afuera de los dientes (arriba en el maxilar, abajo en la
+   mandíbula) y, si pisa otro punto u otra etiqueta, a un costado (`ladosDe`). La lista de la derecha suma la condición
+   debajo del área.
+4. Mientras se marca o se carga un finding nuevo (grilla, cuadro, New Condition) quedan sólo los números, para no tapar
+   la placa.
+
+**Anomalías y pendientes:**
+
+1. Las etiquetas tapan parte de la placa, justo al lado del hallazgo. Hoy no hay una orden para ocultarlas; si molesta
+   al leer la placa, la salida es un "Hide labels" (a proponer, no está hecho).
+2. `ladosDe` calcula con el tamaño máximo de la etiqueta: con muchos findings muy juntos puede no encontrar lugar libre
+   y deja la etiqueta en su lado preferido, aunque pise.
+3. Una etiqueta cerca del borde derecho queda debajo de la lista de findings, igual que ya pasaba con el punto.
+4. El fondo desenfocado sólo está en Radiographic: Intraoral y Extraoral siguen sobre el lienzo de puntos.
+
+## Procedimientos en celular: estado junto al nombre (2026-12-14)
+
+Pedido de Julián. Sin historia de Jira. La card de cada procedimiento (`TablaProcedimientos`, debajo de 768 px) lleva
+el estado y el del consentimiento en línea con el nombre, el ⋮ en el encabezado y los seis datos en dos renglones:
+Tooth, Surface, Location y Fee de a cuatro; Provider y Created date de a dos. Con los atajos de ícono (Complete,
+Imaging, Link) las acciones siguen en su renglón. Regla general en `figma/README.md` (Celular, 2026-12-14).
+
+## Voice mode: reconocimiento por sonido y detalle sólo del diente elegido (2026-12-14)
+
+Pedido de Julián: que entienda todo lo que dice, también con acento, y que en la placa el detalle no aparezca todo junto.
+
+**Cómo se midió.** 219 frases (órdenes, cuadros, números, áreas, regiones, condiciones y descriptores) leídas por voces
+del sistema, una nativa de control y una en castellano leyendo el inglés "como suena", y pasadas por el reconocedor de
+Chrome (`en-US`, 4 alternativas). Además, 208 frases de charla de consulta para contar falsos positivos. Es voz
+sintética: sirve para comparar antes y después, no reemplaza la prueba con la voz de un odontólogo.
+
+1. **Dos pasadas** (`decir` en `useVoz.ts`): primero todas las versiones de lo oído tal cual; recién después, por cómo
+   suena (`cual` en `comandos.ts`) contra lo que se puede decir en ese momento (`ordenesDe`). Si lo entendido por sonido
+   es un aviso ("This exam has 3 images."), se muestra ese aviso y no "Didn’t catch".
+2. **Clave de sonido** (`suena`): consonantes por familia y una "a" por grupo de vocales; distancia con cambios baratos
+   entre consonantes de la misma familia (b/p/f/v, k/g, s/x/j, m/n, l/r). Lo más cercano gana sólo si es único y entra en
+   el margen según el largo; claves de menos de 5 letras no se adivinan ("undo", "save" se tienen que oír tal cual).
+3. **Lo que el navegador escribe distinto y ahora se entiende** (medido): "previous email" → Previous image, "next
+   emoji" → Next image, "mixed finding" → Next finding, "swimming" → Zoom in, "extraordinary"/"extra oral" → Extraoral,
+   "intro oral" → Intraoral.
+4. **"Tooth N" llega como número**, también con voz nativa: "tooth nineteen" → "219", "2:19", "2019"; "tooth three" →
+   "23". En el paso Area y en la placa se toma como el diente N. "Tuesday" es "tooth eight".
+5. **El paso Area contesta el área que entendió** ("Tooth 19 · which condition?"), para que un diente mal oído se vea
+   antes de seguir. Antes de decir la condición se corrige diciendo el área otra vez ("Tooth 18") o con "Back"; no
+   hace falta cancelar y marcar de nuevo.
+6. **Condiciones por palabras enteras**: "no" ya no elige "No Findings" ni "tooth" una condición que lo contiene a
+   medias; con menos de 4 letras tiene que ser el nombre entero.
+7. **Cuadros de la grilla**: se acepta la letra escrita como suena ("see two" → C2). Lo ambiguo no se adivina: "before"
+   salió por D4 y E4, y "83" por A3 y D3.
+8. **Placa: al inicio, sólo los números.** El detalle aparece al elegir un finding ("Tooth 30", "Go to finding 3",
+   "Next finding" o el lugar, "Maxillary sinus"): quedan sólo los números de ese diente, cada uno con todo lo de su card
+   (estado, fecha, lugar, condición y descriptores; `DetalleFinding`). "Show all" o "Fit image" vuelve al inicio. Reemplaza
+   el punto 3 de la sección anterior (detalle en todos los números) y la píldora del finding elegido de la izquierda.
+9. **`?voicelog`** (como `?typed`, sólo para ajustar): guarda en `localStorage['voz-log']` lo oído con sus alternativas,
+   lo entendido, el examen y el paso (últimas 500). Sin el parámetro no se guarda nada.
+
+**Resultado** (entendidas, antes → ahora): órdenes fijas con acento 11 → 19 de 27 (nativa 22 → 25); findings con acento
+2 → 7 de 11; cambios de estado 1 → 6 de 9; áreas con acento 6 → 19 de 31 y nativa 0 → 23 de 28; cuadros nativa
+27 → 31–38 de 40 y con acento 3 → 8 de 40; descriptores 19 → 27 de 44; condiciones 3 → 10 de 31. Falsos positivos sobre
+208 frases de charla: 0 en órdenes, regiones, cuadros y áreas.
+
+**Anomalías y pendientes.**
+
+- Los cuadros por letra son lo más flojo: B, C, D, E y G riman y el navegador las cruza (una voz nativa diciendo "E1"
+  dio "A1" como mejor opción). Dicho por número ("Square 12") la voz nativa acertó 37 de 38 en la primera opción.
+  Numerar los cuadros es un cambio de la grilla: propuesto a Julián, sin implementar.
+- Palabras sueltas muy cortas ("red", "save", "nine") a veces no llegan al reconocedor en la medición; puede ser de los
+  audios sintéticos. A validar con voz real.
+- Términos clínicos largos con acento ("periodontitis", "subgingival") siguen sin entenderse: el navegador escribe
+  cualquier cosa. La salida es darle el vocabulario al reconocedor (`phrases`, disponible en Chrome 152 sólo con el
+  reconocimiento en el dispositivo), a evaluar aparte.
+- Un número suelto con dos lecturas ("2:30" es "tooth thirty" y también salió por "tooth eight" con acento) se toma por
+  la más probable; el paso Area lo muestra y se corrige diciéndolo de nuevo (punto 5).
+
+## Voice mode: escucha sin huecos (2026-12-14)
+
+Aviso de Julián tras #394: "no escucha bien lo que digo o no lo interpreta bien". No había registro de su voz
+(`?voicelog` sin usar), así que se probó una sesión continua: 18 órdenes seguidas, con pausas de 1 a 20 s, pasadas como
+audio al micrófono de la app en Chrome, con una voz nativa y con una en castellano leyendo el inglés.
+
+**Lo que se encontró.**
+
+- Con voz nativa se entendieron las 18. El problema es de acento, no del flujo.
+- Con acento, Chrome muestra lo que va oyendo pero a veces **no cierra la frase**: no llega el resultado final y la
+  descarta cuando empieza la siguiente. La app esperaba 1,5 s y **cortaba el micrófono** (`abort`) para tomarla: se
+  perdía lo que se decía mientras volvía a prender (0,3 a 1 s) y, si ya venía la orden siguiente, también esa.
+- Cuando el navegador corta solo tras un silencio largo, la app tardaba 0,3 s en volver a prender (1 s con la pestaña en
+  segundo plano).
+
+**Qué cambia** (`voz/useMicrofono.ts`).
+
+1. **La frase que no cierra se toma sin cortar el micrófono.** Tras 1,5 s sin novedades se da por entera y el
+   reconocedor sigue escuchando.
+2. **Sin órdenes repetidas.** Si de una frase abierta ya se ejecutó algo (`dado`), lo que llegue después de esa misma
+   frase sólo cuenta por lo que agrega: "next image" tomada y después "next image zoom in" ejecuta sólo "zoom in"; si
+   llega cerrada igual o corregida ("Next email."), no se repite. Si no se había entendido, la versión cerrada se prueba
+   entera con sus alternativas.
+3. **Vuelve a prender en el acto** cuando el navegador corta; sólo espera tras un error, o 0,3 s si se cortó apenas
+   prendió (para no entrar en bucle).
+
+**Pendiente.** Lo que el navegador oye mal con acento no se arregla desde acá: se ajustó todo lo que se puede después del
+reconocedor. Las salidas reales son del lado del reconocimiento: darle el vocabulario al reconocedor (`phrases`, que en
+Chrome pide el reconocimiento en el dispositivo y bajar su modelo), aceptar órdenes en castellano con el reconocedor en
+castellano, o un servicio de reconocimiento propio. Propuestas a Julián, sin implementar.
+
+## Voice mode: lo que mostró el video de Julián (2026-12-14)
+
+Julián grabó la pantalla (17 s, sin audio): en Intraoral, con *Soft palate* elegido, dijo "Add finding"; el navegador
+escribió "at finding" y la app contestó *Findings hidden*. Después, en Radiographic, "add finding" se entendió pero el
+aviso salió cortado: *You cannot perform actions without an active en…*
+
+- **"Add finding" vale en cualquier examen.** En los gráficos sólo existía "Add condition"; "Add finding", "New finding"
+  y "New condition" abren lo mismo que ese examen carga (`AGREGAR`, en `useVoz.ts`).
+- **"at finding" es "add finding".** Con acento castellano el navegador lo escribe así (también las dos voces de
+  prueba), por eso va como otra forma de la orden, no por sonido: por sonido "hide finding" y "add finding" dan la misma
+  clave, y de ahí salió *Findings hidden*. "Hide finding" y "Show finding" en singular también valen tal cual; lo que
+  queda igual de cerca de las dos no se adivina y se avisa *Didn’t catch…*.
+- **Una frase con dos órdenes** ("Select right forehead. At finding"): si la primera se entendía tal cual, la segunda no
+  llegaba a probarse por sonido. Ahora cada orden de la frase se prueba tal cual y después por sonido.
+- **Sin encuentro, la barra dice cómo seguir:** *No active encounter · say “Start encounter”*. El texto de la app
+  (*You cannot perform actions without an active encounter.*) no entraba y no decía la salida; el de los botones y el
+  módulo dental no cambian.
+- **La barra se ensancha** (640 → 800 px) cuando la respuesta pasa de 40 letras, y la respuesta ocupa hasta el 72 %:
+  ningún aviso de hoy queda cortado.
+
+Pendiente de validar con su voz: correr una sesión con `&voicelog=1` para ver qué más escribe el navegador.
+
+## Radiographic: tipo de imagen (2026-12-14)
+
+Pedido de Julián: al subir una imagen, poder decir qué es, con los tipos que existen para no tener que escribir y la
+opción de escribirlo; y que la placa lo diga. No está en red.dev ni en CON-1657 / CON-1658 (su subida sólo pide el
+archivo): es un agregado nuestro.
+
+- **Los tipos que se ofrecen** (`TIPOS_RX`, en `data/clinical-mode.ts`): *Panoramic, Bitewing, Periapical, Occlusal, Full
+  mouth series, Cephalometric, CBCT*. Son las radiografías dentales de uso corriente, intraorales y extraorales, con el
+  nombre de sus códigos CDT (D0330, D0270–D0277, D0220, D0240, D0210, D0340, D0367).
+- **Subida** (`RadiographyUpload`): cada archivo de la lista suma el campo *Image type* (`TextField`, hasta 40 letras) y,
+  debajo, los siete tipos como `CHIP_OPCION`. Tocar uno llena el campo (y volver a tocarlo lo vacía); escribir otra cosa
+  vale igual. Es opcional: sin tipo, la imagen se guarda como hasta ahora y no lleva rótulo.
+- **Dato:** `PlacaRx.clase` (`tipo` ya era el formato del archivo). Las placas de muestra lo traen (`CLASES`), según lo
+  que es cada imagen.
+- **Dónde se lee** (`RotuloPlaca`, el mismo recuadro de la fecha de la grilla): arriba a la izquierda de la placa en el
+  visor, fijo aunque se haga zoom; abajo a la izquierda de cada miniatura (y en su `aria-label`: "Image 2, Bitewing");
+  en la card del estudio, el de su primera imagen; y en la cabecera del voice mode ("… Image 2 of 3 · Bitewing").
+- **Pendiente, a proponer:** cambiar el tipo de una imagen ya subida (hoy sólo se elige al subirla) y buscar estudios
+  por tipo en la grilla.

@@ -6,7 +6,7 @@ import { NoteCell, ProblemList, ToothCell } from './ProblemList'
 import { escribir, esperar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/ProblemList',
+  title: 'Modules/Clinical/ProblemList',
   component: ProblemList,
   parameters: {
     layout: 'padded',
@@ -14,11 +14,11 @@ const meta = {
       story: { inline: false, iframeHeight: 560 },
       description: {
         component: [
-          "La tabla del Overview de Clinical Mode, con las pestañas **Problem List** y **Procedures** como en red.dev, sobre la tabla estándar (Elements / Tables).",
+          "La tabla del Overview de Clinical Mode, con las pestañas **Problem List** y **Procedures** como en red.dev, sobre la tabla estándar (Components / Text and data display / Tables).",
           "",
-          "**Barra:** el buscador primero y después el filtro de estado (Elements / Filter): Active por defecto en Problem List, All en Procedures. Cambiar un estado desde el menú de la fila se puede deshacer.",
+          "**Barra:** el buscador primero y después el filtro de estado (Components / Forms and input / Filter): Active por defecto en Problem List, All en Procedures. Cambiar un estado desde el menú de la fila se puede deshacer.",
           "",
-          "**Detalle de fila** (2026-10-08): clic en una fila la despliega como en el Ledger, con *Expand all / Collapse all*, y muestra lo que cuelga del registro: caso, visitas y turno, órdenes de laboratorio, derivaciones, hallazgos y consentimiento (Components / Clinical / RecordDetail). Un link a un registro de la otra pestaña cambia de pestaña y lo abre.",
+          "**Detalle de fila** (2026-10-08): clic en una fila la despliega como en el Ledger, con *Expand all / Collapse all*, y muestra lo que cuelga del registro: caso, visitas y turno, órdenes de laboratorio, derivaciones, hallazgos y consentimiento (Modules / Clinical / RecordDetail). Un link a un registro de la otra pestaña cambia de pestaña y lo abre.",
           "",
           "**Probalo:** en *Playground* cambiá de pestaña, buscá, filtrá y abrí una fila.",
         ].join('\n'),
@@ -67,12 +67,12 @@ export const JumpToFinding: Story = {
 /* Búsqueda sin resultados: estado vacío "No problems found". */
 export const NoResults: Story = { play: secuencia(escribir(/search/i, 'zzzz'), esperar(/no problems found/i)) }
 
-/* El menú de una fila activa: Edit, los cambios de estado (los que cierran en rojo) y Delete. */
+/* El ⋮ de una condición activa: Edit │ Monitor · Refer · Clinic declined │ los resultados │ Delete (accionesCondicion). */
 export const RowMenu: Story = {
   play: async (c) => {
     const [primera] = await within(c.canvasElement).findAllByRole('button', { name: /actions for abscess/i })
     await userEvent.click(primera)
-    await esperar(/start monitoring/i)(c)
+    await esperar(/Patient declined/)(c)
   },
 }
 
@@ -90,7 +90,7 @@ export const Parts: Story = {
   ),
 }
 
-/* El filtro de estado (Elements / Filter) abierto: Active por defecto, con la cantidad y el color de cada estado. */
+/* El filtro de estado (Components / Forms and input / Filter) abierto: Active por defecto, con la cantidad y el color de cada estado. */
 export const StatusFilterOpen: Story = {
   play: async (c) => {
     await userEvent.click(await within(c.canvasElement).findByRole('button', { name: /filter problems by status/i }))
@@ -108,7 +108,7 @@ export const States: Story = {
           <tr><td className="font-semibold">Default</td><td>Problem List con el filtro en Active.</td><td>Playground</td></tr>
           <tr><td className="font-semibold">Procedures</td><td>La otra pestaña, con el filtro en All.</td><td>Procedures</td></tr>
           <tr><td className="font-semibold">Empty</td><td>Búsqueda o filtro sin resultados: No problems found.</td><td>No Results</td></tr>
-          <tr><td className="font-semibold">Row menu</td><td>Edit, los cambios de estado (los que cierran, en rojo) y Delete.</td><td>Row Menu</td></tr>
+          <tr><td className="font-semibold">Row menu</td><td>Condition: Edit │ Reactivate · Monitor · Refer · Clinic declined │ Treated · Treated externally · No treatment needed · Patient declined │ Delete (sólo Delete en rojo; Treated gris sin un procedimiento Completed). Procedure: la botonera de Procedure actions.</td><td>Row Menu</td></tr>
           <tr><td className="font-semibold">Expanded row</td><td>Clic en la fila: el detalle (RecordDetail) y, arriba, Collapse all / Expand all.</td><td>Expanded Row</td></tr>
           <tr><td className="font-semibold">Jump</td><td>Un link a un registro de la otra pestaña: cambia de pestaña, ajusta el filtro y abre esa fila.</td><td>Jump To Finding</td></tr>
         </Tabla>
@@ -128,7 +128,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Text</td><td>12px, para que entre a 1440 sin scroll.</td></tr>
           <tr><td className="font-semibold">Note and tooth</td><td>NoteCell muestra la nota en un tooltip; ToothCell la pieza o un guion.</td></tr>
           <tr><td className="font-semibold">Columns</td><td>Date 72 · Location 80 · Tooth 44 · Surface 56 · Exam 84 · Provider 88 · Note 36 · Status 104; Condition / Procedure se estira. Con el chevron del detalle las dos pestañas entran a 1440 sin scroll.</td></tr>
-          <tr><td className="font-semibold">Row detail</td><td>Ver Components / Clinical / RecordDetail → Specs.</td></tr>
+          <tr><td className="font-semibold">Row detail</td><td>Ver Modules / Clinical / RecordDetail → Specs.</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>

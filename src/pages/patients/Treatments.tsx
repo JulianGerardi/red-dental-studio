@@ -4,8 +4,9 @@ import { cn } from '@/lib/utils'
 import { PageTitle } from '@/components/ui/page-title'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 3768:803852 (poblado) y 3769:808875 (vacío).
    Sección "Patient Profile — Treatment Plan & Documents". */
@@ -56,14 +57,14 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
           <span className="block truncate text-[13px] font-bold text-ink">{plan.patient}</span>
           <span className="block text-[11px] text-ink-muted">Patient</span>
         </span>
-        <span className={cn('shrink-0 rounded-full border px-2.5 py-[2px] text-[11px] font-semibold', BADGE[plan.estado])}>
+        <Pill className={cn('shrink-0', BADGE[plan.estado])}>
           {plan.estado}
-        </span>
+        </Pill>
       </header>
 
       <div className="bg-surface-subtle px-4 py-3">
         <p className="text-[11px] font-medium text-ink-muted">{plan.code}</p>
-        <button className="mt-1 text-[13px] font-bold text-dash-blue hover:underline">
+        <button className="mt-1 text-[13px] font-bold text-dash-blue hover:underline pointer-coarse:-mt-1 pointer-coarse:-mb-2 pointer-coarse:py-2">
           {plan.name}
         </button>
         <div className="mt-2.5 h-[3px] w-full rounded-full bg-line">
@@ -72,20 +73,20 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
             style={{ width: `${plan.progress}%`, backgroundColor: rojo ? '#ef4444' : '#28c563' }}
           />
         </div>
-        <p className="mt-1.5 text-[11px] text-ink-faint">{plan.note}</p>
+        <p className="mt-1.5 text-[11px] text-ink-muted">{plan.note}</p>
       </div>
 
       <footer className="flex items-center gap-8 px-4 py-3">
         <span className="leading-tight">
           <span className="block text-[11px] text-ink-muted">Created on</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-            <Calendar className="size-3.5 text-dash-blue" /> {plan.createdOn}
+            <Calendar className={ICONO_DATO} /> {plan.createdOn}
           </span>
         </span>
         <span className="leading-tight">
           <span className="block text-[11px] text-ink-muted">Total amount</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-            <DollarSign className="size-3.5 text-dash-blue" /> {plan.total}
+            <DollarSign className={ICONO_DATO} /> {plan.total}
           </span>
         </span>
       </footer>
@@ -119,7 +120,7 @@ export default function Treatments() {
                 <Circle className="size-4 fill-dash-blue text-dash-blue" />
               </span>
               <p className="mt-3 text-[15px] font-bold text-ink">No accepted treatment plans</p>
-              <p className="mt-1 max-w-[280px] text-center text-xs text-ink-faint">
+              <p className="mt-1 max-w-[280px] text-center text-xs text-ink-muted">
                 This patient doesn&apos;t have any accepted treatment plans yet.
               </p>
             </div>
@@ -127,7 +128,7 @@ export default function Treatments() {
             /* Todos los planes a la vista; desde lg la lista llena el alto que deja el menú y scrollea adentro
                (patient-dashboard.md, 2026-10-25). El absolute saca la lista del cálculo del alto de la fila: lo manda el menú. */
             <div className="mt-4 lg:relative lg:min-h-[320px] lg:flex-1">
-              <div tabIndex={0} aria-label="Treatment plans" role="region" className="-m-1 grid gap-5 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue lg:absolute lg:inset-0 lg:m-0 lg:grid-cols-2 lg:auto-rows-max lg:content-start lg:p-1">
+              <div tabIndex={0} aria-label="Treatment plans" role="region" className="-m-1 grid gap-5 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:grid-cols-2 lg:absolute lg:inset-0 lg:m-0 lg:grid-cols-2 lg:auto-rows-max lg:content-start lg:p-1">
                 {PLANS.map((p, i) => <TreatmentCard key={i} plan={p} />)}
                 <div aria-hidden className="pointer-events-none sticky bottom-0 -mt-10 hidden h-10 bg-gradient-to-t from-page-background to-transparent lg:col-span-2 lg:block" />
               </div>

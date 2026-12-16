@@ -1,13 +1,17 @@
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { buttonClasses } from '@/components/ui/button'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Drawer, DrawerSection, useEnDrawer, type DrawerSize } from '@/components/ui/drawer'
-import { ChevronDown, Calendar, Check, Search, X } from 'lucide-react'
+import { ChevronDown, Check, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Chip, type ChipTone } from '@/components/ui/chip'
-import { DatePicker, formatMDY } from '@/components/ui/date-picker'
+import { DatePicker, PartesFecha, formatMDY } from '@/components/ui/date-picker'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { CountryFlag } from '@/components/ui/country-flag'
 import { OPCIONES_CODIGO, paisDe } from '@/data/paises'
+import { ConMotivo } from '@/components/ui/tooltip'
+import { HojaBusqueda } from '@/components/ui/hoja-busqueda'
+import { useMedia } from '@/lib/media'
 
 /* Primitivos de los formularios de Patients (Figma 3640:73356 y hermanos).
    Campo = label 12px + control de 36px, alto total 56 con gap.
@@ -40,7 +44,7 @@ export function FieldHint({ children }: { children?: React.ReactNode }) {
    deshabilitado gris. Lo usan todos los campos de este archivo. */
 export const control = (error?: string) =>
   cn(
-    'w-full rounded-md border bg-surface text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none',
+    'w-full rounded-md border bg-surface text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none',
     'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-faint disabled:shadow-none',
     error ? 'border-field-error focus:border-field-error' : 'focus:border-dash-blue border-line',
   )
@@ -48,9 +52,14 @@ export const control = (error?: string) =>
 const pie = (error?: string, hint?: React.ReactNode) => (error ? <FieldError>{error}</FieldError> : <FieldHint>{hint}</FieldHint>)
 
 export function TextField({
-  label, placeholder, required, className, value, onChange, error, hint, disabled, hideLabel, numero,
+  label, placeholder, required, className, value, onChange, error, hint, disabled, hideLabel, numero, clave, autoComplete, teclado,
 }: {
   label: string
+  /** Teclado en pantalla de la tablet: sólo cambia qué teclas ofrece, no valida (README, Tablet táctil, 2026-12-11). */
+  teclado?: 'email' | 'tel' | 'numeric' | 'decimal'
+  /** Contraseña: el texto se tapa (My profile, profile.md). */
+  clave?: boolean
+  autoComplete?: string
   /** Un importe o un porcentaje en una tabla: alineado a la derecha, con cifras del mismo ancho. */
   numero?: boolean
   /** Rótulo sólo para lectores de pantalla: el campo va en una celda de tabla con su encabezado arriba. */
@@ -70,6 +79,10 @@ export function TextField({
     <label className={cn('flex flex-col gap-2', className)}>
       {hideLabel ? <span className="sr-only">{label}</span> : <FieldLabel required={required}>{label}</FieldLabel>}
       <input
+        type={clave ? 'password' : undefined}
+        autoComplete={autoComplete}
+        inputMode={teclado ?? (numero ? 'decimal' : undefined)}
+        {...(teclado === 'email' && { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false })}
         aria-invalid={!!error || undefined}
         placeholder={placeholder}
         disabled={disabled}
@@ -200,7 +213,7 @@ export function SelectField({
             control(error),
             'flex h-9 items-center justify-between gap-2 px-3 transition-colors',
             open && !error && 'border-dash-blue',
-            value ? 'text-ink' : 'text-ink-faint',
+            value ? 'text-ink' : 'text-ink-muted',
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -210,7 +223,7 @@ export function SelectField({
           <ChevronDown className={cn('size-4 shrink-0 text-ink transition-transform', open && 'rotate-180')} />
         </button>
         {open && (
-          <div className={cn('motion-safe:animate-[loc-in_120ms_ease-out] absolute left-0 z-30 flex w-full flex-col overflow-hidden rounded-md border border-line bg-surface shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
+          <div className={cn('motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute left-0 z-30 flex w-full flex-col overflow-hidden rounded-md border border-line bg-surface shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
             {buscable && (
               <div className="border-b border-line p-1.5">
                 <div className="relative">
@@ -222,7 +235,7 @@ export function SelectField({
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && items[0]) { e.preventDefault(); setValue(items[0]); setOpen(false) } }}
-                    className="h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[13px] placeholder:text-ink-faint focus:border-dash-blue focus:outline-none"
+                    className="h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[13px] placeholder:text-ink-muted focus:border-dash-blue focus:outline-none"
                   />
                 </div>
               </div>
@@ -300,13 +313,12 @@ export function DateField({
             onClick={() => setValue(new Date(1990, 0, 1))}
             aria-invalid={!!error || undefined}
             className={cn(
-              'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-faint',
-              'shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] focus:outline-none',
+              'flex h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-[13px] text-ink-muted [&_svg]:size-4 [&_svg]:shrink-0',
+              'shadow-xs focus:outline-none',
               error ? 'border-field-error' : 'focus:border-dash-blue border-line',
             )}
           >
-            <Calendar className="size-4 shrink-0" />
-            {placeholder}
+            <PartesFecha texto={placeholder} />
           </button>
         </div>
       )}
@@ -352,16 +364,16 @@ export function OptionCheckbox({
         onChange?.(!on)
       }}
       className={cn(
-        'flex w-full items-start gap-2.5 rounded-lg border bg-surface p-3 text-left transition-colors',
-        'focus-visible:border-dash-blue focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+        'flex w-full items-start gap-2.5 rounded-lg p-3 text-left transition-colors',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-40',
+        on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
         className,
       )}
     >
       <span
         className={cn(
-          'mt-px flex size-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors',
-          on ? 'bg-dash-blue border-dash-blue' : 'border-ink-faint bg-surface',
+          'mt-px flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+          on ? 'bg-dash-blue border-dash-blue' : 'border-line-strong bg-surface',
         )}
       >
         {on && <Check className="size-3 text-white" strokeWidth={3} />}
@@ -413,7 +425,7 @@ export function CollapsibleFields({
         aria-expanded={abierto}
         aria-controls={id}
         onClick={() => setAbierto((v) => !v)}
-        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue"
+        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue"
       >
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block text-[13px] font-semibold text-ink">
@@ -455,18 +467,35 @@ export function SearchField({
 }) {
   const [abierto, setAbierto] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const sugerencias = value.trim()
+  /* Celular: las sugerencias suben como hoja (ui/hoja-busqueda); con una opción ya elegida, la hoja las muestra todas. */
+  const movil = useMedia('(max-width: 767px)')
+  const sugerencias = value.trim() && !(movil && options.includes(value))
     ? options.filter((o) => o.toLowerCase().includes(value.trim().toLowerCase()) && o !== value)
     : options
+  const vacio = !!emptyText && !!value.trim() && sugerencias.length === 0 && !options.includes(value)
+  const lista = sugerencias.map((o) => {
+    const sub = subtext?.(o)
+    return (
+      <button
+        key={o}
+        type="button"
+        onClick={() => { onChange?.(o); setAbierto(false) }}
+        className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-surface-muted"
+      >
+        <span className="text-[13px]">{o}</span>
+        {sub && <span className="text-[11px] text-ink-muted">{sub}</span>}
+      </button>
+    )
+  })
 
   useEffect(() => {
-    if (!abierto) return
+    if (!abierto || movil) return
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [abierto])
+  }, [abierto, movil])
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -479,7 +508,8 @@ export function SearchField({
           aria-invalid={!!error || undefined}
           disabled={disabled}
           onChange={(e) => { onChange?.(e.target.value); setAbierto(true) }}
-          onFocus={() => setAbierto(true)}
+          onFocus={() => !movil && setAbierto(true)}
+          onClick={() => movil && setAbierto(true)}
           className={cn(control(error), 'h-9 pl-9', clearable && value ? 'pr-9' : 'pr-3')}
         />
         {clearable && value && !disabled && (
@@ -487,33 +517,26 @@ export function SearchField({
             type="button"
             aria-label={`Clear ${label}`}
             onClick={() => { onChange?.(''); setAbierto(false) }}
-            className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
+            className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-dash-blue"
           >
             <X className="size-4" />
           </button>
         )}
-        {abierto && emptyText && value.trim() && sugerencias.length === 0 && !options.includes(value) && (
+        {abierto && vacio && !movil && (
           <div role="status" className="absolute top-[calc(100%+4px)] left-0 z-30 w-full rounded-md border border-line bg-surface px-3 py-8 text-center text-[13px] text-ink shadow-lg">
             {emptyText}
           </div>
         )}
-        {abierto && sugerencias.length > 0 && (
-          <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-30 max-h-60 w-full overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
-            {sugerencias.map((o) => {
-              const sub = subtext?.(o)
-              return (
-                <button
-                  key={o}
-                  type="button"
-                  onClick={() => { onChange?.(o); setAbierto(false) }}
-                  className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-surface-muted"
-                >
-                  <span className="text-[13px]">{o}</span>
-                  {sub && <span className="text-[11px] text-ink-muted">{sub}</span>}
-                </button>
-              )
-            })}
+        {abierto && sugerencias.length > 0 && !movil && (
+          <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 max-h-60 w-full overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
+            {lista}
           </div>
+        )}
+        {movil && (
+          <HojaBusqueda abierta={abierto} onCerrar={() => setAbierto(false)} titulo={label} value={value} onChange={(v) => onChange?.(v)} placeholder={placeholder}>
+            {sugerencias.length > 0 && <div className="rounded-md border border-line bg-surface py-1">{lista}</div>}
+            {vacio && <p role="status" className="px-3 py-8 text-center text-[13px] text-ink">{emptyText}</p>}
+          </HojaBusqueda>
         )}
       </div>
       {pie(error, hint)}
@@ -600,16 +623,17 @@ export function PersonSearchField({
   const q = normalizar(value.trim())
   const sugerencias = !elegida && q ? personas.filter((p) => normalizar(textoDe(p)).includes(q)) : []
   const visible = abierto && sugerencias.length > 0
+  const movil = useMedia('(max-width: 767px)')
   const arriba = useHaciaArriba(ref, visible, Math.min(sugerencias.length * 64 + 8, 288) + 4)
 
   useEffect(() => {
-    if (!abierto) return
+    if (!abierto || movil) return
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [abierto])
+  }, [abierto, movil])
 
   const elegir = (v: string) => { onChange?.(v); setAbierto(false) }
   const teclas = (e: React.KeyboardEvent) => {
@@ -626,12 +650,33 @@ export function PersonSearchField({
     }
   }
 
+  const filas = (
+    <>
+    {sugerencias.map((v, i) => (
+      <button
+        key={v}
+        id={`${listaId}-${i}`}
+        type="button"
+        role="option"
+        aria-selected={i === activa}
+        tabIndex={-1}
+        onMouseDown={(e) => e.preventDefault()}
+        onMouseEnter={() => setActiva(i)}
+        onClick={() => elegir(v)}
+        className={cn('flex items-center gap-3 rounded-md p-2 text-left', i === activa ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
+      >
+        <PersonaFila nombre={nombreDe(v)} subtitulo={subtitulo?.(v)} chips={chips?.(v)} />
+      </button>
+    ))}
+    </>
+  )
+
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <FieldLabel required={required}>{label}</FieldLabel>
       {elegida ? (
         <div className="relative">
-          <div className={cn('flex items-center gap-3 rounded-lg border bg-surface p-3 pr-11', error ? 'border-field-error' : 'border-dash-blue', disabled && 'opacity-60')}>
+          <div className={cn('flex items-center gap-3 rounded-lg p-3 pr-11', error ? 'border border-field-error bg-surface' : TARJETA_SELECCIONADA, disabled && 'opacity-40')}>
             <PersonaFila nombre={nombreDe(value)} subtitulo={subtitulo?.(value)} chips={chips?.(value)} />
           </div>
           {!disabled && (
@@ -639,7 +684,7 @@ export function PersonSearchField({
               type="button"
               aria-label={`Remove ${label}`}
               onClick={() => { onChange?.(''); setActiva(0); setAbierto(false); requestAnimationFrame(() => inputRef.current?.focus()) }}
-              className="absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue"
+              className={cn('absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue', error ? 'hover:bg-surface-muted' : 'hover:bg-surface')}
             >
               <X className="size-4" />
             </button>
@@ -662,7 +707,8 @@ export function PersonSearchField({
             autoComplete="off"
             disabled={disabled}
             onChange={(e) => { onChange?.(e.target.value); setActiva(0); setAbierto(true) }}
-            onFocus={() => setAbierto(true)}
+            onFocus={() => !movil && setAbierto(true)}
+            onClick={() => movil && setAbierto(true)}
             onKeyDown={teclas}
             className={cn(control(error), 'h-9 pl-9', value && !disabled ? 'pr-10' : 'pr-3')}
           />
@@ -677,30 +723,21 @@ export function PersonSearchField({
               <X className="size-4" />
             </button>
           )}
-          {visible && (
-            <div id={listaId} role="listbox" aria-label={label} className={cn('motion-safe:animate-[loc-in_120ms_ease-out] absolute left-0 z-30 flex max-h-72 w-full flex-col gap-1 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
-              {sugerencias.map((v, i) => (
-                <button
-                  key={v}
-                  id={`${listaId}-${i}`}
-                  type="button"
-                  role="option"
-                  aria-selected={i === activa}
-                  tabIndex={-1}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseEnter={() => setActiva(i)}
-                  onClick={() => elegir(v)}
-                  className={cn('flex items-center gap-3 rounded-md p-2 text-left', i === activa ? 'bg-dash-count-bg/40' : 'hover:bg-dash-count-bg/40')}
-                >
-                  <PersonaFila nombre={nombreDe(v)} subtitulo={subtitulo?.(v)} chips={chips?.(v)} />
-                </button>
-              ))}
+          {visible && !movil && (
+            <div id={listaId} role="listbox" aria-label={label} className={cn('motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute left-0 z-30 flex max-h-72 w-full flex-col gap-1 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg', arriba ? MENU_ARRIBA : MENU_ABAJO)}>
+              {filas}
             </div>
           )}
-          {abierto && emptyText && q && !sugerencias.length && (
+          {abierto && !movil && emptyText && q && !sugerencias.length && (
             <p role="status" className="absolute top-[calc(100%+4px)] left-0 z-30 w-full rounded-md border border-line bg-surface px-3 py-6 text-center text-xs text-ink-muted shadow-lg">
               {emptyText}
             </p>
+          )}
+          {movil && (
+            <HojaBusqueda abierta={abierto} onCerrar={() => setAbierto(false)} titulo={label} value={value} onChange={(v) => { onChange?.(v); setActiva(0) }} placeholder={placeholder}>
+              {sugerencias.length > 0 && <div id={listaId} role="listbox" aria-label={label} className="flex flex-col gap-1">{filas}</div>}
+              {emptyText && q && !sugerencias.length && <p role="status" className="px-3 py-6 text-center text-xs text-ink-muted">{emptyText}</p>}
+            </HojaBusqueda>
           )}
         </div>
       )}
@@ -745,11 +782,9 @@ export function DateTextField({
 }
 
 export function TextArea({
-  label, required, className, placeholder, value = '', onChange, error, hint, disabled, rows = 4, crecer,
+  label, required, className, placeholder, value = '', onChange, error, hint, disabled, rows = 4,
 }: {
   label: string
-  /** Ocupa el alto que le deja su contenedor (flex), con `rows` como mínimo: el texto libre de Lab order y Referral. */
-  crecer?: boolean
   required?: boolean
   className?: string
   placeholder?: string
@@ -771,7 +806,7 @@ export function TextArea({
         aria-invalid={!!error || undefined}
         disabled={disabled}
         onChange={(e) => onChange?.(e.target.value)}
-        className={cn(control(error), 'resize-none px-3 py-2', crecer && 'flex-1')}
+        className={cn(control(error), 'resize-none px-3 py-2')}
       />
       {pie(error, hint)}
     </label>
@@ -793,7 +828,7 @@ export function SectionCard({
 
 /* Los formularios que se abren encima de una pantalla. Desde 2026-10-06 se abren como drawer (ui/drawer), no como modal
    centrado: Julián pidió que todo pop up sea un drawer, con los pasos de Confidentally 2.0 cuando el formulario tiene
-   varias partes. El ancho pedido elige el tamaño del drawer. Ver Components / UI / Drawer. */
+   varias partes. El ancho pedido elige el tamaño del drawer. Ver Components / Overlays / Drawer. */
 const tamanoDe = (width: string): DrawerSize => {
   const px = Number(width.match(/\d+/)?.[0] ?? 860)
   return px <= 480 ? 'md' : px <= 640 ? 'lg' : px <= 860 ? 'xl' : '2xl'
@@ -842,7 +877,7 @@ export function ModalShell({
    no hay contenedor angosto, columna ni wrap que los separe. */
 /* En una pantalla, 32px como los botones del Ledger y Billing; en un drawer, 36px como los demás drawers (ModalShell). */
 export function FormFooter({
-  onCancel, onSave, cancelLabel = 'Cancel', saveLabel = 'Save', saveDisabled,
+  onCancel, onSave, cancelLabel = 'Cancel', saveLabel = 'Save', saveDisabled, saveMotivo,
 }: {
   onCancel: () => void
   onSave?: () => void
@@ -850,24 +885,28 @@ export function FormFooter({
   saveLabel?: string
   /** Save espera algo (los cargos de Patient Payment se están recargando). */
   saveDisabled?: boolean
+  /** Por qué no se puede guardar (sin permiso, cargando permisos): lo dice en un tooltip. */
+  saveMotivo?: string
 }) {
   return (
     <div data-form-footer className="flex shrink-0 flex-nowrap items-center justify-end gap-3">
       <button
         type="button"
         onClick={onCancel}
-        className={buttonClasses({ variant: 'secondary', size: 'md', className: 'px-6 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]' })}
+        className={buttonClasses({ variant: 'secondary', size: 'md', className: 'px-6 shadow-xs' })}
       >
         {cancelLabel}
       </button>
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={saveDisabled}
-        className={buttonClasses({ size: 'md', className: 'px-6' })}
-      >
-        {saveLabel}
-      </button>
+      <ConMotivo motivo={saveMotivo} side="top">
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saveDisabled || !!saveMotivo}
+          className={buttonClasses({ size: 'md', className: 'px-6' })}
+        >
+          {saveLabel}
+        </button>
+      </ConMotivo>
     </div>
   )
 }

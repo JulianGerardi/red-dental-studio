@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Ban, CircleCheck, Eye, EyeOff, File, FileCheck2, FileClock, FileMinus2, FileX2, Lock, PenLine, type LucideIcon } from 'lucide-react'
+import { Ban, CircleCheck, Eye, EyeOff, File, FileCheck2, FileClock, FileMinus2, FileX2, Lock, type LucideIcon } from 'lucide-react'
+import { Alert } from '@/components/ui/alert'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
@@ -8,23 +9,24 @@ import { DocumentViewer } from '@/components/ui/document-viewer'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { FieldLabel, TextField, control } from '@/components/patients/form'
+import { FieldLabel, OptionCheckbox, TextField, control } from '@/components/patients/form'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
-import { ConsentDocument, RECONOCIMIENTOS_PACIENTE } from '@/components/settings/ConsentDocument'
+import { DocumentHtml } from '@/components/ui/document-html'
+import { hojaConsentimientoProcedimiento } from '@/components/clinical/hojasConsentimiento'
 import {
-  AYUDA_CONSENTIMIENTO, DOCUMENTO_CONSENTIMIENTO, PACIENTE,
+  AYUDA_CONSENTIMIENTO, PACIENTE,
   type ConsentProcedimiento, type FirmasConsentimiento, type Procedimiento, type Rubrica,
 } from '@/data/treatment-plan'
 
 /* El consentimiento de un procedimiento: se abre desde la columna Consent de las tablas y ahí se firma. La hoja es la
-   misma del preview de Settings → Consent Templates; al lado, quién firmó y qué falta. Ver clinical-mode.md (2026-11-02). */
+   plantilla procedure-consent de src/pdfs (clinical-mode.md, 2026-11-29). */
 
 export type Firmante = keyof FirmasConsentimiento
 
 /* Estado del consentimiento de un procedimiento (los seis de CON-4119): ícono y palabra, en el color del estado. Con
    `onAbrir` es un botón que lleva al detalle del consentimiento. Ver clinical-mode.md (2026-11-11). */
-const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
-  'Not required': { icono: FileMinus2, clase: 'text-ink-faint', tono: 'neutral' },
+export const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
+  'Not required': { icono: FileMinus2, clase: 'text-ink-muted', tono: 'neutral' },
   'Not generated': { icono: File, clase: 'text-ink-muted', tono: 'neutral' },
   Requested: { icono: FileClock, clase: 'text-warn-fg', tono: 'warning' },
   Accepted: { icono: FileCheck2, clase: 'text-dash-ok-fg', tono: 'success' },
@@ -77,21 +79,13 @@ export function EstadoConsentimiento({ estado, onAbrir, de, nombre }: {
   )
 }
 
-/** Las firmas para estampar en la hoja: fecha, nombre y el trazo o lo escrito. */
-export function firmasHoja(p: Pick<Procedimiento, 'firmas' | 'rubricas' | 'proveedor'>) {
-  const de = (rol: Firmante, nombre: string) => {
-    const fecha = p.firmas?.[rol]
-    return fecha ? { fecha, nombre, ...p.rubricas?.[rol] } : undefined
-  }
-  return { paciente: de('Patient', PACIENTE), proveedor: de('Provider', p.proveedor) }
-}
-
 /** La fecha de hoy como la muestran las firmas (MM/DD/YYYY). */
 export const hoy = () => new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })
 
 /** El estado después de una firma: con las dos, Accepted; con una, sigue Requested. */
+/* Como red.dev (2026-11-29): el consentimiento del procedimiento lo firma sólo el paciente (o su tutor). */
 export function estadoTrasFirma(firmas: FirmasConsentimiento): ConsentProcedimiento {
-  return firmas.Patient && firmas.Provider ? 'Accepted' : 'Requested'
+  return firmas.Patient ? 'Accepted' : 'Requested'
 }
 
 /* El consentimiento de un procedimiento en el visor de documentos (ui/document-viewer, a pantalla completa): arriba Back,
@@ -107,9 +101,6 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
   const [firmando, setFirmando] = useState<Firmante | null>(null)
   const [preparando, setPreparando] = useState(true)
   const firmas = p.firmas ?? {}
-  /* Las afirmaciones del documento: el paciente las marca antes de firmar; firmado, quedan marcadas. */
-  const [marcadas, setMarcadas] = useState<string[]>(firmas.Patient ? RECONOCIMIENTOS_PACIENTE : [])
-  const reconocido = marcadas.length === RECONOCIMIENTOS_PACIENTE.length
   const estado = p.consentimiento ?? 'Requested'
   /* Rechazado o descartado: el documento se ve, pero ya no se firma. */
   const cerrado = consentimientoCerrado(estado)
@@ -119,19 +110,18 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
   }, [])
 
   /* Firmado por los dos o cerrado, no hay nada para hacer: sin barra de abajo (ui/document-viewer). */
-  const pendienteFirma = !cerrado && !(firmas.Patient && firmas.Provider)
+  const pendienteFirma = !cerrado && !firmas.Patient
   /* El aviso de arriba: ya no se firma, el pedido de Start o Complete que espera las firmas, o las dos firmas hechas. */
   const aviso_ = cerrado
     ? `${AYUDA_CONSENTIMIENTO[estado]} It can no longer be signed.`
     : pendiente
       ? (
-        <>
-          <b className="block font-semibold">Sign to {pendiente.verbo.toLowerCase()} this procedure</b>
-          Collect both signatures below, then confirm the {pendiente.verbo}. Back leaves the procedure as it was.
-          {pendiente.restantes > 0 && ` ${pendiente.restantes} more consent${pendiente.restantes > 1 ? 's' : ''} to sign after this one.`}
-        </>
+        {
+          title: `Sign to ${pendiente.verbo.toLowerCase()} this procedure`,
+          detail: `Collect both signatures below, then confirm the ${pendiente.verbo}. Back leaves the procedure as it was.${pendiente.restantes > 0 ? ` ${pendiente.restantes} more consent${pendiente.restantes > 1 ? 's' : ''} to sign after this one.` : ''}`,
+        }
       )
-      : !pendienteFirma ? `Patient signed ${firmas.Patient} · Provider signed ${firmas.Provider}` : undefined
+      : !pendienteFirma ? `Patient signed ${firmas.Patient}` : undefined
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -146,50 +136,22 @@ export function ConsentDetail({ procedimiento: p, pendiente, onVolver, onFirmar 
       noticeTone={pendiente && !cerrado ? 'info' : 'neutral'}
       footer={pendienteFirma ? (
         <>
-          {/* Las dos firmas: la del paciente a la izquierda y la del provider a la derecha. */}
-          {firmas.Patient ? (
-            <Firmado rol="Patient" fecha={firmas.Patient} />
-          ) : (
-            <ConAyuda texto={reconocido ? 'Present the consent to the patient for signature' : 'The patient checks every acknowledgment in the document first.'}>
-              <span>
-                <Button variant="secondary" size="md" disabled={!reconocido} onClick={() => setFirmando('Patient')}>
-                  <PenLine /> Patient signature
-                </Button>
-              </span>
-            </ConAyuda>
-          )}
-          {!firmas.Patient && !reconocido && (
-            <span className="text-[12px] text-ink-muted">Check every acknowledgment in the document to enable it.</span>
-          )}
-          <span className="ml-auto">
-            {firmas.Provider ? (
-              <Firmado rol="Provider" fecha={firmas.Provider} />
-            ) : (
-              <Button size="md" onClick={() => setFirmando('Provider')}><PenLine /> Provider signature</Button>
-            )}
-          </span>
+          {/* Sólo la firma del paciente, como red.dev. */}
+          <ConAyuda texto="Present the consent to the patient for signature">
+            <span>
+              <Button variant="secondary" size="md" onClick={() => setFirmando('Patient')}>
+                Patient signature
+              </Button>
+            </span>
+          </ConAyuda>
         </>
       ) : undefined}
     >
-      <ConsentDocument
-        titulo={`${DOCUMENTO_CONSENTIMIENTO.titulo} – ${p.nombre}`}
-        procedimiento={`${p.codigo} · ${p.nombre}`}
-        naturaleza={DOCUMENTO_CONSENTIMIENTO.naturaleza}
-        riesgos={DOCUMENTO_CONSENTIMIENTO.riesgos}
-        vistaPaciente={false}
-        paciente={PACIENTE}
-        proveedor={p.proveedor}
-        firmas={firmasHoja(p)}
-        reconocidos={marcadas}
-        onReconocer={firmas.Patient || cerrado ? undefined : (r, v) => setMarcadas((m) => (v ? [...m, r] : m.filter((x) => x !== r)))}
-      />
+      <DocumentHtml html={hojaConsentimientoProcedimiento(p)} title={`Procedure Consent - ${p.codigo} ${p.nombre}`} />
     </DocumentViewer>
 
       {firmando === 'Patient' && (
         <FirmaPaciente nombre={PACIENTE} descripcion={`Procedure Consent - ${p.codigo} ${p.nombre}`} onClose={() => setFirmando(null)} onFirmar={(r) => { onFirmar('Patient', r); setFirmando(null) }} />
-      )}
-      {firmando === 'Provider' && (
-        <FirmaProveedor nombre={p.proveedor} onClose={() => setFirmando(null)} onFirmar={(r) => { onFirmar('Provider', r); setFirmando(null) }} />
       )}
     </TooltipProvider>
   )
@@ -209,30 +171,35 @@ const LEGAL = 'By selecting Adopt and sign, I agree that the signature and initi
 
 /* Las firmas se hacen en un pop up: en red.dev el botón lleva a un portal para firmar, acá es una ventana encima del
    consentimiento (no un drawer). Ver clinical-mode.md (2026-11-02). */
-export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar, guardarDeshabilitado, onClose, onGuardar, children }: {
+export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar, falta, onClose, onGuardar, children }: {
   titulo: string
   descripcion?: string
   cancelar?: string
   guardar: string
-  guardarDeshabilitado?: boolean
+  /** Lo que falta para firmar: el botón no se deshabilita, al tocarlo el aviso lo dice (figma/README.md, "Botón Save e íconos", 2026-12-03). */
+  falta?: string
   onClose: () => void
   onGuardar: () => void
   children: ReactNode
 }) {
+  const [intentado, setIntentado] = useState(false)
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent showCloseButton={false} className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[600px]">
-        <div className="flex items-center gap-1.5 border-b border-line bg-surface-muted px-5 py-2 text-[12px] font-medium text-ink-muted">
+        <div className="flex items-center gap-1.5 border-b border-line bg-surface-muted px-5 py-2 text-[12px] font-medium text-ink-medium">
           <Lock className="size-3.5" aria-hidden /> Secure signing portal
         </div>
         <DialogHeader className="gap-1 px-5 pt-4">
           <DialogTitle className="text-[16px] leading-snug font-bold text-ink">{titulo}</DialogTitle>
           {descripcion && <DialogDescription className="text-[13px] text-ink-muted">{descripcion}</DialogDescription>}
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          {intentado && falta && <Alert tone="danger" title="Uncompleted fields" className="mb-4">{falta}</Alert>}
+          {children}
+        </div>
         <div className="flex gap-3 border-t border-line px-5 py-3">
           <Button variant="secondary" size="lg" className="flex-1" onClick={onClose}>{cancelar}</Button>
-          <Button size="lg" className="flex-1" disabled={guardarDeshabilitado} onClick={onGuardar}>{guardar}</Button>
+          <Button size="lg" className="flex-1" onClick={() => { setIntentado(true); if (!falta) onGuardar() }}>{guardar}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -241,10 +208,12 @@ export function VentanaFirma({ titulo, descripcion, cancelar = 'Cancel', guardar
 
 /* Patient Signature, como en red.dev: nombre impreso e iniciales, la firma adoptada (el nombre en letra de firma) o
    dibujada, la vista previa y el texto legal. */
-export function FirmaPaciente({ nombre, descripcion, onClose, onFirmar }: {
+export function FirmaPaciente({ nombre, descripcion, reconocimientos = [], onClose, onFirmar }: {
   nombre: string
   /** Qué se firma. */
   descripcion?: string
+  /** Las afirmaciones del documento: el paciente las marca todas antes de firmar (la hoja es una plantilla, no se tilda). */
+  reconocimientos?: string[]
   onClose: () => void
   onFirmar: (rubrica: Rubrica) => void
 }) {
@@ -254,8 +223,9 @@ export function FirmaPaciente({ nombre, descripcion, onClose, onFirmar }: {
   const [modo, setModo] = useState<'Adopt signature' | 'Draw'>('Adopt signature')
   const [dibujada, setDibujada] = useState<string | null>(null)
   const [pad, setPad] = useState(0)
+  const [marcadas, setMarcadas] = useState<string[]>([])
   const firmada = modo === 'Draw' ? !!dibujada : impreso.trim().length > 1
-  const falta = !impreso.trim() ? 'Type the printed name to continue.' : !firmada ? 'Draw the signature to continue.' : ''
+  const falta = marcadas.length < reconocimientos.length ? 'Check every acknowledgment to continue.' : !impreso.trim() ? 'Type the printed name to continue.' : !firmada ? 'Draw the signature to continue.' : ''
   const borrar = () => {
     if (modo === 'Draw') { setDibujada(null); setPad((n) => n + 1) }
     else { setImpreso(''); setIni(''); setIniTocadas(false) }
@@ -266,11 +236,19 @@ export function FirmaPaciente({ nombre, descripcion, onClose, onFirmar }: {
       titulo="Patient signature"
       descripcion={descripcion}
       guardar="Adopt and sign"
-      guardarDeshabilitado={!!falta}
+      falta={falta}
       onClose={onClose}
       onGuardar={() => onFirmar({ ...(modo === 'Draw' ? { imagen: dibujada ?? undefined } : { texto: impreso.trim() }), iniciales: ini.trim() || undefined })}
     >
       <div className="flex flex-col gap-5">
+        {reconocimientos.length > 0 && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-xs font-medium text-ink">Patient acknowledgment</legend>
+            {reconocimientos.map((r) => (
+              <OptionCheckbox key={r} label={r} checked={marcadas.includes(r)} onChange={(v) => setMarcadas((m) => (v ? [...m, r] : m.filter((x) => x !== r)))} />
+            ))}
+          </fieldset>
+        )}
         <div className="grid grid-cols-2 gap-4">
           <TextField label="Printed name" value={impreso} onChange={(v) => { setImpreso(v); if (!iniTocadas) setIni(iniciales(v)) }} />
           <TextField label="Initials" value={ini} onChange={(v) => { setIni(v.toUpperCase().slice(0, 4)); setIniTocadas(true) }} />
@@ -290,13 +268,12 @@ export function FirmaPaciente({ nombre, descripcion, onClose, onFirmar }: {
                   <span className="font-serif text-[30px] leading-tight text-dash-blue italic">{impreso}</span>
                   {ini && <span className="font-serif text-[16px] text-dash-blue/80 italic">({ini})</span>}
                 </>
-              ) : <span className="text-[13px] text-ink-faint">Type the printed name to adopt a signature.</span>}
-              <span className="mt-3 text-[11px] text-ink-faint">Electronic signature representation</span>
+              ) : <span className="text-[13px] text-ink-muted">Type the printed name to adopt a signature.</span>}
+              <span className="mt-3 text-[11px] text-ink-muted">Electronic signature representation</span>
             </div>
           )}
         </div>
         <p className="text-[12px] leading-relaxed text-ink-muted">{LEGAL}</p>
-        {falta && <p role="status" className="text-[12px] text-ink-muted">{falta}</p>}
       </div>
     </VentanaFirma>
   )
@@ -313,12 +290,12 @@ export function FirmaProveedor({ nombre, onClose, onFirmar }: { nombre: string; 
       titulo="Provider signature"
       descripcion="For security and legal purposes, please re-enter your credentials to sign this document electronically."
       guardar="Sign"
-      guardarDeshabilitado={!listo}
+      falta={listo ? undefined : 'Enter your email and password to sign.'}
       onClose={onClose}
       onGuardar={() => onFirmar({ texto: nombre })}
     >
       <div className="grid grid-cols-2 gap-4">
-        <TextField label="Email" value={email} onChange={setEmail} placeholder="example@example.com" />
+        <TextField teclado="email" label="Email" value={email} onChange={setEmail} placeholder="example@example.com" />
         <label className="flex flex-col gap-2">
           <FieldLabel>Password</FieldLabel>
           <span className="relative">
@@ -408,7 +385,7 @@ export function PadFirma({ onCambio }: { onCambio: (imagen: string | null) => vo
         />
         {/* La línea y el "Sign here" son guía: no capturan el puntero. */}
         <span aria-hidden className="pointer-events-none absolute right-6 bottom-9 left-6 border-b border-dashed border-line-strong" />
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[11px] text-ink-faint">{hay ? 'Electronic signature representation' : 'Signature preview area'}</span>
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[11px] text-ink-muted">{hay ? 'Electronic signature representation' : 'Signature preview area'}</span>
       </div>
     </div>
   )
@@ -430,19 +407,10 @@ export function VistaConsentimiento({ procedimiento: p, onClose, cerrar = 'Close
       status={p.consentimiento ? <Pill tone={CONSENT[p.consentimiento].tono}>{p.consentimiento}</Pill> : undefined}
       backLabel={cerrar}
       onBack={onClose}
-      notice={`Patient: ${firmas.Patient ? `signed ${firmas.Patient}` : 'not signed'} · Provider: ${firmas.Provider ? `signed ${firmas.Provider}` : 'not signed'}`}
+      notice={`Patient: ${firmas.Patient ? `signed ${firmas.Patient}` : 'not signed'}`}
       noticeTone="neutral"
     >
-      <ConsentDocument
-        titulo={`${DOCUMENTO_CONSENTIMIENTO.titulo} – ${p.nombre}`}
-        procedimiento={`${p.codigo} · ${p.nombre}`}
-        naturaleza={DOCUMENTO_CONSENTIMIENTO.naturaleza}
-        riesgos={DOCUMENTO_CONSENTIMIENTO.riesgos}
-        vistaPaciente={false}
-        paciente={PACIENTE}
-        proveedor={proveedor}
-        firmas={firmasHoja({ firmas, rubricas: p.rubricas, proveedor })}
-      />
+      <DocumentHtml html={hojaConsentimientoProcedimiento({ ...p, proveedor })} title={`Procedure Consent - ${p.codigo} ${p.nombre}`} />
     </DocumentViewer>
   )
 }

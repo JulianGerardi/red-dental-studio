@@ -105,6 +105,8 @@ function activar(celdaGrafico: HTMLElement) {
   }
 
   celdaGrafico.addEventListener('pointerdown', (e) => {
+    /* Con el dedo o el lápiz el dibujo desliza la grilla: no carga valores (clinical-mode.md, 2026-12-11). */
+    if (e.pointerType !== 'mouse') return
     const svg = celdaGrafico.querySelector<SVGSVGElement>('svg')
     const aspecto = svg?.getAttribute('class')?.match(/perio-tooth-arch-(\w+)/)?.[1]
     entradas = aspecto

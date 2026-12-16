@@ -1,15 +1,18 @@
 import { forwardRef, Fragment, type ButtonHTMLAttributes } from 'react'
 import { ListFilter, Search, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { SELECCIONADO } from '@/lib/estilos'
+import { Globo } from '@/components/ui/globo'
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 
 /* El filtro de la app, uno solo para todas las pantallas (antes había un ícono suelto en el Dashboard, un select nativo en
    Accounts, un desplegable propio en la Problem List y un popover en Workflows). Mismo botón -ícono, "Filter" y cuántos
    filtros hay aplicados- y mismo menú: grupos de varias opciones (casillas) o de una (radio), con cantidad o ícono por
    opción, búsqueda opcional y Clear all. Sin puntos de color: el estado se lee por el nombre (Julián, 2026-11-20). Se
-   aplica al tocar, sin botón Apply. Ver Elements / Filter. */
+   aplica al tocar, sin botón Apply. Ver Components / Forms and input / Filter. */
 
 export type FilterOption = string | {
   value: string
@@ -29,17 +32,17 @@ export type FilterSearch = { label: string; placeholder?: string; value: string;
 /* Mismos nombres y altos que Button (sm 28 · md 32 · lg 36): antes "md" medía 36 acá y 32 en Button, y un filtro "md" no
    quedaba alineado con un botón "md". md es el default: es el de la barra de una página (auditoría de normalización). */
 const TAMANO = {
-  sm: 'h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5',
-  md: 'h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-4',
-  lg: 'h-9 gap-2 px-3 text-[13px] [&_svg]:size-4',
+  sm: 'h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5 md:pointer-coarse:h-9',
+  md: 'h-8 gap-1.5 px-3 text-[13px] [&_svg]:size-4 md:pointer-coarse:h-10',
+  lg: 'h-9 gap-2 px-3 text-[13px] [&_svg]:size-4 md:pointer-coarse:h-11',
 } as const
 
 /* El aspecto del botón del filtro. Lo comparten los otros botones de herramientas de una tabla (Columns), para que la
    fila se vea pareja. */
 export const filterTriggerClasses = (size: keyof typeof TAMANO = 'md', aplicado = false) => cn(
-  'focus-visible:outline-dash-blue inline-flex shrink-0 items-center rounded-md border font-medium whitespace-nowrap shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors disabled:pointer-events-none disabled:opacity-50',
-  TAMANO[size],
-  aplicado ? 'border-dash-blue bg-info-bg text-dash-blue' : 'data-[state=open]:border-dash-blue border-line bg-surface text-ink hover:bg-surface-subtle',
+  'focus-visible:outline-dash-blue inline-flex shrink-0 items-center rounded-md border font-medium whitespace-nowrap shadow-xs transition-colors duration-(--duracion-media) disabled:pointer-events-none disabled:opacity-40',
+  TAMANO[size], 'toque-celular',
+  aplicado ? SELECCIONADO : 'data-[state=open]:border-dash-blue border-line bg-surface text-ink hover:bg-surface-muted',
 )
 
 /* El botón del filtro. Solo, sin menú, sirve para los filtros que todavía no filtran. */
@@ -59,7 +62,7 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
   >
     <ListFilter aria-hidden />
     Filter
-    {count > 0 && <span className="bg-dash-blue flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold text-white tabular-nums">{count}</span>}
+    <Globo n={count} texto={['filter applied', 'filters applied']} invertido />
   </button>
 ))
 FilterTrigger.displayName = 'FilterTrigger'
@@ -74,7 +77,7 @@ export function FilterOptionLabel({ o, reservar }: { o: Exclude<FilterOption, st
       {Icono ? <Icono className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
         : reservar ? <span aria-hidden className="size-3.5 shrink-0" /> : null}
       <span className="min-w-0 flex-1 truncate">{o.label ?? o.value}</span>
-      {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', o.count ? 'text-ink-muted' : 'text-ink-faint')}>{o.count}</span>}
+      {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', o.count ? 'text-ink-muted' : 'text-ink-muted')}>{o.count}</span>}
     </>
   )
 }
@@ -116,7 +119,9 @@ export function FilterMenu({
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <span className="text-[12px] font-semibold text-ink">Filters</span>
           {aplicados > 0 && (
-            <button type="button" onClick={limpiar} className="text-dash-blue text-[12px] font-medium hover:underline">Clear all</button>
+            <DropdownMenuPrimitive.Item asChild onSelect={(e) => { e.preventDefault(); limpiar() }}>
+              <button type="button" className="text-dash-blue rounded-sm text-[12px] font-medium outline-hidden hover:underline data-highlighted:underline">Clear all</button>
+            </DropdownMenuPrimitive.Item>
           )}
         </div>
         {/* La búsqueda va primero, antes de las opciones. */}
@@ -133,7 +138,7 @@ export function FilterMenu({
                   /* El menú busca por la letra que se toca: acá las teclas son del campo. */
                   onKeyDown={(e) => e.stopPropagation()}
                   placeholder={search.placeholder ?? 'Search...'}
-                  className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[12px] placeholder:text-ink-faint focus:outline-none"
+                  className="focus:border-dash-blue h-8 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-[12px] placeholder:text-ink-muted focus:outline-none"
                 />
               </span>
             </label>

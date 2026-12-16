@@ -17,3 +17,11 @@ test('Rows per page muestra los 12 documentos en una página', async ({ app, scr
   await screen.getByRole('combobox', 'Rows per page').selectOption('25')
   await expect(screen.getByText(/Showing 1 to 12 of 12 results/)).toBeVisible()
 })
+
+test('Download se habilita al elegir y lleva la cantidad', async ({ app, screen }) => {
+  await app.open('/patients/john-smith/documents')
+  await expect(screen.getByRole('button', 'Download')).toBeDisabled()
+  await screen.getByRole('checkbox', 'Select all rows').click()
+  await screen.getByRole('button', 'Download (10)').click()
+  await expect(screen.getByText('Download started')).toBeVisible()
+})

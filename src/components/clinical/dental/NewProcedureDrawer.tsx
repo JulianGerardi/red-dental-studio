@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { useEffect, useState } from 'react'
 import { Chip } from '@/components/ui/chip'
@@ -12,10 +13,16 @@ import { NOMBRE_ALCANCE, ScopeIcon } from './ScopeIcons'
 import { CajaIcono, ConAyuda, ProcedureRow } from './ProcedureRow'
 import { DescriptorFields } from './DescriptorFields'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { areaNoCoincide, motivoProcedimiento } from './condiciones'
+import type { AreaElegida } from './seleccionChart'
 import {
   EXISTING_GROUPS, PROCEDURES, PROCEDURE_GROUPS, PROCEDURE_STATUSES, SCOPES, TREATMENT_AREAS,
   type Finding, type ProcedureFilter, type ProcedureOption, type ProcedureScope, type ProcedureStatus, type TreatmentArea,
 } from './data'
+import { SELECCIONADO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
+import { cn } from '@/lib/utils'
 
 export type ProcedureDraft = {
   procedure: ProcedureOption
@@ -50,7 +57,7 @@ type Paso = 'Procedure' | 'Surfaces' | 'Descriptors' | 'Link to finding' | 'Link
    `regiones` (Extraoral, Intraoral) se carga sobre las regiones del gráfico, como en red.dev: sin alcance por diente
    ni paso Surfaces (clinical-mode.md, 2026-10-28). Ver design-reference/figma/modulos/clinical-mode.md. */
 export function NewProcedureDrawer({
-  open, mode = 'procedure', area, teeth, regiones, onRemoveRegion, findings, onClose, onSave, onLink,
+  open, mode = 'procedure', area, teeth: dientesBase, regiones, onRemoveRegion, seleccion, ausentes = [], findings, onClose, onSave, onLink,
 }: {
   open: boolean
   /** De qué botón se abrió: cambia el título y la pestaña con que arranca la búsqueda. */
@@ -62,6 +69,9 @@ export function NewProcedureDrawer({
   /** Extraoral e Intraoral: las regiones elegidas en el gráfico; reemplazan el área y los dientes. */
   regiones?: string[]
   onRemoveRegion?: (region: string) => void
+  /** Lo elegido en el chart (Dental assessment, Periodontal): el Selected area y las piezas que se validan. */
+  seleccion?: AreaElegida
+  ausentes?: number[]
   /** Los hallazgos del examen, para vincularlos en el último paso. */
   findings: Finding[]
   onClose: () => void
@@ -85,15 +95,26 @@ export function NewProcedureDrawer({
   const [diagnoses, setDiagnoses] = useState<string[]>([])
   /* Id del procedimiento ya guardado (null hasta el primer Save): recién con esto los pasos de vínculo aparecen. */
   const [creadoId, setCreadoId] = useState<string | null>(null)
+  const [chips, setChips] = useState<string[]>([])
+  const [avisoArea, setAvisoArea] = useState(false)
 
   useEffect(() => {
     if (!open) return
     setPaso(0); setKeepArea(true); setStatus(mode === 'condition' ? 'Existing' : 'Planned'); setGroup('All'); setAreas([]); setCode(null); setScope('Tooth')
-    setTooth(teeth[Math.floor(teeth.length / 2)] ?? null); setSurfaces({}); setDescriptors({})
-    setLinked([]); setDiagnoses([]); setCreadoId(null)
+    const base = seleccion?.piezas.length ? seleccion.piezas : dientesBase
+    setTooth(base[Math.floor(base.length / 2)] ?? null); setSurfaces({}); setDescriptors({})
+    setLinked([]); setDiagnoses([]); setCreadoId(null); setChips(seleccion?.chips ?? []); setAvisoArea(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
+  /* Con selección del chart, las piezas son las elegidas (menos los chips que se sacaron). */
+  const vigente: AreaElegida | undefined = seleccion && { ...seleccion, chips, piezas: seleccion.grupo ? (chips.length ? seleccion.piezas : []) : seleccion.piezas.filter((p) => chips.includes(String(p))) }
+  const teeth = vigente ? vigente.piezas : dientesBase
+  const validar = (p: ProcedureOption) => {
+    if (!vigente?.piezas.length) return undefined
+    const motivo = motivoProcedimiento(p, vigente, ausentes)
+    return motivo ? { aplica: false as const, motivo } : { aplica: true as const }
+  }
   const procedure = PROCEDURES.find((p) => p.code === code) ?? null
   const porRegion = regiones !== undefined
   const conSuperficies = !porRegion && procedure?.area === 'Surface'
@@ -116,7 +137,7 @@ export function NewProcedureDrawer({
     setTimeout(() => document.querySelector(`[data-codigo="${p.code}"]`)?.scrollIntoView({ block: 'nearest' }), 0)
   }
 
-  const current = tooth ?? teeth[0] ?? null
+  const current = tooth !== null && teeth.includes(tooth) ? tooth : teeth[0] ?? null
   const currentSurfaces = current !== null ? (surfaces[current] ?? []) : []
   /* El procedimiento recién guardado ya está en `findings` (lo agrega el padre): no se vincula a sí mismo. */
   const vinculables = findings.filter((f) => f.id !== creadoId && f.status !== 'Discarded')
@@ -142,7 +163,7 @@ export function NewProcedureDrawer({
   function crear() {
     if (!procedure) return
     const id = onSave({
-      procedure, status, scope, area: porRegion ? regiones.join(', ') : keepArea ? area : 'Full mouth', tooth: porRegion ? null : current,
+      procedure, status, scope, area: porRegion ? regiones.join(', ') : vigente ? (chips.join(', ') || 'Full mouth') : keepArea ? area : 'Full mouth', tooth: porRegion || (vigente && (!vigente.piezas.length || (procedure.area !== 'Tooth' && procedure.area !== 'Surface'))) ? null : current,
       surfaces: conSuperficies ? currentSurfaces : [], linked: [], diagnoses: [],
       descriptors: mode === 'condition' ? descriptors : {},
     })
@@ -155,17 +176,23 @@ export function NewProcedureDrawer({
     onClose()
   }
 
+  /* Next Step o Save desde Procedure con un área que no es la que pide el procedimiento: Validation warning (red.dev). */
+  const conAviso = () => actual === 'Procedure' && !!vigente && !!procedure && areaNoCoincide(procedure, vigente)
+
   /* El pie de todos los drawers (como en Confidentally 2.0): Cancel o Return a la izquierda, Next Step o Save a la derecha. */
-  const bloqueado = (actual === 'Procedure' && (!procedure || (porRegion && !regiones.length))) || (actual === 'Surfaces' && !hayAlguna)
+  const falta = actual === 'Procedure'
+    ? (!procedure ? 'Select a procedure.' : porRegion && !regiones.length ? 'Select at least one area on the chart.' : null)
+    : actual === 'Surfaces' && !hayAlguna ? 'Select at least one surface.' : null
   const footer = (
     <DrawerActions
-      step={paso} total={pasos.length} onNext={() => setPaso(paso + 1)} onBack={() => setPaso(paso - 1)} onCancel={onClose} onSave={creadoId ? vincular : crear}
-      nextDisabled={bloqueado} saveDisabled={bloqueado}
+      step={paso} total={pasos.length} onNext={() => (conAviso() ? setAvisoArea(true) : setPaso(paso + 1))} onBack={() => setPaso(paso - 1)} onCancel={onClose}
+      onSave={creadoId ? vincular : () => (conAviso() ? setAvisoArea(true) : crear())}
+      nextMissing={falta} saveMissing={falta}
     />
   )
 
   return (
-    <Drawer open={open} onClose={onClose} title={mode === 'condition' ? 'New condition' : 'New procedure'} steps={pasos} step={paso} footer={footer}>
+    <Drawer open={open} onClose={onClose} title={mode === 'condition' ? 'New Condition' : 'New Procedure'} steps={pasos} step={paso} footer={footer}>
       <DrawerStep key={actual} index={paso} step={paso}>
         {actual === 'Procedure' && (
           <div className="flex w-full flex-col items-start gap-4">
@@ -175,12 +202,18 @@ export function NewProcedureDrawer({
                 <div className="flex w-full flex-wrap gap-2">
                   {regiones.length
                     ? regiones.map((r) => <Chip key={r} removeLabel={`Remove ${r}`} onRemove={() => onRemoveRegion?.(r)}>{r}</Chip>)
-                    : <span className="text-xs font-medium text-ink-faint">Select at least one area on the chart.</span>}
+                    : <span className="text-xs font-medium text-ink-muted">Select at least one area on the chart.</span>}
+                </div>
+              ) : vigente ? (
+                <div className="flex w-full flex-wrap gap-2">
+                  {chips.length
+                    ? chips.map((c) => <Chip key={c} removeLabel={`Remove ${c}`} onRemove={() => setChips((x) => x.filter((y) => y !== c))}>{c}</Chip>)
+                    : <span className="text-xs font-medium text-ink-muted">Nothing selected on the chart.</span>}
                 </div>
               ) : keepArea ? (
                 <Chip removeLabel={`Remove ${area}`} onRemove={() => setKeepArea(false)}>{area}</Chip>
               ) : (
-                <span className="text-xs font-medium text-ink-faint">Full mouth</span>
+                <span className="text-xs font-medium text-ink-muted">Full mouth</span>
               )}
             </div>
 
@@ -216,7 +249,7 @@ export function NewProcedureDrawer({
                 return (
                   <div key={p.code} data-codigo={p.code} className="w-full">
                   <ProcedureRow
-                    procedure={p} estado={on ? 'selected' : 'default'}
+                    procedure={p} estado={validar(p)?.aplica === false ? 'error' : on ? 'selected' : 'default'} validacion={validar(p)}
                     scopes={porRegion ? [] : SCOPES.filter((s) => s !== 'Surface' || p.area === 'Surface')}
                     scope={on ? scope : null}
                     onSelect={() => { setCode(p.code); if (!porRegion && p.area === 'Surface') setScope('Surface') }}
@@ -225,7 +258,7 @@ export function NewProcedureDrawer({
                   </div>
                 )
               })}
-              {!list.length && <p className="w-full py-6 text-center text-xs text-ink-faint">No procedure matches that category or treatment area.</p>}
+              {!list.length && <p className="w-full py-6 text-center text-xs text-ink-muted">No procedure matches that category or treatment area.</p>}
             </div>
           </div>
         )}
@@ -234,10 +267,10 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-5">
             <div className="flex w-full flex-col items-start gap-1.5">
               <FieldLabel required>Procedure</FieldLabel>
-              <div className="border-dash-blue flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2">
+              <div className={cn(TARJETA_SELECCIONADA, 'flex w-full items-center justify-between gap-2 rounded-md px-3 py-2')}>
                 <span className="min-w-0 text-xs font-semibold text-ink">{procedure?.code} - {procedure?.label}</span>
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <span className="bg-dash-count-bg text-dash-blue rounded-full px-2 py-0.5 text-[11px] font-semibold">{status}</span>
+                  <Pill tone="info" size="sm">{status}</Pill>
                   <TooltipProvider delayDuration={200}>
                     <ConAyuda texto={NOMBRE_ALCANCE[scope]}><span><CajaIcono estado="selected"><ScopeIcon scope={scope} /></CajaIcono></span></ConAyuda>
                   </TooltipProvider>
@@ -248,13 +281,13 @@ export function NewProcedureDrawer({
             <div className="flex w-full flex-col items-center gap-3">
               <span className="flex w-full flex-col gap-0.5">
                 <FieldLabel required>Surfaces</FieldLabel>
-                <span className="text-[11px] text-ink-faint">Mark the surfaces this procedure goes on, tooth by tooth.</span>
+                <span className="text-[11px] text-ink-muted">Mark the surfaces this procedure goes on, tooth by tooth.</span>
               </span>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {teeth.map((t) => (
                   <button
                     key={t} type="button" onClick={() => setTooth(t)} aria-pressed={t === current}
-                    className={`min-w-8 rounded-md px-2 py-1 text-sm font-bold transition-colors ${t === current ? 'bg-dash-blue text-white' : 'text-ink hover:bg-surface-muted'}`}
+                    className={`min-w-8 rounded-md px-2 py-1 text-sm font-bold transition-colors ${t === current ? SELECCIONADO : 'text-ink hover:bg-surface-muted'}`}
                   >
                     {t}
                   </button>
@@ -264,19 +297,19 @@ export function NewProcedureDrawer({
               <div className="flex items-center gap-3">
                 <button
                   type="button" aria-label="Previous tooth" disabled={current === teeth[0]} onClick={() => step2Move(-1)}
-                  className="bg-dash-blue hover:bg-dash-blue-hover flex size-10 items-center justify-center rounded-full text-white disabled:opacity-40"
+                  className={buttonClasses({ iconOnly: true, className: 'size-10 rounded-full' })}
                 >
                   <ChevronsLeft className="size-4" />
                 </button>
                 <button
                   type="button" disabled={!currentSurfaces.length} onClick={applyToUnset}
-                  className="flex h-10 items-center rounded-md border border-line px-4 text-[13px] font-medium hover:bg-surface-subtle disabled:opacity-40"
+                  className={buttonClasses({ variant: 'secondary' })}
                 >
                   Apply to unset
                 </button>
                 <button
                   type="button" aria-label="Next tooth" disabled={current === teeth[teeth.length - 1]} onClick={() => step2Move(1)}
-                  className="bg-dash-blue hover:bg-dash-blue-hover flex size-10 items-center justify-center rounded-full text-white disabled:opacity-40"
+                  className={buttonClasses({ iconOnly: true, className: 'size-10 rounded-full' })}
                 >
                   <ChevronsRight className="size-4" />
                 </button>
@@ -289,7 +322,7 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Descriptors</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 Optional: describe what the condition looks like. Tap a pill again to clear it.
               </p>
             </div>
@@ -301,7 +334,7 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Link to finding</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 You can link clinical findings that may be resolved by this procedure.
               </p>
             </div>
@@ -321,7 +354,7 @@ export function NewProcedureDrawer({
           <div className="flex w-full flex-col items-start gap-4">
             <div className="flex w-full flex-col gap-1">
               <p className="text-sm font-bold text-ink">Link to diagnosis</p>
-              <p className="text-[11px] leading-relaxed text-ink-faint">
+              <p className="text-[11px] leading-relaxed text-ink-muted">
                 You can link the diagnoses this procedure treats, by code and surface.
               </p>
             </div>
@@ -337,6 +370,11 @@ export function NewProcedureDrawer({
           </div>
         )}
       </DrawerStep>
+      {avisoArea && (
+        <ConfirmDialog title="Validation warning" icon="warning" confirmLabel="Cancel" hideCancel onConfirm={() => setAvisoArea(false)} onCancel={() => setAvisoArea(false)}>
+          <p>The current treatment area selection does not match the anatomical configuration required by the selected procedure.</p>
+        </ConfirmDialog>
+      )}
     </Drawer>
   )
 }

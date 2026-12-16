@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ViewToggle, type DashboardView } from './ViewToggle'
 
 const meta = {
-  title: 'Components/Dashboard/ViewToggle',
+  title: 'Modules/Dashboard/ViewToggle',
   component: ViewToggle,
   args: { value: 'Recepcionista', onChange: () => {} },
 } satisfies Meta<typeof ViewToggle>

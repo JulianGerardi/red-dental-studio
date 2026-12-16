@@ -10,9 +10,9 @@ import { AddRelationshipDrawer, type NuevaRelacion, type PersonaDirectorio } fro
 import { DeleteRelationshipDialog } from '@/components/patients/RelationshipDialogs'
 import { aviso } from '@/components/ui/toaster'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, TOQUE_LINEA } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
@@ -42,10 +42,11 @@ export function MenuAcciones({
   return (
     <RowActionsMenu label={nombre} className="ml-auto">
       <DropdownMenuItem onSelect={onEdit}>
-        <Pencil className="size-4 shrink-0" /> Edit relationship
+        <Pencil className="size-4 shrink-0" /> Edit
       </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-        <Trash2 className="size-4 shrink-0" /> Delete relationship
+        <Trash2 className="size-4 shrink-0" /> Delete
       </DropdownMenuItem>
     </RowActionsMenu>
   )
@@ -102,7 +103,7 @@ export function PersonaCard({
         <Avatar initials={p.initials} size={40} />
         <span className="leading-tight">
           {/* Todos los nombres abren la ficha de esa persona (CON-4139; relationships.md, 2026-11-18). */}
-          <Link to={`/patients/${p.pacienteId ?? p.id}`} className="block rounded-sm text-[15px] font-bold text-dash-blue underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue">
+          <Link to={`/patients/${p.pacienteId ?? p.id}`} className={cn(TOQUE_LINEA, 'block rounded-sm text-[15px] font-bold text-dash-blue underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
             {p.name}
           </Link>
           <span className="block text-xs text-ink-muted">{p.rol}</span>
@@ -117,8 +118,8 @@ export function PersonaCard({
         <dl className="flex flex-wrap gap-x-10 gap-y-3">
           {p.campos.map(({ icon: Icon, label, value }) => (
             <div key={label} className="min-w-0">
-              <dt className="flex items-center gap-1.5 text-[11px] text-ink-muted">
-                <Icon className="size-3.5 shrink-0" /> {label}
+              <dt className={cn(ROTULO_DATO, 'flex items-center gap-1.5')}>
+                <Icon className={ICONO_DATO} /> {label}
               </dt>
               <dd className="mt-0.5 text-[13px] text-ink">{value}</dd>
             </div>

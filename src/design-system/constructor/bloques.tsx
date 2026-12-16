@@ -278,7 +278,7 @@ const FILAS: PatientRow[] = [
 /* El aviso en los colores de los estados de la app: los tonos de `ui/alert`. */
 export const ALERTAS = ALERT_TONES
 const iniciales = (nombre: string) => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')
-const CLASE_BUSCADOR = 'focus:border-dash-blue h-8 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] font-medium shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none'
+const CLASE_BUSCADOR = 'focus:border-dash-blue h-8 w-full rounded-md border border-line bg-white pr-3 pl-9 text-[13px] font-medium shadow-xs placeholder:text-ink-muted focus:outline-none'
 
 const TAREAS: PendingTask[] = [
   { kind: 'Referrals', state: 'Requested', person: 'Elena Marquez', initials: 'EM', register: 'March 17, 2025', expiration: 'March 31, 2025' },
@@ -891,9 +891,9 @@ function MarcoApp({ children }: { children: ReactNode }) {
     <HelpProvider>
       <TooltipProvider>
         <div className="flex min-h-[720px] overflow-hidden rounded-xl border border-line bg-white">
-          <Sidebar expanded={abierto} onClose={() => setAbierto(false)} />
+          <Sidebar expanded={abierto} onClose={() => setAbierto(false)} onToggle={() => setAbierto((v) => !v)} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <Topbar expanded={abierto} onToggleSidebar={() => setAbierto((v) => !v)} />
+            <Topbar />
             <main className="flex-1 bg-page-background"><div className={CONTENEDOR_PAGINA}>{children}</div></main>
           </div>
         </div>

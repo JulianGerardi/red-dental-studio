@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
-import { Chip } from '@/components/ui/chip'
 import { Pill } from '@/components/ui/pill'
 import { TextArea } from '@/components/patients/form'
 import { SURFACE_NAMES, SurfaceWheel, type Surface } from './SurfaceWheel'
 import { TARJETA_INTERNA } from '@/lib/estilos'
-import { FilaArea, FilaDato, FilaNombre, IconoExamen, IconoFecha, IconoProveedor, TONO_ESTADO, fechaCorta, mayuscula } from './DatosHallazgo'
+import { CuadradoArea, FilaArea, FilaDato, FilaNombre, IconoExamen, IconoFecha, IconoProveedor, TONO_ESTADO, fechaCorta, mayuscula } from './DatosHallazgo'
 import type { Finding } from './data'
+import { ScopeIcon } from './ScopeIcons'
 
 /* Edit Finding de una condition en un diente (Figma *Platform Design* 5301:149072, que lo titula "Edit Condition": una
    condition cargada siempre es un finding, Julián 2026-10-27). Arriba los datos del finding y, al final, el diente como
@@ -18,6 +18,9 @@ import type { Finding } from './data'
    (2026-10-24, 2026-10-27 y 2026-11-25). */
 /* La Problem List guarda también M, D, I y F, que la rueda no tiene: se nombran igual (clinical-mode.md, 2026-11-25). */
 const OTRAS_SUPERFICIES: Record<string, string> = { M: 'Mesial', D: 'Distal', I: 'Incisal', F: 'Facial' }
+/* Una por línea y en el orden de la rueda, no en el de los clics (clinical-mode.md, 2026-11-30). */
+const ORDEN = [...Object.keys(SURFACE_NAMES), ...Object.keys(OTRAS_SUPERFICIES)]
+const ordenarSuperficies = (s: Surface[]) => [...s].sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b))
 
 export function EditConditionDrawer({
   finding, onClose, onSave,
@@ -60,13 +63,20 @@ export function EditConditionDrawer({
                 <div className="flex justify-center">
                   <SurfaceWheel value={surfaces} onChange={setSurfaces} size={226} />
                 </div>
-                <div className="flex flex-col gap-3">
-                  <p className="text-xs font-medium text-ink">Selected surface</p>
-                  {surfaces.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {surfaces.map((s) => <Chip key={s}>{s} - {SURFACE_NAMES[s] ?? OTRAS_SUPERFICIES[s] ?? s}</Chip>)}
-                    </div>
-                  )}
+                {/* Lo elegido como un dato más del drawer, no con chips (clinical-mode.md, 2026-11-30). */}
+                <div className="flex flex-col gap-2">
+                  <FilaDato icono={<CuadradoArea><ScopeIcon scope="Surface" /></CuadradoArea>} rotulo="Selected surface">
+                    {surfaces.length ? (
+                      // En fila con una línea entre cada una; la del final de cada renglón queda recortada (clinical-mode.md, 2026-11-30).
+                      <span className="block overflow-hidden">
+                        <span className="-mr-[17px] flex flex-wrap justify-end gap-y-1">
+                          {ordenarSuperficies(surfaces).map((s) => (
+                            <span key={s} className="mr-2 whitespace-nowrap border-r border-line pr-2">{s} - {SURFACE_NAMES[s] ?? OTRAS_SUPERFICIES[s] ?? s}</span>
+                          ))}
+                        </span>
+                      </span>
+                    ) : <span className="text-ink-muted">None</span>}
+                  </FilaDato>
                   <p className="text-[11px] leading-[1.3] text-ink-muted">Select a surface to update the finding</p>
                 </div>
               </div>

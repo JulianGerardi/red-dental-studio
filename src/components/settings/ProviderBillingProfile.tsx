@@ -108,7 +108,6 @@ export function ContactosProvider({
           aviso="Unsaved contact changes"
           onCancel={() => setD({ direccion: perfil.direccion, telefono: perfil.telefono })}
           onSave={() => { if (onGuardar(d)) aviso.ok('Billing contact information saved.') }}
-          saveLabel="Save contact information"
           siempre={false}
         />
       )}

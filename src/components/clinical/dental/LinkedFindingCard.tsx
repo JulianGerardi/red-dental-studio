@@ -1,5 +1,10 @@
-import { Calendar, Link2, Link2Off } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Link2, Link2Off } from 'lucide-react'
 import { STATUS_STYLE, type Finding } from './data'
+import { TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
+import { TONO_ESTADO } from './DatosHallazgo'
+import { Fecha } from '@/components/ui/fecha'
 
 /* Un hallazgo del examen para vincular al procedimiento: estado y fecha arriba, el nombre del hallazgo y, si tiene,
    sus superficies; link/unlink a la derecha. */
@@ -13,16 +18,11 @@ export function LinkedFindingCard({
   const style = STATUS_STYLE[finding.status]
   const nombre = finding.condition.charAt(0).toUpperCase() + finding.condition.slice(1)
   return (
-    <div className={`flex items-center gap-2 rounded-md border border-l-[3px] border-line bg-surface px-3 py-2.5 ${style.rail} ${linked ? 'border-dash-blue' : ''}`}>
+    <div className={cn(TARJETA_CON_BARRA, 'flex items-center gap-2 px-3 py-2.5', style.rail, linked && TARJETA_SELECCIONADA)}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className={`flex items-center gap-1 text-[11px] font-semibold ${style.text}`}>
-            <span className={`size-1.5 rounded-full ${style.dot}`} />
-            {finding.status}
-          </span>
-          <span className="text-dash-blue flex items-center gap-1 text-[11px] font-semibold">
-            <Calendar className="size-2.5" /> {finding.date}
-          </span>
+          <Pill tone={TONO_ESTADO[finding.status]} size="sm">{finding.status}</Pill>
+          <Fecha fecha={finding.date} />
         </div>
         <p className="mt-0.5 text-[13px] leading-tight font-bold text-ink">
           {nombre}
@@ -33,13 +33,13 @@ export function LinkedFindingCard({
       <div className="flex shrink-0 items-center">
         <button
           type="button" aria-label={`Link ${nombre}`} aria-pressed={linked} onClick={() => onToggle(true)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-faint'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-muted'}`}
         >
           <Link2 className="size-4" />
         </button>
         <button
           type="button" aria-label={`Unlink ${nombre}`} aria-pressed={!linked} onClick={() => onToggle(false)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-faint' : 'text-dash-blue'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-muted' : 'text-dash-blue'}`}
         >
           <Link2Off className="size-4" />
         </button>
@@ -60,7 +60,7 @@ export function LinkedDiagnosisCard({
 }) {
   const nombre = surfaces.length ? `${code} - ${surfaces.join(', ')}` : code
   return (
-    <div className={`flex items-center gap-2 rounded-md border bg-surface px-3 py-2.5 ${linked ? 'border-dash-blue' : 'border-line'}`}>
+    <div className={cn(TARJETA_INTERNA, 'flex items-center gap-2 px-3 py-2.5', linked && TARJETA_SELECCIONADA)}>
       <p className="min-w-0 flex-1 text-[13px] leading-tight font-bold text-ink tabular-nums">
         {code}
         {surfaces.length > 0 && <span className="font-semibold text-ink-medium"> - {surfaces.join(', ')}</span>}
@@ -68,13 +68,13 @@ export function LinkedDiagnosisCard({
       <div className="flex shrink-0 items-center">
         <button
           type="button" aria-label={`Link ${nombre}`} aria-pressed={linked} onClick={() => onToggle(true)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-faint'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-dash-blue' : 'text-ink-muted'}`}
         >
           <Link2 className="size-4" />
         </button>
         <button
           type="button" aria-label={`Unlink ${nombre}`} aria-pressed={!linked} onClick={() => onToggle(false)}
-          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-faint' : 'text-dash-blue'}`}
+          className={`flex size-7 items-center justify-center rounded-md hover:bg-surface-muted ${linked ? 'text-ink-muted' : 'text-dash-blue'}`}
         >
           <Link2Off className="size-4" />
         </button>

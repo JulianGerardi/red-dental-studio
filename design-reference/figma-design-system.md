@@ -188,3 +188,23 @@ Auditoría de conexión (antes): texto sin estilo ~30 %, sombras sin estilo ~90 
 - **Patient appointment card** (nuevo, `🗂️ Cards & Layout`): card de cita de la ficha del paciente (Overview) 248 px, con barra lateral de 3 px del color del estado, avatar, nombre, pill, servicio, fecha y lugar; `Status=Booked` suma Cancel (144 px; el resto 108). Estados: Booked, Cancelled, Fulfilled y No Show. Propiedades: Patient, Service, When, Where. El `Appointment card` anterior del DS es de otro diseño (360×150) y no se usa en las pantallas.
 - Motor `citas` (plugin data `rds.ds/citasSrc`, marca `citas` por pantalla): reemplaza cada `PatientAppointmentCard` por una instancia, copiando textos, iniciales y estado; sólo si coincide la altura. 119 cards convertidas; diferencia con la ficha original ≈ 0,16 % de los píxeles.
 - Pendiente: campos y tablas; fijar el ícono flecha en los botones de `Appointment row` y `Task row`; borrar `Appointment row (old)` y revisar si el `Appointment card` viejo se puede borrar.
+
+## Al día con #256 a #306 (2026-12-01)
+
+Cambiado en el archivo del design system (`iJvnuV8TLStMXpNjdwsuDe`) para que coincida con el código. **Falta publicar la
+library** (*Assets → Publish library*, lo hace Julián) para que las pantallas de Flows tomen los cambios.
+
+- **Button** suma *Variant = Tonal* (18 variantes: SM/MD/LG × Default/Hover/Disabled × ícono Leading/Trailing):
+  `info-bg`, hover `info-strong-bg`, texto e ícono `dash-blue`. Variable nueva `color/brand/info-strong-bg`.
+- **Topbar**: el saludo en dos renglones con el calendario en `CajaIcono` (#264), la location igual que el saludo (#276),
+  sin el buscador global ni el botón de colapsar (pasó al logo); el globo de la campana en `dash-bad-fg`.
+- **Clinical badge**: los colores de `ClinicalBadge` (hecho: `green` con texto blanco; pendiente: `status-bad-muted` /
+  `status-bad-strong`) y radio completo. Variables nuevas `color/status/status-bad-muted`, `status-bad-strong` y `green`.
+- **Appointment row**: la hora en `CajaIcono - Time` (`info-bg`, `dash-busy-fg`) y CC · TR con instancias de *Clinical
+  badge* (#297, #298).
+- **Task row**: el PDF como botón secondary con el punto rojo (`Globo - punto`, #257).
+- **Menu item** suma *State = Disabled* (el ítem bloqueado, `ink-faint`); los íconos de los ítems en `ink-muted`.
+  **Menu** se rehízo con el título *Actions* y los bloques de la botonera de un turno Booked: *Edit appointment · Edit
+  patient │ Check in │ No-show (gris) · Cancel (rojo)* (#303).
+- **Date** (componente nuevo, en 🗂️ Cards & Layout): `ui/fecha`, el calendario de 14 y la fecha en 12 Medium `ink-muted`
+  (#284), con la propiedad de texto *Date*.

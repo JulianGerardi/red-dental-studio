@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { SELECCIONADO } from '@/lib/estilos'
 
 export type DashboardView = 'Recepcionista' | 'Provider'
 
@@ -23,10 +24,10 @@ export function ViewToggle({
           onClick={() => onChange(o)}
           aria-pressed={value === o}
           className={cn(
-            'h-[29px] rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors',
+            'h-[29px] rounded-md border px-3 text-xs font-medium whitespace-nowrap transition-colors',
             value === o
-              ? 'bg-dash-blue text-white'
-              : 'text-input-inactive hover:text-dash-muted',
+              ? SELECCIONADO
+              : 'border-transparent text-input-inactive hover:text-dash-muted',
           )}
         >
           {o}

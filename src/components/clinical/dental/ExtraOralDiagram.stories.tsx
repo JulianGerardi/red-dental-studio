@@ -5,7 +5,7 @@ import { EXTRAORAL_REGIONS, type ExtraOralRegion } from './data'
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Clinical/Dental/ExtraOralDiagram',
+  title: 'Modules/Clinical/Dental/ExtraOralDiagram',
   component: ExtraOralDiagram,
   parameters: {
     layout: 'padded',

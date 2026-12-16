@@ -7,7 +7,7 @@ import { DockFlotantes, PanelDock } from './DockFlotantes'
 type Args = { baseY: number; open: boolean }
 
 const meta = {
-  title: 'Components/Layout/DockFlotantes',
+  title: 'Modules/Layout/DockFlotantes',
   parameters: {
     layout: 'fullscreen',
     docs: {

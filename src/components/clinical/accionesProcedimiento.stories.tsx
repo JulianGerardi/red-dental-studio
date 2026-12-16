@@ -16,7 +16,7 @@ const CONTEXTOS: ContextoPlan[] = ['sin-plan', 'planificando', 'esperando-consen
 const PROC = { id: 'p1', codigo: 'D2954', nombre: 'Prefabricated post and core in addition to crown', pieza: 19 }
 
 const meta = {
-  title: 'Components/Clinical/Procedure actions',
+  title: 'Modules/Clinical/Procedure actions',
   parameters: {
     layout: 'padded',
     docs: {

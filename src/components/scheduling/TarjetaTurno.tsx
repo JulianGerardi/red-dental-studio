@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ICONO_DATO } from '@/lib/estilos'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Avatar } from '@/components/ui/avatar'
 
 /* La card de un turno en una lista angosta, con estado y acciones: los turnos del Patient Dashboard
    (PatientAppointmentCard) y las solicitudes de Scheduling (SolicitudCard). Una sola para que no se
-   vuelvan a separar. Ver Elements / Appointment cards y patient-dashboard.md (2026-10-12).
+   vuelvan a separar. Ver Components / Text and data display / Appointment cards y patient-dashboard.md (2026-10-12).
 
    Por qué así:
    - Barra de 3px a la izquierda del color de la pill: el estado se lee de reojo en la lista, como en
@@ -25,6 +26,15 @@ export const BARRA_TONOS: Record<PillTone, string> = {
   danger: 'border-l-dash-bad-fg',
   neutral: 'border-l-ink-faint',
   purple: 'border-l-purple-fg',
+}
+/* La misma barra arriba, cuando la ficha es una hoja de celular. */
+export const BARRA_ARRIBA: Record<PillTone, string> = {
+  success: 'border-t-dash-ok-fg',
+  info: 'border-t-dash-busy-fg',
+  warning: 'border-t-warn-fg',
+  danger: 'border-t-dash-bad-fg',
+  neutral: 'border-t-ink-faint',
+  purple: 'border-t-purple-fg',
 }
 
 const inicialesDe = (nombre: string) =>
@@ -55,11 +65,11 @@ export function TarjetaTurno({
         <Pill tone={tono} className="shrink-0">{etiqueta}</Pill>
       </div>
       <p className="mt-1 truncate text-[11px] text-ink-muted" title={motivo}>{motivo}</p>
-      <p className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-muted">
-        <Clock className="size-3 shrink-0" /> {cuando}
+      <p className="mt-1 flex items-center gap-1.5 text-[11px] text-ink">
+        <Clock className={ICONO_DATO} /> {cuando}
       </p>
-      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-muted">
-        <MapPin className="size-3 shrink-0" /> <span className="truncate">{lugar}</span>
+      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink">
+        <MapPin className={ICONO_DATO} /> <span className="truncate">{lugar}</span>
       </p>
       {acciones && <div className="mt-2 flex items-center justify-end gap-2">{acciones}</div>}
     </InnerCard>

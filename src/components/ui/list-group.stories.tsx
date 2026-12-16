@@ -14,7 +14,7 @@ const tareas = (n: number) => DIA_CARGADO.tasks.slice(0, n).map((t, i) => <TaskR
 type Args = { title: string; tone: ListGroupTone; items: number; collapsible: boolean; limit: number }
 
 const meta = {
-  title: 'Elements/List group',
+  title: 'Components/Text and data display/List group',
   parameters: {
     layout: 'padded',
     docs: {
@@ -65,7 +65,7 @@ export const Parts: Story = {
       <TablaPartes partes={[
         ['Label', 'Opcional. Nombre y cuenta en 11px Semibold versalitas, en el color del tono; plegable con chevron y aria-expanded.', 'title · tone · collapsible'],
         ['Rows', 'Cada hijo es una fila (un <li>) en su card interna: blanca, línea de medio pixel y sombra suave (shadow-inner-card), radio 8px; 12px entre cards.', 'children · TARJETA_INTERNA'],
-        ['Show more', 'El tope y el scroll de Elements / Show more.', 'limit · maxHeight · label'],
+        ['Show more', 'El tope y el scroll de Components / Text and data display / Show more.', 'limit · maxHeight · label'],
       ]} />
     </Lienzo>
   ),

@@ -5,7 +5,7 @@ import { HOUSEHOLD, MenuAcciones, PersonaCard, RELACIONES } from './Relationship
 
 /* Las partes de Relationships & Billing: la card, su menú y los pop ups de borrar y de quitar el acceso de guardián
    (CON-3999; modulos/relationships.md, 2026-11-03). */
-const meta = { title: 'Pages/Parts/Relationships', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Screens/Parts/Relationships', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

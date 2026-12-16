@@ -3,7 +3,7 @@ import { Info } from 'lucide-react'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { cn } from '@/lib/utils'
 
-/* InfoTip: el círculo de info de una card que explica qué cuenta ese número. Ver Components / UI / InfoTip.
+/* InfoTip: el círculo de info de una card que explica qué cuenta ese número. Ver Components / Messaging / InfoTip.
 
    Por qué así:
    - Es un HoverCard (card blanca con título y texto), no un Tooltip: el Tooltip oscuro es sólo para nombrar, y esto
@@ -36,7 +36,7 @@ export function InfoTip({ title, children, className, abierto }: {
           onPointerDown={(e) => { tactil.current = e.pointerType !== 'mouse' }}
           onClick={() => { if (tactil.current) setOpen((v) => !v) }}
           className={cn(
-            'relative -m-1 flex size-6 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-dash-blue focus-visible:text-dash-blue focus-visible:outline-2 focus-visible:outline-dash-ring aria-expanded:text-dash-blue',
+            'relative -m-1 flex size-6 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-dash-blue focus-visible:text-dash-blue focus-visible:outline-2 focus-visible:outline-dash-blue aria-expanded:text-dash-blue',
             className,
           )}
         >

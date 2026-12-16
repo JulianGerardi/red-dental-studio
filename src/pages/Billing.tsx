@@ -1,7 +1,7 @@
 import { SearchInput } from '@/components/ui/search-input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
-  CreditCard, X, Download, Wallet, MinusCircle, PlusCircle,
+  CreditCard, X, Download,
 } from 'lucide-react'
 import { PageTitle } from '@/components/ui/page-title'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -19,12 +19,16 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { AmountCell, DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { CONTENEDOR_PAGINA, ICONO_SUELTO, TARJETA_INTERNA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
-import { ShowMore } from '@/components/ui/show-more'
-import { Panel } from '@/components/dashboard/primitives'
+import { PestanasBilling, RUTA_BILLING } from '@/components/claims/piezas'
+import { ShowMore, ASOMA } from '@/components/ui/show-more'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { StatCard } from '@/components/ui/stat-card'
 import { Button } from '@/components/ui/button'
+import { usePermiso } from '@/lib/permisos'
+import { AccionesLedger } from '@/pages/patients/Ledger'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/avatar'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Figma 4481:9881 "Billing". Ver design-reference/figma/modulos/billing.md.
    Las 4 pantallas del frame son estados de una sola vista: vacía, poblada,
@@ -75,7 +79,7 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
     },
   },
   desc: {
-    key: 'desc', header: 'Description', locked: true, cell: (m) => (
+    key: 'desc', header: 'Description', larga: true, locked: true, cell: (m) => (
       <span className="flex w-full min-w-0 flex-col items-start gap-1">
         <span title={m.descripcion} className="w-full truncate">{m.descripcion}</span>
         {/* Plata del pago que todavía no se aplicó a un cargo, como red.dev. */}
@@ -87,9 +91,9 @@ const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
   monto: { key: 'monto', header: 'Amount', width: 84, align: 'right', locked: true, cell: (m) => <AmountCell value={m.monto} /> },
   pendiente: {
     key: 'pendiente', header: 'Trans. bal.', width: 80, align: 'right',
-    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : <span className="text-ink-faint">—</span>),
+    cell: (m) => (esCargo(m) ? <span className="tabular-nums">{moneda(pendienteDe(m, APLICACIONES_BILLING))}</span> : '—'),
   },
-  estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'} size="sm">{m.estado}</Pill> },
+  estado: { key: 'estado', header: 'Status', width: 72, cell: (m) => <Pill tone={m.estado === 'Pending' ? 'warning' : 'neutral'}>{m.estado}</Pill> },
 }
 /* Resumen y Guarantor View: las columnas de actividad de red.dev. Patient View: las del Ledger del paciente (CDT Code y el
    Type con nombre completo), como red.dev, sin Ledger Bal. (los saldos de la cuenta salieron de Billing el 2026-10-19). */
@@ -135,8 +139,8 @@ export function ResultadoPaciente({ paciente, saldo, elegido, onElegir }: {
       onClick={onElegir}
       className={cn(
         TARJETA_INTERNA,
-        'flex w-full items-center gap-2.5 p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring',
-        elegido ? 'bg-dash-count-bg' : 'hover:bg-surface-subtle',
+        'flex w-full items-center gap-2.5 p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+        elegido ? 'bg-dash-count-bg' : 'hover:bg-surface-muted',
       )}
     >
       <Avatar initials={initials(paciente.nombre)} />
@@ -146,7 +150,7 @@ export function ResultadoPaciente({ paciente, saldo, elegido, onElegir }: {
         <span className="truncate text-[11px] text-ink-muted">Las payment {paciente.ultimoPago}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-[11px] text-ink-faint">Balance</span>
+        <span className="block text-[11px] text-ink-muted">Balance</span>
         <span className="text-dash-blue block text-[12px] font-semibold tabular-nums">{moneda(saldo)}</span>
       </span>
     </button>
@@ -178,6 +182,9 @@ export function PacienteElegido({ paciente, onCerrar }: { paciente: PacienteBill
 /* Recent Billing Activity. Sin paciente: toda la clínica, con las pestañas del tipo y filas que eligen al paciente. Con uno:
    su nombre en el título, Patient / Guarantor View y sólo sus movimientos, sin saldos ni columna Balance (son de la cuenta de todas las locations); cada fila se despliega
    con el detalle del Ledger según el tipo (billing.md y ledger.md, 2026-10-14). */
+/** Secundarias en tablet: código, tipo, provider y saldo de la transacción. */
+const OCULTAS_TABLET = ['codigo', 'tipo', 'provider', 'pendiente']
+
 export function ActividadReciente({
   filas, sinActividad, filtro, onFiltro, paciente, vista, onVista, onElegir, className, abierta,
 }: {
@@ -201,7 +208,9 @@ export function ActividadReciente({
   /* View full record y la referencia de una aplicación abren la transacción en el registro de sólo lectura del Ledger. */
   const [enModal, setEnModal] = useState<(Movimiento & { saldo: number }) | null>(null)
   /* Columns va en el encabezado, al lado de las pestañas del tipo, como red.dev: la tabla recibe las ocultas de afuera. */
-  const [ocultas, setOcultas] = useState<string[]>([])
+  /* En tablet arrancan ocultas las secundarias, para que entren Amount y Status; Columns las vuelve a mostrar (README,
+     Responsive, 2026-12-01). */
+  const [ocultas, setOcultas] = useState<string[]>(() => (window.matchMedia('(min-width: 768px) and (max-width: 1279px)').matches ? OCULTAS_TABLET : []))
   const columnas = columnasDe(!!paciente && vista === 'Patient view')
   const elegibles = columnas.filter((c) => !c.locked)
   const ver = (x: Movimiento) => setEnModal(filas.find((f) => f.id === x.id) ?? ACTIVIDAD_RECIENTE.find((f) => f.id === x.id) ?? null)
@@ -234,7 +243,7 @@ export function ActividadReciente({
         hiddenColumns={ocultas}
         rows={filas}
         rowKey={(m) => m.id}
-        rowLabel={(m) => m.paciente}
+        rowLabel={(m) => (paciente ? `${m.descripcion}, ${m.fecha}` : m.paciente)}
         onRowClick={paciente ? undefined : (m) => onElegir(m.paciente)}
         defaultExpanded={paciente && abierta ? [abierta] : undefined}
         rowDetail={paciente ? (m) => (
@@ -258,15 +267,14 @@ export function ActividadReciente({
    lateral de Patients. */
 
 /* El título más cerca de lo que sigue (Patients y Billing; billing.md, 2026-10-19). */
-const TITULO_PEGADO = '[&>header]:min-h-10'
-/** Pacientes de Find Patient antes de "Show N more" en el celular y la tablet, y el mínimo desde 1024px, donde los
+/** Pacientes de Find Patient antes de scrollear en el celular y la tablet, y el mínimo desde 1024px, donde los
     cuenta `usePacientesQueEntran`. */
 const LIMITE_PACIENTES = 3
 /** Alto mínimo de las tres cards de Today en fila (56 + 8 + 56 + 8 + 56): lo que Find Patient le deja siempre. */
 const MINIMO_HOY = 184
 
 /** Desde 1024px la columna derecha mide lo mismo que la tabla: Find Patient muestra los pacientes enteros que entran
-    dejándole a Today su mínimo, con "Show N more" pegado a la última fila, y Today se queda con el resto hasta el final
+    dejándole a Today su mínimo, y Today se queda con el resto hasta el final
     de la tabla (billing.md, 2026-11-24). Cuenta con lo que mide la columna izquierda, que no se estira. */
 function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefObject<HTMLElement | null>, hoy: RefObject<HTMLElement | null>) {
   const [cuantos, setCuantos] = useState(LIMITE_PACIENTES)
@@ -283,11 +291,11 @@ function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefOb
       const paso = fila.offsetHeight + gap
       /* Encabezado, buscador y aire de Find Patient, sin la lista; y lo de Today sin sus cards. */
       const fijo = b.offsetHeight - lista.offsetHeight
-      const boton = (b.querySelector<HTMLElement>('[data-show-more]')?.offsetHeight ?? 18) + 8
       const hoyMinimo = c.offsetHeight - cajaHoy.offsetHeight + MINIMO_HOY
-      const libre = a.offsetHeight - 16 - hoyMinimo - fijo - boton
-      /* Nunca menos de tres: con un paciente elegido la tabla queda corta y el elegido no puede esconderse detrás de
-         "Show N more". Ahí la columna derecha queda más larga que la tabla. */
+      /* Lo que asoma del siguiente paciente bajo el degradé (ui/show-more). */
+      const libre = a.offsetHeight - 16 - hoyMinimo - fijo - gap - ASOMA
+      /* Nunca menos de tres: con un paciente elegido la tabla queda corta y el elegido no puede quedar
+         escondido en el scroll. Ahí la columna derecha queda más larga que la tabla. */
       const n = Math.max(LIMITE_PACIENTES, Math.floor((libre + gap) / paso))
       setCuantos((p) => (p === n ? p : n))
     }
@@ -301,7 +309,7 @@ function usePacientesQueEntran(izq: RefObject<HTMLElement | null>, buscar: RefOb
 
 export function BuscarPaciente({ busqueda, onBusqueda, paciente, saldoDe, onElegir, onCerrar, filas = LIMITE_PACIENTES, className }: {
   className?: string
-  /** Cuántos pacientes se ven antes de "Show N more". */
+  /** Cuántos pacientes se ven antes de scrollear. */
   filas?: number
   busqueda: string
   onBusqueda: (q: string) => void
@@ -327,9 +335,9 @@ export function BuscarPaciente({ busqueda, onBusqueda, paciente, saldoDe, onEleg
       {resultados.length === 0 ? (
         <EmptyState title="No recent patients/guarantors to show yet." className="py-6" />
       ) : (
-        /* Se ven los que entran y "Show N more" abre el resto con scroll adentro, sin estirar el panel: la regla de las
+        /* Se ven los que entran y el resto con scroll adentro, sin estirar el panel: la regla de las
            listas largas (ui/show-more, como Patients). Al buscar, el scroll vuelve a cero. */
-        <ShowMore key={`${busqueda}:${filas}`} total={resultados.length} limit={filas} enCaja label="patients" className="flex flex-col gap-3">
+        <ShowMore key={`${busqueda}:${filas}`} total={resultados.length} limit={filas} label="patients" className="flex flex-col gap-3">
           {(cuantos) => resultados.slice(0, cuantos).map((p) => (
             <ResultadoPaciente
               key={p.nombre}
@@ -352,16 +360,10 @@ export function AccionesPaciente({ onAccion }: {
   /** Ya no se usa: Export statement salió de Billing (no está en red.dev). */
   onExportar?: () => void
 }) {
-  return (
-    <div className={cn('flex flex-wrap items-center gap-2', ENTRADA)}>
-      <Button size="md" onClick={() => onAccion('Patient Payment')}><Wallet /> Patient payment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Credit Adjustment')}><MinusCircle /> Credit adjustment (-)</Button>
-      <Button size="md" onClick={() => onAccion('Charge Adjustment')}><PlusCircle /> Charge adjustment (+)</Button>
-    </div>
-  )
+  return <AccionesLedger onAccion={onAccion} className={ENTRADA} />
 }
 
-/* `inicial` sólo lo usan las stories (Pages › Parts › Billing): la ruta abre en el resumen, sin paciente. */
+/* `inicial` sólo lo usan las stories (Screens › Parts › Billing): la ruta abre en el resumen, sin paciente. */
 const [MES_HOY, DIA_HOY, ANIO_HOY] = HOY_BILLING.split('/').map(Number)
 /** El día de hoy de los datos de prueba (un cargo no se postea con fecha futura). */
 const HOY = new Date(ANIO_HOY, MES_HOY - 1, DIA_HOY)
@@ -373,6 +375,7 @@ export default function Billing({ inicial }: {
   const [filtro, setFiltro] = useState<FiltroActividad>(inicial?.filtro ?? 'All')
   const [busqueda, setBusqueda] = useState(inicial?.busqueda ?? '')
   const [seleccionado, setSeleccionado] = useState<string | null>(inicial?.seleccionado ?? null)
+  const exportar = usePermiso('export.billing', "You don't have permission to export billing.")
   const [vista, setVista] = useState<VistaPaciente>(inicial?.vista ?? 'Patient view')
   const [modal, setModal] = useState<TipoAjusteBilling | null>(null)
   const refElegido = useRef<HTMLDivElement>(null)
@@ -406,7 +409,7 @@ export default function Billing({ inicial }: {
   useEffect(() => {
     if (!subir.current) return
     subir.current = false
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const quieto = sinMovimiento()
     refElegido.current?.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' })
   }, [seleccionado])
 
@@ -437,14 +440,15 @@ export default function Billing({ inicial }: {
           <Button
             variant="secondary"
             size="md"
-            disabled={!!seleccionado}
-            title={seleccionado ? 'Clear the selected patient to export all activity' : undefined}
+            motivo={exportar.motivo ?? (seleccionado ? 'Clear the selected patient to export all activity' : undefined)}
             onClick={() => { exportarCsv(filas); aviso.ok(`${filas.length} transactions exported.`) }}
           >
             <Download /> Export CSV
           </Button>
         </div>
       </div>
+
+      <PestanasBilling actual={RUTA_BILLING} />
 
       {/* Los cinco números de borde a borde, como red.dev y las métricas del Ledger. */}
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-6 xl:grid-cols-5">
@@ -469,7 +473,8 @@ export default function Billing({ inicial }: {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* En tablet, Find Patient y Today de a dos debajo de la tabla (README, Responsive, 2026-12-01). */}
+        <div className="flex min-w-0 flex-col gap-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start">
           <div ref={refBuscar} className="shrink-0">
             <BuscarPaciente
               filas={pacientesQueEntran}

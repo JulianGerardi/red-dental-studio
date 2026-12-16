@@ -5,7 +5,7 @@ import {
 } from './form'
 
 const meta = {
-  title: 'Components/Patients/Form layout',
+  title: 'Modules/Patients/Form layout',
   parameters: { layout: 'padded' },
   decorators: [(Story) => <div className="w-[360px]"><Story /></div>],
 } satisfies Meta
@@ -14,7 +14,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /* Los campos (Text, Select, Search, Date, Textarea, Checkbox) están en
-   Elements / Fields, con controles. Acá, las piezas que arman un formulario. */
+   Components / Forms and input / Fields, con controles. Acá, las piezas que arman un formulario. */
 export const CalendarDateAndLinkPerson: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
@@ -44,6 +44,13 @@ export const Section: Story = {
 }
 
 export const Footer: Story = { render: () => <FormFooter onCancel={() => {}} onSave={() => {}} /> }
+
+/* Sin permiso (o mientras cargan los permisos): Save apagado con el motivo en un tooltip y Back en vez de Cancel (CON-4131). */
+export const FooterSaveWithReason: Story = {
+  name: 'Footer · Save disabled with reason',
+  render: () => <FormFooter onCancel={() => {}} onSave={() => {}} cancelLabel="Back" saveMotivo="You do not have permission to update this referral." />,
+  play: async ({ canvasElement }) => { canvasElement.querySelector<HTMLElement>('span[tabindex="0"]')?.focus() },
+}
 
 export const Modal: Story = {
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },

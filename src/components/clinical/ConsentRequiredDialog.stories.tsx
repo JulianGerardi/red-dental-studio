@@ -13,7 +13,7 @@ import {
 type Args = { variant: 'No consent sent' | 'Signature pending'; procedures: 1 | 3 | 8; sending: boolean }
 
 const meta = {
-  title: 'Components/Clinical/ConsentRequiredDialog',
+  title: 'Modules/Clinical/ConsentRequiredDialog',
   parameters: {
     layout: 'fullscreen',
     docs: {

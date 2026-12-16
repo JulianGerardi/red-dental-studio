@@ -91,7 +91,7 @@ export function PlanContactFields({ d, set, falta, codigo, onCodigo }: Props & {
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="First name" placeholder="First name" value={d.contactoNombre} onChange={set('contactoNombre')} />
         <TextField label="Last name" placeholder="Last name" value={d.contactoApellido} onChange={set('contactoApellido')} />
-        <TextField label="Email" placeholder="Email" value={d.contactoEmail} onChange={set('contactoEmail')} />
+        <TextField teclado="email" label="Email" placeholder="Email" value={d.contactoEmail} onChange={set('contactoEmail')} />
         <TextField label="Organization" placeholder="Organization" value={d.organizacion} onChange={set('organizacion')} />
       </div>
     </div>
@@ -106,7 +106,7 @@ export function PlanAddressFields({ d, set, falta }: Props) {
       <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={falta('pais')} />
       <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estadoUs} onChange={set('estadoUs')} error={falta('estadoUs')} />
       <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-      <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(v.replace(/\D/g, ''))} error={falta('zip')} />
+      <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(v.replace(/\D/g, ''))} error={falta('zip')} />
     </div>
   )
 }

@@ -1,92 +1,79 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { cn } from '@/lib/utils'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { useRef } from 'react'
+import { ClipboardList, LayoutDashboard, Stethoscope } from 'lucide-react'
+import { useMedia } from '@/lib/media'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
+import { buttonClasses } from '@/components/ui/button'
+import { Tabs } from '@/components/ui/tabs'
+import { BarraInferior } from '@/components/ui/barra-inferior'
+import { CapaActiva } from '@/lib/movimiento'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 
-/* Botonera de Clinical Mode, como en la app real (red.dev, 2026-10-05). En los exámenes, "Exams ›" queda marcado y
-   despliega los registros (Treatment Plan, Treatment, Patient Summary, Lab Order, Prescription, Referral). Con un
-   registro abierto, las pestañas pasan a ser los registros y "Exams" es un botón común que vuelve al último examen.
-   Ver design-reference/figma/modulos/clinical-mode.md. */
+const SECCIONES = [
+  { value: 'overview', label: 'Overview', Icono: LayoutDashboard },
+  { value: 'exams', label: 'Exams', Icono: Stethoscope },
+  { value: 'records', label: 'Records', Icono: ClipboardList },
+] as const
+
+/* Botonera de Clinical Mode. Las pestañas son las de siempre; el switch Overview / Exams / Records (ui/tabs) vuelve al
+   overview o al último examen o registro abierto (clinical-mode.md, 2026-11-28). */
 export function ClinicalToolbar({
-  pestana, onPestana,
+  pestana, onPestana, enOverview = false, onOverview,
 }: {
   pestana: Pestana
   onPestana: (p: Pestana) => void
+  enOverview?: boolean
+  onOverview?: () => void
 }) {
-  const [abierto, setAbierto] = useState(false)
-  const enRegistro = (REGISTROS as readonly string[]).includes(pestana)
-  const ultimoExamen = useRef<Pestana>('Vitals')
-  if ((EXAMENES as readonly string[]).includes(pestana)) ultimoExamen.current = pestana
-  const items: readonly Pestana[] = enRegistro ? REGISTROS : EXAMENES
+  const ultimo = useRef<{ exams: Pestana; records: Pestana }>({ exams: 'Vitals', records: 'Treatment plan' })
+  const juego = useRef<'exams' | 'records'>('exams')
+  if ((EXAMENES as readonly string[]).includes(pestana)) { ultimo.current.exams = pestana; juego.current = 'exams' }
+  if ((REGISTROS as readonly string[]).includes(pestana)) { ultimo.current.records = pestana; juego.current = 'records' }
+  const items: readonly Pestana[] = juego.current === 'records' ? REGISTROS : EXAMENES
+  const tira = useRef<HTMLDivElement>(null)
+  useTiraDeslizable(tira, '[aria-current="page"]', pestana)
+  /* Celular: Overview / Exams / Records bajan a una barra fija al pie, al alcance del pulgar, y arriba queda sólo la
+     tira de exámenes o registros (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
+  const seccion = enOverview ? 'overview' : juego.current
+  const ir = (j: 'overview' | 'exams' | 'records') => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))
 
   return (
-    /* El botón del desplegable vive FUERA del contenedor que scrollea: sólo scrollean las pestañas. */
     <div className="flex items-center gap-[10.64px]">
-      {enRegistro ? (
-        <button
-          type="button"
-          onClick={() => onPestana(ultimoExamen.current)}
-          className="flex h-9 shrink-0 items-center rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium whitespace-nowrap text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-subtle"
-        >
-          Exams
-        </button>
-      ) : (
-      <DropdownMenu open={abierto} onOpenChange={setAbierto}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-label="Exams. Open records menu"
-            className="bg-dash-count-bg text-dash-blue hover:bg-dash-count-bg/80 flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors"
-          >
-            Exams
-            {abierto ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" sideOffset={6} className="w-auto min-w-[168px] rounded-lg p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.14)]">
-          {REGISTROS.map((r) => (
-            <DropdownMenuItem key={r} onSelect={() => onPestana(r)} className="rounded-md px-3 py-2 text-[13px] text-ink">
-              {r}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      )}
+      {movil ? (
+        <BarraInferior etiqueta="Clinical sections" items={SECCIONES.filter((x) => x.value !== 'overview' || onOverview).map(({ value, label, Icono }) => ({ label, Icono, activa: value === seccion, onClick: () => ir(value) }))} />
+      ) : <Tabs
+        size="md"
+        aria-label="Clinical sections"
+        tabs={[
+          ...(onOverview ? [{ value: 'overview' as const, label: 'Overview', className: 'rounded-lg' }] : []),
+          { value: 'exams' as const, label: 'Exams', className: 'rounded-lg' },
+          { value: 'records' as const, label: 'Records', className: 'rounded-lg' },
+        ]}
+        value={seccion}
+        onChange={ir}
+        className="shrink-0 p-0"
+      />}
 
-      {/* Fill container: en desktop las pestañas se reparten el ancho en
-          partes iguales, como en el frame. En angosto vuelven a su tamaño y
-          scrollean. */}
-      <div className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 pb-1">
-        {/* El hueco entre pestañas queda fijo en 10.64, el del export. El
-            sobrante lo absorben las **pestañas**, no los huecos: `grow` con
-            base automática reparte el extra en partes iguales, así cada una
-            crece lo mismo y conserva su diferencia de ancho. Con
-            `justify-between` el sobrante caía en los huecos y quedaban de 47;
-            con `basis-0` todas terminaban del mismo ancho. */}
-        <div className="flex w-max items-center gap-[10.64px] lg:w-full">
-          {items.map((p) => {
-            const on = p === pestana
-            return (
-              <button
-                key={p}
-                onClick={() => onPestana(p)}
-                aria-current={on ? 'page' : undefined}
-                className={cn(
-                  /* Del export de la Tab Bar: alto 33.96, padding 21.27, radio
-                     5.32, label 11.52/600. Cada pestaña mide lo que dice: el
-                     ancho de la fila lo da el padding de la pantalla, no un
-                     estiramiento de los botones. */
-                  'flex h-[33.96px] shrink-0 items-center justify-center rounded-[5.32px] px-[21.27px] text-[12px] font-semibold whitespace-nowrap transition-colors',
-                  'lg:grow',
-                  on
-                    ? 'bg-dash-blue font-semibold text-white'
-                    : 'border border-line bg-surface font-medium text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] hover:bg-surface-subtle',
-                )}
-              >
-                {p}
-              </button>
-            )
-          })}
+      {/* Las opciones del switch y las pestañas miden lo mismo: 32 px, radio 8 y letra de 12 px; en desktop las pestañas
+          se reparten el ancho hasta el borde de la card, en angosto scrollean (clinical-mode.md, 2026-11-28). */}
+      <div ref={tira} className="tira-desliza -mx-1 min-w-0 flex-1 overflow-x-auto px-1 py-1">
+        {/* Todas blancas debajo; el azul de la elegida viaja con su texto (CapaActiva, README de movimiento). */}
+        <div className="group/fila relative flex w-max items-center gap-2 lg:w-full">
+          {items.map((p) => (
+            <button
+              key={p}
+              onClick={() => onPestana(p)}
+              aria-current={p === pestana ? 'page' : undefined}
+              className={buttonClasses({ variant: 'secondary', size: 'md', className: 'rounded-lg text-[12px] lg:grow' })}
+            >
+              {p}
+            </button>
+          ))}
+          <CapaActiva
+            todos="button" activa='[aria-current="page"]' clave={`${juego.current}${pestana}`}
+            etiquetas={items.map((p) => ({ contenido: p, className: 'text-[12px] font-medium' }))}
+            className="bg-dash-blue text-white group-has-[[aria-current=page]:hover]/fila:bg-dash-blue-hover group-has-[[aria-current=page]:active]/fila:bg-dash-blue-active dark:shadow-glow"
+          />
         </div>
       </div>
     </div>

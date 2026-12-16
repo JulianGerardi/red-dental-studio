@@ -18,8 +18,9 @@ import {
   type PlanPaciente, type RelacionPlan, type Suscripcion,
 } from '@/data/insurance'
 import { aviso } from '@/components/ui/toaster'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL, TABLA_LINK } from '@/lib/estilos'
+import { CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, TABLA_LINK, BOTON_BORRAR } from '@/lib/estilos'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Figma 3817:865128 "Insurance", frames 3817:865704 y 3831:897436.
 
@@ -42,34 +43,25 @@ const ESTADO_TONO: Record<PlanPaciente['estado'], PillTone> = {
   Inactive: 'danger',
 }
 
-/* La tabla estándar (ui/data-table) con las columnas de planes, con los
-   anchos de antes. Los períodos pueden ocupar dos líneas: la fila crece. */
+/* La tabla estándar (ui/data-table): cada período en un renglón, sin partirse. Ver modulos/insurance.md (2026-12-11). */
 const COLUMNAS: DataTableColumn<PlanPaciente>[] = [
-  { key: 'order', header: 'Order', width: 92, cell: (p) => <Pill tone={ORDEN_TONO}>{p.orden}</Pill> },
-  { key: 'carrier', header: 'Carrier', width: 92, cell: (p) => <TextCell>{p.carrier}</TextCell> },
-  { key: 'plan', header: 'Plan', width: 124, cell: (p) => <TextCell>{p.plan}</TextCell> },
+  { key: 'order', header: 'Order', width: 80, cell: (p) => <Pill tone={ORDEN_TONO}>{p.orden}</Pill> },
+  { key: 'carrier', header: 'Carrier', width: 64, cell: (p) => <TextCell>{p.carrier}</TextCell> },
+  { key: 'plan', header: 'Plan', width: 104, cell: (p) => <TextCell>{p.plan}</TextCell> },
   /* Link, como en la app real (Julián, 2026-11-20): lleva a Relationships, donde están las personas del paciente. */
-  { key: 'subscriber', header: 'Subscriber', width: 128, cell: (p) => <Link to="../relationships" relative="path" onClick={(e) => e.stopPropagation()} className={TABLA_LINK}>{p.subscriber}</Link> },
-  { key: 'relation', header: 'Relation', width: 92, cell: (p) => <Pill tone={RELACION_TONO[p.relacion]}>{p.relacion}</Pill> },
-  { key: 'coverage', header: 'Coverage period', width: 148, headerInfo: 'The dates during which this insurance coverage is active for the patient.', cell: (p) => <span className="leading-tight">{p.cobertura}</span> },
-  { key: 'priority', header: 'Priority period', width: 150, headerInfo: 'The dates during which this plan has held its current coordination priority.', cell: (p) => <span className="flex flex-col gap-0.5 leading-tight">{p.prioridad.map((t) => <span key={t}>{t}</span>)}</span> },
-  { key: 'status', header: 'Status', width: 92, cell: (p) => <Pill tone={ESTADO_TONO[p.estado]}>{p.estado}</Pill> },
+  { key: 'subscriber', header: 'Subscriber', width: 108, cell: (p) => <Link to="../relationships" relative="path" onClick={(e) => e.stopPropagation()} className={TABLA_LINK}>{p.subscriber}</Link> },
+  { key: 'relation', header: 'Relation', width: 68, hideOnTablet: true, cell: (p) => <Pill tone={RELACION_TONO[p.relacion]}>{p.relacion}</Pill> },
+  { key: 'coverage', header: 'Coverage period', width: 152, hideOnTablet: true, headerInfo: 'The dates during which this insurance coverage is active for the patient.', cell: (p) => <span className="whitespace-nowrap">{p.cobertura}</span> },
+  { key: 'priority', header: 'Priority period', width: 216, hideOnTablet: true, headerInfo: 'The dates during which this plan has held its current coordination priority.', cell: (p) => <span className="flex flex-col gap-0.5 leading-tight whitespace-nowrap">{p.prioridad.map((t) => <span key={t}>{t}</span>)}</span> },
+  { key: 'status', header: 'Status', width: 68, cell: (p) => <Pill tone={ESTADO_TONO[p.estado]}>{p.estado}</Pill> },
 ]
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={() => onChange(!on)}
-      className="flex items-center gap-2 text-[13px] text-ink"
-    >
-      <span className={cn('flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors', on ? 'bg-dash-blue' : 'bg-line-strong')}>
-        <span className={cn('size-3 rounded-full bg-surface transition-transform', on && 'translate-x-3')} />
-      </span>
+    <label className="flex w-fit items-center gap-2 text-[13px] text-ink">
       {label}
-    </button>
+      <SwitchUI checked={on} onCheckedChange={onChange} />
+    </label>
   )
 }
 
@@ -77,9 +69,9 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
 export function FilaDato({ icon: Icon, label, value, loading }: { icon: typeof ShieldHalf; label: string; value: string; loading?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <Icon className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+      <Icon className={ICONO_DATO} />
       <span className="min-w-0 leading-tight">
-        <span className="block text-[11px] text-ink-faint">{label}</span>
+        <span className={`block ${ROTULO_DATO}`}>{label}</span>
         {loading
           ? <span aria-hidden className="mt-1 block h-3 w-24 animate-pulse rounded bg-surface-muted" />
           : <span className="block truncate text-[13px] text-ink">{value}</span>}
@@ -143,7 +135,7 @@ export default function Insurance() {
   const set = (k: keyof typeof d) => (v: string) => setD((p) => ({ ...p, [k]: v }))
   const req = (k: keyof typeof d) => (intentado && !d[k].trim() ? OBLIGATORIO : undefined)
 
-  /* Las filas llevan grip: se reordenan arrastrando (o con ↑ ↓). Sólo los
+  /* Se reordenan arrastrando el grip (o con ↑ ↓) y, con el dedo, desde el ⋮ (Move up / Move down). Sólo los
      planes vigentes; los del historial quedan fijos al final. */
   const reordenar = (origen: PlanPaciente, destino: PlanPaciente) => {
     setPlanes((prev) => {
@@ -198,7 +190,7 @@ export default function Insurance() {
           <div className="mt-4 lg:relative lg:min-h-[480px] lg:flex-1">
             <div
               tabIndex={0} role="region" aria-label="Insurance"
-              className="-m-1 flex flex-col gap-4 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue lg:absolute lg:inset-0 lg:m-0 lg:p-1"
+              className="-m-1 flex flex-col gap-4 overflow-y-auto p-1 focus-visible:outline-2 focus-visible:outline-dash-blue lg:absolute lg:-inset-1 lg:m-0"
             >
               <DataTable
                 columns={COLUMNAS}
@@ -251,7 +243,7 @@ export default function Insurance() {
                       2026-10-30). Sin suscripción elegida, Manage queda deshabilitado y no hay qué borrar. */}
                   <div className="mt-auto flex justify-end gap-2 pt-5">
                     {elegida && (
-                      <Button variant="secondary" iconOnly aria-label="Delete subscription" onClick={pedirBorrar} className="text-dash-bad-fg hover:text-dash-bad-fg">
+                      <Button variant="secondary" iconOnly aria-label="Delete subscription" onClick={pedirBorrar} className={BOTON_BORRAR}>
                         <Trash2 />
                       </Button>
                     )}
@@ -269,10 +261,10 @@ export default function Insurance() {
 
                   {/* El orden lo calcula el sistema (ordenSiguiente): sólo se muestra. Antes había, además, un select con el
                       mismo rótulo (anomalías 62 y 63); red.dev ya no lo tiene. */}
-                  <div className="mt-4 flex items-center gap-2.5 rounded-md bg-info-bg px-3 py-2">
-                    <CreditCard className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+                  <div className="mt-4 flex items-center gap-2.5 rounded-md bg-info-bg px-3 py-2 [&_.text-ink-muted]:text-ink-medium">
+                    <CreditCard className={ICONO_DATO} />
                     <span className="leading-tight">
-                      <span className="block text-[11px] text-ink-faint">Coordination order</span>
+                      <span className={`block ${ROTULO_DATO}`}>Coordination order</span>
                       <span className="block text-[13px] text-ink">{orden}</span>
                     </span>
                   </div>

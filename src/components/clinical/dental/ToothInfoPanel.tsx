@@ -1,3 +1,4 @@
+import { TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { useCallback, useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -126,7 +127,7 @@ export function ToothInfoPanel({ nodo, perioNodo }: { nodo: HTMLElement | null; 
             {perio.map((l) => (
               <div key={l.rotulo} className="flex items-center justify-between gap-2">
                 <dt className="text-[12px] text-ink-soft">{l.rotulo}</dt>
-                <dd className={cn('text-[12px] tabular-nums', l.vacio ? 'text-ink-faint' : 'font-semibold text-ink')}>
+                <dd className={cn('text-[12px] tabular-nums', l.vacio ? 'text-ink-muted' : 'font-semibold text-ink')}>
                   {l.valor}
                 </dd>
               </div>
@@ -137,11 +138,11 @@ export function ToothInfoPanel({ nodo, perioNodo }: { nodo: HTMLElement | null; 
 
       {resumen && resumen.arcadas.length > 0 && (
         <div className="overflow-hidden rounded-lg border border-line-row">
-          <div className="bg-surface-alt px-3 py-2 text-[11px] font-semibold text-ink-muted">
+          <div className={TABLA_MINI_ENCABEZADO}>
             {resumen.columna}
           </div>
           {resumen.arcadas.map((a) => (
-            <div key={a.arcada} className="flex items-start gap-3 border-t border-line-row px-3 py-2">
+            <div key={a.arcada} className={cn(TABLA_MINI_FILA, 'items-start')}>
               <span className="w-[84px] shrink-0 text-[12px] font-medium text-ink">{a.arcada}</span>
               <span className="min-w-0 flex-1 text-[12px] leading-relaxed text-ink-soft tabular-nums">{a.piezas}</span>
             </div>
@@ -154,7 +155,7 @@ export function ToothInfoPanel({ nodo, perioNodo }: { nodo: HTMLElement | null; 
           {resumen.lineas.map((l) => (
             <div key={l.rotulo} className="min-w-0">
               <dt className="text-[11px] font-medium text-ink-muted">{l.rotulo}</dt>
-              <dd className={cn('text-[12px] leading-snug', l.vacio ? 'text-ink-faint' : 'font-medium text-ink')}>
+              <dd className={cn('text-[12px] leading-snug', l.vacio ? 'text-ink-muted' : 'font-medium text-ink')}>
                 {l.valor || '—'}
               </dd>
             </div>

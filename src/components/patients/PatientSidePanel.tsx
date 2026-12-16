@@ -1,8 +1,12 @@
+import { buttonClasses } from '@/components/ui/button'
 import { useContext, useEffect, useRef, useState } from 'react'
-import { TARJETA_PANEL } from '@/lib/estilos'
+import { ICONO_DATO, ROTULO_DATO, TARJETA_PANEL, SELECCIONADO } from '@/lib/estilos'
+import { Deslizador, useHoverFluido, useIndicadorEntreRutas } from '@/lib/movimiento'
+import { usePermiso } from '@/lib/permisos'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ChevronDown, Eye, Pencil, PanelTop, FileText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, Play, Pause, CircleCheck, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
+  ChevronDown, Eye, Pencil, PanelTop, FileText, ReceiptText, Archive, Shield, BookOpen, ClipboardList, Handshake, PersonStanding, Calendar, Languages, Phone, Mail, MapPin, type LucideIcon, PanelLeftClose, PanelLeftOpen, IdCard, Signature,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -13,9 +17,9 @@ import { EditableAvatar } from '@/components/ui/editable-avatar'
 import { usePhoto } from '@/lib/usePhoto'
 import { PatientMenuPreview } from './patient-menu-preview'
 import { useNotaPendiente } from '@/lib/notaClinica'
-import { ClinicalNoteDialog, OpcionesEncuentro } from '@/components/clinical/ClinicalTopBar'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { BotonEncuentro, ClinicalNoteDialog, avisoEstado } from '@/components/clinical/ClinicalTopBar'
+import { NOMBRE_ESTADO, setEstadoEncuentro, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { Pill } from '@/components/ui/pill'
 
 /* Figma 3646:58836 — panel izquierdo del dashboard del paciente. */
 
@@ -26,6 +30,8 @@ const NAV: { key: string; icon: LucideIcon; to?: string }[] = [
   { key: 'Treatments', icon: Archive, to: '/treatments' },
   { key: 'Insurance', icon: Shield, to: '/insurance' },
   { key: 'Ledger', icon: BookOpen, to: '/ledger' },
+  /* Claims del paciente (CON-4244; claims.md). */
+  { key: 'Claims', icon: ReceiptText, to: '/claims' },
   { key: 'Documents', icon: ClipboardList, to: '/documents' },
   /* Handshake: la relación con otras personas y quién se hace cargo de pagar. Antes era Ban, el de "prohibido"
      (patient-dashboard.md, 2026-11-06). */
@@ -79,11 +85,14 @@ export function InfoBlock({
   items,
   onEdit,
   className,
+  enRenglon,
 }: {
   title: string
   items: { icon: LucideIcon; label: string; value: string }[]
   onEdit: () => void
   className?: string
+  /** Rótulo y valor en el mismo renglón: la ficha en tablet, los dos bloques lado a lado (patient-dashboard.md, 2026-12-11). */
+  enRenglon?: boolean
 }) {
   return (
     <div className={cn('mt-5', className)}>
@@ -93,18 +102,23 @@ export function InfoBlock({
           type="button"
           onClick={onEdit}
           aria-label={`Edit ${title}`}
-          className="text-ink-muted transition-colors hover:text-ink"
+          className="relative text-ink-muted transition-colors hover:text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
         >
           <Pencil className="size-3.5" />
         </button>
       </div>
-      <dl className="mt-3 flex flex-col gap-3">
-        {items.map(({ icon: Icon, label, value }) => (
+      <dl className={cn('flex flex-col', enRenglon ? 'mt-3 gap-2.5' : 'mt-3 gap-3')}>
+        {items.map(({ icon: Icon, label, value }) => enRenglon ? (
+          <div key={label} className="flex items-center gap-3">
+            <dt className={cn(ROTULO_DATO, 'flex w-24 shrink-0 items-center gap-2')}><Icon className={ICONO_DATO} /> {label}</dt>
+            <dd className="min-w-0 truncate text-[13px] text-ink" title={value}>{value}</dd>
+          </div>
+        ) : (
           <div key={label}>
-            <dt className="flex items-center gap-2 text-xs font-medium text-ink">
-              <Icon className="size-3.5 shrink-0" /> {label}
+            <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}>
+              <Icon className={ICONO_DATO} /> {label}
             </dt>
-            <dd className="mt-0.5 text-[11px] text-ink-muted">{value}</dd>
+            <dd className="mt-0.5 text-[13px] text-ink">{value}</dd>
           </div>
         ))}
       </dl>
@@ -135,6 +149,9 @@ export function PatientSidePanel({
   const navigate = useNavigate()
   const vista = useContext(PatientMenuPreview)
   const [contacto, setContacto] = useState(false)
+  /* Sin Read Claim, el ítem Claims no aparece (CON-4224). */
+  const leerClaims = usePermiso('read.claim')
+  const verClaims = leerClaims.cargando || leerClaims.permitido
   const [foto, setFoto] = usePhoto(`patient-photo:${basePath}`)
   /* Sólo colapsa en desktop -en angosto el panel ya es compacto por su
      cuenta-, para liberar ancho cuando el contenido lo necesita (p.ej. las
@@ -142,6 +159,8 @@ export function PatientSidePanel({
      botón de encuentro: el panel se vuelve a montar en cada pantalla del
      paciente, así que con `useState` volvía a abrirse al cambiar de ítem. */
   const [colapsadoCompartido, setColapsado] = useColapso()
+  // El fade de `aparecer` sólo al colapsar o expandir, no al cambiar de sección (patient-dashboard.md, 2026-12-02).
+  const [alterno, setAlterno] = useState(false)
   const colapsado = vista.collapsed ?? colapsadoCompartido
   const [info, setInfo] = useState(false)
   const [datosAbiertos, setDatosAbiertos] = useState(false)
@@ -150,6 +169,13 @@ export function PatientSidePanel({
   const notaPendiente = vista.pendingSignature ?? notaGuardada
   const [firmar, setFirmar] = useState(false)
   const cierre = useRef<number | null>(null)
+  // Activo y hover se deslizan como en el menú principal; el activo arranca de la sección anterior (patient-dashboard.md, 2026-12-02).
+  const lista = useRef<HTMLElement>(null)
+  const { estado: indicador, ir, viaje } = useIndicadorEntreRutas(lista, '[aria-current="page"]', `${section}${colapsado}`, 'menu-paciente')
+  const hover = useHoverFluido(lista, '[data-fluido]')
+  const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
+  /* En angosto la tira avisa de qué lado sigue y centra la sección activa (README, Responsive · tablet). */
+  useTiraDeslizable(lista, '[aria-current="page"]', section)
   const abrirInfo = () => {
     if (cierre.current) window.clearTimeout(cierre.current)
     setInfo(true)
@@ -177,10 +203,12 @@ export function PatientSidePanel({
     <TooltipProvider delayDuration={150}>
     {/* lg:self-stretch: en columna baja hasta el final de la pantalla del paciente, sin hueco debajo (patient-dashboard.md,
         2026-10-13). */}
-    <aside className={cn(TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    {/* Al colapsar o expandir, el ancho se anima y lo que aparece entra con fade cuando el panel ya se abrió (`aparecer`,
+        index.css): un elemento que deja de estar oculto vuelve a correr su animación. */}
+    <aside aria-label="Patient" data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
-        onClick={() => setColapsado((v) => !v)}
+        onClick={() => { setAlterno(true); setColapsado((v) => !v) }}
         aria-label={colapsado ? 'Expand patient menu' : 'Collapse patient menu'}
         className={cn(
           'hidden rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink lg:mb-2 lg:flex lg:size-9 lg:items-center lg:justify-center',
@@ -202,7 +230,7 @@ export function PatientSidePanel({
             onChange={setFoto}
             label={name}
             size={62}
-            className={cn(colapsado && 'lg:size-9 lg:text-[13px]')}
+            className={cn('max-md:size-12! max-md:text-base', colapsado && 'lg:size-9 lg:text-[13px]')}
           />
           {colapsado && conTooltip(`${name} · Active · 50 years`, (
             <span
@@ -212,21 +240,28 @@ export function PatientSidePanel({
             />
           ))}
         </div>
-        <div className={cn('flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
-          <p className="truncate text-lg font-bold text-ink">{name}</p>
-          <span className="rounded-full border border-dash-ok-fg bg-dash-ok-bg px-2 py-[2px] text-[11px] font-semibold text-dash-ok-fg">
+        {/* Celular: el nombre arriba y, en un renglón, el estado y la edad (patient-dashboard.md, 2026-12-12). */}
+        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-2 max-md:gap-y-1 lg:items-center', colapsado && 'lg:hidden')}>
+          <p className="max-w-full truncate text-lg font-bold text-ink max-md:basis-full">{name}</p>
+          <Pill tone="success">
             Active
-          </span>
+          </Pill>
           <p className="text-[11px] text-ink-muted">50 years</p>
         </div>
       </div>
 
-      <div className={cn('mt-3 flex flex-col gap-2 sm:flex-row lg:flex-col', colapsado && 'lg:hidden')}>
+      {/* Tablet: General y Contact lado a lado debajo del nombre, siempre a la vista (patient-dashboard.md, 2026-12-11). */}
+      <div className="mt-4 mb-4 hidden grid-cols-2 gap-x-8 md:max-lg:grid">
+        <InfoBlock enRenglon className="mt-0" title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
+        <InfoBlock enRenglon className="mt-0" title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
+      </div>
+
+      <div className={cn('aparecer mt-3 flex flex-col gap-2 sm:flex-row sm:max-lg:*:min-w-0 sm:max-lg:*:flex-1 lg:flex-col', colapsado && 'lg:hidden')}>
         {notaPendiente ? <PendingSignatureButton onClick={() => setFirmar(true)} /> : <EncounterButton basePath={basePath} />}
         <Link
           to={`${basePath}/clinical-mode`}
           data-tour="pat-clinical-mode"
-          className="text-dash-blue flex w-full items-center justify-center gap-2 rounded-md bg-info-bg py-2 text-[13px] font-medium"
+          className={buttonClasses({ variant: 'tonal', className: 'degradado-ia w-full' })}
         >
           <Eye className="size-3.5" /> Clinical Mode
         </Link>
@@ -236,14 +271,14 @@ export function PatientSidePanel({
           disponibles como íconos: son contenido del panel, no adorno que se
           pueda esconder. General/Contact se leen desde un popover. */}
       {colapsado && (
-        <div className="mt-2 hidden flex-col items-center gap-1 lg:flex">
+        <div className="aparecer mt-2 hidden flex-col items-center gap-1 lg:flex">
           {/* Un pendiente no se pierde al colapsar: queda como ícono, igual que Clinical Mode. */}
           {notaPendiente && conTooltip('Pending signature', <PendingSignatureButton soloIcono onClick={() => setFirmar(true)} />)}
           {conTooltip('Clinical Mode', (
             <Link
               to={`${basePath}/clinical-mode`}
               aria-label="Clinical Mode"
-              className="text-dash-blue flex size-9 items-center justify-center rounded-md bg-info-bg"
+              className={buttonClasses({ variant: 'tonal', iconOnly: true, className: 'degradado-ia' })}
             >
               <Eye className="size-4" />
             </Link>
@@ -281,59 +316,61 @@ export function PatientSidePanel({
 
       {/* Apilado el panel ocupa toda la pantalla antes del contenido. En
           angosto la nav pasa a una tira horizontal —con altura de toque real
-          y un degradado a la derecha que avisa que sigue— y los bloques de
+          y degradé del lado donde sigue (tira-desliza)— y los bloques de
           datos van a dos columnas. */}
       <div className="relative mt-3 lg:mt-0">
-      <nav data-tour="pat-tabs" className={cn(
-        '-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
+      <nav aria-label="Patient record" ref={lista} {...hover.handlers} data-tour="pat-tabs" className={cn(
+        'tira-desliza relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0',
         colapsado && 'lg:mt-2 lg:items-center lg:gap-1',
       )}>
-        {NAV.map(({ key, icon: Icon, to }) => {
+        <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
+        <Deslizador estado={indicador} viaje={viaje} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
+        {NAV.filter((n) => n.key !== 'Claims' || verClaims).map(({ key, icon: Icon, to }) => {
           const clase = cn(
-            'flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
+            'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap',
             FOCO,
             'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
             colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
+            // Mientras el azul viaja, el texto cambia de color con él (index.css, texto-llega / texto-deja).
+            viaje && (section === key ? 'texto-llega' : viaje.de === key && 'texto-deja'),
             section === key
-              ? 'bg-dash-blue border-dash-blue text-white'
-              : 'border-line bg-surface text-ink hover:bg-surface-muted lg:bg-transparent',
+              ? `${SELECCIONADO} lg:border-transparent lg:bg-transparent lg:hover:bg-transparent`
+              : 'border-line bg-surface text-ink hover:bg-surface-muted lg:border-transparent lg:bg-transparent lg:hover:bg-transparent',
           )
           const contenido = (
             <>
               <Icon className={cn('size-4 shrink-0 lg:size-3.5', colapsado && 'lg:size-4')} />
-              <span className={cn(colapsado && 'lg:hidden')}>{key}</span>
+              <span className={cn('aparecer', colapsado && 'lg:hidden')}>{key}</span>
             </>
           )
           /* Colapsado el label va oculto por CSS, así que sin aria-label el
              ítem queda sin nombre accesible: el tooltip es sólo visual. */
           const item = to !== undefined ? (
-            <Link to={`${basePath}${to}`} aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
+            <Link
+              to={`${basePath}${to}`} aria-current={section === key ? 'page' : undefined} data-fluido
+              onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && section !== key) ir(e.currentTarget, section) }}
+              aria-label={colapsado ? key : undefined} className={clase}>{contenido}</Link>
           ) : (
-            <button type="button" aria-label={colapsado ? key : undefined} onClick={() => onSection?.(key)} className={clase}>{contenido}</button>
+            <button type="button" aria-current={section === key ? 'page' : undefined} data-fluido aria-label={colapsado ? key : undefined} onClick={() => onSection?.(key)} className={clase}>{contenido}</button>
           )
           return <div key={key} className="contents">{conTooltip(key, item)}</div>
         })}
       </nav>
-      {/* Degradado que avisa que la tira sigue. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden"
-      />
       </div>
 
-      {/* Por debajo de lg General y Contact van plegados: abiertos empujaban el título de la sección debajo del primer
-          scroll (auditoría de normalización, patient-dashboard.md, 2026-11-20). En desktop siempre se ven. */}
+      {/* En celular General y Contact van plegados: abiertos empujaban el título de la sección debajo del primer scroll
+          (patient-dashboard.md, 2026-11-20). En tablet van al lado del nombre y en desktop siempre se ven. */}
       <button
         type="button"
         onClick={() => setDatosAbiertos((v) => !v)}
         aria-expanded={datosAbiertos}
         aria-controls="datos-paciente"
-        className={cn('mt-3 flex h-9 w-full items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-ink hover:bg-surface-muted lg:hidden', FOCO)}
+        className={cn('mt-3 flex h-9 w-full items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-ink hover:bg-surface-muted md:hidden', FOCO)}
       >
         Patient information
         <ChevronDown aria-hidden className={cn('size-4 text-ink-muted transition-transform', datosAbiertos && 'rotate-180')} />
       </button>
-      <div id="datos-paciente" className={cn('gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datosAbiertos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
+      <div id="datos-paciente" className={cn('aparecer gap-x-6 sm:grid-cols-2 md:max-lg:hidden lg:grid lg:grid-cols-1', datosAbiertos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
         <InfoBlock title="General" items={GENERAL} onEdit={onEditGeneral ?? (() => navigate(`${basePath}/edit`))} />
         <InfoBlock title="Contact" items={CONTACT} onEdit={onEditContact ?? (() => setContacto(true))} />
       </div>
@@ -348,7 +385,7 @@ export function PatientSidePanel({
 export { FileText }
 
 /* Pending Signature (red.dev): el encuentro terminó y la Clinical Note quedó sin firmar. Ocupa el lugar del botón de
-   encuentro, pero no es uno de sus estados ni lleva desplegable. Tinte violeta: el ámbar ya es Pending Encounter
+   encuentro, pero no es uno de sus estados ni lleva desplegable. Tinte violeta: el ámbar ya es Resume encounter
    (patient-dashboard.md, 2026-11-10). */
 export function PendingSignatureButton({ soloIcono, className, ...props }: React.ComponentProps<'button'> & { soloIcono?: boolean }) {
   return (
@@ -370,20 +407,7 @@ export function PendingSignatureButton({ soloIcono, className, ...props }: React
 }
 
 
-/* Figma (Design System) 7740:12244, con los estados de CON-1612 y las mismas opciones que la barra de Clinical Mode
-   (clinical-mode.md, 2026-11-13): sin empezar "Start encounter" (lleva a Clinical Mode, CON-2994), en curso "Complete
-   Encounter" y en pausa "Pending encounter" en ámbar. El estado es uno solo para la ficha y Clinical Mode.
-
-   El verde queda en #1e9850, el de la plataforma, y no en el #28c563 del
-   design system: es el mismo botón que el popup del paciente, que Julián pidió
-   alinear. El ámbar sí es el #ffb82c del sistema, pero con texto oscuro: el
-   frame lo pone en blanco y sobre ese fondo no se lee. */
-const VERDE = 'bg-green text-white hover:bg-green-deep dark:hover:bg-green dark:hover:brightness-110'
-const ENCUENTRO: Record<EstadoEncuentro, { label: string; clase: string; icono: React.ReactNode }> = {
-  sinEmpezar: { label: 'Start encounter', clase: VERDE, icono: <Play className="size-3.5 shrink-0" /> },
-  enCurso: { label: 'Complete encounter', clase: VERDE, icono: <CircleCheck className="size-3.5 shrink-0" /> },
-  enPausa: { label: 'Pending encounter', clase: 'bg-amber text-amber-fg hover:bg-amber-hover', icono: <Pause className="size-3.5 shrink-0" /> },
-}
+/* Figma (Design System) 7740:12244, estados de CON-1612. El botón es el mismo que en Clinical Mode: lib/encuentro (clinical-mode.md, 2026-11-28). */
 
 /** Deja el botón de encuentro en un estado desde afuera (Storybook). */
 export const setEncounterState = setEstadoEncuentro
@@ -392,38 +416,19 @@ export function EncounterButton({ basePath = '/patients/john-smith' }: { basePat
   const [estadoCompartido, setEstado] = useEstadoEncuentro()
   const vista = useContext(PatientMenuPreview)
   const estado = vista.encounter ?? estadoCompartido
-  const actual = ENCUENTRO[estado]
   const navegar = useNavigate()
   const [nota, setNota] = useState(false)
   const cambiar = (e: EstadoEncuentro, mensaje: string) => { setEstado(e); aviso.ok(mensaje) }
-  /* Complete Encounter cierra el encuentro y ofrece firmar la Clinical Note, como en Clinical Mode. */
-  const completar = () => { cambiar('sinEmpezar', 'Encounter completed.'); setNota(true) }
+  /* Complete Encounter cierra el encuentro (Completed) y ofrece firmar la Clinical Note, como en Clinical Mode. */
+  const completar = () => { cambiar('completado', avisoEstado(NOMBRE_ESTADO.completado)); setNota(true) }
 
   return (
     <div className="relative w-full">
-      <span className={cn('flex w-full items-center rounded-lg text-[13px] font-semibold', actual.clase)}>
-        <button
-          type="button"
-          onClick={() => {
-            if (estado === 'sinEmpezar') { cambiar('enCurso', 'Encounter started.'); navegar(`${basePath}/clinical-mode`) }
-            else if (estado === 'enPausa') cambiar('enCurso', 'Encounter resumed.')
-            else completar()
-          }}
-          className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 py-2', estado === 'sinEmpezar' ? 'rounded-lg' : 'rounded-l-lg', FOCO)}
-        >
-          {actual.icono} <span className="truncate">{actual.label}</span>
-        </button>
-        {estado !== 'sinEmpezar' && (
-          <DropdownMenu {...(vista.encounterOptions ? { open: true, modal: false } : {})}>
-            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group rounded-r-lg px-2 py-2 opacity-80 hover:opacity-100', FOCO)}>
-              <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[200px]">
-              <OpcionesEncuentro estado={estado} onCambiar={cambiar} onCompletar={completar} />
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </span>
+      {/* El mismo botón que la barra de Clinical Mode (BotonEncuentro), como red.dev. */}
+      <BotonEncuentro
+        estado={estado} onCambiar={cambiar} onCompletar={completar} ancho abierto={vista.encounterOptions}
+        onIniciar={() => navegar(`${basePath}/clinical-mode`)}
+      />
       <ClinicalNoteDialog open={nota} onClose={() => setNota(false)} paciente={basePath.split('/').pop() ?? ''} />
     </div>
   )

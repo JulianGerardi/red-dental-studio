@@ -16,7 +16,7 @@ const ESTADOS: ConsentProcedimiento[] = ['Not required', 'Not generated', 'Reque
 type Args = { consent: 'Requested' | 'Accepted' | 'Rejected'; from: 'Consent column' | 'Sign now · Start' | 'Sign now · Complete' }
 
 const meta = {
-  title: 'Components/Clinical/ConsentDetail',
+  title: 'Modules/Clinical/ConsentDetail',
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -116,7 +116,7 @@ export const States: Story = {
 export const PatientSignature: Story = { parameters: enIframe, render: () => <FirmaPaciente nombre="John Smith" descripcion="Procedure Consent - D2391 Resin-based composite – one surface, posterior" onClose={nada} onFirmar={nada} /> }
 export const ProviderSignature: Story = { parameters: enIframe, render: () => <FirmaProveedor nombre="Dr. Perez Martinez" onClose={nada} onFirmar={nada} /> }
 /* El botón de guardar disabled hasta que haya algo que firmar. */
-export const SignatureWindowDisabled: Story = { parameters: enIframe, render: () => <VentanaFirma titulo="Patient signature" descripcion="Sign to accept this consent." guardar="Adopt and sign" guardarDeshabilitado onClose={nada} onGuardar={nada}><p className="text-[13px] text-ink-muted">Draw or adopt a signature to continue.</p></VentanaFirma> }
+export const SignatureWindowDisabled: Story = { parameters: enIframe, render: () => <VentanaFirma titulo="Patient signature" descripcion="Sign to accept this consent." guardar="Adopt and sign" falta="Draw the signature to continue." onClose={nada} onGuardar={nada}><p className="text-[13px] text-ink-muted">Draw or adopt a signature to continue.</p></VentanaFirma> }
 export const ViewConsent: Story = { parameters: enIframe, render: () => <VistaConsentimiento procedimiento={con('Requested')} onClose={nada} /> }
 
 /* ── Specs ─────────────────────────────────────────────────────────── */

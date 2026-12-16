@@ -74,12 +74,11 @@ export function CampoFecha({ value, onChange, error }: { value: Date | null; onC
   )
 }
 
-/** La card de datos de los tres drawers, con su título como red.dev (Payment Information, Credit Adjustment Information,
-    Adjustment Information), sin el ícono ni el plegado de red.dev (pedido de Julián, ledger.md 2026-11-20). */
+/** La sección de datos de los tres drawers, con su título como red.dev; sin caja, como DrawerSection (README, 2026-11-30). */
 export function SeccionLedger({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section aria-label={titulo} data-campos="fila" className="@container flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5">
-      <h3 className="text-sm font-bold text-ink">{titulo}</h3>
+    <section aria-label={titulo} data-campos="fila" className="@container flex flex-col gap-4">
+      <h3 className="text-[13px] font-bold text-ink">{titulo}</h3>
       {children}
     </section>
   )

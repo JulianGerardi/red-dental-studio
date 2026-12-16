@@ -78,7 +78,7 @@ export function CarrierDrawer({ onClose, onGuardar }: { onClose: () => void; onG
       <DrawerStep index={1} step={paso}>
         <DrawerSection title="Contact information">
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Email" required placeholder="example@example.com" value={d.email} onChange={set('email')} error={falta('email')} />
+            <TextField teclado="email" label="Email" required placeholder="example@example.com" value={d.email} onChange={set('email')} error={falta('email')} />
             <TextField label="Website" placeholder="Introduce your website link" value={d.sitio} onChange={set('sitio')} />
           </div>
           <PhoneFields

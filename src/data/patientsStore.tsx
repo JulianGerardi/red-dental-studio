@@ -88,7 +88,7 @@ export const DATOS_JOHN_SMITH: DatosPaciente = {
   linea1: '456 Oak Avenue', pais: 'United States', estado: 'California', ciudad: 'Los Angeles', zip: '90012',
 }
 
-const SEMILLA: PatientRow[] = [
+export const SEMILLA: PatientRow[] = [
   { id: 'abril-viola', name: 'Abril Viola', initials: 'av', birthday: '04/02/2025', email: 'Abril@gmail.com', status: 'Active' },
   { id: 'marco-rivera', name: 'Marco Rivera', initials: 'mr', birthday: '01/15/2025', email: 'marco.r@gmail.com', status: 'Active' },
   { id: 'sofia-chen', name: 'Sofia Chen', initials: 'sc', birthday: '03/08/2025', email: 'sofia.chen@mail.com', status: 'Inactive' },
@@ -131,6 +131,8 @@ type Ctx = {
   addPatient: (d: DatosPaciente) => PatientRow
   updatePatient: (id: string, d: DatosPaciente) => void
   getPatient: (id: string) => PatientRow | undefined
+  /** Active / Inactive desde el ⋮ de Recent patients (patients.md, 2026-12-02). */
+  setStatus: (id: string, status: PatientStatus) => void
   /** Todo lo cargado de un paciente, para precargar Edit Patient. */
   datosDe: (id: string) => DatosPaciente | undefined
 }
@@ -158,6 +160,10 @@ export function PatientsProvider({ children }: { children: React.ReactNode }) {
     setGuardados((prev) => ({ ...prev, [id]: d }))
   }, [])
 
+  const setStatus = useCallback((id: string, status: PatientStatus) => {
+    setPatients((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)))
+  }, [])
+
   const getPatient = useCallback(
     (id: string) => patients.find((p) => p.id === id),
     [patients],
@@ -169,8 +175,8 @@ export function PatientsProvider({ children }: { children: React.ReactNode }) {
   }, [patients, guardados])
 
   const value = useMemo(
-    () => ({ patients, addPatient, updatePatient, getPatient, datosDe }),
-    [patients, addPatient, updatePatient, getPatient, datosDe],
+    () => ({ patients, addPatient, updatePatient, setStatus, getPatient, datosDe }),
+    [patients, addPatient, updatePatient, setStatus, getPatient, datosDe],
   )
   return <PatientsCtx.Provider value={value}>{children}</PatientsCtx.Provider>
 }

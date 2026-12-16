@@ -3,22 +3,24 @@ import { CalendarDays, FileSpreadsheet, User } from 'lucide-react'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { IconoArea } from './ScopeIcons'
 import { NOMBRE_AREA, type AreaTratamiento, type FindingStatus } from './data'
+import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
 /* Los datos de un finding arriba de Edit Finding, Edit Condition y Edit Procedure (Figma 5294:107675, 5301:149072 y
    5294:85084): una fila por dato, card blanca con la línea azul a la izquierda y sombra suave, con el ícono en un
    cuadradito, el rótulo en semibold y el valor a la derecha. La píldora del Figma mide 6,5 px de texto: acá usa la
    `Pill` chica del sistema (10 px), que sí se lee. Ver design-reference/figma/modulos/clinical-mode.md (2026-10-24). */
 
-const TARJETA = 'flex items-center gap-1.5 rounded-md border-l-[3px] border-dash-blue bg-surface px-2.5 py-3 pl-3.5 shadow-[0_1px_1.5px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.1)]'
+const TARJETA = `${TARJETA_CON_BARRA} flex items-center gap-1.5 border-l-dash-blue px-2.5 py-3 pl-3.5`
 
 export function FilaDato({ icono, rotulo, children }: { icono: ReactNode; rotulo: string; children?: ReactNode }) {
   return (
     <div className={TARJETA}>
-      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+      {/* El rótulo no se corta; el valor largo baja de línea adentro de la card (clinical-mode.md, 2026-11-30). */}
+      <span className="flex shrink-0 items-center gap-1.5">
         {icono}
-        <span className="text-xs font-semibold text-ink">{rotulo}</span>
+        <span className="whitespace-nowrap text-xs font-semibold text-ink">{rotulo}</span>
       </span>
-      {children !== undefined && <span className="shrink-0 text-right text-xs text-ink">{children}</span>}
+      {children !== undefined && <span className="min-w-0 flex-1 break-words text-right text-xs text-ink">{children}</span>}
     </div>
   )
 }
@@ -58,11 +60,14 @@ export const TONO_ESTADO: Record<FindingStatus, PillTone> = {
   'No treatment needed': 'danger', 'Patient declined': 'danger', 'Clinic declined': 'danger', Discarded: 'danger', Referred: 'purple',
 }
 
+/** El cuadrado azul del ícono de un área (diente, superficie, arcada…). */
+export const CuadradoArea = ({ children }: { children: ReactNode }) => <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[4px] bg-dash-blue">{children}</span>
+
 /** El área de tratamiento: el ícono de su tipo en el cuadrado azul (como el del diente), el tipo y su valor. */
 export function FilaArea({ area }: { area: AreaTratamiento }) {
   return (
     <FilaDato
-      icono={<span className="flex size-[22px] shrink-0 items-center justify-center rounded-[4px] bg-dash-blue"><IconoArea tipo={area.tipo} /></span>}
+      icono={<CuadradoArea><IconoArea tipo={area.tipo} /></CuadradoArea>}
       rotulo={NOMBRE_AREA[area.tipo]}
     >
       {area.valor}

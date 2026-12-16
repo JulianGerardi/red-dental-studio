@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ShowMore } from './show-more'
 import { TARJETA_INTERNA } from '@/lib/estilos'
+import { Globo } from '@/components/ui/globo'
 
 /* Filas dentro de una card, cada una en su card interna (TARJETA_INTERNA) y separadas, con rótulo opcional y el tope de
    ShowMore: se ven los primeros `limit` y "Show N more" abre el resto con scroll. Cards y no una caja con divisores: así
@@ -16,7 +17,7 @@ export const LIST_GROUP_TONES = {
 export type ListGroupTone = keyof typeof LIST_GROUP_TONES
 
 export function ListGroup({
-  title, tone = 'default', collapsible, defaultOpen = true, limit, maxHeight, alPie, label, className, children,
+  title, tone = 'default', collapsible, defaultOpen = true, limit, alPie, amplio, label, className, children,
 }: {
   /** Nombre del grupo; va en versalitas con la cuenta. Sin título, es sólo la lista. */
   title?: string
@@ -25,12 +26,13 @@ export function ListGroup({
   /** El rótulo pliega y despliega el grupo. */
   collapsible?: boolean
   defaultOpen?: boolean
-  /** Cuántas filas se ven antes de "Show N more". Sin tope, se ven todas. */
+  /** Cuántas filas entran antes de scrollear (ver ShowMore). Sin tope, se ven todas. */
   limit?: number
-  /** Alto máximo de la lista abierta (ver ShowMore). */
-  maxHeight?: string
-  /** "Show N more" al pie del panel (ver ShowMore). */
+  /** La caja se estira hasta el pie del panel (ver ShowMore). */
   alPie?: boolean
+  /** 16 px entre cards en vez de 12: Appointments del Dashboard, para coincidir con Waiting room, que pone ahí el rótulo
+      de cada etapa (dashboard.md, 2026-11-27). */
+  amplio?: boolean
   /** Nombre de lo que se lista, para el lector de pantalla. */
   label?: string
   className?: string
@@ -42,13 +44,13 @@ export function ListGroup({
   const rotulo = (
     <>
       {collapsible && <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', !abierto && '-rotate-90')} />}
-      {title} · {items.length}
+      {title}<Globo n={items.length} texto={['item', 'items']} />
     </>
   )
   const claseRotulo = cn('flex items-center gap-1 rounded text-[11px] font-semibold tracking-wide uppercase', LIST_GROUP_TONES[tone])
 
   return (
-    <section aria-label={title} className={cn('flex flex-col gap-1.5', alPie && 'min-h-0 flex-1', className)}>
+    <section aria-label={title ?? label} className={cn('flex flex-col gap-1.5', alPie && 'min-h-0 flex-1', className)}>
       {title && (
         <div className="flex min-h-6 items-center">
           {collapsible ? (
@@ -65,9 +67,9 @@ export function ListGroup({
       )}
 
       {abierto && (
-        <ShowMore total={items.length} limit={limit ?? items.length} maxHeight={maxHeight} alPie={alPie} label={label ?? title}>
+        <ShowMore total={items.length} limit={limit ?? items.length} alPie={alPie} filas=":scope > ul > li" label={label ?? title}>
           {(cuantos) => (
-            <ul className="flex flex-col gap-3">
+            <ul className={cn('flex flex-col', amplio ? 'gap-4' : 'gap-3')}>
               {items.slice(0, cuantos).map((it) => <li key={it.key} className={TARJETA_INTERNA}>{it}</li>)}
             </ul>
           )}

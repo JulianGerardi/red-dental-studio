@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { userEvent, within } from 'storybook/test'
 import { TreatmentPlanSection } from './TreatmentPlanSection'
-import { esperar, pulsar, secuencia } from '@/design-system/play'
+import { esperar, pulsar, pulsarRol, secuencia } from '@/design-system/play'
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPlanSection',
+  title: 'Modules/Clinical/TreatmentPlanSection',
   component: TreatmentPlanSection,
   parameters: {
     layout: 'padded',
@@ -17,7 +17,7 @@ const meta = {
           '',
           '**Según el estado del caso:** en Planning todo se edita; antes de aceptar el plan (Planning, Pending, Presented) **no hay consentimiento ni turno**: no se ven el bloque de consentimiento, la columna Consent ni el turno de cada visita. Desde Waiting for consent aparecen.',
           '',
-          '**Cada fila se despliega** (Unassigned y las visitas de cada caso) con el detalle de la Problem List: el caso, el estado del consentimiento de ese procedimiento, los hallazgos, derivaciones y órdenes. La tabla está en *Components / Clinical / TreatmentPlanSection table*.',
+          '**Cada fila se despliega** (Unassigned y las visitas de cada caso) con el detalle de la Problem List: el caso, el estado del consentimiento de ese procedimiento, los hallazgos, derivaciones y órdenes. La tabla está en *Modules / Clinical / TreatmentPlanSection table*.',
           '',
           '**Probalo:** en *Playground* elegí otro plan de la lista y abrí una fila; en *Accepted Case* se ven el consentimiento y los turnos.',
         ].join('\n'),
@@ -45,7 +45,7 @@ export const States: Story = {
           <tr><td className="font-semibold">Pending</td><td>Preview</td><td>—</td><td>—</td></tr>
           <tr><td className="font-semibold">Presented</td><td>—</td><td>—</td><td>—</td></tr>
           <tr><td className="font-semibold">Waiting for consent</td><td>—</td><td>Bloque y columna Consent</td><td>Turno de cada visita</td></tr>
-          <tr><td className="font-semibold">Accepted</td><td>Generate consent</td><td>Bloque y columna Consent</td><td>Turno de cada visita</td></tr>
+          <tr><td className="font-semibold">Accepted</td><td>— (el consentimiento se genera solo)</td><td>Bloque y columna Consent</td><td>Turno de cada visita</td></tr>
         </Tabla>
       </Bloque>
     </Lienzo>
@@ -64,7 +64,7 @@ export const RowOpen: Story = {
 
 /* Filas elegidas: "Select all procedures" tilda todas y las acciones en lote
    quedan a la vista. */
-export const RowsSelected: Story = { play: pulsar(/select all procedures/i) }
+export const RowsSelected: Story = { play: pulsarRol('checkbox', /select all procedures/i) }
 
 /* Estado de error: "New alternative case" abre el diálogo de mover; Save sin
    elegir el caso de destino marca el campo como obligatorio. */

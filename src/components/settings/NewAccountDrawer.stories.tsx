@@ -4,7 +4,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { EstadosDelDrawer, PasosDelDrawer, SpecsDelDrawer } from '@/design-system/kit-drawer'
 
 const meta = {
-  title: 'Components/Settings/NewAccountDrawer',
+  title: 'Modules/Settings/NewAccountDrawer',
   component: NewAccountDrawer,
   parameters: {
     layout: 'fullscreen',

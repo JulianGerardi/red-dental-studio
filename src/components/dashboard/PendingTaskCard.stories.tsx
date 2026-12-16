@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PendingTaskCard } from './PendingTaskCard'
 
 const meta = {
-  title: 'Components/Dashboard/PendingTaskCard',
+  title: 'Modules/Dashboard/PendingTaskCard',
   component: PendingTaskCard,
   args: { task: { kind: 'Lab orders', state: 'Requested', person: 'Elena Marquez', initials: 'EM', register: '02/28/2026', expiration: '03/07/2026' } },
   decorators: [(Story) => <div className="w-[320px]"><Story /></div>],

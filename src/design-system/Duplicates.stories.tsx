@@ -15,9 +15,8 @@ import { SectionCard, OptionCheckbox } from '@/components/patients/form'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { Casilla, OpcionRadio } from '@/components/clinical/TreatmentPlanSection'
 import { Radio } from '@/components/scheduling/TreatmentPlanPicker'
-import { FilaDato as FilaDatoDashboard } from '@/components/dashboard/PatientDetailsPopover'
 import { FilaLectura } from '@/components/patients/insurance/modals'
-import { Fila as FilaDetalle } from '@/components/scheduling/AppointmentDetailsDrawer'
+import { FichaFila } from '@/components/ui/ficha-turno'
 import { Field as CampoTarjeta } from '@/components/dashboard/AppointmentCard'
 import { Field as CampoUi } from '@/components/ui/field'
 import { Codigo, Page, Seccion } from './Page'
@@ -26,7 +25,7 @@ import { Codigo, Page, Seccion } from './Page'
    dibuja con su código real y se mide en pantalla (tamaño, radio, borde,
    fondo), así las diferencias salen del DOM y no de una descripción. */
 const meta = {
-  title: 'Audit/Duplicates',
+  title: 'Resources/Audit/Duplicates',
   parameters: { layout: 'fullscreen', options: { showPanel: false } },
 } satisfies Meta
 
@@ -110,10 +109,9 @@ export const Duplicados: Story = {
 
       <Seccion titulo="Data row with icon · 4 implementations">
         <Grilla>
-          <Medido nombre="Dashboard popover FilaDato" archivo="components/dashboard/PatientDetailsPopover.tsx"><FilaDatoDashboard icon={ShieldHalf} label="Carrier" value="Delta Dental" /></Medido>
           <Medido nombre="Insurance FilaDato" archivo="pages/patients/Insurance.tsx"><FilaDatoInsurance icon={ShieldHalf} label="Carrier" value="Delta Dental" /></Medido>
           <Medido nombre="Insurance modal FilaLectura" archivo="components/patients/insurance/modals.tsx"><FilaLectura icon={ShieldHalf} label="Carrier" value="Delta Dental" /></Medido>
-          <Medido nombre="Appointment details Fila" archivo="components/scheduling/AppointmentDetailsDrawer.tsx"><FilaDetalle icono={ShieldHalf}>Delta Dental</FilaDetalle></Medido>
+          <Medido nombre="FichaFila (Scheduling y Dashboard)" archivo="components/ui/ficha-turno.tsx"><FichaFila icono={ShieldHalf} valor="Delta Dental">Carrier</FichaFila></Medido>
         </Grilla>
       </Seccion>
 

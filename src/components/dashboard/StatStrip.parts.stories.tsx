@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { STATS } from './StatStrip'
 import { StatStripApilada } from './StatStrip'
 
-const meta = { title: 'Components/Dashboard/StatStrip parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Dashboard/StatStrip parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

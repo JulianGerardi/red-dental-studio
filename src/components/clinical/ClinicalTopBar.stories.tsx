@@ -4,11 +4,11 @@ import { ClinicalTopBar } from './ClinicalTopBar'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Clinical/ClinicalTopBar',
+  title: 'Modules/Clinical/ClinicalTopBar',
   component: ClinicalTopBar,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   decorators: [conPacientes],
-  args: { volverA: '/patients/patient-0001', encuentro: 'sinEmpezar', onEncuentro: () => {}, onOverview: () => {}, enOverview: false },
+  args: { volverA: '/patients/patient-0001', encuentro: 'sinEmpezar', onEncuentro: () => {} },
 } satisfies Meta<typeof ClinicalTopBar>
 
 export default meta
@@ -28,3 +28,6 @@ export const TriagePending: Story = { play: secuencia(pulsar(/^triage: not compl
 
 /* CC completo: las respuestas de Chief Complaint. */
 export const ChiefComplaintCompleted: Story = { play: secuencia(pulsar(/^chief complaint: completed/i), esperar(/reason for visit/i)) }
+
+/* Encuentro Completed: el botón queda disabled, sin menú (red.dev). Ver Modules / Clinical / Encounter button. */
+export const EncounterCompletedDisabled: Story = { args: { encuentro: 'completado' } }

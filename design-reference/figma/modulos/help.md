@@ -358,3 +358,32 @@ Julián: con la card de Patients abierta, todo quedaba muy abajo y la pestaña d
 66px = las dos pestañas como alto sin paneles), siempre dentro de la ventana: el crecimiento se reparte arriba y abajo.
 En 1440×900 con Patients abierto: Patients 249-281, Confibot 637-669 (antes 814-846); con Confibot abierto las pestañas
 quedan en 145-211 y la hoja en 213-773.
+
+## Confibot sale del menú (2026-12-01)
+
+Pedido de Julián. El ítem *Confibot* del Sidebar se va: el chat se abre sólo desde su pestaña del borde derecho, que
+sigue igual (abre y cierra, `data-confibot-toggle`). El e2e de Confibot comprueba que el menú ya no lo tiene.
+
+## En celular, siempre la pestaña (2026-12-05)
+
+Julián, con una captura del teléfono: Confibot salía como el círculo suelto (con la flechita de recoger pegada a la
+pestaña de Patients) y tapaba los turnos; *"es como está en desktop"*. El teléfono tenía guardado el estado suelto
+(`confidentally.confibot-tucked` y `confidentally.patient-popup-tucked` en `0`, de antes de que recogido fuera el
+default).
+
+- **Abajo de 768 px, Confibot y Patients son siempre la pestaña recogida**, guarde lo que guarde el teléfono: el
+  círculo arrastrable tapa la agenda en una pantalla chica. En escritorio sigue valiendo lo guardado.
+- La pestaña abre la hoja del chat como siempre; lo guardado no se toca, así que al volver a escritorio queda como
+  estaba.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 px con toque real. Las categorías (61 px) y los temas (42 px) se tocan
+bien; el tema abre la explicación sobre la pantalla real, *Next* / *Back* avanzan y *Back to help* vuelve. Plegar y
+cerrar la explicación medían 24 px y estaban pegados: suman área de toque (36) y separación. La explicación abierta
+(380 × 356) tapa las acciones de las filas de abajo a la derecha; plegada (298 × 124) las deja libres.
+
+## Celular: Confibot en la hoja de Menu (2026-12-12)
+
+En celular no hay pestaña en el borde: Confibot se abre desde *Menu* (header-sidebar.md). El chat es una hoja apoyada
+sobre la barra del pie (`--barra-inferior`), con su X.

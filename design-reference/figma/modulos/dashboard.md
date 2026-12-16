@@ -533,6 +533,18 @@ Julián: "veo medio descolgado el horario" y en Pending Task "quedó muy separad
   el documento y Expired date, y las fechas a continuación. El aire libre queda antes de Complete this Task, no entre los
   datos. Antes los anchos fijos y un espacio flexible en el medio las repartían por toda la fila.
 
+## Saludo en dos renglones, sin emoji (2026-11-30)
+
+Julián pidió normalizar el icono de la fecha y el otro que aparece en el header (el 👋 y el 📅), o propuestas. De tres
+(A: iconos en cuadrado; B: dos renglones; C: sólo la fecha) eligió la **B**.
+
+- **Calendario** Lucide de 16 en `CAJA_ICONO` de 32 (ícono que nombra, como la campana; *Foundations / Icons*): el mismo
+  `Calendar` del campo de fecha. Se van los emoji, que se dibujaban distinto en cada sistema y el 📅 tenía fecha fija.
+- **Dos renglones fijos:** el saludo del Figma ("Hi! Dentist Sarah", 14px medium, `ink`) y abajo la fecha ("Monday,
+  November 30, 2026", 13px, `ink-muted`). Sin la animación de escritura de 2026-10-13: el saludo y la fecha se leen a la
+  vez y ya no hace falta la mano.
+- Reemplaza la sección de abajo (icono 3D, 2026-10-18) y la animación de "Nueva organización" (2026-10-13).
+
 ## Icono 3D en el saludo (2026-10-18)
 
 Julián marcó el calendario del saludo ("Sunday - October 18, 2026"): ahí va el icono 3D, con la estética de la manito.
@@ -1058,8 +1070,8 @@ pieza (`PendingTaskList` → `TaskRow`) sirve al Dashboard y al Patient Dashboar
   teclado. El detalle de la Lab Order se ve en *Read-only mode*.
 - **Encuentro abierto** = In progress u On hold. En el Dashboard sale del día: el paciente en el sillón (`enCurso`) o en
   pausa en la Waiting Room. En el Patient Dashboard es el encuentro de la ficha (`lib/encuentro`).
-- **Colores de red.dev:** Pending naranja, Requested azul, Fulfilled rojo. *Expired date* cuando la fecha ya pasó, salvo
-  en la Clinical Note; la fecha de vencimiento va siempre en rojo. La Clinical Note dice *Completed* en lugar de
+- **Colores:** Pending naranja, Requested azul, Fulfilled verde (en red.dev es rojo; cambió el 2026-12-03, ver abajo). Sin
+  pill *Expired date*: debajo de la fecha dice *Expired* o *Expires*; la fecha de vencimiento va siempre en rojo. La Clinical Note dice *Completed* en lugar de
   *Register*.
 - **Datos:** cada tarea tiene id, paciente, provider y estado de su tipo. En el día de la demo hay tareas de Olivia
   Brooks y Charlotte Reed (en el sillón), Henry Richardson (en pausa), Sophia Collins y James Foster (no llegaron): se ven
@@ -1199,3 +1211,316 @@ Dashboard no le pasaba su día de la demo y comparaba con la fecha real: nunca e
    Antes Today quedaba gris apagado, que se leía como deshabilitado. Today lleva `aria-pressed`. En Scheduling cuenta el
    período: activo si la semana o el mes que se ve incluye hoy. Fuera de hoy, el bloque blanco de siempre.
 3. Sin historia de Jira: es un ajuste visual del componente.
+
+## CON-2641 · CON-2643 · Pending Task ya no pide un encuentro abierto (2026-11-27)
+
+Pedido de Julián ("unificalo, que pending task tampoco pida encuentro"), después de sacar la misma regla de Lab order,
+Prescription y Referral en Clinical Mode (clinical-mode.md, 2026-11-27). **Reemplaza** los dos primeros puntos de la
+sección del 2026-11-20.
+
+1. **El ⋮ de cada tarea funciona siempre**, en el Dashboard y en el Patient Dashboard: Edit, Request, Activate, Cancel,
+   Delete… según el estado del registro (`MAQUINA`), con sus preguntas de siempre. Se van el estado apagado, el tooltip
+   *You do not have permission to perform this action because there is no open encounter for the selected patient.* y la
+   constante `SIN_ENCUENTRO`.
+2. **Para el dev:** `ItemsTarea` y `MenuTarea` pierden `abierto`; `TaskRow` y `PendingTaskList` pierden
+   `encuentroAbierto`. El Dashboard sigue pasándole a Clinical Mode el encuentro del paciente (`alAbrir`): sólo decide
+   qué muestra el botón de encuentro de la barra, no habilita nada.
+3. **Diferencia con red.dev, a propósito:** red.dev apaga esas opciones sin encuentro (videos del 2026-11-20). Ni
+   CON-2641 ni CON-2643 piden un encuentro para las acciones; la regla salía sólo de los videos. **A confirmar con el
+   equipo** si el backend la mantiene: si la API rechaza la acción sin encuentro, la app tiene que mostrar ese error.
+4. **Sin cambios:** lo que no está en Pending sigue en sólo lectura (CON-2218, CON-2354, CON-2323), y el botón de
+   encuentro de la ficha y de Clinical Mode (Start, Complete, Pause) funciona igual que antes.
+
+## Waiting room alineada con Appointments (2026-11-27)
+
+Sin historia de Jira; pedido de Julián: quedaba un hueco entre la última card de Waiting room y "Show N more", y las cards
+no coincidían con las de Appointments. Resuelve lo que quedó "para validar" el 2026-11-20.
+
+1. **Causa:** los rótulos de etapa (*Checked in · 1*, *On hold · 2*, *Ready to check out · 5*) ocupaban una línea cada uno
+   y las filas con pill (*Waiting · 12 min*) medían 7 px menos que las que llevan botón. Con eso entraban cinco cards y
+   sobraba alto.
+2. **El rótulo sigue aparte, arriba de la primera card de su grupo**, como en el resto de la app, pero más chico (10 px,
+   en versalitas) y del alto exacto de la separación entre cards: no suma alto. El del primer grupo usa el aire que ya
+   había debajo del título del panel. **Descartado** (Julián, mismo día): montarlo sobre el borde de la card como la
+   leyenda de un fieldset; se confundía con la card y no es como se rotulan los grupos en la app.
+3. **16 px entre cards en las dos columnas** (antes 12): es lo mínimo para que el rótulo entre con aire. Appointments
+   lo toma con `ListGroup amplio`; el resto de las listas de la app sigue en 12.
+4. **Todas las filas miden lo mismo:** el final de la fila (`AppointmentRow`) reserva el alto del botón aunque lleve una
+   pill. **Seis cards en cada columna** (`TOPE.espera` pasa de 5 a 6): Appointments y Waiting room coinciden card por
+   card y los dos "Show N more" quedan a la misma altura, sin hueco.
+5. **Sin cambios:** el orden, la cuenta de cada grupo, que cada etapa muestre al menos una (`repartir`), el filtro por
+   *Visit stage*, y celular y tablet (los paneles van uno debajo del otro).
+
+**Celular (2026-11-28, recorrido de QA):** a 390 px las pestañas de Pending task (514 px) se cortaban dentro de la card y
+*Referrals* quedaba fuera de alcance: el contenedor no tenía tope de ancho y la card recorta. Ahora scrollean dentro de la
+card (`max-w-full min-w-0`), como en el Patient Dashboard.
+
+**A validar:** si el rótulo de 10 px se lee bien en la pantalla de recepción, que suele estar lejos, y si los 16 px
+entre cards no hacen que entren menos turnos de los que recepción necesita ver de un vistazo.
+
+## Contadores: un solo globo, el de la campana (2026-11-28)
+
+Julián: el globo azul de *Appointments*, *Waiting room* y *Rooms* (y el de las cards clínicas de la ficha) es el de la
+campana, pero "que tengo 6 rooms no lo veo como una notificación". Pidió primero ver cómo lo resuelven otras apps. Una
+primera vuelta (etiqueta celeste para todos los contadores, 2026-11-27) se descartó: lo que avisa tiene que verse
+**igual que la campana**.
+
+**Investigación:** ninguna de las guías leídas usa el mismo estilo para notificación y total. Atlassian: un badge, pero el
+relleno fuerte "for unread notification counts", y "use bold badges sparingly"; los totales, neutros. ServiceTitan
+(Anvil): el badge es "something requires a user's attention" y prohíbe usarlo para "the count of items within (a Tab or
+folder)". Primer: el número siempre al lado de un texto que diga qué se cuenta. Ant y Anvil: se esconde en cero, tope 99+,
+y `aria-label` con el contexto ("Cases with 6 items to review"). Slack: número cuando la cantidad decide la acción.
+
+1. **Primera vuelta (descartada el mismo día):** globo sólo en lo que hay que atender y número gris para los totales
+   (Rooms, Recent patients, cada sala). Julián: "confunde; dejemos todo círculos azules con número en blanco".
+2. **Queda un solo contador, el globo de la campana** (`Globo`, `dashboard/primitives`): *Appointments*, *Waiting room* y
+   *Rooms* (Dashboard), cada sala de *Rooms*, *Today appointments* y *Recent patients* (Patients) y las cuatro cards
+   clínicas de la ficha. Se aparta de lo que recomiendan Atlassian y Anvil (ver arriba) a favor de una sola forma.
+3. **Reglas del globo:** en cero no se muestra; arriba de 99, "99+"; tooltip y texto para el lector que dicen qué se cuenta
+   ("9 appointments to check in", "8 patients in the waiting room", "6 rooms", "6 appointments today" en cada sala). En
+   la sala vacía (Emergency) no hay globo: ya dice *No bookings*. En las cards clínicas (son
+   botones) va sólo el texto para el lector ("4 items on record"), sin tooltip. Sobre la card clínica abierta, azul el
+   número sobre `info-bg`.
+4. Quedan con `ui/count` (celeste) las cuentas de `FilaDetalle` y `PermissionsPicker`: no se tocaron en esta tanda.
+5. e2e: los títulos se leen con el texto nuevo (`Appointments 9 appointments to check in`); el Dashboard vacío ya no
+   muestra "Appointments 0".
+6. Sin historia de Jira: es una regla visual del design system.
+
+**A validar con usuarios:** si recepción entiende el globo de *Appointments* como "turnos que faltan llegar" (cuenta los
+que no hicieron check in, no los del día); y si con tantos globos azules juntos la campana sigue llamando la atención.
+
+**Actualización (2026-11-28, globos y hovers):** `Globo` se movió a `ui/globo` y ahora lo usan también la campana, Filter
+y Columns (tamaño sm, 16 px) y lo que quedaba con `ui/count` (FilaDetalle, PermissionsPicker), que se borró. Ver la regla
+en el [README](../README.md).
+
+**Actualización (2026-11-28, contadores y seleccionado):** los contadores de los paneles y las salas son punto y número azul (*Appointments · 9*), y la card de turno o la sala abierta se marcan con el `dash-count-bg` de Find patient. Ver [README](../README.md).
+
+**Waiting room (2026-11-28):** las etapas (*Checked in*, *On hold*, *Ready to check out*) se separan 16 px entre sí y el rótulo 8 px de sus cards; antes iban pegados.
+
+**Ficha rápida (2026-11-28):** la que se abre desde un turno o una sala es la misma card que el detalle de Scheduling (`ui/ficha-turno`); ver el README.
+
+## CON-2643 · El botón del PDF en Pending task (2026-11-30)
+
+Pedido de Julián: el cuadrado rojo del documento estaba hecho a mano (en `TaskRow` y en `PendingTaskCard`) y se leía
+como una alerta al lado del vencimiento en rojo.
+
+1. Pasa a `Button variant="secondary" size="sm" iconOnly` (28 px, como antes): mismo alto que *Complete this task*, y la
+   fila no se corre. Suma hover, presionado y foco con teclado (la card no tenía).
+2. Lo pendiente lo marca el punto rojo de la campana sin número: `Globo` con `punto` (prop nueva, `dash-bad-fg`, 8 px),
+   arriba a la derecha del botón. El lector de pantalla lee el `aria-label` del botón.
+3. Anomalía: en red.dev el ícono va en rojo; acá el rojo queda en el punto y el vencimiento.
+
+**A validar con usuarios:** si el punto se entiende como "hay un documento para revisar" y no como "algo salió mal".
+
+## Los PDF de Pending task no abrían (2026-12-02)
+
+Pedido de Julián: los documentos de Pending task no abrían. El renombrado de *Pages* a *Screens* del Storybook
+(f1729b17f) cambió también el árbol de páginas del PDF que arma `pdfDeDocumento` (`/Type /Pages` pasó a `/Type /Screens`),
+y el visor no encontraba ninguna página. Vuelve a `/Pages`. De paso, el mismo renombrado había cambiado el rótulo
+*Pages* del control de paginación del Builder y la story `ManyPages` de *Pagination*: vuelven a su nombre.
+
+**Contraste con red.dev (2026-12-02, Claude in Chrome):**
+1. *Lab Order*: el botón *View Lab Order document* abre una pestaña *Exporting document...* y después un PDF de dos
+   páginas: membrete con provider, Lab Order ID, Patient Phone, Email y Expiration Date a la derecha; Patient
+   Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications y
+   Special Instructions. La hoja nuestra (`src/pdfs`) tiene las mismas secciones (Special Instructions sólo si hay).
+   Diferencia que queda: la nuestra es la hoja HTML, no un PDF. El título de la pestaña decía *<paciente> — <paciente>*;
+   ahora es *<tipo> — <paciente>* (`armarHoja`).
+2. *Clinical Note*: en red.dev el ícono rojo de la tarjeta es un `<span>` decorativo (no abre nada); el PDF sale de
+   *Complete this Task → View PDF*. Acá es un botón que abre el PDF (decisión del 2026-11-30): anomalía.
+3. *Prescription* y *Referral*: en red.dev ninguna tarjeta muestra documento (las recetas están todas en Pending y las
+   tres Referrals en Requested no tienen botón). Acá sale el PDF con la receta Active y la Referral Requested, según el
+   código de red.dev (`documentId` sólo en Requested). A validar con el dev si la tarjeta de red.dev debería mostrarlo.
+
+## CC y TR del turno con la pill de Clinical mode (2026-12-01)
+
+Pedido de Julián: en la Waiting room, CC y TR no se veían como en el header de Clinical mode. Eran chips a mano
+(cuadrados, fondo suave e ícono de color, en orden TR · CC). Ahora `ChipsTurno` (filas de la Waiting room) y
+`AppointmentCard` usan `ClinicalBadge`, en el orden del header (CC · TR): hecho, verde lleno con tilde; pendiente, rojo
+suave con cruz. `sm` (22 px) en las filas y `md` (28 px) en la card grande. Los datos de ejemplo no cambian (TR hecho, CC
+pendiente).
+
+## Fila del turno sin el hueco entre el nombre y los datos (2026-12-01)
+
+Pedido de Julián con captura (Appointments y Waiting room): entre el nombre y "Dr. … · Operatory" quedaba un hueco de
+16 px, porque cada renglón reservaba el alto del botón (28 px) y centraba su texto. Ahora los datos van arriba de su
+renglón, pegados al nombre (7 px), y el bloque se centra contra la caja de la hora. Cada renglón conserva su ancho
+(nombre con CC/TR y el menú; datos con la acción): se probó una columna a la derecha con el menú y la acción, pero
+tomaba el ancho de lo más ancho y cortaba el nombre en celular y el operatorio en escritorio. En anchos chicos los
+datos se siguen cortando como antes (medido contra lo publicado en 820 y 390).
+
+### Fila del turno: hora en el cuadrado celeste (2026-12-01, segunda vuelta)
+
+Julián, sobre lo anterior: seguía con más aire abajo que arriba (el nombre a 4 px del borde de la caja de la hora, los
+datos a 10 px) y "no queda en caja con el horario". Pidió alinearlo con una pieza de la app y el azul de los íconos.
+Se mostraron tres propuestas sobre la misma base: **A** hora en `CAJA_ICONO` (el cuadrado celeste de Pending tasks y
+los bloques clínicos), **B** card con barra del color de la acción y la hora sin caja, **C** hora en gris junto al
+nombre (como `ui/fecha`). Eligió **A**.
+
+- **Base**: cada renglón mide lo que su texto (20 y 18 px); el avatar, el menú y el botón sobresalen dentro del padding
+  de la card (`-my-*`), así el nombre y los datos van juntos y el bloque queda centrado contra la hora, con el mismo aire
+  arriba y abajo. Cada renglón conserva su ancho. Una sola línea con todas las acciones se descartó: en columnas de
+  ~375 px las acciones bajaban a un tercer renglón.
+- La hora de la versión ancha (`@4xl`, una línea) pasa también a `CAJA_ICONO` (era `bg-dash-field` gris).
+- **Arreglo (2026-12-01, Julián):** con el mouse sobre el ⋮, su fondo (28 px) pisaba 1 px el botón de la acción, que
+  también sobresale. Entre renglones va `gap-3` (antes `gap-2`) y el bloque `py-0.5`: quedan 3 px entre el ⋮ y el botón
+  y el bloque sigue centrado contra la hora.
+
+## Ficha del paciente: sin ✕, nombre centrado y los accesos del Patient dashboard (2026-12-02)
+
+- La ficha de turno pierde la ✕ (también en Scheduling): se cierra con Escape o tocando afuera (`FichaCabecera`).
+- Con sólo el nombre (sin encuentro ni edad), la cabecera centra el nombre con el avatar; antes quedaba arriba.
+- Los accesos eran dos íconos sueltos (ficha y estetoscopio) en la esquina. Pasan a los del Patient dashboard
+  (`PatientSidePanel`): una fila de dos botones del mismo ancho debajo de la cabecera, *Patient file* (secundario) y
+  *Clinical Mode* (tonal con el degradado de IA y el ojo), para que el usuario los reconozca.
+
+## Feedback de Abril: rótulos en vez de tooltips (2026-12-03)
+
+- La columna de turnos por llegar pasa a llamarse **To check in · N** (antes "Appointments · 9"). Arriba sigue
+  *Appointments 22*, el total del día: con dos rótulos iguales y dos números distintos parecía un error (Julián eligió
+  renombrar la columna).
+- Los contadores ya no tienen tooltip (ver `figma/README.md`, "Feedback de Abril", 2026-12-03).
+- Se sacó el ⓘ de *Appointments* en la tira de arriba: se entiende solo. Quedan los de *Waiting room* y *Open encounters*.
+- El mismo rótulo en el Dashboard de fondo del Login.
+
+## Pending task: sin la pill Expired date, Expired / Expires y Fulfilled en verde (2026-12-03)
+
+Propuesta de Julián, con una maqueta HTML para el funcionamiento (los filtros, las pestañas y la estética quedan como estaban).
+
+- **Sin la pill *Expired date*** en la línea del título (`TaskRow`) ni en `PendingTaskCard`: repetía lo que dice la fecha en
+  rojo, y no es un estado como Pending o Fulfilled.
+- **Debajo de la fecha**, que sigue en rojo: *Expired* si ya venció, *Expires* si no (antes *Expiration date*). Se mide por
+  la fecha para todos los tipos, la Clinical Note incluida (`diasParaVencer`, contra el día del Dashboard).
+- **Tooltip** al pasar el mouse o llegar con el teclado: *Expired 256 days ago*, *Expires today*, *Expires in 17 days*.
+  Siempre en días. Es el `ui/tooltip` de la app.
+- **Fulfilled en verde** (`TONO_ESTADO`): el rojo queda para estados negativos (Rejected, Cancelled). Es el mismo verde que
+  Fulfilled en los turnos.
+- El hueco del documento y el del ⋮ ya estaban reservados en todas las filas (2026-11-24).
+
+## Sin "Show N more": columnas y Pending task con scroll interno (2026-12-03)
+
+Julián: "el show more no se muestra como está ahí", "no sé si sirve" y al final "volaría el show more de todos lados".
+Regla en figma/README.md, "Listas largas con scroll interno".
+
+- **Appointments y Waiting room:** 6 filas de base (`TOPE`), la caja se estira hasta el pie de la columna (`alPie`) y el
+  resto scrollea adentro con el degradé. Las dos columnas terminan parejas.
+- **Pending task:** caja de 400px con scroll adentro, carga de a tandas al scrollear (`llenarAlto` + `cargarAlScroll`),
+  igual que el Pending task del Patient Dashboard.
+- `WaitingRoomList` ya no reparte el tope entre etapas (`repartir`): con scroll, todas las filas están dibujadas.
+
+## Carga máxima (2026-12-04)
+
+La carga máxima (con la que arranca la app; cambiar de clínica la apaga) reemplaza el día de la demo por `DIA_MAXIMO` (`dashboard-data.ts`): 160 turnos en 10 sillones, 40 en espera,
+100 tareas, Emergency + Operatory 1-10. Appointments, Waiting room y Pending task aguantan con el scroll adentro. Lo que
+no aguanta: **Rooms** no tiene tope y con 11 salas estira la fila (~1.080px). Tabla completa en el README, *Carga máxima*.
+
+## Rooms con scroll interno: abrir salas no estira la página (2026-12-07)
+
+Julián: *"en la parte de las operatory acordate de aplicar el scroll interno como tenemos en toda la app, así no cambia
+el largo de la pantalla"*. Las salas eran la única columna de la fila sin tope: con las 11 de Abril, abrir dos llevaba la
+página de 1866 a 3240 px, y To check in y Waiting room (`alPie`) se estiraban con ella.
+
+- `OperatoryList` va en `ui/show-more` como las otras dos columnas: caja de **6 salas cerradas** (`TOPE.salas`), el resto
+  con scroll adentro y degradé, y `alPie` para terminar pareja con la fila.
+- `ShowMore` suma **`acordeon`**: la caja guarda el alto medido con todas cerradas y lo que se despliega se recorre
+  adentro; se vuelve a medir sólo si cambia el ancho. El grupo *Rooms* (rol y nombre) pasa al contenedor.
+- Tablet (salas de a dos): la caja son tres filas de salas. Celular: igual, apiladas.
+
+- **Collapse all / Expand all** (Julián: *"le agregaría los íconos para colapsar y descolapsar todo como tenemos en otros
+  lados"*): `BotonExpandirTodo`, la misma pieza del Ledger, Treatment plan, Permissions y las tablas, en el encabezado del
+  panel (`controls`). Igual que allá, aparece desde que hay una sala abierta y *Expand all* se va con todas abiertas. Las
+  salas abiertas pasan a vivir en `Dashboard` (`OperatoryList` suma `abiertas` / `onAbiertas`).
+
+e2e en `tests/dashboard.e2e.ts` (con la carga máxima, que tiene 11 salas).
+
+## Rooms: Filter por sala en vez de Collapse all / Expand all (2026-12-07)
+
+Julián, después de ver Collapse all / Expand all publicado: *"mejor ponele filtro así puedo filtrar por las room que
+quiero ver"*. En el encabezado no entran el Filter y los dos botones a la vez, así que el Filter los reemplaza.
+
+- `FilterMenu` como To check in y Waiting room: grupo *Room* con cada sala y cuántos turnos tiene en el día. Rooms muestra
+  sólo las elegidas (sin elegir, todas) y el número del título cuenta las que se ven.
+- La caja con scroll interno (`ShowMore` `acordeon`) queda igual; con pocas salas elegidas no hay scroll (corregido abajo).
+
+### Scroll interno también con el filtro puesto (2026-12-07)
+
+Julián: *"recorda que el scrol cuando filtro debe ser como tenemos en toda la app"*. Con 6 salas o menos (el filtro, o la
+agenda normal) `ShowMore` no armaba la caja, y abrir una sala estiraba la página (1443 → 3741 px con dos abiertas).
+
+- Con `acordeon` la caja siempre recorta: alto de las salas cerradas, y lo abierto crece adentro hasta el tope (6 salas
+  cerradas + lo que asoma); de ahí en más, scroll con degradé.
+- El tope se mide con la cabecera de cada sala (el primer hijo de la fila), no con lo abierto, y con filtro vale el que
+  se midió con la lista entera.
+- Escritorio: la página no cambia de largo al filtrar ni al abrir. Tablet y celular: filtrar achica la caja y abrir la
+  devuelve, como mucho, al alto que tenía sin filtro.
+- `OperatoryList` vuelve a manejar sola sus salas abiertas (se van `abiertas` / `onAbiertas`).
+
+## Rooms: el punto del turno en curso con halo (2026-12-09)
+
+Julián: *"los appointments activos se muestren con alguna animación los puntos"*. En la línea del día de cada sala, el
+punto del turno *In progress* (`enCurso`) suma un halo azul (`dash-blue`) que sale del aro y se apaga, cada 1,8 s
+(`@keyframes en-curso` en `index.css`).
+
+- Uno por sala abierta, no por fila: el antecedente es *Currently being seen*, donde un `animate-ping` en cada avatar
+  mareaba y se cambió por una respiración suave (`session-live`). Este va en la misma línea.
+- Hechos (tilde verde) y los que vienen (aro azul) quedan quietos. Con *reduce motion* no se anima.
+
+## CON-3602 · La ficha del paciente muestra la visita linkeada del turno (2026-12-09)
+
+Relevado en red (Dashboard → tocar el nombre de un turno en Rooms, 1 y 2/12/2026) y en la historia (diseño y captura de
+staging). En red las cards de Appointments y Rooms no muestran la visita; la muestra el popover del paciente:
+
+- Fila *Reason for Visit* con el motivo del turno.
+- Con visita: *Visit N* y *N Procedures*, el nombre del caso, la tabla Code / Procedure y *Total*. Sólo lectura.
+- Sin visita: una fila *No linked visit* con un ícono de calendario.
+
+Hasta hoy nuestra `PatientDetailsPopover` mostraba lo mismo para todos (Visit 1, 8 procedures, 1,270.00). Ahora:
+
+- `Appointment.visita` guarda el id de la visita (las `VISITAS` de Scheduling, como `CalendarEvent.visita` en CON-3698),
+  y el Dashboard pasa el motivo y la visita del turno de la agenda (`motivoYVisita`), también al abrirlo desde la sala
+  de espera.
+- Sólo lectura como red, sin el botón al Edit que tiene el detalle de Scheduling: para editar está *Edit appointment*
+  en el ⋮ de la card (decisión de Julián, 2026-12-09).
+- El total va con "$", como en la pestaña Treatment plan del Edit (red dice "Total: 0.00").
+- Mock: en el día de la demo, Noah James (v1), Henry Richardson (v3), Olivia Brooks (v4) y Gabriel Griffin (v5); en las
+  agendas generadas, uno de cada cuatro (`visitaCarga`). v2 no se usa: ya está linkeada a otro turno.
+- Pendiente: la story de `PatientDetailsPopover` sigue sin visita (muestra *No linked visit*) hasta documentar.
+
+## Tablet: Rooms arriba como tablero y las listas en pestañas (2026-12-09)
+
+Sin historia de Jira: es de layout (pedido de Julián con el video del iPad, propuesta aprobada, opción A). Mismos datos,
+textos y acciones; sólo cambia el lugar. Regla general de tablet en `figma/README.md` (Responsive · Tablet táctil).
+
+- **Hasta 1279px, Rooms va arriba de todo** (`dashboard/TableroSalas`): es lo que cambia minuto a minuto y en el iPad
+  quedaba debajo de 80 turnos. Cada sala es un botón compacto con nombre, cantidad de turnos (`Globo`), estado
+  (`StatusPill`, colores de `OPERATORY_SURFACES`) y una línea: *Now: …*, si no *Next: hora · …*, si no *No appointments
+  today*. Grilla por `@container`: 2 columnas, 3 desde 28rem, 4 desde 48rem (iPad horizontal).
+- **Tocar una sala abre su día en un drawer** (`ui/drawer` con `LineaDelDia`); elegir un turno lo cierra y abre el
+  turno como desde las listas. Reemplaza al acordeón, que en tablet empujaba todo para abajo.
+- **El título del tablero cuenta las salas por estado** (*10 Busy · 1 No bookings*, sólo los estados presentes), al
+  lado del Filter de salas de siempre.
+- **Debajo de 1024, To check in y Waiting room van en pestañas** a lo ancho (`ui/tabs` con contador); el Filter es el de
+  la pestaña elegida. De 1024 a 1279, de a dos debajo del tablero.
+- **Desde 1280, sin cambios:** tres columnas con el acordeón de `OperatoryList`.
+- Celular: el mismo tablero de a dos y las pestañas.
+
+## Tablet: los números coinciden con el panel de Rooms (2026-12-10)
+
+Pedido de Julián: "el contenedor de los appointment, waiting room y open encounter lo haría coincidir con el contenedor de
+las rooms". Hasta 1279 px, con el tablero de Rooms arriba, la tira de números (`StatStrip`, prop `llena`) ocupa todo el
+ancho, igual que el panel de Rooms, con las tres métricas repartiendo el ancho; antes medía lo que su contenido y quedaba
+más corta que el panel de abajo. Desde 1280, sin cambios (a la derecha de la fecha, al ancho de su contenido). Celular,
+sin cambios (apilada).
+
+## Accesibilidad en tablet y celular (2026-12-12)
+
+Auditoría de toda la app (`accesibilidad.md`, 21 a 24). El nombre del paciente de cada fila medía 20 px de alto:
+con el dedo su área es de 36 px (`TOQUE_LINEA`). La ficha rápida recibe el foco al abrir y lo devuelve al nombre al
+cerrar; su lista de procedimientos, que tiene scroll, se alcanza con Tab.
+
+## Celular: la ficha rápida sube como hoja (2026-12-12)
+
+Pedido de Julián ("las cards en el mobile que salgan como drawer"). `PatientDetailsPopover` ya no cuelga de la fila en
+celular: sube desde abajo con la manija y la barra del color del encuentro arriba (`BARRA_ARRIBA`), igual que el detalle
+del turno en Scheduling. Mismo contenido. Las filas de Pending task quedan en dos renglones (`patient-dashboard.md`).
+

@@ -1,9 +1,122 @@
 # Settings → Billing (Fee Schedules, Carriers, Coverage Table)
 
 
+## Regla corregida de breadcrumb (2026-11-30)
+
+Sin historia de Jira. Los paneles de Fee schedules y Coverage tables pierden su título: repetía el de la página (README, *Regla corregida*).
+
 ## Breadcrumb y título iguales (2026-11-27)
 
 Sin historia de Jira. Regla transversal en `../README.md` (*Regla: breadcrumb y título van de la mano*). Edit carrier pasa a **el nombre del carrier** (*Aetna Dental Plans*) y Edit insurance plan a **el del plan** (*Acme Corp*), como el último tramo. El encabezado del editor de Fee schedules y Coverage tables es el ítem elegido (*UCR - Red* · Active · Default) en vez de *Edit fee schedule* / *Edit coverage table*. Resuelve el *Queda para decidir* de abajo.
+
+
+## Aviso de la fecha al lado del campo (2026-11-27)
+
+Sin historia de Jira (CON-1375 y CON-1151 no piden estos mensajes: salen del prototipo). Devolución de Julián con captura.
+
+1. **El aviso de *Available from* va al lado de la fecha**, en la columna libre de la derecha y a la altura del campo (antes
+   debajo, y el espacio de al lado quedaba vacío). En celular baja debajo del campo. Vale para *Starts today* y *Starts
+   on …*. El error de fecha pasada queda debajo del campo, como cualquier error.
+2. **En una Scheduled, el aviso de la fecha repetía el de arriba** (*Scheduled. Starts on 01/02/2027* y, debajo, *Starts on
+   01/02/2027*). Sin cambios en la fecha ya no se muestra: alcanza con el de arriba. Aparece cuando se **cambia** la fecha,
+   que es cuando dice algo nuevo (por ejemplo *Starts today*). En ese caso dice *as soon as you save*, no *publish*: una
+   Scheduled se guarda con *Save changes*.
+3. **Create new version** sigue adentro del aviso de la versión activa, a la derecha (`action` de `ui/alert`). Se probó
+   sacarlo arriba de la tabla, con las acciones, y Julián lo prefirió en el aviso. Suma el `Plus` de los botones que crean
+   algo (*New fee schedule*, *Add range*); deshabilitado conserva su tooltip.
+
+## Aviso de la fecha con `ui/alert` y pill gris en el menú Version (2026-11-27)
+
+Sin historia de Jira. Devolución de Julián sobre el editor de Fee schedules, con captura y video.
+
+1. **Lo que pasa con *Available from*** era una caja propia (fondo de color, pill y texto de 12 px) que no existía en el
+   design system. Pasa a `ui/alert`, el mismo aviso de arriba del editor: *Starts today* (`success`) o *Starts on
+   MM/DD/YYYY* (`info`) de título y el resto del texto debajo. Mismas palabras del prototipo, partidas en título y cuerpo.
+   La ayuda (*Used when you publish…*) es un `FieldHint` y los errores, `FieldError`, como en cualquier campo.
+2. **Bug: la pill del menú *Version* se ponía gris al pasarle el mouse.** `DropdownMenuItem` con foco le aplica su color
+   de texto a todos sus descendientes y pisaba el verde de *Active* (y el azul de *Scheduled*). Se arregla en la raíz:
+   `ui/pill` lleva `data-slot="pill"` y `ui/dropdown-menu` la excluye de esa regla. Vale para cualquier pill en un menú.
+
+## Tachos y métricas de Compare fees como el resto de la app (2026-11-27)
+
+Sin historia de Jira. Julián: *"fijate que los trash estén alineados al design system"* y *"que las métricas de Compare
+fees estén alineadas a como tenemos en Billing"*.
+
+1. **Tacho de una fila**: sólo ícono, en rojo (`ICONO_SUELTO` + `text-dash-bad-fg`, Trash2 de 16), como los rangos de la
+   Coverage table, las excepciones y la Payment table. En *Assignments* había un botón con texto *Remove* (venía del
+   prototipo); el nombre queda en el `aria-label` (*Remove BeneCare Dental Plan (Plan: BeneCare Family)*). *Discard draft*
+   sigue con texto (es una acción del pie, no de una fila) y pasa a rojo.
+2. **Métricas de Compare fees** con `ui/stat-card` (`interna`), la card de métricas de Billing, el Ledger y Edit Account:
+   ícono en caja celeste, rótulo, ⓘ con lo que cuenta el número y valor en azul. Mismos cuatro números (*Higher, Lower,
+   Same, Missing a fee*); antes eran cajas grises propias. De a cuatro en el drawer y de a dos en celular.
+
+Pendiente fuera de Billing (no se tocó): el tacho de fila sigue en gris en Locations (Working hours, Exceptions), Employees
+(Roles & location) y la ficha clínica.
+
+## Versiones de un Fee Schedule: guía funcional y prototipo (2026-11-27) · CON-1151, CON-1369, CON-1375, CON-495, CON-496, CON-497, CON-1276, CON-1108
+
+Julián pasó la *Guía funcional: ¿Cómo funciona un Fee Schedule?* y después un **prototipo en HTML** (*Fee schedules ·
+version flow*) con cada botón, pop up y validación. Manda el prototipo; los textos son los suyos (que salen de Jira). Dos
+capas: el **fee schedule** (nombre, tipo, estado) y sus **versiones** (las hojas de precios en el tiempo). Se mantiene el
+diseño de la app (Billing con pestañas, lista y editor en dos cards): del prototipo se toma el funcionamiento.
+
+### Lista
+
+1. **Filter › Fee schedule status** (una opción): *Active and inactive* (al entrar), *Active*, *Inactive*, *Archived*,
+   *All*. Los archivados sólo se ven con el filtro (CON-497). Corrige el "sin filtro se ve todo" del 2026-11-25. El Default
+   va primero y el resto por nombre.
+2. **⋮**: *Deactivate* o *Activate*, *Archive*; archivado, *Restore*. Con asociaciones, Deactivate y Archive muestran el
+   error de CON-496 / CON-1276 en un toast rojo y no hacen nada. Archive confirma (*It will become read-only and stop being
+   available in the system.*); Restore confirma (CON-1108) y lo deja **Active**. Toasts de Jira (*Fee Schedule deactivate
+   successfully.*, tal cual). Sin Undo.
+
+### Editor
+
+3. **Encabezado**: el nombre del fee schedule con sus pills y, a la derecha, **Version** (`MenuVersion`): fecha y estado
+   de cada una, de la más nueva a la más vieja, con el Draft (*No date yet*) arriba. Con una sola, no abre.
+4. **Pestañas** *General information* y *Assignments (n)*.
+5. **Aviso de arriba** (`ui/alert`, ahora con `action` y tono `neutral`), según lo que se ve:
+   - *Active*: *Current version, active since …* y el botón **Create new version**. Si ya hay una Scheduled o un Draft, el
+     botón queda deshabilitado con su tooltip y el aviso dice cuál editar.
+   - *Creando versión*: *You’re creating a new version.* · *Draft*: *This is a draft.* · *Scheduled*: *Scheduled. Replaces
+     the current version on …* · *Expired*: *Expired on …. View only.* · *Archived*: *Archived. View only.*
+6. **Active, Expired y Archived son sólo lectura** (CON-495, CON-1369, CON-1276): campos deshabilitados, la tabla en
+   texto (*Fee*) y sin pie.
+7. **Create new version / Draft**: se editan nombre, tipo, *Available from* y los fees, con *Current fee* (lo que rige hoy)
+   al lado de *New fee*. Debajo de la fecha, qué va a pasar: *Starts today. It becomes Active as soon as you publish…* o
+   *Starts on …. It stays Scheduled until then…*. Pie: *Cancel · Save draft · Publish…*.
+   - **Save draft** no pide fecha (el borrador no la guarda): uno por fee schedule (`Arancel.borrador`).
+   - **Publish…** pide la fecha (hoy o después) y abre el resumen (*Name, Available from, Result*) con *Back* y *Publish*.
+     Crea la versión: Active si empieza hoy, Scheduled si empieza después. Toast de CON-1151.
+   - **Cancel** descarta lo cambiado y queda en la pantalla (*Changes discarded*).
+8. **Scheduled** se edita en el lugar, sin versión nueva (CON-1375): *Cancel · Save changes* → *Changes saved.*
+9. **Validación**: toast *Please review the highlighted fields.* y cada campo en rojo (*This field is required.*, nombre
+   repetido, *The available date must be today or a future date.*). Se va el banner *Uncompleted fields* de esta pantalla.
+   Buscar sin resultados: *No results found for the selected filter.* (CON-495; antes el vacío de red.dev).
+10. **Assignments** (`finance/AssignmentsTab`): *Locations, Insurance plans, Providers, Patients* con su cantidad, buscador y
+    **Remove** por fila (confirma: *… will stop using <fee schedule>.*). Un plan por fila, con su carrier. Sin publicar:
+    *Assignments become available once this fee schedule is published.* Reemplaza a *View assignments* del ⋮.
+11. **New fee schedule**: *Cancel · Save as draft · Create and publish…*. Save as draft lo deja **Inactive** con su
+    borrador y sin versiones; publicar lo deja Active (o con su versión Scheduled). Publicar hoy un fee schedule que sólo era
+    borrador lo pasa a Active.
+12. Se van el switch *Save in draft state*, el lápiz *Rename* (el nombre se edita al crear una versión) y *Update fees*.
+13. Datos: *Delta Dental PPO 2026* suma el aumento publicado para el 01/01/2027 (expirada, activa y programada).
+
+### Fuera del prototipo (a confirmar con Julián)
+
+- **Type** no está en el prototipo; se mantiene (lo pidió el 2026-10-09) y se edita junto con el nombre.
+- **Compare fees** tampoco; sigue en el ⋮ (pedido del 2026-10-09), salvo en un fee schedule sin publicar.
+- **Discard draft** (pie, a la izquierda, sólo si hay otra versión): la guía dice que el borrador se descarta; sin eso, un
+  borrador guardado bloquea *Create new version* hasta publicarlo.
+- Cambiar de versión con cambios sin guardar pregunta antes (el prototipo los pierde).
+- *Copy form* y *Bulk edit* funcionan (en el prototipo son de muestra).
+- Pendientes del propio prototipo: qué tarifa usa un origen después de quitarle la asignación y si el nombre es del fee
+  schedule o de cada versión. Draft y Publish no tienen historia en Jira.
+- El paso de Scheduled a Active es por fecha (se calcula con el día de hoy). `AssignmentsDrawer` y `AssignmentsCount` quedan
+  sin uso en la app.
+
+**A validar con usuarios:** si *Create new version* se entiende como "cambiar precios", y si quitar asignaciones desde acá
+alcanza o esperan reasignar a otro fee schedule en el mismo paso.
 
 ## Atajos de Billing en un ⋮ y Settings › Overview (2026-11-26)
 
@@ -186,7 +299,8 @@ fees* en vez de *vs UCR*, *Non-zero fees*, selección para Bulk Edit e *Informat
 | `/settings/finance/fee-schedule/new` | **New Fee Schedule**, página sin la lista |
 | `/settings/finance/fee-schedule/:id/edit` | **Edit Fee Schedule**: la lista de red.dev a la izquierda y el editor (`/:id` redirige acá) |
 | `/settings/finance/carriers` (`/new`) | **Carriers** (con el drawer New Carrier abierto) |
-| `/settings/finance/carriers/:id/edit` | **Edit Carrier**, pestaña *Information* (`/:id` redirige acá) |
+| `/settings/finance/carriers/:id` | **Detalle del carrier**, sólo lectura (2026-12-07) |
+| `/settings/finance/carriers/:id/edit` | **Edit Carrier**, pestaña *Information* |
 | `…/:id/edit/insurance-plans` (`/new`) | Pestaña *Insurance Plans / Employers* (con el drawer New Insurance Plan) |
 | `…/insurance-plans/:planId/edit?section=` | **Edit Insurance Plan**, siete pestañas; sin `section` es *Information* |
 | `/settings/finance/coverage-table` | **Search Coverage Table**: lista de plantillas y detalle vacío |
@@ -202,7 +316,7 @@ sección › ítem (› plan), como el resto de Settings (decisión 16).
    los placeholders que describen otro campo (se corrigen).
 2. **Information primero, en todas las pantallas** (Julián, 2026-10-09). Edit Carrier: *Information* | *Insurance Plans /
    Employers* (red.dev dice *Carrier*). Edit Insurance Plan: *Information* primero (red.dev dice *Detail*).
-3. **Carriers → Edit → plan**: la lista lleva a Edit Carrier; en *Insurance Plans / Employers*, *Edit* de un plan entra a
+3. **Carriers → Edit → plan**: la lista lleva al detalle del carrier desde el 2026-12-07 (ver abajo) y su ⋮ › *Edit* a Edit Carrier; en *Insurance Plans / Employers*, *Edit* de un plan entra a
    su página de siete pestañas para configurarlo todo (Information, Coverage Table, Predeterminations, Payment Table,
    Deductibles And Benefits, Coordination Of Benefits, Fee Schedule By Location), cada una con su Cancel · Save.
 4. **New Carrier y New Insurance Plan son drawers con pasos** (regla de pop ups; en red.dev son páginas). Carrier:
@@ -343,3 +457,59 @@ moleste a quien sólo miró precios (sólo salta si algo cambió).
    editar (`MoneyInput comoTexto`). Filas más bajas, como red.dev.
 3. **Filter de la lista** como el del resto: con su ancho (antes estirado a toda la columna) y **sin selección al
    entrar** (antes Active + Inactive, y el botón azul con "2"). Se ven todos con su punto; los archivados en gris.
+
+## Coverage tables: Edit en el ⋮ (2026-12-02)
+
+Guía de botoneras de Julián (punto 1.2: Edit siempre primero). El ⋮ de cada coverage table decía sólo *Deactivate* y
+*Delete*; ahora arranca con **Edit**, que abre la tabla en el editor, como Fee schedules. Consents sigue sin Edit: es la
+única excepción de la guía (2.11), la plantilla se edita al elegirla. `ItemLista` suma `onEditar` para esto.
+
+## Billing profile: Carriers sin "Show N more" (2026-12-03)
+
+`ContractedWith` muestra todas las aseguradoras (36 en la demo; antes 8 y "Show 28 more"). Es una lista de configuración
+con buscador, filtros y la cuenta "N of M carriers": se recorre entera. Regla en figma/README.md, "Listas largas con
+scroll interno".
+
+## 2026-12-07 · Detalle del carrier
+
+Sin historia de Jira. Pedido de Julián: sumar la pantalla de red `/settings/finance/carriers/:id` con su flujo. Relevado en
+`red-dev/settings-billing/README.md`; comparativo aprobado por Julián con las cinco recomendaciones.
+
+1. **Flujo de red:** el nombre del carrier en la lista (y el clic en la fila) lleva a `/carriers/:id`, que ya no redirige a
+   `/edit`. El ⋮ › *Edit* de la lista sigue yendo a Edit Carrier. La ficha tiene *Edit* (secundario, → `/edit`) y
+   *New insurance plan* (abre el drawer de siempre; guardar lleva a la Coverage table del plan, cerrar vuelve a la ficha).
+2. **Cancel de Edit Carrier vuelve a la ficha**, no a la lista. El nombre del carrier en el breadcrumb de un plan y en el
+   desglose de *Assignments* de un fee schedule también llevan a la ficha. En la ficha y en Edit Carrier el nombre es el
+   último tramo (sin link), como pide la regla de breadcrumb y título.
+3. **Sin el subtítulo del payer** (*Delta Dental* en red): en nuestro modelo el nombre del carrier es el payer elegido en
+   New Carrier, así que la card se titula *General information*, como en Edit.
+4. **Las casillas como dato Yes / No** (`DatoPerfil`), no con ✓ verde / ✕ rojo: el rojo en una opción apagada se lee
+   como error y ese ícono-estado no está en el design system. Los días van con unidad (*30 days*; red muestra *4*).
+5. **Una sola card**, como red (Julián lo corrigió el mismo día: "dejaría la información en la misma card de general
+   information"; primero eran dos cards lado a lado). Adentro, *General information* y *Contact information* (los títulos
+   de Edit) en dos columnas; en celular, una debajo de la otra. *Location number* es un `Chip` sin ✕ por locación con número
+   (*Abril : AET-1042*); sin ninguno, *No location numbers yet*. Teléfono con `textoTelefono`.
+6. **La tabla de planes lleva título**: *Insurance plans / employers* con la cuenta (`Globo`), el texto de la pestaña de
+   Edit. Es `CarrierPlans` tal cual (buscador, ⋮ Edit · Deactivate/Activate · Delete con Undo en vez de las
+   confirmaciones de red, como en la pestaña).
+7. Anomalía de red: el vacío de esa tabla dice *No carriers found in the system.*; acá queda el de la pestaña.
+
+
+## Fee schedules y Coverage tables: la lista se pliega (2026-12-11)
+
+Pedido de Julián mirando el iPad ("hacé que se pueda reducir o colapsar, así ganamos más espacio; siempre se debe
+poder pasar entre las cards si está colapsada"; "mismo en coverage table"). Es de layout: sin comparativo de red.dev
+ni historia de Jira. La pieza es `PanelLista` (`settings/ListaEditor`), así que vale igual para Consents y para
+Treatment plan de Clinical Mode; la regla general está en el README (*Tablet táctil*).
+
+- Al lado del buscador hay un botón que **pliega la lista en una tira**, arriba del editor: un chip por fee schedule o
+  tabla (nombre y estado), que se desliza de costado con el fundido de `.tira-desliza`. El elegido queda resaltado y
+  centrado; tocar otro lo abre, sin desplegar nada.
+- El editor gana el ancho de la lista: a 1180, de 690 a 1050 px (la tabla de fees y la de rangos).
+- El botón *List* de la tira vuelve a la lista entera, con el buscador, el Filter (o Percentage / Copayment) y el ⋮ de
+  cada ítem, que en la tira no van. El filtro elegido se mantiene; la búsqueda se limpia al plegar (plegada no se ve y
+  dejaría la tira filtrada sin aviso).
+- **Debajo de 1024 arranca plegada**: antes la lista (hasta 620 px) iba entera arriba y el editor quedaba fuera de la
+  pantalla. Ahí, elegir un ítem de la lista abierta la vuelve a plegar. Desde 1024 arranca abierta. Lo que se elige a
+  mano se recuerda mientras dure la sesión, por lista.
+- Con el dedo los chips miden 40 px de alto y el botón 44.

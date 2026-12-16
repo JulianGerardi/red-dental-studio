@@ -297,12 +297,12 @@ export function Describir({ desc, listo }: { desc: Descripcion; listo: boolean }
           rows={3}
           placeholder={desc.hayAlgo ? 'Pedí un cambio: “sacá la tabla”, “cambiá el título a Patients”, “agregá un buscador”… o algo nuevo' : '¿Qué querés armar? Ej: una pantalla de pacientes con métricas, la tabla y a la derecha los turnos del día'}
           aria-label="Describe what you want to build"
-          className="w-full resize-none border-0 bg-transparent px-1.5 py-1 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-ink-faint"
+          className="w-full resize-none border-0 bg-transparent px-1.5 py-1 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-ink-muted"
         />
         <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[11.5px] text-ink-muted">{!listo ? 'Cargando los componentes de la app…' : desc.clave ? 'Enter para armar · con Gemini' : 'Enter para armar · sin IA, por palabras clave'}</span>
           {ocupado ? (
-            <button type="button" onClick={desc.detener} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-surface-subtle">
+            <button type="button" onClick={desc.detener} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-surface-muted">
               <Square className="size-3 fill-current" /> Detener
             </button>
           ) : (
@@ -394,7 +394,7 @@ export function Describir({ desc, listo }: { desc: Descripcion; listo: boolean }
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-medium text-ink-medium">Probá con</span>
           {EJEMPLOS.map((e) => (
-            <button key={e} type="button" onClick={() => enviar(e)} disabled={!listo} className="rounded-lg border border-line bg-white px-2.5 py-2 text-left text-[12.5px] leading-snug text-ink hover:border-dash-blue disabled:opacity-50">
+            <button key={e} type="button" onClick={() => enviar(e)} disabled={!listo} className="rounded-lg border border-line bg-white px-2.5 py-2 text-left text-[12.5px] leading-snug text-ink hover:border-dash-blue disabled:opacity-40">
               {e}
             </button>
           ))}

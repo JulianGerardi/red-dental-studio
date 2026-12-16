@@ -3,7 +3,7 @@ import { User } from 'lucide-react'
 import { Campo, ConsentDocument } from './ConsentDocument'
 
 const meta = {
-  title: 'Components/Settings/ConsentDocument',
+  title: 'Modules/Settings/ConsentDocument',
   component: ConsentDocument,
   parameters: { layout: 'padded' },
   args: {

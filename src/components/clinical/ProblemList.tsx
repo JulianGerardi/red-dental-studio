@@ -1,15 +1,17 @@
+import { cn } from '@/lib/utils'
+import { TARJETA_PANEL } from '@/lib/estilos'
 import { useMemo, useState } from 'react'
 import {
-  Ban, Check, CheckCheck, CircleSlash, Eye, Info, Pencil, Play, RotateCcw, Search, Trash2, UserX, XCircle, type LucideIcon,
+  Info, Pencil, Search, type LucideIcon,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Tabs } from '@/components/ui/tabs'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
+import { ACCION_CONDICION, accionesCondicion } from '@/components/clinical/accionesCondicion'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawer'
 import type { Finding } from '@/components/clinical/dental/data'
@@ -35,35 +37,16 @@ import {
 
 type Pestana = 'Problem list' | 'Procedures'
 
-type Accion<E extends string> = { label: string; icono: LucideIcon; a?: E; peligro?: boolean; borrar?: boolean }
+type Accion<E extends string> = { label: string; icono: LucideIcon; a?: E; borrar?: boolean }
 
-const EDITAR = { label: 'Edit', icono: Pencil } as const
-const ROLLBACK = { label: 'Rollback', icono: RotateCcw } as const
-const BORRAR = { label: 'Delete', icono: Trash2, peligro: true, borrar: true } as const
-
-/* Las de Active son las de red.dev; las demás, inferidas: lo abierto ofrece los pasos que faltan y lo cerrado, Rollback. */
-const ABIERTO_PROBLEMA: Accion<EstadoProblema>[] = [
-  { label: 'Start monitoring', icono: Eye, a: 'Monitoring' },
-  { label: 'Start treatment', icono: Play, a: 'In treatment' },
-  { label: 'Mark as treated', icono: Check, a: 'Treated' },
-  { label: 'Mark as externally treated', icono: CheckCheck, a: 'Externally treated' },
-  { label: 'Mark as no treat. needed', icono: CircleSlash, a: 'No treatment needed', peligro: true },
-  { label: 'Mark as patient declined', icono: UserX, a: 'Patient declined', peligro: true },
-  { label: 'Mark as clinic declined', icono: Ban, a: 'Clinic declined', peligro: true },
-  { label: 'Discard', icono: XCircle, a: 'Discarded', peligro: true },
-]
-export function accionesProblema(e: EstadoProblema): Accion<EstadoProblema>[][] {
-  if (e === 'Active' || e === 'Monitoring' || e === 'In treatment') {
-    const ya = e === 'Monitoring' ? ['Monitoring'] : e === 'In treatment' ? ['Monitoring', 'In treatment'] : []
-    return [[EDITAR], ABIERTO_PROBLEMA.filter((x) => !ya.includes(x.a!)), [BORRAR]]
-  }
-  return [[EDITAR], [{ ...ROLLBACK, a: 'Active' }], [BORRAR]]
-}
+/* Las de una condición salen de accionesCondicion, las mismas del examen. Treated pide un procedimiento vinculado Completed. */
+const conCompletado = (id: string, procs: ProcedimientoPaciente[]) =>
+  Object.entries(VINCULOS_PROCEDIMIENTO).some(([pr, v]) => v.problemas?.includes(id) && procs.some((x) => x.id === pr && x.estado === 'Completed'))
 /* Las de Procedures salen de accionesProcedimiento (CON-4052), las mismas de Treatment Plan. */
 
 /* La nota de la fila: el ícono violeta con el texto en tooltip, o un guion si no hay. */
 export function NoteCell({ nota }: { nota?: string }) {
-  if (!nota) return <span aria-label="No note" className="text-[13px] text-ink-faint">—</span>
+  if (!nota) return <span aria-label="No note" className="text-[13px]">—</span>
   return (
     <ConAyuda texto={nota}>
       <button type="button" aria-label={`Note: ${nota}`} className="bg-purple-bg text-purple-fg flex size-6 items-center justify-center rounded-full">
@@ -81,7 +64,7 @@ export function ToothCell({ pieza }: { pieza?: number }) {
 const cuenta = <E extends string>(filas: { estado: E }[], e: E) => filas.filter((f) => f.estado === e).length
 const texto = (t: string) => <span className="truncate">{t || '-'}</span>
 /* En minúscula inicial, como las pills de toda la app (Julián, 2026-10-14). */
-const estadoPill = (tono: PillTone, e: string) => <Pill tone={tono} size="sm" className="whitespace-nowrap">{e}</Pill>
+const estadoPill = (tono: PillTone, e: string) => <Pill tone={tono} className="whitespace-nowrap">{e}</Pill>
 
 export function ProblemList({ procedimientoInicial }: {
   /** Abre en Procedures con esa fila desplegada (View procedure del detalle del Ledger). */
@@ -169,22 +152,12 @@ export function ProblemList({ procedimientoInicial }: {
     if (texto) aviso.info(texto)
   }
 
-  function menu<E extends string>(grupos: Accion<E>[][], elegir: (a: Accion<E>) => void) {
-    return (
-      <>
-        <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions</DropdownMenuLabel>
-        {grupos.map((g, i) => (
-          <div key={i}>
-            {i > 0 && <DropdownMenuSeparator />}
-            {g.map((a) => (
-              <DropdownMenuItem key={a.label} onSelect={() => elegir(a)} className={cn('gap-2 text-[13px]', a.peligro && 'text-dash-bad-fg focus:text-dash-bad-fg')}>
-                <a.icono className={cn('size-4', a.peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {a.label}
-              </DropdownMenuItem>
-            ))}
-          </div>
-        ))}
-      </>
-    )
+  function menuCondicion(r: Problema) {
+    return <RowActionsItems items={accionesCondicion(r.estado, conCompletado(r.id, procedimientos)).map(({ accion, motivo }) => {
+      const { label, icono, a } = ACCION_CONDICION[accion]
+      const elegir = () => (accion === 'edit' ? setEditando({ fila: r, finding: findingDeProblema(r) }) : aplicar(setProblemas, problemas, r, r.condicion, { label, icono, a, borrar: accion === 'delete' }))
+      return { label, icon: icono, motivo, onSelect: elegir }
+    })} />
   }
 
   /* Un link del detalle a un registro de la otra pestaña: cambia de pestaña, deja el filtro donde se ve y lo abre. */
@@ -203,15 +176,16 @@ export function ProblemList({ procedimientoInicial }: {
   ]
   const colsProblema: DataTableColumn<Problema>[] = [
     ...comunes<Problema>(),
-    { key: 'condicion', header: 'Condition', cell: (r) => texto(r.condicion) },
-    { key: 'examen', header: 'Exam', width: 76, cell: (r) => texto(r.examen) },
+    { key: 'condicion', header: 'Condition', larga: true, cell: (r) => texto(r.condicion) },
+    /* Dos renglones antes que cortado: "ROS, Physical" y "Dental assessment" no entran en una línea (clinical-mode.md, 2026-12-02). */
+    { key: 'examen', header: 'Exam', width: 76, cell: (r) => <span className="leading-tight">{r.examen || '-'}</span> },
     { key: 'proveedor', header: 'Provider', width: 96, cell: (r) => texto(r.proveedor) },
     { key: 'nota', header: 'Note', width: 36, align: 'center', cell: (r) => <NoteCell nota={r.nota} /> },
     { key: 'estado', header: 'Status', width: 104, cell: (r) => estadoPill(TONO_PROBLEMA[r.estado], r.estado) },
   ]
   const colsProcedimiento: DataTableColumn<ProcedimientoPaciente>[] = [
     ...comunes<ProcedimientoPaciente>(),
-    { key: 'procedimiento', header: 'Procedure', cell: (r) => texto(`${r.codigo} - ${r.nombre}`) },
+    { key: 'procedimiento', header: 'Procedure', larga: true, cell: (r) => texto(`${r.codigo} - ${r.nombre}`) },
     { key: 'proveedor', header: 'Provider', width: 96, cell: (r) => texto(r.proveedor) },
     { key: 'nota', header: 'Note', width: 36, align: 'center', cell: (r) => <NoteCell nota={r.nota} /> },
     { key: 'estado', header: 'Status', width: 104, cell: (r) => estadoPill(TONO_PROCEDIMIENTO[r.estado], r.estado) },
@@ -220,7 +194,7 @@ export function ProblemList({ procedimientoInicial }: {
       key: 'consentimiento', header: 'Consent', width: 88,
       cell: (r) => {
         const c = consentimientoDe(r)
-        if (!c) return <span aria-label="No consent" className="text-[13px] text-ink-faint">—</span>
+        if (!c) return <span aria-label="No consent" className="text-[13px]">—</span>
         return <EstadoConsentimiento estado={c.estado} de={r.codigo} nombre={`${r.codigo} ${r.nombre}`} onAbrir={() => tocarConsentimiento(c)} />
       },
     },
@@ -228,7 +202,7 @@ export function ProblemList({ procedimientoInicial }: {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex flex-col gap-3 rounded-lg bg-surface shadow-panel p-4">
+      <div className={cn(TARJETA_PANEL, 'flex flex-col gap-3 p-4')}>
         <div className="flex flex-wrap items-center gap-2">
           <Tabs tabs={['Problem list', 'Procedures'] as const} value={pestana} onChange={(v) => { setEnfoque(undefined); setPestana(v) }} aria-label="Clinical records" />
           <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -237,7 +211,7 @@ export function ProblemList({ procedimientoInicial }: {
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <input
                 value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problem list" aria-label="Search problem list"
-                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none"
+                className="focus:border-dash-blue h-9 w-full rounded-md border border-line bg-surface pr-3 pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none"
               />
             </div>
             {pestana === 'Problem list' ? (
@@ -264,7 +238,7 @@ export function ProblemList({ procedimientoInicial }: {
           <DataTable
             key="problemas"
             columns={colsProblema} rows={filasProblema} rowKey={(r) => r.id} rowLabel={(r) => r.condicion}
-            rowActions={(r) => menu(accionesProblema(r.estado), (a) => (a === EDITAR ? setEditando({ fila: r, finding: findingDeProblema(r) }) : aplicar(setProblemas, problemas, r, r.condicion, a)))}
+            rowActions={(r) => menuCondicion(r)}
             rowDetail={(r) => <DetalleRegistro registro={{ tipo: 'problema', r }} contexto={contexto} />}
             defaultExpanded={enfoque ? [enfoque] : undefined}
             density="compact"

@@ -5,7 +5,7 @@ import { WORKFLOWS, PROGRESO_INICIAL, type CategoriaWorkflow, type Valor } from 
 import { FiltrosAplicados, NarrativeSummary, QuestionBlock, WorkflowCard, WorkflowProgress, type Filtros as TipoFiltros } from './TreatmentPanel'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPanel parts',
+  title: 'Modules/Clinical/TreatmentPanel parts',
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 560 } } },
   decorators: [(Story) => <TooltipProvider><Story /></TooltipProvider>],
 } satisfies Meta
@@ -26,24 +26,24 @@ function Preguntas() {
 /* Preguntas del paso: contestada (azul, con la pregunta que cuelga de la opción elegida) y sin contestar (gris). */
 export const Questions: Story = { render: () => <Preguntas /> }
 
-/* Tarjetas de la lista: selected (azul), completa (tilde) y sin empezar. */
+/* Filas de la lista: elegida (celeste), completa (barra verde y tilde) y sin empezar (barra gris). */
 export const WorkflowCards: Story = {
   render: () => (
     <ul className="flex w-[290px] flex-col gap-2">
-      <li><WorkflowCard wf={TR} seleccionado completo={false} onElegir={() => {}} /></li>
-      <li><WorkflowCard wf={CC} seleccionado={false} completo onElegir={() => {}} /></li>
-      <li><WorkflowCard wf={PX} seleccionado={false} completo={false} onElegir={() => {}} /></li>
+      <li><WorkflowCard wf={TR} seleccionado estado="In progress" onElegir={() => {}} /></li>
+      <li><WorkflowCard wf={CC} seleccionado={false} estado="Completed" onElegir={() => {}} /></li>
+      <li><WorkflowCard wf={PX} seleccionado={false} estado="Not started" onElegir={() => {}} /></li>
     </ul>
   ),
 }
 
-/* Progress: sin empezar, a mitad (tres pasos guardados, en verde) y completo. */
+/* Progress: sin empezar, a mitad (tres pasos guardados y el cuarto abierto) y completo. */
 export const Progress: Story = {
   render: () => (
     <div className="grid max-w-[960px] gap-4 md:grid-cols-3">
-      <WorkflowProgress wf={PX} guardados={[]} />
-      <WorkflowProgress wf={PX} guardados={PX.pasos.slice(0, 3).map((p) => p.id)} />
-      <WorkflowProgress wf={CC} guardados={PROGRESO_INICIAL['chief-complaint'].guardados} />
+      <WorkflowProgress wf={PX} />
+      <WorkflowProgress wf={PX} progreso={{ respuestas: {}, guardados: PX.pasos.slice(0, 3).map((p) => p.id) }} abierto={PX.pasos[3].id} />
+      <WorkflowProgress wf={CC} progreso={PROGRESO_INICIAL['chief-complaint']} />
     </div>
   ),
 }
@@ -56,7 +56,7 @@ function Filtros({ inicial }: { inicial: TipoFiltros }) {
     </div>
   )
 }
-/* Los filtros aplicados en Workflows: un chip por filtro para sacarlo, y Clear. El menú es Elements / Filter. */
+/* Los filtros aplicados en Workflows: un chip por filtro para sacarlo, y Clear. El menú es Components / Forms and input / Filter. */
 export const FiltersApplied: Story = { render: () => <Filtros inicial={{ categorias: ['Questionnaire', 'Emergency'], q: 'history' }} /> }
 
 /* La narrativa guardada, resumida arriba de los pasos. */
@@ -68,4 +68,4 @@ export const Narrative: Story = {
   ),
 }
 
-/* La card Treatment plans del workflow tiene su propia página: Components / Clinical / Treatment plans card. */
+/* La card Treatment plans del workflow tiene su propia página: Modules / Clinical / Treatment plans card. */

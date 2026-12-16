@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
-/* Avatar: las iniciales (o la foto) de una persona. Ver Elements / Avatars y figma/README.md (un solo avatar).
+/* Avatar: las iniciales (o la foto) de una persona. Ver Components / Text and data display / Avatars y figma/README.md (un solo avatar).
 
    Por qué así:
    - Un solo estilo para toda persona (paciente, provider, empleado, la cuenta
@@ -43,7 +43,7 @@ export function Avatar({
   size?: AvatarSize
 }) {
   return (
-    <span className={cn(AVATAR_BASE, AVATAR_SIZES[size], className)} {...props}>
+    <span data-slot="avatar" className={cn(AVATAR_BASE, AVATAR_SIZES[size], className)} {...props}>
       {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initials.slice(0, 2)}
     </span>
   )

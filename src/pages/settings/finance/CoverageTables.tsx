@@ -11,7 +11,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
 import { Tabs } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR } from '@/components/settings/ListaEditor'
+import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR, TARJETA_EDITOR_VACIO, useEditorALaVista } from '@/components/settings/ListaEditor'
 import { RangesTable, rangoCompleto, rangoVacio } from '@/components/finance/RangesTable'
 import { ExceptionsDrawer } from '@/components/finance/ExceptionsDrawer'
 import { PADDING_PAGINA } from '@/lib/estilos'
@@ -43,7 +43,6 @@ export function CoverageTableEditor({ tabla, abrirExcepciones = false }: { tabla
     setNuevo(r.id)
     aviso.info('A new range was added at the end. Complete it and Save.')
   }
-  const cambiado = !tabla || nombre.trim() !== tabla.nombre || JSON.stringify(rangos) !== JSON.stringify(tabla.rangos)
   const repetido = !!nombre.trim() && coberturas.some((c) => c.id !== tabla?.id && c.nombre.toLowerCase() === nombre.trim().toLowerCase())
 
   const guardarTabla = () => {
@@ -83,7 +82,7 @@ export function CoverageTableEditor({ tabla, abrirExcepciones = false }: { tabla
         <Button onClick={agregarRango}><Plus /> Add range</Button>
       </div>
       <RangesTable tipo={tipo} rangos={rangos} onChange={setRangos} excepciones={tabla?.excepciones} intentado={intentado} nuevo={nuevo} />
-      <PieEditor onCancelar={() => navigate(LISTA_COBERTURAS)} onGuardar={guardarTabla} guardarDeshabilitado={!cambiado} />
+      <PieEditor onCancelar={() => navigate(LISTA_COBERTURAS)} onGuardar={guardarTabla} />
 
       {excepciones && tabla && (
         <ExceptionsDrawer
@@ -106,6 +105,7 @@ export function SettingsCoverageTables() {
   const { coberturas, guardar, borrar } = useFinanzas()
   const [q, setQ] = useState('')
   const elegida = coberturas.find((c) => c.id === tableId)
+  const verEditor = useEditorALaVista(tableId)
   const [tipo, setTipo] = useState<TipoCobertura>(elegida?.tipo ?? 'Percentage')
   const [aBorrar, setABorrar] = useState<TablaCobertura>()
 
@@ -144,22 +144,22 @@ export function SettingsCoverageTables() {
   return (
     <div className={cn('@container', PADDING_PAGINA)}>
       <BillingHeader accion={<Button size="md" onClick={() => navigate(`${LISTA_COBERTURAS}/new`)}><Plus /> New coverage table</Button>} />
-      <div className={GRILLA_LISTA_EDITOR}>
+      <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
         <PanelLista
-          titulo="Coverage tables" q={q} onQ={setQ} placeholder="Search coverage tables" vacio={visibles.length === 0}
+          titulo="Coverage tables" q={q} onQ={setQ} placeholder="Search coverage tables" vacio={visibles.length === 0} sinElegir={!elegida}
           pestanas={<Tabs aria-label="Coverage table type" size="sm" fullWidth tabs={PESTANAS_TIPO} value={tipo} onChange={cambiarTipo} />}
         >
           {visibles.map((c) => (
             <ItemLista
               key={c.id} nombre={c.nombre} activo={c.activo !== false} elegido={c.id === tableId} to={rutaCobertura(c.id)}
-              onAlternar={() => alternar(c)} onBorrar={() => setABorrar(c)}
+              onEditar={() => navigate(rutaCobertura(c.id))} onAlternar={() => alternar(c)} onBorrar={() => setABorrar(c)}
             />
           ))}
         </PanelLista>
         {elegida
           ? <CoverageTableEditor key={elegida.id} tabla={elegida} />
           : (
-            <div className={TARJETA_EDITOR}>
+            <div className={TARJETA_EDITOR_VACIO}>
               <EmptyState icon={ListChecks} title="No coverage table found" detail="Select a coverage table from the list on the left or create one with New coverage table." className="py-16" />
             </div>
           )}

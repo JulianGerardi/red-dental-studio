@@ -7,7 +7,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { cn } from '@/lib/utils'
 import { Pill } from '@/components/ui/pill'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR } from '@/components/settings/ListaEditor'
+import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor, TARJETA_EDITOR, useEditorALaVista } from '@/components/settings/ListaEditor'
 import { SelectField } from '@/components/patients/form'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentDocument, textoPlano } from '@/components/settings/ConsentDocument'
@@ -16,6 +16,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { PROCEDURES } from '@/components/clinical/dental/data'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { Alert } from '@/components/ui/alert'
 
 /* Settings → Consents. Figma 4106:170620 ("New consent template"): lista de
    templates a la izquierda y editor del texto -las tres variantes del frame son
@@ -26,7 +27,7 @@ import { OBLIGATORIO } from '@/lib/validacion'
    Opción 1 de las tres que planteó Julián para el flujo de consentimientos
    -la única con diseño de Figma-. Reusa piezas del sistema: Pill para los
    estados, el mismo anillo azul de fila seleccionada que usa `Seleccionable`
-   en TreatmentPlanPicker.tsx, y SelectField para "Current title" -mismo
+   en TreatmentPlanPicker.tsx, y SelectField para "Title" -mismo
    quirk que "First name" en Employees.tsx: acá los campos son choices, no
    texto libre-.
 
@@ -197,7 +198,7 @@ export function ToolbarFormato({ aplica = false }: { aplica?: boolean }) {
                 aria-label={f.label}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => (aplica ? aplicarFormato(f.comando, 'valor' in f ? f.valor : undefined) : aviso.info('Rich text formatting is not available in this release.'))}
-                className="rounded p-1.5 text-ink-medium hover:bg-black/5"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 rounded p-1.5 text-ink-medium hover:bg-surface-muted"
               >
                 <f.icono className="size-3.5" />
               </button>
@@ -206,7 +207,7 @@ export function ToolbarFormato({ aplica = false }: { aplica?: boolean }) {
           </Tooltip>
         ))}
       </TooltipProvider>
-      <span className="ml-auto pr-1 text-[11px] text-ink-faint max-sm:hidden">Basic formatting only</span>
+      <span className="ml-auto pr-1 text-[11px] text-ink-muted max-sm:hidden">Basic formatting only</span>
     </div>
   )
 }
@@ -249,7 +250,7 @@ export function ListaTemplates({ templates, elegidoId, q, onQ, filtro, onFiltro,
 }) {
   return (
     <PanelLista
-      titulo="Templates" q={q} onQ={onQ} placeholder="Search templates" vacio={templates.length === 0}
+      titulo="Templates" q={q} onQ={onQ} placeholder="Search templates" vacio={templates.length === 0} sinElegir={!elegidoId}
       pestanas={<Tabs aria-label="Template status" size="sm" fullWidth tabs={FILTROS} value={filtro} onChange={onFiltro} />}
     >
       {templates.map((t) => (
@@ -307,7 +308,7 @@ export function SelectorProcedimientos({ elegidos, onCambiar, error }: {
           placeholder="Search procedures"
           aria-invalid={error || undefined}
           className={cn(
-            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint focus:outline-none',
+            'h-9 w-full rounded-md border bg-surface pl-9 text-[13px] shadow-xs placeholder:text-ink-muted focus:outline-none',
             q ? 'pr-9' : 'pr-3',
             error ? 'border-field-error' : 'focus:border-dash-blue border-line',
           )}
@@ -321,7 +322,7 @@ export function SelectorProcedimientos({ elegidos, onCambiar, error }: {
           </button>
         )}
         {abierto && (
-          <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-30 w-full overflow-hidden rounded-md border border-line bg-surface shadow-lg">
+          <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] absolute top-[calc(100%+4px)] left-0 z-30 w-full overflow-hidden rounded-md border border-line bg-surface shadow-lg">
             {opciones.length === 0 ? (
               <p className="px-3 py-10 text-center text-[13px] text-ink-muted">No results found.</p>
             ) : (
@@ -406,7 +407,7 @@ function TextoConsentimientoUnico({ texto, onTexto }: { texto: string; onTexto: 
         <ToolbarFormato aplica />
         <div className="relative">
           {!textoPlano(texto) && (
-            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-[13px] text-ink-faint">
+            <span aria-hidden className="pointer-events-none absolute top-3 left-3 text-[13px] text-ink-muted">
               Write the consent text the patient will read and sign...
             </span>
           )}
@@ -446,13 +447,11 @@ export function EditorTemplate({ actual, borrador, onBorrador, intentado, onCanc
       <EncabezadoEditor titulo={actual?.titulo ?? 'New template'} activo={actual?.activo} />
 
       {(faltaTitulo || faltaProcedimiento) && (
-        <div role="alert" className="rounded-md border border-dash-bad-fg/30 bg-dash-bad-bg px-3 py-2.5 text-[12px] font-medium text-dash-bad-fg">
-          All required fields marked with (*) must be completed before proceeding.
-        </div>
+        <Alert tone="danger" title="Uncompleted fields">All required fields marked with (*) must be completed before proceeding.</Alert>
       )}
 
       <SelectField
-        label="Current title"
+        label="Title"
         required
         options={TITULOS_SUGERIDOS}
         value={borrador.titulo}
@@ -527,6 +526,7 @@ export function SettingsConsents() {
     (t) => (coincideFiltro(t, filtro) || fijados.includes(t.id)) && t.titulo.toLowerCase().includes(q.trim().toLowerCase()),
   )
   const actual = templates.find((t) => t.id === actualId)
+  const verEditor = useEditorALaVista(actualId ?? undefined)
 
   /* CON-3719: desactivar pide confirmación con los procedimientos afectados. CON-3725: activar no puede dejar un
      procedimiento con dos templates activos. Los System no se tocan (consents.md, 2026-11-24). */
@@ -609,7 +609,7 @@ export function SettingsConsents() {
         accion={<Button size="md" onClick={nuevoTemplate}><Plus /> New template</Button>}
       />
 
-      <div className={GRILLA_LISTA_EDITOR}>
+      <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
         <ListaTemplates
           templates={visibles}
           elegidoId={actualId}

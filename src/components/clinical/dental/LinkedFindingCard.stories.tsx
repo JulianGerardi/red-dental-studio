@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { LinkedDiagnosisCard, LinkedFindingCard } from './LinkedFindingCard'
 
 const meta = {
-  title: 'Components/Clinical/Dental/LinkedFindingCard',
+  title: 'Modules/Clinical/Dental/LinkedFindingCard',
   component: LinkedFindingCard,
   args: { finding: { id: 'F-1', condition: 'chronic enamel dental caries', area: 'Tooth 3', surfaces: ['O', 'DB'], date: 'May 12, 2026', status: 'Active' }, linked: false, onToggle: () => {} },
   decorators: [(Story) => <div className="w-[360px]"><Story /></div>],

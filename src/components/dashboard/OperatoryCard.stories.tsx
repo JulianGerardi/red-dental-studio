@@ -22,7 +22,7 @@ const TURNOS = [
 const nada = () => {}
 
 const meta = {
-  title: 'Components/Dashboard/OperatoryCard',
+  title: 'Modules/Dashboard/OperatoryCard',
   parameters: {
     layout: 'padded',
     docs: {

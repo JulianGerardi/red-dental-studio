@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Blocks, ClipboardCheck, CornerDownLeft, LayoutTemplate, MonitorSmartphone, Palette, Puzzle, Search, X, type LucideIcon } from 'lucide-react'
+import { Blocks, BookOpen, CornerDownLeft, LayoutTemplate, MonitorSmartphone, Palette, PenLine, Puzzle, Search, Shapes, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buscar, normalizar, type Pagina, type Resultado, type Seccion } from './buscar'
 import { Enlace, ir } from './navegar'
@@ -10,10 +10,12 @@ import { Enlace, ir } from './navegar'
 
 export const ICONO_SECCION: Record<Seccion, LucideIcon> = {
   Foundations: Palette,
-  Elements: LayoutTemplate,
-  Components: Puzzle,
-  Pages: MonitorSmartphone,
-  Audit: ClipboardCheck,
+  Components: LayoutTemplate,
+  Patterns: Shapes,
+  Content: PenLine,
+  Modules: Puzzle,
+  Screens: MonitorSmartphone,
+  Resources: BookOpen,
   Builder: Blocks,
 }
 

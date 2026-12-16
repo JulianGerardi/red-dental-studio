@@ -5,10 +5,11 @@ import { PageTitle } from '@/components/ui/page-title'
 import { Tabs } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { DateFilter, inRange, type DateRange } from '@/components/ui/date-filter'
+import { DateNav } from '@/components/ui/date-nav'
+import { inRange, type DateRange } from '@/components/ui/date-filter'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { aviso } from '@/components/ui/toaster'
-import { CONTENEDOR_PAGINA, ICONO_SUELTO } from '@/lib/estilos'
+import { CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_SUELTO } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { fechaDe, grupoDe, haceCuanto, type EstadoNotificacion } from '@/data/notificaciones'
 import { useNotificaciones, type NotificacionViva } from '@/data/notificacionesStore'
@@ -30,7 +31,7 @@ export const VACIO: Record<Vista, { icon: LucideIcon; title: string; detail: str
   Unread: { icon: CheckCheck, title: 'No unread notifications', detail: 'You’ve read everything. New ones will show up here.' },
 }
 
-/* Con fechas elegidas y nada en ellas: lo dice y ofrece sacar el filtro (notifications.md, 2026-10-12). */
+/* Con fechas elegidas y nada en ellas: lo dice y ofrece sacar el filtro (notifications.md, 2026-12-02). */
 export const VACIO_FECHAS: Record<Vista, string> = {
   Inbox: 'No notifications on these dates',
   Unread: 'No unread notifications on these dates',
@@ -43,7 +44,7 @@ export function Accion({ label, icon: Icon, onClick }: { label: string; icon: Lu
     <TooltipProvider delayDuration={150}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" onClick={onClick} aria-label={label} className={cn(ICONO_SUELTO, 'text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue')}>
+          <button type="button" onClick={onClick} aria-label={label} className={cn(ICONO_SUELTO, 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue')}>
             <Icon className="size-4" />
           </button>
         </TooltipTrigger>
@@ -64,10 +65,10 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
 }) {
   const sinLeer = n.estado === 'unread'
   return (
-    <li className={cn('group flex items-start gap-3 border-b border-line-row px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-subtle', sinLeer && 'bg-info-bg/50')}>
+    <li className={cn('group flex items-start gap-3 border-b border-line-row px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-muted')}>
       {/* El centro de todo es el del ícono (36px): el punto (8px) baja 14px, el título (20px de alto) 8px y la acción (28px) 4px. */}
-      <span aria-hidden className={cn('mt-3.5 size-2 shrink-0 rounded-full', sinLeer ? 'bg-dash-blue' : 'bg-transparent')} />
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-slate text-ink-slate">
+      <span aria-hidden className={cn('mt-3.5 size-2 shrink-0 rounded-full bg-dash-blue transition-[scale,opacity] duration-(--duracion-media) ease-fluido', !sinLeer && 'scale-0 opacity-0')} />
+      <span className={cn(CAJA_ICONO, 'size-9')}>
         <n.icon className="size-4" />
       </span>
       <button type="button" onClick={() => onAbrir(n)} className="min-w-0 flex-1 rounded-sm pt-2 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dash-blue">
@@ -75,15 +76,15 @@ export function FilaNotificacion({ n, onAbrir, onMarcar }: {
           {n.titulo}
           {sinLeer && <span className="sr-only"> (unread)</span>}
         </span>
-        <span className={cn('mt-0.5 block text-[13px] leading-snug', sinLeer ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-faint">
+        <span className={cn('mt-0.5 block text-[13px] leading-snug transition-colors duration-(--duracion-media)', sinLeer ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-muted">
           <span>{haceCuanto(n.hace)}</span>
           {n.autor && <><span aria-hidden>·</span><span>{n.autor}</span></>}
           <span aria-hidden>·</span>
           <span className="font-medium text-dash-blue group-hover:underline">{n.accion}</span>
         </span>
       </button>
-      <span className="mt-1 flex shrink-0 items-center sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      <span className="mt-1 flex shrink-0 items-center sm:pointer-fine:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
         <Accion label={sinLeer ? 'Mark as read' : 'Mark as unread'} icon={sinLeer ? Eye : EyeOff} onClick={() => onMarcar(n, sinLeer ? 'read' : 'unread')} />
       </span>
     </li>
@@ -134,7 +135,7 @@ export default function Notifications() {
         </Button>
       </div>
 
-      {/* Pestañas y fecha en la misma fila: las dos cambian qué se ve. En el celular la fecha baja. */}
+      {/* Pestañas y fecha en la misma fila; la fecha es la DateNav del Dashboard y Scheduling (notifications.md, 2026-12-02). */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <Tabs
           aria-label="Filter notifications"
@@ -142,7 +143,7 @@ export default function Notifications() {
           value={vista}
           onChange={setVista}
         />
-        <DateFilter value={fechas} onChange={setFechas} marked={diasConNotis} label="Filter notifications by date" />
+        <DateNav rango value={fechas?.from ?? null} hasta={fechas?.to} onChange={(from, to) => setFechas({ from, to: to ?? from })} onClear={() => setFechas(null)} vacio="All dates" marked={diasConNotis} label="Filter notifications by date" />
       </div>
 
       <section aria-label={`${vista} notifications`} className="mt-4 overflow-hidden rounded-lg bg-surface shadow-panel">
@@ -150,7 +151,7 @@ export default function Notifications() {
           grupos.map((g) => (
             <div key={g.titulo}>
               <h2 className="border-b border-line-row bg-surface-subtle px-4 py-2 text-[11px] font-semibold tracking-[0.06em] text-ink-muted uppercase">{g.titulo}</h2>
-              <ul className="m-0 list-none p-0">
+              <ul className="revelar-items m-0 list-none p-0">
                 {g.items.map((n) => (
                   <FilaNotificacion key={n.id} n={n} onAbrir={abrir} onMarcar={(x, estado) => notis.marcar([x.id], estado)} />
                 ))}

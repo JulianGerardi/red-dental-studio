@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Label } from './label'
 
 const meta = {
-  title: 'Components/UI/Label',
+  title: 'Components/Forms and input/Label',
   component: Label,
   args: { children: 'First name' },
 } satisfies Meta<typeof Label>

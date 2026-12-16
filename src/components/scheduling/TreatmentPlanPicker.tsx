@@ -1,8 +1,10 @@
 import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Pill } from '@/components/ui/pill'
 import { InfoTip } from '@/components/ui/info-tip'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PATIENT_APPOINTMENT_TONES, type PatientAppointmentStatus } from '@/components/patients/PatientAppointmentCard'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Diseño propio de las cards de "Link to treatment plan visit"
    (Figma 4430:61940). No replica el frame: está armado con piezas que ya
@@ -41,23 +43,12 @@ export type Visita = {
 export type TurnoVinculado = { fecha: string; hora: string; estado: PatientAppointmentStatus }
 
 const ESTADO = {
-  Accepted: { pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', barra: '#1a804d' },
-  Inprogress: { pill: 'border-dash-busy-fg bg-dash-busy-bg text-dash-busy-fg', barra: '#1d56bc' },
+  Accepted: { pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg', barra: 'var(--color-dash-ok-fg)' },
+  Inprogress: { pill: 'border-dash-busy-fg bg-dash-busy-bg text-dash-busy-fg', barra: 'var(--color-dash-blue)' },
 }
 
-export function Radio({ on, className }: { on: boolean; className?: string }) {
-  return (
-    <span
-      className={cn(
-        'flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-        on ? 'border-dash-blue' : 'border-line-strong',
-        className,
-      )}
-    >
-      {on && <span className="bg-dash-blue size-2.5 rounded-full" />}
-    </span>
-  )
-}
+/* Alias del radio de la app, para los que ya lo importaban de acá. */
+export const Radio = RadioMark
 
 /* Contenedor seleccionable. Es un div con role=radio y no un <button> para
    poder anidar adentro el botón que despliega los procedimientos. */
@@ -90,7 +81,7 @@ export function Seleccionable({
       className={cn(
         'flex w-full cursor-pointer gap-3 rounded-lg border text-left transition-colors',
         barra && 'border-l-[3px]',
-        on ? 'border-dash-blue bg-info-subtle' : 'border-line bg-surface hover:bg-surface-subtle',
+        on ? TARJETA_SELECCIONADA : 'border-line bg-surface hover:bg-surface-muted',
         className,
       )}
     >
@@ -109,9 +100,9 @@ export function PlanCard({ plan, on, onClick }: { plan: Plan; on: boolean; onCli
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[13px] font-bold text-ink">{plan.doctor}</span>
-          <span className={cn('shrink-0 rounded-full border px-2 py-[2px] text-[11px] font-semibold', e.pill)}>
+          <Pill className={cn('shrink-0', e.pill)}>
             {plan.estado}
-          </span>
+          </Pill>
         </div>
         <p className="mt-0.5 truncate text-xs text-ink-muted">{plan.therapy}</p>
         {/* Conteos en texto, no en pill. Una pill marca un estado —Accepted,
@@ -122,7 +113,7 @@ export function PlanCard({ plan, on, onClick }: { plan: Plan; on: boolean; onCli
           <span className="text-[11px] text-ink-muted">
             {plan.visitas} Visits · {plan.procedimientos} Procedures
           </span>
-          <span className="ml-auto shrink-0 text-[11px] whitespace-nowrap text-ink-faint">
+          <span className="ml-auto shrink-0 text-[11px] whitespace-nowrap text-ink-muted">
             {plan.date}
           </span>
         </div>
@@ -143,7 +134,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
           {visita.procedimientos.length} Procedures
         </span>
         <span className="ml-auto shrink-0 text-right">
-          <span className="text-[10px] tracking-wide text-ink-faint uppercase">Total </span>
+          <span className="text-[10px] tracking-wide text-ink-muted uppercase">Total </span>
           <span className="text-dash-blue text-[15px] font-bold">{visita.total}</span>
         </span>
       </div>
@@ -160,7 +151,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
       {on && (
         <div className="w-full px-3 pb-3">
           <div className="overflow-hidden rounded-lg border border-line-row bg-surface">
-            <div className="flex h-8 items-center gap-3 border-b border-line-row bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted">
+            <div className={TABLA_MINI_ENCABEZADO}>
               <span className="w-[52px] shrink-0">Code</span>
               <span className="min-w-0 flex-1">Procedure</span>
             </div>
@@ -170,7 +161,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
                 return (
                   <div
                     key={p}
-                    className="flex h-8 items-center gap-3 border-b border-line-soft px-3 text-[11px] last:border-0"
+                    className={TABLA_MINI_FILA}
                   >
                     <span className="text-dash-blue w-[52px] shrink-0 font-medium">{code}</span>
                     <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>

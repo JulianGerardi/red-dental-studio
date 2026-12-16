@@ -8,7 +8,7 @@ import type { IntraOralRegion } from './dental/data'
 /* El examen por región que comparten Extraoral e Intraoral. Decisiones en
    design-reference/figma/modulos/clinical-mode.md (2026-10-24 y 2026-10-28). */
 const meta = {
-  title: 'Components/Clinical/RegionExam',
+  title: 'Modules/Clinical/RegionExam',
   parameters: {
     layout: 'padded',
     docs: {

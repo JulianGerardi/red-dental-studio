@@ -27,14 +27,14 @@ function Escena({ alto = 220, fab = false, children }: { alto?: number; fab?: bo
 }
 
 const meta = {
-  title: 'Components/Help/Confibot',
+  title: 'Modules/Help/Confibot',
   parameters: {
     layout: 'fullscreen',
     docs: {
       story: { inline: false, iframeHeight: 640 },
       description: {
         component: [
-          'El asistente que explica la app. **Flota abajo a la derecha** en todas las pantallas del shell (no en Login ni en Clinical Mode): un botón redondo con el degradé azul que, con el mouse o el foco encima, se estira y dice *Confibot*. Abre una hoja de chat que contesta llevando a la pantalla donde vive lo que se pregunta. También se abre desde *Confibot* en el menú lateral.',
+          'El asistente que explica la app. **Flota abajo a la derecha** en todas las pantallas del shell (no en Login ni en Clinical Mode): un botón redondo con el degradé azul que, con el mouse o el foco encima, se estira y dice *Confibot*. Abre una hoja de chat que contesta llevando a la pantalla donde vive lo que se pregunta. Desde #291 ya no está en el menú lateral: se abre sólo desde su pestaña del borde derecho.',
           '',
           '**Convive con otros flotantes:** si la pantalla tiene su propio botón en esa esquina (Appointment requests en Scheduling), Confibot se apila 12px arriba en vez de taparlo. Se puede **recoger** con la flechita: queda una pestaña al pie que lo trae de vuelta, y se recuerda entre visitas.',
           '',
@@ -166,7 +166,8 @@ export const Specs: Story = {
           <Tabla encabezado={['Use', 'Token']} minimo={480}>
             <tr><td>Gradient start and end</td><td><Token nombre="dash-blue" /></td></tr>
             <tr><td>Gradient light middle</td><td><Token nombre="dash-blue-glow" /></td></tr>
-            <tr><td>Gradient deep middle · keyboard focus ring</td><td><Token nombre="dash-ring" /></td></tr>
+            <tr><td>Gradient deep middle</td><td><Token nombre="dash-ring" /></td></tr>
+            <tr><td>Keyboard focus ring</td><td><Token nombre="dash-blue" /> · outline 2px</td></tr>
             <tr><td>Tuck away border · icon</td><td><Token nombre="line" /> · <Token nombre="ink-muted" /></td></tr>
           </Tabla>
         </Bloque>

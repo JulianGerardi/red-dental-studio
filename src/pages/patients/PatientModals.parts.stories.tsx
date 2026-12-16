@@ -14,7 +14,7 @@ import { NewPatientModal } from './NewPatientModal'
 /* New Patient (drawer en pasos, CON-1328) y Edit Patient (pantalla con el formato de la ficha de un empleado, CON-1329).
    Decisiones: design-reference/figma/modulos/patients.md, 2026-11-18. */
 const meta = {
-  title: 'Pages/Parts/Patient modals',
+  title: 'Screens/Parts/Patient modals',
   parameters: {
     layout: 'fullscreen',
     docs: {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Chip } from '@/components/ui/chip'
-import { Plus, SearchX, Trash2, X } from 'lucide-react'
+import { Plus, SearchX, Trash2 } from 'lucide-react'
 import { DrawerActions, DrawerSection, DrawerStep } from '@/components/ui/drawer'
 import { ModalShell, SearchField, SelectField, TextArea, TextField } from '@/components/patients/form'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { OpcionDireccion } from '@/components/patients/AddRelationshipDrawer'
 import { UnitField } from '@/components/finance/fields'
-import { ICONO_SUELTO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO } from '@/lib/estilos'
+import { TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, ICONO_TACHO } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import {
   OPCIONES_PROCEDIMIENTO, TIPOS_DEDUCIBLE, TIPOS_EXCEPCION, codigoDeOpcion, descripcionDe, opcionProcedimiento,
@@ -105,7 +105,7 @@ export function ExceptionsDrawer({ excepciones, onClose, onGuardar, agregando = 
         description={bajada}
         onClose={onClose}
         width="max-w-[720px]"
-        footer={<Button variant="secondary" className="w-full" onClick={onClose}><X /> Cancel</Button>}
+        footer={<Button variant="secondary" className="w-full" onClick={onClose}>Cancel</Button>}
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -133,7 +133,7 @@ export function ExceptionsDrawer({ excepciones, onClose, onGuardar, agregando = 
                   <span role="cell" className="min-w-0">{resumenExcepcion(e)}</span>
                   <span role="cell" className="min-w-0 break-words">{e.motivo}</span>
                   <span role="cell" className="flex justify-center">
-                    <button type="button" aria-label={`Remove exception ${e.procedimientos.join(', ')}`} onClick={() => onGuardar(excepciones.filter((x) => x.id !== e.id), 'removed')} className={cn(ICONO_SUELTO, 'text-dash-bad-fg')}>
+                    <button type="button" aria-label={`Remove exception ${e.procedimientos.join(', ')}`} onClick={() => onGuardar(excepciones.filter((x) => x.id !== e.id), 'removed')} className={ICONO_TACHO}>
                       <Trash2 className="size-4" />
                     </button>
                   </span>

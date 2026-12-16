@@ -4,7 +4,7 @@ import { PatientPaymentPanel } from './PatientPaymentPanel'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Ledger/PatientPaymentPanel',
+  title: 'Modules/Ledger/PatientPaymentPanel',
   component: PatientPaymentPanel,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { movs: MOVIMIENTOS, aplicaciones: APLICACIONES, garante: GUARANTOR, dependientes: DEPENDIENTES, onCancelar: () => {}, onGuardar: () => {} },

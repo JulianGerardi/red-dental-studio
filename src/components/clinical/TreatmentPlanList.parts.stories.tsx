@@ -3,7 +3,7 @@ import { CalendarDays, CircleDollarSign } from 'lucide-react'
 import { PLANES } from '@/data/clinical-mode'
 import { Dato, PlanCard } from './TreatmentPlanList'
 
-const meta = { title: 'Components/Clinical/TreatmentPlanList parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Clinical/TreatmentPlanList parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

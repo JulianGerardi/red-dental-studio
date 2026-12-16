@@ -2,28 +2,38 @@ import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Stethoscope } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
+import { TARJETA_PANEL } from '@/lib/estilos'
+import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { OdontogramaOverview } from '@/components/clinical/OdontogramaOverview'
 import { ClinicalTopBar } from '@/components/clinical/ClinicalTopBar'
 import { useEstadoEncuentro } from '@/lib/encuentro'
 import { ClinicalToolbar } from '@/components/clinical/ClinicalToolbar'
+import { PeriodontalExam } from '@/components/clinical/PeriodontalExam'
 import { DentalAssessmentExam } from '@/components/clinical/DentalAssessmentExam'
 import { ExtraOralExam } from '@/components/clinical/ExtraOralExam'
+import { CondicionesExam } from '@/components/clinical/CondicionesExam'
 import { IntraOralExam } from '@/components/clinical/IntraOralExam'
 import { TreatmentPlanList } from '@/components/clinical/TreatmentPlanList'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { NavegacionClinica, examenDePestana, type DestinoClinico } from '@/components/clinical/RecordDetail'
+import { useMedia } from '@/lib/media'
 import { VitalsPanel } from '@/components/clinical/VitalsPanel'
-import { LabOrderPanel } from '@/components/clinical/LabOrderPanel'
-import { ReferralPanel } from '@/components/clinical/ReferralDetail'
+import { RegistrosPanel } from '@/components/clinical/RegistrosPanel'
+import { PatientSummaryPanel } from '@/components/clinical/PatientSummaryPanel'
+import { registroDe, type TipoRegistro } from '@/components/clinical/registros'
 import { RadiographyPanel } from '@/components/clinical/RadiographyPanel'
 import { TreatmentPlanSection } from '@/components/clinical/TreatmentPlanSection'
 import { TreatmentPanel } from '@/components/clinical/TreatmentPanel'
 import { WorkflowsProvider } from '@/components/clinical/WorkflowsContext'
+import { EntradaClinica } from '@/components/clinical/EntradaClinica'
 import { ExamFindingsProvider, ExamLayout } from '@/components/clinical/ExamLayout'
 import { EXAMENES, REGISTROS, type Pestana } from '@/data/clinical-mode'
 import { PATIENTS } from '@/data/mock'
 import { buscarTarea } from '@/components/dashboard/dashboard-data'
+import { AbrirVoz } from '@/components/clinical/voz/BotonVoz'
+import { ModoVoz } from '@/components/clinical/voz/ModoVoz'
+import { VOZ_CON_ODONTOGRAMA, examenDicho, type ExamenVoz } from '@/components/clinical/voz/comandos'
 
 /* Clinical Mode — Figma 4235:135661 (barra, botonera y overview),
    4265:56662 (botonera de registros), 4106:205304 (Vitals),
@@ -41,7 +51,7 @@ export default function ClinicalMode() {
   const { id } = useParams()
   /* Desde el detalle de una fila del Ledger: ?case= abre ese caso en Treatment Plan y ?procedure= esa fila de Procedures
      en el Overview (ledger.md, 2026-10-14). */
-  const [busqueda] = useSearchParams()
+  const [busqueda, setBusqueda] = useSearchParams()
   const casoPedido = busqueda.get('case') ?? undefined
   const procedimientoPedido = busqueda.get('procedure') ?? undefined
   /* ?consent= abre el consentimiento de ese procedimiento del caso, donde se firma (clinical-mode.md, 2026-11-02). */
@@ -49,14 +59,18 @@ export default function ClinicalMode() {
   /* ?tab= y ?task=: Complete this Task de Pending Task abre la pestaña de su tipo y, en Lab Order, el detalle de la orden
      (dashboard.md, 2026-11-20); en Referral, el de la derivación (clinical-mode.md, 2026-11-25). */
   const tabPedida = ([...EXAMENES, ...REGISTROS] as readonly string[]).includes(busqueda.get('tab') ?? '') ? (busqueda.get('tab') as Pestana) : undefined
-  const tareaPedida = buscarTarea(busqueda.get('task') ?? '')
+  /* La tarea puede ser un registro creado acá con New: no está entre las de ejemplo, pero sí en su tabla. */
+  const tareaPedida = buscarTarea(busqueda.get('task') ?? '') ?? registroDe(busqueda.get('task') ?? undefined)
   const patient = PATIENTS.find((p) => p.id === id) ?? PATIENTS[0]
+  /* La ficha de prueba (john-smith) no está en PATIENTS: su nombre es el de sus registros, no el del primero de la lista. */
+  const nombrePaciente = PATIENTS.some((p) => p.id === id) ? `${patient.first} ${patient.last}` : undefined
   /* Overwiev no es una pestaña más: es el estado inicial y el botón de la
      barra vuelve acá desde cualquier examen o registro. */
   const [enOverview, setEnOverview] = useState(!casoPedido && !tabPedida)
   const [pestana, setPestana] = useState<Pestana>(casoPedido ? 'Treatment plan' : tabPedida ?? 'Vitals')
   const [encuentro, setEncuentro] = useEstadoEncuentro()
   const [ampliado, setAmpliado] = useState(false)
+  const angosto = useMedia('(max-width: 1279px)')
   /* El caso que se abrió desde una card del Overview; sin caso, Treatment Plan entra por Unassigned. */
   const [casoAbierto, setCasoAbierto] = useState<string | undefined>(casoPedido)
   /* Desde el Total amount de una card: el caso abre en Estimate details. */
@@ -65,6 +79,9 @@ export default function ClinicalMode() {
   const [consentimientoAbierto, setConsentimientoAbierto] = useState<string | undefined>(consentimientoPedido)
   /* Con Sign now de Procedures, el Start o Complete que espera las firmas. */
   const [accionPendiente, setAccionPendiente] = useState<'Start' | 'Complete' | undefined>()
+
+  /* Modo voz para el TV (clinical-mode.md, 2026-12-12): lo abre el botón de cada examen o ?voice= con el examen. */
+  const [voz, setVoz] = useState<ExamenVoz | null>(examenDicho(busqueda.get('voice')?.toLowerCase().replace(/-/g, ' ') ?? '') ?? null)
 
   const irA = (p: Pestana) => { setPestana(p); setEnOverview(false); setEstimadoAbierto(false); setConsentimientoAbierto(undefined); setAccionPendiente(undefined) }
   /* Los links del detalle de la Problem List: la pestaña y, para Treatment Plan, el caso. */
@@ -78,7 +95,7 @@ export default function ClinicalMode() {
           el final de la tabla sin estirar la fila: el alto lo marca la columna
           de al lado (2026-10-18). */}
       {!ampliado && (
-        <div className="relative shrink-0 lg:w-[360px]">
+        <div className="relative shrink-0 max-lg:order-2 lg:w-[360px]">
           <TreatmentPlanList
             llena
             onAbrir={(id) => { setCasoAbierto(id); irA('Treatment plan') }}
@@ -86,11 +103,13 @@ export default function ClinicalMode() {
           />
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
+      {/* Apilado (debajo de lg), View Problem List va primero, arriba de Treatment plan, como en los exámenes
+          (clinical-mode.md, 2026-12-10). */}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 max-lg:contents">
         {/* La Problem List flota desde el mismo botón que en los exámenes: el Overview entra en la pantalla sin scroll
             (clinical-mode.md, 2026-10-29). */}
-        <div><ProblemListFlotante procedimientoInicial={procedimientoPedido} /></div>
-        <OdontogramaOverview ampliado={ampliado} onAmpliar={() => setAmpliado((v) => !v)} onDetalle={irA} />
+        <div className="max-lg:order-1"><ProblemListFlotante conTexto={angosto} procedimientoInicial={procedimientoPedido} /></div>
+        <div className="flex min-w-0 flex-1 flex-col max-lg:order-3"><OdontogramaOverview ampliado={ampliado} onAmpliar={() => setAmpliado((v) => !v)} onDetalle={irA} /></div>
       </div>
     </div>
   )
@@ -99,7 +118,7 @@ export default function ClinicalMode() {
      también, porque sus findings ya viven en el visor de cada placa. Los registros (Treatment Plan…) no. */
   const esExamen = (EXAMENES as readonly string[]).includes(pestana)
   const enConstruccion = (
-    <div className="flex h-full flex-col rounded-lg bg-surface shadow-panel">
+    <div className={cn(TARJETA_PANEL, 'flex h-full flex-col')}>
       <EmptyState
         icon={Stethoscope}
         title={pestana}
@@ -109,22 +128,28 @@ export default function ClinicalMode() {
       />
     </div>
   )
+  /* Lab order, Prescription y Referral comparten panel: tabla, ficha y acciones (clinical-mode.md, 2026-11-27). */
+  const registroDePestana = ({ 'Lab order': 'Lab orders', Prescription: 'Prescriptions', Referral: 'Referrals' } as Partial<Record<Pestana, TipoRegistro>>)[pestana]
   const contenido = enOverview
     ? overview
     : pestana === 'Vitals'
-      ? <ExamLayout findings={false}><VitalsPanel /></ExamLayout>
-      : pestana === 'Lab order'
-        ? <LabOrderPanel tarea={tareaPedida?.kind === 'Lab orders' ? tareaPedida : undefined} encuentroAbierto={encuentro !== 'sinEmpezar'} />
-        : pestana === 'Referral'
-          ? <ReferralPanel tarea={tareaPedida?.kind === 'Referrals' ? tareaPedida : undefined} encuentroAbierto={encuentro !== 'sinEmpezar'}>{enConstruccion}</ReferralPanel>
+      ? <VitalsPanel />
+      : registroDePestana
+        ? <RegistrosPanel key={registroDePestana} kind={registroDePestana} paciente={nombrePaciente} pacienteId={id} tarea={tareaPedida?.kind === registroDePestana ? tareaPedida : undefined} />
         : pestana === 'Radiographic'
           ? <RadiographyPanel />
           : pestana === 'Treatment plan'
             ? <TreatmentPlanSection key={`${casoAbierto ?? 'todos'}-${estimadoAbierto}-${consentimientoAbierto}-${accionPendiente}`} casoInicial={casoAbierto} estimadoInicial={estimadoAbierto} consentimientoInicial={consentimientoAbierto} accionInicial={accionPendiente} />
             : pestana === 'Treatment'
-            ? <TreatmentPanel onTreatmentPlan={() => irA('Treatment plan')} />
+            ? <TreatmentPanel onTreatmentPlan={(id) => { if (id) setCasoAbierto(id); irA('Treatment plan') }} onEstimado={(id) => { setCasoAbierto(id); irA('Treatment plan'); setEstimadoAbierto(true) }} />
+            : pestana === 'Patient summary'
+            ? <PatientSummaryPanel />
             : pestana === 'Dental assessment'
               ? <DentalAssessmentExam />
+              : pestana === 'Periodontal'
+                ? <PeriodontalExam />
+              : pestana === 'ROS' || pestana === 'Physical'
+                ? <CondicionesExam key={pestana} examen={pestana} />
               : pestana === 'Extraoral'
                 ? <ExtraOralExam />
                 : pestana === 'Intraoral'
@@ -149,33 +174,50 @@ export default function ClinicalMode() {
        funciona igual en este take-over sin shell-. */
     <WorkflowsProvider onAbrir={() => irA('Treatment')}>
     <NavegacionClinica.Provider value={ir}>
-    <div className="bg-page-background min-h-svh p-4 sm:p-[30px] lg:px-12">
-      <div className="mx-auto w-full max-w-[1440px]">
+    <main inert={!!voz} className="fondo-clinico bg-page-background min-h-svh p-3 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-[30px] lg:px-12">
+      <EntradaClinica />
+      <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
-      <h1 className="sr-only">Clinical Mode · {patient.first} {patient.last}</h1>
-      <ClinicalTopBar
-        volverA={`/patients/${id ?? patient.id}`}
-        encuentro={encuentro}
-        onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
-        onOverview={() => setEnOverview(true)}
-        enOverview={enOverview}
-      />
-
-      <div className="mt-4">
-        <ClinicalToolbar
-          pestana={enOverview ? ('' as Pestana) : pestana}
-          onPestana={irA}
-        />
+      <h1 className="sr-only">Clinical Mode · {nombrePaciente ?? 'John Smith'}</h1>
+      {/* Barra y botonera en una sola card, como la opción A (clinical-mode.md, 2026-11-28). */}
+      {/* Celular: la tira de exámenes o registros queda pegada arriba al bajar (clinical-mode.md, 2026-12-11). */}
+      <div className={cn(TARJETA_PANEL, 'max-md:contents')}>
+        <div className={cn('px-4 py-3 sm:px-5', 'max-md:rounded-lg max-md:bg-surface max-md:px-3 max-md:shadow-panel')}>
+          <ClinicalTopBar
+            volverA={`/patients/${id ?? patient.id}`}
+            paciente={nombrePaciente ?? 'John Smith'}
+            encuentro={encuentro}
+            onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
+          />
+        </div>
+        <div className="border-t border-line-soft px-4 py-3 max-md:sticky max-md:top-0 max-md:z-30 max-md:-mx-3 max-md:border-t-0 max-md:bg-page-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur sm:px-5">
+          <ClinicalToolbar
+            pestana={enOverview ? ('' as Pestana) : pestana}
+            enOverview={enOverview}
+            onOverview={() => setEnOverview(true)}
+            onPestana={irA}
+          />
+        </div>
       </div>
 
       {/* Los findings son del paciente: el provider queda montado al cambiar de examen y los conserva. */}
       <ExamFindingsProvider>
-        <div className="mt-4 flex gap-4">
-          <div className="min-w-0 flex-1">{contenido}</div>
-        </div>
+        <AbrirVoz.Provider value={setVoz}>
+          <div className="mt-4 flex gap-4">
+            {/* Con el modo voz sobre el odontograma el examen de atrás no se dibuja: no admite dos a la vez (clinical-mode.md, 2026-12-13). */}
+            <div className="min-w-0 flex-1">{!(voz && VOZ_CON_ODONTOGRAMA) && contenido}</div>
+          </div>
+        </AbrirVoz.Provider>
+        {/* Al salir queda en el examen que se estaba viendo por voz. */}
+        {voz && (
+          <ModoVoz
+            examen={voz} paciente={nombrePaciente ?? 'John Smith'} escrito={busqueda.has('typed')} registro={busqueda.has('voicelog')}
+            onSalir={(examen) => { setVoz(null); irA(examen); if (busqueda.has('voice')) setBusqueda((p) => { p.delete('voice'); return p }, { replace: true }) }}
+          />
+        )}
       </ExamFindingsProvider>
       </div>
-    </div>
+    </main>
     </NavegacionClinica.Provider>
     </WorkflowsProvider>
   )

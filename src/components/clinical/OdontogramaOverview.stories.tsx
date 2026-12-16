@@ -19,7 +19,7 @@ type Condicion = keyof typeof CONDICIONES
 type Args = { expanded: boolean; condition: Condicion }
 
 const meta = {
-  title: 'Components/Clinical/Overview chart',
+  title: 'Modules/Clinical/Overview chart',
   parameters: {
     layout: 'fullscreen',
     docs: {

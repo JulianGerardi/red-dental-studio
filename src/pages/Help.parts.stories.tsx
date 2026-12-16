@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TOPICS } from '@/components/help/topics'
 import { TopicCard } from './Help'
 
-const meta = { title: 'Pages/Parts/Help', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Screens/Parts/Help', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

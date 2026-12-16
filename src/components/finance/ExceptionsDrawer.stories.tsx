@@ -6,7 +6,7 @@ import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 import { COBERTURAS } from '@/data/finanzas'
 
 const meta = {
-  title: 'Components/Finance/ExceptionsDrawer',
+  title: 'Modules/Finance/ExceptionsDrawer',
   component: ExceptionsDrawer,
   parameters: {
     layout: 'fullscreen',

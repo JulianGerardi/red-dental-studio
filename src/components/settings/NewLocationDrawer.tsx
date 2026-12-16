@@ -53,9 +53,9 @@ export function NewLocationDrawer({ onClose, onGuardar }: { onClose: () => void;
         <DrawerSection title="Contact information">
           <div className="grid gap-4 sm:grid-cols-2">
             <CountryCodeField required value={d.codigo} onChange={set('codigo')} error={falta('codigo')} />
-            <TextField label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={set('area')} error={falta('area')} />
-            <TextField label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={set('numero')} error={falta('numero')} />
-            <TextField label="Email" required placeholder="example@example.com" value={d.email} onChange={set('email')} error={falta('email')} />
+            <TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={set('area')} error={falta('area')} />
+            <TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={set('numero')} error={falta('numero')} />
+            <TextField teclado="email" label="Email" required placeholder="example@example.com" value={d.email} onChange={set('email')} error={falta('email')} />
           </div>
         </DrawerSection>
       </DrawerStep>
@@ -68,7 +68,7 @@ export function NewLocationDrawer({ onClose, onGuardar }: { onClose: () => void;
             <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={falta('pais')} />
             <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estado} onChange={set('estado')} error={falta('estado')} />
             <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={set('zip')} error={falta('zip')} />
+            <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={set('zip')} error={falta('zip')} />
             <SelectField label="Time zone" required placeholder="Select your time zone" options={ZONAS} value={d.zona} onChange={set('zona')} error={falta('zona')} />
           </div>
         </DrawerSection>

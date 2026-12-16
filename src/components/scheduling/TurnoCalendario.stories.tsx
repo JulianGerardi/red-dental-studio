@@ -3,9 +3,9 @@ import { HOUR_PX } from './calendar-data'
 import { TurnoCalendario } from './TurnoCalendario'
 
 /* La página completa, con los siete estados y las otras cards de turno, está
-   en Elements / Appointment cards. */
+   en Components / Text and data display / Appointment cards. */
 const meta = {
-  title: 'Components/Scheduling/TurnoCalendario',
+  title: 'Modules/Scheduling/TurnoCalendario',
   component: TurnoCalendario,
   args: { evento: { start: 9.5, patient: 'Noah James Smith', state: 'Booked' }, forma: 'bloque' },
   argTypes: { forma: { control: 'inline-radio', options: ['bloque', 'chip', 'fila'] } },

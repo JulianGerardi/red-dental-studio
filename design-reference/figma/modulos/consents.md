@@ -14,6 +14,10 @@ se abre en un drawer, ver al final). Código en
 `src/pages/settings/Consents.tsx` (pantalla) y
 `src/components/settings/ConsentDocument.tsx` (la hoja del preview).
 
+## Regla corregida de breadcrumb (2026-11-30)
+
+Sin historia de Jira. El panel de plantillas pierde su título *Templates*: repetía el de la página (README, *Regla corregida*). Rastro y título siguen en *Consents*.
+
 ## Breadcrumb y título iguales (2026-11-27)
 
 Sin historia de Jira. Regla transversal en `../README.md` (*Regla: breadcrumb y título van de la mano*). El título pasa de *Consent templates* a **Consents** (menú y rastro) y el encabezado del editor, de *Edit template* al **nombre del template elegido** con su estado; sin elegido, *New template*.
@@ -306,3 +310,12 @@ Propuesta B (regla en `figma/README.md` › *Hoja de documentos*). El preview vu
 (*Search, pestañas y Preview como red.dev*, punto 5): se va `HojaConsentimientoPdf`, el formato de cards del PDF de
 red.dev. Los datos de ejemplo vuelven a ser los de `ConsentDocument` (Sarah Stone, John Lorem); el membrete es el de la
 clínica (`data/clinica.ts`).
+
+## Feedback de Abril: Title (2026-12-03)
+
+- El campo del editor de plantillas se llama **Title** (antes "Current title": "Current" no agregaba nada).
+
+## La lista de templates se pliega (2026-12-11)
+
+Misma pieza que Fee schedules y Coverage tables (`PanelLista`): se pliega en una tira de chips y debajo de 1024
+arranca plegada. Detalle en `settings-billing.md` (misma fecha).

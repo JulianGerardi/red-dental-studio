@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Chip } from './chip'
+import { Chip, ChipMas } from './chip'
 import { Pill } from './pill'
 import { Bloque, ConRotulo, Lienzo, Muestras, Tabla, TablaPartes, Token } from '@/design-system/kit'
 
 const meta = {
-  title: 'Elements/Chips',
+  title: 'Components/Status indicators/Chips',
   component: Chip,
   parameters: {
     layout: 'padded',
@@ -110,6 +110,34 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Texto y ✕</td><td><Token nombre="dash-blue" /></td></tr>
           <tr><td className="font-semibold">Hover de la ✕</td><td><Token nombre="white" /></td></tr>
         </Tabla>
+      </Bloque>
+    </Lienzo>
+  ),
+}
+
+/* "+N": lo que no entra junto a los chips; tocarlo despliega el resto. */
+function ConMas() {
+  const todas = ['Amoxicillin 500 mg', 'Ibuprofen 600 mg', 'Chlorhexidine 0.12%']
+  const [abierto, setAbierto] = useState(false)
+  const visibles = abierto ? todas : todas.slice(0, 1)
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {visibles.map((m) => <Chip key={m}>{m}</Chip>)}
+      {!abierto && <ChipMas n={todas.length - 1} label={`Show ${todas.length - 1} more medications`} onClick={() => setAbierto(true)} />}
+    </div>
+  )
+}
+
+export const More: Story = {
+  name: 'ChipMas (+N)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Lienzo>
+      <Bloque titulo="+N" nota="Mismo alto y color que un chip, sin ✕. Siempre despliega lo que esconde (ningún +N es una etiqueta muerta): medicaciones de Prescription y franjas de Working hours.">
+        <Muestras>
+          <ConRotulo rotulo="Closed → tocá +2"><ConMas /></ConRotulo>
+          <ConRotulo rotulo="Alone"><ChipMas n={5} label="Show 5 more hours on Monday" /></ConRotulo>
+        </Muestras>
       </Bloque>
     </Lienzo>
   ),

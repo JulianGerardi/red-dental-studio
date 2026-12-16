@@ -153,3 +153,9 @@ rojo (`ICONO_SUELTO` + Trash) es para borrar filas, no para desmarcar. `Seleccio
 Al publicar, `main` ya llevaba la pestaña de la Location en la URL como red.dev (`?type=rooms`, PR #125/#126). Insurance
 Defaults usa ese mismo mecanismo: `?type=insurance-defaults` (sale el `?tab=` propio y su `useEffect`). Los links del aviso
 de bloqueo apuntan ahí.
+
+## El switch de Warn, sin Yes / No (2026-12-01)
+
+*Warn when the selected provider is not contracted* es una fila de ajuste: título y bajada a la izquierda y el switch al
+borde, sin el Yes / No que agregaba `Toggle` (README, *Los switches, en dos formas*). Lo mismo en *Use this location as a
+billing provider* (Billing profile).

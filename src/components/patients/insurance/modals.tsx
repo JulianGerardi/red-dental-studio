@@ -1,4 +1,5 @@
 import { DrawerActions, DrawerStep } from '@/components/ui/drawer'
+import { ICONO_DATO, ROTULO_DATO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Pencil, ShieldHalf, Hospital, AArrowUp, Plus } from 'lucide-react'
@@ -144,14 +145,14 @@ export function NewSubscriptionModal({
 
           {modo === 'nuevo' && (
             <SectionCard title="New subscriber">
-              {/* De a dos, como New Patient: nunca tres por fila (Components / UI / Drawer → Specs → Fields). */}
+              {/* De a dos, como New Patient: nunca tres por fila (Components / Overlays / Drawer → Specs → Fields). */}
               <div className="grid gap-4 sm:grid-cols-2">
                 {/* "Loremp" es el placeholder del Figma. */}
                 <TextField label="Name" required placeholder="Loremp" value={d.nombre} onChange={set('nombre')} error={req('nombre')} />
                 <TextField label="Middle name" placeholder="Loremp" value={d.medio} onChange={set('medio')} />
                 <TextField label="Last name" required placeholder="Loremp" value={d.apellido} onChange={set('apellido')} error={req('apellido')} />
                 <DateTextField label="Birthday" required value={d.cumple} onChange={set('cumple')} error={req('cumple')} />
-                <TextField label="Email" placeholder="abril@gmai.com" value={d.email} onChange={set('email')} />
+                <TextField teclado="email" label="Email" placeholder="abril@gmai.com" value={d.email} onChange={set('email')} />
               </div>
             </SectionCard>
           )}
@@ -184,9 +185,9 @@ export function NewSubscriptionModal({
 export function FilaLectura({ icon: Icon, label, value }: { icon: typeof ShieldHalf; label: string; value: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <Icon className="size-4 shrink-0 text-ink-muted" strokeWidth={1.8} />
+      <Icon className={ICONO_DATO} />
       <span className="leading-tight">
-        <span className="block text-[11px] text-ink-faint">{label}</span>
+        <span className={`block ${ROTULO_DATO}`}>{label}</span>
         <span className="block text-[13px] text-ink">{value}</span>
       </span>
     </div>

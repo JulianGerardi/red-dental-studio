@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Pencil, Plus, Trash2, Users } from 'lucide-react'
-import { AmountCell, DataTable, PersonCell, RowChevron, TextCell, type DataTableColumn } from './data-table'
+import { AmountCell, DataTable, PersonCell, PieTabla, RowChevron, TextCell, type DataTableColumn } from './data-table'
 import { Button } from './button'
 import { DropdownMenuItem } from './dropdown-menu'
 import { Pill, type PillTone } from './pill'
@@ -35,9 +35,9 @@ const COLUMNAS: Record<string, DataTableColumn<Paciente>> = {
   Name: { key: 'name', header: 'Full name', width: 220, locked: true, cell: (p) => <PersonCell name={p.nombre} initials={p.iniciales} /> },
   Email: { key: 'email', header: 'Email', cell: (p) => <TextCell>{p.email}</TextCell> },
   Birthday: { key: 'birthday', header: 'Birthday', width: 120, cell: (p) => p.nacimiento },
-  Provider: { key: 'provider', header: 'Provider', width: 150, cell: (p) => <TextCell>{p.provider}</TextCell> },
+  Provider: { key: 'provider', header: 'Provider', width: 150, hideOnTablet: true, cell: (p) => <TextCell>{p.provider}</TextCell> },
   Status: { key: 'status', header: 'Status', width: 110, cell: (p) => <Pill tone={TONO[p.estado]}>{p.estado}</Pill> },
-  'Last visit': { key: 'visit', header: 'Last visit', width: 120, cell: (p) => p.visita },
+  'Last visit': { key: 'visit', header: 'Last visit', width: 120, hideOnTablet: true, cell: (p) => p.visita },
   Balance: { key: 'balance', header: 'Balance', width: 110, align: 'right', cell: (p) => <AmountCell value={p.saldo} /> },
 }
 const NOMBRES_COLUMNAS = Object.keys(COLUMNAS)
@@ -62,7 +62,7 @@ type Args = {
 }
 
 const meta = {
-  title: 'Elements/Tables',
+  title: 'Components/Text and data display/Tables',
   parameters: {
     layout: 'padded',
     docs: {
@@ -126,7 +126,7 @@ function Detalle({ p }: { p: Paciente }) {
   )
 }
 
-function Armada({ columns, rows, search, filter, columnPicker, resizable, expandable, reorderable, selectable, rowActions, primaryAction, clickableRows, density, pageSize, state = 'ready', disabledRows = false }: Args) {
+function Armada({ columns, rows, search, filter, columnPicker, resizable, expandable, reorderable, selectable, rowActions, primaryAction, clickableRows, density, pageSize, state = 'ready', disabledRows = false, permisosAlAbrir = false }: Args & { permisosAlAbrir?: boolean }) {
   const [reintentos, setReintentos] = useState(0)
   const [abierta, setAbierta] = useState<string | null>(null)
   const [orden, setOrden] = useState(PACIENTES)
@@ -161,6 +161,7 @@ function Armada({ columns, rows, search, filter, columnPicker, resizable, expand
             <DropdownMenuItem variant="destructive"><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
           </>
         ) : undefined}
+        rowActionsLoad={permisosAlAbrir ? () => new Promise((ok) => setTimeout(ok, 1500)) : undefined}
         onRowClick={clickableRows ? (p) => setAbierta(p.nombre) : undefined}
         density={density}
         pageSize={pageSize}
@@ -295,6 +296,15 @@ export const States: Story = {
       <Bloque titulo="Compact" nota="44px por fila, para listas largas dentro de un panel.">
         <Armada {...BASE} rows={4} density="compact" />
       </Bloque>
+      <Bloque titulo="Loading row permissions" nota="Con rowActionsLoad, el ⋮ pide los permisos de la fila al abrirse (fetch-on-open, CON-4218): spinner en el botón mientras llegan y el menú se abre solo; la fila no cambia. Abrí uno. Regla en Patterns / Permissions.">
+        <Armada {...BASE} rows={4} rowActions permisosAlAbrir />
+      </Bloque>
+      <Bloque titulo="Doesn't fit: fixed ⋮" nota="Si la tabla es más ancha que su caja, el ⋮ queda fijo a la derecha con una línea que lo separa de lo que scrollea (#305). Sólo cuando desborda; si entra, va en su columna como siempre. En celular igual: la tabla scrollea de costado con el ⋮ fijo, no se arma como lista (#307 lo probó y #311 lo revirtió).">
+        <div className="w-[560px] max-w-full"><Armada {...BASE} rows={4} rowActions /></div>
+      </Bloque>
+      <Bloque titulo="Tablet: secondary columns hidden" nota="hideOnTablet en la columna: debajo de 1024 px arranca oculta y Columns la vuelve a mostrar. Acá, Provider y Last visit (mirá On each device, 768). Billing y el Ledger del paciente arrancan así.">
+        <Armada {...BASE} rows={3} columnPicker />
+      </Bloque>
       <Bloque titulo="Expanded row" nota="defaultExpanded: la fila arranca desplegada y la tabla abre en su página (Clinical Mode lo usa al saltar de una pestaña a la otra). Con una fila abierta aparecen Collapse all y Expand all.">
         <ConDetalleAbierto />
       </Bloque>
@@ -355,7 +365,8 @@ export const Specs: Story = {
           <li>Amounts align right with tabular numbers; text that does not fit ends in “…” and shows in full on hover.</li>
           <li>A row that unfolds a detail always starts with the chevron (<code>RowChevron</code>), in every table: DataTable, Ledger, Ledger Transactions of a payment and Treatment Plan. A row that navigates or opens a drawer does not carry it.</li>
           <li>If the columns do not fit, the table scrolls inside its box: the page never scrolls sideways. An open row detail stays in the visible part while the table scrolls.</li>
-          <li>Above the table, never inside it: search and filter on the left; Columns and the main action on the right.</li>
+          <li>Above the table, never inside it: the Filter goes on the left, next to the search; without a search it opens the bar (<code>toolbarStart</code>, <code>align="start"</code>). Columns and the main action on the right (#306).</li>
+          <li>On tablet (under 1024px) secondary columns start hidden (<code>hideOnTablet</code>) and the ⋮ stays fixed on the right when the table does not fit (#305). On phone too: the table scrolls sideways with the fixed ⋮; rows are not turned into a list (tried in #307, reverted in #311).</li>
           <li>Filter options can carry the count and the color dot of their pill (<code>FilterOption</code>), as in Lab Order.</li>
           <li>Turn on Columns and resizable columns when the table has more columns than fit; search and filter when it has more rows than one page.</li>
         </ul>
@@ -365,11 +376,33 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Header</td><td>Banda <Token nombre="surface-alt" />, 11px Semibold <Token nombre="ink-muted" /></td><td className="font-mono text-xs">TABLA_ENCABEZADO</td></tr>
           <tr><td className="font-semibold">Cell</td><td>13px Regular <Token nombre="ink-soft" />, también códigos, montos y descripciones: nada en negrita, negro ni gris claro</td><td className="font-mono text-xs">TABLA_TEXTO · TABLA_FILA</td></tr>
           <tr><td className="font-semibold">Link</td><td>Sólo lo que navega: <Token nombre="dash-blue" /> Semibold, subrayado al pasar el mouse (el nombre que abre la ficha, como en Patients). En Settings (Locations, Employees, Accounts) el nombre es texto: a la ficha se entra sólo por el ⋮ (2026-11-18)</td><td className="font-mono text-xs">TABLA_LINK · PersonCell (sin <code>to</code>: texto)</td></tr>
-          <tr><td className="font-semibold">Row actions</td><td>Cada ítem del ⋮ lleva ícono de 16px a la izquierda y un nombre corto sin repetir la entidad: <i>Edit</i> (lápiz) primero, <i>Delete</i> (tacho), lo destructivo en rojo (Julián, 2026-11-18)</td><td className="font-mono text-xs">DropdownMenuItem</td></tr>
+          <tr><td className="font-semibold">Row actions</td><td>Cada ítem del ⋮ lleva ícono de 16px a la izquierda y un nombre corto sin repetir la entidad: <i>Edit</i> (lápiz) primero, <i>Delete</i> (tacho), lo destructivo en rojo (Julián, 2026-11-18). Lo que no se puede hacer queda gris con el motivo en un tooltip (<code>motivo</code>), nunca escondido; con <code>rowActionsLoad</code> el ⋮ pide los permisos de la fila al abrirse (ver States)</td><td className="font-mono text-xs">DropdownMenuItem · RowActionsItems</td></tr>
           <tr><td className="font-semibold">Box</td><td>Borde <Token nombre="line-row" />, radius 8px, línea entre filas. No recorta (sin overflow-hidden): un select de una celda se abre por encima</td><td className="font-mono text-xs">TABLA_MARCO</td></tr>
           <tr><td className="font-semibold">Row that unfolds</td><td>Flecha al inicio que gira al abrir, clic en toda la fila, <i>Collapse all / Expand all</i> desde que hay una abierta y el detalle alineado con la primera columna. Igual en todas las tablas (Julián, 2026-10-18)</td><td className="font-mono text-xs">rowDetail · RowChevron</td></tr>
           <tr><td className="font-semibold">Exceptions</td><td>El color semántico de un dato (crédito en verde, vencido en rojo) y las pills de estado</td><td>—</td></tr>
         </Tabla>
+      </Bloque>
+    </Lienzo>
+  ),
+}
+
+/* El pie de toda tabla, también de las propias (Ledger, Treatment Plan). */
+function Pie({ total }: { total: number }) {
+  const [pagina, setPagina] = useState(1)
+  const [filas, setFilas] = useState(10)
+  const paginas = Math.max(1, Math.ceil(total / filas))
+  const desde = total ? (pagina - 1) * filas + 1 : 0
+  return <PieTabla desde={desde} hasta={Math.min(pagina * filas, total)} total={total} pagina={pagina} paginas={paginas} onPagina={setPagina} filasPorPagina={filas} onFilasPorPagina={(n) => { setFilas(n); setPagina(1) }} />
+}
+
+export const Footer: Story = {
+  name: 'PieTabla (footer)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Lienzo>
+      <Bloque titulo="Footer" nota="Showing X to Y of N results (siempre results), Rows per page 10 / 25 / 50 y el paginador, que sólo aparece con más de una página.">
+        <Muestra titulo="339 results"><div className="w-[760px] rounded-b-lg border border-line-row bg-surface"><Pie total={339} /></div></Muestra>
+        <Muestra titulo="One page: no paginator"><div className="w-[760px] rounded-b-lg border border-line-row bg-surface"><Pie total={7} /></div></Muestra>
       </Bloque>
     </Lienzo>
   ),

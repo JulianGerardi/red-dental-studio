@@ -3,7 +3,7 @@ import { buscar, historias, normalizar, type Pagina } from '../buscar'
 import type { Entrada } from '../Mapa'
 import { TIPOS, nuevoId, type Bloque, type Grupo, type TipoBloque } from './bloques'
 
-/* La paleta del Builder: los bloques editables y todas las piezas de Confidentally UI (Elements, Components y Pages),
+/* La paleta del Builder: los bloques editables y todas las piezas de Confidentally UI (Elements, Components y Screens),
    leídas del índice de Storybook, así que una pieza nueva aparece sola. Ver design-reference/design-system.md › Builder. */
 
 export type Item = { clave: string; nombre: string; detalle: string; lugar: string; tipo: TipoBloque; icono?: LucideIcon; crear: () => Bloque }
@@ -41,9 +41,9 @@ const MODULOS = ['UI', 'Layout', 'Dashboard', 'Patients', 'Scheduling', 'Clinica
 
 const archivoDe = (importPath: string) => (/^\.\/src\/(components|pages)\//.test(importPath) ? `@/${importPath.slice(6).replace(/\.stories\.tsx$/, '')}` : '')
 
-/* Páginas que juntan varias piezas distintas ("ClinicalTopBar parts", "Insurance modals", las partes de Pages):
+/* Páginas que juntan varias piezas distintas ("ClinicalTopBar parts", "Insurance modals", las partes de Screens):
    cada ejemplo es un componente propio y se llama como el ejemplo. */
-const junta = (p: Pagina) => p.grupo === 'Parts' || (p.seccion === 'Components' && !/^[A-Z][A-Za-z0-9]*$/.test(p.titulo))
+const junta = (p: Pagina) => p.grupo === 'Parts' || (p.seccion === 'Modules' && !/^[A-Z][A-Za-z0-9]*$/.test(p.titulo))
 /* En esas páginas un ejemplo de nombre genérico ("Default", "Without Title") se llama como la página. */
 const GENERICO = /^(default|base|all|empty)$|^(with|without)\b/i
 const suelto = (p: Pagina, nombre: string) => junta(p) && !GENERICO.test(nombre)
@@ -127,9 +127,9 @@ function itemsDe(entradas: Entrada[], p: Pagina): ItemPieza[] {
 /* Las páginas de la app que tienen piezas para soltar en el lienzo. */
 function paginasDe(indice: Pagina[]) {
   return indice.filter((p) => p.titulo !== 'Overview' && (
-    (p.seccion === 'Elements' && !YA_BLOQUE.has(p.titulo) && p.titulo !== 'Elements') ||
-    (p.seccion === 'Components' && MODULOS.includes(p.grupo)) ||
-    (p.seccion === 'Pages' && p.grupo === 'Parts')
+    (p.seccion === 'Components' && !YA_BLOQUE.has(p.titulo) && p.titulo !== 'Components') ||
+    (p.seccion === 'Modules' && MODULOS.includes(p.grupo)) ||
+    (p.seccion === 'Screens' && p.grupo === 'Parts')
   ))
 }
 
@@ -143,8 +143,8 @@ export function armarPaleta(entradas: Entrada[], indice: Pagina[]): Seccion[] {
       titulo: 'App components',
       que: 'Cada componente real y cada uno de sus ejemplos, por separado, tal como están en Confidentally UI.',
       grupos: [
-        { nombre: 'Elements', items: de((p) => p.seccion === 'Elements') },
-        ...MODULOS.map((m) => ({ nombre: m, items: de((p) => p.seccion === 'Components' && p.grupo === m) })),
+        { nombre: 'Components', items: de((p) => p.seccion === 'Components') },
+        ...MODULOS.map((m) => ({ nombre: m, items: de((p) => p.seccion === 'Modules' && p.grupo === m) })),
       ].filter((g) => g.items.length),
     },
     {

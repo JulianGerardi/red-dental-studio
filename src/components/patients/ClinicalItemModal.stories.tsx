@@ -3,7 +3,7 @@ import { ClinicalItemModal } from './ClinicalItemModal'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Patients/ClinicalItemModal',
+  title: 'Modules/Patients/ClinicalItemModal',
   component: ClinicalItemModal,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { categoria: 'Allergies', onGuardar: () => {}, onClose: () => {} },

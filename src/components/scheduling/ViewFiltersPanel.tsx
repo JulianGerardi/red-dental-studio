@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { FilterTrigger } from '@/components/ui/filter-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { ICONO_SUELTO } from '@/lib/estilos'
+import { ConNombre } from '@/components/ui/tooltip'
+import { ICONO_SUELTO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Radio } from './TreatmentPlanPicker'
 import { Avatar } from '@/components/ui/avatar'
 
@@ -81,7 +82,7 @@ export function OpcionFiltro({
       className={cn(
         'flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors',
         'focus-visible:outline-dash-blue focus-visible:outline-2 focus-visible:-outline-offset-2',
-        on ? 'bg-info-bg' : 'hover:bg-surface-subtle',
+        on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
         className,
       )}
     >
@@ -170,15 +171,16 @@ export function ViewFiltersPanel({
         className,
       )}
     >
-      <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-4 pt-5 pb-4 @2xl:px-6 @2xl:pt-6">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-4 pt-5 pb-4 @2xl:px-6 @2xl:pt-6">
         <div>
-          <h2 id={idTitulo} className="text-[22px] leading-none font-bold text-ink">View</h2>
-          <p className="mt-1.5 text-[11px] text-ink-muted">Customize the schedule you want to see</p>
+          <h2 id={idTitulo} className="text-[18px] leading-tight font-bold text-ink">View</h2>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className={cn(ICONO_SUELTO, '-mt-1 -mr-1 size-8')}>
-          <X className="size-5" />
-        </button>
-      </header>
+        <ConNombre nombre="Close">
+          <button type="button" onClick={onClose} aria-label="Close" className={cn(ICONO_SUELTO, '-mt-1 -mr-1 size-8')}>
+            <X className="size-5" />
+          </button>
+        </ConNombre>
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-5 @2xl:px-6">
         <SeccionFiltro titulo="Status" conteo={`${vista.estado === TODOS ? ESTADOS_VISTA.length : 1} selected`}>
@@ -275,7 +277,7 @@ export function ViewFiltersPanel({
               <p className="mt-1 truncate text-[13px] font-semibold text-ink">
                 {vista.provider === TODOS ? 'All providers' : nombreDe(providers, vista.provider)}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+              <p className="mt-0.5 truncate text-[11px] text-ink-medium">
                 {vista.estado === TODOS ? 'All statuses' : nombreDe(ESTADOS_VISTA, vista.estado)}
                 {' · '}
                 {vista.sala === TODOS ? 'All rooms' : nombreDe(salas, vista.sala)}
@@ -300,7 +302,7 @@ export function ViewFiltersPanel({
 
 /* El filtro de la barra de Scheduling con su panel: el botón es el Filter de la app (ícono, "Filter" y cuántos aplicados),
    el panel sigue siendo el de View, con Save (scheduling.md, 2026-11-20). Se despliega debajo, alineado a su borde
-   derecho y sin fondo oscuro; el popover (Radix) lo corre para que entre en pantalla y cierra con Escape o un clic afuera. */
+   izquierdo y sin fondo oscuro; el popover (Radix) lo corre para que entre en pantalla y cierra con Escape o un clic afuera. */
 export function ViewMenu({ valor, onGuardar }: { valor: VistaCalendario; onGuardar: (v: VistaCalendario) => void }) {
   const [abierto, setAbierto] = useState(false)
   return (
@@ -310,11 +312,11 @@ export function ViewMenu({ valor, onGuardar }: { valor: VistaCalendario; onGuard
         <FilterTrigger label="Filter calendar" />
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        align="start"
         sideOffset={6}
         collisionPadding={12}
         aria-label="View"
-        className="w-auto rounded-xl bg-transparent p-0 shadow-none ring-0"
+        className="w-auto rounded-xl bg-transparent p-0 shadow-none ring-0 max-md:px-0"
       >
         <ViewFiltersPanel inicial={valor} onGuardar={onGuardar} onClose={() => setAbierto(false)} />
       </PopoverContent>

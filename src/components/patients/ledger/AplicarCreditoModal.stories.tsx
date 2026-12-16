@@ -5,7 +5,7 @@ import { AplicarCreditoModal } from './AplicarCreditoModal'
 const CREDITO = MOVIMIENTOS.find((m) => (m.creditoDisponible ?? 0) > 0) ?? MOVIMIENTOS[0]
 
 const meta = {
-  title: 'Components/Ledger/AplicarCreditoModal',
+  title: 'Modules/Ledger/AplicarCreditoModal',
   component: AplicarCreditoModal,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { m: CREDITO, cargos: MOVIMIENTOS.filter((m) => m.tipo === 'Charge'), onClose: () => {}, onAplicar: () => {} },

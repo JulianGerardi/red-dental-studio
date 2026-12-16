@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, type LucideIcon } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { formatMDY } from '@/lib/fecha'
@@ -38,18 +38,36 @@ export const primeroDelMes = (d: Date) => new Date(d.getFullYear(), d.getMonth()
 
 /* El campo de fecha, compartido con DateFilter para que no se separen. */
 export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
-  'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'flex items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] whitespace-nowrap text-ink shadow-xs transition-colors data-[state=open]:border-dash-blue disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0',
   variant === 'field'
-    ? 'h-8 hover:border-line-strong focus:outline-none focus-visible:border-dash-blue'
-    : 'h-8 font-medium hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+    ? 'h-8 focus:outline-none focus-visible:border-dash-blue'
+    : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
 )
 
+/** Las partes del campo de fecha, como el selector del Dashboard (DateNav): calendario azul, la fecha y ⌄ al final.
+    Lo usan DatePicker, el DateField vacío de los formularios y el turno de cada visita de Treatment plan (dashboard.md / clinical-mode.md, 2026-12-02). */
+export function PartesFecha({ texto, abierto, seleccionado, icono: Icono = Calendar, sinFlecha }: {
+  texto: ReactNode; abierto?: boolean; seleccionado?: boolean
+  /** Otro calendario (CalendarX2 en "No appointment"). */
+  icono?: LucideIcon
+  /** Sin ⌄: el botón no abre nada. */
+  sinFlecha?: boolean
+}) {
+  return (
+    <>
+      <Icono aria-hidden className={seleccionado ? 'text-white' : 'text-dash-blue'} />
+      <span className="min-w-0 flex-1 truncate text-left">{texto}</span>
+      {!sinFlecha && <ChevronDown aria-hidden className={cn('size-3.5! transition-transform', seleccionado ? 'text-white' : 'text-ink-muted', abierto && 'rotate-180')} />}
+    </>
+  )
+}
+
 /** El popover del calendario: el de Radix, a 12px del borde de la pantalla. */
-export const POPOVER_FECHA = 'w-auto max-w-[calc(100vw-24px)] p-3'
+export const POPOVER_FECHA = 'w-auto max-w-[calc(100vw-24px)] p-3 max-md:items-center'
 
 /* Un mes, con su navegación: lo usan DatePicker (un día) y DateFilter (un día o un rango). */
 export function MonthCalendar({
-  month, onMonthChange, from, to, onPick, onHover, marked = [], max, yearNav,
+  month, onMonthChange, from, to, onPick, onHover, marked = [], min, max, yearNav,
 }: {
   month: Date
   onMonthChange: (m: Date) => void
@@ -61,6 +79,8 @@ export function MonthCalendar({
   onHover?: (d: Date | null) => void
   /** Días con contenido: se marcan con un punto. */
   marked?: Date[]
+  /** Primer día que se puede elegir: los de antes, deshabilitados, y sin flecha a los meses que pasaron. */
+  min?: Date
   /** Último día que se puede elegir: los de después, deshabilitados, y sin flecha a los meses que vienen. */
   max?: Date
   /** Saltos de año (‹‹ ››): sin ellos una fecha de nacimiento queda a cientos de clics. */
@@ -70,13 +90,15 @@ export function MonthCalendar({
   const mover = (n: number) => onMonthChange(new Date(month.getFullYear(), month.getMonth() + n, 1))
   const celdas = Array.from({ length: 42 }, (_, i) => new Date(month.getFullYear(), month.getMonth(), 1 + i - month.getDay()))
   const hayDespues = (n: number) => !tope || new Date(month.getFullYear(), month.getMonth() + n, 1) <= tope
+  const piso = min && dia(min)
+  const hayAntes = (n: number) => !piso || new Date(month.getFullYear(), month.getMonth() - n + 1, 0) >= piso
 
   return (
     <div className="flex flex-col">
       <div className="relative flex h-7 items-center justify-center">
         <div className="absolute left-0 flex gap-1">
-          {yearNav && <NavBtn onClick={() => mover(-12)} label="Previous year"><ChevronsLeft className="size-4" /></NavBtn>}
-          <NavBtn onClick={() => mover(-1)} label="Previous month"><ChevronLeft className="size-4" /></NavBtn>
+          {yearNav && <NavBtn onClick={() => mover(-12)} label="Previous year" hidden={!hayAntes(12)}><ChevronsLeft className="size-4" /></NavBtn>}
+          <NavBtn onClick={() => mover(-1)} label="Previous month" hidden={!hayAntes(1)}><ChevronLeft className="size-4" /></NavBtn>
         </div>
         <span className="flex items-center gap-1 text-sm font-medium">
           <span aria-live="polite">{MONTHS[month.getMonth()]}</span>
@@ -93,9 +115,11 @@ export function MonthCalendar({
           <span key={d} className="flex size-9 items-center justify-center text-[0.8rem] text-muted-foreground">{d}</span>
         ))}
         {celdas.map((d) => {
-          const despues = !!tope && d > tope
+          const despues = (!!tope && d > tope) || (!!piso && d < piso)
           const extremo = !!from && !!to && (sameDay(d, from) || sameDay(d, to))
           const medio = !!from && !!to && !extremo && d > dia(from) && d < dia(to)
+          /* Con rango, la franja sigue por detrás de los extremos hasta su mitad: una sola banda de punta a punta. */
+          const media = !!from && !!to && !sameDay(from, to) && extremo ? (sameDay(d, from) ? 'right' : 'left') : null
           const fuera = d.getMonth() !== month.getMonth()
           return (
             <button
@@ -108,13 +132,18 @@ export function MonthCalendar({
               onMouseEnter={() => onHover?.(d)}
               onFocus={() => onHover?.(d)}
               className={cn(
-                'relative flex size-9 items-center justify-center rounded-md text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-35',
-                extremo ? 'bg-primary text-primary-foreground' : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-accent',
+                'relative flex size-9 items-center justify-center rounded-md text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue disabled:cursor-not-allowed disabled:opacity-40',
+                extremo ? (media ? 'text-primary-foreground' : 'bg-primary text-primary-foreground')
+                  : medio ? 'rounded-none bg-accent text-accent-foreground' : 'hover:bg-surface-muted',
+                'duration-(--duracion-rapida)',
+                media === 'right' && 'rounded-none bg-[linear-gradient(to_right,transparent_50%,var(--color-accent)_50%)]',
+                media === 'left' && 'rounded-none bg-[linear-gradient(to_left,transparent_50%,var(--color-accent)_50%)]',
                 !extremo && sameDay(d, new Date()) && 'font-semibold text-dash-blue',
-                !extremo && !medio && fuera && 'text-muted-foreground opacity-50',
+                !extremo && !medio && fuera && 'text-ink-muted',
               )}
             >
-              {d.getDate()}
+              {media && <span aria-hidden className="absolute inset-0 rounded-md bg-primary" />}
+              <span className="relative">{d.getDate()}</span>
               {!extremo && !despues && marked.some((m) => sameDay(m, d)) && <span aria-hidden className="absolute bottom-1 size-1 rounded-full bg-primary" />}
             </button>
           )
@@ -156,7 +185,7 @@ export function AnioEditable({ month, onMonthChange, tope }: { month: Date; onMo
       }}
       onBlur={() => setTexto(String(anio))}
       onFocus={(e) => e.target.select()}
-      className="w-[52px] rounded-md border border-transparent px-1.5 py-0.5 text-center text-sm font-medium tabular-nums hover:border-line focus:border-dash-blue focus:outline-none"
+      className="w-[52px] rounded-md border border-transparent px-1.5 py-0.5 pointer-coarse:py-1.5 text-center text-sm font-medium tabular-nums hover:border-line focus:border-dash-blue focus:outline-none"
     />
   )
 }
@@ -170,10 +199,20 @@ export function DatePicker({
   className,
   error,
   variant = 'field',
+  min,
+  max,
+  disabled,
+  label,
 }: {
   value: Date | null
   onChange: (d: Date) => void
   marked?: Date[]
+  /** Días fuera de [min, max] deshabilitados: Expiration date de una prescripción, de mañana a seis meses (CON-2230). */
+  min?: Date
+  max?: Date
+  disabled?: boolean
+  /** Nombre para lectores de pantalla cuando el rótulo no es un <label> del campo. */
+  label?: string
   placeholder?: string
   /** Para usarlo como campo de formulario: h-9, ancho completo. */
   className?: string
@@ -195,15 +234,16 @@ export function DatePicker({
         <button
           type="button"
           aria-invalid={error || undefined}
+          aria-label={label ? `${label}: ${value ? formatMDY(value) : placeholder}` : undefined}
+          disabled={disabled}
           className={cn(
             fechaTriggerClasses(variant),
-            !value && 'text-ink-faint',
+            !value && 'text-ink-muted',
             error && 'border-field-error focus-visible:border-field-error data-[state=open]:border-field-error',
             className,
           )}
         >
-          <Calendar aria-hidden />
-          {value ? (variant === 'toolbar' ? formatLargo(value) : formatMDY(value)) : placeholder}
+          <PartesFecha texto={value ? (variant === 'toolbar' ? formatLargo(value) : formatMDY(value)) : placeholder} abierto={open} />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" collisionPadding={12} aria-label="Select date" className={POPOVER_FECHA}>
@@ -213,6 +253,8 @@ export function DatePicker({
           from={value}
           to={value}
           marked={marked}
+          min={min}
+          max={max}
           yearNav
           onPick={(d) => {
             onChange(d)
@@ -243,7 +285,7 @@ export function NavBtn({
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={cn(
-        'border-input hover:bg-accent hover:text-accent-foreground inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
+        'border-input hover:bg-surface-muted hover:text-ink relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[3px] pointer-coarse:after:-inset-y-[5px] inline-flex size-7 items-center justify-center rounded-md border bg-transparent p-0 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-dash-blue',
         hidden && 'invisible',
       )}
     >

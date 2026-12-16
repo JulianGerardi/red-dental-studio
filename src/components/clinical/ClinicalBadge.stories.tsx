@@ -9,7 +9,7 @@ const ESTADOS: EstadoBadge[] = ['active', 'inactive', 'disabled']
 const NOMBRE: Record<TipoBadge, string> = { CC: 'Chief Complaint', TR: 'Triage' }
 
 const meta = {
-  title: 'Components/Clinical/ClinicalBadge',
+  title: 'Modules/Clinical/ClinicalBadge',
   component: ClinicalBadge,
   parameters: {
     layout: 'padded',
@@ -17,6 +17,8 @@ const meta = {
       description: {
         component: [
           'Los badges del header de Clinical Mode (Figma *Design system · 2.0*, 254:2930): **CC** (Chief Complaint) y **TR** (Triage), con tilde si está hecho y cruz si no. Cada uno en tres estados: *active* (lleno), *inactive* (suave) y *disabled* (gris, sin dato).',
+          '',
+          '**También en los turnos** (#297): las filas de la Waiting room (`ChipsTurno`, `sm`) y `AppointmentCard` (`md`) usan esta pill, en el orden del header (CC · TR). Para CC / TR en cualquier pantalla, `ClinicalBadge`: nada de chips a mano.',
           '',
           '**Probalo:** en *Playground* cambiá tipo, resultado, estado y tamaño desde *Controls*.',
         ].join('\n'),

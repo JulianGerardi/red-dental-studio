@@ -1,4 +1,5 @@
 import { DrawerActions } from '@/components/ui/drawer'
+import { ICONO_TACHO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import { aviso } from '@/components/ui/toaster'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ModalShell, SectionCard, SelectField, FieldLabel } from '@/components/patients/form'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Figma 3864:270946 "Settings — Employee (Roles & Location)" y el modal
    "Assign role".
@@ -29,19 +31,7 @@ export type RolAsignado = { id: string; nombre: string; sedes: string[] }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={cn(
-        'flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors',
-        on ? 'bg-dash-blue' : 'bg-line-strong',
-      )}
-    >
-      <span className={cn('size-4 rounded-full bg-surface transition-transform', on && 'translate-x-4')} />
-    </button>
+    <SwitchUI checked={on} onCheckedChange={onChange} aria-label={label} />
   )
 }
 
@@ -59,8 +49,7 @@ export function FilaRol({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border transition-colors',
-        abierto ? 'border-dash-blue' : 'border-line',
+        'overflow-hidden rounded-xl bg-surface shadow-inner-card transition-colors',
       )}
     >
       <div className={cn('flex items-center gap-3 px-4 py-3.5', abierto ? 'bg-dash-count-bg' : 'bg-surface')}>
@@ -87,7 +76,7 @@ export function FilaRol({
           type="button"
           aria-label={`Remove ${rol.nombre}`}
           onClick={onBorrar}
-          className="rounded p-1 text-ink hover:bg-dash-bad-bg hover:text-dash-bad-fg"
+          className={ICONO_TACHO}
         >
           <Trash2 className="size-4" />
         </button>
@@ -96,7 +85,7 @@ export function FilaRol({
           aria-label={abierto ? `Collapse ${rol.nombre}` : `Expand ${rol.nombre}`}
           aria-expanded={abierto}
           onClick={onAbrir}
-          className="rounded p-1 text-ink hover:bg-black/5"
+          className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 rounded p-1 text-ink hover:bg-surface-muted"
         >
           {abierto ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
         </button>
@@ -110,8 +99,8 @@ export function FilaRol({
               <div
                 key={s}
                 className={cn(
-                  'flex items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors',
-                  on ? 'border-dash-blue' : 'border-line',
+                  'flex items-center gap-2 rounded-lg px-3 py-2.5 transition-colors',
+                  on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card',
                 )}
               >
                 <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{s}</span>

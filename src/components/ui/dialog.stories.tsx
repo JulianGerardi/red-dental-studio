@@ -3,7 +3,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Button } from './button'
 
 const meta = {
-  title: 'Components/UI/Dialog',
+  title: 'Components/Overlays/Dialog',
   component: Dialog,
   parameters: { layout: 'centered', docs: { description: { component: 'Una ventana para confirmar o completar algo antes de seguir. **Probalo** en *Playground*: pregunta, explicación, acción, tono y botón Close. Se cierra con Escape, con Close o con la acción.' } } },
 } satisfies Meta<typeof Dialog>

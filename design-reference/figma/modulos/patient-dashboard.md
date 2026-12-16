@@ -232,6 +232,9 @@ centro vertical igual al del título.
 El globo es ahora la pieza `Count` (`src/components/ui/count.tsx`, página *Elements / Counts* del Storybook), no un
 `<span>` suelto en `PatientDetail`: el design system es la fuente y la pantalla sólo la usa.
 
+**2026-11-28:** las cuatro cards pasan al globo azul relleno de la campana (`Globo`), que no se muestra en cero; ver
+dashboard.md (*Contadores: un solo globo, el de la campana*).
+
 ## Appointments: la misma card que las solicitudes de Scheduling (2026-10-12)
 
 Julián: "las card de appointment request y las de appointment que están en el patient dashboard deben tener el mismo
@@ -621,3 +624,113 @@ tarea no tenga acciones, así el vencimiento y *Complete this task* no se corren
 
 Mismo PDF que el Dashboard (ver `dashboard.md`, misma fecha): Patient Information, Receiving Laboratory, Provider
 Information, Dental Work Request y Teeth & Surface Specifications con el diagrama de la boca, sin firma.
+
+## CON-2643 · Pending task ya no pide un encuentro abierto (2026-11-27)
+
+Mismo cambio que el Dashboard (ver `dashboard.md`, misma fecha): el ⋮ de cada tarea funciona sin tocar *Start
+encounter* en la ficha. `PendingTaskList` ya no recibe `encuentroAbierto`.
+
+## Pending documents como Pending task (2026-11-30)
+
+Julián: la lista no quedó alineada con Pending task (íconos, colores). Se toma la fila de Pending task (`TaskRow`) como
+referencia. Sin historia de Jira: regla visual.
+
+1. El ícono del documento va en el cuadrado celeste (`info-bg`, ícono `dash-busy-fg`), no del color de lo que falta: el
+   estado ya lo dicen la pill (*Pending signature*, *Expired*…) y la fecha.
+2. El rótulo del grupo (*OVERDUE · 2*) va en gris con el contador azul (`ui/globo`), como *CLINICAL NOTE · 2*; antes,
+   rojo o ámbar con el número sin color.
+3. La acción (*Send reminder*, *Request update*, *Upload*…) es siempre el botón primario sm, como *Complete this task*;
+   antes era secundario en los que no estaban vencidos.
+4. Sin cambio: la fecha va en rojo sólo si está vencida (*Overdue 5 days*); quién tiene que actuar, debajo.
+
+## Bloques clínicos: ícono en cuadrado celeste (2026-11-30)
+
+Julián: los íconos sueltos de Allergies / Medical conditions / Medication / Past surgery no seguían ninguna regla de la
+app; probar la regla de "cuando tenemos íconos". Sin historia de Jira (regla visual).
+
+- Cada card lleva el ícono en el **cuadrado celeste** (`CAJA_ICONO`, 32 px, ícono de 16), como Pending task y las
+  notificaciones. La card baja su padding vertical (12 → 8) para no crecer más de lo que pide el cuadrado.
+- El ícono de cada bloque sale de `ICONO_CATEGORIA` (`data/clinicalItems.ts`), el mismo que usan los contadores de
+  Clinical Mode.
+
+**Columna de fechas (2026-11-30):** el botón de cada fila dice otra cosa (*Send reminder*, *Request update*, *Upload*…) y
+corría la fecha. Ahora el hueco del botón mide lo de la acción más ancha de la lista: un fantasma invisible por acción en
+la misma celda del grid, sin un ancho fijo en px; el botón va pegado a la derecha. Medido: todas las fechas terminan en
+el mismo borde en las tres pestañas.
+
+## Títulos de los drawers clínicos (2026-11-30)
+
+Sin historia de Jira. Con la regla del 20/11 (los errores del Figma ya no se copian) se corrigen las anomalías 44 a 46:
+Medication se titula *New medication*, Past surgery *New past surgery or hospitalization*, *Strength* en vez de
+*Strenght* y Notes de Medication con *Add notes*. Notes sigue obligatorio sólo en Medication (es regla, no texto).
+
+
+## Cambio de sección sin parpadeo (2026-12-02)
+
+Julián: la animación al cambiar entre las secciones del menú del paciente era poco fluida. Sin historia de Jira (regla
+visual).
+
+1. **Qué pasaba:** cada sección es una ruta que vuelve a montar la miga y `PatientSidePanel`. Al montar, `revelar` bajaba
+   toda la fila (menú y contenido) al 40 %, y el nombre, los botones, los rótulos del menú y los datos del paciente
+   (`aparecer`) quedaban en 0 unos 150 ms antes de volver. El menú parpadeaba en cada click.
+2. **Ahora:** la miga (`miga-paciente`) y el menú (`panel-paciente`) quedan quietos y sólo entra el contenido de la
+   sección (`revelar`, del 40 % al 100 %). `aparecer` corre sólo después de colapsar o expandir el panel
+   (`data-alterno`), que es para lo que estaba.
+3. **El activo se desliza como en el menú principal** (Julián, 2026-12-02: "la misma animación que en el menú"): desde
+   `lg`, el fondo azul del ítem activo y el gris del hover son `Deslizador` (`lib/movimiento`), como en `Sidebar`. Como el
+   panel se vuelve a montar con cada sección (y la página nueva se arma antes de que el menú viejo llegue a dibujar un
+   cuadro), va con `useIndicadorEntreRutas`: el clic anota de dónde a dónde va el activo y el menú nuevo hace ese viaje
+   entero al aparecer (Web Animations, 320 ms). El texto del ítem que llega pasa a blanco y el del que deja vuelve a
+   oscuro con el mismo ritmo (`texto-llega` / `texto-deja`). En celular la tira horizontal sigue igual.
+4. **Ojo con las duraciones leídas desde JS:** el build minifica `320ms` a `.32s`; `Deslizador` convierte la unidad.
+
+## Carga máxima (2026-12-04)
+
+`/patients/1` en carga máxima (con la que arranca la app): 48 documentos pendientes (`DOCS_PENDIENTES_MAX`), 60 tareas (`TAREAS_PACIENTE_MAX`, 15 por tipo)
+y 56 turnos. Las tres cajas scrollean adentro y la página no crece. Documents del paciente en carga máxima: 300 filas;
+el paginador de `ui/data-table` dibuja los 30 números sin "…" (README, *Carga máxima*).
+
+## Documents en tablet: casilla de 40 px (2026-12-11)
+
+Recorrido de tablet con Julián. En Documents todo pasa por elegir filas y tocar *Download*, y la casilla medía 16 px para
+el dedo: en `ui/data-table` ahora se toca en 40 con `pointer: coarse` (README, *Tablet táctil · Tablas con el dedo*). Con
+mouse nada cambia. **Pendiente:** los nombres largos se cortan con "…" y en tablet no hay tooltip para leerlos enteros;
+la salida de dos renglones se probó y se deshizo (rompe el reparto de columnas). Ver la nota del README.
+
+El paginador de Documents con la clínica Abril (30 páginas) se salía de la tabla en tablet y obligaba a deslizarla de
+costado: ahora es una ventana de páginas (README, mismo punto).
+
+
+## Tablet: General y Contact debajo del nombre, lado a lado (2026-12-11)
+
+Pedido de Julián ("el patient information en tablet no me gusta como se ve, buscá otra manera"). Es de layout: sale
+del design system, sin comparativo de red.dev ni historia de Jira. Revisa lo del 2026-11-20 sólo para tablet
+(768 a 1023): el botón *Patient information* escondía los dos bloques y, abierto, los mostraba debajo de las
+pestañas, entre el menú y el contenido.
+
+- **General y Contact van debajo del nombre, lado a lado y siempre a la vista**, antes de *Start encounter* y de las
+  pestañas, cada uno con su lápiz. `InfoBlock enRenglon`: ícono, rótulo y valor en el mismo renglón; un valor que no
+  entra se corta con "…" y `title`. Mismos datos, mismos textos y mismas acciones.
+- El panel pasa de 233 a 358 px a 820: suma 125 px y no hay nada que abrir.
+- El lápiz suma área de toque (38 px con el dedo; mide 14).
+- En celular (debajo de 768) sigue el botón *Patient information*; desde 1024 sigue la columna del costado.
+- **Primera prueba, descartada el mismo día:** los dos bloques a la derecha del nombre, en la misma fila, sin sumar
+  alto. Julián: "muy junto todo" (el mail se cortaba y los renglones quedaban apretados).
+
+## Celular: encabezado de la ficha (2026-12-12)
+
+README, *Celular*. En el panel del paciente, a 390 px: avatar de 48 px, el nombre en un renglón y debajo el estado con
+la edad. *Start encounter* y *Clinical Mode* siguen apilados (lado a lado se cortaban a 360 px). Las tablas de la
+ficha (Insurance, Claims, Documents, Relationships) salen como cards por fila desde `ui/data-table`.
+
+## Celular: Pending task y Pending documents en dos renglones (2026-12-12)
+
+Julián, con capturas de su iPhone: "veo como un desorden visual". En cada fila el vencimiento flotaba a la derecha, el
+PDF quedaba a tres cuartos del ancho por el hueco del ⋮ y *Complete this task* ocupaba un tercer renglón entero.
+
+- **Pending task** (`TaskRow`, también en el Dashboard): arriba el ícono, el tipo con su estado, y el PDF y el ⋮ a la
+  derecha; abajo el vencimiento a la izquierda y *Complete this task* a la derecha, en su ancho.
+- **Pending documents:** arriba el documento con su motivo; abajo el vencimiento y quién actúa a la izquierda, y la
+  acción a la derecha.
+- Mismos datos y acciones; desde 640 px no cambia nada.
+

@@ -3,7 +3,7 @@ import { CalendarDays } from 'lucide-react'
 import { StatCard } from './StatCard'
 
 const meta = {
-  title: 'Components/Dashboard/StatCard',
+  title: 'Modules/Dashboard/StatCard',
   component: StatCard,
   args: { title: 'Appointments', value: '6', delta: '+2 vs yesterday', icon: CalendarDays },
 } satisfies Meta<typeof StatCard>

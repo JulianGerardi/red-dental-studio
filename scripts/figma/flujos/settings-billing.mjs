@@ -21,6 +21,7 @@ export default {
         { nombre: 'Row actions', ruta: `${F}/fee-schedule`, hacer: menuFila('Aetna 2026'), nota: 'El ⋮: Edit, View assignments y Compare fees.' },
         { nombre: 'New Fee Schedule', ruta: `${F}/fee-schedule/new`, nota: 'Alta: tipo, vigencia y el monto de cada procedimiento. Copy form trae los de otro arancel; Bulk Edit cambia varios a la vez.' },
         { nombre: 'Edit Fee Schedule', ruta: `${F}/fee-schedule/aetna-2026/edit`, nota: 'Edición con la lista de aranceles al costado para cambiar de uno a otro.' },
+        { nombre: 'Assignments', hacer: clic('Assignments', 'tab'), nota: 'La pestaña Assignments del fee schedule: Locations, Insurance plans, Providers y Patients, con Remove (CON-1108).' },
       ],
     },
     {
@@ -60,7 +61,7 @@ export default {
       resumen: 'Qué tipos de ajuste y métodos de pago ofrece el Ledger.',
       pantallas: [
         { nombre: 'Ledger Options', ruta: '/settings/ledger', nota: 'Tipos de ajuste y métodos de pago; cada uno se habilita con su switch.' },
-        { nombre: 'Tab · Credit', hacer: clic('Credit', 'tab'), nota: 'Pestañas por categoría: Charge, Credit, Production, Collections.' },
+        { nombre: 'Payment methods', hacer: clic('Payment methods', 'tab'), nota: 'Dos pestañas: Adjustment types y Payment methods, con Enabled en cada fila.' },
       ],
     },
   ],

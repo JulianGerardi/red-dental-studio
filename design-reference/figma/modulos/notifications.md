@@ -243,3 +243,69 @@ Julián: el banner de avisos, colapsado, decía "4 pending tasks"; tiene que dec
 ("1 pending notification" en singular). Los avisos del banner son las notificaciones (la campana y la pantalla
 Notifications), no sólo tareas. El cambio había quedado afuera de lo publicado. Sólo el texto de
 `NotificationBanner.tsx`; nada más cambia.
+
+## La campana y la pantalla, la misma fila (2026-11-28)
+
+Parte de la regla de globos y hovers ([README](../README.md), 2026-11-28). Sin historia de Jira.
+
+1. **Panel de la campana** con la fila de la pantalla: punto de 8 px, ícono en círculo gris (32 px; 36 en la pantalla),
+   título en negrita y detalle más oscuro si no se leyó, todo centrado con el ícono.
+2. **Hover gris en los dos.** El panel resaltaba en celeste (el `accent` de `ui/dropdown-menu`), el mismo color que en la
+   pantalla marcaba "sin leer"; la pantalla usaba un gris casi invisible.
+3. **Sin fondo celeste en las sin leer** de la pantalla: el hover lo tapaba y el panel no lo tenía. Alcanzan el punto y la
+   negrita, como en el Inbox de Notion.
+4. El globo de la campana es `ui/globo` sm: crece con dos dígitos y pasa a "99+" (antes era un círculo fijo de 16 px).
+5. *Mark all as read* del panel es `ui/button` link (subrayado al pasar el mouse) y el ojo de la fila va en negro.
+
+**Actualización (2026-11-28, contadores):** el globo de la campana pasa a rojo (`Globo aviso`); los demás contadores son punto y número azul. Ver [README](../README.md), *Contadores con punto y número*.
+
+## El filtro de fecha es la `DateNav` del Dashboard y Scheduling (2026-12-02)
+
+Julián: el campo de fecha estaba alineado, pero era otra pieza (`DateFilter`, con sombra y 8 px de gap). Pidió usar el
+mismo componente de fecha del Dashboard y Scheduling para que quede homologado en toda la app. Sin historia de Jira.
+
+1. **`DateNav` por día** (`‹ Today ›` + el día con su calendario), en el modo filtro que ya usa la ficha del paciente:
+   sin día elegido dice *All dates* y muestra todo; con uno elegido aparece la ✕ (*Clear date*). En hoy, el bloque se
+   pinta de azul como en el Dashboard.
+2. **Sale el rango y los atajos** del 2026-10-12 (*Last 7 days*, *Last 30 days*, dos clics para un rango): la `DateNav`
+   filtra un día por vez. Las flechas pasan de a un día.
+3. El día acota todo lo de abajo, como antes: números de las pestañas, la lista y *Mark all as read*.
+4. **Vacío con día:** *No notifications on this day* / *No unread notifications on this day*, y *Clear date*.
+5. `DateFilter` (`ui/date-filter.tsx`) queda sin uso en la app; sigue en el Storybook hasta documentar.
+
+**Para validar con usuarios:** si recepción extraña ver "la última semana" de una vez. Si pasa, la salida es sumar
+`periodo="week"` a la `DateNav` de esta pantalla, no volver a otra pieza.
+
+
+**Actualización (2026-12-02, rango):** Julián: con el calendario abierto tiene que poder elegirse un rango, como antes.
+La `DateNav` suma `rango` (sólo Notifications; Dashboard y Scheduling no cambian):
+
+1. **Dos clics:** el primero filtra ese día y el calendario queda abierto con *Now pick the end date.*; el segundo cierra
+   el rango y el calendario (en cualquier orden). Mientras se elige, la franja se ve hasta el día bajo el mouse. Abajo
+   dice *Pick a day, or two days for a range.* Son los textos del `DateFilter`.
+2. **El campo** dice el rango ("Nov 20 – 26, 2026"); la ✕ pasa a *Clear dates*.
+3. **Las flechas corren el rango entero** sin cambiar su largo (*Previous 7 days* / *Next 7 days*); con un día, de a un día.
+4. **Today** vuelve a un solo día, hoy, y pinta el bloque de azul. Con rango el bloque no va azul.
+5. **Vacío:** vuelve a *No notifications on these dates* / *No unread notifications on these dates* y *Clear dates*.
+6. Sin atajos (*Last 7 days*…): no se pidieron. Los días que vienen se pueden elegir, como en la `DateNav` del Dashboard.
+
+## Tablet: recorrido con el dedo (2026-12-11)
+
+Recorrido de tablet con Julián, a 820 y 1180 px con toque real. Entra sin scroll de costado; la fila entera es un botón
+de 70 px que lleva a su destino, y la campana abre el mismo listado en un panel de 360 px con *View all notifications*.
+
+1. **El ojo *Mark as read / unread* no se veía.** Aparecía con hover: en la tablet el botón estaba (y funcionaba) pero
+   invisible. Ahora se oculta sólo con mouse (`sm:pointer-fine:opacity-0`); con el dedo queda siempre a la vista.
+2. **La pestaña *Unread* quedaba velada al filtrar por fecha.** Al pasar de "Inbox · 40" a "Inbox · 2" la tira se
+   achicaba, pero la capa de la activa conservaba el ancho anterior y la tira se creía desbordada. Se corrigió en
+   `lib/movimiento` (README, *Tablet táctil*), para todas las pestañas de la app.
+3. **Calendario del filtro:** flechas de mes y año con área de toque.
+
+Queda como está: *Mark all as read* marca lo que se ve con el filtro puesto (con una fecha elegida, sólo ese día).
+
+## Campana en celular: directo a la pantalla (2026-12-14)
+
+Pedido de Julián ("que lo abra directamente todo de una, como hicimos en patient"). Sin historia de Jira. Debajo de
+768 px la campana del Topbar es un link a `/notifications` con el mismo globo de no leídas; la hoja con las últimas 5
+queda para tablet y escritorio. Es la misma decisión del portal del paciente (portal.md, "Celular (22)").
+

@@ -1,16 +1,22 @@
 import { useEffect, useRef } from 'react'
+import { useFocoEnPanel } from '@/lib/focoDeVuelta'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { createPortal } from 'react-dom'
 import {
-  X, ChevronDown, Play, AArrowUp, ClipboardList, Smartphone, Eye, FileCheck2,
-  Stethoscope, IdCard, Weight,
+  ChevronDown, Play, AArrowUp, ClipboardList, Smartphone, Eye, FileCheck2, Calendar,
+  IdCard, Weight,
   type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { useAnclaje } from '@/lib/anclaje'
-import { ICONO_SUELTO } from '@/lib/estilos'
-import { Avatar } from '@/components/ui/avatar'
+import { origenFicha, useAnclaje } from '@/lib/anclaje'
+import { useSalida } from '@/lib/movimiento'
+import { useMedia } from '@/lib/media'
+import { ICONO_DATO, TARJETA_INTERNA, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
+import { Button, buttonClasses } from '@/components/ui/button'
+import { BARRA_ARRIBA, BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
+import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { PLANES, VISITAS } from '@/components/scheduling/NewAppointmentModal'
 
 /* Figma 4430:57474 — rediseño del popup del paciente (357×488).
    Ya no es la tarjeta con barra azul y avatar montado: ahora es una card
@@ -36,37 +42,6 @@ const FILAS: Fila[] = [
   { icon: FileCheck2, label: 'Primary insurance plan', value: 'Osde' },
 ]
 
-/* Los ocho del plan. La tabla los muestra todos, con scroll: no hay "+N". */
-const PROCEDIMIENTOS = [
-  'D0274 – Bitewings – four radiographic images',
-  'D0120 – Periodic oral evaluation',
-  'D1110 – Prophylaxis – adult',
-  'D0210 – Intraoral complete series',
-  'D2740 – Crown – porcelain/ceramic',
-  'D6010 – Surgical placement of implant body',
-  'D4341 – Periodontal scaling and root planing',
-  'D9310 – Consultation',
-]
-
-export function FilaDato({
-  icon: Icon, label, value, className, wrap,
-}: Fila & { className?: string; wrap?: boolean }) {
-  return (
-    <div className={cn('flex items-center gap-2 bg-surface px-3 py-3', className)}>
-      <Icon className={cn('size-4 shrink-0 text-ink', wrap && 'mt-0.5')} strokeWidth={1.8} />
-      <span className="shrink-0 text-[13px] font-semibold text-ink">{label}</span>
-      <span
-        className={cn(
-          'ml-auto text-[13px] text-ink-muted',
-          wrap ? 'min-w-0 text-right leading-[1.4]' : 'shrink-0 truncate',
-        )}
-      >
-        {value}
-      </span>
-    </div>
-  )
-}
-
 const W_MAX = 360
 
 /* El color del estado del encounter, con los tonos de ui/pill. */
@@ -78,10 +53,16 @@ export function PatientDetailsPopover({
   anchor,
   encounter = 'Planned',
   iniciar = true,
+  motivo,
+  visita,
   onClose,
 }: {
   name: string
   initials: string
+  /** Reason for visit del turno. */
+  motivo?: string
+  /** Id de la visita linkeada; sin ella, "No linked visit" como en red (CON-3602). */
+  visita?: string
   /** Estado del encounter de la visita; null si todavía no hay (una cita Booked): sin pill. */
   encounter?: string | null
   /** Start Encounter sólo cuando el estado lo permite: encounter Planned (CON-4179). */
@@ -91,11 +72,16 @@ export function PatientDetailsPopover({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  useFocoEnPanel(ref)
+  /* Celular: hoja desde abajo, como el detalle del turno en Scheduling (dashboard.md, 2026-12-12). */
+  const movil = useMedia('(max-width: 767px)')
+  /* Escape y el clic afuera la ven volver hacia su card (o bajar, en hoja); los links que llevan a otra pantalla cierran de una. */
+  const { saliendo, salir } = useSalida(onClose, movil ? 220 : undefined)
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && salir()
     const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+      if (ref.current && !ref.current.contains(e.target as Node)) salir()
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('mousedown', onDown)
@@ -103,149 +89,116 @@ export function PatientDetailsPopover({
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('mousedown', onDown)
     }
-  }, [onClose])
+  }, [salir])
 
   /* El panel se corre hacia arriba lo justo para entrar entero: antes, con la
      card abajo de todo, había que scrollear para leerlo. */
   const { left, top, ancho } = useAnclaje(ref, anchor, W_MAX)
 
+  /* La misma ficha que el detalle de Scheduling (ui/ficha-turno): barra del color del encounter al costado, cabecera con
+     la ficha y Clinical Mode como íconos, datos en filas y Start encounter abajo (README, "Ficha del turno"). */
+  const tono = encounter ? TONO_ENCOUNTER[encounter] ?? 'info' : 'info'
+  const v = VISITAS.find((x) => x.id === visita)
   return createPortal(
     <div
       ref={ref}
       role="dialog"
       aria-label={`Details for ${name}`}
-      style={{ left, top, width: ancho }}
-      className="motion-safe:animate-[loc-in_160ms_ease-out] absolute z-50 overflow-hidden rounded-2xl bg-page-background p-4 shadow-floating"
+      style={movil ? undefined : { left, top, width: ancho, ...origenFicha(anchor, left, top, ancho) }}
+      className={cn(
+        FICHA_TURNO, movil ? BARRA_ARRIBA[tono] : BARRA_TONOS[tono], 'outline-none',
+        movil
+          ? 'fixed inset-x-0 bottom-0 z-50 max-h-[92svh] overflow-y-auto rounded-b-none border-t-[3px] border-l-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgb(0_0_0/0.22)]'
+          : 'absolute z-50',
+        saliendo && 'pointer-events-none',
+        movil
+          ? saliendo ? 'motion-safe:animate-[sheet-out_var(--duracion-salida-lenta)_ease-in_forwards]' : 'motion-safe:animate-[sheet-in_var(--duracion-lenta)_var(--ease-fluido)]'
+          : saliendo ? 'motion-safe:animate-[ficha-out_var(--duracion-salida-media)_ease-in_forwards]' : 'motion-safe:animate-[ficha-in_var(--duracion-lenta)_var(--ease-fluido)]',
+      )}
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close"
-        className="absolute top-3 right-3 rounded-full p-1.5 text-ink transition-colors hover:bg-black/5"
-      >
-        <X className="size-5" />
-      </button>
-
-      <div className="flex items-center gap-3 pr-9">
-        <Avatar initials={initials} size={72} />
-        {/* Verde y radio de 4430:57478 (#1e9850, radio 8), el mismo botón que
-            la ficha. El alto va en el escalón md del sistema (36) y no en los
-            32 del nodo, que quedaban chicos al lado del avatar.
-            "Encounter" corregido: el Figma decía "Enconter" (clinical-mode.md, 2026-11-13). */}
-        {iniciar && (
-          <button
-            type="button"
-            className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-green px-4 text-[13px] font-semibold text-white transition-colors hover:bg-green-deep dark:hover:bg-green dark:hover:brightness-110"
-          >
-            <Play className="size-3.5 shrink-0" /> Start encounter
-            <ChevronDown className="size-3.5 shrink-0" />
-          </button>
-        )}
-      </div>
-
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="truncate text-xl font-bold text-ink">{name}</p>
-        {encounter && (
-          <Pill tone={TONO_ENCOUNTER[encounter] ?? 'info'} className="shrink-0 px-3 py-1 text-xs">{encounter}</Pill>
-        )}
-      </div>
-
-      {/* Los dos lugares a los que se va desde acá: la ficha del paciente y
-          Clinical Mode. Antes el popup mostraba el turno y no llevaba a
-          ninguno de los dos. */}
-      <div className="mt-3 flex items-center gap-2">
-        <Link
-          to="/patients/john-smith"
-          onClick={onClose}
-          title="Open patient file"
-          aria-label={`Open ${name}'s file`}
-          className={`${ICONO_SUELTO} size-9 bg-surface`}
-        >
-          <IdCard className="size-4" />
+      {movil && <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-line" aria-hidden />}
+      <FichaCabecera
+        iniciales={initials}
+        nombre={name}
+        to="/patients/john-smith"
+        onIr={onClose}
+        estado={encounter && <Pill tone={tono} className="shrink-0">{encounter}</Pill>}
+      />
+      {/* Los accesos del Patient dashboard (PatientSidePanel): dos botones del mismo ancho, Clinical Mode con el ojo y el
+          degradado de IA, para que se reconozcan (dashboard.md, 2026-12-02). */}
+      <div className="grid grid-cols-2 gap-2 px-4 pb-3">
+        <Link to="/patients/john-smith" onClick={onClose} aria-label={`Open ${name}'s file`} className={buttonClasses({ variant: 'secondary', className: 'w-full' })}>
+          <IdCard className="size-3.5" /> Patient file
         </Link>
-        <Link
-          to="/patients/john-smith/clinical-mode"
-          onClick={onClose}
-          title="Open Clinical Mode"
-          aria-label={`Open Clinical Mode for ${name}`}
-          className={`${ICONO_SUELTO} size-9 bg-surface`}
-        >
-          <Stethoscope className="size-4" />
+        <Link to="/patients/john-smith/clinical-mode" onClick={onClose} aria-label={`Open Clinical Mode for ${name}`} className={buttonClasses({ variant: 'tonal', className: 'degradado-ia w-full' })}>
+          <Eye className="size-3.5" /> Clinical Mode
         </Link>
       </div>
 
-      {/* El frame se actualizó (4430:57474, 2026-08-28) y quedó muy cerca de la
-          propuesta aplanada: se fue el panel celeste y el plan pasó a una card
-          blanca con barra de acento azul de 3px. Dos cambios más: el motivo de
-          la visita ahora vive **adentro** de esa card, como primera fila y
-          separado por un hairline, y los procedimientos dejaron de ser chips
-          para ser una tabla CODE / PROCEDURE con el total abajo a la derecha.
-
-          Se mantiene "Reason for visit" escrito completo y el icono de
-          historia clínica, que Julián pidió al mejorar este bloque; el frame
-          sigue diciendo "Rsn for Visit" con el icono de tamaño de texto. */}
-      <div className="border-l-dash-blue mt-3 overflow-hidden rounded-lg border border-line border-l-[3px] bg-surface">
-        {/* El motivo envuelve en vez de cortarse: con "Reason" escrito completo
-            no entra en una línea, y truncarlo era justo lo que había que
-            arreglar acá. */}
-        <div className="flex items-start gap-2 border-b border-surface-muted px-3 py-2.5">
-          <ClipboardList className="mt-px size-4 shrink-0 text-ink" strokeWidth={1.8} />
-          <span className="shrink-0 text-[13px] font-semibold text-ink">Reason for visit</span>
-          <span className="ml-auto min-w-0 text-right text-[11px] leading-[1.4] text-ink-faint">
-            Routine dental check-up appointment
-          </span>
-        </div>
-
-        <div className="px-3 py-2.5">
-          {/* El conteo dejó de ser pill: una pill marca un estado, y acá el
-              número sólo cuenta filas de la tabla que está justo abajo. La
-              negrita pasa al nombre de la visita, que es el dato. */}
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[13px] font-bold text-ink">Visit 1</span>
-            <span className="shrink-0 text-[11px] text-ink-muted">
-              {PROCEDIMIENTOS.length} Procedures
+      <div className="desplegar flex max-h-[min(70vh,560px)] flex-col gap-3 overflow-y-auto px-4 pb-4">
+        <div className={cn(TARJETA_INTERNA, 'overflow-hidden')}>
+          {/* El motivo envuelve en vez de cortarse: con "Reason" escrito completo
+              no entra en una línea, y truncarlo era justo lo que había que
+              arreglar acá. */}
+          <div className="flex items-start gap-2 border-b border-surface-muted px-3 py-2.5">
+            <ClipboardList className={cn('mt-[3px]', ICONO_DATO)} />
+            <span className="shrink-0 text-[13px] text-ink-muted">Reason for visit</span>
+            <span className="ml-auto min-w-0 text-right text-[13px] leading-[1.4] text-ink">
+              {motivo}
             </span>
           </div>
-          <p className="mt-0.5 text-[13px] text-ink">Comprehensive Implant Therapy</p>
 
-          {/* Misma tabla que Insurance y Documents: cabecera #f9f9f9 y filas
-              finas. Con scroll, así no hay ningún "+N" que no lleve a nada. */}
-          <div className="mt-2 overflow-hidden rounded-lg border border-line-row">
-            <div className="flex h-7 items-center gap-3 border-b border-line-row bg-surface-alt px-2.5 text-[11px] font-semibold text-ink-muted">
-              <span className="w-[46px] shrink-0">Code</span>
-              <span className="min-w-0 flex-1">Procedure</span>
-            </div>
-            <div className="max-h-[132px] overflow-y-auto">
-              {PROCEDIMIENTOS.map((p) => {
-                const [code, ...resto] = p.split(' – ')
-                return (
-                  <div
-                    key={p}
-                    className="flex h-8 items-center gap-3 border-b border-line-soft px-2.5 text-[11px] last:border-0"
-                  >
-                    <span className="text-dash-blue w-[46px] shrink-0 font-medium">{code}</span>
-                    <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+          {v ? (
+            <div className="px-3 py-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-bold text-ink">{v.name}</span>
+                <span className="shrink-0 text-[11px] text-ink-muted">
+                  {v.procedimientos.length} Procedures
+                </span>
+              </div>
+              <p className="mt-0.5 text-[13px] text-ink">{PLANES[0]!.therapy}</p>
 
-          <p className="mt-2 text-right text-[13px] font-semibold text-ink">
-            Total: 1,270.00
-          </p>
+              {/* Misma tabla que Insurance y Documents, con scroll: ningún "+N" que no lleve a nada. */}
+              <div className="mt-2 overflow-hidden rounded-lg border border-line-row">
+                <div className={TABLA_MINI_ENCABEZADO}>
+                  <span className="w-[52px] shrink-0">Code</span>
+                  <span className="min-w-0 flex-1">Procedure</span>
+                </div>
+                <div tabIndex={0} role="group" aria-label="Procedures" className="max-h-[132px] overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue">
+                  {v.procedimientos.map((p, i) => {
+                    const [code, ...resto] = p.split(' – ')
+                    return (
+                      <div key={`${p}-${i}`} className={TABLA_MINI_FILA}>
+                        <span className="text-dash-blue w-[52px] shrink-0 font-medium">{code}</span>
+                        <span className="min-w-0 flex-1 truncate text-ink-medium">{resto.join(' – ')}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <p className="mt-2 text-right text-[13px] font-semibold text-ink">Total: {v.total}</p>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-2.5">
+              <Calendar className={ICONO_DATO} />
+              <span className="text-[13px] text-ink-muted">No linked visit</span>
+            </div>
+          )}
         </div>
-      </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {FILAS_DOBLES.map((f) => (
-          <FilaDato key={f.label} {...f} className="rounded-lg" />
-        ))}
-      </div>
-      <div className="mt-2 flex flex-col gap-2">
-        {FILAS.map((f) => (
-          <FilaDato key={f.label} {...f} className="rounded-lg" />
-        ))}
+        <div className="flex flex-col gap-2.5">
+          {[...FILAS_DOBLES, ...FILAS].map((f) => (
+            <FichaFila key={f.label} icono={f.icon} valor={f.value}>{f.label}</FichaFila>
+          ))}
+        </div>
+
+        {/* Start encounter sólo con el encounter Planned (CON-4179); abajo y a lo ancho, como Check in en Scheduling. */}
+        {iniciar && (
+          <Button variant="success" className="anillo w-full">
+            <Play /> Start encounter <ChevronDown />
+          </Button>
+        )}
       </div>
     </div>,
     document.body,

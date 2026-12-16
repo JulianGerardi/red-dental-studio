@@ -118,3 +118,9 @@ methods: patient / insurance) y de los campos de los adjustment types (direction
      type. Se dejó en su pestaña y Payment methods filtra por Method type.
 3. **Description** ya no se lleva media tabla: Name y Description se reparten el ancho; Category, Direction e Impact a
    120px y Enabled a 80px.
+
+## Switches con permiso y tipos del sistema (2026-12-09)
+
+**CON-4218, CON-3519, CON-3520.** Regla en README, "Regla: permisos". Sin el grant de cada catálogo (Bayside Dental y
+Riverside Care) los switches se apagan con su motivo. *Insurance Write-off* queda marcado como del sistema (`sistema`):
+su switch no se apaga en ninguna Location, *System adjustment types cannot be deactivated.* (el ejemplo de la guía).

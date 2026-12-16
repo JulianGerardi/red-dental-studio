@@ -17,7 +17,7 @@ function Botones() {
 }
 
 const meta = {
-  title: 'Components/Help/HelpProvider',
+  title: 'Modules/Help/HelpProvider',
   component: HelpProvider,
   parameters: {
     layout: 'padded',

@@ -23,7 +23,7 @@ const USO: Record<AvatarSize, string> = {
 }
 
 const meta = {
-  title: 'Elements/Avatars',
+  title: 'Components/Text and data display/Avatars',
   component: Avatar,
   parameters: {
     layout: 'padded',

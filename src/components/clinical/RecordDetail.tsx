@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { Pencil, X } from 'lucide-react'
+import {  } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { EnlaceRegistro, Entrada, FilaDetalle, ListaDetalle, MasItems, Vacio } from '@/components/ui/detail-list'
@@ -90,7 +90,7 @@ const pill = (tono: PillTone, texto: string) => <Pill tone={tono} size="sm" clas
 
 /* ── Contenido de cada fila (en la lista y en el drawer) ──────────── */
 
-/** El caso de Treatment Plan: estado del grupo, el caso con su estado, las visitas con su turno y los casos históricos
+/** El caso de Treatment Plan: decisión del caso, el caso con su estado, las visitas con su turno y los casos históricos
     (las alternativas descartadas del grupo). Sin `visitas`, sólo el caso: es lo que muestra el detalle de un problema. */
 export function ContenidoTratamiento({ t, visitas, completo }: { t?: Tratamiento; visitas?: boolean; completo?: boolean }) {
   const ir = useIr()
@@ -111,14 +111,14 @@ export function ContenidoTratamiento({ t, visitas, completo }: { t?: Tratamiento
       <EnlaceRegistro onClick={() => abrir(c.id)}>{c.nombre}</EnlaceRegistro>
     </Entrada>
   ))
-  /* El estado del grupo sólo cuando no es el del caso (una alternativa descartada de un grupo aceptado), y como texto:
+  /* La decisión del caso (la fecha) sólo cuando no repite el estado del grupo, y como texto:
      dos pills con lo mismo se leían repetidas. */
   const deGrupo = estadoGrupo(grupo)
   return (
     <div>
       <Entrada
         estado={pill(TONO_CASO[caso.estado], caso.estado)}
-        sub={`${caso.grupo} · Created ${caso.creado}${deGrupo !== caso.estado ? ` · Group status: ${deGrupo}` : ''}`}
+        sub={`${caso.grupo} · Created ${caso.creado}${deGrupo !== caso.estado ? ` · Case decision: ${deGrupo}` : ''}`}
       >
         <EnlaceRegistro onClick={() => abrir(caso.id)}>{caso.nombre}</EnlaceRegistro>
       </Entrada>
@@ -327,8 +327,8 @@ export function RegistroCompletoDrawer({ registro, contexto, onClose }: { regist
       <Drawer
         open onClose={onClose} size="lg" title={nombreDe(registro)} description={esProc ? 'Procedure · Read-only summary' : 'Problem · Read-only summary'}
         footer={<>
-          <Button variant="secondary" onClick={onClose}><X /> Close</Button>
-          <Button onClick={() => aviso.info('Editing is not available in this release.')}><Pencil /> Edit</Button>
+          <Button variant="secondary" onClick={onClose}>Close</Button>
+          <Button onClick={() => aviso.info('Editing is not available in this release.')}>Edit</Button>
         </>}
       >
         <div className="flex flex-col gap-6">

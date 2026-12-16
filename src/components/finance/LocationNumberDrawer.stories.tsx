@@ -5,7 +5,7 @@ import { Bloque, Lienzo, TablaPartes } from '@/design-system/kit'
 import { ASEGURADORAS } from '@/data/finanzas'
 
 const meta = {
-  title: 'Components/Finance/LocationNumberDrawer',
+  title: 'Modules/Finance/LocationNumberDrawer',
   component: LocationNumberDrawer,
   parameters: {
     layout: 'fullscreen',

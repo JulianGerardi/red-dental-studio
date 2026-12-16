@@ -25,9 +25,17 @@ npm run ds:tokenize      # pasa colores escritos a mano a su token
 
 ## Estructura del sidebar
 
+Desde el 2026-11-28 las secciones siguen a atlassian.design (ver la sección con esa fecha al final):
+
 - **Welcome**: qué es, cómo está ordenado y cómo probar un elemento.
-- **Foundations**: Colors, Typography, Radius and shadows. Todo calculado
-  leyendo `src/index.css`.
+- **Foundations**: Colors, Typography, Spacing and sizing, Radius and shadows, Interaction states e Icons.
+- **Components**: las piezas de `ui/`, por categoría (Actions, Forms and input, Navigation, Messaging, Overlays, Status
+  indicators, Text and data display). Antes estaban partidas entre *Elements* y *Components / UI*.
+- **Patterns**: Tables, Forms and drawers, Empty loading and error, Confirm and delete, Page structure.
+- **Content**: Writing guidelines.
+- **Modules**: las piezas de cada módulo (antes *Components / <módulo>*).
+- **Screens**: las rutas y sus partes (antes *Pages*).
+- **Resources**: Changelog (lee `CAMBIOS.md`) y Audit.
 - **El sitio** (`src/design-system/Sitio.tsx`): el design system se ve como
   un sitio de documentación con la estética de primer.style, no como
   Storybook. `.storybook/manager.ts` oculta el menú, la barra de herramientas
@@ -243,6 +251,23 @@ npm run ds:tokenize      # pasa colores escritos a mano a su token
     (`pageSizeOptions`), `reorder` (manija para
     reordenar arrastrando o con ↑ ↓; Insurance), filas clickeables con teclado
     (Billing) y filas que crecen si una celda tiene dos líneas.
+    **Anchos (2026-12-02):** como una tabla HTML, cada columna mide lo de su
+    contenido más largo y lo que sobra se reparte igual entre los huecos que
+    separan las columnas (mitad de cada lado), así el espacio entre contenidos
+    es el mismo aunque una columna esté alineada a la derecha (Locations,
+    2026-12-03). Si falta lugar, cada columna baja hasta su contenido y sólo se
+    achica la que no tiene `width`, hasta 160 px; una columna arrastrada a mano
+    queda fija. Rige para todas las tablas de la app, con
+    `lib/columnasParejas.ts`: `DataTable` y Ledger (`useContenidoColumnas`;
+    en Ledger, si falta lugar, cede cada columna en proporción a lo que le sobra
+    sobre su encabezado) y las tablas armadas con CSS grid (`useGridParejo`:
+    filas con `data-fila-pareja` y plantilla `grid-cols-[var(--cols,…)]`; hoy
+    Fee schedules, Compare fees, Predeterminations, Payment table, historial de
+    consentimientos, ROS/Physical y Execution history). Quedan fuera las tablas
+    de formulario, donde el campo llena la celda (Ranges, Deductibles, Benefits,
+    Coordination, Fee by location, Location numbers), Exceptions (texto que
+    baja de renglón) y las `<table>` nativas (Treatment plan, Estimate, detalle
+    del Ledger), que el navegador ya reparte por contenido.
     **Estados:** `loading` (filas grises con la forma de las columnas),
     `error` (motivo + *Try again*), `disabled` (toda la tabla de sólo lectura, al
     60%) e `isRowDisabled` (filas atenuadas, sin casilla ni menú; *seleccionar
@@ -1344,3 +1369,315 @@ Documenta lo publicado en el PR #160 (documentación en el PR #164). Decisiones 
 3. **Tables (DataTable) → Pattern for every table**: *Link* aclara que en Settings el nombre es texto (`PersonCell` sin
    `to` dibuja texto) y suma la fila *Row actions*: ícono a la izquierda, nombre corto, *Edit* primero.
 4. **Drawer** y **Tabs**: dejan de citar el drawer de Edit Patient con pestañas.
+
+## Auditoría de consistencia y estructura como Atlassian (2026-11-28)
+
+Pedido de Julián: revisar toda la app (diseño, colores, estados, tablas), documentar lo que faltaba desde el 2026-11-18 y
+ordenar el Storybook "como Atlassian Design System". Sin historia de Jira para la auditoría ni la estructura (es diseño);
+las piezas documentadas citan las suyas.
+
+**Estructura** (`.storybook/preview.tsx`, `Sitio.tsx` › `SECCIONES`, `buscar.ts` › `Seccion`): siete secciones arriba
+—Foundations, Components, Patterns, Content, Modules, Screens, Resources— y Builder. Los títulos de 236 stories cambiaron
+(`Elements/X` y `Components/UI/X` → `Components/<Categoría>/X`; `Components/<Módulo>/X` → `Modules/<Módulo>/X`; `Pages` →
+`Screens`; `Audit/X` → `Resources/Audit/X`) y los ids que los citaban se reescribieron (Tables, stories clínicas,
+CLAUDE.md). Las portadas nuevas (`portadas/*.mdx`) salen solas del índice.
+
+**Páginas nuevas de guía** (`src/design-system/guias/`, con `guia.tsx`: `Reglas`, `SiNo` —el par Do / Don't—, `Valores` y
+`Vivo`, todo con piezas reales):
+
+| Página | Qué dice |
+|---|---|
+| *Foundations / Spacing and sizing* | 28 / 32 / 36 por nivel (card, página, formulario), campos de 36, padding de página y cards, las dos densidades de tabla |
+| *Foundations / Interaction states* | hover `surface-muted`, presionado `line`, foco `outline-2 offset-2 dash-blue`, deshabilitado `opacity-40`, `SELECCIONADO` / `TARJETA_SELECCIONADA`, error en el campo, loading en el botón |
+| *Patterns / Tables* | DataTable, Name, alineación, pill md en celdas, ⋮ al final, pie único, sin reflow |
+| *Patterns / Forms and drawers* | cuándo drawer con pasos, pestañas o ConfirmDialog; campos de a dos; error en el campo |
+| *Patterns / Empty, loading and error* | EmptyState, Alert, Toast, loading, Show more |
+| *Patterns / Confirm and delete* | Undo en el toast, ConfirmDialog con la pregunta y el verbo, tacho rojo |
+| *Patterns / Page structure* | rastro = H1, cards, contadores, listas largas |
+| *Content / Writing guidelines* | voz, sentence case, cada tipo de texto |
+| *Resources / Changelog* | lee `CAMBIOS.md` con `?raw`, por mes |
+
+**Páginas de piezas nuevas** (lo que estaba en `exentos.json` "hasta documentar la tanda" y las 53 funciones sin story):
+*Modules / Clinical / Lab order, Prescription and Referral* (RegistrosPanel, las tres fichas, FichaClinica, Teeth &
+surface, Adjuntos, Credenciales, New laboratory, New provider), *Patient summary* (tabla, nota, firma y addendum, la hoja de
+una tarea), *Periodontal and conditions* (PeriodontalExam, NewConditionDrawer, ProcedureEstimate), *End encounter*;
+*Modules / Dashboard / Waiting room and task menu* (WaitingRoomList, MenuTarea, Cancel y No show); *Modules / Ledger /
+Ledger drawers parts* (AccionesLedger, ShellLedger, SeccionLedger, CampoFecha, ApplyToSelect, PillTipo); *Modules /
+Settings / List and editor* (ListaEditor, BillingHeader, AssignmentsTab, RoleCard, PermissionsPicker, RoleDrawer);
+*Components / Forms and input / DateNav* y *SearchInput*; *Components / Text and data display / StatCard*; *Components /
+Overlays / DocumentViewer* (con DocumentSheet y DocumentHtml). Suman historias: *Tabs → TabLinks*, *Chips → ChipMas*,
+*Tables → PieTabla*, *SearchPicker → Disabled*, *Settings primitives → Disabled*, *LedgerAllocationTable → Loading*.
+*Screens* suma Clinical note, Roles, New role, Role detail y Preferences (las cuatro rutas que faltaban). *LabOrderPanel*
+deja de describir la barra vieja (View history, New prescription).
+
+`ds:check` en verde: 637 de 637 funciones, 120 de 120 componentes con sus estados, 51 de 51 rutas. Las piezas internas que
+no se exportan quedan en `exentos.json` con la página donde se ven.
+
+**Auditoría** (código y medición con Playwright de 29 pantallas a 1512 px). Se corrigió, sin cambiar el tono de ninguna
+pieza (regla de *Todo sale del design system*):
+
+1. **Deshabilitado:** convivían `opacity-30/35/40/50/70`; queda `opacity-40` (el de `Button`) en controles, menús,
+   switch, filtros, fecha, tablas inactivas y tareas.
+2. **Foco:** sale `outline-dash-ring`, `ring-2` y `ring-ring` (Billing, New condition); todo `outline-2 offset-2 dash-blue`.
+3. **Sombra:** `shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]` escrita 28 veces en 27 archivos pasa a `shadow-xs` (mismo valor).
+4. **Alturas:** los controles de 40 px (URL de radiografías, Load more de New procedure, Clinical Mode del menú del
+   paciente) pasan a 36.
+5. **Tablas chicas:** encabezados de 28, 32 y 36 px → `TABLA_MINI_ENCABEZADO` / `TABLA_MINI_FILA` (36, px-3, 12px) en Apply
+   credit, el detalle de visitas, el popover del paciente y el resumen del diente. El Ledger usa el encabezado de 44 y el
+   px-4 de DataTable.
+6. **Pills en tablas:** md en las celdas (Ledger, Billing, Problem list, historial de Account); sm en cards y listas.
+7. **Casillas:** las tres nativas (Apply credit, Account) pasan a `ui/checkbox`; `OptionCheckbox` marca lo elegido con
+   `TARJETA_SELECCIONADA` (antes borde azul, que la regla de *Seleccionado* ya había retirado).
+8. **Botón tonal (nuevo, a aprobar):** `Button variant="tonal"` (`info-bg`, texto azul, hover `info-strong-bg`) reemplaza
+   cinco botones celestes armados a mano (Clinical Mode del menú del paciente, Apply credit del Ledger y su detalle,
+   Generate narrative).
+9. **Hex con el mismo valor que un token** pasan al token (barras de consentimientos, planes y signos vitales): se ven
+   igual en claro y siguen el modo oscuro.
+10. **Código muerto:** se borran `clinical/panels.tsx` (cinco paneles viejos) y `RecordRow`, que seguían con los tokens de
+    shadcn y el Storybook mostraba como vigentes.
+
+**Propuestas, no aplicadas (cambian el color de una pieza):** la barra de progreso de Treatments (`#ef4444` / `#28c563`
+→ `dash-bad-fg` / `green`), el rojo de *Discarded* en radiografías (`#d20319` → `dash-bad-fg`), los dos colores de
+empresa del horario de un empleado (no hay token; habría que sumar dos), el celeste del rango y los días de otro mes del
+date picker (`accent` / `muted-foreground` de shadcn → `dash-count-bg` / `ink-faint`), las flechas del date picker al
+50 % hasta el hover, y el fondo de las cards de Settings (`accent` → `brand-tint`).
+
+## Storybook al día: Do and don't en todas las guías, piezas sin uso y textos viejos (2026-11-29)
+
+Julián: "hay cosas desactualizadas … fijate que el do y don't en algunos está y en otros no". Sin historia de Jira.
+
+1. **Do and don't, como la pestaña Usage de atlassian.design.** Las 50 páginas de *Components* lo muestran en
+   *Guidelines* (primera sección, y un atajo en Overview): `src/design-system/guias/usos.tsx` (`USOS`, clave = título de
+   la página) con piezas reales. *Foundations* lo suma en Colors, Typography (más la escala: 20/600, 15/700, 14/700, 13,
+   12, 11) y Radius and shadows; *Patterns* y *Content* ya lo tenían. Las piezas de *Modules* y *Screens* siguen las reglas
+   de su componente y de los patrones (Atlassian tampoco lo pone en piezas de producto). Welcome suma *Usalo bien*.
+2. **Piezas sin uso marcadas.** DocsPage muestra *Not used in the app* cuando la pieza (o todo lo que exporta su archivo)
+   está en `coverage.json › sinUso`, la misma lista de `ds:check`. Se borró `settings/RoleDrawer` (los roles se editan
+   en su página desde el #206) y *Assignments* aclara que la columna vieja pasó a la pestaña del editor (#213).
+3. **Textos y ejemplos viejos corregidos:** nombres de secciones (121 menciones de *Elements / …*, *Components / UI / …*,
+   *Pages / Parts …* en descripciones y comentarios), FilterMenu md = 32 px, Cards (hover gris, elegida
+   `TARJETA_SELECCIONADA`, sin anillo azul; suma *Card with a color bar* y la lista *Cards in the app* deja StatCard viejo
+   y PendingTaskCard por StatCard de `ui/` y TaskRow), filas sin leer de Notifications sin celeste, foco `dash-blue` en
+   InfoTip, Billing y Confibot, la selección del Dashboard y de Location hours, ViewFiltersPanel, Add relationship y
+   Treatment plan picker. *Appointment popover* no abría (dos routers).
+4. **Código alineado a la regla de Seleccionado** (lo que la auditoría del 28 no vio): Add relationship (persona elegida y
+   dirección), Roles por locación, New hours (días en azul pleno, alcance con `TARJETA_SELECCIONADA`) y la opción elegida de
+   Treatment plan dejan el borde azul. Foco `outline-dash-ring` → `dash-blue` en InfoTip, Patient in session y Confibot.
+5. **Verificación:** las 264 páginas de docs abiertas en el Storybook compilado con Playwright: ninguna con error (la de
+   EstimateDetails muestra a propósito el texto de su estado de error).
+
+## Regla corregida de breadcrumb y título (2026-11-30)
+
+Lo publicado en #252, en el Storybook:
+
+- **Modules / Settings / List and editor:** la descripción y *Parts* dicen que `PanelLista` no lleva título visible
+  (`titulo` queda como nombre accesible). Suma **Specs** (`SpecsMedidas`: panel, ítem y encabezado del editor), que le
+  faltaba para tener la estructura de Buttons.
+- **Patterns / Page structure:** las reglas del encabezado suman la pantalla de configuración única (Account), lista y
+  editor (rastro y H1 en la sección, el ítem en el editor, panel sin título) y la primera pestaña *Information*.
+- **Screens / Settings employee detail** ya muestra la pestaña *Information* (lee la pantalla real).
+
+## Vitals: página nueva en Modules / Clinical (2026-11-30, CON-2806, CON-3188, CON-1576)
+
+Documenta lo publicado en #248, #249 y #251 (clinical-mode.md, Vitals). Una sola página, *Modules / Clinical / Vitals*
+(`VitalsPanel.stories.tsx`), reemplaza a *VitalsPanel* y *VitalsPanel parts*, que mostraban el Save atado a la nota y el
+stepper viejo.
+
+- **Playground**: el examen vacío como red.dev. **Filled**, **BMI calculated** (180 lb, 5'9" → 26.58 Overweight), **With
+  validation errors** (Heart rate 300, letras en Temperature), **Vital measures open** y **from the button** (la tabla con
+  `Showing 1 to 10 of 14 results`).
+- **Parts**: card (`TarjetaVital`), pill, switches de Anthropometry, medidor (`Medidor`), lectura (`Lectura`), campo
+  (`CampoVitalInput`), pie del rango y Vital measures (`VitalMeasuresFlotante`).
+- **States**: medidor vacío / ok / warn / bad, dos arcos y BMI de sólo lectura; campo vacío, con valor, en el mínimo (−
+  apagado), con error y con rótulo; card con y sin categoría; el valor de la tabla (`Valor`) con triángulo o raya.
+- **Specs** (leídos de lo dibujado): campo 36 px, botones de paso 28 px, card con padding 16 y radio 8, pie con línea
+  `line`, switch `ui/tabs` sm.
+- `Lectura`, `TarjetaVital` y `Valor` pasan a exportarse para documentarlos; la app no cambia.
+
+## Icons: el cuadrado celeste como regla (2026-11-30)
+
+Julián: los íconos sueltos de los bloques clínicos del Patient Dashboard no seguían ninguna regla; se aplicó la de "cuando
+tenemos íconos" (PR #256) y se pidió documentarlo. Sin historia de Jira (regla visual).
+
+- **Página nueva *Foundations / Icons*** (`guias/Icons.stories.tsx`): los dos tipos de ícono —el que nombra, en
+  `CAJA_ICONO` (36 / 32 / 20 px), y el que hace, `ICONO_SUELTO` / `ICONO_TACHO`—, cuatro reglas, dos Do / Don't (ícono
+  suelto en negro; cuadrado del color del estado) y *En la app* con las cards clínicas y los contadores de Clinical Mode
+  (uno elegido) con el mismo marcado que la app.
+- ***Screens / Parts / Patient Overview***: *Parts* nombra el cuadrado en *Clinical cards*; *Specs* suma la medida de la
+  card (48 px, `CAJA_ICONO size-8`, `px-4 py-2`) y `ICONO_CATEGORIA`.
+- Regla transversal en `design-reference/figma/README.md` (ficha del turno, punto 6); detalle en `patient-dashboard.md` y
+  `clinical-mode.md` (2026-11-30).
+
+## Saludo en dos renglones y colapsar desde el logo (2026-11-30, CON-2933)
+
+Lo publicado en el PR #264 (dashboard.md y header-sidebar.md, 2026-11-30), documentado junto con el arreglo de
+alineación del Topbar en pantallas anchas.
+
+- ***Modules / Layout / Greeting*** rehecha: sin la animación ni los emoji. *Playground* elige el día; *Parts* con el
+  cuadrado (`CAJA_ICONO` + `Calendar`), el saludo y la fecha; *States* con el de siempre y la fecha más larga; *Specs*
+  mide el cuadrado (32 × 32, ícono de 16) y los dos textos (14 Medium `ink`, 13 Regular `ink-muted`) del saludo dibujado.
+- ***Components / Navigation / Navigation***: el logo es el botón de colapsar. *Parts* deja la fila *Toggle* (era el
+  botón del Topbar) y la explica en *Logo*; *States* suma *Hover on the logo* expandido y colapsado; *Specs* mide el
+  botón del logo y suma su hover (blanco 15%) a *Colors*. La descripción explica la alineación del logo con los ítems.
+- ***Foundations / Icons***: el saludo del Topbar suma al uso de 32 px. ***Modules / Layout / Sidebar*** pasa `onToggle`, como la app. ***Date picker***: el ícono del modo *toolbar* es el
+  `Calendar` lineal (decía emoji).
+- **Alineación del Topbar:** el `<header>` lleva el mismo `sm:pr-6` que `<main>` y su contenido `md:px-6`, como la página.
+  Antes, desde ~1480px (cuando entra el ancho máximo) el saludo quedaba 12px a la derecha del título; ahora el cuadrado
+  y el título caen en el mismo borde, y el perfil en el borde derecho del contenido, en todos los anchos.
+
+## Recent patients: página propia en Modules / Patients (2026-11-30)
+
+Julián pidió documentar la card de Recent Patients (después de #269, 4 cards fijas). Sin historia de Jira propia: el
+módulo sólo tiene CON-2858 (Add Guardian) y los epics generales.
+
+- **El panel pasa a componente**, `patients/RecentPatientsPanel` (antes estaba escrito dentro de `pages/Patients.tsx`):
+  el mismo marcado, su buscador y `LIMITE_RECIENTES` (4). Así la página del Storybook dibuja el de la app, no una copia.
+- ***Modules / Patients / Recent patients*** con la estructura de Buttons: *Playground* (cuántos pacientes, el tope,
+  con o sin inactivos); *Parts* (Panel y Globo, Search, Card, Name, Status, Actions, Show more); *States* del panel
+  (Default, Show more abierto, pocos pacientes, vacío) y de la card (Active, Inactive, hover en el nombre, nombre y mail
+  largos, ⋮ abierto); *Specs* leídos de la pieza dibujada (panel 336 px; card 312 × 59, padding 10, radio 8; nombre
+  13 Semibold `dash-blue`; mail 11 Regular `ink-muted`) y colores.
+- Se borra `PatientCard.stories.tsx` (dos stories sueltas, Active e Inactive): la card vive en esta página.
+  `PatientCard` suma `menuAbierto`, sólo para la story del ⋮ abierto (como `RowActionsMenu.abierto`).
+- *Components / Cards* dibuja `PatientCard` directo y apunta a la página nueva; *Show more* corrige el límite de Recent
+  patients (4 fijas, `alPie`; decía "medido, llenarAlto").
+
+## Storybook al día con #256 a #306 (2026-12-01)
+
+Julián: "subí todo lo nuevo a storybook y actualizá todo en figma". Se documentó lo publicado desde la última tanda (#255,
+Vitals) hasta #306. `ds:check` estaba en rojo en `main` (15 funciones sin story, 6 componentes con estados sin mostrar):
+queda en verde (659 de 659 funciones, 121 de 121 componentes con estados).
+
+- **Páginas nuevas, con la estructura de Buttons** (Playground, Parts, States, Specs):
+  - *Foundations / Motion* (`guias/Motion.stories.tsx`): los cinco tokens de duración y `ease-fluido` (cada barra corre al
+    tocarla), las piezas de `lib/movimiento` e `index.css` (`Deslizador`, `CapaActiva`, `ResalteDeMenu`, `NumeroAnimado`,
+    `useSalida`, `useEntrantes`, `revelar`, `anillo`, `degradado-ia`), feedback de estado vivo (casilla, switch, stepper,
+    chispas), reglas (qué no se anima, reducir movimiento) y Do / Don't. Suma *Motion* al orden de Foundations.
+  - *Components / Text and data display / Date* (`ui/fecha`, #284).
+  - *Modules / Clinical / Encounter button* (`BotonEncuentro` + `MotivoSinEncuentro`, #277): los cuatro estados de red.dev,
+    los menús, el ancho completo de la ficha y el tooltip del control apagado sin encuentro.
+  - *Modules / Clinical / Radiographic*: reemplaza a *RadiographyViewer* y *RadiographyViewer parts* (se borra
+    `RadiographyViewer.parts.stories.tsx`). Visor en iframe con el estado del encuentro como control; partes (card del estudio,
+    `ListaEstudios`, `EscenaPlaca`, `PinRx`, `TiraPlacas`, `FilaHallazgo`, `AreaRadiografia`) y sus estados.
+- **Rehechas con la estructura de Buttons:** *RowActionsMenu* (las botoneras por entidad y estado de #303: Playground por
+  entidad, bloques, ítem bloqueado, vacío, grupos y la tabla de `bloqueDe` leída del código), *ExamPanelHeader* (No finding y
+  Review Exam con los motivos de red.dev, #280), *ScopeIcon* (iconografía dental de #284, exporta `Cuadrante`),
+  *LinkExistingPerson* (`PersonSearchField`, #288) y *PendingDocuments* (pestañas por urgencia, `CAJA_ICONO`, fechas en
+  columna, `enCaja`; #254, #258, #294).
+- **Actualizadas:** *Dashboard rows* (hora en `CAJA_ICONO`, `ClinicalBadge`, ⋮ que no pisa el botón, tercer renglón debajo de
+  320 px; #297, #298, #300, #305), *Tables* (⋮ fijo cuando la tabla no entra, `hideOnTablet`; #305) y *Patterns / Tables*
+  (el Filter a la izquierda con el buscador, con Do / Don't; #306), *Foundations / Icons* (un dato con ícono:
+  `ICONO_DATO` / `ROTULO_DATO`, #289, #292), *Alert* (aparece quieto, #304; con acción, #295), *Counts* (`Globo punto`,
+  #257), *Patient menu* (Encounter de red.dev, hover de Clinical Mode con `degradado-ia`), *Confibot* (fuera del menú
+  lateral, #291), *ClinicalBadge* (también en los turnos), *ProcedureRow*, *DatosHallazgo* (`CuadradoArea`, `FilaDato`),
+  *SearchPicker* (`TARJETA_SELECCIONADA`), *Patterns / Forms and drawers* (cards adentro de un drawer y su cierre animado),
+  *TreatmentPlanSection parts* (el ⋮ del caso con `ItemsCaso`, ahora exportado).
+- **Estados que faltaban:** *ClinicalTopBar* (Completed, apagado), *RadiographyPanel* (Add Exam apagado sin encuentro),
+  *AppointmentCard* (sin acciones, sin ⋮). `ConMotivo` (ExamPanelHeader) y `Cuadrante` (ScopeIcons) pasan a exportarse sólo
+  para documentarlos.
+- **Verificación:** las 26 páginas tocadas abiertas en el Storybook con Playwright: ninguna con error.
+
+## El Filter, siempre a la izquierda (2026-12-01)
+
+Julián: "documentá en Storybook" la regla de #306 (el Filter a la izquierda con el buscador; ver
+`design-reference/figma/README.md`). *Patterns / Tables* ya la tenía con su Do / Don't (#308); faltaba en las piezas:
+
+- *Components / Forms and input / Filter*: la descripción suma **Dónde va** y el Playground el control `align`
+  (start / end, para qué lado abre el menú). *Specs* suma **Placement** con las tres barras de la app armadas con las piezas
+  reales: con buscador (Settings: campo, Search y Filter; la acción en la otra punta), sin buscador (Records, `toolbarStart`)
+  y con fecha (Scheduling: Filter y después `DateNav`; Day / Week / Month en la otra punta), más las excepciones (encabezado
+  de card con `align="end"`, buscador de ancho completo de un drawer).
+- *Modules / Scheduling / ViewFiltersPanel*: la descripción decía "botón *View*, alineado a su borde derecho" y *In the
+  toolbar* mostraba Day / Week / Month con el botón a la derecha. Ahora es la barra de `pages/Scheduling.tsx` (Filter y
+  `DateNav` a la izquierda, `Tabs` y `StatusLegend` en la otra punta), el panel se alinea al borde izquierdo y el `play`
+  busca *Filter calendar* (buscaba *View*, que ya no existe). *Specs › Behavior* suma la regla.
+- Figma: *Screens & Flows* ya se recapturó con `3b900b3` (el merge de #306) en #308; nada que cambiar.
+
+## Celular de #307 (2026-12-02)
+
+Julián: "documentá #307 en Storybook y Figma". De #307 quedan dos cambios: la parte de las tablas como lista la revirtió
+#311.
+
+- *Modules / Clinical / DentalAssessmentExam* pasa a la estructura de Buttons (Playground, Parts, States y Specs, cada
+  estado en su iframe). *States* muestra la cabecera del Dental chart en Phone / Tablet / Desktop con `Dispositivos`: debajo
+  de 640 px va en dos renglones (título y ayuda arriba, los íconos de vista abajo); *Specs* trae la regla.
+- *Screens / Parts / Login* pasa a cubrir Login y Forgot password con la misma estructura: el panel de color sólo desde
+  1024 px (Forgot password lo tenía siempre). Playground con la pantalla en *Controls*, States con las dos en cada
+  dispositivo y Specs con anchos y tokens. Los tres widgets del panel siguen como historias.
+- *Tables*: en celular la tabla scrollea de costado con el ⋮ fijo; no se arma como lista (#307 → #311).
+- Figma: nada que cambiar. *Screens & Flows* documenta escritorio (1512 px) y los dos cambios son de celular y tablet; en el
+  Design System no hay componente afectado.
+
+## Switches en dos formas y tablas en el celular (2026-12-02)
+
+Julián: "documentá en Storybook" lo de #310 (switches; regla en `design-reference/figma/README.md`, "Switches") y #311
+(las tablas vuelven al scroll de costado en el celular).
+
+- *Components / Forms and input / Switch*: pasa a la estructura de Buttons. La descripción suma **Dónde va** (formulario:
+  rótulo arriba y Yes / No; el resto: rótulo a la izquierda o switch al borde de la fila, sin Yes / No; tabla: columna al
+  final). Playground con el control `forma` (form / inline / row); Parts, States (Off, On, Disabled, Invalid) y Specs con
+  **Placement** (las tres formas con `Toggle`), el Don't de "[switch] Yes Is clinical practitioner" y las medidas leídas.
+  Se van las stories sueltas Default e Invalid (Invalid queda en States).
+- *Modules / Settings / Card and Toggle*: Playground con `inline`; Parts, States (forma de formulario e inline) y Specs con
+  Placement y `SpecsMedidas`.
+- *Patterns / Tables*: la regla del celular decía "la primera columna queda fija"; lo fijo es el ⋮. Suma la regla del
+  switch en tablas, la sección **En el celular** (la tabla estándar a 340 px, en vivo) y un Do / Don't (scroll de costado
+  vs. lista de #307).
+
+## Botoneras ⋮: las stories que quedaban con los menús viejos (2026-12-02, #303)
+
+*RowActionsMenu* y *Dashboard rows* ya se rehicieron en #308. Quedaban páginas que mostraban o probaban los menús de antes
+de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
+
+- *Modules / Clinical / Dental / FindingActionsMenu*: rehecha con la botonera de Condition (`accionesCondicion`):
+  Playground con estado, *Completed procedure* y *Without encounter*; Parts por bloque; States y una story por cada uno
+  (Open, Monitoring, In treatment, Treated blocked con el tooltip, Closed, Disabled without encounter); Specs con los bloques y el
+  rojo sólo en Delete. Se fueron *View full record*, "Mark As" y *Start Treatment*.
+- *Modules / Clinical / ExamLayout*: sale *Finding record open* (abría *View full record* desde el ⋮, que ya no existe) y
+  su bloque de Specs; entra *Finding menu open*. La descripción dice que el registro completo se abre desde View Problem
+  List.
+- *Modules / Settings / HoursAppointmentsDialog*: *Edit │ No-show · Cancel*; los `play` buscaban *Mark as No Show* y
+  *Cancel appointment*.
+- *Modules / Clinical / LabOrderPanel*: el ⋮ es la botonera de Lab order (Edit │ Request… │ Reject · Cancel │ Delete);
+  *Row menu* y *Canceled* buscaban *Cancel order* en una fila de James Cartes, que ya no existen: abren la primera orden
+  de Olivos Laboratory (Pending) y *Canceled* confirma antes del aviso. Sale *No results* (el panel ya no tiene buscador)
+  y *Filter* busca *Filter lab orders*; el pie filtrado dice "Showing 1 to 2 of 2 results" (sin "filtered from").
+- *Problem list* (`RowMenu` esperaba *Start monitoring*), *End encounter* (el ⋮ sin encabezados), *TreatmentPlanSection*
+  (sin *Generate consent*) y *Waiting room* (el ⋮ de tarea empieza en *Edit*, ya no *Options*): textos y `play` al día.
+- `play` rotos de antes, encontrados al recorrer estas páginas: *ExamLayout* (*View Problem List* con mayúsculas; la fila
+  abierta ya no dice *View full record*, se espera *Source exam*), *TreatmentPlanSection* (*Rows selected*: la casilla es
+  `role="checkbox"`), *TreatmentPlanSection parts* (*Case view collapsed*: "Total amount" sin dos puntos) y *RecordDetail*
+  (*More open*: la fecha va como 05/04/2026). Queda uno: *TreatmentPlanSection › Move dialog with error* (New alternative
+  case ahora crea el caso directo y pide filas marcadas y encuentro en curso; el diálogo de mover ya no muestra el error).
+- **Ítem gris con tooltip (`ItemBloqueado`), corregido en la app:** con el mouse encima el ícono se pintaba negro (el
+  `focus:**:` del ítem le daba color a los trazos, que usan `currentColor`), el resalte animado (`ResalteDeMenu`) se
+  posaba sobre él y, como el `TooltipTrigger` le cambia el `data-slot`, perdía el espaciado y la letra de los demás ítems.
+  Ahora queda gris entero, sin fondo al pasar y alineado (*FindingActionsMenu › Treated blocked*).
+
+## Permisos: Patterns / Permissions y los estados con motivo (2026-12-09, CON-4218, CON-4131, #366)
+
+- **Patterns / Permissions** (`guias/PatternPermissions.stories.tsx`): la regla de `README.md`, "Regla: permisos", como
+  página de guía. Reglas (sin dato se permite, apagado y nunca escondido, el motivo es la frase del backend, aviso
+  arriba en una ficha o pantalla, nada de avisos mientras carga, el ⋮ pide al abrirse, el contexto también apaga), las
+  seis variantes de la guía con dónde están y con qué pieza, ejemplos vivos (New referral, Export CSV, Add Procedure,
+  los dos switches de Settings › Ledger, el ⋮ que carga, los tres avisos y Save apagado), la tabla de Locations del
+  mock para probarlo y dos Do / Don't.
+- *Components / Actions / Buttons*: `motivo` en Controls y la columna *Disabled with reason* en States.
+- *Components / Forms and input / Switch*: fila *Disabled with reason* en States (sin permiso y tipo del sistema).
+- *Components / Actions / RowActionsMenu*: entidad *Referral (no permission)*, la muestra *Without permission* en States,
+  la parte *Loading permissions* y la story *Loading permissions* (`cargar` que no resuelve y un `play` que toca el ⋮,
+  para ver el spinner). Con esto `ds:check` deja de marcar `row-actions-menu.tsx: loading`.
+- *Components / Overlays / Tooltip*: story *Disabled with reason* con `ConMotivo`, la pieza que comparten Button, Switch
+  y Save.
+- Lo mismo en cada módulo y pantalla que tocó el #366, para que el estado sin permiso se vea donde se usa (2026-12-09):
+  `src/design-system/sede.tsx` (`EnSede`) monta una story en otra Location y vuelve a Abril al salir; como los permisos son
+  globales, esas stories van en su propio iframe (`inline: false`). *Modules / Clinical / Lab order, Prescription and Referral*:
+  story *Without permission* (Riverside Care: New apagado, ⋮ que carga y apaga, New referral con *Access denied*, Pending con
+  *Update permission denied*) y los dos avisos nuevos en States. *Modules / Clinical / ExamLayout*: *Without permission*
+  (Add Procedure apagado). *Modules / Dashboard / Waiting room and task menu*: *Task menu · without permission*. *Modules /
+  Patients / Form layout*: *Footer · Save disabled with reason*. *Components / Text and data display / Tables*: bloque
+  *Loading row permissions* en States (`rowActionsLoad`) y la fila *Row actions* de Specs. *Modules / Ledger / Ledger drawers
+  parts*: *Title actions · without permission*. *Screens / Parts / Billing*: *Export CSV · without permission*. *Modules /
+  Layout / LocationSelector*: descripción (cambiar de Location vuelve a pedir los permisos). *Screens*: `pantallaEn(ruta, sede)`
+  y las variantes *PatientLedgerWithoutPermission*, *PatientLedgerPermissionsError* (fail closed), *BillingWithoutExport*,
+  *SettingsMyAccountReadOnly* y *SettingsLedgerOptionsWithoutPermission*.

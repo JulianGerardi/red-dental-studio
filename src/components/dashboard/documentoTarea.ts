@@ -19,13 +19,13 @@ export type Seccion =
 export type Documento = { titulo: string; paciente: string; secciones: Seccion[]; provider: string; firmado?: string; sinFirma?: boolean }
 
 const MESES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const largo = (d: Date) => `${MESES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
+export const largo = (d: Date) => `${MESES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
 
 const suma = (s: string) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0)
 const DIRECCIONES = ['Av Siempreviva 1237, 222, New York, 1232, NY, US', '742 Evergreen Ter, 5, Brooklyn, 11215, NY, US', '19 Hudson St, 12, Jersey City, 07302, NJ, US']
 
 /* Datos del paciente que no trae la tarea: los de la ficha de John Smith y, para el resto, unos fijos por nombre. */
-function paciente(nombre: string) {
+export function paciente(nombre: string) {
   const n = suma(nombre)
   const email = `${nombre.toLowerCase().replace(/\s+/g, '.')}@email.com`
   const direccion = DIRECCIONES[n % DIRECCIONES.length]!
@@ -37,12 +37,12 @@ function paciente(nombre: string) {
    de red.dev (dashboard.md, 2026-11-25). */
 const PEDIDOS: { trabajo: string; denticion: Denticion; piezas: [string, string[]][] }[] = [
   { trabajo: 'Stainless steel crowns for primary molars, mixed dentition.', denticion: 'Primary', piezas: [['A', ['O']], ['T', []], ['K', ['M', 'D']]] },
-  { trabajo: 'Porcelain-fused-to-metal crown, shade A2.', denticion: 'Permanent', piezas: [['14', ['O', 'MB']]] },
+  { trabajo: 'Porcelain-fused-to-metal crown, shade A2.', denticion: 'Permanent', piezas: [['14', ['O', 'B']]] },
   { trabajo: 'Zirconia bridge, three units, shade B1.', denticion: 'Permanent', piezas: [['19', []], ['20', ['O']], ['21', ['M', 'D']]] },
 ]
 /* FNV-1a: reparte mejor que la suma de caracteres entre ids parecidos. */
-const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
-function ordenLab(t: PendingTask) {
+export const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
+export function ordenLab(t: PendingTask) {
   const n = hash(t.id ?? t.person)
   /* Un id con el formato de red.dev (UUID), siempre el mismo para la misma tarea. */
   let x = n
@@ -52,7 +52,7 @@ function ordenLab(t: PendingTask) {
 }
 
 /* El mail del provider como en red.dev: inicial y apellido. */
-const mailProvider = (nombre: string) => {
+export const mailProvider = (nombre: string) => {
   const [primero = '', ...resto] = nombre.toLowerCase().split(/\s+/)
   return `${resto.length ? `${primero[0]}${resto.at(-1)}` : primero}@confidentally.com`
 }
@@ -318,4 +318,10 @@ export function abrirDocumento(doc: Documento, alFallar: () => void) {
   ventana.document.body.textContent = 'Preparing document, please wait...'
   const url = URL.createObjectURL(pdfDeDocumento(doc))
   setTimeout(() => { ventana.location.href = url }, 700)
+}
+
+/** Una hoja HTML (las plantillas de PDF de `src/pdfs`) en una pestaña nueva, como el documento que arma el backend. */
+export function abrirHoja(html: string, alFallar: () => void) {
+  const ventana = window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank')
+  if (!ventana) alFallar()
 }

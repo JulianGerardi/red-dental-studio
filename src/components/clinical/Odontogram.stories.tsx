@@ -4,7 +4,7 @@ import { makeMockExam } from '@/data/odontogram'
 import { Odontogram } from './Odontogram'
 
 const meta = {
-  title: 'Components/Clinical/Odontogram',
+  title: 'Modules/Clinical/Odontogram',
   component: Odontogram,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { exam: makeMockExam(), selected: [], onToggle: () => {}, onSurface: () => {} },

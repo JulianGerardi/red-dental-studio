@@ -635,3 +635,109 @@ las cards de la derecha (Today Appointments, Recent Patients) no cambian: van de
 
 Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ver `design-reference/figma/README.md`
 (*Tablas estandarizadas v2*, 2026-11-24).
+
+## Contadores de los paneles (2026-11-28)
+
+*Today appointments* y *Recent patients* llevan el globo azul de la campana, con tooltip ("N appointments today", "N
+recent patients") y oculto en cero. Regla y fuentes en dashboard.md (*Contadores: un solo globo, el de la
+campana*).
+
+## Recent Patients igual que Today Appointments: 4 cards fijas (2026-11-30)
+
+Julián: Recent Patients "tiene que quedar igual que Today Appointments, debe mostrar 4 cards iniciales", y después
+"se sale apenas de la tabla y no coincide de alto". Reemplaza lo del 2026-10-19 (`llenarAlto`, que a 1440 px dejaba
+3 cards y un hueco antes de "Show 7 more"):
+- Los dos paneles: `ShowMore enCaja` con `limit` 4, y `gap-2` entre cards (antes `gap-3`: con 4 + 4 la barra
+  pasaba 24 px el borde de la tabla; con 8 px entre cards cae exacta, 911 px contra 911 px a 1440×1000).
+- La barra toma como **mínimo** el alto medido de la tabla (`lg:min-h-[var(--alto-tabla)]`); Recent Patients lleva
+  `flex-1` y su "Show N more" va al pie (`alPie`), así absorbe cualquier diferencia de 1–2 px sin dejar el botón
+  flotando. Con una tabla corta (página 2) la barra mide lo suyo y no recorta ninguna card.
+
+## Recent patients como componente (2026-11-30)
+
+Para documentarlo en Storybook, el panel pasa de `pages/Patients.tsx` a `components/patients/RecentPatientsPanel`, sin
+cambios visibles: el mismo `Panel`, el buscador propio, 4 cards (`LIMITE_RECIENTES`) y "Show N more" al pie. La página
+le pasa los 10 recientes del store y `flex-1`. Página: *Modules / Patients / Recent patients* (design-system.md).
+
+
+## Today Appointments: el ⋮ como en red.dev (2026-12-02)
+
+Pedido de Julián ("fijate en red porque se te pasó"). En red.dev el ⋮ de cada turno de Today Appointments tiene dos
+opciones: **Edit patient** y **Edit appointment**, en ese orden.
+
+- `AppointmentCardCompacta` pasa a ese menú con `RowActionsItems`: *Edit patient* va a `/patients/:id/edit` (como Edit en
+  la tabla; el id sale de `slug(nombre)`) y *Edit appointment* abre el mismo modal que antes decía sólo "Edit".
+- Anomalía: red titula el menú *Appointment*; acá queda *Actions*, el título del ⋮ estándar (README, 2026-12-01).
+- En red cada opción se apaga con el mensaje de permiso si el usuario no puede editar; acá no hay permisos.
+
+## Today Appointments: Edit appointment primero (2026-12-02)
+
+Guía de botoneras de Julián (punto 2.15): la fila es una cita, así que **Edit appointment** va primero y **Edit patient**
+después, igual que en el Dashboard. Anomalía: red.dev los pone al revés (sección anterior); manda la guía.
+
+## Today Appointments y Recent patients: el ⋮ como en red.dev (2026-12-02, segunda vuelta)
+
+Julián: "fijate en today appointment cómo está en red la distribución cuando pongo en el elipsis, y fijate también
+recent patient". Eligió dejar los dos igual que red, por encima de la guía de botoneras (sección anterior).
+
+1. **Today Appointments:** *Edit patient* y después *Edit appointment*. Red titula el menú *Appointment* con una línea
+   abajo; acá, segunda indicación de Julián ("aplicar nuestra lógica de los elipsis, colores, hover"), queda el ⋮
+   estándar: título *Actions* sin línea, ítems de 13 px con ícono gris de 16 px y hover gris.
+2. **Recent patients:** *Overview* (va a la ficha) · *Edit patient* │ *Deactivate patient*, éste sólo con el paciente
+   Active (en un Inactive red muestra sólo Overview y Edit; no hay *Activate*). Desactivar pasa el paciente a Inactive en
+   la tabla y en la card, con toast y Undo (`setStatus` en `patientsStore`). *Overview* entra al bloque de acceso.
+3. Anomalías: la guía saca *View/Overview* de Patients y pone *Edit appointment* primero; acá manda red, por pedido de
+   Julián, pero el aspecto es el del ⋮ estándar. En red *Deactivate patient* va en rojo; acá en el color normal, como
+   dice la guía para *Deactivate* (el rojo queda para cerrar y borrar). Red usa
+   el lápiz en las dos opciones del turno; acá *Edit patient* lleva el ícono de persona.
+
+**A validar con usuarios:** si recepción busca *Deactivate* desde Recent patients o lo espera también en la tabla, que hoy
+sólo tiene *Edit*.
+
+## Today Appointments y Recent patients: vuelve la guía de botoneras (2026-12-02, tercera vuelta)
+
+Julián notó que el Dashboard tenía *Edit appointment* primero y Today Appointments al revés, y pidió revisar la *Guía de
+botoneras de acciones (menú ⋮)*. La guía lo resuelve (punto 2.15) y reemplaza a la segunda vuelta:
+
+1. **Today Appointments:** *Edit appointment* · *Edit patient*, igual que el Dashboard: la fila es una cita, su acción va
+   primero. Anomalía: red.dev los pone al revés.
+2. **Recent patients:** *Edit patient* │ *Deactivate patient* (sólo Active). Sale *Overview*: la guía dice que no existe
+   *View* (1.2) y el nombre ya lleva a la ficha. *Deactivate* no está en la guía (no hay sección de estados del
+   paciente); se queda porque viene de red, en el bloque Avanzar y en color normal. *Overview* deja de contar como acceso
+   en `ui/row-actions-menu`.
+3. **Mismo ícono para la misma acción (1.8):** *Edit patient* lleva `UserPen` en los tres menús (Recent patients tenía
+   el lápiz).
+
+## Feedback de Abril: la cuenta del portal y la tabla (2026-12-03)
+
+- **Edit Patient:** *Patient portal account · Linked* sube al encabezado, a la derecha del nombre y el estado (en el
+  celular, debajo). Antes ocupaba una franja verde entera debajo de General information. Sin cuenta, sigue la opción
+  *Create a patient portal account using this email address* en el formulario.
+- **Tabla de Patients:** el nombre más largo ("Sophia Johnson") salía cortado con "…" aunque había lugar. La medición de
+  columnas contaba desde las iniciales del avatar y no desde su borde; ahora cuenta el avatar entero (afecta a todas las
+  tablas con avatar).
+- *Today appointments · 11* sin tooltip; Edit Patient guarda con **Save**.
+
+## Celular: la card de cada paciente, más baja (2026-12-12)
+
+Ok de Julián. Entraban 3 pacientes por pantalla porque cada dato ocupaba un renglón. *Date of birth* y *Status* van
+lado a lado y *Email* abajo: cada card pasa de 207 a 159 px. Mismos datos y acciones. La regla es de la tabla
+(README, *Celular*, "Datos cortos de a dos") y también acomoda Insurance y Claims.
+
+
+## iPad apaisado: la barra baja y la tabla entra (2026-12-14)
+
+Sin historia de Jira: salió de la revisión de la pantalla a 1024–1180 px. La tabla necesitaba 816 px y al lado de la
+barra le quedaban 536 a 1024 y 692 a 1180: Status quedaba fuera de vista, detrás del ⋮ fijo.
+
+- **La barra va al lado desde `xl` (1280), no desde `lg` (1024).** Entre 1024 y 1279 la tabla ocupa todo el ancho con
+  sus cuatro columnas y los dos paneles van abajo, de a dos: lo mismo que ya pasaba en el iPad vertical. Ocultar
+  *Date of birth* no alcanzaba (sin ella la tabla pide 644 px: recién entra al lado desde 1132 de pantalla).
+- **Anchos como los de Employees:** *Date of birth* 160 → 120 y *Status* 140 → 100. Con eso la tabla entra al lado de
+  la barra desde 1280 (antes desbordaba 24 px hasta 1304) y a 768 deja de sobrar 8 px.
+- **Medido** a 768, 820, 1023, 1024, 1080, 1133, 1180, 1194, 1279, 1280, 1304, 1366, 1440 y 1920: 0 px de desborde.
+  Con *Large* y *Extra large* también, salvo a 1280 (10 y 76 px, scrollea en su caja) y a 820 con *Extra large* (12).
+- **A validar:** en un iPad apaisado *Today appointments* queda debajo de las diez filas, hay que bajar para verlo.
+- **Pendiente, no tocado:** el mismo corte en otras tablas. A 1024–1280 desbordan Insurance, Claims y el Ledger del
+  paciente, Billing, Billing › Claims y Employees: `hideOnTablet` mira el ancho de la pantalla (< 1024) y no el de la
+  tabla. Propuesta: que `ui/data-table` oculte las secundarias cuando la tabla no entra en su caja.

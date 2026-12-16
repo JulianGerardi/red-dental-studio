@@ -25,37 +25,35 @@ test('La fecha se lee "Feb 28, 2026"; elegir un día lo cambia y Today vuelve a 
   await expect(screen.getByRole('button', 'Today')).toHaveAttribute('aria-pressed', 'true')
 })
 
-/* Cada columna muestra unos pocos y "Show N more" abre el resto; el total va en el título (comparativa del 2026-11-19,
-   dashboard.md). Con ?day=busy quedan 12 turnos por llegar y 8 en la sala de espera. */
-test('Con muchos turnos cada columna lleva su total y Show more', async ({ app, screen }) => {
+/* Cada columna lleva su total en el título (comparativa del 2026-11-19, dashboard.md) y el resto queda con scroll
+   adentro, sin "Show N more" (dashboard.md, 2026-12-03). Con ?day=busy quedan 12 turnos por llegar. */
+test('Con muchos turnos cada columna lleva su total y scroll adentro', async ({ app, screen }) => {
   await app.open('/?day=busy')
-  await expect(screen.getByRole('heading', 'Appointments 12')).toBeVisible()
-  await expect(screen.getByRole('button', /^Check in/)).toHaveCount(6)
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
-
-  await screen.getByRole('button', 'Show 6 more').tap()
+  await expect(screen.getByRole('heading', 'To check in 12 appointments')).toBeVisible()
+  await expect(screen.getByRole('region', 'All appointments')).toBeVisible()
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(12)
+  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
 })
 
 /* Check in saca la cita de Appointments y la deja en Checked in de la Waiting room; Check out la saca de la sala
    (comparativa del 2026-11-19, CON-1670). */
 test('Check in pasa la cita a la Waiting room y Check out la saca', async ({ app, screen }) => {
   await app.open('/')
-  await expect(screen.getByRole('heading', 'Appointments 9')).toBeVisible()
-  await expect(screen.getByText('Checked in · 1')).toBeVisible()
-  await expect(screen.getByText('On hold · 2')).toBeVisible()
-  await expect(screen.getByText('Ready to check out · 5')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 9 appointments')).toBeVisible()
+  await expect(screen.getByText(/^Checked in\s*·\s*1 patients?$/)).toBeVisible()
+  await expect(screen.getByText(/^On hold\s*·\s*2 patients?$/)).toBeVisible()
+  await expect(screen.getByText(/^Ready to check out\s*·\s*5 patients?$/)).toBeVisible()
   /* La fila dibuja su versión angosta y la ancha; se ve una. */
   await expect(screen.getByText(/^Waiting · 12 min$/).first()).toBeVisible()
 
   await screen.getByRole('button', /^Check in/).first().tap()
-  await expect(screen.getByRole('heading', 'Appointments 8')).toBeVisible()
-  await expect(screen.getByRole('heading', 'Waiting room 9')).toBeVisible()
-  await expect(screen.getByText('Checked in · 2')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 8 appointments')).toBeVisible()
+  await expect(screen.getByRole('heading', 'Waiting room 9 patients in the waiting room')).toBeVisible()
+  await expect(screen.getByText(/^Checked in\s*·\s*2 patients?$/)).toBeVisible()
 
   await screen.getByRole('button', /^Check out/).first().tap()
-  await expect(screen.getByRole('heading', 'Waiting room 8')).toBeVisible()
-  await expect(screen.getByText('Ready to check out · 4')).toBeVisible()
+  await expect(screen.getByRole('heading', 'Waiting room 8 patients in the waiting room')).toBeVisible()
+  await expect(screen.getByText(/^Ready to check out\s*·\s*4 patients?$/)).toBeVisible()
 })
 
 /* Las salas cerradas dicen quién está ahora y quién sigue; sin turnos, No bookings y no Unavailable. */
@@ -69,22 +67,17 @@ test('Rooms: Now y Next en la sala cerrada y No bookings sin turnos', async ({ a
 })
 
 /* Pending task filtra por tipo con tabs, no con el embudo (Julián, 2026-10-29; antes el Filter que había reemplazado
-   esas mismas tabs, dashboard.md 2026-08-28). Mismo control que el Pending task del Patient Dashboard; acá sigue con
-   "Show N more" (sin cargarAlScroll, que es sólo del Patient Dashboard). */
+   esas mismas tabs, dashboard.md 2026-08-28). Como en el Patient Dashboard, va en una caja de alto fijo que scrollea
+   adentro, sin "Show N more" (dashboard.md, 2026-12-03). */
 test('Pending task: tabs por tipo acotan la lista', async ({ app, screen }) => {
   await app.open('/')
   await expect(screen.getByRole('tab', 'All (8)')).toBeVisible()
-  /* Appointments y Waiting room también llevan el suyo: tres en total. */
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
+  await expect(screen.getByRole('region', 'All pending tasks')).toBeVisible()
 
   await screen.getByRole('tab', /^Referrals/).tap()
   await expect(screen.getByText('Complete this task')).toHaveCount(2)
-  await expect(screen.getByText('Referrals · 2')).toBeVisible()
-  /* Las dos entran sin pasar el tope: Pending task se queda sin botón. */
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(2)
-
-  await screen.getByRole('tab', /^All/).tap()
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(3)
+  await expect(screen.getByText(/^Referrals\s*·\s*2 tasks?$/)).toBeVisible()
+  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
 })
 
 /* Cada acción del turno avisa lo suyo y el escudo de al lado de Today lleva a las preguntas frecuentes (dashboard.md,
@@ -108,7 +101,8 @@ test('Tocar una sala despliega su día sin filtrar la Waiting room', async ({ ap
   await salas.getByRole('button', /^Operatory 1/).tap()
   await expect(screen.getByRole('list', 'Operatory 1 today')).toBeVisible()
   await expect(screen.getByText('Complete')).toBeVisible()
-  await expect(screen.getByRole('button', /^Check out/)).toHaveCount(2)
+  /* La Waiting room muestra las 8 sin tope (dashboard.md, 2026-12-03): las 5 de Ready to check out llevan Check out. */
+  await expect(screen.getByRole('button', /^Check out/)).toHaveCount(5)
 
   await salas.getByRole('button', /^Operatory 1/).tap()
   await expect(screen.getByRole('list', 'Operatory 1 today')).toHaveCount(0)
@@ -120,8 +114,8 @@ test('La Waiting room se filtra por Visit stage', async ({ app, screen }) => {
   await screen.getByRole('button', /Filter waiting room/).tap()
   await screen.getByRole('menuitemcheckbox', /Ready to check out/).tap()
   await screen.getByRole('menuitemcheckbox', /Ready to check out/).press('Escape')
-  await expect(screen.getByRole('heading', 'Waiting room 5')).toBeVisible()
-  await expect(screen.getByText('On hold · 2')).toHaveCount(0)
+  await expect(screen.getByRole('heading', 'Waiting room 5 patients in the waiting room')).toBeVisible()
+  await expect(screen.getByText(/^On hold\s*·\s*2 patients?$/)).toHaveCount(0)
   await expect(screen.getByRole('button', /^Check out/)).toHaveCount(5)
 })
 
@@ -132,40 +126,42 @@ test('Appointments se filtra por Provider y Room combinados', async ({ app, scre
   await screen.getByRole('menuitemcheckbox', /Dr\. Elena Martinez/).tap()
   await screen.getByRole('menuitemcheckbox', /Operatory 2/).tap()
   await screen.getByRole('menuitemcheckbox', /Operatory 2/).press('Escape')
-  await expect(screen.getByRole('heading', 'Appointments 2')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 2 appointments')).toBeVisible()
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(2)
 })
 
-/* El kebab de una cita Booked: Mark as no-show sólo si ya pasó la hora (CON-1828); Cancel pide motivo (CON-1827). */
+/* El kebab de una cita Booked: No-show gris hasta que pasa la hora (CON-1828); Cancel pide motivo (CON-1827). */
 test('Booked: No show sólo con la hora pasada y Cancel con motivo', async ({ app, screen }) => {
   await app.open('/')
   await screen.getByRole('button', 'Actions for Sophia Collins').first().tap()
-  await expect(screen.getByRole('menuitem', /Mark as no-show/)).toHaveCount(0)
-  await screen.getByRole('menuitem', /Cancel appointment/).tap()
-  await expect(screen.getByRole('button', 'Cancel appointment')).toBeDisabled()
+  await expect(screen.getByRole('menuitem', 'No-show')).toHaveAttribute('aria-disabled', 'true')
+  await screen.getByRole('menuitem', /^Cancel$/).tap()
+  await screen.getByRole('button', 'Cancel appointment').tap()
+  await expect(screen.getByText('A reason is required.')).toBeVisible()
   await screen.getByText('Select a reason').tap()
   await screen.getByText('Patient illness').tap()
   await screen.getByRole('button', 'Cancel appointment').tap()
   await expect(screen.getByText(/updated to Canceled/)).toBeVisible()
-  await expect(screen.getByRole('heading', 'Appointments 8')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 8 appointments')).toBeVisible()
 
   await screen.getByRole('button', 'Actions for Noah James').first().tap()
-  await screen.getByRole('menuitem', /Mark as no-show/).tap()
+  await screen.getByRole('menuitem', 'No-show').tap()
   await screen.getByRole('button', 'Mark as no show').tap()
   await expect(screen.getByText('The appointment status has been updated to No show.')).toBeVisible()
-  await expect(screen.getByRole('heading', 'Appointments 7')).toBeVisible()
+  await expect(screen.getByRole('heading', 'To check in 7 appointments')).toBeVisible()
 })
 
 /* En la Waiting room el menú depende de la etapa: Cancel sólo en Checked in; On hold sólo deja cambiar la sala. */
 test('Waiting room: el menú y Edit appointment según la etapa', async ({ app, screen }) => {
   await app.open('/')
   await screen.getByRole('button', 'Actions for Zoe Phillips').first().tap()
-  await expect(screen.getByRole('menuitem', /Cancel appointment/)).toBeVisible()
-  await screen.getByRole('menuitem', /Cancel appointment/).press('Escape')
+  await expect(screen.getByRole('menuitem', /^Cancel$/)).toBeVisible()
+  await screen.getByRole('menuitem', /^Cancel$/).press('Escape')
 
   await screen.getByRole('button', 'Actions for Henry Richardson').first().tap()
-  await expect(screen.getByRole('menuitem', /Cancel appointment/)).toHaveCount(0)
-  await screen.getByRole('menuitem', /Edit appointment/).tap()
+  await expect(screen.getByRole('menuitem', /^Cancel$/)).toHaveCount(0)
+  await expect(screen.getByRole('menuitem', 'Check out')).toBeVisible()
+  await screen.getByRole('menuitem', 'Edit appointment').tap()
   await expect(screen.getByText('This visit is on hold')).toBeVisible()
   await expect(screen.getByRole('tab', 'Schedule')).toHaveAttribute('aria-selected', 'true')
 })
@@ -182,6 +178,19 @@ test('Tocar un turno abre la ficha flotante y Check in no', async ({ app, screen
   /* Una cita Booked todavía no tiene encounter: sin Start encounter (CON-4179). */
   await expect(screen.getByText('Start encounter')).toHaveCount(0)
   await expect(screen.getByText('Reason for visit')).toBeVisible()
+  /* Sin visita linkeada, lo dice como red (CON-3602). */
+  await expect(screen.getByText('No linked visit')).toBeVisible()
+})
+
+/* La ficha muestra el motivo y la visita linkeada de ese turno, con sus procedures y el total (CON-3602). */
+test('La ficha muestra la visita linkeada del turno', async ({ app, screen }) => {
+  await app.open('/')
+  await screen.getByText(/Dr\. Elena Martinez/).first().tap()
+  await expect(screen.getByRole('dialog', 'Details for Noah James')).toBeVisible()
+  await expect(screen.getByText('Visit 1')).toBeVisible()
+  await expect(screen.getByText('8 Procedures')).toBeVisible()
+  await expect(screen.getByText('Total: $1,270.00')).toBeVisible()
+  await expect(screen.getByText('No linked visit')).toHaveCount(0)
 })
 
 /* Start encounter sólo con el encounter Planned (Checked in); Waiting cuenta desde el check-in (CON-4178, CON-4179). */
@@ -195,16 +204,49 @@ test('Checked in: Start encounter en la ficha y Waiting desde el check-in', asyn
 })
 
 /* Con citas en el día pero ninguna que coincida, el vacío lo dice (CON-4176, CON-4178); el menú no lleva Edit patient. */
-test('Filtros sin resultados y menú de Booked sin Edit patient', async ({ app, screen }) => {
+/* La guía de botoneras (README, 2026-12-01) vuelve a sumar Edit patient y Check in al ⋮ de Booked (CON-4177 no los tenía). */
+test('Filtros sin resultados y menú de Booked con Edit patient', async ({ app, screen }) => {
   await app.open('/')
   await screen.getByRole('button', 'Actions for Noah James').first().tap()
-  await expect(screen.getByRole('menuitem', /Edit patient/)).toHaveCount(0)
-  await screen.getByRole('menuitem', /Edit appointment/).press('Escape')
+  await expect(screen.getByRole('menuitem', 'Edit patient')).toBeVisible()
+  await expect(screen.getByRole('menuitem', 'Check in')).toBeVisible()
+  await screen.getByRole('menuitem', 'Edit appointment').press('Escape')
 
   await screen.getByRole('button', /Filter appointments/).tap()
   await screen.getByRole('menuitemcheckbox', /Dr\. Emily Chen/).tap()
   await screen.getByRole('menuitemcheckbox', /Operatory 1/).tap()
   await screen.getByRole('menuitemcheckbox', /Operatory 1/).press('Escape')
   await expect(screen.getByText('No results match your filters')).toBeVisible()
-  await expect(screen.getByRole('heading', 'Appointments 0')).toBeVisible()
+  // En cero el globo no se muestra (dashboard.md, 2026-11-28).
+  await expect(screen.getByRole('heading', 'To check in', { exact: true })).toBeVisible()
+})
+
+test('Abrir salas no estira la página: el día se recorre adentro de la caja', async ({ app, screen, browser }) => {
+  // Once salas con la carga máxima (Abril); el resto de los tests va con la normal.
+  await browser.addInitScript("sessionStorage.removeItem('carga')")
+  await app.open('/')
+  await expect(screen.getByRole('region', 'All rooms')).toBeVisible()
+  const alto = () => browser.evaluate(() => document.documentElement.scrollHeight)
+  const antes = await alto()
+  await screen.getByRole('button', /^Operatory 1\D/).tap()
+  await screen.getByRole('button', /^Operatory 2\D/).tap()
+  expect(await alto()).toBe(antes)
+})
+
+test('Rooms: el Filter deja ver sólo las salas elegidas, y abrirlas no estira la página', async ({ app, screen, browser }) => {
+  await browser.addInitScript("sessionStorage.removeItem('carga')")
+  await app.open('/')
+  const salas = screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory \d+\D/)
+  await expect(salas).toHaveCount(10)
+  await screen.getByRole('button', /Filter rooms/).tap()
+  await screen.getByRole('menuitemcheckbox', /^Operatory 1\D/).tap()
+  await screen.getByRole('menuitemcheckbox', /^Operatory 4\D/).tap()
+  await screen.getByRole('menuitemcheckbox', /^Operatory 4\D/).press('Escape')
+  await expect(salas).toHaveCount(2)
+  const alto = () => browser.evaluate(() => document.documentElement.scrollHeight)
+  const antes = await alto()
+  await screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory 1\D/).tap()
+  await screen.getByRole('group', 'Rooms').getByRole('button', /^Operatory 4\D/).tap()
+  await expect(screen.getByRole('region', 'All rooms')).toBeVisible()
+  expect(await alto()).toBe(antes)
 })

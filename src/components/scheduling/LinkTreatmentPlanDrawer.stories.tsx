@@ -3,7 +3,7 @@ import { LinkTreatmentPlanDrawer } from './LinkTreatmentPlanDrawer'
 import { userEvent, within } from 'storybook/test'
 
 const meta = {
-  title: 'Components/Scheduling/LinkTreatmentPlanDrawer',
+  title: 'Modules/Scheduling/LinkTreatmentPlanDrawer',
   component: LinkTreatmentPlanDrawer,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: { onClose: () => {} },
@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/* Otro plan elegido: la tarjeta toma borde azul y el radio se marca. */
+/* Otra visita elegida: la card toma TARJETA_SELECCIONADA y el radio se marca. */
 export const SecondPlanSelected: Story = {
   play: async (c) => {
     const cuerpo = within(c.canvasElement.ownerDocument.body)

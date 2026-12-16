@@ -9,7 +9,7 @@ const SIN_PLAN = CUENTAS.find((c) => c.id === 'c2')!
 const POR_NOMBRE = Object.fromEntries(CUENTAS.map((c) => [c.nombre, c]))
 
 const meta = {
-  title: 'Components/Settings/ManageLicensesDrawer',
+  title: 'Modules/Settings/ManageLicensesDrawer',
   component: ManageLicensesDrawer,
   parameters: {
     layout: 'fullscreen',

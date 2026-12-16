@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 type Args = { title: string; text: string; open: boolean }
 
 const meta = {
-  title: 'Components/UI/InfoTip',
+  title: 'Components/Messaging/InfoTip',
   parameters: {
     layout: 'padded',
     docs: {
@@ -142,7 +142,7 @@ export const Specs: Story = {
         <Tabla encabezado={['State', 'Token']} minimo={480}>
           <tr><td className="font-semibold">Default</td><td><Token nombre="ink-muted" /></td></tr>
           <tr><td className="font-semibold">Hover, focus, open</td><td><Token nombre="dash-blue" /></td></tr>
-          <tr><td className="font-semibold">Focus ring</td><td><Token nombre="dash-ring" /></td></tr>
+          <tr><td className="font-semibold">Focus ring</td><td><Token nombre="dash-blue" /> · outline 2px</td></tr>
           <tr><td className="font-semibold">Card</td><td><Token nombre="white" /> · shadow-md and a faint ring (the HoverCard of the design system)</td></tr>
         </Tabla>
       </Bloque>

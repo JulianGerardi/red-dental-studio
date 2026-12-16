@@ -8,10 +8,9 @@ import { CLINICA, MEMBRETE } from '@/data/clinica'
 /* "Patient acknowledgment" es el mismo texto en todos los consentimientos:
    no se edita por template, sólo se muestra acá. */
 export const RECONOCIMIENTOS_PACIENTE = [
-  'I have read and understand the information provided regarding the proposed treatment.',
-  'I have had the opportunity to ask questions and have received satisfactory answers.',
-  'I understand the potential risks, benefits, and alternatives to the proposed treatment.',
-  'I understand that I may choose to decline the proposed treatment.',
+  'I have read and understood the information provided.',
+  'I had the opportunity to ask questions.',
+  'My questions were answered to my satisfaction.',
   'I voluntarily consent to the proposed treatment.',
 ]
 export const AVISO_RECONOCIMIENTOS = 'All acknowledgment checkboxes must be completed before the patient can sign the consent.'
@@ -94,7 +93,7 @@ export type FirmaHoja = { fecha: string; nombre: string; imagen?: string; texto?
 /* Una línea de firma del documento: el trazo (o el nombre escrito, o el nombre) sobre la línea, quién firma y la fecha. */
 export function LineaFirma({ rol, nombre, firma }: { rol: string; nombre: string; firma?: FirmaHoja }) {
   return (
-    <div className="grid grid-cols-[1fr_96px] items-end gap-4 text-[11px] text-ink-faint">
+    <div className="grid grid-cols-[1fr_96px] items-end gap-4 text-[11px] text-ink-muted">
       <div>
         <div className="flex h-14 items-end pb-1">
           {firma?.imagen
@@ -123,7 +122,7 @@ export function LineaFirma({ rol, nombre, firma }: { rol: string; nombre: string
 export function ConsentDocument({ titulo, procedimiento, naturaleza, riesgos, texto, vistaPaciente, paciente = 'Sarah Stone', proveedor = 'John Lorem', firmas, reconocidos, onReconocer, className }: Props) {
   const firmaPaciente = firmas?.paciente
   const lineasRiesgo = riesgos.split('\n').filter(Boolean)
-  const vacio = <p className="text-ink-faint">No content yet.</p>
+  const vacio = <p className="text-ink-muted">No content yet.</p>
   const firmada = (f?: FirmaHoja) => f && { date: f.fecha, image: f.imagen, text: `${f.texto || f.nombre}${f.iniciales ? ` (${f.iniciales})` : ''}` }
 
   const secciones = [
@@ -162,7 +161,7 @@ export function ConsentDocument({ titulo, procedimiento, naturaleza, riesgos, te
                       role="checkbox"
                       aria-checked={on}
                       onClick={() => onReconocer(r, !on)}
-                      className="-mx-1 flex gap-2 rounded px-1 text-left hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-dash-blue"
+                      className="-mx-1 flex gap-2 rounded px-1 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue"
                     >
                       {casilla}{r}
                     </button>

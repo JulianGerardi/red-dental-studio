@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Toaster, aviso } from './toaster'
+import { Toaster, TarjetaAviso, aviso } from './toaster'
 import { Button } from './button'
 
 const meta = {
-  title: 'Components/UI/Toast',
+  title: 'Components/Messaging/Toast',
   component: Toaster,
   parameters: { docs: { description: { component: 'El aviso que confirma o rechaza cada acción, abajo a la izquierda. Se dispara con `aviso.ok / error / warn / info` (el `<Toaster />` ya está montado en la app y en el preview). **Probalo** en *Playground*: tipo, título, mensaje y acción. Con título, el mensaje explica la regla que frenó la acción (*Procedure cannot be updated*).' } } },
 } satisfies Meta
@@ -37,6 +37,18 @@ export const Tipos: Story = {
       <Button variant="secondary" onClick={() => aviso.info('Rich text formatting is not available.')}>info</Button>
       <Button variant="secondary" onClick={() => aviso.ok('Appointment moved.', { label: 'Go to Mar 13', onClick: () => {} })}>with action</Button>
       <Button variant="secondary" onClick={() => aviso.error({ titulo: 'Procedure cannot be updated', texto: 'The treatment case must be Accepted and its treatment plan must be Accepted or In Progress.' }, { label: 'View case', onClick: () => {} })}>with title and action</Button>
+    </div>
+  ),
+}
+
+/* La tarjeta sola, sin disparar: la misma que usa el panel del login (login.md). */
+export const Tarjeta: Story = {
+  render: () => (
+    <div className="flex w-[380px] flex-col gap-2">
+      <TarjetaAviso tipo="ok" mensaje="Consent template updated." />
+      <TarjetaAviso tipo="error" mensaje="Could not save the appointment." />
+      <TarjetaAviso tipo="warn" mensaje="This patient has an open balance." accion={{ label: 'View', onClick: () => {} }} />
+      <TarjetaAviso tipo="info" mensaje={{ titulo: 'Procedure cannot be updated', texto: 'The treatment case must be Accepted.' }} />
     </div>
   ),
 }

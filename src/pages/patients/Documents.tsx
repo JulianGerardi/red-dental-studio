@@ -7,9 +7,10 @@ import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
+import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { Button } from '@/components/ui/button'
 import { CONTENEDOR_PAGINA } from '@/lib/estilos'
+import { PACIENTE_DE_CARGA, useCarga } from '@/data/cargaMaxima'
 
 /* Figma 3753:80195 "Patient Profile — Documents". */
 
@@ -32,34 +33,33 @@ const DOCS: Doc[] = ([
   ['Procedure Consent - D0120 Periodic oral evaluation – established patient', 'Signed', '08/05/2026'],
 ] as const).map(([name, firma, fecha], i) => ({ id: `doc-${i + 1}`, name, firma, fecha }))
 
+/* Carga por clínica (figma/README.md, "Carga por clínica"): los mismos doce, repetidos hasta `n`. */
+const docsRepetidos = (n: number): Doc[] => Array.from({ length: n }, (_, i) => ({ ...DOCS[i % DOCS.length]!, id: `doc-carga-${i + 1}` }))
+
 const FIRMA_TONO: Record<Doc['firma'], PillTone> = {
   Signed: 'success',
   'Pending signature': 'warning',
 }
 
-/* La tabla estándar (ui/data-table) con las columnas de documentos. */
+/* La tabla estándar (ui/data-table); reglas en design-reference/figma/modulos/treatments.md (2026-11-30). */
 const COLUMNAS: DataTableColumn<Doc>[] = [
-  {
-    key: 'name', header: 'Name', cell: (d) => (
-      <span className="flex min-w-0 items-center gap-3">
-        {/* Ícono neutro, sin la caja azul: el avatar queda para personas (tablas estandarizadas v2, 2026-11-24). */}
-        <FileText aria-hidden className="text-dash-blue size-4 shrink-0" />
-        <span className="truncate" title={d.name}>{d.name}</span>
-      </span>
-    ),
-  },
-  { key: 'firma', header: 'Signature', width: 200, cell: (d) => <Pill tone={FIRMA_TONO[d.firma]}>{d.firma}</Pill> },
+  /* Sin ícono: en las tablas no van (Julián, 2026-11-30). */
+  { key: 'name', header: 'Name', cell: (d) => <TextCell>{d.name}</TextCell> },
+  { key: 'formato', header: 'Format', width: 80, cell: () => 'PDF' },
+  { key: 'firma', header: 'Signature', width: 160, cell: (d) => <Pill tone={FIRMA_TONO[d.firma]}>{d.firma}</Pill> },
   { key: 'fecha', header: 'Last update', width: 140, cell: (d) => d.fecha },
 ]
 
 export default function Documents() {
   const { id = 'john-smith' } = useParams()
+  const carga = useCarga()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<string[]>([])
 
   const filas = useMemo(
-    () => DOCS.filter((d) => d.name.toLowerCase().includes(q.toLowerCase())),
-    [q],
+    () => (carga === 'normal' ? DOCS : docsRepetidos(PACIENTE_DE_CARGA[carga].documentos))
+      .filter((d) => d.name.toLowerCase().includes(q.toLowerCase())),
+    [q, carga],
   )
 
   return (
@@ -75,32 +75,26 @@ export default function Documents() {
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* El encabezado de las tablas por defecto (Locations, Employees): título con la acción alineada y el buscador de
-              36px con Search en su fila (documents en treatments.md, 2026-10-12). */}
           <SettingsPageHeader
             titulo="Documents"
             accion={(
+              /* Como Clinical notes: apagado hasta elegir y con la cantidad elegida. */
               <Button
                 variant="secondary"
                 size="md"
-                iconOnly
-                aria-label="Download selected"
-                onClick={() =>
-                  sel.length
-                    ? aviso.ok(`${sel.length} document${sel.length > 1 ? 's' : ''} downloaded.`)
-                    : aviso.warn('Select at least one document to download.')
-                }
+                disabled={!sel.length}
+                onClick={() => aviso.ok('Download started')}
               >
-                <Download />
+                <Download /> Download{sel.length > 0 && ` (${sel.length})`}
               </Button>
             )}
           >
             <SettingsSearch value={q} onChange={setQ} placeholder="Search documents" />
           </SettingsPageHeader>
 
-          <div className="mt-4 flex flex-col lg:flex-1">
+          {/* Sin `llenar`: como todas las tablas, de a 10 y el pie pegado a la última fila (treatments.md, 2026-12-04). */}
+          <div className="mt-4">
             <DataTable
-              llenar
               columns={COLUMNAS}
               rows={filas}
               rowKey={(d) => d.id}

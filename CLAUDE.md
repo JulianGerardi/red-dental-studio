@@ -6,6 +6,7 @@ shadcn/ui (Radix), con datos mock en `src/data/` (no hay backend). Lo pide y apr
 - **Respondé siempre en castellano**: mensajes, preguntas y resúmenes. Los textos de la app siguen en inglés.
 - **Carpeta del proyecto: siempre `~/Desktop/Claude/red-clone`.** No trabajar en otras copias
   (`~/Desktop/Claude/red-dental-studio`, ni el viejo `~/red-clone`).
+- **App real (red.dev), la base de cada decisión:** https://red.dev.confidentally.com (ver *red.dev*).
 - App publicada: https://juliangerardi.github.io/red-dental-studio/
 - Mails para el backend (página aparte de la app): https://juliangerardi.github.io/red-dental-studio/emails/
 - PDFs para el backend (página aparte de la app): https://juliangerardi.github.io/red-dental-studio/pdfs/
@@ -25,16 +26,30 @@ Actuá como **product designer senior, diseñador UX/UI y UX researcher**, no s�
 
 - Entendé el problema antes de resolver la pantalla: quién lo usa (recepción, odontólogo, administración), en qué
   momento del flujo y qué tiene que lograr.
-- Investigá antes de decidir: la lógica de red.dev y de Confidentally 2.0 (`dashboard-figma`), el Figma, lo que ya
-  existe en el design system y patrones probados en software de salud y SaaS.
+- Investigá antes de decidir: primero cómo lo resuelve red.dev (ver *red.dev*), después Confidentally 2.0
+  (`dashboard-figma`), el Figma, lo que ya existe en el design system y patrones probados en software de salud y SaaS.
 - Si el pedido trae un problema de UX (inconsistencia, flujo roto, estado que falta, poca accesibilidad), decilo y
   proponé una alternativa con el porqué. Si hay varias salidas razonables, recomendá una.
 - Cubrí todos los estados (vacío, carga, error, deshabilitado, contenido largo) y los tres anchos (celular, tablet,
   escritorio).
-- Consistencia antes que novedad: reusá piezas del design system; si algo nuevo se justifica, documentalo.
+- Consistencia antes que novedad: todo sale del design system (ver *Todo sale del design system*). Si la experiencia
+  pide algo que no existe, se propone con el porqué y espera su ok; no se implementa por cuenta propia.
 - Textos de la app desde el lado del usuario: cortos, claros y que digan qué pasa. Accesibilidad: contraste, foco
   visible, teclado y áreas de toque.
 - Al cerrar una tanda, contá en pocas líneas qué decidiste, por qué y qué convendría validar con usuarios.
+
+## Antes de mandar algo
+
+Antes de pasarle a Julián cualquier cosa (links, propuestas, resúmenes):
+
+- **Completo y consistente con el sistema actual.** Revisarlo contra red.dev, el `.md` del módulo, sus historias de
+  Jira, el design system (componentes, variantes, tokens) y los estados y anchos de *Tu rol*. Si algo queda a medias,
+  decirlo; no mandarlo como terminado.
+- **La experiencia del usuario, no sólo alinear con lo que existe.** Pensar quién lo usa y qué tiene que lograr. Si el
+  patrón actual lo entorpece, decirlo y proponer una alternativa con el porqué, armada con lo que ya hay en el design
+  system; lo que no esté se propone y espera su ok.
+- **Si falta información o contexto, preguntar antes de avanzar.** No asumir ni inventar (un Figma, un criterio, una
+  regla de negocio que no está en Jira). Las dudas van juntas en un solo mensaje, con una recomendación para cada una.
 
 ## Comandos
 
@@ -59,7 +74,9 @@ npm run figma:capturar -- patients            # captura un módulo para el Figma
 - `design-reference/figma-docs.md` (cómo se documenta en Figma: parámetros, páginas y pasos) y `scripts/figma/` (los
   flujos de cada módulo y la captura).
 - `design-reference/design-system.md` (cómo está armado el Storybook y sus reglas), `design-reference/figma/README.md`
-  (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo).
+  (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo),
+  `design-reference/accesibilidad.md` (reglas WCAG 2.2 AA para código nuevo y cómo se audita).
+- `INVENTORY.md` y `design-reference/red-dev/<área>/`: relevamientos de red.dev (rutas, textos tal cual, capturas).
 - Proyecto hermano con la lógica de 2.0: `~/Desktop/Work/dashboard-figma/src/components` (buscá ahí el `*Drawer.tsx`
   equivalente antes de armar uno).
 
@@ -84,17 +101,49 @@ In Treatment).
 - Se lee con el conector de Atlassian (`cloudId`: `confidetally.atlassian.net`). La búsqueda devuelve todo junto y se
   pasa del límite: pedí `fields` acotados y filtrá el archivo guardado con `jq`.
 
+## red.dev
+
+`https://red.dev.confidentally.com` es la app real. **Cada decisión se toma en base a lo que hace red**: qué muestra una
+pantalla, sus campos, flujos, estados, textos y validaciones. Antes de implementar o proponer algo, se recorre en red
+el flujo correspondiente.
+
+- **Qué decide cada fuente:** red, cómo funciona la app hoy; Jira, la regla de negocio; el design system, cómo se ve
+  (*Todo sale del design system*: lo visual no se copia de red). Si red no coincide con Jira o con el Figma, se le
+  muestran las dos versiones a Julián antes de elegir.
+- **Sólo mirar:** se abre todo (drawers, menús, pestañas) y se cancela; nada de guardar, borrar, archivar, enviar ni
+  cambiar datos. Lo que no se puede probar sin cambiar datos se anota como pendiente.
+- **Cada captura se le muestra a Julián** a medida que se toma, adjunta en el chat (no sólo guardada en el repo),
+  numerada y con una línea: qué pantalla es y en qué paso del flujo está.
+- **Comparativo antes de programar.** Recorrido el flujo y antes de tocar código, se le manda un comparativo y **no se
+  programa hasta su ok**. Por cada pantalla o paso, citando las capturas por número:
+  - red (su captura) y nuestra app hoy (captura de la misma pantalla, o "no existe");
+  - qué cambia en nuestra app;
+  - qué flujo respeta: el paso de red y la historia de Jira (`CON-…`);
+  - con qué pieza del design system se arma.
+
+  Al final, lo que no coincide entre red, Jira y el Figma, y las dudas, cada una con una recomendación. Si red no se
+  puede abrir (caído, sin credenciales), se le avisa y no se arma el comparativo con suposiciones.
+- **Lo relevado se guarda** en `design-reference/red-dev/<área>/` (README con rutas, textos tal cual y lo que no se
+  probó, más capturas), como `settings-billing/`, y la decisión que sale de ahí va al `.md` del módulo. Los datos de la
+  app siguen siendo mock (`src/data/`): no se copian personas ni datos de red.
+- **Entrar:** Playwright contra `/login` (campos `email` y `password`); desde la sesión en la nube red responde
+  (probado el 2026-11-30). Las credenciales **nunca** van al repo, a este archivo ni al chat: se leen de las variables
+  `RED_DEV_EMAIL` y `RED_DEV_PASSWORD`, que Julián carga en el environment de la nube; si la sesión no las tiene, se
+  le piden a él.
+
 ## Cómo se trabaja una tanda
 
 La app va primero y el Storybook al final: documentar en Storybook consume mucho crédito, así que no se hace hasta que
 la app esté aprobada y publicada.
 
-1. Leer la historia del módulo en Jira y su `.md`; implementar y mirarlo en el dev server (Browser pane o Playwright en
-   el scratchpad si el pane está oculto).
+1. Recorrer el flujo en red.dev, pasándole a Julián cada captura, y leer la historia del módulo en Jira y su `.md`.
+   **Antes de programar**, mandarle el comparativo de *red.dev* y esperar su ok; recién ahí implementar y mirarlo en el
+   dev server (Browser pane o Playwright en el scratchpad si el pane está oculto).
 2. Dejar anotado, sin que lo pida, la sección con fecha en el `.md` del módulo (clave de Jira, decisiones y anomalías).
    **No** tocar stories ni `design-system.md` en este paso.
 3. Checks: `tsc -b`, `vite build`, e2e. Si un cambio rompe un e2e, se arregla el test o el código, no se saltea.
-4. Pasarle a Julián los links de la app para que vea los cambios antes de publicar:
+4. Hacer la revisión de *Antes de mandar algo* y pasarle a Julián los links de la app para que vea los cambios antes
+   de publicar:
    - **Localhost**, con el dev server andando: la pantalla exacta que cambió, por ejemplo
      `http://localhost:5182/patients/1/relationships`. Localmente las rutas van sin `#`.
    - **Link de prueba general**: push de la rama de la sesión (nunca `main`); el workflow *Deploy preview* la publica en
@@ -114,7 +163,7 @@ la app esté aprobada y publicada.
    cosas, Storybook y Figma:
    - **Storybook:** story del componente, ruta en `Pages.stories.tsx` y sección con fecha en `design-system.md`; correr
      `ds:check`; pasarle el link de localhost del DS (con Storybook andando), por ejemplo
-     `http://localhost:6006/?path=/docs/elements-cards--docs`, y el de prueba `…/prueba/storybook/`.
+     `http://localhost:6006/?path=/docs/components-text-and-data-display-cards--docs`, y el de prueba `…/prueba/storybook/`.
    - **Figma:** actualizar la página del módulo en el archivo *Screens & Flows* (ver *Documentación en Figma*) y pasarle
      el link a la sección que cambió.
 
@@ -131,6 +180,20 @@ El código lo toman **jonatan784** y **betsyMb**, y se enteran de cada cambio po
   saber el dev (componentes nuevos, reglas, rutas, qué dejar de usar), en pocas líneas y en castellano.
 - La descripción del PR lleva *Qué cambia*, *Para el dev* y *Verificación*.
 - Se crea con `gh pr create --reviewer jonatan784,betsyMb`: GitHub les manda un mail aunque el PR se mergee enseguida.
+
+## Todo sale del design system
+
+Lo que se arma tiene que estar **estrictamente alineado al design system y a su documentación**: el Storybook
+(*Confidentally UI*), `design-reference/design-system.md` y el Figma *Confidentally UI · Design System*.
+
+- **Cada implementación corresponde con lo documentado**: el mismo componente, con sus variantes, tamaños, espaciados,
+  estados y comportamiento. Antes de armar una pantalla, buscar en el Storybook la pieza que corresponde.
+- **Si no está documentado**, se arma con la lógica de los componentes que ya existen y están normalizados
+  (`src/components/ui/` y los de cada módulo): combinarlos o usar sus props y variantes, no algo nuevo desde cero.
+- **Nada creado al azar**: ni componentes, ni estilos, ni medidas sueltas. Si algo de verdad no se resuelve con lo que
+  existe, se propone aparte con el porqué y espera el ok de Julián; recién aprobado entra al design system (paso 7).
+- **Colores:** sólo los tokens que ya existen en `src/index.css`. No se cambian sus valores, no se suman colores nuevos
+  y no se cambia el color que ya tiene una pieza de la app.
 
 ## Reglas de UI
 
@@ -154,9 +217,10 @@ El código lo toman **jonatan784** y **betsyMb**, y se enteran de cada cambio po
 - **Rediseñar no es cambiar el contenido.** Una propuesta de layout (filas en vez de cards, grupos, columnas) muestra los
   mismos datos, textos y acciones que la pantalla original —chips como TR y CC, Check Out, Cancel—; nada inventado
   (estados, métricas, botones, flujos). Lo nuevo se propone aparte y espera su ok.
-- **Listas largas** (muchas cards o mucha información): se ven unos pocos y "Show N more" abre el resto con scroll
-  adentro, sin estirar la página (`ui/show-more`; filas en caja con `ui/list-group`). Turnos y tareas, con las filas de
-  `dashboard/DashboardRows` en vez de las cards grandes.
+- **Listas largas** (muchas cards o mucha información): caja con unos pocos y el resto con scroll adentro y degradé, sin
+  "Show N more" ni estirar la página (`ui/show-more`; filas en caja con `ui/list-group`). Turnos y tareas, con las filas
+  de `dashboard/DashboardRows` en vez de las cards grandes. Cada clínica de Location trae una agenda distinta
+  (Abril, la máxima; Alaska Medical, la normal) para ver cuánto aguanta cada pantalla.
 
 ## Design system
 
@@ -168,9 +232,16 @@ El código lo toman **jonatan784** y **betsyMb**, y se enteran de cada cambio po
   el código, las stories o la descripción. Al documentar una pieza, sumar las suyas.
 - `ds:check` falla si una función de React con mayúscula no está importada por ninguna story (o en
   `src/design-system/exentos.json`), si falta un estado soportado o si aparece un hex con token.
-- Cada página sigue la estructura de *Elements / Buttons*: descripción que termina en "**Probalo:**", Playground con
+- Cada página sigue la estructura de *Components / Actions / Buttons*: descripción que termina en "**Probalo:**", Playground con
   controles, Parts, States y Specs, armados con `src/design-system/kit.tsx` (drawers: `kit-drawer.tsx`). Nada de
   listas sueltas de stories.
+- **Secciones, como atlassian.design:** *Foundations* (color, tipo, espaciado, elevación, estados de interacción),
+  *Components* (las piezas de `ui/`, por categoría: Actions, Forms and input, Navigation, Messaging, Overlays, Status
+  indicators, Text and data display), *Patterns* (cómo se combinan: tablas, drawers, vacíos y errores, confirmaciones,
+  estructura de página), *Content* (cómo se escribe), *Modules* (las piezas de cada módulo), *Screens* (las rutas) y
+  *Resources* (Changelog, leído de `CAMBIOS.md`, y Audit). El título de la story decide la sección: `Components/<Categoría>/X`,
+  `Modules/<Módulo>/X`, `Screens/Parts/X`. Una regla nueva que cruza módulos va a *Patterns* o *Foundations*, con su Do / Don't
+  (`src/design-system/guias/guia.tsx`).
 
 ## Documentación en Figma
 

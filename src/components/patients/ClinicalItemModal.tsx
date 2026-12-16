@@ -74,7 +74,7 @@ export function ClinicalItemModal({
             value={v[c.key] ?? ''} onChange={set(c.key)} error={req(c.key)}
           />
         )
-      /* La unidad de Strenght y de Dose no lleva label propio en el Figma:
+      /* La unidad de Strength y de Dose no lleva label propio en el Figma:
          se apoya en el label del campo de al lado. */
       case 'unidad':
         return (

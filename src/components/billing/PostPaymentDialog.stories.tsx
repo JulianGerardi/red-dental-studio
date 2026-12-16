@@ -9,7 +9,7 @@ import { PostPaymentDialog } from './PostPaymentDialog'
    design-reference/figma/modulos/billing.md (2026-11-13, "Los botones y sus drawers"). */
 
 const meta = {
-  title: 'Components/Billing/PostPaymentDialog',
+  title: 'Modules/Billing/PostPaymentDialog',
   component: PostPaymentDialog,
   parameters: {
     layout: 'fullscreen',

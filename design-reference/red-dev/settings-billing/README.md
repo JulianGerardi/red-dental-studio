@@ -12,6 +12,7 @@ No se probaron (el control de permisos no dejó tocar acciones que cambian datos
 |---|---|
 | `/settings/finance/carriers` | Lista de carriers |
 | `/settings/finance/carriers/new` | New Carrier (página) |
+| `/settings/finance/carriers/:id` | Detalle del carrier, sólo lectura |
 | `/settings/finance/carriers/:id/edit` | Edit Carrier, pestaña *Carrier* |
 | `/settings/finance/carriers/:id/edit/insurance-plans` | Edit Carrier, pestaña *Insurance Plans / Employers* |
 | `…/insurance-plans/new` | New Insurance Plan (sólo Detail habilitada hasta guardar) |
@@ -31,6 +32,25 @@ Menú de Settings: **Billing** › *Fee Schedules*, *Carriers*, *Coverage Table*
 Buscador *Search carrier by name or payer ID...* + botón *Search*. Columnas: *Carrier Name* · *Payer ID* ·
 *Group Plans #* · *Actions*. Pie: *Showing 1 to 3 of 3 results* · *Mostrar:* 10 · *Previous* 1 *Next*.
 Menú de la fila: *Actions* › *Edit*, *Delete* (rojo).
+
+**Detalle del carrier** (relevado 2026-12-07; las capturas 35–37 no se subieron porque muestran datos de prueba de red), `/settings/finance/carriers/:id`. Se entra tocando el *Carrier
+Name* de la lista (es un link); el ⋮ › *Edit* de la lista sigue yendo a `/:id/edit`. Sólo lectura:
+- Arriba: título = nombre del carrier (*Aetna Dental Plans*); botones *Edit* (→ `/:id/edit`) y *+ New Insurance Plan*
+  (→ `/:id/edit/insurance-plans/new`), los dos con tooltip y deshabilitados si el permiso lo niega (en la sesión
+  relevada *New Insurance Plan* quedó gris porque falló la carga de permisos: toast *Error loading session data*).
+- Card de datos, dos columnas. Izquierda: un subtítulo con el nombre del payer (*Delta Dental*, distinto del título en
+  los datos de prueba), *Payer ID*, *Printed Claim Format* y *Expected Period of Insurance Claim Resolution* (rótulo gris
+  arriba, valor abajo; los días sin unidad: *4*), las dos casillas como ícono ✓ verde / ✕ rojo + texto (*Do not include
+  Dental Diagnostic Codes*, *Do not bill Insurance*) y *Location Number* con un chip por locación cargada
+  (*Cayman Island Medical : 002*). Derecha: *Contact Information* con ícono de sobre (email), globo (website) y teléfono.
+- Debajo, la misma tabla de *Insurance Plans / Employers* (componente `TableContainer` con `type="see"`): buscador
+  *Search...* (filtra por nombre, 500 ms, máx. 20 caracteres, va a `?search=`), columnas *Plan/Employer Name* · *Group #*
+  · *Status* · *Actions*, orden alfabético, sin paginar; ⋮ *Edit* (→ `…/insurance-plans/:planId/edit`), *Inactive* o
+  *Active* según el estado, *Delete*. Vacío: *No carriers found in the system.* (sic, en la tabla de planes).
+- Confirmaciones (del código, no se probaron): *Are you sure you want to inactivate this insurance plan?* · *Inactive plans
+  won't appear in searches or be available for new patient assignments. However, they will remain linked to existing
+  claims and patient records.*; *…activate…* · *Active plans will be available for new patient assignments and will
+  appear in searches.*; *…delete…* · *This action cannot be undone. This will permanently delete …*. Cancel · Confirm.
 
 **Edit Carrier** (03). Botón *+ New Insurance Plan* arriba a la derecha; pestañas segmentadas *Carrier* |
 *Insurance Plans / Employers*.

@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FileText, MapPin, User } from 'lucide-react'
-import { AppointmentDetailsDrawer, Fila } from './AppointmentDetailsDrawer'
+import { AppointmentDetailsDrawer } from './AppointmentDetailsDrawer'
+import { FichaFila as Fila } from '@/components/ui/ficha-turno'
 
 const meta = {
-  title: 'Components/Scheduling/AppointmentDetailsDrawer',
+  title: 'Modules/Scheduling/AppointmentDetailsDrawer',
   component: AppointmentDetailsDrawer,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   args: {

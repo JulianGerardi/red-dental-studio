@@ -4,10 +4,13 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { ConNombre } from "@/components/ui/tooltip"
+import { AgarreHoja } from "@/components/ui/agarre-hoja"
+import { useFocoDeVuelta } from "@/lib/focoDeVuelta"
 
 /* Dialog: una ventana sobre la pantalla para confirmar o completar algo
    antes de seguir (confirmar un procedimiento, revisar un examen). Ver
-   Components / UI / Dialog.
+   Components / Overlays / Dialog.
 
    Por qué así:
    - Bloquea lo de atrás a propósito: se usa cuando la decisión tiene que
@@ -51,7 +54,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/10 data-open:duration-(--duracion-media) data-closed:duration-(--duracion-salida-media) ease-fluido supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -67,30 +70,33 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const foco = useFocoDeVuelta()
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm data-open:duration-(--duracion-media) data-closed:duration-(--duracion-salida-media) ease-fluido data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          /* Celular: hoja que sube desde abajo (README, Celular). */
+          "max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:max-w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:rounded-t-2xl max-md:pt-1 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-md:motion-safe:data-open:animate-[hoja-sube_var(--duracion-lenta)_var(--ease-fluido)] max-md:motion-safe:data-closed:animate-[hoja-baja_var(--duracion-salida-lenta)_ease-in_forwards]",
           className
         )}
         {...props}
+        onOpenAutoFocus={(e) => { foco.guardar(); props.onOpenAutoFocus?.(e) }}
+        onCloseAutoFocus={(e) => { props.onCloseAutoFocus?.(e); if (!e.defaultPrevented) foco.devolver(e) }}
       >
+        <AgarreHoja />
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-2 right-2"
-              iconOnly
-            >
-              <XIcon
-              />
-              <span className="sr-only">Close</span>
-            </Button>
-          </DialogPrimitive.Close>
+          <ConNombre nombre="Close">
+            <DialogPrimitive.Close data-slot="dialog-close" asChild>
+              <Button variant="ghost" className="absolute top-2 right-2" iconOnly>
+                <XIcon />
+                <span className="sr-only">Close</span>
+              </Button>
+            </DialogPrimitive.Close>
+          </ConNombre>
         )}
       </DialogPrimitive.Content>
     </DialogPortal>
@@ -158,7 +164,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-sm text-ink-muted *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-ink",
         className
       )}
       {...props}

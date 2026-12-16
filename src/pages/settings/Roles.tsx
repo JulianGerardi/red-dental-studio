@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Copy, Eye, Pencil, Plus, Power, ShieldCheck, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Plus, Power, ShieldCheck, Trash2 } from 'lucide-react'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { RoleCard } from '@/components/settings/RoleCard'
@@ -10,11 +10,10 @@ import { FormFooter, TextArea, TextField } from '@/components/patients/form'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { Pill } from '@/components/ui/pill'
-import { Tabs } from '@/components/ui/tabs'
 import { aviso } from '@/components/ui/toaster'
 import { PADDING_PAGINA } from '@/lib/estilos'
 import { OBLIGATORIO } from '@/lib/validacion'
@@ -100,20 +99,19 @@ export function SettingsRoles() {
               <RoleCard
                 rol={r} to={rutaRol(r.id)}
                 acciones={r.sistema ? (
-                  <>
-                    <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Eye className="size-4 shrink-0" /> View permissions</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
-                  </>
+                  <RowActionsItems items={[
+                    { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaRol(r.id)) },
+                    { label: 'Duplicate', icon: Copy, onSelect: () => navigate(rutaDuplicar(r.id)) },
+                  ]} />
                 ) : (
-                  <>
-                    <DropdownMenuItem onSelect={() => navigate(rutaRol(r.id))}><Pencil className="size-4 shrink-0" /> Edit</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate(rutaDuplicar(r.id))}><Copy className="size-4 shrink-0" /> Duplicate</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {r.activo
-                      ? <DropdownMenuItem variant="destructive" onSelect={() => setPregunta({ tipo: 'desactivar', rol: r })}><Power className="size-4 shrink-0" /> Deactivate</DropdownMenuItem>
-                      : <DropdownMenuItem onSelect={() => setPregunta({ tipo: 'activar', rol: r })}><Power className="size-4 shrink-0" /> Activate</DropdownMenuItem>}
-                    <DropdownMenuItem variant="destructive" onSelect={() => setPregunta({ tipo: 'borrar', rol: r })}><Trash2 className="size-4 shrink-0" /> Delete</DropdownMenuItem>
-                  </>
+                  <RowActionsItems items={[
+                    { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaRol(r.id)) },
+                    { label: 'Duplicate', icon: Copy, onSelect: () => navigate(rutaDuplicar(r.id)) },
+                    r.activo
+                      ? { label: 'Deactivate', icon: Power, onSelect: () => setPregunta({ tipo: 'desactivar', rol: r }) }
+                      : { label: 'Activate', icon: Power, onSelect: () => setPregunta({ tipo: 'activar', rol: r }) },
+                    { label: 'Delete', icon: Trash2, onSelect: () => setPregunta({ tipo: 'borrar', rol: r }) },
+                  ]} />
                 )}
               />
             </li>
@@ -138,10 +136,8 @@ export function SettingsRoles() {
   )
 }
 
-const PESTANAS = ['General', 'Permissions'] as const
-type Pestana = (typeof PESTANAS)[number]
-
-/* La página de un rol, como la ficha de una Location: título, pestañas General y Permissions, cards y Cancel · Save al pie.
+/* La página de un rol: título, General y Permissions en cards apiladas, sin pestañas (son dos campos; roles.md,
+   2026-12-03), y Cancel · Save al pie.
    Sin pasos. /new es New role; /new?from=<id> duplica (CON-3130: precarga todo, el nombre hay que cambiarlo); un rol del
    sistema se ve en sólo lectura, sin Save (CON-4065). */
 export function SettingsRole() {
@@ -163,7 +159,6 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
   const [nombre, setNombre] = useState(base?.nombre ?? '')
   const [descripcion, setDescripcion] = useState(base?.descripcion ?? '')
   const [permisos, setPermisos] = useState<string[]>(base?.permisos ?? [])
-  const [pestana, setPestana] = useState<Pestana>('General')
   const [intentado, setIntentado] = useState(false)
 
   const repetido = roles.some((r) => r.id !== rol?.id && r.nombre.toLowerCase() === nombre.trim().toLowerCase())
@@ -177,7 +172,6 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
   const guardar = () => {
     if (!generalOk || permisos.length === 0) {
       setIntentado(true)
-      setPestana(!generalOk ? 'General' : 'Permissions')
       return
     }
     const datos = { nombre: nombre.trim(), descripcion: descripcion.trim(), permisos }
@@ -207,35 +201,23 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
         accion={soloLectura && rol ? <Button size="md" variant="secondary" onClick={() => navigate(rutaDuplicar(rol.id))}><Copy /> Duplicate</Button> : undefined}
       />
 
-      <Tabs
-        size="sm" className="mt-4" aria-label="Role sections" value={pestana} onChange={setPestana}
-        tabs={[
-          { value: 'General', alerta: intentado && !generalOk },
-          { value: 'Permissions', count: permisos.length, alerta: faltanPermisos },
-        ]}
-      />
-
       <div className="mt-4 flex flex-col gap-4">
         {intentado && (!generalOk || permisos.length === 0) && (
           <Alert tone="danger" title="Uncompleted fields">All required fields marked with (*) must be completed before proceeding</Alert>
         )}
-        {pestana === 'General' ? (
-          <Card title="General information">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Name" required placeholder="Enter role name" value={nombre} onChange={setNombre} error={errorNombre} disabled={soloLectura} />
-              <TextArea label="Description" required placeholder="Enter role description" value={descripcion} onChange={setDescripcion} error={errorDescripcion} disabled={soloLectura} rows={3} />
-            </div>
-          </Card>
-        ) : (
-          <Card title="Permissions">
-            {faltanPermisos && <p role="alert" className="mb-3 text-[12px] text-field-error">Select at least one permission.</p>}
-            <PermissionsPicker value={permisos} onChange={setPermisos} readOnly={soloLectura} />
-          </Card>
-        )}
-
+        <Card title="General information">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label="Name" required placeholder="Enter role name" value={nombre} onChange={setNombre} error={errorNombre} disabled={soloLectura} />
+            <TextArea label="Description" required placeholder="Enter role description" value={descripcion} onChange={setDescripcion} error={errorDescripcion} disabled={soloLectura} rows={3} />
+          </div>
+        </Card>
+        <Card title="Permissions">
+          {faltanPermisos && <p role="alert" className="mb-3 text-[12px] text-field-error">Select at least one permission.</p>}
+          <PermissionsPicker value={permisos} onChange={setPermisos} readOnly={soloLectura} />
+        </Card>
         {!soloLectura && (
           <div className="flex justify-end gap-3">
-            <FormFooter onCancel={() => salida.ir(LISTA_ROLES)} onSave={guardar} saveLabel={rol ? 'Save changes' : 'Save'} saveDisabled={!!rol && !cambiado} />
+            <FormFooter onCancel={() => salida.ir(LISTA_ROLES)} onSave={guardar} />
           </div>
         )}
       </div>

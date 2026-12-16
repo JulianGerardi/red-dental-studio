@@ -15,7 +15,7 @@ const tareas = (n: number, kinds = KINDS): PendingTask[] =>
 type Args = { tasks: number; limit: number; width: number }
 
 const meta = {
-  title: 'Components/Dashboard/Pending task list',
+  title: 'Modules/Dashboard/Pending task list',
   parameters: {
     layout: 'padded',
     docs: {

@@ -1,4 +1,5 @@
 import { DrawerActions } from '@/components/ui/drawer'
+import { ICONO_TACHO, SELECCIONADO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Trash2, Plus } from 'lucide-react'
@@ -146,7 +147,7 @@ export function LocationHoursModal({
                   type="button"
                   aria-label="Delete time range"
                   onClick={() => setRangos((p) => p.filter((_, j) => j !== i))}
-                  className="mt-7 shrink-0 rounded p-1 text-ink-muted hover:bg-surface-muted hover:text-dash-bad-fg"
+                  className={cn(ICONO_TACHO, 'mt-7')}
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -184,10 +185,10 @@ export function LocationHoursModal({
                   className={cn(
                     'flex size-8 items-center justify-center rounded-md border text-[13px] font-semibold transition-colors',
                     fijo
-                      ? 'border-dash-blue bg-dash-blue cursor-default text-white'
+                      ? cn(SELECCIONADO, 'cursor-default')
                       : on
-                        ? 'border-dash-blue text-dash-blue bg-surface'
-                        : 'border-transparent text-ink-faint hover:bg-surface-muted',
+                        ? SELECCIONADO
+                        : 'border-transparent text-ink-muted hover:bg-surface-muted',
                   )}
                 >
                   {d}

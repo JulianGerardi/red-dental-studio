@@ -2,9 +2,12 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Bot, X, ArrowUp, Sparkles, ChevronRight, PanelRightClose, ChevronLeft } from 'lucide-react'
 import { TOPICS, MODULES, puntuarTema } from './topics'
 import { cn } from '@/lib/utils'
+import { PESTANA_TABLET } from '@/lib/estilos'
 import { altoSinPisar, useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { ConNombre, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
+import { Button } from '@/components/ui/button'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Tamaño del botón cerrado (círculo): con esto alcanza para clampear el arrastre. */
 const ANCHO_CERRADO = 44
@@ -169,11 +172,12 @@ export function ConfibotLanzador({
         aria-expanded={abierta}
         className={cn(
           DEGRADE,
-          'pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl py-0 pr-3 pl-2.5 text-white shadow-lg hover:motion-safe:[animation:confibot-sheen_2.4s_linear_infinite] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring',
+          'pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl py-0 pr-3 pl-2.5 text-white shadow-lg hover:motion-safe:[animation:confibot-sheen_2.4s_linear_infinite] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+          !abierta && PESTANA_TABLET,
         )}
       >
         <ChevronLeft className={cn('size-4 shrink-0 transition-transform duration-200', abierta && 'rotate-180')} />
-        <Bot className="size-3.5 shrink-0" />
+        <Bot className="size-3.5 shrink-0 md:max-xl:size-4" />
         <span className={cn(
           'overflow-hidden text-[13px] font-semibold whitespace-nowrap transition-[max-width] duration-200',
           abierta ? 'max-w-[70px]' : 'max-w-0 group-hover:max-w-[70px]',
@@ -186,7 +190,7 @@ export function ConfibotLanzador({
 
   return (
     <div
-      className="fixed z-40 flex flex-col items-end gap-1 motion-safe:animate-[panel-in_180ms_ease-out]"
+      className="fixed z-40 flex flex-col items-end gap-1 motion-safe:animate-[panel-in_var(--duracion-lenta)_var(--ease-fluido)]"
       style={{ top: pos.y, left: pos.x }}
     >
       {/* 24px a la vista, 40px de área de toque. */}
@@ -195,7 +199,7 @@ export function ConfibotLanzador({
           <TooltipTrigger asChild>
             <button
               type="button" onClick={onRecoger} aria-label="Tuck Confibot away"
-              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
             >
               <PanelRightClose className="size-3.5" />
             </button>
@@ -207,7 +211,7 @@ export function ConfibotLanzador({
           referencia). Ancho fijo -ya no hay nada que crezca-, así que no hace falta elegir de qué lado anclar. */}
       <button
         type="button" {...handlers} aria-label="Open Confibot. Drag to move."
-        className="flex size-11 shrink-0 cursor-grab items-center justify-center rounded-full border border-line bg-surface text-ink shadow-floating outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+        className="flex size-11 shrink-0 cursor-grab items-center justify-center rounded-full border border-line bg-surface text-ink shadow-floating outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
       >
         <span className="bg-dash-count-bg text-dash-blue flex size-7 shrink-0 items-center justify-center rounded-full">
           <Bot className="size-3.5" />
@@ -236,6 +240,16 @@ export function Confibot({
 }) {
   const [borrador, setBorrador] = useState('')
   const [historial, setHistorial] = useState<Mensaje[]>(() => historialInicial ?? cargarHistorial())
+  /* Lo que ya estaba al abrir no se anima; lo nuevo entra, y la respuesta llega después de "pensar" un momento. */
+  const [yaEstaban] = useState(historial.length)
+  const [pensando, setPensando] = useState(false)
+  const espera = useRef(0)
+  const pendiente = useRef<Mensaje | null>(null)
+  /* Si la hoja se cierra mientras piensa, la respuesta igual queda guardada para la próxima vez que se abra. */
+  useEffect(() => () => {
+    clearTimeout(espera.current)
+    if (pendiente.current && !historialInicial) localStorage.setItem(CLAVE_HISTORIAL, JSON.stringify([...cargarHistorial(), pendiente.current]))
+  }, [historialInicial])
   const listaRef = useRef<HTMLDivElement>(null)
   const ultimaRef = useRef<HTMLDivElement>(null)
 
@@ -246,13 +260,27 @@ export function Confibot({
   useEffect(() => {
     if (!abierto) return
     ultimaRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  }, [historial, abierto])
+  }, [historial, abierto, pensando])
 
   function preguntar(pregunta: string) {
     const q = pregunta.trim()
     if (!q) return
     setBorrador('')
-    setHistorial((h) => [...h, { de: 'user', texto: q }, buscarRespuesta(q)])
+    clearTimeout(espera.current)
+    if (pendiente.current) setHistorial((h) => [...h, pendiente.current!])
+    const respuesta = buscarRespuesta(q)
+    if (sinMovimiento()) {
+      setHistorial((h) => [...h, { de: 'user', texto: q }, respuesta])
+      return
+    }
+    setHistorial((h) => [...h, { de: 'user', texto: q }])
+    setPensando(true)
+    pendiente.current = respuesta
+    espera.current = window.setTimeout(() => {
+      pendiente.current = null
+      setPensando(false)
+      setHistorial((h) => [...h, respuesta])
+    }, 650)
   }
 
   /* Cierra con Escape o con un clic afuera, como la card de PatientInSessionPopup (Julián, 2026-10-27: la
@@ -318,7 +346,7 @@ export function Confibot({
   const esquinas = enDock ? 'rounded-l-2xl rounded-r-none border-r-0' : 'sm:rounded-2xl'
 
   const hoja = (
-    <div style={altoHoja} className={cn('flex h-[min(560px,82svh)] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-floating sm:max-w-[400px]', enDock ? 'w-[400px] max-w-full' : 'motion-safe:[animation:sheet-in_220ms_ease-out]', esquinas)}>
+    <div style={altoHoja} className={cn('flex h-[min(560px,82svh)] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-floating sm:max-w-[400px]', enDock ? 'w-[400px] max-w-full' : 'motion-safe:[animation:sheet-in_var(--duracion-lenta)_var(--ease-fluido)]', esquinas)}>
       <span aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line sm:hidden" />
 
       <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
@@ -331,12 +359,14 @@ export function Confibot({
         </span>
         {/* La cruz sólo en celular: desde md el botón de Confibot del sidebar (y la pestaña) abre y cierra, y la cruz
             quedaba repetida (help.md, 2026-10-27). */}
-        <button
-          type="button" aria-label="Close Confibot" onClick={onClose}
-          className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted md:hidden"
-        >
-          <X className="size-4" />
-        </button>
+        <ConNombre nombre="Close">
+          <button
+            type="button" aria-label="Close Confibot" onClick={onClose}
+            className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted md:hidden"
+          >
+            <X className="size-4" />
+          </button>
+        </ConNombre>
       </div>
 
       <div ref={listaRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -345,14 +375,17 @@ export function Confibot({
         </div>
 
         {preguntas > 0 && (
-          <span className="flex items-center gap-2 pt-1 text-[11px] font-semibold tracking-wide text-ink-faint uppercase">
+          <span className="flex items-center gap-2 pt-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
             <span className="h-px flex-1 bg-line" /> Your questions <span className="h-px flex-1 bg-line" />
           </span>
         )}
 
         {historial.map((m, i) =>
           m.de === 'bot' ? (
-            <div key={i} ref={i === historial.length - 1 ? ultimaRef : undefined} className="flex flex-col gap-2">
+            <div
+              key={i} ref={i === historial.length - 1 ? ultimaRef : undefined}
+              className={cn('flex flex-col gap-2', i >= yaEstaban && 'origin-top-left motion-safe:animate-[mensaje-in_var(--duracion-lenta)_var(--ease-fluido)]')}
+            >
               <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-surface-slate px-3 py-2 text-[13px] leading-relaxed text-ink">
                 {m.texto}
               </div>
@@ -378,11 +411,25 @@ export function Confibot({
           ) : (
             <div
               key={i} ref={i === historial.length - 1 ? ultimaRef : undefined}
-              className="bg-dash-blue ml-auto max-w-[90%] rounded-2xl rounded-tr-sm px-3 py-2 text-[13px] leading-relaxed text-white"
+              className={cn(
+                'bg-dash-blue ml-auto max-w-[90%] rounded-2xl rounded-tr-sm px-3 py-2 text-[13px] leading-relaxed text-white',
+                i >= yaEstaban && 'origin-bottom-right motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]',
+              )}
             >
               {m.texto}
             </div>
           ),
+        )}
+
+        {pensando && (
+          <div
+            ref={ultimaRef} role="status" aria-label="Confibot is typing"
+            className="flex w-fit origin-top-left items-center gap-1 rounded-2xl rounded-tl-sm bg-surface-slate px-3 py-3 motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]"
+          >
+            {[0, 1, 2].map((n) => (
+              <span key={n} className="size-1.5 rounded-full bg-ink-muted animate-[punto_900ms_ease-in-out_infinite]" style={{ animationDelay: `${n * 120}ms` }} />
+            ))}
+          </div>
         )}
 
         <div className="flex flex-col gap-1.5 pt-1">
@@ -407,14 +454,11 @@ export function Confibot({
         <input
           value={borrador} onChange={(e) => setBorrador(e.target.value)}
           placeholder="Ask me anything about the app" aria-label="Ask Confibot"
-          className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-faint focus:outline-none"
+          className="focus:border-dash-blue h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none"
         />
-        <button
-          type="submit" aria-label="Send" disabled={!borrador.trim()}
-          className="bg-dash-blue hover:bg-dash-blue-hover flex size-9 shrink-0 items-center justify-center rounded-md text-white disabled:opacity-40"
-        >
-          <ArrowUp className="size-4" />
-        </button>
+        <Button type="submit" iconOnly aria-label="Send" disabled={!borrador.trim()}>
+          <ArrowUp />
+        </Button>
       </form>
     </div>
   )
@@ -431,8 +475,9 @@ export function Confibot({
     <div
       ref={hojaRef}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 flex justify-center',
-        pos ? 'sm:inset-x-auto sm:bottom-auto' : 'sm:inset-x-auto sm:right-6 sm:bottom-6',
+        /* Con barra al pie (celular) la hoja se apoya arriba de ella. */
+        'fixed inset-x-0 bottom-[var(--barra-inferior,0px)] z-40 flex justify-center',
+        pos ? 'sm:inset-x-auto sm:bottom-auto' : 'sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--barra-inferior,0px)+1.5rem)]',
       )}
       style={anclaPos}
     >

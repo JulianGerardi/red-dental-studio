@@ -36,11 +36,11 @@ export default {
       nombre: 'Billing — New Patient Payment (-)',
       rol: 'Administración',
       jira: ['CON-4147'],
-      resumen: 'Cargar un pago: Payment → Allocation → Save.',
+      resumen: 'Cargar un pago en un solo paso, como red.dev: monto, métodos, Apply payment to y la tabla de cargos abiertos.',
       pantallas: [
         { nombre: 'New Patient Payment', ruta: '/billing', hacer: pasos(maria, clic(/Patient Payment \(-\)/)), nota: 'Monto, fecha y método de pago.' },
         { nombre: 'Several payment methods', hacer: clic('Add another payment method'), nota: 'Se suman métodos con + y se quitan con −. Check Payment pide Check y Bank/Branch.' },
-        { nombre: 'Allocation', hacer: pasos(clic('Remove this payment method'), escribir(/Amount/, '40'), clic(/Next Step/)), nota: 'Paso Allocation: a qué cargos se aplica el pago. Lo que sobra queda como crédito sin aplicar.' },
+        { nombre: 'Allocation', hacer: pasos(clic('Remove this payment method'), escribir(/Amount/, '40')), nota: 'Con el monto, la tabla de cargos abiertos aplica el pago sola (Apply payment to elige de quién); lo que sobra queda como crédito sin aplicar.' },
         { nombre: 'Payment posted', hacer: clic(/^Save/), nota: 'Save lo suma a la tabla y avisa con un toast.' },
       ],
     },

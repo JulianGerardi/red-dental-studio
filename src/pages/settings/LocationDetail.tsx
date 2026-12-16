@@ -2,12 +2,12 @@ import { Tabs } from '@/components/ui/tabs'
 import { Pill } from '@/components/ui/pill'
 import { PageTitle } from '@/components/ui/page-title'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Chip } from '@/components/ui/chip'
+import { Chip, ChipMas } from '@/components/ui/chip'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Pencil, DoorOpen, Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
-import { ICONO_SUELTO, PADDING_PAGINA } from '@/lib/estilos'
+import { PADDING_PAGINA, ICONO_TACHO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { aviso } from '@/components/ui/toaster'
 import { Card } from '@/components/settings/primitives'
@@ -33,6 +33,7 @@ import {
   type Sala, type TurnoSala, type Excepcion,
 } from '@/data/location-detail'
 import { formatMDY } from '@/lib/fecha'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Figma 3864:277885 "Settings — Location": Information / Working Hours /
    Rooms / Exceptions. Reemplaza lo que había antes en esta ruta —la ficha de
@@ -60,22 +61,13 @@ export function SwitchOpenClose({ on, onChange, labels = ['Open', 'Close'], labe
   label?: string
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className="flex items-center gap-2 text-[13px]"
-    >
-      <span className={cn('flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors', on ? 'bg-dash-blue' : 'bg-line-strong')}>
-        <span className={cn('size-4 rounded-full bg-surface transition-transform', on && 'translate-x-4')} />
-      </span>
+    <label className="flex w-fit items-center gap-2 text-[13px]">
+      <SwitchUI checked={on} onCheckedChange={onChange} aria-label={label} />
       {/* Azul, no verde: el switch ya es azul cuando está en Open, y el
           texto va del mismo color en vez de meter un segundo significado
           -verde- que el resto del sistema reserva para "Active"/"Completado". */}
       <span className={cn('font-medium', on ? 'text-dash-blue' : 'text-ink-muted')}>{on ? labels[0] : labels[1]}</span>
-    </button>
+    </label>
   )
 }
 
@@ -100,9 +92,9 @@ export function InformationTab({ nombreLocacion }: { nombreLocacion: string }) {
       <Card title="Contact information">
         <div className="grid gap-4 sm:grid-cols-2">
           <CountryCodeField required value={d.codigo} onChange={set('codigo')} />
-          <TextField label="Number" required placeholder="Placeholder" value={d.numero} onChange={set('numero')} />
+          <TextField teclado="tel" label="Number" required placeholder="Placeholder" value={d.numero} onChange={set('numero')} />
         </div>
-        <TextField className="mt-4 sm:w-1/2 sm:pr-2" label="Email" placeholder="Placeholder" value={d.email} onChange={set('email')} />
+        <TextField teclado="email" className="mt-4 sm:w-1/2 sm:pr-2" label="Email" placeholder="Placeholder" value={d.email} onChange={set('email')} />
       </Card>
 
       {/* "Address information" es del Figma. */}
@@ -112,7 +104,7 @@ export function InformationTab({ nombreLocacion }: { nombreLocacion: string }) {
           <TextField label="Address line 2" required placeholder="Select" value={d.linea2} onChange={set('linea2')} />
           <SelectField label="City" required options={['Los Angeles', 'Miami', 'Seattle']} value={d.ciudad} onChange={set('ciudad')} />
           <SelectField label="State" required options={ESTADOS} value={d.estado} onChange={set('estado')} />
-          <TextField label="ZIP code" required placeholder="Select" value={d.zip} onChange={set('zip')} />
+          <TextField teclado="numeric" label="ZIP code" required placeholder="Select" value={d.zip} onChange={set('zip')} />
           <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} />
         </div>
         <SelectField className="mt-4 sm:w-1/2 sm:pr-2" label="Time zone" required options={ZONAS} value={d.zona} onChange={set('zona')} />
@@ -149,13 +141,12 @@ const pierde = (t: TurnoLocacion, antes: Record<string, EstadoDia>, op: Operacio
 const pendiente = (t: TurnoLocacion) => t.estado === 'Proposed' || t.estado === 'Booked'
 const enCurso = (t: TurnoLocacion) => t.estado === 'Check in' || t.estado === 'In progress'
 
-/* Las franjas de un día en una línea: entran todas las que caben junto a Edit hours y el resto queda en "+N", que las
-   despliega. Se mide en una capa invisible y se recalcula al cambiar el ancho. Ver locations.md, 2026-11-16. */
-export function FranjasDia({ label, rangos, onQuitar, onEditar }: {
+/* Las franjas de un día en una línea: entran todas las que caben y el resto queda en "+N", que las despliega. Se mide en
+   una capa invisible y se recalcula al cambiar el ancho. Ver locations.md, 2026-11-16 y 2026-12-02. */
+export function FranjasDia({ label, rangos, onQuitar }: {
   label: string
   rangos: string[]
   onQuitar: (i: number) => void
-  onEditar: () => void
 }) {
   const caja = useRef<HTMLDivElement>(null)
   const muestra = useRef<HTMLDivElement>(null)
@@ -169,12 +160,11 @@ export function FranjasDia({ label, rangos, onQuitar, onEditar }: {
     const calcular = () => {
       const gap = parseFloat(getComputedStyle(m).columnGap) || 0
       const hijos = [...m.children] as HTMLElement[]
-      const editar = hijos[hijos.length - 1].offsetWidth
-      const mas = hijos[hijos.length - 2].offsetWidth
-      const chips = hijos.slice(0, -2).map((h) => h.offsetWidth)
+      const mas = hijos[hijos.length - 1].offsetWidth
+      const chips = hijos.slice(0, -1).map((h) => h.offsetWidth)
       let n = chips.length
       for (; n > 0; n -= 1) {
-        const ocupado = chips.slice(0, n).reduce((a, w) => a + w + gap, 0) + (n < chips.length ? mas + gap : 0) + editar
+        const ocupado = chips.slice(0, n).reduce((a, w) => a + w + gap, 0) - gap + (n < chips.length ? mas + gap : 0)
         if (ocupado <= el.clientWidth) break
       }
       setEntran(n)
@@ -190,39 +180,18 @@ export function FranjasDia({ label, rangos, onQuitar, onEditar }: {
   const chip = (r: string, i: number) => (
     <Chip key={i} removeLabel={`Remove ${r} on ${label}`} onRemove={() => onQuitar(i)}>{r}</Chip>
   )
-  const editar = (
-    <button
-      type="button"
-      onClick={onEditar}
-      aria-label={`Edit hours on ${label}`}
-      className="text-dash-blue flex shrink-0 items-center gap-1 text-[12px] font-semibold hover:underline"
-    >
-      <Pencil className="size-3" /> Edit hours
-    </button>
-  )
-  const mas = (n: number, onClick?: () => void) => (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Show ${n} more hours on ${label}`}
-      className="inline-flex h-6 shrink-0 items-center rounded-full bg-dash-count-bg px-2.5 text-[12px] font-medium text-dash-blue hover:underline"
-    >
-      +{n}
-    </button>
-  )
+  const mas = (n: number, onClick?: () => void) => <ChipMas n={n} label={`Show ${n} more hours on ${label}`} onClick={onClick} />
 
   return (
-    <div ref={caja} className="relative col-span-2 min-w-0 sm:col-span-1">
+    <div ref={caja} className="relative col-span-3 min-w-0 sm:col-span-1">
       <div className={cn('flex items-center gap-2', abierto ? 'flex-wrap' : 'flex-nowrap')}>
         {rangos.slice(0, visibles).map(chip)}
         {ocultas > 0 && mas(ocultas, () => setAbierto(true))}
-        {editar}
       </div>
       {/* Copia invisible con todo en una línea: de acá salen los anchos. */}
       <div ref={muestra} aria-hidden className="pointer-events-none invisible absolute top-0 left-0 flex gap-2 whitespace-nowrap">
         {rangos.map(chip)}
         {mas(rangos.length)}
-        {editar}
       </div>
     </div>
   )
@@ -304,21 +273,18 @@ export function WorkingHoursTab() {
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="grid grid-cols-[1fr_auto] gap-3 border-b border-line bg-surface-alt px-4 py-3 text-xs font-semibold text-ink-muted sm:grid-cols-[140px_140px_1fr]">
+      <div className={cn(FILA_DIA, 'border-b border-line bg-surface-alt py-3 text-xs font-semibold text-ink-muted')}>
         <span>Day</span>
         <span>Status</span>
         <span className="max-sm:hidden">Hours</span>
+        <span className="sr-only">Actions</span>
       </div>
       {DIAS.map(([key, label], indice) => {
         const dia = horario[key]
         return (
           <div
             key={key}
-            className={cn(
-              /* En celular, día y switch arriba y las franjas debajo a todo el ancho. */
-              'grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line-soft px-4 py-3 last:border-0 sm:grid-cols-[140px_140px_1fr]',
-              !dia.abierto && 'bg-surface-subtle',
-            )}
+            className={cn(FILA_DIA, 'border-b border-line-soft py-3 last:border-0', !dia.abierto && 'bg-surface-subtle')}
           >
             <span className="text-[13px] font-semibold text-ink">{label}</span>
             <SwitchOpenClose
@@ -330,12 +296,24 @@ export function WorkingHoursTab() {
               <FranjasDia
                 label={label}
                 rangos={dia.rangos}
-                onEditar={() => setModal(key)}
                 onQuitar={(i) => setPregunta({ tipo: 'quitar', dias: [indice], rangos: dia.rangos.filter((_, j) => j !== i), quitada: dia.rangos[i] })}
               />
             ) : (
-              <span className="col-span-2 text-[12px] text-ink-faint sm:col-span-1">Closed all day.</span>
+              <span className="col-span-3 text-[12px] text-ink-muted sm:col-span-1">Closed all day.</span>
             )}
+            {/* Edit hours a la derecha, en su columna, como Edit room (locations.md, 2026-12-02). */}
+            <span className="flex justify-end max-sm:col-start-3 max-sm:row-start-1">
+              {dia.abierto && (
+                <button
+                  type="button"
+                  onClick={() => setModal(key)}
+                  aria-label={`Edit hours on ${label}`}
+                  className="text-dash-blue flex min-h-8 items-center gap-1 px-1 text-[12px] font-semibold hover:underline"
+                >
+                  <Pencil className="size-3" /> <span className="max-sm:hidden">Edit hours</span>
+                </button>
+              )}
+            </span>
           </div>
         )
       })}
@@ -385,6 +363,7 @@ export function WorkingHoursTab() {
 /* Exceptions usa la misma caja que Rooms (locations.md, 2026-11-20). */
 /* Columnas de datos del mismo ancho, como las demás tablas; las acciones al final en 160 px, el mismo en el encabezado y las filas (locations.md, 2026-11-25). */
 const FILA_EXCEPCION = 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_160px]'
+const FILA_DIA = 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 sm:grid-cols-[140px_140px_minmax(0,1fr)_auto] lg:grid-cols-[140px_140px_minmax(0,1fr)_160px]'
 const FILA_SALA = 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_160px]'
 const fechaTurno = (d: Date) =>
   d.toLocaleString('en-US', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -484,7 +463,7 @@ export function RoomsTab() {
               >
                 <Pencil className="size-3" /> <span className="max-lg:hidden">Edit room</span>
               </button>
-              <button type="button" aria-label={`Delete ${s.nombre}`} onClick={() => borrar(s)} className={ICONO_SUELTO}>
+              <button type="button" aria-label={`Delete ${s.nombre}`} onClick={() => borrar(s)} className={ICONO_TACHO}>
                 <Trash2 className="size-4" />
               </button>
             </span>
@@ -614,7 +593,7 @@ export function ExceptionsTab() {
               >
                 <Pencil className="size-3" /> <span className="max-lg:hidden">Edit exception</span>
               </button>
-              <button type="button" aria-label={`Delete ${e.nombre}`} onClick={() => borrar(e)} className={ICONO_SUELTO}>
+              <button type="button" aria-label={`Delete ${e.nombre}`} onClick={() => borrar(e)} className={ICONO_TACHO}>
                 <Trash2 className="size-4" />
               </button>
             </span>

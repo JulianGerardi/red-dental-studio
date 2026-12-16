@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { OcclusalView, ToothGlyph } from './ToothGlyph'
 
 const meta = {
-  title: 'Components/Clinical/Dental/ToothGlyph',
+  title: 'Modules/Clinical/Dental/ToothGlyph',
   component: ToothGlyph,
   args: { numero: 14, tinte: '#ffffff', ausente: false, flip: false },
 } satisfies Meta<typeof ToothGlyph>

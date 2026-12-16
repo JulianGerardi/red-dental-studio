@@ -6,7 +6,7 @@ import { Bloque, Lienzo, TablaPartes } from '@/design-system/kit'
 import { FinanzasProvider } from '@/data/finanzasStore'
 
 const meta = {
-  title: 'Components/Finance/CopyFromDrawer',
+  title: 'Modules/Finance/CopyFromDrawer',
   component: CopyFromDrawer,
   parameters: {
     layout: 'fullscreen',

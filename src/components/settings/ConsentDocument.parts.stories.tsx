@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { LineaFirma, Seccion } from './ConsentDocument'
 
-const meta = { title: 'Components/Settings/ConsentDocument parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Settings/ConsentDocument parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

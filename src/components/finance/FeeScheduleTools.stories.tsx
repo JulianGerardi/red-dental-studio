@@ -8,7 +8,7 @@ import { dinero } from '@/data/finanzas'
 type Args = { herramienta: 'Copy form' | 'Increase all'; seleccionados: number }
 
 const meta = {
-  title: 'Components/Finance/FeeScheduleTools',
+  title: 'Modules/Finance/FeeScheduleTools',
   parameters: {
     layout: 'fullscreen',
     docs: {

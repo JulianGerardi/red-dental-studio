@@ -1,18 +1,21 @@
-import { useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useReducer, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { CapaActiva, Deslizador, useHoverFluido, type Etiqueta } from '@/lib/movimiento'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Globo } from '@/components/ui/globo'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 
 /* Tabs de la app: un control segmentado -caja gris con la pestaña activa en
    azul-, el mismo que ya usaban a mano Ledger, Billing, Account, Employees,
-   Consents, Scheduling y el panel del paciente. Ver Elements / Tabs.
+   Consents, Scheduling y el panel del paciente. Ver Components / Navigation / Tabs.
 
    Por qué así:
    - Segmentado y no subrayado: las pestañas de la app cambian vistas de un
      mismo bloque (Transactions / Patient Payment, Patient / Guarantor View),
      no páginas; la caja las agrupa y dice que son opciones de lo mismo.
-   - Activa en azul con texto blanco: el mismo lenguaje que el ítem activo del
-     menú lateral y del menú del paciente.
+   - Activa con el dibujo de lo seleccionado (celeste, borde y texto azul), el
+     mismo de los filtros aplicados y las cards abiertas (README, 2026-11-28).
    - Una sola línea: si no entran, la tira se desliza de costado en vez de
      partirse en dos renglones, que cambiaría el orden en que se leen.
    - Teclado: flechas, Inicio y Fin mueven entre pestañas; sólo la activa
@@ -34,12 +37,44 @@ export type TabItem<T extends string> =
       className?: string
     }
 
+/* La activa no pinta su fondo: lo pinta CapaActiva, que viaja de una a otra con el texto blanco recortado a su forma, y el
+   hover es otro fondo que sigue al puntero (lib/movimiento). */
+const PESTANA = 'relative flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-transparent font-medium whitespace-nowrap transition-colors duration-(--duracion-media) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
+const TIRA = 'tira-desliza relative flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1'
+
+function useFondos(tira: React.RefObject<HTMLElement | null>, todos: string, item: string, activa: string, clave: unknown, etiquetas: Etiqueta[]) {
+  const hover = useHoverFluido(tira, item, 'x')
+  /* sobreActiva mira el DOM: al cambiar de pestaña se vuelve a calcular cuando la nueva ya está marcada. */
+  const [, recalcular] = useReducer((x: number) => x + 1, 0)
+  useLayoutEffect(recalcular, [clave])
+  const sobreActiva = hover.estado.visible && !!hover.resaltado.current?.matches(activa)
+  return {
+    handlers: hover.handlers,
+    /* Sobre la activa el blanco del hover se va de una: si se apagara de a poco asomaría al lado del azul que llega. */
+    fondos: <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActiva }} className={cn('rounded-md bg-surface', sobreActiva && 'transition-none')} />,
+    /* Va después de las pestañas para pintarse encima. */
+    blanco: (
+      <CapaActiva
+        todos={todos} activa={activa} clave={clave}
+        etiquetas={etiquetas.map((e) => ({ ...e, className: cn('gap-1.5 font-medium text-white', e.className) }))}
+        className={sobreActiva ? 'bg-dash-blue-hover' : 'bg-dash-blue'}
+      />
+    ),
+  }
+}
+
 const TAMANO = {
-  sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5',
-  md: 'h-8 px-3 text-xs [&_svg]:size-3.5',
+  sm: 'h-7 px-2.5 text-xs [&_svg]:size-3.5 md:pointer-coarse:h-9',
+  md: 'h-8 px-3 text-xs [&_svg]:size-3.5 md:pointer-coarse:h-10',
 } as const
 
-export function Tabs<T extends string>({
+/* Si cambia el juego de pestañas en el mismo lugar (Billing: tipo → Patient / Guarantor view), se monta de nuevo: la
+   capa de la activa quedaba con el ancho del juego anterior y el degradé tapaba la última (billing.md, 2026-12-11). */
+export function Tabs<T extends string>(props: React.ComponentProps<typeof TabsInterno<T>>) {
+  return <TabsInterno key={props.tabs.map((t) => (typeof t === 'string' ? t : t.value)).join('|')} {...props} />
+}
+
+function TabsInterno<T extends string>({
   tabs,
   value,
   onChange,
@@ -59,7 +94,24 @@ export function Tabs<T extends string>({
   'aria-label'?: string
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const tira = useRef<HTMLDivElement>(null)
   const items = tabs.map((t) => (typeof t === 'string' ? { value: t } : t)) as Exclude<TabItem<T>, T>[]
+  const contenido = (t: (typeof items)[number], activa: boolean) => {
+    const Icono = t.icon
+    return (
+      <>
+        {Icono && <Icono aria-hidden />}
+        {t.label ?? t.value}
+        {t.count !== undefined && <Globo n={t.count} texto={['item', 'items']} invertido={activa} />}
+        {t.alerta && <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', activa ? 'bg-surface ring-2 ring-field-error' : 'bg-field-error')} />}
+      </>
+    )
+  }
+  const { handlers, fondos, blanco } = useFondos(
+    tira, '[role="tab"]', '[role="tab"]:not(:disabled)', '[aria-selected="true"]', value,
+    items.map((t) => ({ contenido: contenido(t, true), className: cn(TAMANO[size], t.className) })),
+  )
+  useTiraDeslizable(tira, '[aria-selected="true"]', value)
   const habilitados = items.map((t, i) => (t.disabled ? -1 : i)).filter((i) => i >= 0)
 
   const mover = (desde: number, paso: number | 'inicio' | 'fin') => {
@@ -75,17 +127,15 @@ export function Tabs<T extends string>({
 
   return (
     <div
+      ref={tira}
       role="tablist"
       aria-label={ariaLabel}
-      className={cn(
-        'flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1',
-        fullWidth ? 'w-full' : 'w-fit',
-        className,
-      )}
+      {...handlers}
+      className={cn(TIRA, fullWidth ? 'w-full' : 'w-fit', className)}
     >
+      {fondos}
       {items.map((t, i) => {
         const activa = t.value === value
-        const Icono = t.icon
         return (
           <button
             key={t.value}
@@ -93,6 +143,8 @@ export function Tabs<T extends string>({
             type="button"
             role="tab"
             aria-selected={activa}
+            /* El lector oye "All (9)": el contador es sólo el dibujo. */
+            aria-label={t.count && typeof (t.label ?? t.value) === 'string' ? `${t.label ?? t.value} (${t.count})` : undefined}
             tabIndex={activa ? 0 : -1}
             disabled={t.disabled}
             onClick={() => onChange(t.value)}
@@ -103,27 +155,20 @@ export function Tabs<T extends string>({
               mover(i, paso)
             }}
             className={cn(
-              'flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue',
+              PESTANA,
               'disabled:cursor-not-allowed disabled:opacity-40',
-              TAMANO[size],
+              TAMANO[size], 'toque-celular',
               fullWidth && 'flex-1',
-              activa ? 'bg-dash-blue text-white' : 'text-ink-slate hover:text-ink-soft',
+              'text-ink-slate hover:text-ink-soft',
               t.className,
             )}
           >
-            {Icono && <Icono aria-hidden />}
-            {t.label ?? t.value}
-            {t.count !== undefined && t.count > 0 && <span className={cn('tabular-nums', activa ? 'text-white/80' : 'text-ink-faint')}>({t.count})</span>}
-            {t.alerta && (
-              <>
-                <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', activa ? 'bg-surface ring-2 ring-field-error' : 'bg-field-error')} />
-                <span className="sr-only">has errors</span>
-              </>
-            )}
+            {contenido(t, false)}
+            {t.alerta && <span className="sr-only">has errors</span>}
           </button>
         )
       })}
+      {blanco}
     </div>
   )
 }
@@ -139,8 +184,13 @@ export function TabLinks({ items, actual, size = 'md', className, 'aria-label': 
   className?: string
   'aria-label'?: string
 }) {
+  const tira = useRef<HTMLElement>(null)
+  const { handlers, fondos, blanco } = useFondos(tira, 'a', 'a', '[aria-current="page"]', actual,
+    items.map((t) => ({ contenido: t.label, className: TAMANO[size] })))
+  useTiraDeslizable(tira, '[aria-current="page"]', actual)
   return (
-    <nav aria-label={ariaLabel} className={cn('flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-surface-slate p-1', className)}>
+    <nav ref={tira} aria-label={ariaLabel} {...handlers} className={cn(TIRA, 'w-fit', className)}>
+      {fondos}
       {items.map((t) => {
         const activa = t.to === actual
         return (
@@ -148,17 +198,13 @@ export function TabLinks({ items, actual, size = 'md', className, 'aria-label': 
             key={t.to}
             to={t.to}
             aria-current={activa ? 'page' : undefined}
-            className={cn(
-              'flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors',
-              'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue',
-              TAMANO[size],
-              activa ? 'bg-dash-blue text-white' : 'text-ink-slate hover:text-ink-soft',
-            )}
+            className={cn(PESTANA, TAMANO[size], 'toque-celular text-ink-slate hover:text-ink-soft')}
           >
             {t.label}
           </Link>
         )
       })}
+      {blanco}
     </nav>
   )
 }

@@ -1,10 +1,11 @@
 import { Check, ChevronDown, User } from 'lucide-react'
 import { StatusPill } from './primitives'
+import { Globo } from '@/components/ui/globo'
 import type { Appointment } from './AppointmentCard'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
+import { ICONO_DATO } from '@/lib/estilos'
 import type { ResumenSala } from './dashboard-data'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 /* No bookings: hoy no tiene turnos, no que esté fuera de servicio (eso es Unavailable). Ver dashboard.md, 2026-11-19. */
 export type OperatoryStatus = 'Available' | 'Busy' | 'No bookings' | 'Unavailable'
@@ -54,19 +55,10 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   const cabecera = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-1">
           <span className="text-dash-name truncate text-sm leading-none font-semibold">{room.name}</span>
-          {/* Cuenta turnos, no personas; el tooltip lo aclara (CON-4180). */}
-          <TooltipProvider delayDuration={150}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="bg-dash-count-bg text-dash-blue-hover shrink-0 rounded-full px-2 py-[3px] text-[11px] leading-none font-medium">
-                  {cuantos}<span className="sr-only"> {cuantos === 1 ? 'appointment' : 'appointments'} today</span>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent className="bg-tooltip text-white">{cuantos} {cuantos === 1 ? 'appointment' : 'appointments'} today</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          {/* Cuenta turnos, no personas; el tooltip lo aclara (CON-4180; dashboard.md, 2026-11-28). */}
+          <Globo n={cuantos} texto={['appointment today', 'appointments today']} className="text-sm leading-none" />
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <StatusPill tone={TONE[status]}>{status}</StatusPill>
@@ -83,11 +75,13 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 
   return (
-    <div className={cn('flex flex-col overflow-hidden rounded-lg border', OPERATORY_SURFACES[status], abierta && 'shadow-panel')}>
+    /* Abierta o con el mouse encima, el borde es el filo de las cards (negro 12 %, el de shadow-inner-card), que se ve sobre
+       el gris; quieta y cerrada, el color del estado (README, "Seleccionado"). */
+    <div className={cn('flex flex-col overflow-hidden rounded-lg border transition-colors', OPERATORY_SURFACES[status], abierta ? 'border-black/12 bg-surface dark:border-white/14' : onToggle && 'hover:border-black/12 hover:bg-surface-muted dark:hover:border-white/14')}>
       {onToggle ? (
         <button
           type="button" aria-expanded={!!abierta} onClick={onToggle} title={abierta ? `Hide ${room.name}'s day` : `Show ${room.name}'s day`}
-          className="flex w-full min-w-0 flex-col gap-1.5 rounded-lg px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
+          className={cn('flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', abierta ? 'bg-dash-count-bg' : 'rounded-lg')}
         >
           {cabecera}
         </button>
@@ -95,7 +89,7 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
         <div className="flex w-full min-w-0 flex-col gap-1.5 px-3.5 py-3">{cabecera}</div>
       )}
       {abierta && (
-        <div className={cn('border-t bg-surface', OPERATORY_SURFACES[status].split(' ')[0])}>
+        <div className="border-t border-line-row bg-surface">
           <LineaDelDia room={room} turnos={turnos ?? []} onSelect={onSelect} />
         </div>
       )}
@@ -103,8 +97,8 @@ export function OperatoryCard({ room, turnos, resumen, abierta, onToggle, onSele
   )
 }
 
-/* La línea de la sala: a la izquierda la hora y el punto (tilde verde si ya se atendió, aro azul si viene), unidos por una
-   línea; a la derecha el turno. Los que vienen van resaltados en azul. */
+/* La línea de la sala: a la izquierda la hora y el punto (tilde verde si ya se atendió, aro azul si viene, con halo si está
+   en curso), unidos por una línea; a la derecha el turno. Los que vienen van resaltados en azul. */
 export function LineaDelDia({ room, turnos, onSelect }: {
   room: Operatory
   turnos: Appointment[]
@@ -115,7 +109,7 @@ export function LineaDelDia({ room, turnos, onSelect }: {
     return <p className="text-ink-muted px-3.5 pb-3 text-xs">No appointments in {room.name} today.</p>
   }
   return (
-    <ol aria-label={`${room.name} today`} className="flex flex-col px-3.5 pt-3 pb-3 motion-safe:animate-[loc-in_160ms_ease-out]">
+    <ol aria-label={`${room.name} today`} className="flex flex-col px-3.5 pt-3 pb-3 motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)]">
       {ordenados.map((t, i) => {
         const hecho = !!(t as { completado?: boolean }).completado
         const enCurso = !!(t as { enCurso?: boolean }).enCurso
@@ -131,21 +125,20 @@ export function LineaDelDia({ room, turnos, onSelect }: {
                   {hecho ? 'Complete' : enCurso ? 'In progress' : 'Upcoming'}
                 </span>
               </span>
-              <span className="text-ink-muted flex items-center gap-1 truncate text-[11px]"><User className="size-3 shrink-0" />{t.provider}</span>
+              <span className="flex items-center gap-1 truncate text-[11px] text-ink"><User className={ICONO_DATO} />{t.provider}</span>
             </span>
           </>
         )
-        const claseCard = cn(
-          'flex w-full min-w-0 items-start gap-2 rounded-lg border p-2 text-left',
-          hecho ? 'border-line-row bg-surface' : 'border-dash-blue bg-info-bg',
-        )
+        /* Celeste con borde es "seleccionado": los turnos que faltan van en blanco y el estado lo dicen el punto y el texto
+           (README, "Seleccionado", 2026-11-28). */
+        const claseCard = 'flex w-full min-w-0 items-start gap-2 rounded-lg border border-line-row bg-surface p-2 text-left'
         return (
           <li key={i} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2">
             <div className="relative flex flex-col items-center pt-2">
               <span className="text-dash-name text-[11px] leading-none font-semibold tabular-nums">{t.time}</span>
               <span
                 aria-hidden
-                className={cn('z-10 mt-1.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-surface', hecho ? 'bg-dash-ok-fg text-white dark:bg-green' : 'border-dash-blue border-[3px]')}
+                className={cn('z-10 mt-1.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-surface', hecho ? 'bg-dash-ok-fg text-white dark:bg-green' : 'border-dash-blue border-[3px]', enCurso && !hecho && 'motion-safe:animate-[en-curso_1.8s_ease-out_infinite]')}
               >
                 {hecho && <Check className="size-2.5" strokeWidth={3} />}
               </span>
@@ -153,7 +146,7 @@ export function LineaDelDia({ room, turnos, onSelect }: {
             </div>
             <div className="pb-2">
               {onSelect ? (
-                <button type="button" onClick={(e) => onSelect(t, e.currentTarget)} className={cn(claseCard, 'hover:shadow-inner-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
+                <button type="button" onClick={(e) => onSelect(t, e.currentTarget)} className={cn(claseCard, 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>
                   {contenido}
                 </button>
               ) : <div className={claseCard}>{contenido}</div>}

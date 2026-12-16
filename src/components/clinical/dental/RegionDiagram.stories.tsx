@@ -17,7 +17,7 @@ const IMAGEN = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http:/
 type Args = { pending: Zona[]; active: Zona[] }
 
 const meta = {
-  title: 'Components/Clinical/Dental/RegionDiagram',
+  title: 'Modules/Clinical/Dental/RegionDiagram',
   parameters: {
     layout: 'padded',
     docs: {

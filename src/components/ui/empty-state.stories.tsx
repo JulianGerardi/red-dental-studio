@@ -3,7 +3,7 @@ import { FileText } from 'lucide-react'
 import { EmptyState } from './empty-state'
 
 const meta = {
-  title: 'Components/UI/EmptyState',
+  title: 'Components/Messaging/EmptyState',
   component: EmptyState,
   args: { title: 'No documents yet', detail: 'Uploaded documents will show up here.' },
 } satisfies Meta<typeof EmptyState>

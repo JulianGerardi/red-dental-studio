@@ -3,7 +3,7 @@ import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 import { TreatmentPlanList } from './TreatmentPlanList'
 
 const meta = {
-  title: 'Components/Clinical/TreatmentPlanList',
+  title: 'Modules/Clinical/TreatmentPlanList',
   component: TreatmentPlanList,
   parameters: {
     layout: 'padded',

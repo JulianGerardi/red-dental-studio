@@ -12,7 +12,7 @@ test('El rastro del paciente vuelve al Overview y a la lista; Patients y Billing
   await expect(migas.getByRole('link', 'Ledger')).toHaveCount(0)
 
   await migas.getByRole('link', 'John Smith').tap()
-  await expect(screen.getByRole('button', 'Allergies 4')).toBeVisible()
+  await expect(screen.getByRole('button', 'Allergies 4 items on record')).toBeVisible()
   await expect(migas.getByRole('link', 'John Smith')).toHaveCount(0)
   await expect(migas.getByText('John Smith')).toBeVisible()
 
@@ -69,7 +69,8 @@ test('Pending signature aparece al dejar la Clinical note sin firmar y se va al 
   await screen.getByRole('button', /Pending signature/).tap()
   await screen.getByRole('button', 'Review and sign').tap()
   await expect(screen.getByRole('button', /Pending signature/)).toHaveCount(0)
-  await expect(screen.getByRole('button', /Start encounter/)).toBeVisible()
+  // Firmada, el encuentro pasa a Fulfilled y, como en red.dev, no hay botón.
+  await expect(screen.getByRole('button', /Start encounter|Completed/)).toHaveCount(0)
 })
 
 /* Algunos pacientes arrancan con la Clinical note sin firmar, para ver Pending signature sin hacer el flujo

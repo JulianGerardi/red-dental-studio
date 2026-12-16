@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MOVIMIENTOS } from '@/data/ledger'
 import { Campos, FilaConTooltip } from './LedgerRowDetail'
 
-const meta = { title: 'Components/Ledger/LedgerRowDetail parts', parameters: { layout: 'padded' } } satisfies Meta
+const meta = { title: 'Modules/Ledger/LedgerRowDetail parts', parameters: { layout: 'padded' } } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>

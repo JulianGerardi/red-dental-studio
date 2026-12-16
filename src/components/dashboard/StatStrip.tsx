@@ -1,3 +1,4 @@
+import { NumeroAnimado } from '@/lib/movimiento'
 import { CalendarDays, Clock, Activity, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { InfoTip } from '@/components/ui/info-tip'
@@ -58,7 +59,7 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
                 <span className="truncate text-[10px] font-semibold tracking-wide text-dash-muted uppercase">{label}</span>
                 {info && <InfoTip title={label}>{info}</InfoTip>}
               </span>
-              <span className="mt-1 block text-[17px] leading-none font-bold text-dash-blue tabular-nums">{value}</span>
+              <span className="mt-1 block text-[17px] leading-none font-bold text-dash-blue tabular-nums"><NumeroAnimado valor={value} /></span>
               {nota && <span className="mt-1 block truncate text-[11px] text-ink-muted">{nota}</span>}
             </span>
           </div>
@@ -70,24 +71,27 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
 
 /* Variante compacta del Metric (Dashboard): un bloque blanco con sombra, divisores finos, ícono en caja celeste, rótulo en
    sentence case, número y ⓘ en la misma línea. En celular las métricas se apilan, una por fila, con el ⓘ a la derecha
-   (estructura de la propuesta v3, estilo de la app: dashboard.md, 2026-11-24). La estándar es `ui/stat-card`. */
-export function StatStrip({ stats = STATS, apilada = false }: { stats?: Stat[]; apilada?: boolean }) {
+   (estructura de la propuesta v3, estilo de la app: dashboard.md, 2026-11-24). La estándar es `ui/stat-card`. En tablet
+   achica el padding para no salirse a 768px (README, Responsive, 2026-12-01). `llena`: ocupa todo el ancho,
+   repartido entre las métricas, para coincidir con el panel de abajo (Rooms en tablet, dashboard.md 2026-12-10). */
+export function StatStrip({ stats = STATS, apilada = false, llena = false }: { stats?: Stat[]; apilada?: boolean; llena?: boolean }) {
   if (apilada) return <StatStripApilada stats={stats} />
   return (
-    <div className="shadow-panel flex w-full flex-col rounded-xl bg-surface md:w-fit md:max-w-full md:flex-row md:items-center md:px-2">
+    <div className={cn('shadow-panel flex w-full flex-col rounded-xl bg-surface md:max-w-full md:flex-row md:items-center md:px-2', !llena && 'md:w-fit')}>
       {stats.map(({ label, value, info, icon: Icon }, i) => (
         <div
           key={label}
           className={cn(
-            'flex min-w-0 items-center gap-2.5 px-4 py-3 md:shrink-0 md:gap-3',
+            'flex min-w-0 items-center gap-2.5 px-4 py-3 md:shrink-0 md:gap-3 md:max-lg:shrink md:max-lg:gap-2 md:max-lg:px-3',
+            llena && 'md:flex-auto',
             i > 0 && 'border-t border-line-hair md:border-t-0 md:border-l',
           )}
         >
           <span className="text-dash-blue flex size-9 shrink-0 items-center justify-center rounded-lg bg-info-bg">
             <Icon className="size-[18px]" aria-hidden />
           </span>
-          <span className="text-[13px] leading-snug font-medium whitespace-nowrap text-ink-muted">{label}</span>
-          <span className="text-[17px] leading-none font-bold text-dash-blue tabular-nums">{value}</span>
+          <span className="min-w-0 truncate text-[13px] leading-snug font-medium text-ink-muted">{label}</span>
+          <span className="text-[17px] leading-none font-bold text-dash-blue tabular-nums"><NumeroAnimado valor={value} /></span>
           {info && <InfoTip title={label} className="max-md:ml-auto">{info}</InfoTip>}
         </div>
       ))}

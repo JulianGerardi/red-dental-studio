@@ -38,9 +38,8 @@ export function useAnchoColumnas<T extends string>(base: Record<T, number>) {
     const scroll = header?.closest('[data-tabla-scroll]') as HTMLElement | null
     if (!header || !scroll) return Infinity
     const libre = scroll.clientWidth - header.getBoundingClientRect().width
-    const elastica = header.querySelector('[data-elastica]') as HTMLElement | null
-    if (!elastica || elastica === celda) return w0 + libre
-    const cede = Math.max(0, elastica.getBoundingClientRect().width - (parseFloat(getComputedStyle(elastica).minWidth) || 0))
+    const cede = [...header.querySelectorAll<HTMLElement>('[data-elastica]')].filter((e) => e !== celda)
+      .reduce((a, e) => a + Math.max(0, e.getBoundingClientRect().width - (parseFloat(getComputedStyle(e).minWidth) || 0)), 0)
     return w0 + libre + cede
   }
 
@@ -160,6 +159,8 @@ export function ManijaResize<T extends string>({
       role="separator"
       aria-orientation="vertical"
       aria-label={`Resize ${label} column`}
+      aria-valuenow={Math.round(estado.ancho(id) ?? 0)}
+      aria-valuemin={MINIMO}
       title={`Drag to resize ${label}${tocada ? ' · Double-click to reset' : ''}`}
       tabIndex={0}
       onPointerDown={(e) => estado.empezar(id, e)}
@@ -178,7 +179,7 @@ export function ManijaResize<T extends string>({
          hay hover que revele la manija, y su `touch-none` se comía el
          gesto de scroll horizontal si el dedo caía encima. */
       className={cn(
-        'group/manija absolute top-1/2 -right-[5px] z-10 hidden h-[28px] w-[10px] -translate-y-1/2 lg:flex',
+        'group/manija absolute top-1/2 -right-[5px] z-10 hidden h-[28px] w-[10px] -translate-y-1/2 lg:flex pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-1',
         'cursor-col-resize touch-none items-center justify-center rounded-full',
         'transition-opacity duration-150 group-hover/fila:opacity-100',
         'focus-visible:opacity-100 focus-visible:outline-none',
@@ -193,7 +194,7 @@ export function ManijaResize<T extends string>({
       <span
         className={cn(
           'relative w-[3px] rounded-full transition-[height,background-color] duration-150',
-          'motion-safe:animate-[col-grip-in_150ms_ease-out]',
+          'motion-safe:animate-[col-grip-in_var(--duracion-media)_var(--ease-fluido)]',
           activa
             ? 'bg-dash-blue h-[26px]'
             : cn(

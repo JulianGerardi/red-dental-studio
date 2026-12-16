@@ -23,7 +23,7 @@ function Ejemplo({ cargos, ancho }: Args) {
 }
 
 const meta = {
-  title: 'Components/Ledger/LedgerAllocationTable',
+  title: 'Modules/Ledger/LedgerAllocationTable',
   parameters: {
     layout: 'padded',
     docs: {
@@ -111,10 +111,16 @@ export const Specs: Story = {
       </Bloque>
       <Bloque titulo="Rules">
         <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] text-ink-medium">
-          <li>A row that unfolds always shows the chevron, as in every other table (Elements / Tables → Rules).</li>
+          <li>A row that unfolds always shows the chevron, as in every other table (Components / Text and data display / Tables → Rules).</li>
           <li>Typing in Applied never opens or closes the row.</li>
         </ul>
       </Bloque>
     </Lienzo>
   ),
+}
+
+/* Mientras se cargan los cargos del alcance elegido en Apply payment to (CON-3738). */
+export const Loading: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <div style={{ width: 1100, maxWidth: '100%' }}><LedgerAllocationTable cargos={[]} aplicado={{}} onAplicado={() => {}} cargando aplicadoTotal={0} noAplicado={0} /></div>,
 }

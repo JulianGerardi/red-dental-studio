@@ -110,6 +110,7 @@ export const PROBLEMAS: Problema[] = [
   { id: 'p2', fecha: '08/20/2026', ubicacion: 'Right temple area', superficie: '-', condicion: 'Abscess (morphologic abnormality)', examen: 'Extraoral', proveedor: 'Perez Martinez', estado: 'Active' },
   { id: 'p3', fecha: '08/20/2026', ubicacion: '-', superficie: '-', condicion: 'Generally unwell', examen: 'Physical', proveedor: 'Perez Martinez', nota: 'Reports fatigue for the last week; no fever.', estado: 'Active' },
   { id: 'p4', fecha: '08/20/2026', ubicacion: '-', superficie: '-', condicion: 'Abnormal weight gain', examen: 'ROS', proveedor: 'Perez Martinez', nota: 'Gained 6 kg in three months; refer to physician.', estado: 'Active' },
+  { id: 'p13', fecha: '08/20/2026', ubicacion: '-', superficie: '-', condicion: 'Headache', examen: 'ROS, Physical', proveedor: 'Perez Martinez', nota: 'Tension headaches in the afternoon.\nTender temporal muscles on palpation.', estado: 'Active' },
   { id: 'p5', fecha: '08/14/2026', ubicacion: '-', pieza: 3, superficie: 'O', condicion: 'Chronic enamel dental caries', examen: 'Dental assessment', proveedor: 'Perez Martinez', nota: 'Deep lesion, monitor after restoration.', estado: 'In treatment' },
   { id: 'p6', fecha: '08/14/2026', ubicacion: '-', pieza: 14, superficie: 'O, D', condicion: 'Chronic enamel dental caries', examen: 'Dental assessment', proveedor: 'Perez Martinez', nota: 'Occlusal decay detected on routine exam.', estado: 'Active' },
   { id: 'p7', fecha: '08/02/2026', ubicacion: '-', pieza: 22, superficie: 'L', condicion: 'Dental calculus', examen: 'Periodontal', proveedor: 'Michael Johnson', nota: 'Subgingival calculus, scaling scheduled.', estado: 'Active' },
@@ -120,6 +121,15 @@ export const PROBLEMAS: Problema[] = [
   { id: 'p12', fecha: '06/10/2026', ubicacion: '-', pieza: 1, superficie: '-', condicion: 'Impacted third molar', examen: 'Radiography', proveedor: 'Perez Martinez', nota: 'Patient prefers to wait until symptoms appear.', estado: 'Patient declined' },
   { id: 'p13', fecha: '06/02/2026', ubicacion: '-', pieza: 9, superficie: 'I', condicion: 'Enamel hypoplasia', examen: 'Dental assessment', proveedor: 'Michael Johnson', estado: 'No treatment needed' },
   { id: 'p14', fecha: '05/15/2026', ubicacion: '-', pieza: 12, superficie: '-', condicion: 'Gingival recession', examen: 'Periodontal', proveedor: 'Perez Martinez', estado: 'Discarded' },
+  /* Los activos del paciente de red.dev, para que la tabla pagine como allá (clinical-mode.md, 2026-11-28). */
+  { id: 'p15', fecha: '05/14/2026', ubicacion: '-', pieza: 10, superficie: 'D', condicion: 'Dental calculus', examen: 'Periodontal', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p16', fecha: '05/14/2026', ubicacion: '-', pieza: 11, superficie: 'D', condicion: 'Dental calculus', examen: 'Periodontal', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p17', fecha: '05/14/2026', ubicacion: 'Upper left', superficie: '-', condicion: 'Localized moderate chronic periodontitis', examen: 'Periodontal', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p18', fecha: '03/30/2026', ubicacion: '-', pieza: 15, superficie: '-', condicion: 'Screw endosteal dental implant, two-piece', examen: 'Dental assessment', proveedor: 'Perez Martinez', estado: 'Active' },
+  { id: 'p19', fecha: '03/30/2026', ubicacion: '-', pieza: 13, superficie: '-', condicion: 'Screw endosteal dental implant, two-piece', examen: 'Dental assessment', proveedor: 'Perez Martinez', estado: 'Active' },
+  { id: 'p20', fecha: '12/05/2025', ubicacion: '-', pieza: 4, superficie: '-', condicion: 'Acute apical abscess', examen: 'Dental assessment', proveedor: 'Perez Martinez', estado: 'Active' },
+  { id: 'p21', fecha: '12/01/2025', ubicacion: '-', pieza: 30, superficie: 'D, O', condicion: 'Root caries', examen: 'Dental assessment', proveedor: 'Michael Johnson', estado: 'Active' },
+  { id: 'p22', fecha: '12/01/2025', ubicacion: '-', pieza: 6, superficie: 'I, M', condicion: 'Root caries', examen: 'Dental assessment', proveedor: 'Michael Johnson', estado: 'Active' },
 ]
 
 /* Pending: el caso del procedimiento se aceptó y espera para hacerse (CON-4052); no se elige a mano. */
@@ -180,7 +190,7 @@ export const VINCULOS_PROCEDIMIENTO: Record<string, VinculoProcedimiento> = {
   },
   pr5: {
     problemas: ['p1'],
-    ordenes: [{ id: 'lo-p1', laboratorio: 'Oral pathology lab', trabajo: 'Biopsy analysis', pedida: '05/15/2026', estado: 'Canceled' }],
+    ordenes: [{ id: 'lo-p1', laboratorio: 'Oral pathology lab', trabajo: 'Biopsy analysis', pedida: '05/15/2026', estado: 'Cancelled' }],
     derivaciones: [{ id: 'rf-2', a: 'Dr. Omar Haddad', especialidad: 'Oral Surgery', pedida: '05/15/2026', estado: 'Declined' }],
   },
   pr6: { caso: { id: 'c3', procedimiento: 'c3v1p1' }, problemas: ['p5'] },
@@ -219,7 +229,7 @@ export const ULTIMA_CONDICION: UltimaCondicion = {
 /* ── Lab Order (Figma 4070:148911, listado) ────────────────────────── */
 
 export type EstadoOrden =
-  | 'Pending' | 'Canceled' | 'Rejected' | 'Delayed' | 'Requested' | 'Delivered'
+  | 'Pending' | 'Cancelled' | 'Rejected' | 'Delayed' | 'Requested' | 'Delivered'
 
 export type OrdenLab = {
   id: string
@@ -235,7 +245,7 @@ export type OrdenLab = {
 
 export const ORDENES: OrdenLab[] = [
   { id: 'lo1', proveedor: 'Dr. Julián Gerardi', paciente: 'James Cartes',  estado: 'Pending',   actualizado: '05/10/2026', creado: '05/11/2026', vence: '05/18/2028' },
-  { id: 'lo2', proveedor: 'Dr. Sarah Stone',    paciente: 'Maria Lopez',   estado: 'Canceled',  actualizado: '05/08/2026', creado: '05/08/2026', vence: '05/12/2026' },
+  { id: 'lo2', proveedor: 'Dr. Sarah Stone',    paciente: 'Maria Lopez',   estado: 'Cancelled',  actualizado: '05/08/2026', creado: '05/08/2026', vence: '05/12/2026' },
   { id: 'lo3', proveedor: 'Dr. Julián Gerardi', paciente: 'Carlos Ruiz',   estado: 'Rejected',  actualizado: '04/20/2026', creado: '04/21/2026', vence: '10/21/2026' },
   { id: 'lo4', proveedor: 'Dr. Julio Perez',    paciente: 'Ana Torres',    estado: 'Rejected',  actualizado: '05/14/2026', creado: '05/15/2026', vence: '11/15/2026' },
   { id: 'lo5', proveedor: 'Dr. Sarah Stone',    paciente: 'Sofia Sanchez', estado: 'Delayed',   actualizado: '03/15/2026', creado: '03/16/2026', vence: '09/16/2026' },
@@ -248,135 +258,46 @@ export const ORDENES: OrdenLab[] = [
 /* Los procedimientos que ya tiene la orden de Pending Task (el video de Julián del 2026-11-25 muestra uno). */
 export const PROCEDIMIENTOS_ORDEN = ['pr15']
 
-/* ── Vitals (Figma 4106:205304 "Vitals — Section (Entry Form)") ────── */
 
-export type EstadoVital = 'Normal' | 'Elevated' | 'Dangerously low'
+/* ── Radiographic (CON-1659, CON-1657) ───────────────────────────── */
 
-export const VITAL_COLOR: Record<EstadoVital, { arco: string; pill: string }> = {
-  Normal:            { arco: '#1a804d', pill: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg' },
-  Elevated:          { arco: '#d4900c', pill: 'border-warn-fg bg-warn-bg text-warn-fg' },
-  'Dangerously low': { arco: '#b22626', pill: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg' },
+/* Un estudio radiográfico es un examen con una o más placas, como en red.dev: la grilla lista estudios, no imágenes, y el
+   visor muestra las placas de ese estudio. Los hallazgos van marcados con un punto sobre una placa (Finding.radiografia).
+   Ver design-reference/figma/modulos/clinical-mode.md (2026-11-30). */
+/** Una placa; las subidas traen su archivo (data URL, como el base64 de red.dev), nombre y peso. */
+/* `clase`: qué imagen es (Panoramic, Bitewing… o lo que escriba quien la sube); `tipo` es el formato del archivo. */
+export type PlacaRx = { id: string; src?: string; tipo?: string; nombre?: string; bytes?: number; clase?: string }
+/** Los tipos de radiografía dental que se ofrecen al subir; también se puede escribir otro (clinical-mode.md, 2026-12-14). */
+export const TIPOS_RX = ['Panoramic', 'Bitewing', 'Periapical', 'Occlusal', 'Full mouth series', 'Cephalometric', 'CBCT']
+export type EstudioRx = { id: string; fecha: string; profesionales: string[]; placas: PlacaRx[] }
+
+/* Qué es cada placa de muestra, en el orden del estudio. */
+const CLASES: Record<string, string[]> = {
+  rx1: ['Panoramic', 'Bitewing', 'Periapical'], rx2: ['Panoramic'], rx3: ['Panoramic', 'Bitewing', 'Periapical', 'Occlusal'],
+  rx4: ['Cephalometric', 'Panoramic'], rx5: ['Panoramic'], rx6: ['Panoramic', 'Periapical'],
 }
+const placas = (estudio: string, n: number): PlacaRx[] => Array.from({ length: n }, (_, i) => ({ id: `${estudio}-p${i + 1}`, clase: CLASES[estudio]?.[i] }))
 
-export type Vital = {
-  id: string
-  titulo: string
-  subtitulo: string
-  /** Un valor, salvo Blood Pressure que lleva sistólica y diastólica. */
-  campos: { label?: string; valor: number; min: number; max: number; paso: number }[]
-  unidad: string
-  rango: string
-  /** Anthropometry alterna Weight / Hight y lb / kg. */
-  alternador?: { grupo: string[]; unidades: string[] }
-}
-
-export const VITALES: Vital[] = [
-  {
-    id: 'anthropometry', titulo: 'Anthropometry', subtitulo: 'Weight measurement',
-    campos: [{ valor: 512.2, min: 0, max: 900, paso: 0.1 }],
-    unidad: 'lb', rango: 'Range: 0 - 900 lbs',
-    alternador: { grupo: ['Weight', 'Hight'], unidades: ['lb', 'kg'] },
-  },
-  {
-    id: 'blood-pressure', titulo: 'Blood pressure', subtitulo: 'Systolic / diastolic measurement',
-    campos: [
-      { label: 'Systolic', valor: 120, min: 50, max: 250, paso: 1 },
-      { label: 'Diastolic', valor: 80, min: 30, max: 150, paso: 1 },
-    ],
-    unidad: 'mHg', rango: 'Range: Systolic 50-250 | Diastolic 30-150 mmHg',
-  },
-  {
-    id: 'temperature', titulo: 'Temperature', subtitulo: 'Measurement',
-    campos: [{ valor: 96.5, min: 93, max: 108, paso: 0.1 }],
-    unidad: '°F', rango: 'Range: 93 - 108 °F',
-  },
-  {
-    id: 'respiration', titulo: 'Respiration', subtitulo: 'Measurement',
-    campos: [{ valor: 25, min: 6, max: 60, paso: 1 }],
-    unidad: 'bpm', rango: 'Range: 6 - 60 bpm',
-  },
-  {
-    id: 'heart-rate', titulo: 'Heart rate', subtitulo: 'Measurement',
-    campos: [{ valor: 25, min: 40, max: 220, paso: 1 }],
-    unidad: 'bpm', rango: 'Range: 40 - 220 bpm',
-  },
-  {
-    id: 'spo2', titulo: 'SpO2', subtitulo: 'Measurement',
-    campos: [{ valor: 65, min: 80, max: 100, paso: 1 }],
-    unidad: '%', rango: 'Range: 80 - 100 %',
-  },
+/* Del más nuevo al más viejo, como los ordena red.dev (createdAt desc). */
+export const ESTUDIOS_RX: EstudioRx[] = [
+  { id: 'rx1', fecha: '05/14/2026', profesionales: ['Elena Martinez', 'Daniel Anderson'], placas: placas('rx1', 3) },
+  { id: 'rx2', fecha: '03/30/2026', profesionales: ['Elena Martinez'], placas: placas('rx2', 1) },
+  { id: 'rx3', fecha: '12/05/2025', profesionales: ['Emily Chen'], placas: placas('rx3', 4) },
+  { id: 'rx4', fecha: '11/27/2025', profesionales: ['Michael Johnson'], placas: placas('rx4', 2) },
+  { id: 'rx5', fecha: '08/27/2025', profesionales: ['Elena Martinez', 'Emily Chen'], placas: placas('rx5', 1) },
+  { id: 'rx6', fecha: '06/02/2025', profesionales: ['Daniel Anderson'], placas: placas('rx6', 2) },
 ]
-
-/* El aviso azul que el frame muestra sobre Blood Pressure. Se replica el texto
-   tal cual aunque hable de horarios y días en una tarjeta de presión: es del
-   frame, copiado de otra pantalla. */
-export const AVISO_PRESION = {
-  titulo: 'Blood pressure',
-  texto: "This will update the hours for all selected days with the time ranges you've set above.",
-}
-
-/* ── Radiography (Figma 4106:197453 "Radiography - Initial") ───────── */
-
-export type Radiografia = { id: string; fecha: string; profesional: string; tipo: string }
-
-/* Un hallazgo sobre una placa. El frame de Radiography escribe "Discarted";
-   el componente del design system (432:15211) lo escribe bien. Se usa el del
-   design system: es el que define el componente. */
-export type EstadoHallazgo = 'Active' | 'Discarded'
-export type Hallazgo = {
-  id: string
-  estado: EstadoHallazgo
-  fecha: string
-  zona: string
-  condicion: string
-  descriptores: string
-}
-
-/* Seis, que es lo que dice el pie del componente: "All result (6)". */
-export const HALLAZGOS: Hallazgo[] = [
-  { id: 'f1', estado: 'Discarded', fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f2', estado: 'Active',    fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f3', estado: 'Discarded', fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f4', estado: 'Active',    fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f5', estado: 'Discarded', fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-  { id: 'f6', estado: 'Active',    fecha: '27, August 2025', zona: 'Soft palate', condicion: 'Oral Candidiasis', descriptores: 'Red' },
-]
-
-export const ZONAS = ['Uper left', 'Upper right', 'Lower left', 'Lower right']
-
-/* Catálogo del paso 1 de New Condition. Los códigos y las descripciones son
-   los del frame, repeticiones incluidas. */
-export type Procedimiento = { codigo: string; nombre: string; deshabilitado?: boolean }
-export const PROCEDIMIENTOS_CONDICION: Procedimiento[] = [
-  { codigo: 'D0120', nombre: 'Periodic Oral Evaluation' },
-  { codigo: 'D0270', nombre: 'Bitewing - Single Radiographic Image' },
-  { codigo: 'D0150', nombre: 'Comprehensive Oral Evaluation - New or Established Patient', deshabilitado: true },
-  { codigo: 'D0270', nombre: 'Bitewing - Single Radiographic Image' },
-  { codigo: 'D0270', nombre: 'Bitewing - Single Radiographic Image' },
-]
-
-/* El frame repite veinte veces la misma placa, la misma fecha y el mismo
-   profesional. Acá varían el tipo y la fecha: una grilla de veinte estudios
-   idénticos no se puede leer ni ordenar. Ver anomalías. */
-const TIPOS = ['Panoramic', 'Bitewing', 'Periapical', 'Cephalometric', 'Occlusal']
-const FECHAS = ['27, August 2025', '14, July 2025', '02, June 2025', '19, May 2025']
-
-export const RADIOGRAFIAS: Radiografia[] = Array.from({ length: 20 }, (_, i) => ({
-  id: `rx${i + 1}`,
-  fecha: FECHAS[Math.floor(i / 5)] ?? FECHAS[0],
-  profesional: "Dr. Thompson's",
-  tipo: TIPOS[i % TIPOS.length],
-}))
 
 /* Referral (CON-2321): los contactos que se pueden elegir como Referral Provider, con su especialidad (CON-3128), y lo
    que trae cargado la derivación que abre Complete this task desde Pending Task (clinical-mode.md, 2026-11-25). */
-export type ProveedorDerivacion = { nombre: string; especialidad: string }
+/* Con el contacto que pide New provider: lo imprime el documento de la Referral (pdfs.md, 2026-11-28). */
+export type ProveedorDerivacion = { nombre: string; especialidad: string; email?: string; telefono?: string; direccion?: string }
 export const PROVEEDORES_DERIVACION: ProveedorDerivacion[] = [
-  { nombre: 'Dr. Laura Chen', especialidad: 'Endodontics' },
-  { nombre: 'Dr. Omar Haddad', especialidad: 'Oral Surgery' },
-  { nombre: 'Dr. Priya Shah', especialidad: 'Periodontics' },
+  { nombre: 'Dr. Laura Chen', especialidad: 'Endodontics', email: 'lchen@rootcare.com', telefono: '+1 646 5550110', direccion: '120 W 57th St, 8, New York, 10019, NY, US' },
+  { nombre: 'Dr. Omar Haddad', especialidad: 'Oral Surgery', email: 'ohaddad@oralsurgerynyc.com', telefono: '+1 212 5550187', direccion: '30 E 60th St, 1402, New York, 10022, NY, US' },
+  { nombre: 'Dr. Priya Shah', especialidad: 'Periodontics', email: 'pshah@gumcare.com', telefono: '+1 718 5550133', direccion: '55 Court St, 3, Brooklyn, 11201, NY, US' },
 ]
-export type AdjuntoDerivacion = { nombre: string; bytes: number }
+export type AdjuntoDerivacion = { nombre: string; bytes: number; url?: string }
 export type DatosDerivacion = { proveedor: string; nota: string; procedimientos: string[]; asap: boolean; obligatoria: boolean; adjuntos: AdjuntoDerivacion[] }
 export const DERIVACION_TAREA: DatosDerivacion = {
   proveedor: 'Dr. Laura Chen',

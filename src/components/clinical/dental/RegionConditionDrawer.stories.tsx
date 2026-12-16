@@ -4,7 +4,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { Bloque, Lienzo, Tabla } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Clinical/Dental/RegionConditionDrawer',
+  title: 'Modules/Clinical/Dental/RegionConditionDrawer',
   component: RegionConditionDrawer,
   parameters: {
     layout: 'fullscreen',
@@ -14,7 +14,7 @@ const meta = {
         component: [
           'Add Condition de Extraoral/Intraoral: por región del gráfico, no por diente -el drawer de `NewProcedureDrawer` no sirve acá, siempre carga contra un diente-.',
           '',
-          '**Dos pasos**, los dos titulados "New condition" como en la app real: **Condition** -las regiones elegidas en el gráfico, afuera, como chips removibles; el catálogo de condición, propio, con buscador- y **Descriptors** -la misma guía visual de [DescriptorFields](/docs/components-clinical-dental-descriptorfields--docs)-.',
+          '**Dos pasos**, los dos titulados "New condition" como en la app real: **Condition** -las regiones elegidas en el gráfico, afuera, como chips removibles; el catálogo de condición, propio, con buscador- y **Descriptors** -la misma guía visual de [DescriptorFields](/docs/modules-clinical-dental-descriptorfields--docs)-.',
           '',
           '**El botón del paso 1 dice "Select descriptors"**, no "Next step": así lo dice la app real. Deshabilitado hasta elegir una condition.',
           '',

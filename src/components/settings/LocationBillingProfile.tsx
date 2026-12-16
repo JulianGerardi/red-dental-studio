@@ -328,7 +328,6 @@ export function IdentidadLocacion({
           aviso="Unsaved billing changes"
           onCancel={() => { setError(undefined); setD({ nombre: perfil.nombre, direccion: perfil.direccion, telefono: perfil.telefono }) }}
           onSave={guardar}
-          saveLabel="Save billing information"
           siempre={false}
         />
       )}

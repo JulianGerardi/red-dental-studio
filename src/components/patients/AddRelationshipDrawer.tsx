@@ -1,3 +1,4 @@
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { DrawerActions, DrawerSection, DrawerStep } from '@/components/ui/drawer'
@@ -5,6 +6,7 @@ import { FieldError, ModalShell, OptionCheckbox, PersonaFila, PersonSearchField,
 import { useFormPasos } from '@/lib/useFormPasos'
 import { DIRECTORIO, type PersonaDirectorio } from '@/data/personas'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { RadioMark } from '@/components/ui/radio-mark'
 
 /* Add Relationship: antes una pantalla aparte (Figma 3716:61372, 3716:62815 y 3716:63601); ahora el drawer de
    Confidentally 2.0 con sus pasos: buscar o crear a la persona, sus datos de contacto y la relación con el paciente.
@@ -18,7 +20,7 @@ export { DIRECTORIO, type PersonaDirectorio }
    (relationships.md, 2026-11-12). */
 export function PersonaSeleccionada({ p }: { p: PersonaDirectorio }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-dash-blue bg-surface p-3">
+    <div className={cn(TARJETA_SELECCIONADA, 'flex items-center gap-3 rounded-lg p-3')}>
       <PersonaFila nombre={p.name} chips={chipsPersona(p.dob, p.email)} />
     </div>
   )
@@ -33,13 +35,11 @@ export function OpcionDireccion({ texto, elegida, onElegir }: { texto: string; e
       aria-checked={elegida}
       onClick={onElegir}
       className={cn(
-        'flex min-h-11 items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-left text-[13px] text-ink',
-        elegida ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+        'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-ink transition-colors',
+        elegida ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
       )}
     >
-      <span className={cn('flex size-4 shrink-0 items-center justify-center rounded-full border-2', elegida ? 'border-dash-blue' : 'border-ink-faint')}>
-        {elegida && <span className="bg-dash-blue size-[7px] rounded-full" />}
-      </span>
+      <RadioMark on={elegida} />
       {texto}
     </button>
   )
@@ -157,7 +157,7 @@ export function AddRelationshipDrawer({
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="First name" required placeholder="First name" value={d.first} onChange={set('first')} error={falta('first')} />
               <TextField label="Last name" required placeholder="Last name" value={d.last} onChange={set('last')} error={falta('last')} />
-              <TextField className="sm:col-span-2" label="Email" placeholder="Placeholder@gmail.com" value={d.emailNueva} onChange={set('emailNueva')} />
+              <TextField teclado="email" className="sm:col-span-2" label="Email" placeholder="Placeholder@gmail.com" value={d.emailNueva} onChange={set('emailNueva')} />
             </div>
           )}
         </DrawerSection>
@@ -167,9 +167,9 @@ export function AddRelationshipDrawer({
         <DrawerSection title="General information">
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField label="Country" required value={d.country} onChange={set('country')} error={falta('country')} />
-            <TextField label="Number" required placeholder="408-XXX-XXXX" value={d.number} onChange={set('number')} error={falta('number')} />
+            <TextField teclado="tel" label="Number" required placeholder="408-XXX-XXXX" value={d.number} onChange={set('number')} error={falta('number')} />
           </div>
-          <TextField label="Email" required placeholder="Placeholder@gmail.com" value={d.email} onChange={set('email')} error={falta('email')} />
+          <TextField teclado="email" label="Email" required placeholder="Placeholder@gmail.com" value={d.email} onChange={set('email')} error={falta('email')} />
         </DrawerSection>
         {/* "Adress" sin doble D y las dos líneas como select: los dos salen del Figma. Anomalías 37 y 38. */}
         <DrawerSection title="Address information">
@@ -179,7 +179,7 @@ export function AddRelationshipDrawer({
             <SelectField label="Country" required value={d.paisDir} onChange={set('paisDir')} error={falta('paisDir')} />
             <SelectField label="Region" required options={['Arizona', 'California', 'Florida', 'New York']} value={d.region} onChange={set('region')} error={falta('region')} />
             <SelectField label="City" required options={['Phoenix', 'Los Angeles', 'Miami', 'New York']} value={d.ciudad} onChange={set('ciudad')} error={falta('ciudad')} />
-            <TextField label="Postal code" required placeholder="5678" value={d.postal} onChange={set('postal')} error={falta('postal')} />
+            <TextField teclado="numeric" label="Postal code" required placeholder="5678" value={d.postal} onChange={set('postal')} error={falta('postal')} />
           </div>
         </DrawerSection>
       </DrawerStep>}

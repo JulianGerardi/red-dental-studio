@@ -97,11 +97,18 @@
 
 /* Radios, bordes y tipografía del sistema. */
 .odonto-embed .card,
-.odonto-embed .chart,
 .odonto-embed .panel {
   border-radius: 12px;
   border: 1px solid #e4e4e7;
   box-shadow: none;
+}
+
+/* El Dental chart y el Periodontal Status son cards dentro de la card del examen: `TARJETA_INTERNA` de la app, sin
+   stroke propio (clinical-mode.md, 2026-11-28). */
+.odonto-embed .chart {
+  border: 0;
+  border-radius: 8px;
+  box-shadow: var(--shadow-inner-card);
 }
 
 .odonto-embed .btn,
@@ -678,6 +685,14 @@
   border-radius: 8px;
 }
 
+/* Las columnas en `fr` se aplastaban en celular y tablet (16 dientes en ~110px): con un mínimo de ~48px por diente la
+   grilla scrollea de costado, con el rótulo de la fila fijo. Sólo debajo de lg: en escritorio entran los 16 (README, Responsive, 2026-12-01). */
+@media (max-width: 1023px) {
+  .odonto-embed .perio-tabs-cuerpo .perio-fullgrid-arch {
+    min-width: 900px;
+  }
+}
+
 /* El scroll de la grilla -~330 celdas por arcada- queda adentro del panel en
    vez de estirar toda la pantalla. La librería ya trae los encabezados de
    diente con `position: sticky; top: 0` esperando justo esto: sin un
@@ -748,7 +763,7 @@
    `.is-active` -una pone el texto en blanco, la otra (más abajo en la
    hoja, misma especificidad) lo vuelve a poner casi negro sobre el mismo
    fondo azul-. Se repone el blanco. */
-.odonto-embed .perio-overlay-switch-btn.is-active {
+.odonto-embed button.perio-overlay-switch-btn.is-active {
   color: #fff;
 }
 
@@ -759,6 +774,8 @@
    vista: acá no se toca nada. La pieza de la última condición (`.es-ultima`)
    va como la elegida del frame: borde azul y el número en una pastilla
    azul. Ver clinical-mode.md (2026-10-18). */
+/* Upper/Lower arch (≤600px) acá no filtra -se ven las dos arcadas y la grilla scrollea de costado- y quedaba cortado (README, Responsive, 2026-12-01). */
+.odonto-embed.odonto-resumen .odon-arch-toggle,
 .odonto-embed.odonto-resumen .chart-hint,
 .odonto-embed.odonto-resumen .chart-mode-toggle,
 .odonto-embed.odonto-resumen .proposed-legend,
@@ -790,3 +807,97 @@
   background: var(--color-dash-blue);
   color: #fff;
 }
+
+/* Cada examen con su vista fija (Dental assessment: odontograma; Periodontal: sondaje), sin el switch de la librería, y
+   en Dental assessment sin Status / Plan, como red.dev (clinical-mode.md, 2026-11-28). */
+.odonto-embed[data-vista] #appViewToggle,
+.odonto-embed[data-vista='odontogram'] #chartModeToggle,
+.odonto-embed .perio-tabs-sin-cabecera {
+  display: none;
+}
+
+/* Periodontal Status con los colores de red.dev: cada chip con el borde de su medida (activo, relleno) y un punto del
+   mismo color en cada fila (`PeriodontalTabs`). Ver clinical-mode.md (2026-11-28, segunda vuelta). */
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='none'] { --medida: var(--color-dash-blue); } /* blanco encima a 4,5:1 (accesibilidad.md) */
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd'] { --medida: #2563eb; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cal'] { --medida: #7c3aed; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='gr'] { --medida: #38bdf8; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='cairo'] { --medida: #0369a1; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='kg'] { --medida: #a16207; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='bop'] { --medida: #dc2626; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='plaque'] { --medida: #38bdf8; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pi'] { --medida: #4f46e5; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='gi'] { --medida: #84cc16; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='mpi'] { --medida: #94a3b8; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='mbi'] { --medida: #78716c; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd5'] { --medida: #fb923c; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer='pd6'] { --medida: #dc2626; }
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer] {
+  border-color: var(--medida);
+  background: #fff;
+  color: #1e2a3a;
+}
+.odonto-embed .perio-overlay-switch-btn[data-overlay-layer].is-active {
+  background: var(--medida);
+  border-color: var(--medida);
+  color: #fff;
+}
+/* Las medidas de color claro llevan el texto oscuro de los chips inactivos: blanco encima no llega a 4,5:1 (accesibilidad.md). */
+.odonto-embed .perio-overlay-switch-btn:is([data-overlay-layer='gr'], [data-overlay-layer='plaque'], [data-overlay-layer='gi'], [data-overlay-layer='pd5'], [data-overlay-layer='mpi']).is-active {
+  color: #1e2a3a;
+}
+.odonto-embed .perio-measure-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--medida);
+}
+
+/* Periodontal mide lo mismo que Dental assessment (`PeriodontalExam` corta la grilla): sin los mínimos de la librería. */
+.odonto-embed[data-vista='perio'] .perio-inline-panel,
+.odonto-embed[data-vista='perio'] .perio-overlay-body {
+  min-height: 0;
+}
+
+/* En celular la cabecera del Dental chart aplastaba el título y los íconos de superficie se salían de la card: pasa a dos
+   renglones (README, Responsive, 2026-12-01). */
+@media (max-width: 639px) {
+  .odonto-embed .chart-header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .odonto-embed .chart-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+/* Tablet y celular, en los exámenes: las vistas van al menú View de la botonera y la ayuda la da la botonera
+   (clinical-mode.md, 2026-12-09). */
+@media (max-width: 1279px) {
+  [data-examen] .odonto-embed :is(#btnOcclView, #btnWisdomVisible, #btnBoneVisible, #btnPulpVisible, #btnSelectNoneChart) { display: none; }
+}
+@media (pointer: coarse) {
+  [data-examen] .odonto-embed .chart-hint { display: none; }
+}
+
+/* Periodontal con el dedo: celdas de 28 × 32 (eran 15 × 23) y casillas de 22; la grilla se desliza de costado con el
+   rótulo fijo (clinical-mode.md, 2026-12-11). */
+@media (pointer: coarse) {
+  .odonto-embed .perio-tabs-cuerpo .perio-fullgrid-arch { min-width: 1500px; }
+  .odonto-embed .perio-fullgrid-input { height: 32px; font-size: 14px; }
+  .odonto-embed .perio-fullgrid-bop { width: 22px; height: 22px; }
+  .odonto-embed .perio-fullgrid-furc { width: 26px; height: 26px; font-size: 12px; }
+  .odonto-embed .perio-fullgrid-plaque-quad { grid-template-columns: repeat(2, 22px); grid-template-rows: repeat(3, 22px); gap: 2px; }
+  .odonto-embed .perio-fullgrid-plaque-quad > button { width: 22px; height: 22px; }
+  .odonto-embed .perio-info-btn { position: relative; }
+  .odonto-embed .perio-info-btn::after { content: ''; position: absolute; inset: -10px; }
+  /* Un solo scroll vertical, el de la página, también en horizontal. */
+  .odonto-embed .perio-tabs-cuerpo { max-height: none; overflow-y: hidden; }
+}
+
+
+/* Modo voz (clinical-mode.md, 2026-12-13): sólo el gráfico; la barra y la cabecera son controles de mouse. */
+[data-voz-chart] .odonto-embed :is(.perio-launch-bar, .chart-header) { display: none; }
+[data-voz-chart] .odonto-embed .perio-tabs-cuerpo { max-height: none; overflow: hidden; }

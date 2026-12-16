@@ -3,7 +3,7 @@ import { EditRelationshipModal } from './EditRelationshipModal'
 import { esperar, pulsar, pulsarRol, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Patients/EditRelationshipModal',
+  title: 'Modules/Patients/EditRelationshipModal',
   component: EditRelationshipModal,
   parameters: {
     layout: 'fullscreen',

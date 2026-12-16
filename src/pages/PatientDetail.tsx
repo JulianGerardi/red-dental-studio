@@ -1,22 +1,24 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, PersonStanding, Clipboard, Pill as PillIcon, ClipboardList, Activity, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Activity } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Count } from '@/components/ui/count'
+import { Globo } from '@/components/ui/globo'
 import { EmptyState } from '@/components/ui/empty-state'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
-import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 import { aviso } from '@/components/ui/toaster'
 import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
-import { TASK_KINDS, TAREAS_PACIENTE } from '@/components/dashboard/dashboard-data'
+import { TASK_KINDS, TAREAS_PACIENTE, TAREAS_PACIENTE_DE_CARGA } from '@/components/dashboard/dashboard-data'
+import { PACIENTE_DE_CARGA, useCarga } from '@/data/cargaMaxima'
+import { docsPendientes } from '@/data/pendingDocuments'
+import { creadosDe } from '@/components/clinical/registros'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
-import { useEstadoEncuentro } from '@/lib/encuentro'
 import { ShowMore } from '@/components/ui/show-more'
 import { EditContactModal } from '@/pages/patients/EditContactModal'
-import { CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
+import { CAJA_ICONO, CONTENEDOR_PAGINA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Tabs } from '@/components/ui/tabs'
 import { PatientAppointmentCard, type PatientAppointmentStatus } from '@/components/patients/PatientAppointmentCard'
 import { PendingDocuments } from '@/components/patients/PendingDocuments'
@@ -24,15 +26,10 @@ import { useMedia } from '@/lib/media'
 
 /* Figma 3646:58836 "Patient Dashboard". */
 
-const CLINICAL: { label: Categoria; icon: LucideIcon }[] = [
-  { label: 'Allergies', icon: PersonStanding },
-  { label: 'Medical conditions', icon: Clipboard },
-  { label: 'Medication', icon: PillIcon },
-  { label: 'Past surgery and hospitalization', icon: ClipboardList },
-]
+const CLINICAL: Categoria[] = ['Allergies', 'Medical conditions', 'Medication', 'Past surgery and hospitalization']
 
 
-/* Cuántos se ven en cada bloque antes de "Show N more" (ui/show-more; patient-dashboard.md, 2026-10-12). */
+/* Cuántos se ven en cada bloque antes de scrollear (ui/show-more; patient-dashboard.md, 2026-10-12). */
 export const TOPE = { tareas: 3, turnos: 3, turnosColumna: 7 }
 
 const APPTS: { status: PatientAppointmentStatus; cancel?: boolean }[] = [
@@ -47,7 +44,9 @@ export function Card({ className, children }: { className?: string; children: Re
 /* `turnos` sólo lo cambia el design system, para probar la columna con más o menos turnos. */
 export default function PatientDetail({ turnos = APPTS.length }: { turnos?: number }) {
   const { id = 'john-smith' } = useParams()
-  const appts = Array.from({ length: turnos }, (_, i) => APPTS[i % APPTS.length])
+  const carga = useCarga()
+  const cargado = carga === 'normal' ? null : PACIENTE_DE_CARGA[carga]
+  const appts = Array.from({ length: cargado?.turnos ?? turnos }, (_, i) => APPTS[i % APPTS.length])
   const navigate = useNavigate()
   const [section, setSection] = useState('Overview')
   const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
@@ -77,10 +76,10 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
   const [modal, setModal] = useState<'contact' | null>(null)
   /* Igual que el Dashboard (dashboard.md, 2026-10-29): tabs por tipo, en vez del filtro. */
   const [tipoTarea, setTipoTarea] = useState('All')
-  /* Las nueve del paciente, repartidas entre los cuatro tipos (patient-dashboard.md, 2026-10-28), con sus cambios. El
-     encuentro abierto es el de la ficha: Start Encounter habilita el ⋮ de cada tarea (dashboard.md, 2026-11-20). */
-  const TASKS = useTareasVivas(TAREAS_PACIENTE)
-  const [encuentro] = useEstadoEncuentro()
+  /* Las nueve del paciente, repartidas entre los cuatro tipos (patient-dashboard.md, 2026-10-28), con sus cambios. El ⋮
+     de cada tarea no pide un encuentro abierto (dashboard.md, 2026-11-27). */
+  /* Más lo que se creó en Clinical Mode con New para este paciente, mientras siga pendiente (clinical-mode.md, 2026-11-28). */
+  const TASKS = useTareasVivas([...creadosDe(id), ...(carga === 'normal' ? TAREAS_PACIENTE : TAREAS_PACIENTE_DE_CARGA[carga])])
   const accionesTarea = useAccionesTarea({ paciente: id })
   const tareas = tipoTarea === 'All' ? TASKS : TASKS.filter((t) => t.kind === tipoTarea)
   const [apptTab, setApptTab] = useState<'Next' | 'Next appointments'>('Next')
@@ -111,10 +110,11 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
         <div className="min-w-0 flex-1 lg:relative">
         <div className="flex flex-col gap-5 lg:absolute lg:inset-0">
           <div className="grid gap-4 lg:grid-cols-2">
-            {CLINICAL.map(({ label, icon: Icon }) => {
+            {CLINICAL.map((label) => {
+              const Icon = ICONO_CATEGORIA[label]
               const activa = open?.label === label
               return (
-                <Card key={label} className={cn(activa && 'border-dash-blue bg-dash-blue')}>
+                <Card key={label} className={cn(activa && TARJETA_SELECCIONADA)}>
                   <button
                     data-clinical-card
                     onClick={(e) => {
@@ -124,17 +124,17 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                       setOpen((o) => (o?.label === label ? null : { label, rect }))
                     }}
                     aria-expanded={activa}
-                    className="flex w-full items-center gap-2.5 px-4 py-3"
+                    className="flex w-full items-center gap-2.5 px-4 py-2"
                   >
-                    <Icon className={cn('size-4 shrink-0', activa ? 'text-white' : 'text-ink')} />
-                    <span className={cn('truncate text-[13px] font-semibold', activa ? 'text-white' : 'text-ink')}>
+                    <span className={cn(CAJA_ICONO, 'size-8')}><Icon className="size-4" /></span>
+                    <span className="truncate text-[13px] font-semibold text-ink">
                       {label}
                     </span>
-                    <Count active={activa}>{items[label].length}</Count>
+                    <Globo n={items[label].length} texto={['item on record', 'items on record']} className="-ml-1.5 text-[13px]" />
                     <ChevronDown
                       className={cn(
                         'ml-auto size-4 shrink-0 transition-transform',
-                        activa ? 'rotate-180 text-white' : 'text-ink-muted',
+                        'text-ink-muted', activa && 'rotate-180',
                       )}
                     />
                   </button>
@@ -151,11 +151,11 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   primero y las tareas abajo, con el mismo diseño (Julián, 2026-10-19). Las dos llenan el alto que
                   deja el menú -alto fijo, no se acomoda al total: no salta al cambiar de tab (Julián, 2026-10-29)- y
                   scrollean adentro pasado ese alto (patient-dashboard.md, 2026-10-25). */}
-              <Card className="flex min-h-0 flex-1 flex-col p-5">
-                <PendingDocuments />
+              <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
+                <PendingDocuments enCaja={enColumna} docs={cargado ? docsPendientes(cargado.pendientes) : undefined} />
               </Card>
 
-              <Card className="flex min-h-0 flex-1 flex-col p-5">
+              <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
                 {/* Pestañas a la derecha del título, como en el Dashboard (patient-dashboard.md, 2026-11-24). */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[15px] font-bold text-ink">Pending task</h2>
@@ -172,7 +172,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   {tareas.length === 0 ? (
                     <EmptyState icon={Activity} title="Nothing pending" detail="No pending tasks of this type." className="py-8" />
                   ) : (
-                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} enCaja llenarAlto cargarAlScroll encuentroAbierto={() => encuentro !== 'sinEmpezar'} onAccion={accionesTarea.hacer} />
+                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} llenarAlto={enColumna} cargarAlScroll={enColumna} onAccion={accionesTarea.hacer} />
                   )}
                   {accionesTarea.dialogo}
                 </div>
@@ -183,8 +183,8 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
               <h2 className="text-[15px] font-bold text-ink">Appointments</h2>
               <Tabs size="sm" fullWidth className="mt-3" aria-label="Appointments" tabs={['Next', 'Next appointments'] as const} value={apptTab} onChange={setApptTab} />
               <div className="mt-3 flex min-h-0 flex-1 flex-col">
-                {/* En columna, alto fijo y scroll adentro, como Pending Task; apilado, "Show N more". */}
-                <ShowMore total={appts.length} limit={enColumna ? TOPE.turnosColumna : TOPE.turnos} enCaja={enColumna} llenarAlto={enColumna} cargarAlScroll={enColumna} label="appointments" className="flex flex-col gap-2">
+                {/* En columna, alto fijo y scroll adentro, como Pending Task; apilado, caja de 3 con scroll. */}
+                <ShowMore total={appts.length} limit={enColumna ? TOPE.turnosColumna : TOPE.turnos} llenarAlto={enColumna} cargarAlScroll={enColumna} label="appointments" className="flex flex-col gap-2">
                   {(n) => appts.slice(0, n).map((a, i) => (
                     <PatientAppointmentCard
                       key={i}

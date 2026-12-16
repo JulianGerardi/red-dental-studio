@@ -10,6 +10,10 @@ import { TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
    quedaba por debajo del umbral de legibilidad.
    Ver design-reference/figma/README.md, punto 8.          */
 
+/** Panel de una lista (Today appointments, Recent patients, Billing, Treatment): el título pegado a las cards. Va con
+    `bodyClassName="... pt-0"`. */
+export const TITULO_PEGADO = '[&>header]:min-h-10'
+
 export function Panel({
   title,
   controls,
@@ -19,8 +23,7 @@ export function Panel({
   scroll,
   children,
 }: {
-  /** String en casi todos los paneles; algunos -Today Appointments,
-      Recent Patients en Patients.tsx- le agregan un globo con el total. */
+  /** String en casi todos los paneles; algunos le suman el total (Globo o CuentaSuelta). */
   title: React.ReactNode
   controls?: React.ReactNode
   /** Arriba del título: el paciente elegido en Find Patient y los botones del paciente en Recent Billing Activity (Billing). */
@@ -122,16 +125,6 @@ export function StatusPill({
       )}
     >
       {children}
-    </span>
-  )
-}
-
-/* La cuenta junto al título de un panel (Today Appointments y Recent Patients de Patients; Appointments, Waiting Room
-   y Rooms del Dashboard). */
-export function Globo({ n }: { n: number }) {
-  return (
-    <span className="bg-dash-blue flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold text-white">
-      {n}
     </span>
   )
 }

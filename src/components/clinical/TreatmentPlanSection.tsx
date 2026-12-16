@@ -1,14 +1,21 @@
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Bookmark, Pencil, Plus, MoreVertical, CornerUpLeft, ChevronDown, ChevronRight, Captions, Check, Eye, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, FilePen, CheckCheck, Presentation, CircleCheck, CircleX, CalendarCheck2, CalendarX2, CalendarDays, type LucideIcon,
+  AlertTriangle, Bookmark, Calculator, FileText, ChevronDown, ChevronRight, Captions, Check, Save, Link2, ClipboardList, Scan, GripVertical, Trash2, TimerOff, Ban, Presentation, CircleCheck, CircleX, CalendarX2, Clock, User, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { ConsentBlock } from '@/components/clinical/ConsentBlock'
+import { ItemLista, PanelLista, useListaPlegada } from '@/components/settings/ListaEditor'
+import { useEstadoEncuentro } from '@/lib/encuentro'
+import { registrosDe, type Registro } from '@/components/clinical/registros'
+import { Avatar } from '@/components/ui/avatar'
+import { hojaConsentimientoCaso, tituloConsentimientoCaso } from '@/components/clinical/hojasConsentimiento'
+import { DocumentHtml } from '@/components/ui/document-html'
+import { DocumentViewer } from '@/components/ui/document-viewer'
 import { ResumenConsentimiento, sinPedir, useFlujoConsentimiento } from '@/components/clinical/ConsentRequiredDialog'
 import { ConsentDetail, EstadoConsentimiento, estadoTrasFirma, hoy, tieneDocumento, type Firmante } from '@/components/clinical/ConsentDetail'
 import {
-  ACCION, BLOQUEO_EJECUCION, DialogoBorrar, conColumnaConsent, DialogoCambioEstado, ItemsAcciones, TONO_PROCEDIMIENTO,
+  ACCION, BLOQUEO_EJECUCION, SIN_ENCUENTRO, DialogoBorrar, conColumnaConsent, DialogoCambioEstado, ItemsAcciones, TONO_PROCEDIMIENTO,
   accionesDe, completarDe, contextoDeCaso, type AccionProcedimiento, type ItemAccion,
 } from '@/components/clinical/accionesProcedimiento'
 import { PROBLEMAS, VINCULOS_PROCEDIMIENTO, type EstadoProcedimiento } from '@/data/clinical-mode'
@@ -16,19 +23,26 @@ import { EditFindingDrawer } from '@/components/clinical/dental/EditFindingDrawe
 import type { Finding } from '@/components/clinical/dental/data'
 import { bloqueoEstimadoDe, cambiosDeProcedimiento, findingDeProblema, findingDeProcedimiento } from '@/components/clinical/dental/registroComoFinding'
 import {
-  AYUDA_CONSENTIMIENTO, CASOS, NO_ASIGNADOS, CATEGORIAS, DIALOGOS, OPCIONES_BORRAR_CASO, MOVER,
+  AYUDA_CONSENTIMIENTO, sumaFees, CASOS, NO_ASIGNADOS, CATEGORIAS, DIALOGOS, OPCIONES_BORRAR_CASO, OPCIONES_BORRAR_PLAN, MOVER,
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_SUELTO } from '@/lib/estilos'
-import { SelectField } from '@/components/patients/form'
+import { ICONO_DATO, ICONO_SUELTO, ROTULO_DATO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { useMedia } from '@/lib/media'
+import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
+import { FieldLabel, SelectField, control } from '@/components/patients/form'
+import { PartesFecha, fechaTriggerClasses } from '@/components/ui/date-picker'
+import { FICHA_TURNO, FichaCabecera, FichaFila } from '@/components/ui/ficha-turno'
+import { BLOCK_STYLE } from '@/components/scheduling/calendar-data'
+import { slug } from '@/data/patientsStore'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { Button, buttonClasses } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
 import { Drawer, DrawerActions } from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { RowActionsEmpty, RowActionsGroup, RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
@@ -38,6 +52,8 @@ import { DetalleRegistro, NavegacionClinica, registroDePlan, useVerRegistro, typ
 import { EstimateDetails, PrototypeControls, situacionDe, type Escenario } from '@/components/clinical/EstimateDetails'
 import { estimacionesIniciales, type Estimacion } from '@/data/estimaciones'
 import { OBLIGATORIO } from '@/lib/validacion'
+import { RadioMark } from '@/components/ui/radio-mark'
+import { Fecha } from '@/components/ui/fecha'
 
 /* Figma 4118:220403 "Treatment Plan — Section (Cases, Workflow & Dialogs)":
    el rail de estados, la tabla de no asignados, el caso con sus visitas y los
@@ -91,6 +107,77 @@ export function AvisoEstimacion({ onActualizar }: { onActualizar: () => void }) 
   )
 }
 
+/* El estado de la estimación en el caso, como red.dev: antes de aceptar, sin calcular (con Calculate mientras se planea)
+   o al día. Desactualizada sigue con el aviso de CON-2529. Ver clinical-mode.md (2026-11-29). */
+export function EstadoEstimacion({ estado, onCalcular }: { estado: Estimacion['estado']; onCalcular?: () => void }) {
+  const sin = estado === 'sin-calcular'
+  return (
+    <div className={cn(TARJETA_INTERNA, 'flex items-center gap-3 px-3 py-2.5')}>
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted">
+        {sin ? <Calculator className="size-4 text-ink-muted" aria-hidden /> : <CircleCheck className="size-4 text-dash-ok-fg" aria-hidden />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold text-ink">{sin ? 'Estimates not calculated' : 'Estimates status'}</span>
+        <span className="block text-[12px] text-ink-muted">
+          {sin ? 'Calculate the insurance estimates for this plan.' : estado === 'calculando' ? 'Updating estimates…' : 'Estimates are up to date.'}
+        </span>
+      </span>
+      {sin && onCalcular && <Button variant="secondary" size="sm" onClick={onCalcular}><Calculator /> Calculate</Button>}
+    </div>
+  )
+}
+
+/* Expire y Cancel, como red.dev: con lab orders o referrals activos (Requested) no se confirman; el diálogo los lista
+   para resolverlos antes. Ver clinical-mode.md (2026-11-29). */
+export const registrosActivos = () =>
+  (['Lab orders', 'Referrals'] as const).map((kind) => ({ kind, filas: registrosDe(kind).filter((r) => r.state === 'Requested') })).filter((g) => g.filas.length > 0)
+
+export function DialogoCierreBloqueado({ accion, grupos, onClose }: {
+  accion: 'expire' | 'cancel'
+  grupos: { kind: string; filas: Registro[] }[]
+  onClose: () => void
+}) {
+  const expira = accion === 'expire'
+  return (
+    <ConfirmDialog
+      title={expira ? 'Expire treatment plan' : 'Cancel treatment plan'}
+      confirmLabel="Confirm (Resolve items first)"
+      confirmDisabled
+      onCancel={onClose}
+      onConfirm={onClose}
+    >
+      <p>There are active lab orders or referrals associated with this treatment. You must resolve their status before {expira ? 'expiring' : 'cancelling'} the plan.</p>
+      <Alert tone="warning" className="mt-3" title={`Resolve all items below before you can confirm the ${expira ? 'expiry' : 'cancellation'}.`} />
+      {grupos.map((g) => (
+        <section key={g.kind} className="mt-3">
+          <p className="mb-1.5 text-[12px] font-medium text-ink-muted">{g.kind === 'Lab orders' ? 'Lab orders' : 'Referrals'}</p>
+          <ul className="flex flex-col gap-2">
+            {g.filas.map((f) => (
+              <li key={f.id} className={cn(TARJETA_INTERNA, 'flex items-center gap-3 px-3 py-2 text-[13px]')}>
+                <Avatar initials={(f.provider ?? '').replace(/^Dr\.\s*/, '').split(/\s+/).map((x) => x[0]).join('').slice(0, 2)} size={28} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{f.provider}</span>
+                  <span className="block truncate text-[12px] text-ink-muted">{f.lab?.laboratorio ?? f.derivacion?.proveedor ?? '-'}</span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <Pill tone="info" size="sm">{f.state}</Pill>
+                  <span className="text-[11px] text-ink-muted">Created <span className="text-dash-blue">{f.register}</span></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </ConfirmDialog>
+  )
+}
+
+/* El tooltip sólo cuando el botón está apagado: dice por qué (como red.dev). */
+function AyudaSi({ texto, activo, children }: { texto: string; activo: boolean; children: React.ReactElement }) {
+  if (!activo) return children
+  return <TooltipProvider delayDuration={150}><ConAyuda texto={texto}>{children}</ConAyuda></TooltipProvider>
+}
+
 /* Los mismos tonos que en Procedures del Overview; Removed es quitarlo del caso. */
 const ESTADO_TONO: Record<Procedimiento['estado'], PillTone> = { ...TONO_PROCEDIMIENTO, Removed: 'neutral' }
 
@@ -107,29 +194,46 @@ const ESTADO_TRAS: Partial<Record<ClaveDialogo, EstadoCaso>> = {
   finish: 'Pending', present: 'Presented', accept: 'Waiting for consent', discard: 'Discarded', expire: 'Expired', cancel: 'Cancelled',
 }
 
-/* El menú del caso, como en la app real: "Actions case" y "Actions treatment", según el estado. Lo que cierra o borra
-   va en rojo. Ver clinical-mode.md. */
-type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'consent'; icono: LucideIcon; peligro?: boolean }
-const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff, peligro: true }
-const CANCELAR: AccionMenu = { label: 'Cancel', clave: 'cancel', icono: Ban, peligro: true }
-const CONSENTIMIENTO: AccionMenu = { label: 'Generate consent', clave: 'consent', icono: FilePen }
+/* El menú del caso, como en la app real: grupos Case y Treatment (antes "Actions case" y "Actions treatment"; README, menú ⋮
+   estándar y botoneras). Ver clinical-mode.md. */
+type AccionMenu = { label: string; clave: ClaveDialogo | 'delete' | 'deleteTreatment'; icono: LucideIcon }
+const EXPIRAR: AccionMenu = { label: 'Expire', clave: 'expire', icono: TimerOff }
+const CANCELAR: AccionMenu = { label: 'Cancel', clave: 'cancel', icono: Ban }
 /* Antes de aceptar el plan no hay consentimiento ni turno (Julián, 2026-10-06): en Planning, Pending y Presented no se
    muestran el bloque de consentimiento, la columna Consent ni el turno de cada visita. */
 export const SIN_CONSENTIMIENTO_NI_TURNO: EstadoCaso[] = ['Planning', 'Pending', 'Presented']
 
-const ACCIONES_CASO: Partial<Record<EstadoCaso, AccionMenu[]>> = {
-  Planning: [{ label: 'Delete', clave: 'delete', icono: Trash2, peligro: true }],
-}
-const ACCIONES_TRATAMIENTO: Record<EstadoCaso, AccionMenu[]> = {
-  Planning: [{ label: 'Finish planning', clave: 'finish', icono: CheckCheck }, EXPIRAR, CANCELAR],
-  Pending: [{ label: 'Present', clave: 'present', icono: Presentation }, EXPIRAR, CANCELAR],
-  Presented: [{ label: 'Accept', clave: 'accept', icono: CircleCheck }, { label: 'Discard', clave: 'discard', icono: CircleX }, EXPIRAR, CANCELAR],
-  'Waiting for consent': [EXPIRAR, CANCELAR],
-  Accepted: [CONSENTIMIENTO, EXPIRAR, CANCELAR],
-  'In progress': [CONSENTIMIENTO, EXPIRAR, CANCELAR],
-  Discarded: [CONSENTIMIENTO],
-  Cancelled: [],
-  Expired: [],
+/* Como la guía de botoneras (README, 2026-12-01): Case con Accept · Discard en Presented y Delete en Planning; Treatment
+   con Present en Planning, Expire de Presented a In progress, Cancel de Planning a In progress y Delete en Planning. */
+const PRESENTAR: AccionMenu = { label: 'Present', clave: 'present', icono: Presentation }
+const PLANEANDO: EstadoCaso[] = ['Planning', 'Pending']
+const ABIERTO: EstadoCaso[] = [...PLANEANDO, 'Presented', 'Waiting for consent', 'Accepted', 'In progress']
+const accionesCaso = (e: EstadoCaso): AccionMenu[] => [
+  ...(e === 'Presented' ? [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX }] as AccionMenu[] : []),
+  ...(e === 'Planning' ? [{ label: 'Delete', clave: 'delete', icono: Trash2 } as AccionMenu] : []),
+]
+const accionesTratamiento = (e: EstadoCaso): AccionMenu[] => [
+  ...(PLANEANDO.includes(e) ? [PRESENTAR] : []),
+  ...(ABIERTO.includes(e) && !PLANEANDO.includes(e) ? [EXPIRAR] : []),
+  ...(ABIERTO.includes(e) ? [CANCELAR] : []),
+  ...(e === 'Planning' ? [{ label: 'Delete', clave: 'deleteTreatment', icono: Trash2 } as AccionMenu] : []),
+]
+/** El ⋮ del caso, igual en su card de la lista y en su encabezado: con acciones de las dos entidades, una sección Case y
+    otra Treatment; con una sola, sin encabezado; sin ninguna, "No actions available". */
+export function ItemsCaso({ estado, onElegir }: { estado: EstadoCaso; onElegir: (a: AccionMenu) => void }) {
+  const items = (l: AccionMenu[]) => l.map((a) => ({ label: a.label, icon: a.icono, onSelect: () => onElegir(a) }))
+  const caso = accionesCaso(estado)
+  const tratamiento = accionesTratamiento(estado)
+  if (!caso.length || !tratamiento.length) return <RowActionsItems items={items([...caso, ...tratamiento])} />
+  return (
+    <>
+      <RowActionsGroup>Case</RowActionsGroup>
+      <RowActionsItems items={items(caso)} />
+      <DropdownMenuSeparator />
+      <RowActionsGroup>Treatment</RowActionsGroup>
+      <RowActionsItems items={items(tratamiento)} />
+    </>
+  )
 }
 
 /* Ícono de acción del encabezado del caso. Fuera de su estado no se esconde:
@@ -151,7 +255,7 @@ export function AccionCaso({
             {...boton}
             disabled={!habilitado}
             className={cn(
-              'flex items-center enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40',
+              'flex items-center rounded-md enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40',
               claseBoton,
             )}
           >
@@ -169,7 +273,7 @@ export function AccionCaso({
 /* ── Diálogos ─────────────────────────────────────────────────────── */
 
 /* Con contenido para elegir (Move to, New group, Complete, Delete case) se abre como drawer; si es sólo una pregunta
-   (Discard, Expire, Present…) es una confirmación chica. Ver Components / UI / Drawer. */
+   (Discard, Expire, Present…) es una confirmación chica. Ver Components / Overlays / Drawer. */
 export function Dialogo({
   titulo, bajada, texto, children, onConfirm, onClose, confirmar = 'Confirm', cierra = true,
 }: {
@@ -210,18 +314,11 @@ export function OpcionRadio({
     <button
       onClick={onClick}
       className={cn(
-        'flex gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors',
-        on ? 'border-dash-blue' : 'border-line hover:bg-surface-subtle',
+        'flex gap-3 rounded-lg px-3.5 py-3 text-left transition-colors',
+        on ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted',
       )}
     >
-      <span
-        className={cn(
-          'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2',
-          on ? 'border-dash-blue' : 'border-ink-faint',
-        )}
-      >
-        {on && <span className="bg-dash-blue size-2 rounded-full" />}
-      </span>
+      <RadioMark on={on} className="mt-0.5" />
       <span className="min-w-0">
         <span className="block text-[13px] font-semibold text-ink">{titulo}</span>
         <span className="mt-1 block text-[12px] leading-[1.5] text-ink-muted">{detalle}</span>
@@ -283,7 +380,7 @@ export function DialogoNuevoGrupo({ onClose }: { onClose: () => void }) {
       onConfirm={() => {
         setIntentado(true)
         if (!nombre) return
-        aviso.ok(`${nombre} case group created.`)
+        aviso.ok('The case has been successfully created.')
       }}
     >
       <div className="mt-4">
@@ -305,6 +402,9 @@ const textoCompletado = (procs: number, tratadas: number) =>
 
 /* Figma 4122:250957. Las tarjetas llevan casilla: el texto pide seleccionar
    las condiciones y en el frame no había con qué. */
+/* El favorito del caso, en el amarillo de la marca de la lista de casos (Julián, 2026-12-02: un solo color). */
+const FAVORITO = 'border border-warning-border bg-warning text-white hover:bg-warning-hover active:bg-warning-active'
+
 export function DialogoCompletar({ onClose, onConfirm }: {
   onClose: () => void
   /** Con las condiciones marcadas; el drawer queda abierto hasta que el que lo abrió aplica el estado. */
@@ -326,8 +426,8 @@ export function DialogoCompletar({ onClose, onConfirm }: {
             <div
               key={c.id}
               className={cn(
-                'rounded-r-md border border-l-[3px] border-line-soft border-l-dash-ok-fg p-3 transition-colors',
-                on && 'border-dash-blue border-l-dash-ok-fg bg-dash-count-bg',
+                TARJETA_CON_BARRA, 'border-l-dash-ok-fg p-3 transition-colors',
+                on && TARJETA_SELECCIONADA,
               )}
             >
               <div className="flex items-center gap-2">
@@ -336,19 +436,11 @@ export function DialogoCompletar({ onClose, onConfirm }: {
                   label={`Mark ${c.zona} as treated`}
                   onChange={(v) => setMarcadas((m) => (v ? [...m, c.id] : m.filter((x) => x !== c.id)))}
                 />
-                <span className="rounded-full border border-dash-ok-fg bg-dash-ok-bg px-2 py-[2px] text-[11px] font-semibold text-dash-ok-fg">
-                  {c.estado}
-                </span>
-                <span className="text-dash-blue flex items-center gap-1 text-[12px] font-medium">
-                  <CalendarDays className="size-3" /> {c.fecha}
-                </span>
-                <button
-                  onClick={() => aviso.info('Condition actions are not available in this release.')}
-                  aria-label={`Actions for ${c.zona}`}
-                  className={`${ICONO_SUELTO} ml-auto`}
-                >
-                  <MoreVertical className="size-4" />
-                </button>
+                <Pill tone="success" size="sm">{c.estado}</Pill>
+                <Fecha fecha={c.fecha} />
+                <RowActionsMenu label={c.zona} className="ml-auto">
+                  <RowActionsEmpty>No actions available</RowActionsEmpty>
+                </RowActionsMenu>
               </div>
               <p className="mt-2 text-[13px] font-bold text-ink">{c.zona}</p>
               <p className="text-[12px] text-ink-medium">
@@ -371,130 +463,145 @@ export function DialogoCompletar({ onClose, onConfirm }: {
   )
 }
 
-export function DialogoBorrarCaso({ onConfirm, onClose }: { onConfirm: (op: string) => void; onClose: () => void }) {
-  const [op, setOp] = useState(OPCIONES_BORRAR_CASO[0].id)
+/* Delete del caso y Delete Treatment del plan, como red.dev: "Select deletion type" y Delete apagado hasta elegir. */
+export function DialogoBorrarCaso({ nombre, plan, onConfirm, onClose }: { nombre?: string; plan?: boolean; onConfirm: (op: string) => void; onClose: () => void }) {
+  const [op, setOp] = useState<string | null>(null)
+  const opciones = plan ? OPCIONES_BORRAR_PLAN : OPCIONES_BORRAR_CASO
   return (
-    <Dialogo
-      titulo="Delete case"
-      texto={['Are you sure you want to delete this case?']}
-      onConfirm={() => onConfirm(op)}
-      onClose={onClose}
+    <ConfirmDialog
+      title={plan ? 'Delete treatment plan' : `Delete ${nombre ?? 'case'}`}
+      confirmLabel="Delete"
+      tone="danger"
+      icon="delete"
+      confirmMissing={!op && 'Select a deletion type.'}
+      onCancel={onClose}
+      onConfirm={() => { if (op) { onConfirm(op); onClose() } }}
     >
-      {/* "Select destination case" es el rótulo del frame, aunque lo que se
-          elige acá sea el alcance del borrado. Se replica. */}
-      <p className="mt-4 text-[13px] font-semibold text-ink">Select destination case</p>
+      <p>{plan ? 'Are you sure you want to delete this treatment plan?' : 'Are you sure you want to delete this treatment case?'}</p>
+      <p className="mt-4 text-[13px] font-semibold text-ink">Select deletion type</p>
       <div className="mt-2 flex flex-col gap-2">
-        {OPCIONES_BORRAR_CASO.map((o) => (
+        {opciones.map((o) => (
           <OpcionRadio key={o.id} on={op === o.id} titulo={o.titulo} detalle={o.detalle} onClick={() => setOp(o.id)} />
         ))}
       </div>
-    </Dialogo>
+    </ConfirmDialog>
   )
 }
 
 /* ── Rail de estados ──────────────────────────────────────────────── */
 
-/* El estado de un grupo (una fecha): el de sus casos vivos; si todos se descartaron, Discarded. */
-export const estadoGrupo = (casos: Caso[]): EstadoCaso => casos.find((c) => c.estado !== 'Discarded')?.estado ?? 'Discarded'
+/* La decisión del caso (una fecha), aparte del estado de cada treatment group: red.dev ACCEPTED | DISCARDED | UNKNOWN,
+   y UNKNOWN se escribe Pending decision. Ver clinical-mode.md (2026-12-02). */
+export type DecisionCaso = 'Accepted' | 'Discarded' | 'Pending decision'
+export const TONO_DECISION: Record<DecisionCaso, PillTone> = { Accepted: 'success', Discarded: 'danger', 'Pending decision': 'neutral' }
+export const estadoGrupo = (casos: Caso[]): DecisionCaso =>
+  casos.some((c) => c.aceptado || c.estado === 'Accepted' || c.estado === 'In progress') ? 'Accepted'
+    : casos.every((c) => c.estado === 'Discarded' || c.estado === 'Cancelled' || c.estado === 'Expired') ? 'Discarded'
+      : 'Pending decision'
 
-/* El punto de cada caso en la lista: el color de su estado. */
-const PUNTO_CASO: Record<EstadoCaso, string> = {
-  Planning: 'bg-ink-faint', Pending: 'bg-purple-fg', Presented: 'bg-dash-busy-fg', 'Waiting for consent': 'bg-warn-fg', Accepted: 'bg-dash-ok-fg',
-  'In progress': 'bg-dash-blue', Discarded: 'bg-dash-bad-fg', Cancelled: 'bg-dash-bad-fg', Expired: 'bg-ink-faint',
-}
 
 /* Como en la app real (red.dev): arriba Unassigned Items y debajo los planes agrupados por fecha de creación, la más
-   nueva primero. Cada fecha lleva el estado del grupo y se despliega con sus casos (las alternativas). Ver
+   nueva primero. Cada fecha lleva la decisión del caso y se despliega con sus casos (las alternativas). Ver
    clinical-mode.md. */
 export function Rail({
-  casos, vista, casoId, onUnassigned, onCaso,
+  casos, vista, casoId, onUnassigned, onCaso, sueltos = 0, onAccion,
 }: {
   casos: Caso[]
   vista: 'unassigned' | 'caso'
   casoId: string
   onUnassigned: () => void
   onCaso: (id: string) => void
+  /** Cuántos procedimientos hay sin caso (el dato chico de Unassigned items). */
+  sueltos?: number
+  /** Una acción del ⋮ de un caso: abre el caso y su diálogo. */
+  onAccion?: (id: string, a: AccionMenu) => void
 }) {
-  const fechas = [...new Set(casos.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
+  const [q, setQ] = useState('')
+  /* Las fechas se pliegan con su chevron (son muchas): arranca abierta la del caso elegido. */
   const fechaElegida = casos.find((c) => c.id === casoId)?.creado
-  const [abiertas, setAbiertas] = useState<string[]>(() => [vista === 'caso' && fechaElegida ? fechaElegida : fechas[0]!])
+  const [abiertas, setAbiertas] = useState<string[]>(() => (fechaElegida ? [fechaElegida] : []))
   const alternar = (f: string) => setAbiertas((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]))
-  /* Al cambiar de caso su fecha se abre, pero después se puede cerrar como cualquier otra. */
+  /* Al elegir otro caso su fecha se abre; después se puede cerrar como cualquier otra. */
   useEffect(() => {
     if (vista === 'caso' && fechaElegida) setAbiertas((xs) => (xs.includes(fechaElegida) ? xs : [...xs, fechaElegida]))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [casoId, vista])
-
+  }, [casoId, vista, fechaElegida])
+  const filtrados = casos.filter((c) => !q.trim() || c.nombre.toLowerCase().includes(q.trim().toLowerCase()))
+  const fechas = [...new Set(filtrados.map((c) => c.creado))].sort((x, y) => ordenFecha(y) - ordenFecha(x))
+  const procedimientos = (c: Caso) => c.visitas.flatMap((v) => v.procedimientos).filter((p) => p.estado !== 'Removed').length
+  /* Plegada (PanelLista), la lista es una tira con todos los casos, sin plegar por fecha (clinical-mode.md, 2026-12-11). */
+  const [plegada] = useListaPlegada('Treatment plans')
   return (
-    <nav aria-label="Treatment plans" className="flex shrink-0 flex-col self-start rounded-lg bg-surface shadow-panel p-2 lg:max-h-[720px] lg:w-[300px]">
-      <button
-        onClick={onUnassigned}
-        aria-current={vista === 'unassigned' ? 'page' : undefined}
-        className={cn(
-          'flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors',
-          vista === 'unassigned' ? 'bg-dash-blue text-white' : 'text-ink hover:bg-surface-muted',
+    /* El mismo panel de lista que Settings › Consents y Fee schedules (settings/ListaEditor); los casos van agrupados por
+       la fecha del plan, como red.dev. Ver clinical-mode.md (2026-11-29). */
+    <nav aria-label="Treatment plans" className={cn('flex w-full min-w-0 shrink-0 flex-col gap-3 self-start', !plegada && 'lg:w-[340px]')}>
+      <PanelLista
+        titulo="Treatment plans" q={q} onQ={setQ} placeholder="Search cases" vacio={filtrados.length === 0 && !!q.trim()}
+        /* El Collapse all / Expand all del Ledger para las fechas; buscando, todo queda abierto. */
+        pestanas={!q.trim() && fechas.some((f) => abiertas.includes(f)) && (
+          <div className="flex justify-end">
+            <BotonExpandirTodo
+              todasAbiertas={fechas.every((f) => abiertas.includes(f))}
+              hayAlgunaAbierta
+              onExpandirTodo={() => setAbiertas(fechas)}
+              onColapsarTodo={() => setAbiertas([])}
+            />
+          </div>
         )}
       >
-        <Captions className="size-4 shrink-0" /> Unassigned items
-      </button>
-      <TooltipProvider delayDuration={200}>
-      <ul className="mt-1 flex min-h-0 flex-col overflow-y-auto">
+        {!q.trim() && (
+          <ItemLista
+            nombre="Unassigned items"
+            activo
+            estado={{ nombre: 'Unassigned', tono: 'neutral' }}
+            extra={<span className="text-[12px] text-ink-muted">{sueltos} {sueltos === 1 ? 'procedure' : 'procedures'}</span>}
+            elegido={vista === 'unassigned'}
+            onElegir={onUnassigned}
+            etiqueta="Unassigned items"
+            icono={<Captions className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden />}
+            sinMenu
+          />
+        )}
         {fechas.map((f) => {
-          const delDia = casos.filter((c) => c.creado === f)
-          const abierta = abiertas.includes(f)
-          const estado = estadoGrupo(delDia)
+          const delDia = filtrados.filter((c) => c.creado === f)
+          const estado = estadoGrupo(casos.filter((c) => c.creado === f))
+          /* Buscando, todo abierto. */
+          const abierta = plegada || !!q.trim() || abiertas.includes(f)
           return (
-            <li key={f}>
-              <button
-                onClick={() => alternar(f)}
-                aria-expanded={abierta}
-                aria-label={`${f}, ${estado}, ${delDia.length} ${delDia.length === 1 ? 'case' : 'cases'}`}
-                className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-surface-muted"
-              >
-                <span className="text-[13px] text-ink tabular-nums">{f}</span>
-                <Pill tone={TONO_CASO[estado]} size="sm" className="ml-auto whitespace-nowrap">{estado}</Pill>
-                <ChevronRight className={cn('size-4 shrink-0 text-ink-faint transition-transform', abierta && 'rotate-90')} />
-              </button>
-              {abierta && (
-                /* La línea del árbol une los casos con su fecha. */
-                <ul className="relative mb-1 ml-5 flex flex-col gap-1 border-l border-line pl-3">
-                  {delDia.map((c) => {
-                    const on = vista === 'caso' && c.id === casoId
-                    return (
-                      <li key={c.id} className="relative before:absolute before:top-1/2 before:-left-3 before:w-2.5 before:border-t before:border-line">
-                        {/* El punto del estado va sobre la línea del árbol, al inicio de cada caso. */}
-                        <ConAyuda texto={c.estado}>
-                          <span aria-label={c.estado} className={cn('absolute top-1/2 -left-[16.5px] z-10 size-2 -translate-y-1/2 rounded-full ring-2 ring-surface', PUNTO_CASO[c.estado])} />
-                        </ConAyuda>
-                        <button
-                          onClick={() => onCaso(c.id)}
-                          aria-current={on ? 'page' : undefined}
-                          aria-label={`${c.nombre}, ${c.estado}`}
-                          className={cn(
-                            'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors',
-                            on ? 'bg-dash-blue text-white' : 'hover:bg-surface-muted',
-                          )}
-                        >
-                          <span className="bg-warning flex size-5 shrink-0 items-center justify-center rounded text-white">
-                            <Bookmark className="size-3" fill="currentColor" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className={cn('block truncate text-[13px] font-medium', on ? 'text-white' : 'text-ink')}>{c.nombre}</span>
-                            <span className={cn('flex items-center gap-1 text-[11px]', on ? 'text-white/80' : 'text-ink-muted')}>
-                              <CalendarDays className="size-2.5" /> Update: {c.creado}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </li>
+            <Fragment key={f}>
+              {plegada ? <li className="shrink-0 pl-1 text-[11px] font-semibold tracking-wide text-ink-muted tabular-nums">{f}</li> : <li>
+                <button
+                  type="button"
+                  onClick={() => alternar(f)}
+                  aria-expanded={abierta}
+                  aria-label={`${f}, ${estado}, ${delDia.length} ${delDia.length === 1 ? 'case' : 'cases'}`}
+                  className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue"
+                >
+                  <RowChevron open={abierta} />
+                  <span className="text-[11px] font-semibold tracking-wide text-ink-muted tabular-nums">{f}</span>
+                  <Pill tone={TONO_DECISION[estado]} size="sm">{estado}</Pill>
+                  <span className="ml-auto text-[11px] text-ink-muted">{delDia.length} {delDia.length === 1 ? 'case' : 'cases'}</span>
+                </button>
+              </li>}
+              {abierta && delDia.map((c) => {
+                return (
+                  <ItemLista
+                    key={c.id}
+                    nombre={c.nombre}
+                    activo
+                    estado={{ nombre: c.estado, tono: TONO_CASO[c.estado] }}
+                    extra={<span className="text-[12px] text-ink-muted">{procedimientos(c)} {procedimientos(c) === 1 ? 'procedure' : 'procedures'}</span>}
+                    elegido={vista === 'caso' && c.id === casoId}
+                    onElegir={() => onCaso(c.id)}
+                    etiqueta={`${c.nombre}, ${c.estado}`}
+                    icono={<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-warning text-white"><Bookmark className="size-3" fill="currentColor" aria-hidden /></span>}
+                    acciones={<ItemsCaso estado={c.estado} onElegir={(a) => onAccion?.(c.id, a)} />}
+                  />
+                )
+              })}
+            </Fragment>
           )
         })}
-      </ul>
-      </TooltipProvider>
+      </PanelLista>
     </nav>
   )
 }
@@ -511,7 +618,7 @@ export function Casilla({ on, onChange, label }: { on: boolean; onChange: (v: bo
       aria-label={label}
       onClick={() => onChange(!on)}
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+        'relative flex size-4 shrink-0 items-center justify-center rounded border transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5',
         on ? 'border-dash-blue bg-dash-blue text-white' : 'border-line-strong bg-surface hover:border-ink-faint',
       )}
     >
@@ -551,6 +658,19 @@ export function TablaProcedimientos({
   const abiertasDe = abiertas ?? propias.abiertas
   const alternar = onAlternar ?? propias.alternar
   const refVisible = useAnchoVisible<HTMLDivElement>()
+  /* Si la tabla no entra, Actions queda fija a la derecha con su línea, como en ui/data-table (clinical-mode.md, 2026-12-10). */
+  const [desborda, setDesborda] = useState(false)
+  useEffect(() => {
+    const el = refVisible.current
+    if (!el) return
+    const medir = () => setDesborda(el.scrollWidth > el.clientWidth + 1)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [refVisible])
+  const fija = desborda && 'sticky right-0 z-[1] border-l border-line-row'
   const total = columnas.length + (arrastrable ? 1 : 0) + (detalle ? 1 : 0) + (conCasillas ? 1 : 0)
   /* La fila se abre con un clic en cualquier lado menos en sus controles (casilla, menú, íconos). */
   const alClic = (id: string) => (e: React.MouseEvent) => {
@@ -559,101 +679,16 @@ export function TablaProcedimientos({
     if (e.currentTarget.contains(el) && !el.closest('button, a, input, textarea')) alternar(id)
   }
 
-  return (
-    <TooltipProvider delayDuration={200}>
-    <div ref={refVisible} className="overflow-x-auto">
-      <table className="w-full min-w-[860px] border-collapse">
-        <thead>
-          <tr className="border-y border-line-soft bg-surface-alt">
-            {arrastrable && <th className="w-8" aria-label="Drag" />}
-            {detalle && <th className="w-7" aria-hidden />}
-            {conCasillas && (
-              <th className="w-10 px-3">
-                <Casilla
-                  on={todas}
-                  label="Select all procedures"
-                  onChange={(v) => onSeleccion(v ? filas.map((f) => f.id) : [])}
-                />
-              </th>
-            )}
-            {columnas.map((c) => (
-              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left')}>
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {filas.map((p) => {
-            const abierta = !!detalle && abiertasDe.includes(p.id)
-            const elegida = conCasillas && seleccion.includes(p.id)
-            const grupos = acciones?.(p) ?? []
-            const completar = completarDe(grupos)
-            return (
-            <Fragment key={p.id}>
-            <tr
-              draggable={arrastrable}
-              onDragStart={arrastrable ? (e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move' } : undefined}
-              tabIndex={detalle ? 0 : undefined}
-              aria-expanded={detalle ? abierta : undefined}
-              onClick={detalle ? alClic(p.id) : undefined}
-              onKeyDown={detalle ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternar(p.id) } } : undefined}
-              className={cn(
-                'border-b border-line-soft last:border-0',
-                elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
-                detalle && 'cursor-pointer transition-colors hover:bg-surface-subtle focus-visible:bg-surface-subtle focus-visible:outline-none',
-                arrastrable && 'cursor-grab active:cursor-grabbing',
-              )}
-            >
-              {arrastrable && (
-                <td className="pl-3 text-ink-faint" aria-label={`Drag ${p.codigo} to another visit`}><GripVertical className="size-4" /></td>
-              )}
-              {detalle && (
-                <td className="pl-3"><RowChevron open={abierta} /></td>
-              )}
-              {conCasillas && (
-                <td className="px-3">
-                  <Casilla
-                    on={seleccion.includes(p.id)}
-                    label={`Select ${p.codigo} from ${p.fecha}`}
-                    onChange={(v) =>
-                      onSeleccion(v ? [...seleccion, p.id] : seleccion.filter((x) => x !== p.id))
-                    }
-                  />
-                </td>
-              )}
-              <td className="h-12 px-3 text-[13px] whitespace-nowrap text-ink-soft tabular-nums">{p.fecha}</td>
-              <td className="px-3 text-[13px] whitespace-nowrap text-ink-soft">{p.ubicacion}</td>
-              <td className="px-3 text-[13px] text-ink-soft">{p.pieza}</td>
-              <td className="px-3 text-[13px] text-ink-soft">{p.superficie}</td>
-              {/* La celda corta los nombres largos (D7140 Extraction…) en vez de estirar la tabla; el nombre entero está en
-                  el tooltip y en el detalle, como en la tabla del Overview. */}
-              <td className="w-full max-w-0 min-w-[120px] px-3 text-[13px] text-ink-soft">
-                <span className="block truncate" title={`${p.codigo} ${p.nombre}`}>{p.codigo} {p.nombre}</span>
-              </td>
-              <td className="px-3 text-[13px] whitespace-nowrap text-ink-soft">{p.proveedor}</td>
-              <td className="px-3 text-right text-[13px] whitespace-nowrap text-ink-soft tabular-nums">{p.fee}</td>
-              <td className="px-3"><Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill></td>
-              {consentimiento && (
-                <td className="px-3">
-                  {p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
-                </td>
-              )}
-              <td className="px-3">
-                <span className="flex items-center justify-end gap-1">
-                  {grupos.length > 0 && (
-                    <DropdownMenu>
-                      <ConAyuda texto="More actions">
-                        <DropdownMenuTrigger asChild>
-                          <button aria-label={`Actions for ${p.codigo}`} className={ICONO_SUELTO}>
-                            <MoreVertical className="size-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                      </ConAyuda>
-                      <DropdownMenuContent align="end" className="w-[200px]">
-                        <ItemsAcciones grupos={grupos} onElegir={(a) => onAccion?.(p, a)} />
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+  /* El ⋮ y los íconos de un procedimiento: los mismos en la tabla y en las cards del celular. */
+  const botones = (p: Procedimiento) => {
+    const grupos = acciones?.(p) ?? []
+    const completar = completarDe(grupos)
+    return (
+      <>
+      {grupos.length > 0 && (
+                    <RowActionsMenu label={p.codigo}>
+                      <ItemsAcciones grupos={grupos} onElegir={(a) => onAccion?.(p, a)} />
+                    </RowActionsMenu>
                   )}
                   {iconos && (
                     <>
@@ -682,14 +717,157 @@ export function TablaProcedimientos({
                       </ConAyuda>
                     </>
                   )}
-                </span>
+      </>
+    )
+  }
+  /* Celular: una card por procedimiento, con los mismos datos y acciones; la tabla pedía 860 px y dejaba Procedure
+     fuera de la vista (clinical-mode.md, 2026-12-11). Estado junto al título y datos en dos renglones, como la card de
+     `ui/data-table` (2026-12-14). */
+  const movil = useMedia('(max-width: 767px)')
+  if (movil) return (
+    <TooltipProvider delayDuration={200}>
+      {conCasillas && filas.length > 0 && (
+        <div className="flex items-center gap-3 border-y border-line-soft bg-surface-alt px-4 py-2 text-[12px] font-semibold text-ink-muted">
+          <Casilla on={todas} label="Select all procedures" onChange={(v) => onSeleccion(v ? filas.map((f) => f.id) : [])} />
+          Select all
+        </div>
+      )}
+      <ul aria-label="Procedures" className={cn(!conCasillas && 'border-t border-line-soft')}>
+        {filas.map((p) => {
+          const abierta = !!detalle && abiertasDe.includes(p.id)
+          const elegida = conCasillas && seleccion.includes(p.id)
+          return (
+            <li key={p.id} onClick={detalle ? alClic(p.id) : undefined}
+              className={cn('border-b border-line-soft last:border-0', elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle')}>
+              <div className="flex flex-col gap-2.5 px-4 py-3">
+                <div className="flex items-start gap-3">
+                  {conCasillas && (
+                    <span className="mt-0.5 flex"><Casilla on={seleccion.includes(p.id)} label={`Select ${p.codigo} from ${p.fecha}`} onChange={(v) => onSeleccion(v ? [...seleccion, p.id] : seleccion.filter((x) => x !== p.id))} /></span>
+                  )}
+                  <p className="min-w-0 flex-1 text-[14px] leading-relaxed font-semibold text-ink">
+                    <span className="tabular-nums">{p.codigo}</span> {p.nombre}{'\u2002'}
+                    <span className="inline-flex items-center gap-2 align-middle">
+                      <Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill>
+                      {consentimiento && p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
+                    </span>
+                  </p>
+                  {detalle && (
+                    <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`} onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
+                      className="relative flex size-7 shrink-0 items-center justify-center rounded after:absolute after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                      <RowChevron open={abierta} />
+                    </button>
+                  )}
+                  {!iconos && <span className="-mr-1.5 flex shrink-0">{botones(p)}</span>}
+                </div>
+                <dl className="grid grid-cols-4 gap-x-3 gap-y-2.5">
+                  {([['Tooth', p.pieza], ['Surface', p.superficie], ['Location', p.ubicacion], ['Fee', p.fee], ['Provider', p.proveedor], ['Created date', p.fecha]] as const).map(([rotulo, valor], i) => (
+                    <div key={rotulo} className={cn('min-w-0', i > 3 && 'col-span-2')}>
+                      <dt className={ROTULO_DATO}>{rotulo}</dt>
+                      <dd className="truncate text-[13px] text-ink tabular-nums" title={String(valor)}>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {iconos && <div className="-my-1 flex items-center justify-end gap-1.5">{botones(p)}</div>}
+              </div>
+              {abierta && <div className="bg-surface-subtle px-4 pt-1 pb-3 text-[13px] text-ink">{detalle(p)}</div>}
+            </li>
+          )
+        })}
+      </ul>
+    </TooltipProvider>
+  )
+
+  return (
+    <TooltipProvider delayDuration={200}>
+    <div ref={refVisible} className="overflow-x-auto">
+      <table className="w-full min-w-[860px] border-collapse">
+        <thead>
+          <tr className="border-y border-line-soft bg-surface-alt">
+            {arrastrable && <th className="w-8"><span className="sr-only">Drag</span></th>}
+            {detalle && <th className="w-7" aria-hidden />}
+            {conCasillas && (
+              <th className="w-10 px-3">
+                <Casilla
+                  on={todas}
+                  label="Select all procedures"
+                  onChange={(v) => onSeleccion(v ? filas.map((f) => f.id) : [])}
+                />
+              </th>
+            )}
+            {columnas.map((c) => (
+              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left', c === 'Actions' && fija && cn(fija, 'bg-surface-alt'))}>
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((p) => {
+            const abierta = !!detalle && abiertasDe.includes(p.id)
+            const elegida = conCasillas && seleccion.includes(p.id)
+            return (
+            <Fragment key={p.id}>
+            <tr
+              draggable={arrastrable}
+              onDragStart={arrastrable ? (e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move' } : undefined}
+              onClick={detalle ? alClic(p.id) : undefined}
+              className={cn(
+                'group/fila border-b border-line-soft last:border-0',
+                elegida ? 'bg-dash-count-bg' : abierta && 'bg-surface-subtle',
+                detalle && 'cursor-pointer transition-colors hover:bg-surface-muted focus-within:bg-surface-muted',
+                arrastrable && 'cursor-grab active:cursor-grabbing',
+              )}
+            >
+              {arrastrable && (
+                <td className="pl-3 text-ink-muted" aria-label={`Drag ${p.codigo} to another visit`}><GripVertical className="size-4" /></td>
+              )}
+              {detalle && (
+                <td className="pl-3">
+                  {/* Con teclado la fila se abre desde este botón: un <tr> no admite aria-expanded (WCAG 4.1.2). */}
+                  <button type="button" aria-expanded={abierta} aria-label={`Toggle details for ${p.codigo}`}
+                    onClick={(e) => { e.stopPropagation(); alternar(p.id) }}
+                    className="relative -m-1 flex rounded p-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-dash-blue">
+                    <RowChevron open={abierta} />
+                  </button>
+                </td>
+              )}
+              {conCasillas && (
+                <td className="px-3">
+                  <Casilla
+                    on={seleccion.includes(p.id)}
+                    label={`Select ${p.codigo} from ${p.fecha}`}
+                    onChange={(v) =>
+                      onSeleccion(v ? [...seleccion, p.id] : seleccion.filter((x) => x !== p.id))
+                    }
+                  />
+                </td>
+              )}
+              <td className="h-12 px-3 text-[13px] whitespace-nowrap text-ink tabular-nums">{p.fecha}</td>
+              <td className="px-3 text-[13px] whitespace-nowrap text-ink">{p.ubicacion}</td>
+              <td className="px-3 text-[13px] text-ink">{p.pieza}</td>
+              <td className="px-3 text-[13px] text-ink">{p.superficie}</td>
+              {/* La celda corta los nombres largos (D7140 Extraction…) en vez de estirar la tabla; el nombre entero está en
+                  el tooltip y en el detalle, como en la tabla del Overview. */}
+              <td className="w-full max-w-0 min-w-[120px] px-3 text-[13px] text-ink">
+                <span className="block truncate" title={`${p.codigo} ${p.nombre}`}>{p.codigo} {p.nombre}</span>
+              </td>
+              <td className="px-3 text-[13px] whitespace-nowrap text-ink">{p.proveedor}</td>
+              <td className="px-3 text-right text-[13px] whitespace-nowrap text-ink tabular-nums">{p.fee}</td>
+              <td className="px-3"><Pill tone={ESTADO_TONO[p.estado]} className="whitespace-nowrap">{p.estado}</Pill></td>
+              {consentimiento && (
+                <td className="px-3">
+                  {p.consentimiento && <EstadoConsentimiento estado={p.consentimiento} de={p.codigo} nombre={`${p.codigo} ${p.nombre}`} onAbrir={onConsentimiento && (() => onConsentimiento(p))} />}
+                </td>
+              )}
+              <td className={cn('px-3', fija && cn(fija, elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : 'bg-surface', detalle && 'transition-colors group-focus-within/fila:bg-surface-muted group-hover/fila:bg-surface-muted'))}>
+                <span className="flex items-center justify-end gap-1">{botones(p)}</span>
               </td>
             </tr>
             {/* Con la tabla más ancha que la vista, el detalle queda fijo en la parte que se ve (como en DataTable). */}
             {abierta && (
               <tr className="border-b border-line-soft last:border-0">
                 <td colSpan={total} className="p-0">
-                  <div className="sticky left-0 w-[var(--tabla-visible,100%)] bg-surface-subtle px-4 py-3 pl-11 text-[13px] text-ink-soft">{detalle(p)}</div>
+                  <div className="sticky left-0 w-[var(--tabla-visible,100%)] bg-surface-subtle px-4 py-3 pl-11 text-[13px] text-ink">{detalle(p)}</div>
                 </td>
               </tr>
             )}
@@ -737,38 +915,51 @@ function moverEnVisitas(visitas: Visita[], id: string, destino: string | null): 
     .map((v, i) => ({
       ...v,
       nombre: `Visit ${i + 1}`,
-      total: `$${v.procedimientos.reduce((t, p) => t + Number(p.fee.replace(/[^0-9.]/g, '')), 0)}`,
+      total: `$${sumaFees(v.procedimientos)}`,
     }))
 }
 
 /* El turno de la visita (como "No appointment" en la app real): sin turno, avisa que el encuentro no tiene uno activo;
-   con turno, muestra la fecha y abre el detalle. */
-export function CitaVisita({ cita }: { cita?: Cita }) {
-  const boton = 'flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] transition-colors hover:bg-surface-subtle'
+   con turno, muestra la fecha y abre el detalle. Con la forma del selector de fecha del Dashboard (clinical-mode.md, 2026-12-02). */
+/** "Wednesday, September 2, 2026": la fecha del turno como en la ficha de Scheduling. */
+const fechaLarga = (mdy: string) => new Date(mdy).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+
+export function CitaVisita({ cita, paciente = 'John Smith' }: { cita?: Cita; paciente?: string }) {
+  const [abierto, setAbierto] = useState(false)
   if (!cita) {
     return (
-      <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(boton, 'text-ink-medium')}>
-        <CalendarX2 className="size-3.5" /> No appointment
+      <button type="button" onClick={() => aviso.error('No active appointment. There is no active appointment in the current encounter.')} className={cn(fechaTriggerClasses('toolbar'), 'shrink-0 text-ink-muted')}>
+        <PartesFecha texto="No appointment" icono={CalendarX2} sinFlecha />
       </button>
     )
   }
   return (
-    <Popover>
+    <Popover open={abierto} onOpenChange={setAbierto}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`Appointment on ${cita.fecha} at ${cita.hora}`} className={cn(boton, 'text-dash-blue')}>
-          <CalendarCheck2 className="size-3.5" /> {cita.fecha} · {cita.hora}
+        <button type="button" aria-label={`Appointment on ${cita.fecha} at ${cita.hora}`} className={cn(fechaTriggerClasses('toolbar'), 'shrink-0')}>
+          <PartesFecha texto={`${cita.fecha} · ${cita.hora}`} abierto={abierto} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[240px] gap-2 p-3">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-semibold text-ink">Appointment</span>
-          <Pill tone="info" size="sm">Booked</Pill>
-        </span>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
-          <dt className="text-ink-muted">Date</dt><dd className="text-ink">{cita.fecha}</dd>
-          <dt className="text-ink-muted">Time</dt><dd className="text-ink">{cita.hora}</dd>
-          <dt className="text-ink-muted">Provider</dt><dd className="text-ink">{cita.proveedor}</dd>
-        </dl>
+      {/* La ficha de turno de Scheduling (ui/ficha-turno): paciente, estado con el color del calendario, hora y fecha, y el
+          profesional. Sin Edit ni ✕: se abre y se cierra desde la fecha (clinical-mode.md, 2026-12-02). */}
+      <PopoverContent align="end" style={{ borderLeftColor: BLOCK_STYLE.Booked.bar }} className={cn(FICHA_TURNO, 'w-[336px] gap-0 p-0 ring-0 max-md:border-l-0 max-md:px-0')}>
+        <FichaCabecera
+          iniciales={paciente.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+          nombre={paciente}
+          to={`/patients/${slug(paciente)}`}
+          detalle="34 yrs"
+          estado={<Pill className="shrink-0" style={{ backgroundColor: BLOCK_STYLE.Booked.bg, borderColor: BLOCK_STYLE.Booked.fg, color: BLOCK_STYLE.Booked.fg }}>Booked</Pill>}
+        />
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          <div className="flex items-start gap-2.5 rounded-lg bg-surface-muted px-3 py-2">
+            <Clock className={`mt-0.5 ${ICONO_DATO}`} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold whitespace-nowrap text-ink">{cita.hora}</span>
+              <span className="mt-0.5 block text-[11px] text-ink-medium">{fechaLarga(cita.fecha)}</span>
+            </span>
+          </div>
+          <FichaFila icono={User}>{cita.proveedor}</FichaFila>
+        </div>
       </PopoverContent>
     </Popover>
   )
@@ -781,11 +972,12 @@ export function CitaVisita({ cita }: { cita?: Cita }) {
    siempre; lo que se hace con ellas depende del estado. */
 export function VistaCaso({
   caso, favorito, onFavorito, onDialogo, onMover, onCompletar, onAccion, onConsentimiento, onNuevaAlternativa, onVisitas, detalle, estimacion, onEstimado, onActualizar,
+  categoria: categoriaInicial, onCategoria,
 }: {
   caso: Caso
   favorito: boolean
   onFavorito: () => void
-  onDialogo: (d: ClaveDialogo | 'delete') => void
+  onDialogo: (d: ClaveDialogo | 'delete' | 'deleteTreatment') => void
   onMover: () => void
   /** Complete de la barra, con los procedimientos marcados. */
   onCompletar: (ids: string[]) => void
@@ -802,8 +994,14 @@ export function VistaCaso({
   onEstimado?: () => void
   /** Recalcula desde el aviso de CON-2529. */
   onActualizar?: () => void
+  /** Treatment Plan Category del caso; sin ella no se presenta. */
+  categoria?: string
+  onCategoria?: (v: string) => void
 }) {
-  const [categoria, setCategoria] = useState('')
+  const [categoria, setCategoriaLocal] = useState(categoriaInicial ?? '')
+  const setCategoria = (v: string) => { setCategoriaLocal(v); onCategoria?.(v) }
+  const [encuentro] = useEstadoEncuentro()
+  const conEncuentro = encuentro === 'enCurso'
   /* Un solo Collapse all / Expand all para las filas de todas las visitas. */
   const filas = useFilasAbiertas(caso.visitas.flatMap((v) => v.procedimientos.map((p) => p.id)))
   const [notas, setNotas] = useState('')
@@ -811,7 +1009,9 @@ export function VistaCaso({
   const [soltando, setSoltando] = useState<string | null>(null)
   const [seleccion, setSeleccion] = useState<string[]>([])
   const planificando = caso.estado === 'Planning' && !caso.sinPermiso
-  const antesDePresentar = caso.estado === 'Planning' || caso.estado === 'Pending'
+  /* Preview, como red.dev: el consentimiento del caso que va a firmar el paciente, sin firmas, una vez presentado. */
+  const conPreview = caso.estado === 'Presented'
+  const [previa, setPrevia] = useState(false)
   /* Las acciones de cada fila según el plan (CON-4052); un caso de otra ubicación no se toca. Complete en la barra, sólo
      con el plan listo para hacerse. */
   const contexto = caso.sinPermiso ? null : contextoDeCaso(caso.estado)
@@ -819,15 +1019,8 @@ export function VistaCaso({
   /* Cada tabla marca y desmarca sólo sus filas: las de las otras visitas quedan como estaban. */
   const marcarEn = (ids: string[]) => (nuevos: string[]) => setSeleccion((sel) => [...new Set([...sel.filter((x) => !ids.includes(x)), ...nuevos])])
   const elegir = (a: AccionMenu) => {
-    if (a.clave === 'consent') aviso.ok('Consent generated and sent to the patient for signature.')
-    else onDialogo(a.clave)
+    onDialogo(a.clave)
   }
-  const itemMenu = (a: AccionMenu) => (
-    <DropdownMenuItem key={a.clave} onSelect={() => elegir(a)} className={cn('gap-2 text-[13px]', a.peligro && 'text-dash-bad-fg focus:text-dash-bad-fg')}>
-      <a.icono className={cn('size-4', a.peligro ? 'text-dash-bad-fg' : 'text-ink-muted')} /> {a.label}
-    </DropdownMenuItem>
-  )
-  const accionesCaso = ACCIONES_CASO[caso.estado] ?? []
 
   const soltar = (destino: string | null) => (e: React.DragEvent) => {
     e.preventDefault()
@@ -839,140 +1032,120 @@ export function VistaCaso({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
+      <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
         {caso.sinPermiso && (
           <Alert tone="warning" title="Limited access to this treatment case" className="mb-4">
             You do not have permission to update treatment plans for this location.
           </Alert>
         )}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={onFavorito}
-            aria-label={`${favorito ? 'Unmark' : 'Mark'} ${caso.nombre} as favourite`}
-            aria-pressed={favorito}
-            className={cn(
-              'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
-              favorito ? 'bg-dash-blue text-white' : 'border border-line bg-surface text-ink hover:bg-surface-subtle',
-            )}
-          >
-            <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
-          </button>
-          <span className="min-w-0 flex-1 text-[17px] font-bold text-ink">{caso.nombre}</span>
-          {/* Plegado, el encabezado conserva lo que se consulta sin abrir: estado y total. */}
-          {colapsado && (
-            <span className="flex shrink-0 items-center gap-3">
-              <Pill tone={TONO_CASO[caso.estado]} className="px-2 py-[2px]">{caso.estado}</Pill>
-              <BotonTotal total={caso.total} onClick={onEstimado} />
-            </span>
-          )}
-          {/* En el orden de la app real: New Alternative Case, lápiz, ojo y Move to. */}
-          <TooltipProvider delayDuration={150}>
-            <span className="ml-auto flex shrink-0 items-center gap-3">
-              {planificando && (
-                <Button onClick={onNuevaAlternativa}>
-                  <Plus /> New alternative case
-                </Button>
-              )}
-              {planificando && (
-                <AccionCaso habilitado tooltip="Rename case" tooltipDeshabilitado="" onClick={() => aviso.info('Renaming a case is not available in this release.')} aria-label="Rename case" claseBoton="text-ink-medium">
-                  <Pencil className="size-4" />
-                </AccionCaso>
-              )}
-              {antesDePresentar && (
-                <AccionCaso habilitado tooltip="Preview case" tooltipDeshabilitado="" onClick={() => aviso.info('The case preview is not available in this release.')} aria-label="Preview case" claseBoton="text-ink-medium">
-                  <Eye className="size-4" />
-                </AccionCaso>
-              )}
-              {planificando && (
-                <button onClick={onMover} className="text-dash-blue flex items-center gap-1 text-[13px] font-semibold hover:underline">
-                  Move to <CornerUpLeft className="size-3.5" />
-                </button>
-              )}
-            </span>
-          </TooltipProvider>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button aria-label="Case actions" className={`${ICONO_SUELTO} size-9 shrink-0`}>
-                <MoreVertical className="size-4" />
+        {/* Propuesta (2026-11-30): el encabezado de las fichas (EncabezadoFicha, como Lab order y Prescription): nombre y
+            estado, los datos rótulo / valor y las acciones; debajo, categoría y notas de a dos. Ver clinical-mode.md. */}
+        <EncabezadoFicha
+          datosAbajo
+          titulo={caso.nombre}
+          estado={caso.estado}
+          tono={TONO_CASO[caso.estado]}
+          datos={[
+            ['Created on', caso.creado],
+            ['Created by', caso.creadoPor],
+            ['Total amount', (
+              <button type="button" onClick={onEstimado} aria-label={`Total amount ${caso.total}. View estimate details`} className={cn(TABLA_LINK, 'inline-flex items-center gap-0.5 rounded focus-visible:outline-2 focus-visible:outline-dash-blue')}>
+                ${caso.total}<ChevronRight className="size-3.5" aria-hidden />
               </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[210px]">
-              <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions case</DropdownMenuLabel>
-              {accionesCaso.length ? accionesCaso.map(itemMenu) : <p className="px-2 pb-1.5 text-[12px] text-ink-muted italic">No case actions available</p>}
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[12px] font-semibold text-ink">Actions treatment</DropdownMenuLabel>
-              {ACCIONES_TRATAMIENTO[caso.estado].map(itemMenu)}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <button
-            onClick={() => setColapsado((v) => !v)}
-            aria-expanded={!colapsado}
-            aria-label={colapsado ? 'Expand case' : 'Collapse case'}
-            className={`${ICONO_SUELTO} size-9`}
-          >
-            <ChevronDown className={cn('size-4 transition-transform', colapsado && '-rotate-90')} />
-          </button>
-        </div>
+            )],
+            /* Fuera de Planning la categoría es un dato más de la fila. Ver clinical-mode.md (2026-12-02). */
+            ...(!planificando ? [['Treatment plan category', categoria || '—'] as [string, string]] : []),
+          ]}
+          acciones={(
+            <TooltipProvider delayDuration={150}>
+              <button
+                onClick={onFavorito}
+                aria-label={`${favorito ? 'Unmark' : 'Mark'} ${caso.nombre} as favourite`}
+                aria-pressed={favorito}
+                className={cn('flex size-8 shrink-0 items-center justify-center rounded-md transition-colors max-md:ml-auto', favorito ? FAVORITO : ICONO_SUELTO)}
+              >
+                <Bookmark className="size-4" fill={favorito ? 'currentColor' : 'none'} />
+              </button>
+              {/* Como red.dev: New Alternative Case y Move to piden filas marcadas y un encuentro en curso. */}
+              {/* Celular: los dos botones siempre en su fila, debajo del título y los íconos. */}
+              <span aria-hidden className="order-last -mt-3 hidden h-0 w-full max-md:block" />
+              <AyudaSi texto={!conEncuentro ? SIN_ENCUENTRO : 'Select procedures first.'} activo={!(planificando && conEncuentro && seleccion.length > 0)}>
+                <span className="max-md:order-last max-md:flex-1 max-md:*:w-full">
+                  <Button size="md" disabled={!(planificando && conEncuentro && seleccion.length > 0)} onClick={onNuevaAlternativa}>
+                    New alternative case
+                  </Button>
+                </span>
+              </AyudaSi>
+              <AyudaSi texto={SIN_ENCUENTRO} activo={planificando && !conEncuentro}>
+                <span className="max-md:order-last max-md:flex-1 max-md:*:w-full">
+                  <Button size="md" disabled={!(planificando && conEncuentro)} onClick={onMover}>Move to</Button>
+                </span>
+              </AyudaSi>
+              <RowActionsMenu label="this case">
+                <ItemsCaso estado={caso.estado} onElegir={elegir} />
+              </RowActionsMenu>
+              <button
+                onClick={() => setColapsado((v) => !v)}
+                aria-expanded={!colapsado}
+                aria-label={colapsado ? 'Expand case' : 'Collapse case'}
+                className={`${ICONO_SUELTO} size-8`}
+              >
+                <ChevronDown className={cn('size-4 transition-transform', colapsado && '-rotate-90')} />
+              </button>
+            </TooltipProvider>
+          )}
+        />
 
         {!colapsado && (<>
-        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2">
-          <span className="text-[13px] text-ink">
-            Create on: <span className="text-dash-blue font-medium">{caso.creado}</span>
-          </span>
-          <span className="text-[13px] text-ink">
-            Create by: <span className="text-dash-blue font-medium">{caso.creadoPor}</span>
-          </span>
-          <span className="ml-auto flex items-center gap-2 text-[13px] text-ink">
-            Status:
-            <Pill tone={TONO_CASO[caso.estado]} className="px-2 py-[2px]">{caso.estado}</Pill>
-          </span>
-        </div>
-
-        {/* Una sola línea: categoría, notas y total. La categoría no necesita el ancho de media card.
-            Es un combo sólo mientras se planea; después queda como texto. */}
-        <div className="mt-4 flex flex-wrap items-start gap-4">
-          {planificando ? (
+        {/* Campos de a dos, del mismo ancho: la categoría (combo, sólo en Planning) y las notas. */}
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {planificando && (
             <SelectField
-              label="Treatment case category"
+              label="Treatment plan category"
               required
               value={categoria}
               onChange={setCategoria}
               options={CATEGORIAS}
-              className="w-[240px] max-w-full"
             />
-          ) : (
-            <div className="w-[240px] max-w-full">
-              <span className="block text-xs font-medium text-ink">Treatment case category</span>
-              <p className="mt-2 flex h-9 items-center text-[13px] font-medium text-ink">{categoria || '—'}</p>
-            </div>
           )}
-          <div className="min-w-[260px] flex-1">
-            <span className="block text-xs font-medium text-ink">
-              Additional discussion notes<span className="text-required">*</span>
-            </span>
-            <div className="relative mt-2">
+          {/* El rótulo y el campo de los formularios (FieldLabel + control, como TextArea); el guardar va adentro. */}
+          <label className="flex min-w-0 flex-col gap-2">
+            <FieldLabel required>Additional discussion notes</FieldLabel>
+            <div className="relative">
               <textarea
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
                 rows={2}
                 placeholder="Include patient history, previous treatments, and specific questions for the specialist..."
-                className="focus:border-dash-blue w-full resize-none rounded-md border border-line p-3 pr-10 text-[13px] placeholder:text-ink-faint focus:outline-none"
+                className={cn(control(), 'block resize-none py-2 pr-10 pl-3')}
               />
               <button
                 onClick={() => aviso.ok('Discussion notes saved.')}
                 aria-label="Save notes"
-                className="absolute right-2 bottom-2 text-ink-medium hover:opacity-70"
+                className={cn(ICONO_SUELTO, 'absolute right-1.5 bottom-2.5 text-ink-medium')}
               >
                 <Save className="size-4" />
               </button>
             </div>
-          </div>
-          {/* Sin rótulo propio: baja lo que miden el rótulo y el gap de los campos (16 + 8) para alinear con los controles. */}
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            {planificando && estimacion?.estado === 'desactualizada' && onActualizar && <AvisoEstimacion onActualizar={onActualizar} />}
-            <BotonTotal total={caso.total} onClick={onEstimado} />
-          </div>
+          </label>
         </div>
+        {/* Lo que sigue al plan: Preview (presentado, como red.dev) y el aviso de CON-2529 si cambió algo. */}
+        {(conPreview || (planificando && estimacion?.estado === 'desactualizada' && onActualizar)) && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {conPreview && <Button variant="secondary" onClick={() => setPrevia(true)}><FileText /> Preview</Button>}
+            {planificando && estimacion?.estado === 'desactualizada' && onActualizar && <AvisoEstimacion onActualizar={onActualizar} />}
+          </div>
+        )}
+        {previa && (
+          <DocumentViewer title={tituloConsentimientoCaso(caso)} backLabel="Back to case" onBack={() => setPrevia(false)} onPdf={() => aviso.info('View PDF is not available in this release.')}>
+            <DocumentHtml html={hojaConsentimientoCaso({ ...caso, categoria: categoria || undefined }, [])} title={tituloConsentimientoCaso(caso)} />
+          </DocumentViewer>
+        )}
+        {SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && estimacion && ['sin-calcular', 'al-dia', 'calculando'].includes(estimacion.estado) && (
+          <div className="mt-4 max-w-[480px]">
+            <EstadoEstimacion estado={estimacion.estado} onCalcular={planificando ? onActualizar : undefined} />
+          </div>
+        )}
         </>)}
       </div>
 
@@ -998,15 +1171,17 @@ export function VistaCaso({
       {/* El turno de la visita va afuera de su tabla, arriba a la derecha; la visita queda como estaba. */}
       {caso.visitas.map((v) => (
         <section key={v.id} aria-label={v.nombre} className="flex flex-col gap-2">
-          {!SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && <div className="flex justify-end"><CitaVisita cita={v.cita} /></div>}
           <div
             onDragOver={planificando ? sobre(v.id) : undefined}
             onDragLeave={planificando ? () => setSoltando(null) : undefined}
             onDrop={planificando ? soltar(v.id) : undefined}
             className={cn('overflow-hidden rounded-xl border bg-surface transition-colors', soltando === v.id ? 'border-dash-blue ring-dash-blue/30 ring-2' : 'border-line')}
           >
-            <div className="bg-dash-blue px-4 py-2 text-[13px] font-semibold text-white">
-              {v.nombre} - {v.total}
+            {/* La visita encabeza su tabla (como la barra de antes, con los colores del sistema): "Visit 1 - $220" de red.dev
+                y el turno a la derecha (clinical-mode.md, 2026-11-30). */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-row px-4 py-2.5">
+              <h3 className="text-[14px] font-semibold text-ink">{v.nombre} - {v.total}</h3>
+              <CitaVisita cita={v.cita} />
             </div>
             <TablaProcedimientos
               filas={v.procedimientos}
@@ -1015,7 +1190,7 @@ export function VistaCaso({
               arrastrable={planificando}
               seleccion={seleccion}
               onSeleccion={marcarEn(v.procedimientos.map((p) => p.id))}
-              acciones={contexto ? (p) => accionesDe(p.estado, contexto) : undefined}
+              acciones={contexto ? (p) => accionesDe(p.estado, contexto, true) : undefined}
               onAccion={onAccion}
               onConsentimiento={onConsentimiento}
               detalle={detalle}
@@ -1039,6 +1214,14 @@ export function VistaCaso({
         >
           Drag procedure here to create new visit
         </div>
+      )}
+      {/* Fuera de Planning, el pie dice por qué no se suman visitas (como red.dev). */}
+      {!planificando && (
+        <p className="flex h-14 items-center justify-center rounded-xl bg-surface-subtle px-4 text-center text-[13px] text-ink-muted">
+          {['Waiting for consent', 'Accepted', 'In progress'].includes(caso.estado)
+            ? 'New visits cannot be created for an accepted treatment case.'
+            : 'You cannot create new visits on a treatment plan that has already been presented, accepted, or discarded.'}
+        </p>
       )}
     </div>
   )
@@ -1066,7 +1249,10 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
   const [pendiente, setPendiente] = useState<{ verbo: 'Start' | 'Complete'; ids: string[]; cola: string[]; suelto: boolean; firmado?: boolean } | null>(
     () => (accionInicial && consentimientoInicial ? { verbo: accionInicial, ids: [consentimientoInicial], cola: [consentimientoInicial], suelto: false } : null),
   )
-  const [dialogo, setDialogo] = useState<ClaveDialogo | 'delete' | null>(null)
+  const [dialogo, setDialogo] = useState<ClaveDialogo | 'delete' | 'deleteTreatment' | null>(null)
+  const [categorias, setCategorias] = useState<Record<string, string>>(() => Object.fromEntries(CASOS.flatMap((c) => (c.categoria ? [[c.id, c.categoria]] : []))))
+  const [encuentroSeccion] = useEstadoEncuentro()
+  const conEncuentroSeccion = encuentroSeccion === 'enCurso'
   const [mover, setMover] = useState(false)
   const [grupo, setGrupo] = useState(false)
   /* Complete: los procedimientos del drawer y, si falta una firma, el diálogo de consentimiento encima. Start pasa
@@ -1111,7 +1297,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         marcar(() => ({ estado: 'fallo' }))
         return aviso.error('Update failed. Previous calculation preserved.')
       }
-      marcar((c) => ({ estado: 'al-dia', visitas: c.visitas }))
+      marcar((c) => ({ estado: 'al-dia', visitas: c.visitas, calculado: new Date().toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', '') }))
       aviso.ok(grupo.length > 1 ? `Estimates updated for ${grupo.length} treatment alternatives.` : 'Estimates updated.')
     }, 1200)
   }
@@ -1251,11 +1437,23 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
     aviso.ok(alcance === 'caso' ? `${p.codigo} removed from the case and moved to Unassigned.` : `${p.codigo} deleted.`)
   }
 
+  /* Remove from visit: sale de la primera visita que lo tiene; si no queda en otra, vuelve a Unassigned. */
+  const quitarDeVisita = (p: Procedimiento) => {
+    const i = caso.visitas.findIndex((v) => v.procedimientos.some((x) => x.id === p.id))
+    const visitas = caso.visitas.map((v, j) => (j === i ? { ...v, procedimientos: v.procedimientos.filter((x) => x.id !== p.id) } : v))
+    if (visitas.some((v) => v.procedimientos.some((x) => x.id === p.id))) {
+      cambiarCaso({ visitas: visitas.filter((v) => v.procedimientos.length > 0) })
+      aviso.ok(`${p.codigo} removed from the visit.`)
+    } else borrarDesdeMenu(p, 'caso', false)
+    setMenu(null)
+  }
+
   /* Firmar desde el detalle del consentimiento (después, sin repetir el cambio clínico). Con las dos firmas queda Accepted. */
   const firmar = (id: string, rol: Firmante, rubrica: Rubrica) => {
     const p = buscar(id)
     const firmas = { ...p?.firmas, [rol]: hoy() }
-    const completo = !!(firmas.Patient && firmas.Provider)
+    /* Como red.dev: con la firma del paciente el consentimiento del procedimiento queda firmado. */
+    const completo = estadoTrasFirma(firmas) === 'Accepted'
     mapear([id], (x) => ({ ...x, firmas, consentimiento: estadoTrasFirma(firmas), rubricas: { ...x.rubricas, [rol]: rubrica } }))
     if (completo && pendiente?.cola.includes(id)) {
       const resto = pendiente.cola.filter((x) => x !== id)
@@ -1320,39 +1518,40 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         <EstimateDetails caso={caso} estimacion={estimacion} onVolver={() => setVista('caso')} onCalcular={calcular} />
       </div>
     ) : (
-    <div className="flex flex-col gap-4 lg:flex-row">
+    <div className="flex flex-col gap-4 lg:not-has-[[data-lista-plegada]]:flex-row">
       <Rail
         casos={casos}
         vista={vista === 'unassigned' ? 'unassigned' : 'caso'}
         casoId={caso.id}
+        sueltos={sueltos.length}
         onUnassigned={() => setVista('unassigned')}
         onCaso={(id) => { setCasoId(id); setVista('caso') }}
+        onAccion={(id, a) => {
+          setCasoId(id); setVista('caso')
+          setDialogo(a.clave)
+        }}
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         {vista === 'caso' && !SIN_CONSENTIMIENTO_NI_TURNO.includes(caso.estado) && (
-          <ConsentBlock key={`consentimiento-${caso.id}`} firmado={caso.estado !== 'Waiting for consent'} onFirmado={casoFirmado} procedimientos={delCaso} onAbrirProcedimiento={(id) => abrirConsentimiento(id, true)} historial={historial} onHistorial={setHistorial} />
+          <ConsentBlock key={`consentimiento-${caso.id}`} caso={{ ...caso, categoria: categorias[caso.id] }} firmado={caso.estado !== 'Waiting for consent'} onFirmado={casoFirmado} procedimientos={delCaso} onAbrirProcedimiento={(id) => abrirConsentimiento(id, true)} historial={historial} onHistorial={setHistorial} />
         )}
 
         {vista === 'unassigned' ? (
-          <div className="rounded-lg bg-surface shadow-panel p-4 sm:p-5">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
+            <div className="flex flex-wrap items-center gap-3 max-md:gap-2">
               <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Unassigned</p>
-              {['New case group', 'New alternative case'].map((t) => (
-                <button
-                  key={t}
-                  onClick={t === 'New alternative case' ? () => setMover(true) : () => setGrupo(true)}
-                  className={buttonClasses()}
-                >
-                  <Plus className="size-3.5" /> {t}
-                </button>
-              ))}
-              <button
-                onClick={() => setMover(true)}
-                className="text-dash-blue flex shrink-0 items-center gap-1 text-[13px] font-semibold hover:underline"
-              >
-                Move to <CornerUpLeft className="size-3.5" />
-              </button>
+              {/* Celular: Move to queda con el título y los dos New, de a dos en su fila (clinical-mode.md, 2026-12-12). */}
+              <span aria-hidden className="order-last hidden h-0 w-full max-md:block" />
+              {/* Como red.dev: New Treatment Group con filas marcadas; nada sin un encuentro en curso. */}
+              {([['New treatment group', () => setGrupo(true)], ['New alternative case', () => setMover(true)], ['Move to', () => setMover(true)]] as const).map(([t, f]) => {
+                const activo = conEncuentroSeccion && seleccion.length > 0
+                return (
+                  <AyudaSi key={t} texto={conEncuentroSeccion ? 'Select procedures first.' : SIN_ENCUENTRO} activo={!activo}>
+                    <span className={cn(t !== 'Move to' && 'max-md:order-last max-md:flex-1 max-md:*:w-full')}><Button size="md" disabled={!activo} onClick={f}>{t}</Button></span>
+                  </AyudaSi>
+                )
+              })}
             </div>
             {/* Con filas marcadas, la barra dice cuántas y ofrece qué hacer
                 con ellas: seleccionar sin acción no sirve de nada. */}
@@ -1387,7 +1586,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 filas={paginaSueltos.visibles}
                 seleccion={seleccion}
                 onSeleccion={setSeleccion}
-                acciones={(p) => accionesDe(p.estado, 'sin-plan')}
+                acciones={(p) => accionesDe(p.estado, 'sin-plan').map((g) => g.map((i) => (conEncuentroSeccion || i.accion === 'edit' ? i : { ...i, bloqueada: true, motivo: SIN_ENCUENTRO })))}
                 onAccion={elegirAccion(true)}
                 detalle={detalle()}
                 abiertas={noAsignadas.abiertas}
@@ -1410,6 +1609,8 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
             onConsentimiento={tocarConsentimiento}
             onNuevaAlternativa={nuevaAlternativa}
             onVisitas={cambiarVisitas}
+            categoria={categorias[caso.id]}
+            onCategoria={(v) => setCategorias((cs) => ({ ...cs, [caso.id]: v }))}
             detalle={detalle(caso)}
             estimacion={estimacion}
             onEstimado={() => setVista('estimado')}
@@ -1435,6 +1636,14 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
             />
           )
         }
+        if (a === 'remove-visit') {
+          const visita = caso.visitas.find((v) => v.procedimientos.some((x) => x.id === p.id))?.nombre ?? 'this visit'
+          return <Dialogo titulo="Remove from visit" texto={[`This procedure will be removed from ${visita}. If it is not in another visit of this case, it returns to Unassigned. It stays in the patient's clinical record.`]} onClose={cerrar} onConfirm={() => quitarDeVisita(p)} />
+        }
+        if (a === 'remove') {
+          const visita = caso.visitas.find((v) => v.procedimientos.some((x) => x.id === p.id))?.nombre ?? 'this visit'
+          return <Dialogo titulo="Remove from case" texto={[`This procedure only appears in ${visita}, so it will be removed from this case and return to Unassigned. It stays in the patient's clinical record.`]} onClose={cerrar} onConfirm={() => borrarDesdeMenu(p, 'caso', false)} />
+        }
         if (a === 'delete') return <DialogoBorrar procedimiento={p} caso={deCaso} onCancel={cerrar} onConfirm={(al) => { cerrar(); borrarDesdeMenu(p, al, suelto) }} />
         if (a === 'refer' || a === 'discard' || a === 'discontinue') {
           return <DialogoCambioEstado accion={a} procedimiento={p} desde={p.estado} caso={deCaso} onCancel={cerrar} onConfirm={() => { cerrar(); cambiarDesdeMenu(p, a) }} />
@@ -1443,18 +1652,32 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
       })()}
       {dialogo === 'delete' && (
         <DialogoBorrarCaso
+          nombre={caso.nombre}
           onClose={() => setDialogo(null)}
           onConfirm={(op) =>
             aviso.ok(op === 'solo-caso' ? 'Case deleted.' : 'Case and procedures deleted.')
           }
         />
       )}
-      {dialogo && dialogo !== 'delete' && (
+      {dialogo === 'deleteTreatment' && (
+        <DialogoBorrarCaso
+          plan
+          onClose={() => setDialogo(null)}
+          onConfirm={(op) => aviso.ok(op === 'solo-plan' ? 'Treatment plan deleted.' : 'Treatment plan and procedures deleted.')}
+        />
+      )}
+      {(dialogo === 'expire' || dialogo === 'cancel') && registrosActivos().length > 0 ? (
+        <DialogoCierreBloqueado accion={dialogo} grupos={registrosActivos()} onClose={() => setDialogo(null)} />
+      ) : dialogo && dialogo !== 'delete' && dialogo !== 'deleteTreatment' && (
         <Dialogo
           titulo={DIALOGOS[dialogo].titulo}
           texto={DIALOGOS[dialogo].texto}
+          confirmar={(DIALOGOS[dialogo] as { confirmar?: string }).confirmar}
           onClose={() => setDialogo(null)}
           onConfirm={() => {
+            if (dialogo === 'present' && !categorias[caso.id]) {
+              return aviso.error('The case status cannot be changed to presented because no Treatment Plan Category has been selected.')
+            }
             const nuevo = ESTADO_TRAS[dialogo]
             /* Al aceptar, los procedimientos Planned pasan a Pending (CON-4052). */
             if (nuevo === 'Waiting for consent') {
@@ -1467,7 +1690,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
                 })),
               })
             } else if (nuevo) cambiarCaso({ estado: nuevo })
-            aviso.ok(`${DIALOGOS[dialogo].titulo} confirmed.`)
+            aviso.ok((DIALOGOS[dialogo] as { ok?: string }).ok ?? `${DIALOGOS[dialogo].titulo} confirmed.`)
           }}
         />
       )}

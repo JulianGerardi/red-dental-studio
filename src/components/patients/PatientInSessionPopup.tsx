@@ -2,11 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LogOut, PanelRightClose, Radio, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PESTANA_TABLET } from '@/lib/estilos'
 import { HOY_DEMO, datosDelDia } from '@/components/dashboard/dashboard-data'
 import { Avatar } from '@/components/ui/avatar'
 import { useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { PanelDock } from '@/components/layout/DockFlotantes'
+import { useMedia } from '@/lib/media'
 
 /* Tamaño de la pestaña cerrada: con esto alcanza para clampear el arrastre (ver 6. abajo). */
 const ANCHO_CERRADO = 46
@@ -155,29 +157,89 @@ const slug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, '-')
       Confibot (Julián, tres capturas). `recogido` no cambia al abrir. El
       círculo arrastrable sigue existiendo para quien lo tenga guardado, pero
       desde la pestaña no hay un clic para volver a él. */
-export function PatientInSessionPopup({ onRect }: {
-  /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
-  onRect?: (r: RectFlotante) => void
-}) {
+/* Quién está en el sillón y su lista: la misma en la card del escritorio y en la hoja de Menu del celular. */
+function useEnSesion() {
   const enCurso = useMemo(
     /* Los que están en el sillón (`enCurso`): los Now de Rooms en el Dashboard (dashboard.md, 2026-11-19). */
     () => datosDelDia(HOY_DEMO).appointments.filter((a) => a.enCurso),
     [],
   )
   const [ocultos, setOcultos] = useState<Set<number>>(() => new Set())
+  const visibles = enCurso.filter((_, i) => !ocultos.has(i))
+  const hayEnCurso = visibles.length > 0
+  const primero = visibles[0]
+
+  /* La lista de "Currently being seen", la misma en la card que crece desde el círculo y en la acoplada a la pestaña
+     recogida (punto 12 arriba). */
+  const detalle = (
+    <>
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
+          <Radio className="size-3" /> Currently being seen
+        </div>
+        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-muted">{visibles.length}</span>}
+      </div>
+
+      {hayEnCurso ? (
+        <div className="flex flex-col divide-y divide-line-soft overflow-y-auto">
+          {visibles.map((p) => {
+            const i = enCurso.indexOf(p)
+            return (
+              <div key={i} className="group flex items-center gap-2.5 py-2.5 first:pt-0.5 last:pb-0.5">
+                <Avatar initials={p.initials} />
+                <Link to={`/patients/${slug(p.name)}`} className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-bold text-ink group-hover:underline">{p.name}</p>
+                  <div className="mt-1 flex min-w-0 items-center gap-1.5">
+                    <span className="bg-dash-count-bg text-dash-blue-hover shrink-0 rounded-full px-1.5 py-[1px] text-[11px] font-semibold whitespace-nowrap">
+                      {p.operatory}
+                    </span>
+                    <span className="truncate text-[11px] text-ink-muted">{p.provider}</span>
+                  </div>
+                </Link>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="text-[11px] whitespace-nowrap text-ink-muted">{p.time}</span>
+                  <button
+                    type="button"
+                    aria-label={`Check out ${p.name}`}
+                    onClick={() => setOcultos((prev) => new Set(prev).add(i))}
+                    className="relative flex size-6 items-center justify-center rounded-md text-ink-muted before:absolute before:-inset-2 before:content-[''] hover:bg-surface-muted hover:text-ink"
+                  >
+                    <LogOut className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="px-1 py-3 text-[12px] text-ink-muted">No patients currently being seen.</p>
+      )}
+    </>
+  )
+  return { visibles, hayEnCurso, primero, detalle }
+}
+
+export function PatientInSessionPopup({ onRect }: {
+  /** El lugar que ocupa ahora (pestaña o círculo), para que la hoja de Confibot no lo tape al abrir. */
+  onRect?: (r: RectFlotante) => void
+}) {
+  const { visibles, hayEnCurso, primero, detalle } = useEnSesion()
   const [abierto, setAbierto] = useState(false)
-  const [recogido, setRecogido] = useState(() => {
+  const [recogidoGuardado, setRecogido] = useState(() => {
     try { return localStorage.getItem(CLAVE_RECOGIDA) !== '0' } catch { return true }
   })
+  /* En celular siempre la pestaña, como en escritorio: el círculo suelto tapa la pantalla (help.md, 2026-12-05). */
+  const recogido = useMedia('(max-width: 767px)') || recogidoGuardado
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    try { localStorage.setItem(CLAVE_RECOGIDA, recogido ? '1' : '0') } catch { /* sin storage: sólo dura la visita */ }
-  }, [recogido])
+    try { localStorage.setItem(CLAVE_RECOGIDA, recogidoGuardado ? '1' : '0') } catch { /* sin storage: sólo dura la visita */ }
+  }, [recogidoGuardado])
 
+  /* En celular las pestañas van más abajo, por encima de la franja del pie (FAB, Cancel/Save fijos): al medio tapaban los primeros kebabs y filtros (README, Responsive, 2026-12-01). */
   const defecto = useCallback((): Posicion => ({
     x: window.innerWidth - ANCHO_CERRADO,
-    y: window.innerHeight / 2 - ALTO_CERRADO / 2,
+    y: window.innerWidth < 768 ? window.innerHeight - 66 - 168 : window.innerHeight / 2 - ALTO_CERRADO / 2,
   }), [])
   const { pos, handlers } = useArrastrable({
     clave: 'confidentally.patient-popup-pos',
@@ -210,58 +272,6 @@ export function PatientInSessionPopup({ onRect }: {
     }
   }, [abierto])
 
-  const visibles = enCurso.filter((_, i) => !ocultos.has(i))
-  const hayEnCurso = visibles.length > 0
-  const primero = visibles[0]
-
-  /* La lista de "Currently being seen", la misma en la card que crece desde el círculo y en la acoplada a la pestaña
-     recogida (punto 12 arriba). */
-  const detalle = (
-    <>
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
-          <Radio className="size-3" /> Currently being seen
-        </div>
-        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-faint">{visibles.length}</span>}
-      </div>
-
-      {hayEnCurso ? (
-        <div className="flex flex-col divide-y divide-line-soft overflow-y-auto">
-          {visibles.map((p) => {
-            const i = enCurso.indexOf(p)
-            return (
-              <div key={i} className="group flex items-center gap-2.5 py-2.5 first:pt-0.5 last:pb-0.5">
-                <Avatar initials={p.initials} />
-                <Link to={`/patients/${slug(p.name)}`} className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold text-ink group-hover:underline">{p.name}</p>
-                  <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                    <span className="bg-dash-count-bg text-dash-blue-hover shrink-0 rounded-full px-1.5 py-[1px] text-[11px] font-semibold whitespace-nowrap">
-                      {p.operatory}
-                    </span>
-                    <span className="truncate text-[11px] text-ink-muted">{p.provider}</span>
-                  </div>
-                </Link>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-[11px] whitespace-nowrap text-ink-faint">{p.time}</span>
-                  <button
-                    type="button"
-                    aria-label={`Check out ${p.name}`}
-                    onClick={() => setOcultos((prev) => new Set(prev).add(i))}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-faint hover:bg-surface-slate hover:text-ink"
-                  >
-                    <LogOut className="size-3.5" />
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <p className="px-1 py-3 text-[12px] text-ink-faint">No patients currently being seen.</p>
-      )}
-    </>
-  )
-
   if (recogido) {
     /* En la columna del borde derecho (DockFlotantes, 2026-10-27, tres capturas de Julián): la pestaña arriba y la card
        desplegándose abajo de ella, empujando a la pestaña de Confibot. Otro clic en la pestaña, Escape o un clic afuera
@@ -272,10 +282,10 @@ export function PatientInSessionPopup({ onRect }: {
         <button
           type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}
           aria-label={abierto ? 'Hide currently being seen list' : 'Open currently being seen'}
-          className="pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+          className={cn('pointer-events-auto group flex h-8 shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-line bg-surface py-0 pr-3 pl-2.5 text-ink-muted shadow-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue', !abierto && PESTANA_TABLET)}
         >
           <ChevronLeft className={cn('size-4 shrink-0 transition-transform duration-200', abierto && 'rotate-180')} />
-          <UserRound className="size-3.5 shrink-0" />
+          <UserRound className="size-3.5 shrink-0 md:max-xl:size-4" />
           <span className={cn(
             'overflow-hidden text-[13px] font-semibold whitespace-nowrap transition-[max-width] duration-200',
             abierto ? 'max-w-[70px]' : 'max-w-0 group-hover:max-w-[70px]',
@@ -303,7 +313,7 @@ export function PatientInSessionPopup({ onRect }: {
   return (
     <div
       ref={ref}
-      className="fixed z-[41] flex flex-col items-end gap-1 motion-safe:animate-[panel-in_180ms_ease-out]"
+      className="fixed z-[41] flex flex-col items-end gap-1 motion-safe:animate-[panel-in_var(--duracion-lenta)_var(--ease-fluido)]"
       style={{
         ...(haciaIzquierda ? { right: window.innerWidth - pos.x - ANCHO_CERRADO } : { left: pos.x }),
         ...(abierto && haciaArriba ? { bottom: window.innerHeight - pos.y - ALTO_CERRADO } : { top: pos.y }),
@@ -315,7 +325,7 @@ export function PatientInSessionPopup({ onRect }: {
           <TooltipTrigger asChild>
             <button
               type="button" onClick={() => setRecogido(true)} aria-label="Hide currently being seen"
-              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-ring"
+              className="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm before:absolute before:-inset-2 before:content-[''] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
             >
               <PanelRightClose className="size-3.5" />
             </button>
@@ -360,7 +370,7 @@ export function PatientInSessionPopup({ onRect }: {
                   : `Currently being seen: ${primero.name}. Drag to move.`
                 : 'Currently being seen: no patients. Drag to move.'
           }
-          className="flex shrink-0 cursor-grab items-center py-2.5 pr-2 pl-2.5 active:cursor-grabbing hover:bg-surface-subtle"
+          className="flex shrink-0 cursor-grab items-center py-2.5 pr-2 pl-2.5 active:cursor-grabbing hover:bg-surface-muted"
         >
           {abierto ? (
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-muted">
@@ -369,7 +379,7 @@ export function PatientInSessionPopup({ onRect }: {
           ) : hayEnCurso ? (
             <Avatar initials={primero.initials} size={28} />
           ) : (
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-avatar bg-surface-muted text-ink-faint">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-avatar bg-surface-muted text-ink-muted">
               <UserRound className="size-3.5" />
             </span>
           )}

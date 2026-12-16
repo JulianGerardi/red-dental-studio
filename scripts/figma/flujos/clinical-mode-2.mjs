@@ -4,7 +4,7 @@
 import { clic, pasos, texto, menuFila } from './_util.mjs'
 
 const CM = '/patients/patient-0001/clinical-mode'
-const registro = (nombre) => pasos(clic(/^Exams/), clic(typeof nombre === 'string' ? new RegExp(`^${nombre}$`) : nombre, 'menuitem'))
+const registro = (nombre) => pasos(clic('Records', 'tab'), clic(typeof nombre === 'string' ? new RegExp(`^${nombre}$`, 'i') : nombre, 'button'))
 
 export default {
   pagina: '🦷 Clinical Mode',
@@ -30,25 +30,18 @@ export default {
     {
       nombre: 'Radiography — Gallery, Upload & Viewer',
       rol: 'Odontólogo',
-      jira: ['CON-1649'],
-      resumen: 'La galería de radiografías del paciente, la carga de una imagen y el visor.',
+      jira: ['CON-1649', 'CON-1659', 'CON-1657', 'CON-1658', 'CON-1541'],
+      resumen: 'Los estudios radiográficos del paciente, la subida de un estudio y el visor, con la lógica de red.dev (#265 a #280).',
       pantallas: [
-        { nombre: 'Gallery', ruta: CM, hacer: clic('Radiographic'), alto: 'fijo', nota: 'La galería ordenada por fecha, con tipo (Panoramic, Bitewing, Periapical, Cephalometric), buscador y Add image.' },
-        { nombre: 'Add image', hacer: clic('Add image'), alto: 'fijo', nota: 'Add image abre la carga: se arrastra o se elige el archivo y se ve el avance.' },
-        { nombre: 'Viewer', ruta: CM, hacer: pasos(clic('Radiographic'), clic(/Open Panoramic/)), alto: 'fijo', nota: 'El visor abre la imagen a pantalla completa con las herramientas de la placa.' },
+        { nombre: 'Gallery', ruta: CM, hacer: clic('Radiographic'), alto: 'fijo', nota: 'Un estudio por card: primera placa, fecha, cantidad de imágenes, quién colaboró, findings y Reviewed. Sin encuentro en curso, Add Exam queda apagado con su motivo.' },
+        { nombre: 'Add Exam', ruta: CM, hacer: pasos(clic('Start encounter'), clic('Radiographic'), clic('Add Exam')), alto: 'fijo', nota: 'Con el encuentro en curso, Add Exam abre la subida: PDF, JPG o PNG hasta 10 MB, con el avance real de cada archivo.' },
+        { nombre: 'Viewer', ruta: CM, hacer: pasos(clic('Start encounter'), clic('Radiographic'), clic(/Open radiographic exam from 05\/14/)), alto: 'fijo', nota: 'El visor: estudios a la izquierda, la placa con los puntos numerados en el centro, miniaturas y los findings a la derecha.' },
+        { nombre: 'Finding selected', hacer: clic(/^Finding 1: /), alto: 'fijo', nota: 'Elegir un finding (en la fila o en su punto) lo marca en los dos lados.' },
+        { nombre: 'Add finding', hacer: clic('Add finding'), alto: 'fijo', nota: 'Add finding pasa a marcar: un clic en la placa deja el punto pendiente y abre New condition, con el paso Area.' },
+        { nombre: 'Delete image', ruta: CM, hacer: pasos(clic('Start encounter'), clic('Radiographic'), clic(/Open radiographic exam from 05\/14/), clic('Delete image 3')), alto: 'fijo', nota: 'El tacho de la miniatura (al pasar el mouse) pide confirmar, sin Undo. Con findings, la placa no se borra; la última se lleva el estudio (CON-1541).' },
+        { nombre: 'Viewer without an encounter', ruta: CM, hacer: pasos(clic('Radiographic'), clic(/Open radiographic exam from 05\/14/)), alto: 'fijo', nota: 'Sin encuentro en curso no se marca ni se cambia nada: cada control apagado dice por qué en su tooltip. Review exam y sumar placas siguen.' },
       ],
     },
-    {
-      nombre: 'Lab Order — List & Actions',
-      rol: 'Odontólogo',
-      jira: ['CON-2214'],
-      resumen: 'Las órdenes de laboratorio del paciente, con filtro por estado y acciones por fila.',
-      pantallas: [
-        { nombre: 'Lab Order list', ruta: CM, hacer: registro('Lab Order'), alto: 'fijo', nota: 'La tabla de órdenes: provider, paciente, estado, fechas y acciones. Las que vencen pronto van en rojo.' },
-        { nombre: 'Filter', hacer: clic('Filter lab orders by status'), alto: 'fijo', nota: 'Filter por estado (Pending, Requested, Delivered, Delayed, Rejected, Canceled).' },
-        { nombre: 'Row actions', ruta: CM, hacer: pasos(registro('Lab Order'), menuFila('James Cartes')), alto: 'fijo', nota: 'El ⋮ de cada orden: View order, Edit order y Cancel order.' },
-        { nombre: 'View History', ruta: CM, hacer: pasos(registro('Lab Order'), clic('View History')), alto: 'fijo', nota: 'View History muestra las órdenes anteriores.' },
-      ],
-    },
+
   ],
 }

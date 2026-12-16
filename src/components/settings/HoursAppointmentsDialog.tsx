@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { RowActionsMenu } from '@/components/ui/row-actions-menu'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { CalendarX, Pencil, UserX } from 'lucide-react'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { aviso } from '@/components/ui/toaster'
 import { formatDMY } from '@/components/ui/date-picker'
@@ -114,9 +114,11 @@ export function HoursAppointmentsDialog({
             t={t}
             acciones={
               <RowActionsMenu label={`appointment for ${t.paciente}`}>
-                <DropdownMenuItem onSelect={() => setEditando(t)}>Edit appointment</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => marcar(t, 'Cancelled')}>Cancel appointment</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => marcar(t, 'No show')}>Mark as no show</DropdownMenuItem>
+                <RowActionsItems items={[
+                  { label: 'Edit', icon: Pencil, onSelect: () => setEditando(t) },
+                  { label: 'No-show', icon: UserX, onSelect: () => marcar(t, 'No show') },
+                  { label: 'Cancel', icon: CalendarX, onSelect: () => marcar(t, 'Cancelled') },
+                ]} />
               </RowActionsMenu>
             }
           />

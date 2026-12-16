@@ -4,7 +4,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { Bloque, Lienzo } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Clinical/ExtraOralExam',
+  title: 'Modules/Clinical/ExtraOralExam',
   component: ExtraOralExam,
   parameters: {
     layout: 'padded',
@@ -12,9 +12,9 @@ const meta = {
       story: { inline: false, iframeHeight: 720 },
       description: {
         component: [
-          'El examen Extraoral completo: el gráfico de regiones ([ExtraOralDiagram](/docs/components-clinical-dental-extraoraldiagram--docs)) en vez del odontograma, con las acciones y el panel de Findings de [ExamLayout](/docs/components-clinical-examlayout--docs).',
+          'El examen Extraoral completo: el gráfico de regiones ([ExtraOralDiagram](/docs/modules-clinical-dental-extraoraldiagram--docs)) en vez del odontograma, con las acciones y el panel de Findings de [ExamLayout](/docs/modules-clinical-examlayout--docs).',
           '',
-          '**Add Condition abre el drawer propio** ([RegionConditionDrawer](/docs/components-clinical-dental-regionconditiondrawer--docs)), no el de diente: `ExamLayout` ahora acepta `onCondicion` para reemplazarlo por examen. Add Procedure sigue siendo el genérico -pendiente, no es lo que pidió esta tanda-.',
+          '**Add Condition abre el drawer propio** ([RegionConditionDrawer](/docs/modules-clinical-dental-regionconditiondrawer--docs)), no el de diente: `ExamLayout` ahora acepta `onCondicion` para reemplazarlo por examen. Add Procedure sigue siendo el genérico -pendiente, no es lo que pidió esta tanda-.',
           '',
           '**Probalo:** clickeá una región del gráfico -queda en ámbar- y después "Add condition": el drawer abre con esa región ya puesta en "Selected area".',
         ].join('\n'),

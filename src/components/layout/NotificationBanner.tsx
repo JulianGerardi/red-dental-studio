@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react'
 import type { Notificacion } from '@/data/notificaciones'
+import { cn } from '@/lib/utils'
+import { useModoTablet } from '@/lib/flotantesTablet'
+
+const CLAVE_PLEGADO = 'confidentally.banner-plegado'
 
 /* Banner de tareas pendientes, arriba de la página. Muestra una por vez con flechas ‹ › y el contador; queda hasta que
    se descarta. Colapsable con la flecha (Julián, 2026-10-19): se achica a una tira con el total, para no perderlo de
@@ -17,18 +21,35 @@ export function NotificationBanner({
   /** Saca la tarea del banner; sigue sin leer y sigue en la campana. */
   onOcultar: (id: string) => void
 }) {
-  const [colapsado, setColapsado] = useState(false)
+  /* Celular: arranca plegado en una línea; abierto, el título entero arriba y Review con el paginador abajo (header-sidebar.md, 2026-12-12). */
+  const [colapsado, setColapsado] = useState(() => window.matchMedia('(max-width: 767px)').matches)
+  const tablet = useModoTablet()
+  /* En tablet se pliega solo a los 8 s, una vez por sesión: la franja fija le quitaba alto a cada pantalla (README,
+     Responsive · tablet, 2026-12-09). Se reabre tocando la tira. */
+  useEffect(() => {
+    if (!tablet || items.length === 0) return
+    try { if (sessionStorage.getItem(CLAVE_PLEGADO)) return } catch { /* sin storage: se pliega igual */ }
+    const t = setTimeout(() => {
+      setColapsado(true)
+      try { sessionStorage.setItem(CLAVE_PLEGADO, '1') } catch { /* sin storage */ }
+    }, 8000)
+    return () => clearTimeout(t)
+  }, [tablet, items.length])
+  /* Hacia dónde se pasó con ‹ ›: el aviso nuevo entra desde ese lado (README de figma, movimiento). */
+  const [sentido, setSentido] = useState<1 | -1 | 0>(0)
   if (items.length === 0) return null
   const actual = items[cursor]
   const Icono = actual.icon
-  const mover = (paso: number) => onCursor((cursor + paso + items.length) % items.length)
+  const mover = (paso: number) => { setSentido(paso > 0 ? 1 : -1); onCursor((cursor + paso + items.length) % items.length) }
+  const entra = sentido === 1 ? 'motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]'
+    : sentido === -1 ? 'motion-safe:animate-[paso-vuelve_var(--duracion-lenta)_var(--ease-fluido)]' : ''
 
   if (colapsado) {
     return (
       <div className="flex w-full items-center justify-center border-b border-warn-fg/25 bg-warn-bg">
         <button
           type="button" onClick={() => setColapsado(false)}
-          className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold text-attn-fg hover:bg-surface/60"
+          className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold text-attn-fg hover:bg-surface/60 pointer-coarse:py-2.5"
         >
           {items.length} pending {items.length === 1 ? 'notification' : 'notifications'}
           <ChevronDown aria-hidden className="size-3.5" />
@@ -42,23 +63,23 @@ export function NotificationBanner({
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-attn-fg">
         <Icono className="size-3.5" />
       </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[13px] font-semibold text-attn-fg">{actual.titulo}</span>
+      <span key={actual.id} className={cn('min-w-0 max-md:grow max-md:basis-[calc(100%-8rem)]', entra)}>
+        <span className="block truncate text-[13px] font-semibold text-attn-fg max-md:line-clamp-2 max-md:whitespace-normal">{actual.titulo}</span>
         <span className="hidden truncate text-[12px] text-ink-medium sm:block">{actual.detalle}</span>
       </span>
       <Link
         to={actual.to}
-        className="shrink-0 rounded-full border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
+        className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5 shrink-0 rounded-full max-md:order-2 max-md:ml-10 border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
       >
         {actual.accion}
       </Link>
       {items.length > 1 && (
-        <span className="flex shrink-0 items-center gap-0.5 border-l border-attn-fg/20 pl-2">
-          <button type="button" onClick={() => mover(-1)} aria-label="Previous notification" className="flex size-6 items-center justify-center rounded-md text-attn-fg hover:bg-surface">
+        <span className="flex shrink-0 items-center gap-0.5 border-l border-attn-fg/20 pl-2 max-md:order-2 max-md:ml-auto max-md:border-l-0">
+          <button type="button" onClick={() => mover(-1)} aria-label="Previous notification" className="flex size-6 items-center justify-center rounded-md pointer-coarse:size-9 text-attn-fg hover:bg-surface">
             <ChevronLeft className="size-4" />
           </button>
           <span className="text-[11px] font-semibold whitespace-nowrap text-attn-fg tabular-nums">{cursor + 1} of {items.length}</span>
-          <button type="button" onClick={() => mover(1)} aria-label="Next notification" className="flex size-6 items-center justify-center rounded-md text-attn-fg hover:bg-surface">
+          <button type="button" onClick={() => mover(1)} aria-label="Next notification" className="flex size-6 items-center justify-center rounded-md pointer-coarse:size-9 text-attn-fg hover:bg-surface">
             <ChevronRight className="size-4" />
           </button>
         </span>
@@ -66,13 +87,13 @@ export function NotificationBanner({
       <span className="ml-auto flex shrink-0 items-center gap-0.5">
         <button
           type="button" onClick={() => setColapsado(true)} aria-label="Collapse banner" title="Collapse — shows again with the arrow"
-          className="flex size-6 items-center justify-center rounded-md text-attn-fg/70 hover:bg-surface hover:text-attn-fg"
+          className="flex size-6 items-center justify-center rounded-md pointer-coarse:size-9 text-attn-fg/70 hover:bg-surface hover:text-attn-fg"
         >
           <ChevronUp className="size-4" />
         </button>
         <button
           type="button" onClick={() => onOcultar(actual.id)} aria-label={`Hide from banner: ${actual.titulo}`} title="Hide from banner — stays in notifications"
-          className="flex size-6 items-center justify-center rounded-md text-attn-fg/70 hover:bg-surface hover:text-attn-fg"
+          className="flex size-6 items-center justify-center rounded-md pointer-coarse:size-9 text-attn-fg/70 hover:bg-surface hover:text-attn-fg"
         >
           <X className="size-4" />
         </button>
@@ -88,7 +109,7 @@ export function NotificationBanner({
      igual que el colapsado: arriba, a la izquierda y a la derecha ya lo delimitan el header, el rail y el borde de
      la ventana. Ver header-sidebar.md. */
   return (
-    <div role="status" className="flex w-full items-center gap-3 border-b border-warn-fg/25 bg-warn-bg py-2 pr-2 pl-3 shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]">
+    <div role="status" className="flex w-full items-center gap-3 border-b border-warn-fg/25 bg-warn-bg py-2 pr-2 pl-3 shadow-xs max-md:flex-wrap max-md:gap-y-0">
       {contenido}
     </div>
   )

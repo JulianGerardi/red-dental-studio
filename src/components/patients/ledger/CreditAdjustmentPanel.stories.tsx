@@ -4,7 +4,7 @@ import { CreditAdjustmentPanel } from './CreditAdjustmentPanel'
 import { esperar, pulsar, secuencia } from '@/design-system/play'
 
 const meta = {
-  title: 'Components/Ledger/CreditAdjustmentPanel',
+  title: 'Modules/Ledger/CreditAdjustmentPanel',
   component: CreditAdjustmentPanel,
   parameters: { layout: 'padded', docs: { story: { inline: false, iframeHeight: 720 } } },
   args: { movs: MOVIMIENTOS, aplicaciones: APLICACIONES, garante: GUARANTOR, dependientes: DEPENDIENTES, onCancelar: () => {}, onGuardar: () => {} },

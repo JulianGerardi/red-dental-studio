@@ -9,7 +9,7 @@ import {
 import { FeeScheduleEditor } from './FeeSchedules'
 import { CoverageTableEditor } from './CoverageTables'
 
-/* Las piezas internas de Settings → Billing. Las pantallas completas están en Pages. Ver
+/* Las piezas internas de Settings → Billing. Las pantallas completas están en Screens. Ver
    design-reference/figma/modulos/settings-billing.md. */
 
 const PARTES = [
@@ -21,7 +21,7 @@ type Parte = (typeof PARTES)[number]
 type Args = { parte: Parte; carrier: string; plan: string; feeSchedule: string; coverageTable: string }
 
 const meta = {
-  title: 'Pages/Parts/Billing settings',
+  title: 'Screens/Parts/Billing settings',
   parameters: {
     layout: 'padded',
     docs: {

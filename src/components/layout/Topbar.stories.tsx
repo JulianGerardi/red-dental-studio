@@ -3,10 +3,10 @@ import { NOTIFICACIONES } from '@/data/notificaciones'
 import { Topbar } from './Topbar'
 
 const meta = {
-  title: 'Components/Layout/Topbar',
+  title: 'Modules/Layout/Topbar',
   component: Topbar,
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
-  args: { expanded: true, onToggleSidebar: () => {}, notificaciones: NOTIFICACIONES },
+  args: { notificaciones: NOTIFICACIONES },
 } satisfies Meta<typeof Topbar>
 
 export default meta

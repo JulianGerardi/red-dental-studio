@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  PanelLeftOpen, PanelLeftClose, Search, BellDot, ChevronDown,
+  BellDot, ChevronDown,
   CircleUserRound, CreditCard, CircleHelp, Info, LogOut, EyeOff, ArrowRight, CheckCheck, Moon, Sun,
 } from 'lucide-react'
 import { LocationSelector } from './LocationSelector'
@@ -13,73 +13,50 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { aviso } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
-import { ANCHO_PAGINA } from '@/lib/estilos'
+import { ResalteDeMenu } from '@/lib/movimiento'
+import { ANCHO_PAGINA, CAJA_ICONO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
 import { useTema } from '@/lib/tema'
+import { Globo } from '@/components/ui/globo'
+import { Button } from '@/components/ui/button'
+import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
+import { inicialesDe, nombreDe, usePerfil } from '@/data/perfil'
+import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
+import { ConNombre } from '@/components/ui/tooltip'
+import { useMedia } from '@/lib/media'
 
-/* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco.
-   El glifo ⌘ del buscador aparece solo en el frame Provider — en recepcionista
-   no está. Se replica esa diferencia tal cual. */
-/* Índice ficticio para que el buscador global devuelva resultados reales. */
-const INDICE = [
-  { label: 'Mara Otero', hint: 'Patient', to: '/patients/mara-otero' },
-  { label: 'Elias Aguirre', hint: 'Patient', to: '/patients/elias-aguirre' },
-  { label: 'Nadia Duarte', hint: 'Patient', to: '/patients/nadia-duarte' },
-  { label: 'Dashboard', hint: 'Page', to: '/' },
-  { label: 'Patients', hint: 'Page', to: '/patients' },
-  { label: 'Scheduling', hint: 'Page', to: '/scheduling' },
-  { label: 'Settings', hint: 'Page', to: '/settings' },
-]
+/* Botón de ícono del Topbar (la campana): 28 con mouse, 40 con dedo. */
+const BOTON_TOPBAR = 'relative flex shrink-0 items-center justify-center rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink pointer-coarse:p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
+
+/* Figma 3636:57489 (Secretary) y 3605:56446 (Provider). Alto 64, fondo blanco. Sin buscador global desde el
+   2026-11-30 (header-sidebar.md). */
 
 export function Topbar({
-  expanded,
-  onToggleSidebar,
-  showCommandHint = true,
   notificaciones = [],
   ocultasDelBanner = [],
   onVolverAlBanner,
   onAbrirNotificacion,
   onMarcarTodasLeidas,
 }: {
-  expanded: boolean
-  onToggleSidebar: () => void
-  showCommandHint?: boolean
   notificaciones?: Notificacion[]
   ocultasDelBanner?: string[]
   onVolverAlBanner?: (id: string) => void
   onAbrirNotificacion?: (id: string) => void
   onMarcarTodasLeidas?: () => void
 }) {
-  const ToggleIcon = expanded ? PanelLeftClose : PanelLeftOpen
-
+  const [accesibilidad, setAccesibilidad] = useState(false)
   return (
-    <header className="h-16 shrink-0 bg-surface">
-      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4')}>
-      {/* Left Section del Figma: greeting a la izquierda, grupo de controles
-          empujado contra su borde derecho (justify-between).
-          A medida que baja el ancho van cayendo, de menos a más importante:
-          el saludo, la locación, el nombre del perfil y por último el ancho
-          fijo del buscador. */}
+    <header className="h-16 shrink-0 bg-surface sm:pr-6">
+      {/* Mismo sm:pr-6 que <main> y md:px-6 como la página: saludo y perfil en los bordes del contenido (header-sidebar.md, 2026-11-30). */}
+      <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-2 pr-3 pl-[13px] sm:gap-3 sm:pr-4 md:px-6')}>
+      {/* El saludo a la izquierda; la location, la campana y el perfil a la derecha (header-sidebar.md, 2026-11-30).
+          Al bajar el ancho cae primero el saludo y después la location. */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 xl:gap-6">
-      <div className="flex min-w-0 shrink-0 items-center gap-3.5">
-        {/* Botón con borde, no un icono suelto. La flecha invierte su
-            dirección según el estado, con un pulso corto al presionar. */}
-        <button
-          type="button"
-          onClick={onToggleSidebar}
-          aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
-          aria-expanded={expanded}
-          className={cn(
-            'flex size-8 items-center justify-center rounded-md border border-line bg-surface',
-            'text-ink-soft transition-all duration-150 hover:bg-surface-subtle',
-            'active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100',
-          )}
-        >
-          <ToggleIcon className="size-[18px] transition-transform duration-200" />
-        </button>
+      <div className="flex min-w-0 items-center gap-3.5 md:shrink-0">
+        {/* Celular: el menú está en la barra de abajo (AppShell) y acá va la sede, que antes no se podía cambiar desde el teléfono (header-sidebar.md, 2026-12-12). */}
+        <span className="min-w-0 md:hidden"><LocationSelector /></span>
 
-        {/* Se escribe el saludo y después la fecha del día (Saludo, 2026-10-13). */}
         <Saludo className="hidden lg:flex" />
       </div>
 
@@ -87,13 +64,15 @@ export function Topbar({
         <span className="hidden shrink-0 md:block">
           <LocationSelector />
         </span>
-
-        {/* Search */}
-        <GlobalSearch showCommandHint={showCommandHint} />
-
-
+        {/* Panel Accessibility, al lado de la campana (accesibilidad.md, regla 27). */}
+        <ConNombre nombre="Accessibility">
+          <button type="button" aria-label="Accessibility" aria-haspopup="dialog" onClick={() => setAccesibilidad(true)} className={BOTON_TOPBAR}>
+            <IconoAccesibilidad className="size-5" />
+          </button>
+        </ConNombre>
         <Campana items={notificaciones} ocultas={ocultasDelBanner} onVolverAlBanner={onVolverAlBanner} onAbrir={onAbrirNotificacion} onMarcarTodasLeidas={onMarcarTodasLeidas} />
       </div>
+      <PanelAccesibilidad open={accesibilidad} onClose={() => setAccesibilidad(false)} />
 
       </div>
 
@@ -107,12 +86,9 @@ export function Topbar({
 }
 
 
-/* La flecha del perfil abría nada. Ahora despliega el menú de cuenta que
-   pasó Julián: Profile · Suscription · Support, separador, Help center ·
-   Log out. "Suscription" va con esa ortografía a propósito -así está en el
-   diseño, y acá el contenido se replica tal cual-. */
+/* Menú de cuenta (header-sidebar.md, 2026-09-08). Profile abre My profile, los datos de la persona (profile.md). */
 const CUENTA = [
-  { label: 'Profile', icon: CircleUserRound, to: '/settings/account' },
+  { label: 'Profile', icon: CircleUserRound, to: '/profile' },
   { label: 'Subscription', icon: CreditCard, to: '/billing' },
   { label: 'Support', icon: CircleHelp, to: '/help' },
 ]
@@ -121,17 +97,18 @@ export function MenuCuenta() {
   const navigate = useNavigate()
   const [tema, setTema] = useTema()
   const oscuro = tema === 'Dark'
+  const yo = usePerfil()
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-surface-muted">
-        <Avatar initials="SS" size={28} />
+        <Avatar initials={inicialesDe(yo.datos)} photo={yo.foto ?? undefined} size={28} />
         {/* Los dos frames del Figma difieren acá: Provider usa nombre negro
             medium + rol gris semibold; Secretary pone ambos en gris semibold.
             Se toma la versión del Provider, que da jerarquía real. */}
         <span className="hidden flex-col items-start text-[11px] leading-[1.25] sm:flex">
-          <span className="font-medium text-ink">Sarah Stone</span>
-          <span className="font-semibold text-ink-muted">Dentist</span>
+          <span className="font-medium text-ink">{nombreDe(yo.datos)}</span>
+          <span className="font-semibold text-ink-muted">{yo.cargo}</span>
         </span>
         <ChevronDown className="hidden size-3.5 shrink-0 text-ink-muted sm:block" />
       </DropdownMenuTrigger>
@@ -154,7 +131,7 @@ export function MenuCuenta() {
         >
           {oscuro ? <Moon className="size-4 shrink-0" /> : <Sun className="size-4 shrink-0" />}
           <span className="flex-1">Dark mode</span>
-          <Switch checked={oscuro} tabIndex={-1} aria-hidden className="pointer-events-none" />
+          <span inert className="flex"><Switch checked={oscuro} tabIndex={-1} className="pointer-events-none" /></span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/help')} className="gap-2.5 py-2 text-[13px]">
@@ -189,36 +166,40 @@ export function Campana({
   const navigate = useNavigate()
   const sinLeer = items.filter((n) => n.estado === 'unread').length
   const ultimas = [...items].sort((a, b) => a.hace - b.hace).slice(0, EN_CAMPANA)
+  const movil = useMedia('(max-width: 767px)')
+  const nombre = sinLeer ? `Notifications (${sinLeer} unread)` : 'Notifications'
+  const dibujo = (
+    <>
+      <BellDot className="size-5" />
+      <Globo n={sinLeer} texto={['unread notification', 'unread notifications']} aviso className="absolute -top-0.5 -right-0.5" />
+    </>
+  )
+  /* Celular: la campana va directo a la pantalla, sin el menú de las últimas 5 (notifications.md, 2026-12-14). */
+  if (movil) return <Link to="/notifications" aria-label={nombre} className={BOTON_TOPBAR}>{dibujo}</Link>
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={sinLeer ? `Notifications (${sinLeer} unread)` : 'Notifications'}
-        className="relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
-      >
-        <BellDot className="size-5" />
-        {sinLeer > 0 && (
-          <span className="bg-dash-blue absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full text-[10px] font-semibold text-white">
-            {sinLeer}
-          </span>
-        )}
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger aria-label={nombre} className={BOTON_TOPBAR}>{dibujo}</DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-[360px] p-0">
         <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2">
           <DropdownMenuLabel className="p-0 text-[13px] font-bold text-ink">
             Notifications {sinLeer > 0 && <span className="font-normal text-ink-muted">({sinLeer} unread)</span>}
           </DropdownMenuLabel>
+          {/* Ítem del menú (con flechas), sin cerrarlo: dentro de role="menu" no puede ir un botón suelto (accesibilidad.md). */}
           {sinLeer > 0 && onMarcarTodasLeidas && (
-            <button type="button" onClick={onMarcarTodasLeidas} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-dash-blue hover:bg-info-bg">
-              <CheckCheck className="size-3.5" /> Mark all as read
-            </button>
+            <DropdownMenuPrimitive.Item asChild onSelect={(e) => { e.preventDefault(); onMarcarTodasLeidas() }}>
+              <Button variant="link" size="sm" className="outline-hidden data-highlighted:underline">
+                <CheckCheck /> Mark all as read
+              </Button>
+            </DropdownMenuPrimitive.Item>
           )}
         </div>
         <DropdownMenuSeparator className="m-0" />
-        <div className="max-h-[380px] overflow-y-auto p-1">
+        <div className="revelar-items relative max-h-[380px] overflow-y-auto p-1">
+          <ResalteDeMenu />
           {ultimas.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">You&apos;re all caught up.</p>
+            <p className="px-2 py-6 text-center text-[13px] text-ink-muted">You&apos;re all caught up.</p>
           ) : (
             ultimas.map((n) => (
               /* Abrirla desde acá la marca leída, la devuelve al banner si
@@ -228,16 +209,19 @@ export function Campana({
                 onSelect={() => { onAbrir?.(n.id); onVolverAlBanner?.(n.id); navigate(n.to) }}
                 className="items-start gap-2.5 py-2.5 pl-1.5"
               >
-                <span aria-hidden className={cn('mt-[7px] size-1.5 shrink-0 rounded-full', n.estado === 'unread' ? 'bg-dash-blue' : 'bg-transparent')} />
-                <n.icon className="mt-0.5 size-4 shrink-0 text-ink-muted" />
-                <span className="min-w-0 flex-1">
+                {/* La misma fila que Notifications: punto, ícono en cuadrado celeste y negrita si no se leyó (notifications.md, 2026-11-28). */}
+                <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full bg-dash-blue transition-[scale,opacity] duration-(--duracion-media) ease-fluido', n.estado !== 'unread' && 'scale-0 opacity-0')} />
+                <span className={cn(CAJA_ICONO, 'size-8')}>
+                  <n.icon className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1 pt-1.5">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className={cn('truncate text-[13px] text-ink', n.estado === 'read' ? 'font-medium' : 'font-semibold')}>{n.titulo}</span>
-                    <span className="shrink-0 text-[11px] text-ink-faint">{haceCuanto(n.hace)}</span>
+                    <span className={cn('truncate text-[13px] leading-5 text-ink', n.estado === 'unread' ? 'font-semibold' : 'font-medium')}>{n.titulo}</span>
+                    <span className="shrink-0 text-[11px] text-ink-muted">{haceCuanto(n.hace)}</span>
                   </span>
-                  <span className="block text-[12px] leading-snug text-ink-muted">{n.detalle}</span>
+                  <span className={cn('block text-[12px] leading-snug', n.estado === 'unread' ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
                   {ocultas.includes(n.id) && (
-                    <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-faint">
+                    <span className="mt-1 flex items-center gap-1 text-[11px] font-medium text-ink-muted">
                       <EyeOff className="size-3" /> Hidden from banner
                     </span>
                   )}
@@ -252,71 +236,5 @@ export function Campana({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-export function GlobalSearch({ showCommandHint }: { showCommandHint: boolean }) {
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  const resultados = useMemo(
-    () => (q.trim() ? INDICE.filter((i) => i.label.toLowerCase().includes(q.toLowerCase())) : []),
-    [q],
-  )
-
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
-
-  return (
-    <div ref={ref} className="relative w-full min-w-0 max-w-[304px]">
-      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint" />
-      <input
-        value={q}
-        onChange={(e) => { setQ(e.target.value); setOpen(true) }}
-        onFocus={() => setOpen(true)}
-        placeholder="Search..."
-        className={cn(
-          'h-7 w-full rounded-md border border-line bg-surface pl-8 text-[12px] font-medium',
-          'shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] placeholder:text-ink-faint',
-          'focus:border-dash-blue focus:outline-none',
-          showCommandHint ? 'pr-8' : 'pr-3',
-        )}
-      />
-      {showCommandHint && (
-        <span aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[13px] text-ink-muted">
-          ⌘
-        </span>
-      )}
-      {open && q.trim() && (
-        <div className="motion-safe:animate-[loc-in_120ms_ease-out] absolute top-[calc(100%+4px)] left-0 z-50 w-full overflow-hidden rounded-md border border-line bg-surface py-1 shadow-lg">
-          {resultados.length === 0 ? (
-            <p className="px-3 py-2 text-[13px] text-ink-faint">No results for “{q}”</p>
-          ) : (
-            resultados.map((r) => (
-              <Link
-                key={r.to}
-                to={r.to}
-                onClick={() => { setOpen(false); setQ('') }}
-                className="flex items-center justify-between px-3 py-2 text-[13px] hover:bg-surface-muted"
-              >
-                <span className="text-ink">{r.label}</span>
-                <span className="text-[11px] text-ink-faint">{r.hint}</span>
-              </Link>
-            ))
-          )}
-        </div>
-      )}
-    </div>
   )
 }

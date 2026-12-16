@@ -4,7 +4,7 @@ import { esperar, pulsar, secuencia } from '@/design-system/play'
 import { userEvent, within } from 'storybook/test'
 
 const meta = {
-  title: 'Components/Settings/RolesLocation',
+  title: 'Modules/Settings/RolesLocation',
   component: RolesLocation,
   parameters: { layout: 'padded' },
 } satisfies Meta<typeof RolesLocation>

@@ -707,3 +707,21 @@ columnas de datos se reparten el ancho por igual (`repeat(4, 1fr)`), como Subscr
 (*Edit room* + tacho) van al final en 160 px, el mismo ancho en el encabezado y en las filas para que no se corran.
 Exceptions, que tiene el diseño de Rooms (2026-11-20), cambia igual: Exception, Date y Status parejas. En el celular no
 cambia nada.
+
+## Edit hours a la derecha (2026-12-02)
+
+CON-1546 (Working hours), sin historia nueva: corrección de Julián.
+
+- **Working hours:** *Edit hours* sale de la línea de las franjas y va en su propia columna a la derecha, como *Edit room*
+  en Rooms (160 px en escritorio, encabezado *Actions* sólo para lectores de pantalla). En el celular queda el lápiz solo,
+  arriba a la derecha junto al switch, como en Rooms. Los días cerrados dejan la columna vacía. `FranjasDia` ya no
+  recibe `onEditar` y mide sólo los chips y el "+N".
+
+## Tabla de Locations pareja (2026-12-03)
+
+Sin historia de Jira: corrección de Julián sobre las tablas parejas de #336.
+
+- Employees y Rooms van a la derecha: con el sobrante repartido por columna, todo su aire quedaba a la izquierda del
+  número y Rooms quedaba pegado a Address. `DataTable` reparte ahora el sobrante entre los huecos (mitad de cada lado,
+  con padding), así los cuatro espacios entre contenidos miden lo mismo (≈205 px a 1440, ≈100 px a 1024). Vale para
+  todas las tablas de `DataTable` (`design-system.md` → Tablas).

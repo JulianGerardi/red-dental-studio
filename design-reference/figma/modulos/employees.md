@@ -9,6 +9,10 @@
   ([Jira](https://confidetally.atlassian.net/issues?jql=key%20in%20%28CON-2890%29%20ORDER%20BY%20key%20ASC))
 - Insurance / Billing Profile del provider: ver [billing-profile.md](billing-profile.md) (CON-4003).
 
+## Regla corregida de breadcrumb (2026-11-30)
+
+Sin historia de Jira. La primera pestaña pasa de *Employee* a **Information**, como en Account y Location (README, *Regla corregida*). El avatar queda en la card.
+
 ## Breadcrumb y título iguales (2026-11-27)
 
 Sin historia de Jira. Regla transversal en `../README.md` (*Regla: breadcrumb y título van de la mano*). El H1 de la ficha es **el nombre del empleado** con su pill de estado al lado, en todas las pestañas (antes *Employee information*, o el nombre de la pestaña). La card ya no repite nombre y estado: quedan la foto y *Is clinical practitioner*.
@@ -133,3 +137,22 @@ Pie, alineación, fechas y avatar con las reglas comunes de todas las tablas: ve
 
 Pedido de Julián con el HTML de tablas estandarizadas v2: el nombre de la fila lleva a la ficha (link azul, como Patients
 y Carriers) y el ⋮ → *Edit* sigue. Corrige el punto 1 del 2026-11-18.
+
+## Link existing person con el buscador de personas de la app (2026-11-30)
+
+Julián: la persona elegida en *New employee* (Elena Martinez) se veía distinta de la de los demás buscadores (Jessica
+Miller, el guardián de New patient). Sin historia de Jira (regla visual: "toda persona que se busca va igual",
+patients.md, 2026-11-11).
+
+- `LinkExistingPerson` estaba armado a mano: resultados con borde y DOB en texto, y la elegida con el nombre en
+  mayúsculas y DOB y email en una línea. Ahora es `PersonSearchField` (`patients/form.tsx`): resultados y elegida con
+  `PersonaFila` (avatar, nombre, DOB y email como chips) y la elegida en `TARJETA_SELECCIONADA`, que reemplaza al input
+  con su ✕. Mismas props: New employee no cambia.
+- Se va el botón *Reset selection*: la ✕ de la card y la del input hacen lo mismo, como en el resto de los buscadores.
+- Sin resultados, "No provider matches that search.".
+
+## Is clinical practitioner: el rótulo primero (2026-12-01)
+
+Debajo del avatar se leía "[switch] Yes Is clinical practitioner": `Toggle` sin rótulo dibujaba su Yes / No y el texto iba
+aparte, sin nombre para el lector de pantalla. Ahora es `Toggle inline`: *Is clinical practitioner* y el switch, que toma
+ese nombre (README, *Los switches, en dos formas*).

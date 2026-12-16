@@ -46,7 +46,7 @@ página aparte con cada documento, su link, datos de ejemplo o variables y la pl
 
 | Documento | Diseño | Jira |
 | --- | --- | --- |
-| Clinical note | Como la app (`documentoTarea`) | CON-2641, CON-2643, CON-4115 |
+| Clinical note | Contenido de red.dev (2026-11-28) | CON-2641, CON-2643, CON-2731, CON-4115 |
 | Periodontal exam | Propuesta | CON-1122, CON-1418, CON-1428, CON-4115 |
 | Radiographic exam | Propuesta | CON-1649, CON-1657, CON-1658, CON-4115 |
 | Lab order | Como la app (PDF de red.dev) | CON-2215, CON-2220, CON-2643, CON-4115 |
@@ -204,3 +204,111 @@ siguen saliendo de la especificación.
   sobre todo exámenes, órdenes y workflows.
 - Con odontólogos: si el BRAINS fijo del Consent Summary alcanza o esperan el detalle de cada plan.
 - Con recepción: si el paciente entiende *Adjustment* o conviene "Insurance discount".
+
+## 2026-11-28 · Clinical note con el contenido de red.dev (CON-2731, CON-2975)
+
+De las dos notas de red.dev que pasó Julián para Patient Summary (detalle en `clinical-mode.md`, tercera vuelta). Mismo
+diseño de hoja; cambia el contenido:
+
+- **Exams** agrupa *Review of Systems (ROS)* (tabla), *Vital Signs* (tabla, antes lista y sección propia), *Physical
+  Examination*, *Extraoral* e *Intraoral Examination* con los textos de red.dev, más Dental Assessment, Radiographic y
+  Periodontal de CON-2975.
+- **Prescription**, **Lab Order** y **Referral** en singular y con el texto de red.dev (*Lab order sent to …*, *Expected
+  return*, *Documents sent: Yes/No*).
+- Sin hash en la firma; sin Treatment Plan, Operative Report ni Workflows en el ejemplo (siguen en la plantilla,
+  apagados, con sus campos). *Patient History* queda dentro de su condición.
+- Variables nuevas: `has_ros` y `ros` (system, negative, positive); `vitals` (measurement, value); `has_physical` y
+  `physical` (area, positive, term, note); `has_extraoral` / `extraoral_findings` y `has_intraoral` /
+  `intraoral_findings` (finding, location, details); en las órdenes, `documents_sent`, `case`, `expected_return` y
+  `tooth`. Se van `exams`, `height_in`, `weight_lb` y compañía.
+- `origen` pasa a *Same as the app*: el contenido es el de red.dev.
+
+## 2026-11-28 · Encabezado como red.dev, Lab order completa y Referral (CON-2220, CON-2584, CON-2287, CON-2616)
+
+Julián: el PDF de la Lab order tiene que tener todo lo del documento de red.dev ("falta el lab order ID", "el gráfico
+que sea el mismo"), el de la Referral no estaba alineado y **en todos los PDF hay que respetar la organización de los
+datos del encabezado**, sin perder el diseño nuevo (títulos en azul, sin números ni cajas). Se bajaron los PDF reales de
+Lab order (8) y Prescription (1) de red.dev, en sólo lectura.
+
+1. **Encabezado en los 10 documentos** (`Hoja.encabezado`, reemplaza a `meta` y `resumen`): la clínica a la izquierda y,
+   a la derecha y alineado a la derecha, primero quién lo emite (en negrita, sin rótulo) y debajo un renglón "Rótulo:
+   valor" por dato, como red.dev. Sale el cuadro de resumen de tres columnas: sus datos están ahí. Los que repetían al
+   paciente con el título (cuando el título es el paciente) se sacaron.
+2. **Lab order, con lo del documento real y en su orden:** *Lab Order ID* (UUID), *Patient Phone*, *Email* y
+   *Expiration Date* en el encabezado; Patient Information, Receiving Laboratory, Provider Information, Dental Work
+   Request, Teeth & Surface Specifications, **Special Instructions** y **Documents Uploaded**. Sin dientes, sin
+   indicaciones o sin adjuntos, la sección no sale (`has_teeth`, `special_instructions`, `has_documents`).
+3. **El gráfico es el de red.dev**: las arcadas anatómicas (`clinical/dental/arcadasRed`, el mismo dibujo que Teeth &
+   surface en la app) con el diente pedido en azul y "Tooth 3: D, O, M" al lado. `lib/diagramaBoca` queda sólo para el PDF
+   viejo de la tarea.
+4. **Corrección:** el *Lab Order ID* lo había sacado el 27 por leer mal "es un número interno": va. La Prescription
+   recupera su *Prescription ID* (ocho caracteres en red.dev) y suma *Valid From* y Patient Information.
+5. **Documents Uploaded** (Lab order y Referral): archivo, tipo y peso, y el anexo donde va cada uno (los adjuntos siguen
+   como anexos, uno por hoja).
+6. **Referral:** Patient Information, Referred Provider, Provider Information, Procedures to refer, Referral note y
+   Documents Uploaded.
+
+### Anomalías
+
+1. **No se pudo ver el PDF real de una Referral**: el link de Julián es un `blob:` de su navegador y hoy ninguna Referral
+   de red.dev tiene el documento habilitado (la única era la que completó en el video). Se armó con las secciones de los
+   documentos reales de Lab order y Prescription. Falta confirmar si imprime un *Referral ID*.
+2. El documento de red.dev no imprime procedimientos ni ASAP en la Lab order; la app antepone "ASAP." al trabajo pedido
+   (decisión del 27, no se tocó).
+3. red.dev imprime el vencimiento como `2026-05-05` (Lab order) y `03-06-2026` (Prescription); la plantilla recibe la
+   fecha ya escrita.
+4. En red.dev el documento no tiene tipo ni título, pie, número de página ni firma; el diseño nuevo los mantiene.
+
+### Revisión (2026-11-28, misma tanda)
+
+- **Encabezado:** la clínica cede ancho y los datos del documento no (`.clinica` flex, `.ficha` sin achicarse): el Lab
+  Order ID ya no se parte con una dirección larga. Cada renglón sale sólo si su primera variable llega con valor.
+- **Dentición mixta:** con dientes permanentes y primarios, `dentition: 'Mixed'` dibuja las dos arcadas, una al lado de
+  la otra. Valores: `Permanent`, `Primary`, `Mixed`.
+- **Anexos:** tienen hoja sólo los adjuntos con archivo (`has_file`); en la tabla de Documents Uploaded, los demás llevan
+  "—" en *Annex*. En la app, una imagen subida en la sesión sale en su hoja (object URL); los de ejemplo sólo se listan.
+- **La firma no viaja sola:** la última sección y las firmas van juntas (`.cierre`); las casillas del paciente no se
+  cortan entre páginas. *Referral note* sale sólo con texto.
+- **Referred Provider** imprime teléfono, mail y dirección: `ProveedorDerivacion` los guarda y New provider los carga.
+- `pdfs.json › sample_data` trae sólo lo que usa cada plantilla.
+- Pendiente (baja): con dentición Primary queda un hueco entre el título y el dibujo (las dos arcadas comparten viewBox).
+
+## 2026-11-28 · Historial de cambios por documento y Prescription como la app (CON-2212, CON-2354, CON-2321)
+
+Julián: "actualizá el archivo de pdf con lo nuevo que hicimos". Las plantillas ya seguían al código (`pdfs:exportar
+--check` en verde); lo que no decía la página era **qué cambió**, y dos documentos seguían con un estado viejo.
+
+1. **`cambios` en cada plantilla** (`Pdf.cambios`: fecha y qué, lo último primero) con lo de las tandas del 25, 27 y 28:
+   la página lo muestra en *Changes* de cada documento y arriba un aviso con la última fecha y cuántas plantillas
+   cambiaron. `pdfs.json` lo lleva en `changes` (`date`, `what`) para el backend.
+2. **Prescription pasa a *Same as the app*:** desde el 27 la app abre esta plantilla desde la receta (Clinical Mode,
+   Pending tasks) y los campos son los de New prescription; el PDF real de red.dev ya se comparó. Suma CON-2212 y CON-2354.
+3. **Referral sigue como propuesta**, pero sin la línea vieja *"the app PDF only lists the task data"* (dejó de ser
+   cierto el 27): lo propuesto es el armado, porque no hay un PDF de Referral en red.dev para comparar. Suma CON-2321 y
+   CON-2323.
+4. En los documentos *Same as the app*, lo completado se rotula *Added* (antes *Proposed*, que confundía).
+5. La lista de la izquierda marca el documento elegido con `TARJETA_SELECCIONADA` (regla de *Seleccionado*).
+
+## 2026-11-29 · Consentimientos del caso como red.dev y la app usa las plantillas (CON-2923, CON-2715, CON-2716, CON-195, CON-4119)
+
+Julián: "los pdf de esta sección no están alineados a los pdf que tenemos diseñados"; "sí, todo" a la propuesta.
+
+- **Treatment acceptance consent** e **Informed refusal** se rehicieron con la estructura del documento de red.dev
+  *Dental Treatment Plan & Informed Consent* (relevado en `clinical-mode.md`, 2026-11-29), con nuestro estilo: tipo
+  *Treatment plan & consent*, el aviso de que es parte de la historia clínica, encabezado con plan, fecha y tipo de plan;
+  *Treatment plan summary* por visita (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee) y la estimación
+  (aceptación: las cinco cifras "Estimated…"; rechazo: sólo el total), *Plan discussion* (cinco listas que llegan según el
+  tipo de plan: `benefits`, `risks`, `alternatives`, `indications`, `consequences`), las condiciones fijas, *Affirmations*
+  (casillas marcadas con la firma del paciente), *Authorization and consent* o *Declination of treatment / informed
+  refusal* y *Provider attestation*; firman paciente y provider. Variables nuevas: `plan_date`, `plan_type`,
+  `plan_type_description`, `visits[].procedures[].phase`. Salen `treatment_plan_name`, `decision_date`, `consent_text_html`.
+- Las dos pasan a **origen 'app'**: la app las abre desde la card del consentimiento del caso.
+- La app muestra **procedure-consent** con la plantilla (antes una hoja propia con el diseño viejo).
+
+Anomalías: en red.dev las afirmaciones y los reconocimientos son viñetas; acá quedan como casillas (el estilo de nuestras
+hojas) y la app las pide en la ventana de firma.
+
+## 2026-11-29 · Procedure consent: sólo firma el paciente (CON-4119)
+
+Como red.dev: el consentimiento del procedimiento lo firma el paciente (o su tutor) y los reconocimientos son los cuatro de
+red.dev en lista ("I have read and understood the information provided." …), no casillas. Sale la firma del provider.

@@ -7,14 +7,14 @@ import { Bloque, ConRotulo, Forzar, Lienzo, Muestras, Tabla, TablaPartes, Token 
 const FOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1a4da9"/><circle cx="32" cy="26" r="11" fill="#fff" opacity=".9"/><path d="M12 60c3-12 12-18 20-18s17 6 20 18" fill="#fff" opacity=".9"/></svg>')}`
 
 const meta = {
-  title: 'Components/UI/EditableAvatar',
+  title: 'Components/Forms and input/EditableAvatar',
   component: EditableAvatar,
   parameters: {
     layout: 'padded',
     docs: {
       description: {
         component: [
-          'El avatar de *Elements / Avatars* con la foto editable: en la ficha de un empleado (56), en el panel del paciente (62) y, en celeste y sin iniciales, el logo de la cuenta (44). Misma forma y color que cualquier otro avatar.',
+          'El avatar de *Components / Text and data display / Avatars* con la foto editable: en la ficha de un empleado (56), en el panel del paciente (62) y, en celeste y sin iniciales, el logo de la cuenta (44). Misma forma y color que cualquier otro avatar.',
           '',
           '**Probalo:** en *Playground* pasá el mouse o llegá con Tab y elegí una imagen; cambiá el tamaño desde *Controls*.',
         ].join('\n'),

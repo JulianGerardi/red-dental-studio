@@ -8,7 +8,7 @@ import { Button } from './button'
 import { MoreVertical } from 'lucide-react'
 
 const meta = {
-  title: 'Components/UI/DropdownMenu',
+  title: 'Components/Actions/DropdownMenu',
   component: DropdownMenu,
   parameters: { docs: { description: { component: 'La lista de acciones que abre un botón: el ⋮ de cada fila, Columns, los filtros. **Probalo** en *Playground*: acciones, la que borra, una deshabilitada, casillas y alineación.' } } },
 } satisfies Meta<typeof DropdownMenu>

@@ -6,13 +6,13 @@ import { INTRAORAL_REGIONS, type IntraOralRegion } from './data'
 type Args = { pending: IntraOralRegion[]; active: IntraOralRegion[] }
 
 const meta = {
-  title: 'Components/Clinical/Dental/IntraOralDiagram',
+  title: 'Modules/Clinical/Dental/IntraOralDiagram',
   parameters: {
     layout: 'padded',
     docs: {
       jira: ['CON-882'],
       description: {
-        component: 'El gráfico de Intraoral (CON-882): la boca abierta del Figma con las regiones clickeables encima. Una región **pending** (elegida, todavía sin condition) va en ámbar; una **active** (ya tiene un finding) va en verde. Usa [RegionDiagram](/docs/components-clinical-dental-regiondiagram--docs).\n\n**Probalo:** tocá las regiones en *Playground*, o marcá cuáles están pending y active desde *Controls*.',
+        component: 'El gráfico de Intraoral (CON-882): la boca abierta del Figma con las regiones clickeables encima. Una región **pending** (elegida, todavía sin condition) va en ámbar; una **active** (ya tiene un finding) va en verde. Usa [RegionDiagram](/docs/modules-clinical-dental-regiondiagram--docs).\n\n**Probalo:** tocá las regiones en *Playground*, o marcá cuáles están pending y active desde *Controls*.',
       },
     },
   },

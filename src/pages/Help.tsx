@@ -36,17 +36,17 @@ export default function Help() {
             <div key={m.id} className="overflow-hidden rounded-lg bg-surface shadow-panel">
               <button
                 type="button" onClick={() => alternar(m.id)} aria-expanded={abierto}
-                className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-surface-subtle"
+                className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-surface-muted"
               >
                 <span className="bg-dash-count-bg text-dash-blue flex size-7 shrink-0 items-center justify-center rounded-lg">
                   <Icon className="size-4" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold text-ink">{m.label}</span>
-                  <span className="block truncate text-[11px] text-ink-faint">{m.blurb}</span>
+                  <span className="block truncate text-[11px] text-ink-muted">{m.blurb}</span>
                 </span>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
-                  <span className="text-[11px] text-ink-faint">{temas.length} {temas.length === 1 ? 'topic' : 'topics'}</span>
+                  <span className="text-[11px] text-ink-muted">{temas.length} {temas.length === 1 ? 'topic' : 'topics'}</span>
                   <ChevronDown className={`size-3.5 text-ink-faint transition-transform ${abierto ? 'rotate-180' : ''}`} />
                 </span>
               </button>

@@ -73,7 +73,7 @@ export function NewLaboratoryDrawer({ existentes, onClose, onGuardar }: {
         <DrawerSection title="General information">
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField label="Organization name" required placeholder="Laboratory" value={d.nombre} onChange={set('nombre')} error={errorDe('nombre')} />
-            <TextField label="Email" required placeholder="laboratory@example.com" value={d.email} onChange={set('email')} error={errorDe('email')} />
+            <TextField teclado="email" label="Email" required placeholder="laboratory@example.com" value={d.email} onChange={set('email')} error={errorDe('email')} />
           </div>
         </DrawerSection>
       </DrawerStep>
@@ -82,8 +82,8 @@ export function NewLaboratoryDrawer({ existentes, onClose, onGuardar }: {
         <DrawerSection title="Contact information">
           <div className="grid gap-4 sm:grid-cols-2">
             <CountryCodeField required value={d.codigo} onChange={set('codigo')} error={errorDe('codigo')} />
-            <TextField label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={(v) => set('area')(soloDigitos(v, 3))} error={errorDe('area')} />
-            <TextField label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={(v) => set('numero')(v.replace(/[^\d-]/g, '').slice(0, 8))} error={errorDe('numero')} />
+            <TextField teclado="tel" label="Area code (3 digits)" required placeholder="555" value={d.area} onChange={(v) => set('area')(soloDigitos(v, 3))} error={errorDe('area')} />
+            <TextField teclado="tel" label="Number (7 digits)" required placeholder="000-0000" value={d.numero} onChange={(v) => set('numero')(v.replace(/[^\d-]/g, '').slice(0, 8))} error={errorDe('numero')} />
           </div>
         </DrawerSection>
       </DrawerStep>
@@ -96,7 +96,7 @@ export function NewLaboratoryDrawer({ existentes, onClose, onGuardar }: {
             <SelectField label="Country" required options={PAISES} value={d.pais} onChange={set('pais')} error={errorDe('pais')} />
             <SelectField label="State" required placeholder="Select your region" options={ESTADOS} value={d.estado} onChange={set('estado')} error={errorDe('estado')} />
             <TextField label="City" required placeholder="Your city" value={d.ciudad} onChange={set('ciudad')} error={errorDe('ciudad')} />
-            <TextField label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(soloDigitos(v, 10))} error={errorDe('zip')} />
+            <TextField teclado="numeric" label="ZIP code" required placeholder="Postal code (only numbers)" value={d.zip} onChange={(v) => set('zip')(soloDigitos(v, 10))} error={errorDe('zip')} />
           </div>
         </DrawerSection>
       </DrawerStep>

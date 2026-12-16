@@ -1,8 +1,9 @@
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
-import { PADDING_PAGINA } from '@/lib/estilos'
+import { cn } from '@/lib/utils'
+import { PADDING_PAGINA, ICONO_TACHO, TARJETA_CON_BARRA } from '@/lib/estilos'
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Trash2, FileText, Pencil, Ban, UserMinus, Plus, TriangleAlert } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Trash2, FileText, Pencil, Ban, UserMinus, UserPlus, Pause, RotateCcw, Plus, TriangleAlert } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { EditableAvatar } from '@/components/ui/editable-avatar'
 import { aviso } from '@/components/ui/toaster'
@@ -16,7 +17,7 @@ import {
 import { RolesLocation } from '@/components/settings/RolesLocation'
 import { NewHoursModal } from '@/components/settings/NewHoursModal'
 import { Pill } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { RowActionsItems } from '@/components/ui/row-actions-menu'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { NewEmployeeDrawer } from '@/components/settings/NewEmployeeDrawer'
 import { DataTable, PersonCell, TextCell } from '@/components/ui/data-table'
@@ -77,10 +78,10 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
     })
   }
 
-  /* Deshabilita el perfil clínico, no borra a la persona ni sus roles (CON-3542). */
-  const quitarRolProvider = (e: Empleado) => {
-    setFilas((p) => p.map((x) => (x.id === e.id ? { ...x, esProvider: false } : x)))
-    aviso.ok(`${e.nombre} is no longer a clinical practitioner.`)
+  /* Deshabilita o habilita el perfil clínico, no borra a la persona ni sus roles (CON-3542). */
+  const alternarProvider = (e: Empleado) => {
+    setFilas((p) => p.map((x) => (x.id === e.id ? { ...x, esProvider: !e.esProvider } : x)))
+    aviso.ok(e.esProvider ? `${e.nombre} is no longer a clinical practitioner.` : `${e.nombre} is now a clinical practitioner.`)
   }
 
   return (
@@ -101,8 +102,8 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
           columns={[
             /* El nombre lleva a la ficha, como en Patients; el ⋮ → Edit también (tablas estandarizadas v2, 2026-11-24). */
             { key: 'nombre', header: 'Name', width: 240, cell: (e) => <PersonCell name={e.nombre} initials={e.iniciales} to={`/settings/team/${e.id}`} /> },
-            { key: 'cumple', header: 'Date of birth', width: 120, cell: (e) => <TextCell>{e.cumpleanos}</TextCell> },
-            { key: 'email', header: 'Email', cell: (e) => <TextCell>{e.email}</TextCell> },
+            { key: 'cumple', header: 'Date of birth', width: 120, hideOnTablet: true, cell: (e) => <TextCell>{e.cumpleanos}</TextCell> },
+            { key: 'email', header: 'Email', hideOnTablet: true, cell: (e) => <TextCell>{e.email}</TextCell> },
             /* "Clinical practitioner", como CON-4085 y CON-3542 (employees.md, 2026-11-20). */
             { key: 'provider', header: 'Clinical practitioner', width: 160, cell: (e) => <ProviderPill si={e.esProvider} vencidas={e.credencialesVencidas} /> },
             { key: 'estado', header: 'Status', width: 100, cell: (e) => <EstadoPill estado={e.estado} /> },
@@ -114,31 +115,19 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
             ? { title: 'No employees yet', detail: 'Add the people who work at your practice.' }
             : { title: 'No employees found', detail: 'Try a different name or email.' }}
           rowActions={(e) => (
-            <>
-              <DropdownMenuItem asChild>
-                <Link to={`/settings/team/${e.id}`}>
-                  <Pencil className="size-4 shrink-0" /> Edit
-                </Link>
-              </DropdownMenuItem>
-              {/* "Delete Employee" borra la fila de verdad. Las otras tres son
-                  del mismo peso en el frame —mismo ícono de "prohibido"— pero
-                  necesitarían estados de cuenta que el sistema todavía no tiene. */}
-              <DropdownMenuItem variant="destructive" onSelect={() => borrar(e)}>
-                <Trash2 className="size-4 shrink-0" /> Delete
-              </DropdownMenuItem>
-              {(['Suspend', 'Terminate', 'Disable'] as const).map((accion) => (
-                <DropdownMenuItem
-                  key={accion}
-                  variant="destructive"
-                  onSelect={() => aviso.info(`${accion} is not available in this release.`)}
-                >
-                  <Ban className="size-4 shrink-0" /> {accion}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuItem variant="destructive" onSelect={() => quitarRolProvider(e)}>
-                <UserMinus className="size-4 shrink-0" /> Disable clinical practitioner
-              </DropdownMenuItem>
-            </>
+            /* README, "botoneras", 2026-12-01. Suspend, Reactivate y Terminate necesitan estados de cuenta que el sistema
+               todavía no tiene: Inactive hace de Suspended. */
+            <RowActionsItems items={[
+              { label: 'Edit', icon: Pencil, onSelect: () => navigate(`/settings/team/${e.id}`) },
+              e.esProvider
+                ? { label: 'Disable clinical practitioner', icon: UserMinus, onSelect: () => alternarProvider(e) }
+                : { label: 'Enable clinical practitioner', icon: UserPlus, onSelect: () => alternarProvider(e) },
+              ...(e.estado === 'Active' ? [{ label: 'Suspend', icon: Pause }] : [{ label: 'Reactivate', icon: RotateCcw }]).map((a) => ({
+                ...a, onSelect: () => aviso.info(`${a.label} is not available in this release.`),
+              })),
+              { label: 'Terminate', icon: Ban, onSelect: () => aviso.info('Terminate is not available in this release.') },
+              { label: 'Delete', icon: Trash2, onSelect: () => borrar(e) },
+            ]} />
           )}
         />
       </div>
@@ -162,7 +151,7 @@ export function SettingsEmployees({ nuevo = false }: { nuevo?: boolean }) {
    Provider Info y Working Hours son de un provider tratante -especialidad,
    licencias, agenda-, no de alguien de mostrador. Antes las cuatro tabs
    estaban siempre, tuviera o no sentido. */
-const TABS_BASE = ['Employee', 'Roles & location'] as const
+const TABS_BASE = ['Information', 'Roles & location'] as const
 const TABS_PROVIDER = ['Provider info', 'Working hours'] as const
 /* Aparece cuando el provider tiene Billing Profile (lo prepara guardar Primary Provider en Yes, CON-4004) y queda aunque
    se deshabilite, en modo lectura (CON-4007). Ver figma/modulos/billing-profile.md. */
@@ -190,7 +179,7 @@ const TONO = {
 export function SettingsEmployeeDetail() {
   const { employeeId } = useParams()
   const empleado = EMPLEADOS.find((e) => e.id === employeeId) ?? EMPLEADOS[0]
-  const [tab, setTab] = useState<Tab>('Employee')
+  const [tab, setTab] = useState<Tab>('Information')
   const [esProvider, setEsProvider] = useState(empleado.esProvider)
   const { perfiles, primarios, guardarPrimario, referencias } = useBillingProfiles()
   const [bloqueo, setBloqueo] = useState<Referencia[]>([])
@@ -234,7 +223,7 @@ export function SettingsEmployeeDetail() {
   const alternarProvider = (v: boolean) => {
     setEsProvider(v)
     if (v) aviso.ok('Provider info and Working hours are now available for this employee.')
-    else if (esTabProvider(tab)) setTab('Employee')
+    else if (esTabProvider(tab)) setTab('Information')
   }
 
   return (
@@ -249,13 +238,13 @@ export function SettingsEmployeeDetail() {
            popovers del sistema -misma curva que `fab-panel-in`-, para que quede
            claro que "Is provider" acaba de destrabar algo, no que la pantalla
            se reordenó sola. */
-        tabs={tabsVisibles.map((t) => ({ value: t, className: esTabProvider(t) ? 'motion-safe:animate-[tab-in_180ms_cubic-bezier(0.16,1,0.3,1)]' : undefined }))}
+        tabs={tabsVisibles.map((t) => ({ value: t, className: esTabProvider(t) ? 'motion-safe:animate-[tab-in_var(--duracion-media)_var(--ease-fluido)]' : undefined }))}
         value={tab}
         onChange={cambiarTab}
       />
 
       <div className="mt-4 flex flex-col gap-4">
-        {tab === 'Employee' && (
+        {tab === 'Information' && (
           <>
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -268,10 +257,7 @@ export function SettingsEmployeeDetail() {
                     size={56}
                   />
                 </div>
-                <span className="flex items-center gap-2">
-                  <Toggle on={esProvider} onChange={alternarProvider} />
-                  <span className="text-[13px] text-ink">Is clinical practitioner</span>
-                </span>
+                <Toggle inline label="Is clinical practitioner" on={esProvider} onChange={alternarProvider} />
               </div>
 
               {/* La ficha edita a alguien que ya existe: no vincula a otra persona (employees.md, 2026-11-18). */}
@@ -280,7 +266,7 @@ export function SettingsEmployeeDetail() {
                 <SelectField label="First name" required options={['Michael', 'Sarah', 'Elena']} value={empleado.nombre.split(' ')[0]} />
                 {/* "Last name" es del Figma. */}
                 <SelectField label="Last name" required options={['John', 'Stone', 'Martinez']} value={empleado.nombre.split(' ').slice(1).join(' ')} />
-                <TextField label="Email" required placeholder="Placeholder" value={empleado.email} />
+                <TextField teclado="email" label="Email" required placeholder="Placeholder" value={empleado.email} />
                 <DateField label="Birthdate" required placeholder={empleado.cumpleanos} />
               </div>
             </Card>
@@ -288,7 +274,7 @@ export function SettingsEmployeeDetail() {
             <Card title="Contact information">
               <div className="grid gap-4 sm:grid-cols-2">
                 <CountryCodeField label="Area code" required />
-                <TextField label="Number" required placeholder="Placeholder" />
+                <TextField teclado="tel" label="Number" required placeholder="Placeholder" />
                 <TextField label="Extension" placeholder="Placeholder" />
               </div>
             </Card>
@@ -356,7 +342,7 @@ export function SettingsEmployeeDetail() {
                         type="button"
                         aria-label="Remove credential"
                         onClick={() => setCredenciales((p) => p.filter((x) => x !== c))}
-                        className="mb-1 rounded p-2 text-ink hover:bg-dash-bad-bg hover:text-field-error"
+                        className={cn(ICONO_TACHO, 'mb-1')}
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -378,7 +364,7 @@ export function SettingsEmployeeDetail() {
               >
                 <FileText className="text-dash-blue size-8" strokeWidth={1.5} />
                 <span className="text-sm font-bold text-ink">Drag and drop your files</span>
-                <span className="text-[11px] text-ink-faint">JPEG, PND, PDF, and MP4 formats, up to 50MB</span>
+                <span className="text-[11px] text-ink-muted">JPEG, PND, PDF, and MP4 formats, up to 50MB</span>
                 <span className={buttonClasses({ size: 'md', className: 'mt-2' })}>
                   Select file
                 </span>
@@ -416,7 +402,7 @@ export function SettingsEmployeeDetail() {
                             key={j}
                             type="button"
                             onClick={() => aviso.info(`${b.sala}, ${b.horas}`)}
-                            className="rounded-r-[3px] border-l-[3px] px-2 py-2 text-left transition-shadow hover:shadow-md"
+                            className={cn(TARJETA_CON_BARRA, 'px-2 py-2 text-left transition-[filter] hover:brightness-[0.97]')}
                             style={{ backgroundColor: t.bg, borderLeftColor: t.bar }}
                           >
                             <span className="block text-[11px] font-medium" style={{ color: t.fg }}>

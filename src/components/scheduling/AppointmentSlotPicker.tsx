@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlarmClock, GripVertical } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
+import { TARJETA_CON_BARRA } from '@/lib/estilos'
 
 /* Figma 3862:224820 "appointment-item-2" — la columna de 190px que acompaña al
    modal de New Appointment. No es parte del modal: en el frame arranca en
@@ -50,8 +51,9 @@ export function AppointmentSlotPicker({
     /* El alto y el ancho los pone quien lo usa: al costado del modal va
        pegado y a toda la altura; adentro, a lo ancho y con scroll. */
     <aside
+      aria-label="Available times"
       className={cn(
-        'motion-safe:animate-[loc-in_180ms_ease-out] flex flex-col overflow-hidden rounded-xl border border-line bg-surface',
+        'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex flex-col overflow-hidden rounded-xl border border-line bg-surface',
         className,
       )}
     >
@@ -64,7 +66,7 @@ export function AppointmentSlotPicker({
           </span>
         </div>
         <p className="mt-2 text-[11px] text-ink-muted">{fecha}</p>
-        <p className="text-[11px] text-ink-faint">
+        <p className="text-[11px] text-ink-muted">
           {seleccion ? 'Drag the card to move it' : 'Click on available time to schedule'}
         </p>
       </header>
@@ -100,14 +102,14 @@ export function AppointmentSlotPicker({
                       ? 'bg-info-strong-bg'
                       : elegida
                         ? 'bg-info-bg'
-                        : 'bg-surface-subtle hover:bg-info-bg',
+                        : 'bg-surface-subtle hover:bg-surface-muted',
                 )}
               >
                 {/* Media hora, para que la fila no quede como un bloque plano. */}
                 <span className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-line-soft" />
 
                 {ocupada && (
-                  <span className="absolute inset-y-1 left-1 flex items-center rounded-r-md border-l-[3px] border-l-field-error bg-dash-bad-chip pr-2 pl-1.5">
+                  <span className={cn(TARJETA_CON_BARRA, 'absolute inset-y-1 left-1 flex items-center border-l-field-error bg-dash-bad-chip pr-2 pl-1.5')}>
                     <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-field-error text-white">
                       <AlarmClock className="size-3" />
                     </span>
@@ -122,7 +124,7 @@ export function AppointmentSlotPicker({
                       e.dataTransfer.effectAllowed = 'move'
                       e.dataTransfer.setData('text/plain', h)
                     }}
-                    className="border-l-dash-blue relative flex h-full cursor-grab items-center gap-1 rounded-r-[3px] border-l-[3px] bg-brand-tint px-1.5 active:cursor-grabbing"
+                    className={cn(TARJETA_CON_BARRA, 'relative flex h-full cursor-grab items-center gap-1 border-l-dash-blue bg-brand-tint px-1.5 active:cursor-grabbing')}
                   >
                     <GripVertical className="text-dash-blue size-3 shrink-0" />
                     <span className="min-w-0 leading-tight">

@@ -1,41 +1,44 @@
 import { useEffect, useRef, useState } from 'react'
+import { useFocoEnPanel } from '@/lib/focoDeVuelta'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
-  ChevronLeft, ChevronDown, PanelsTopLeft, Link2, Activity, Users, Info,
-  Play, Pause, FileText, CircleCheck, LogOut,
+  ChevronLeft, ChevronDown,
+  Pause, FileText, LogOut, XCircle,
 } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import type { EstadoEncuentro } from '@/lib/encuentro'
-import { BOTON_EXPANDIBLE, ETIQUETA_EXPANDIBLE } from '@/lib/estilos'
+import { BOTON_ENCUENTRO, MOTIVOS_CANCELACION, NOMBRE_ESTADO, useEstadoEncuentro, type EstadoEncuentro } from '@/lib/encuentro'
+import { SelectField } from '@/components/patients/form'
+import { AREA_TOQUE, BOTON_EXPANDIBLE, CAJA_ICONO, HOJA_CELULAR, SELECCIONADO } from '@/lib/estilos'
+import { AgarreHoja } from '@/components/ui/agarre-hoja'
+import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { aviso } from '@/components/ui/toaster'
 import { setNotaPendiente } from '@/lib/notaClinica'
+import { ENCUENTRO_HOY } from '@/data/historial'
+import { cerrarEncuentroHoy, firmarNota } from '@/lib/historial'
 import { cerrarEncuentroEjecucion, firmarNotaUltimoEncuentro, useProcedimientosCita } from '@/lib/ejecucion'
 import { EndEncounterDrawer } from '@/components/clinical/EndEncounterDrawer'
 import { CONSTANTES, CONTADORES, type Contador } from '@/data/clinical-mode'
 import { ClinicalBadge, type TipoBadge } from '@/components/clinical/ClinicalBadge'
 import { useWorkflows } from '@/components/clinical/WorkflowsContext'
 import { WORKFLOWS, WORKFLOW_DEL_BADGE, contestada, preguntasVisibles, textoRespuesta, type ProgresoWorkflow } from '@/data/workflows'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
+import { Globo } from '@/components/ui/globo'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
-import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
-import { Avatar } from '@/components/ui/avatar'
+import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { useModoTablet } from '@/lib/flotantesTablet'
+import { useMedia } from '@/lib/media'
 
-const ICONO_CONTADOR = { link: Link2, signos: Activity, personas: Users, info: Info }
+const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
+/* En tablet, Allergy primero: la alerta del sillón (clinical-mode.md, 2026-12-09). */
+const ORDEN_TABLET = ['allergies', 'medications', 'conditions', 'refs']
+const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 
-/* Barra de 4235:135661. Todo va en una fila pegada, con la misma separación
-   entre piezas: nada se estira. Antes el grupo del medio crecía y dejaba un
-   hueco enorme antes de Start Encounter.
-
-   Exit y Overwiev (la caja con texto del frame) van sólo con el ícono, a
-   pedido de Julián: al pasar el mouse el botón muestra su caja y se abre con
-   el texto adentro. 36px en reposo: 8 de padding + 1 de borde + el ícono de
-   18. Al abrirse empujan lo de al lado, no lo tapan. */
+/* Exit usa la caja del botón expandible, con el texto siempre a la vista (clinical-mode.md, 2026-11-28). */
 const BOTON = BOTON_EXPANDIBLE
-const ETIQUETA = ETIQUETA_EXPANDIBLE
 
 /* Todo lo que cuelga de la barra —los contadores y las pills CC/TR— usa el
    mismo desplegable flotante. Va en portal y con posición fija: la barra
@@ -51,6 +54,9 @@ export function Flotante({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const left = Math.max(12, Math.min(ancla.left, window.innerWidth - ancho - 12))
+  /* Celular: hoja desde abajo (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
+  useFocoEnPanel(ref)
 
   useEffect(() => {
     const fuera = (e: MouseEvent) => {
@@ -70,15 +76,20 @@ export function Flotante({
       ref={ref}
       role="dialog"
       aria-label={titulo}
-      style={{ left, top: ancla.bottom + 6, width: ancho }}
-      className="motion-safe:animate-[loc-in_120ms_ease-out] fixed z-50 rounded-lg border border-line bg-surface p-3 shadow-floating"
+      style={movil ? undefined : { left, top: ancla.bottom + 6, width: ancho }}
+      className={movil ? cn(HOJA_CELULAR, 'px-5 outline-none') : 'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] fixed z-50 rounded-lg outline-none bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10'}
     >
-      <p className="text-[13px] font-bold text-ink">{titulo}</p>
+      {movil && <AgarreHoja />}
+      <p className={cn('font-bold text-ink', movil ? 'text-[15px]' : 'text-[13px]')}>{titulo}</p>
       {children}
     </div>,
     document.body,
   )
 }
+
+/* El desplegable de Allergy, Conditions y Medications con el ancho del de las cards del Patient Dashboard: con 360 px la
+   fila (nombre, dosis, fecha, estado y acciones) quedaba apretada (clinical-mode.md, 2026-11-28). */
+const ANCHO_LISTA_CLINICA = 560
 
 /* Referrals cuenta lo suyo; las clínicas cuentan lo que hay en la lista. */
 export function ListaContador({ c }: { c: Contador }) {
@@ -111,7 +122,7 @@ export function ResumenWorkflow({ k, progreso, onAbrir }: { k: TipoBadge; progre
   const r = progreso.respuestas
   return (
     <>
-      <div className="mt-2 flex max-h-[320px] flex-col gap-3 overflow-y-auto">
+      <div tabIndex={0} role="group" aria-label="Answers" className="mt-2 flex max-h-[320px] flex-col gap-3 overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue">
         {wf.pasos.map((paso) => (
           <div key={paso.id}>
             <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{paso.nombre}</p>
@@ -139,16 +150,21 @@ export function ResumenWorkflow({ k, progreso, onAbrir }: { k: TipoBadge; progre
    cuenta como Remind me later, igual que en cualquier otro ConfirmDialog. Sin firmar, el panel del paciente muestra
    Pending Signature (lib/notaClinica). */
 export function ClinicalNoteDialog({ open, onClose, paciente, onFirmar }: { open: boolean; onClose: () => void; paciente: string; onFirmar?: () => void }) {
+  const [encuentro, setEncuentro] = useEstadoEncuentro()
   if (!open) return null
   return (
     <ConfirmDialog
-      title="Clinical note"
+      title="Encounter completed"
       confirmLabel="Review and sign"
       cancelLabel="Remind me later"
       onCancel={() => { onClose(); setNotaPendiente(paciente, true); aviso.info('We will remind you to sign the clinical note.') }}
-      onConfirm={() => { onClose(); setNotaPendiente(paciente, false); onFirmar?.(); aviso.ok('Clinical note signed.') }}
+      onConfirm={() => {
+        onClose(); setNotaPendiente(paciente, false); onFirmar?.(); aviso.ok('Clinical note signed.')
+        /* Con la nota firmada el encuentro pasa a Fulfilled y, como en red.dev, ya no hay botón (CON-2727). */
+        if (encuentro === 'completado') setEncuentro('sinEncuentro')
+      }}
     >
-      <p>The clinical encounter has been completed.<br />You can sign the clinical note now or defer the signature and complete it later.</p>
+      <p>The encounter has been completed successfully. Would you like to review and sign the Clinical Note now?</p>
     </ConfirmDialog>
   )
 }
@@ -167,80 +183,156 @@ const CATEGORIA_DE: Record<string, Categoria> = {
   allergies: 'Allergies',
 }
 
-/* Las opciones del encuentro (CON-1612, como red.dev), las mismas en la barra de Clinical Mode y en la ficha: en curso se
-   pausa, en pausa se completa, y en los dos se da el alta. Ver clinical-mode.md (2026-11-13). */
-export function OpcionesEncuentro({ estado, onCambiar, onCompletar }: {
+/** El aviso de red.dev al cambiar de estado: "The encounter has been updated to In progress." */
+export const avisoEstado = (nombre: string) => `The encounter has been updated to ${nombre}.`
+
+/* Las opciones del encuentro, como el menú del botón de red.dev (CON-1612): sin empezar, Cancel encounter; en curso, Pause
+   encounter y Discharge patient; en pausa, sólo Discharge patient (Resume es el botón). Ver clinical-mode.md (2026-11-30). */
+export function OpcionesEncuentro({ estado, onCambiar, onCancelar }: {
   estado: EstadoEncuentro
   onCambiar: (estado: EstadoEncuentro, mensaje: string) => void
-  onCompletar: () => void
+  /** Cancel encounter abre la pregunta con el motivo. */
+  onCancelar?: () => void
+  /** Ya no se usa: completar es el botón, no el menú. Queda para las stories viejas. */
+  onCompletar?: () => void
 }) {
+  const alta = () => { cerrarEncuentroHoy('Discharged'); onCambiar('sinEncuentro', avisoEstado('Discharged')) }
+  if (estado === 'sinEmpezar') {
+    return (
+      /* Variante destructive: resaltado, el ícono seguía la regla general de los ítems y se ponía negro (Julián, 2026-11-30). */
+      <DropdownMenuItem variant="destructive" className="!text-field-error *:[svg]:!text-field-error" onSelect={() => onCancelar?.()}>
+        <XCircle /> Cancel encounter
+      </DropdownMenuItem>
+    )
+  }
   return (
     <>
-      {estado === 'enCurso' ? (
-        <DropdownMenuItem onSelect={() => onCambiar('enPausa', 'Encounter paused.')}>
+      {estado === 'enCurso' && (
+        <DropdownMenuItem onSelect={() => onCambiar('enPausa', avisoEstado(NOMBRE_ESTADO.enPausa))}>
           <Pause /> Pause encounter
         </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem onSelect={onCompletar}>
-          <CircleCheck /> Complete encounter
-        </DropdownMenuItem>
       )}
-      <DropdownMenuItem onSelect={() => onCambiar('sinEmpezar', 'Patient discharged.')}>
+      <DropdownMenuItem onSelect={alta}>
         <LogOut /> Discharge patient
       </DropdownMenuItem>
     </>
   )
 }
 
+/** El botón del encuentro de red.dev, el mismo en la barra de Clinical Mode y en la ficha: no está sin encuentro creado,
+    Completed queda apagado, y cada estado lleva su menú. */
+export function BotonEncuentro({ estado, onCambiar, onCompletar, onIniciar, ancho, abierto }: {
+  estado: EstadoEncuentro
+  onCambiar: (estado: EstadoEncuentro, mensaje: string) => void
+  onCompletar: () => void
+  /** Al empezar (la ficha lleva a Clinical Mode). */
+  onIniciar?: () => void
+  /** A todo el ancho (la ficha). */
+  ancho?: boolean
+  /** El menú abierto (Storybook). */
+  abierto?: boolean
+}) {
+  const [cancelando, setCancelando] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  if (estado === 'sinEncuentro') return null
+  const boton = BOTON_ENCUENTRO[estado]
+  const conMenu = estado !== 'completado'
+  return (
+    <>
+      <span className={cn('flex shrink-0 items-center rounded-lg text-[13px] font-semibold', ancho ? 'w-full' : 'max-md:w-full', estado === 'sinEmpezar' && 'anillo', boton.clase)}>
+        <button
+          type="button" disabled={estado === 'completado'}
+          onClick={() => {
+            if (estado === 'sinEmpezar') { onCambiar('enCurso', avisoEstado(NOMBRE_ESTADO.enCurso)); onIniciar?.() }
+            else if (estado === 'enPausa') onCambiar('enCurso', avisoEstado(NOMBRE_ESTADO.enCurso))
+            else if (estado === 'enCurso') onCompletar()
+          }}
+          className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 py-2 pl-3.5 whitespace-nowrap disabled:cursor-default', conMenu ? 'rounded-l-lg pr-1' : 'rounded-lg pr-3.5', FOCO)}
+        >
+          <boton.Icono className="size-3.5 shrink-0" /> <span className="truncate">{boton.label}</span>
+        </button>
+        {conMenu && (
+          <DropdownMenu {...(abierto ? { open: true, modal: false } : {})}>
+            <DropdownMenuTrigger aria-label="Encounter options" className={cn('group relative pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:-right-1 pointer-coarse:after:left-0 rounded-r-lg px-2 py-2 opacity-80 pointer-coarse:px-3 hover:opacity-100', FOCO)}>
+              <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[200px]">
+              <OpcionesEncuentro estado={estado} onCambiar={onCambiar} onCancelar={() => { setMotivo(''); setCancelando(true) }} />
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </span>
+      {/* Cancel Encounter de red.dev: el motivo es obligatorio. */}
+      {cancelando && (
+        <ConfirmDialog
+          title="Cancel encounter" tone="danger" icon="warning" confirmLabel="Confirm" confirmMissing={!motivo && 'A reason is required.'}
+          onCancel={() => setCancelando(false)}
+          onConfirm={() => { setCancelando(false); onCambiar('sinEncuentro', avisoEstado('Cancelled')) }}
+        >
+          <div className="flex flex-col gap-3">
+            <p>Please select the reason for cancelling this encounter.</p>
+            <SelectField label="Reason" hideLabel placeholder="Select a reason" options={MOTIVOS_CANCELACION} value={motivo || undefined} onChange={setMotivo} />
+          </div>
+        </ConfirmDialog>
+      )}
+    </>
+  )
+}
+
 export function ClinicalTopBar({
-  volverA, encuentro, onEncuentro, onOverview, enOverview,
+  volverA, paciente = 'John Smith', encuentro, onEncuentro,
 }: {
   volverA: string
+  paciente?: string
   encuentro: EstadoEncuentro
   onEncuentro: (estado: EstadoEncuentro, mensaje: string) => void
-  onOverview: () => void
-  enOverview: boolean
 }) {
   const [flot, setFlot] = useState<Flot | null>(null)
   const [items, setItems] = useState(ITEMS_INICIALES)
+  const tablet = useModoTablet()
+  /* Celular: paciente y encuentro en una fila, las constantes con CC / TR y los contadores en una tira que se desliza
+     (clinical-mode.md, 2026-12-11). */
+  const movil = useMedia('(max-width: 767px)')
+  const tira = useRef<HTMLSpanElement>(null)
+  useTiraDeslizable(tira, '[aria-expanded="true"]', movil)
+  /* Con la barra partida en dos filas: el encuentro con el paciente y CC / TR con los contadores (clinical-mode.md, 2026-12-10). */
+  const partida = useMedia('(max-width: 1419px)')
+  const contadores = tablet || movil ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
   const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [nota, setNota] = useState(false)
   /* Complete Encounter cierra el encuentro y ofrece firmar la Clinical Note (Figma 4540:27072). Si el turno tiene
      procedimientos previstos, antes pasa por el drawer End Encounter (CON-4157, clinical-mode.md 2026-11-25). */
   const [revisar, setRevisar] = useState(false)
   const procedimientosCita = useProcedimientosCita()
-  const cerrar = () => { onEncuentro('sinEmpezar', 'Encounter completed.'); setNota(true) }
+  /* El encuentro queda en Patient Summary como Completed, con la nota sin firmar hasta que se firme (CON-2726). */
+  const cerrar = () => { cerrarEncuentroHoy('Completed'); onEncuentro('completado', avisoEstado(NOMBRE_ESTADO.completado)); setNota(true) }
   const completar = () => (procedimientosCita.length ? setRevisar(true) : cerrar())
 
   const cuenta = (c: Contador) =>
     CATEGORIA_DE[c.id] ? items[CATEGORIA_DE[c.id]].length : c.items.length
 
+  /* Contadores: botón secundario de la app con el Globo y el radio de las cards clínicas del Patient Dashboard (8 px);
+     abierto, azul pleno (README, "Seleccionado", 2026-11-28). */
   const contadorBoton = (c: Contador) => {
-    const Icono = ICONO_CONTADOR[c.icono]
     const on = flot?.tipo === 'contador' && flot.c.id === c.id
+    const n = cuenta(c)
+    const Icono = ICONO_CATEGORIA[CATEGORIA_DE[c.id] ?? 'Referrals']
     return (
       <button
         key={c.id}
-        title={c.titulo}
-        aria-label={`${c.titulo}: ${cuenta(c)}`}
+        aria-label={`${c.titulo}: ${n}`}
         aria-expanded={on}
         onClick={(e) =>
           setFlot(on ? null : { tipo: 'contador', c, rect: e.currentTarget.getBoundingClientRect() })
         }
         className={cn(
-          /* Cápsula más alta que en el export: con 18.17 el ícono queda en
-             12px y no se distingue de qué es cada contador. */
-          'flex h-[26px] shrink-0 items-center gap-[4px] rounded-full border border-line bg-surface-alt px-[6px] transition-colors hover:bg-info-bg',
-          on && 'border-dash-blue bg-dash-count-bg',
+          buttonClasses({ variant: 'secondary', size: 'sm' }), 'shrink-0 rounded-lg',
+          on && SELECCIONADO,
         )}
       >
-        <Icono className="text-dash-blue size-[16px]" />
-        {/* El cero va en gris: un contador vacío no es una novedad. */}
-        {/* El export pinta el badge de azul también con 0: no se separa el
-            caso vacío. */}
-        <span className="bg-dash-blue flex size-[17px] items-center justify-center rounded-full text-[10px] leading-none text-white">
-          {cuenta(c)}
-        </span>
+        <span className={cn(CAJA_ICONO, '-ml-1 size-5 rounded-[5px]', on && 'bg-white/20 text-white')}><Icono className="size-3.5" /></span>
+        {c.titulo}
+        <Globo n={n} texto={['item on record', 'items on record']} invertido={on} />
       </button>
     )
   }
@@ -265,8 +357,7 @@ export function ClinicalTopBar({
   }
 
   /* CC y TR cuelgan un desplegable igual que los contadores. Cada uno dice si su workflow (Chief Complaint, Triage) está
-     completo en Treatment: verde con tilde, o rojo suave con cruz como en red.dev. Se dibujan en dos lugares -según el
-     ancho, uno se oculta con `hidden`- y comparten estos botones. */
+     completo en Treatment: verde con tilde, o rojo suave con cruz como en red.dev. */
   const { progreso, abrir } = useWorkflows()
   const listo = (k: TipoBadge) => !!progreso[WORKFLOW_DEL_BADGE[k]]?.completado
   const pastillas = (['CC', 'TR'] as const).map((k) => {
@@ -282,8 +373,9 @@ export function ClinicalTopBar({
         aria-label={`${nombre}: ${listo(k) ? 'completed' : 'not completed'}`}
         title={`${nombre} · ${listo(k) ? 'Completed' : 'Not completed'}`}
         className={cn(
-          'shrink-0 rounded-full transition-all outline-none [outline-style:solid] outline-[2px] outline-offset-[2px] outline-transparent enabled:hover:opacity-90',
-          on && (listo(k) ? 'outline-status-ok' : 'outline-required'),
+          AREA_TOQUE, 'anillo shrink-0 rounded-full',
+          listo(k) ? '[--anillo:var(--color-green)]' : '[--anillo:var(--color-required)]',
+          on && (listo(k) ? 'outline-offset-2 outline-green' : 'outline-offset-2 outline-required'),
         )}
       >
         {/* El badge del design system 2.0 en tamaño md: al del export (22 de alto) el tilde casi no se distinguía. */}
@@ -293,151 +385,69 @@ export function ClinicalTopBar({
   })
 
   return (
-    /* Fila de 1124 con gap 21 entre los cinco grupos, tal cual el export.
-       Ninguno crece: la suma de los grupos más los gaps da exactamente 1124,
-       así que el sobrante de pantallas más anchas queda a la derecha. */
-    <div className="relative flex flex-wrap items-center gap-[12px] lg:flex-nowrap lg:overflow-x-auto">
-      {/* Grupo 0 del export: Exit + Overwiev + las dos pills, con gap 9.82 y
-          11.25 respectivamente -las pills sólo hasta lg: en desktop se
-          mudaron junto a la edad-. */}
-      {/* En el teléfono el grupo envuelve: sus 370px no entran en 358 y la
-          barra terminaba scrolleando de costado. En tablet ocupa la primera
-          línea entera -Exit y Overwiev a la izquierda, CC y TR al final- y
-          empuja los contadores y el paciente a la segunda. */}
-      <span className="flex items-center gap-[9.82px] max-md:flex-wrap md:max-lg:w-full lg:shrink-0">
-      {/* Exit y Overwiev: en reposo son dos íconos; al pasar el mouse el botón
-          se abre hacia la derecha con su texto y empuja lo que tiene al lado.
-          Antes se abría por encima y tapaba los contadores (Medications y
-          compañía): Julián pidió que no se superpongan. */}
-      <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-subtle')}>
-        <ChevronLeft className="size-[18px] shrink-0" />
-        <span className={ETIQUETA}>Exit Clinical Mode</span>
-      </Link>
+    /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
+       final, CC/TR y encuentro. */
+    <div className="relative flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-3 min-[1420px]:flex-nowrap letra-grande:flex-wrap">
+      {/* Tablet: Exit en un botón de ícono y el paciente con sus constantes en dos líneas; la barra entra en una fila
+          (clinical-mode.md, 2026-12-09). */}
+      {tablet || movil ? (
+        <>
+          <Link to={volverA} aria-label="Exit Clinical Mode" className={buttonClasses({ variant: 'secondary', size: 'lg', iconOnly: true, className: 'rounded-lg' })}>
+            <ChevronLeft />
+          </Link>
+          <dl className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <dt className="sr-only">Patient</dt>
+            <dd className={cn('text-[15px] leading-tight font-semibold text-ink', movil ? 'line-clamp-2' : 'truncate')}>{paciente}</dd>
+            {!movil && <>
+              <dt className="sr-only">Age, sex, height and weight</dt>
+              <dd className="truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+            </>}
+          </dl>
+        </>
+      ) : (
+        <>
+          {/* Exit con su texto siempre a la vista; Overview vive en el switch de la botonera (clinical-mode.md, 2026-11-28). */}
+          <Link to={volverA} aria-label="Exit Clinical Mode" className={cn(BOTON, 'hover:bg-surface-muted')}>
+            <ChevronLeft className="size-[18px] shrink-0" />
+            <span className="mr-1 ml-1.5 whitespace-nowrap">Exit Clinical Mode</span>
+          </Link>
+          <span className="h-8 w-px shrink-0 bg-line max-md:hidden" />
 
-      {/* Overwiev no es una pestaña: es el botón que vuelve al panel del
-          paciente desde cualquier examen o registro. */}
-      <button
-        onClick={onOverview}
-        aria-label="Overview"
-        aria-current={enOverview ? 'page' : undefined}
-        /* Seleccionado sigue siendo el azul sólido de la pestaña activa de la
-           botonera aunque el resto esté escondido: es el estado de "acá
-           estás", no decoración. Inactivo, el hover tira a azul. */
-        className={cn(
-          BOTON,
-          'font-semibold',
-          enOverview
-            ? 'bg-dash-blue hover:bg-dash-blue-hover border-transparent text-white hover:border-transparent'
-            : 'hover:border-dash-blue hover:bg-dash-count-bg hover:text-dash-blue-hover',
-        )}
-      >
-        <PanelsTopLeft className="size-[18px] shrink-0" />
-        <span className={ETIQUETA}>Overview</span>
-      </button>
+          {/* El paciente va con sus constantes, con la misma forma de rótulo y valor. */}
+          <dl className="flex shrink-0 items-center gap-3 max-md:flex-wrap">
+            {/* Sin avatar (clinical-mode.md, 2026-11-28). */}
+            <div className="flex flex-col">
+              <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">Patient</dt>
+              <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{paciente}</dd>
+            </div>
+            {CONSTANTES.map((c) => (
+              <div key={c.valor} className="flex flex-col">
+                <dt className="text-[10px] font-medium tracking-wide text-ink-muted uppercase">{ROTULO[c.icono]}</dt>
+                <dd className="text-[13px] font-semibold whitespace-nowrap text-ink">{c.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
-      {/* CC y TR hasta lg: en tablet al final de la primera línea, en el
-          teléfono envueltas con el resto. Desde lg se muestran junto a la
-          edad del paciente, más abajo. */}
-      <span className="flex shrink-0 items-center gap-[11.25px] md:max-lg:ml-auto lg:hidden">
-        {pastillas}
-      </span>
-      </span>
-
-      {/* Grupo 1: los contadores, gap 6 -Medications incluido, en su lugar
-          original-. */}
-      <span className="flex items-center gap-[6px] max-md:flex-wrap md:shrink-0">
-      {CONTADORES.map(contadorBoton)}
-      </span>
-
-      {/* Grupo 4: la info del paciente (edad/sexo/altura/peso + avatar y
-          nombre) y Start Encounter, gap 9 -el botón de nota se sacó a pedido de
-          Julián-. Julián pidió esto
-          al revés de como había quedado: lo que se sacaba del racimo de
-          contadores -por pesado, no por chico- era este bloque, no
-          Medications. Es el único grupo que se corre: `ml-auto` manda el
-          sobrante acá y deja los demás pegados con su hueco de 12. */}
-      <span className="flex shrink-0 items-center gap-[9px] max-md:w-full max-md:flex-wrap md:ml-auto">
-
-      {/* Subgrupo de info del paciente: detail-info-bar + user-info-bar
-          envuelven juntos, como una sola unidad, separados de Start Encounter
-          -si compartieran una sola fila sin wrap propio, el `max-md:flex-1`
-          del pill de abajo lo aplastaría contra lo que sobre en esa línea en
-          vez de mandarlo a la suya-. */}
-      <span className="flex items-center gap-[9px] max-md:flex-wrap">
-      {/* Desktop: CC y TR pegadas a la edad, a pedido de Julián. */}
-      <span className="hidden shrink-0 items-center gap-[11.25px] lg:flex">
-        {pastillas}
-      </span>
-      {/* "detail-info-bar": cuatro celdas de 15.71 de alto separadas por una
-          regla a la derecha —la última no lleva—, texto de 11.79. */}
-      <span className="flex h-[15.71px] items-center gap-[3.93px] max-md:flex-wrap md:shrink-0">
-        {CONSTANTES.map((c, i) => (
-          <span
-            key={c.valor}
-            className={cn(
-              'flex h-full items-center justify-center px-[6px] text-[12px] leading-[16px] whitespace-nowrap text-ink',
-              i < CONSTANTES.length - 1 && 'border-r border-line',
-            )}
-          >
-            {c.valor}
-          </span>
-        ))}
+      {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
+      {movil && (
+        <dl className="order-1 flex w-full items-center gap-2">
+          <dt className="sr-only">Age, sex, height and weight</dt>
+          <dd className="min-w-0 flex-1 truncate text-[12px] text-ink-muted">{CONSTANTES.map((c) => c.valor).join(' · ')}</dd>
+          <dd className="flex shrink-0 items-center gap-2">{pastillas}</dd>
+        </dl>
+      )}
+      <span ref={tira} className={cn('flex items-center gap-1.5 max-[1419px]:order-last max-[1419px]:w-full', movil && 'tira-desliza overflow-x-auto px-0.5 py-1')}>
+        {contadores.map(contadorBoton)}
+        {partida && !movil && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
       </span>
 
-      {/* "user-info-bar": avatar de 23.71 y el nombre en 11.95/600. */}
-      <span className="flex shrink-0 items-center gap-[3.19px]">
-        <Avatar initials="JP" size={24} />
-        <span className="text-[12px] leading-[14px] font-semibold whitespace-nowrap text-ink">
-          Julio Perez
-        </span>
-      </span>
-      </span>
-
-      {/* Start Encounter: en su propia fila el pill puede volver a ocupar todo
-          el ancho que sobre (`max-md:flex-1` adentro), en vez de repartirse
-          contra la info del paciente. */}
-      <span className="flex shrink-0 items-center gap-[9px] max-md:w-full">
-      {/* Un solo pill con el chevron adentro: 31.79 de alto, radio completo, label en 10.8/600. Verde sin empezar y en
-          curso, ámbar en pausa (el Pending Encounter de la ficha). Sin empezar no hay menú: no hay nada que pausar. */}
-      <div className={cn(
-        'flex h-[31.79px] shrink-0 items-center overflow-hidden rounded-full max-md:flex-1',
-        encuentro === 'enPausa' ? 'bg-amber text-amber-fg' : 'bg-status-ok text-white',
-      )}>
-        <button
-          type="button"
-          onClick={() => {
-            if (encuentro === 'sinEmpezar') onEncuentro('enCurso', 'Encounter started.')
-            else if (encuentro === 'enPausa') onEncuentro('enCurso', 'Encounter resumed.')
-            else completar()
-          }}
-          className={cn(
-            'flex h-full items-center justify-center gap-[7.86px] pl-[12.77px] text-[11px] font-semibold whitespace-nowrap transition-colors max-md:flex-1',
-            encuentro === 'enPausa' ? 'hover:bg-amber-hover' : 'hover:bg-status-ok-hover',
-            encuentro === 'sinEmpezar' ? 'pr-[12.77px]' : 'pr-[6px]',
-          )}
-        >
-          {encuentro === 'sinEmpezar' && <><Play className="size-[13.75px]" /> Start encounter</>}
-          {encuentro === 'enCurso' && <><CircleCheck className="size-[13.75px]" /> Complete encounter</>}
-          {encuentro === 'enPausa' && <><Pause className="size-[13.75px]" /> Pending encounter</>}
-        </button>
-        {encuentro !== 'sinEmpezar' && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="Encounter options"
-              className={cn(
-                'group flex h-full items-center pr-[12.77px] pl-[2px] transition-colors',
-                encuentro === 'enPausa' ? 'hover:bg-amber-hover' : 'hover:bg-status-ok-hover',
-              )}
-            >
-              <ChevronDown className="size-[15.71px] transition-transform group-data-[state=open]:rotate-180" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[200px]">
-              <OpcionesEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
-      </span>
+      <span className="flex shrink-0 items-center gap-3 md:ml-auto">
+        {!partida && <span className="flex shrink-0 items-center gap-2">{pastillas}</span>}
+        {/* El mismo botón que la ficha del paciente (BotonEncuentro), como red.dev. */}
+        <BotonEncuentro estado={encuentro} onCambiar={onEncuentro} onCompletar={completar} />
       </span>
 
       {/* Categoría clínica: el popover del dashboard del paciente, con alta,
@@ -447,8 +457,10 @@ export function ClinicalTopBar({
           title={CATEGORIA_DE[flot.c.id]}
           anchor={flot.rect}
           items={items[CATEGORIA_DE[flot.c.id]]}
-          onAdd={() => setClinico({ cat: CATEGORIA_DE[flot.c.id] })}
-          onEdit={(it) => setClinico({ cat: CATEGORIA_DE[flot.c.id], item: it })}
+          anchoMinimo={ANCHO_LISTA_CLINICA}
+          /* La lista se cierra al abrir el drawer: no queda encima del velo (README, Auditoría de drawers). */
+          onAdd={() => { setClinico({ cat: CATEGORIA_DE[flot.c.id] }); setFlot(null) }}
+          onEdit={(it) => { setClinico({ cat: CATEGORIA_DE[flot.c.id], item: it }); setFlot(null) }}
           onDelete={borrarItem(CATEGORIA_DE[flot.c.id])}
           onClose={() => setFlot(null)}
         />
@@ -480,7 +492,7 @@ export function ClinicalTopBar({
         onClose={() => setRevisar(false)}
         onEnd={() => { setRevisar(false); cerrarEncuentroEjecucion(); cerrar() }}
       />
-      <ClinicalNoteDialog open={nota} onClose={() => setNota(false)} paciente={volverA.split('/').pop() ?? ''} onFirmar={firmarNotaUltimoEncuentro} />
+      <ClinicalNoteDialog open={nota} onClose={() => setNota(false)} paciente={volverA.split('/').pop() ?? ''} onFirmar={() => { firmarNotaUltimoEncuentro(); firmarNota(ENCUENTRO_HOY) }} />
     </div>
   )
 }

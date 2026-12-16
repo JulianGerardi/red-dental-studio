@@ -3,7 +3,7 @@ import { FileSearch, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SelectField, TextField } from '@/components/patients/form'
 import { EmptyState } from '@/components/ui/empty-state'
-import { ICONO_SUELTO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO } from '@/lib/estilos'
+import { TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, ICONO_TACHO } from '@/lib/estilos'
 import { TIPOS_DEDUCIBLE, excepcionesEnRango, type Excepcion, type Rango, type TipoCobertura, type TipoDeducible } from '@/data/finanzas'
 import { OBLIGATORIO } from '@/lib/validacion'
 
@@ -47,7 +47,7 @@ export function RangesTable({
 
   return (
     <div ref={tabla} role="table" aria-label="Coverage ranges" className={cn('@container', TABLA_MARCO)}>
-      <div role="row" className={cn('hidden gap-3 @3xl:grid', TABLA_ENCABEZADO, COLUMNAS)}>
+      <div role="row" className={cn('sr-only gap-3 @3xl:not-sr-only @3xl:grid', TABLA_ENCABEZADO, COLUMNAS)}>
         <span role="columnheader">Code ranges<span className="text-required">*</span></span>
         <span role="columnheader">Category<span className="text-required">*</span></span>
         <span role="columnheader">Deductible type<span className="text-required">*</span></span>
@@ -66,7 +66,7 @@ export function RangesTable({
           >
             <div role="cell" className="col-span-2 flex items-start gap-2 @3xl:col-span-1">
               <TextField hideLabel label={`Range ${i + 1} from`} placeholder="R. min" value={r.desde} onChange={(v) => cambiar(r.id, { desde: codigo(v) })} error={falta(r.desde)} className="min-w-0 flex-1" />
-              <span className="pt-2 text-ink-faint">-</span>
+              <span className="pt-2">-</span>
               <TextField hideLabel label={`Range ${i + 1} to`} placeholder="R. max" value={r.hasta} onChange={(v) => cambiar(r.id, { hasta: codigo(v) })} error={falta(r.hasta)} className="min-w-0 flex-1" />
             </div>
             <div role="cell" className="col-span-2 @3xl:col-span-1">
@@ -85,7 +85,7 @@ export function RangesTable({
               <span className="mr-1 text-xs @3xl:hidden">Exceptions</span>{excepcionesEnRango(r, excepciones)}
             </span>
             <span role="cell" className="flex h-9 items-center justify-end">
-              <button type="button" aria-label={`Remove range ${i + 1}`} onClick={() => onChange(rangos.filter((x) => x.id !== r.id))} className={cn(ICONO_SUELTO, 'text-dash-bad-fg')}>
+              <button type="button" aria-label={`Remove range ${i + 1}`} onClick={() => onChange(rangos.filter((x) => x.id !== r.id))} className={ICONO_TACHO}>
                 <Trash2 className="size-4" />
               </button>
             </span>

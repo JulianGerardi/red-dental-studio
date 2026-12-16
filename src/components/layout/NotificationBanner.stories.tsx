@@ -10,7 +10,7 @@ import { NotificationBanner } from './NotificationBanner'
 const TAREAS = delBanner(NOTIFICACIONES, [])
 
 const meta = {
-  title: 'Components/Layout/NotificationBanner',
+  title: 'Modules/Layout/NotificationBanner',
   component: NotificationBanner,
   parameters: {
     layout: 'fullscreen',

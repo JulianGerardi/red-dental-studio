@@ -22,21 +22,21 @@ const Opcion = ({ c }: { c: Carrier }) => (
 
 type Args = { multiple: boolean; accion: 'agregar' | 'vincular'; placeholder: string; emptyText: string }
 
-function Demo({ multiple, accion, placeholder, emptyText, inicial = [] }: Args & { inicial?: Carrier[] }) {
+function Demo({ multiple, accion, placeholder, emptyText, inicial = [], disabled }: Args & { inicial?: Carrier[]; disabled?: boolean }) {
   const [elegidos, setElegidos] = useState<Carrier[]>(inicial)
   return (
     <div className="h-[320px] w-[420px] max-w-full">
       <SearchPicker
         items={CARRIERS} getId={(c) => c.id} getText={(c) => `${c.nombre} ${c.payer}`} renderOption={(c) => <Opcion c={c} />}
         selected={elegidos} onSelect={(c) => setElegidos(multiple ? [...elegidos, c] : [c])} onRemove={(c) => setElegidos(elegidos.filter((e) => e.id !== c.id))}
-        multiple={multiple} accion={accion} placeholder={placeholder} emptyText={emptyText} ariaLabel="Carrier" tituloElegidos="Selected carriers"
+        multiple={multiple} accion={accion} placeholder={placeholder} emptyText={emptyText} ariaLabel="Carrier" tituloElegidos="Selected carriers" disabled={disabled}
       />
     </div>
   )
 }
 
 const meta = {
-  title: 'Components/UI/SearchPicker',
+  title: 'Components/Forms and input/SearchPicker',
   parameters: {
     layout: 'padded',
     docs: {
@@ -74,7 +74,7 @@ export const Parts: Story = {
         <TablaPartes partes={[
           ['Search input', 'Filtra mientras se escribe; la lista se cierra al hacer clic afuera.', 'SearchPicker'],
           ['Result card', 'Lo que devuelve renderOption, con el ícono de la acción a la derecha.', 'renderOption'],
-          ['Selected card', 'Lo elegido, con ✕ para quitarlo. Por default se ve igual que el resultado.', 'renderSelected'],
+          ['Selected card', 'Lo elegido, en TARJETA_SELECCIONADA (sin anillo azul) con su ✕ para quitarlo; la ✕ con hover blanco (surface). Por default, el contenido del resultado (#287).', 'renderSelected · TARJETA_SELECCIONADA'],
           ['Selected title', 'El rótulo arriba de lo elegido ("Linked findings").', 'tituloElegidos'],
         ]} />
       </Bloque>
@@ -89,10 +89,13 @@ export const States: Story = {
       <Bloque titulo="States">
         <div className="grid gap-6 sm:grid-cols-2">
           <Muestra titulo="Empty" nota="Sin texto no lista nada."><Demo multiple accion="agregar" placeholder="Search carrier" emptyText="No results" /></Muestra>
-          <Muestra titulo="Selected" nota="Con elegidos: quedan debajo, cada uno con su ✕."><Demo multiple accion="agregar" placeholder="Search carrier" emptyText="No results" inicial={CARRIERS.slice(0, 2)} /></Muestra>
+          <Muestra titulo="Selected" nota="Con elegidos: quedan debajo en TARJETA_SELECCIONADA, cada uno con su ✕."><Demo multiple accion="agregar" placeholder="Search carrier" emptyText="No results" inicial={CARRIERS.slice(0, 2)} /></Muestra>
           <Muestra titulo="Link action" nota='accion="vincular": el resultado lleva el eslabón.'><Demo multiple={false} accion="vincular" placeholder="Search finding" emptyText="No findings match." inicial={[CARRIERS[2]]} /></Muestra>
         </div>
       </Bloque>
     </Lienzo>
   ),
 }
+
+/* Apagado mientras falta un dato previo (Plan Name hasta elegir carrier, CON-3259). */
+export const Disabled: Story = { parameters: { controls: { disable: true } }, render: () => <Demo multiple={false} accion="agregar" placeholder="Search carrier" emptyText="No results" disabled /> }

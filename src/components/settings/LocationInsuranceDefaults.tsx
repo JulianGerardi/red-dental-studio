@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Plus, RefreshCw, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -187,7 +188,7 @@ export function LocationInsuranceDefaults({ locId, onDirtyChange }: { locId: str
       {/* Un solo guardado para toda la pestaña, al final, como Information. */}
       <div className="flex flex-wrap items-center justify-end gap-3">
         {sucio && <span className="mr-auto text-xs font-medium text-warn-fg">Unsaved changes</span>}
-        <FormFooter onCancel={cancelar} onSave={guardar} saveLabel="Save changes" />
+        <FormFooter onCancel={cancelar} onSave={guardar} />
       </div>
 
       {eligiendo === 'billing' && (
@@ -237,7 +238,7 @@ export function Opciones<T extends string>({ etiqueta, valor, opciones, onChange
 /* Casilla con su texto al lado: el label hace clickeable todo el renglón. */
 export function Casilla({ on, onChange, children, className }: { on: boolean; onChange: (v: boolean) => void; children: string; className?: string }) {
   return (
-    <label className={cn('flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink', className)}>
+    <label className={cn('relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2 flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink', className)}>
       <Checkbox on={on} onChange={onChange} label={children} />
       {children}
     </label>
@@ -283,7 +284,7 @@ export function Seleccion({ id, rotulo, requerido, vacio, error, onElegir, onQui
             )}
           </span>
         </div>
-        {lleno ? children : <p className="text-[13px] text-ink-faint">{vacio}</p>}
+        {lleno ? children : <p className="text-[13px] text-ink-muted">{vacio}</p>}
       </InnerCard>
       <FieldError>{error}</FieldError>
     </div>
@@ -327,8 +328,8 @@ export function OpcionDrawer({ on, onMarcar, onElegir, children }: { on: boolean
       onClick={onMarcar}
       onDoubleClick={onElegir}
       className={cn(
-        'flex items-start justify-between gap-3 rounded-lg border bg-surface p-3 text-left transition-colors',
-        on ? 'border-dash-blue bg-info-bg' : 'border-line hover:bg-surface-subtle',
+        TARJETA_INTERNA, 'flex items-start justify-between gap-3 p-3 text-left transition-colors',
+        on ? TARJETA_SELECCIONADA : 'hover:bg-surface-muted',
       )}
     >
       {children}

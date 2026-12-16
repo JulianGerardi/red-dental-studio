@@ -4,6 +4,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FindingCard } from './FindingCard'
 import { ACTIONS, type FindingAction } from './actions'
 import type { Finding } from './data'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 
 /* Confirmación antes de cambiar el estado de un finding, con ui/confirm-dialog como el resto de la app (antes rearmaba
    Dialog a mano, clinical-mode.md 2026-10-19). Cuando el área tiene otras condiciones cargadas, la lista permite
@@ -46,9 +47,10 @@ export function ConfirmProcedureDialog({
                 <button
                   key={c.id} type="button" aria-pressed={on}
                   onClick={() => setTreated((t) => (on ? t.filter((x) => x !== c.id) : [...t, c.id]))}
-                  className={`rounded-md text-left transition-shadow outline-none ${on ? 'ring-dash-blue ring-2' : 'ring-1 ring-transparent hover:ring-line'}`}
+                  className="group rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue"
                 >
                   <FindingCard
+                    className={on ? TARJETA_SELECCIONADA : 'transition-colors group-hover:bg-surface-muted'}
                     finding={c}
                     action={
                       <span aria-hidden className={`flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors ${on ? 'bg-dash-blue border-dash-blue text-white' : 'border-line-strong bg-surface'}`}>

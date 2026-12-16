@@ -5,7 +5,7 @@ import { Bloque, ConRotulo, Lienzo, Muestras, Tabla, useMedidas } from '@/design
 const SUBTITULO = 'mt-[9px] text-xs leading-[17px] text-ink-faint'
 
 const meta = {
-  title: 'Components/UI/PageTitle',
+  title: 'Components/Navigation/PageTitle',
   component: PageTitle,
   parameters: {
     layout: 'padded',

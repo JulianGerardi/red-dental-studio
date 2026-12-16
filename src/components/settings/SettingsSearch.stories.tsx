@@ -4,7 +4,7 @@ import { SettingsSearch } from './SettingsSearch'
 import { Bloque, Forzar, Lienzo, Muestra, Tabla, TablaPartes, Token, useMedidas } from '@/design-system/kit'
 
 const meta = {
-  title: 'Components/Settings/SettingsSearch',
+  title: 'Modules/Settings/SettingsSearch',
   component: SettingsSearch,
   parameters: {
     layout: 'padded',

@@ -47,7 +47,7 @@ export function MasterList({
       <ul aria-label="List" className="flex max-h-[560px] flex-col gap-0.5 overflow-y-auto rounded-lg p-1 shadow-hairline">
         {items.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-ink-muted">{vacio}</li>}
         {items.map((it) => (
-          <li key={it.id} className={cn('group flex items-center gap-2 rounded-md pr-1 transition-colors', it.id === elegido ? 'bg-info-bg' : 'hover:bg-surface-subtle')}>
+          <li key={it.id} className={cn('group flex items-center gap-2 rounded-md pr-1 transition-colors', it.id === elegido ? 'bg-info-bg' : 'hover:bg-surface-muted')}>
             <Link
               to={it.to}
               aria-current={it.id === elegido ? 'page' : undefined}

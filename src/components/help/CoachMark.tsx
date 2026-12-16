@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { X, ArrowRight, ArrowLeft, ChevronDown, BookOpen } from 'lucide-react'
+import { ConNombre } from '@/components/ui/tooltip'
 import type { Topic } from './topics'
+import { Button } from '@/components/ui/button'
 
 /* Explica un tema encima de la pantalla real. Ver
    design-reference/figma/modulos/help.md. */
@@ -73,24 +75,26 @@ export function CoachMark({
       {coaching.anchor && <Spotlight anchor={coaching.anchor} topicId={coaching.id} />}
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:justify-end sm:p-0">
-        <div className="pointer-events-auto motion-safe:animate-[loc-in_180ms_ease-out] flex w-full max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-floating">
+        <div className="pointer-events-auto motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex w-full max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-floating">
           <div className="flex items-center gap-2 px-4 pt-3.5">
             <span className="text-dash-blue text-[10px] font-semibold tracking-wide uppercase">{modulo}</span>
-            <span className="text-[10px] text-ink-faint">{coaching.index + 1}/{coaching.total}</span>
+            <span className="text-[10px] text-ink-muted">{coaching.index + 1}/{coaching.total}</span>
             <span className="ml-auto flex items-center gap-0.5">
               <button
                 type="button" aria-label={plegado ? 'Expand the explanation' : 'Collapse the explanation'}
                 aria-expanded={!plegado} onClick={() => setPlegado((v) => !v)}
-                className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:mx-1 flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
               >
                 <ChevronDown className={`size-3.5 transition-transform ${plegado ? '' : 'rotate-180'}`} />
               </button>
-              <button
-                type="button" aria-label="Close the explanation" onClick={onClose}
-                className="flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
-              >
-                <X className="size-3.5" />
-              </button>
+              <ConNombre nombre="Close">
+                <button
+                  type="button" aria-label="Close the explanation" onClick={onClose}
+                  className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:mx-1 flex size-6 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </ConNombre>
             </span>
           </div>
 
@@ -104,35 +108,21 @@ export function CoachMark({
           )}
 
           <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <button
-              type="button" onClick={onBackToHelp}
-              className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-ink-muted hover:bg-surface-muted"
-            >
-              <BookOpen className="size-3" /> Back to help
-            </button>
+            <Button variant="ghost" size="sm" onClick={onBackToHelp}>
+              <BookOpen /> Back to help
+            </Button>
             <span className="ml-auto flex items-center gap-2">
               {onPrev && (
-                <button
-                  type="button" onClick={onPrev}
-                  className="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[12px] font-medium text-ink hover:bg-surface-subtle"
-                >
-                  <ArrowLeft className="size-3" /> Back
-                </button>
+                <Button variant="secondary" size="sm" onClick={onPrev}>
+                  <ArrowLeft /> Back
+                </Button>
               )}
               {onNext ? (
-                <button
-                  type="button" onClick={onNext}
-                  className="bg-dash-blue hover:bg-dash-blue-hover flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-semibold text-white"
-                >
-                  Next <ArrowRight className="size-3" />
-                </button>
+                <Button size="sm" onClick={onNext}>
+                  Next <ArrowRight />
+                </Button>
               ) : (
-                <button
-                  type="button" onClick={onClose}
-                  className="bg-dash-blue hover:bg-dash-blue-hover rounded-md px-2.5 py-1.5 text-[12px] font-semibold text-white"
-                >
-                  Done
-                </button>
+                <Button size="sm" onClick={onClose}>Done</Button>
               )}
             </span>
           </div>

@@ -69,17 +69,13 @@ test('Billing en el menú lateral va directo a su pantalla; sus tablas están s�
   await expect(screen.getByRole('navigation', 'Billing sections').getByRole('link', 'Carriers')).toHaveAttribute('aria-current', 'page')
 })
 
-/* Find patient mide cuántas filas enteras entran en el alto de Recent billing activity (llenarAlto, no un número
-   fijo: billing.md, 2026-10-19) y "Show N more" abre el resto con scroll adentro. */
-test('Find patient muestra algunos pacientes y Show more abre el resto', async ({ app, screen }) => {
+/* Find patient mide cuántas filas enteras entran en el alto de Recent billing activity (billing.md, 2026-10-19); el
+   resto queda en la caja con scroll adentro, sin "Show N more" (figma/README.md, 2026-12-03). */
+test('Find patient muestra algunos pacientes y el resto con scroll adentro', async ({ app, screen }) => {
   await app.open('/billing')
-  const filas = screen.getByRole('button', /Las payment/)
-  const antes = await filas.count()
-  expect(antes).toBeGreaterThan(0)
-  await screen.getByRole('button', /^Show \d+ more/).tap()
   await expect(screen.getByRole('region', 'All patients')).toBeVisible()
-  const despues = await filas.count()
-  expect(despues).toBeGreaterThan(antes)
+  await expect(screen.getByRole('button', /Las payment/).first()).toBeVisible()
+  await expect(screen.getByRole('button', /^Show \d+ more/)).toHaveCount(0)
 })
 
 test('Filtros, Columns y Export CSV como red.dev', async ({ app, screen }) => {

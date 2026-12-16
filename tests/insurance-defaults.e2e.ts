@@ -11,7 +11,7 @@ test('Insurance defaults: valores iniciales, perfil específico obligatorio y gu
   await expect(screen.getByText('Office — 11')).toBeVisible()
 
   await screen.getByRole('radio', 'Specific billing profile').tap()
-  await screen.getByRole('button', 'Save changes').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Select a billing profile before saving.')).toBeVisible()
 
   await screen.getByRole('button', 'Select Billing profile').tap()
@@ -23,7 +23,7 @@ test('Insurance defaults: valores iniciales, perfil específico obligatorio y gu
   await screen.getByRole('button', 'Select Rendering provider').tap()
   await screen.getByRole('radio', /Elena Martinez/).tap()
   await screen.getByRole('button', 'Select provider').tap()
-  await screen.getByRole('button', 'Save changes').tap()
+  await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Insurance defaults saved.')).toBeVisible()
   await expect(screen.getByText('Unsaved changes')).toHaveCount(0)
 })

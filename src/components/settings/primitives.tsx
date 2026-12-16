@@ -1,11 +1,10 @@
 import { cn } from '@/lib/utils'
+import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Compartidos entre la ficha de empleado y la de locación: la misma card con
    título opcional, y el mismo switch Yes/No. */
-export function Card({ title, action, children, className, bodyClassName }: {
+export function Card({ title, action, children, className }: {
   title?: string
-  /** Clases del cuerpo (por ejemplo `flex-1 flex flex-col` para que un campo ocupe el alto que sobra). */
-  bodyClassName?: string
   /** Un control a la derecha del título (la dentición de Teeth & surface). */
   action?: React.ReactNode
   children: React.ReactNode
@@ -19,36 +18,41 @@ export function Card({ title, action, children, className, bodyClassName }: {
           {action && <span className="ml-auto">{action}</span>}
         </div>
       )}
-      <div className={cn(title && 'mt-4', bodyClassName)}>{children}</div>
+      <div className={title ? 'mt-4' : ''}>{children}</div>
     </section>
   )
 }
 
+/* Dos formas, nada más (README, "Switches", 2026-12-01): en un formulario, rótulo arriba y Yes / No al lado; en una fila u
+   opción suelta, rótulo a la izquierda y el switch después (`inline`) o sólo `ariaLabel` con el switch al borde. */
 export function Toggle({
-  label, on, onChange, ariaLabel,
+  label, on, onChange, ariaLabel, disabled, inline,
 }: {
   label?: string
   on: boolean
   onChange: (v: boolean) => void
   /** Nombre para el lector de pantalla cuando el rótulo no va arriba del switch. */
   ariaLabel?: string
+  /** Sólo lectura: se ve el valor, no se cambia. */
+  disabled?: boolean
+  /** Opción suelta: el rótulo a la izquierda en la misma línea y sin Yes / No. */
+  inline?: boolean
 }) {
+  if (inline && label) {
+    return (
+      <label className={cn('flex w-fit items-center gap-2 text-[13px] text-ink', disabled && 'cursor-not-allowed')}>
+        <span className={cn(disabled && 'opacity-60')}>{label}</span>
+        <SwitchUI checked={on} onCheckedChange={onChange} aria-label={ariaLabel} disabled={disabled} />
+      </label>
+    )
+  }
   return (
     <div className="flex flex-col gap-2">
       {label && <span className="text-xs font-medium text-ink">{label}</span>}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label={ariaLabel}
-        onClick={() => onChange(!on)}
-        className="flex items-center gap-2 text-[13px] text-ink"
-      >
-        <span className={cn('flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors', on ? 'bg-dash-blue' : 'bg-line-strong')}>
-          <span className={cn('size-4 rounded-full bg-surface transition-transform', on && 'translate-x-4')} />
-        </span>
-        {on ? 'Yes' : 'No'}
-      </button>
+      <label className={cn('flex w-fit items-center gap-2 text-[13px] text-ink', disabled && 'cursor-not-allowed')}>
+        <SwitchUI checked={on} onCheckedChange={onChange} aria-label={ariaLabel ?? label} disabled={disabled} />
+        {label && <span className={cn(disabled && 'opacity-60')}>{on ? 'Yes' : 'No'}</span>}
+      </label>
     </div>
   )
 }
