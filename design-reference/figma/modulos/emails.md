@@ -336,6 +336,12 @@ y el título del iframe los trae resueltos). Los resúmenes de flujo se corrigie
 ni de aviso en el pedido de turno). `ordenar` y `arreglar` corridos; los motores de la library no, así que botones y
 chips quedan como capas.
 
+### 7. Logo de Confidentally
+
+Julián pasó el logo nuevo (mismo isotipo, con más aire y letras más separadas). `public/emails/confidentally-logo.png` se
+reemplazó, recortado a su contenido (636 × 123) y se ve a 200 × 39 en la cabecera de los 4 mails de Confidentally (antes
+150 × 48). El "Powered by" de la clínica (`confidentally-mark.png`) no cambia. Figma 📧 Email recapturado.
+
 ### Para validar con usuarios
 
-- Que "proposed"  / "scheduled" se entienda sin contexto en la lista de mails y en la bandeja del paciente.
+- Que "proposed"   / "scheduled" se entienda sin contexto en la lista de mails y en la bandeja del paciente.

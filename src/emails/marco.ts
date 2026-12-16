@@ -96,7 +96,7 @@ function cabecera(remitente: Remitente): string {
   const contenido = remitente === 'clinica'
     // Logo de la clínica: PNG de 88 px de alto (se ve a 44) y hasta 480 de ancho (240). Si no carga, el alt muestra su nombre.
     ? `<img src="{{account_logo_url}}" height="44" alt="{{account_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:${COLOR.tinta};">`
-    : `<img src="{{assets_url}}/confidentally-logo.png" width="150" height="48" alt="Confidentally" style="display:block;border:0;width:150px;height:auto;">`
+    : `<img src="{{assets_url}}/confidentally-logo.png" width="200" height="39" alt="Confidentally" style="display:block;border:0;width:200px;height:auto;">`
   return `<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;background-image:${DEGRADE};padding:28px 40px;">${contenido}</td></tr>`
 }
 

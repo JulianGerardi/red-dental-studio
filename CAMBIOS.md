@@ -17,6 +17,8 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   `subscription_end_date` y `support_email`. Ningún mail lleva ya la nota "Questions? Contact…".
 - **Vista previa** (`/emails/`): etiqueta *Reviewed in Jira* y la historia del mail primero en la fila *Jira*;
   `emails.json` suma `story`. Ver `modulos/emails.md` (2026-12-14).
+- **Logo de Confidentally** nuevo en los mails de la plataforma (`confidentally-logo.png`, ahora a 200 × 39). Si el backend
+  lo copió, hay que volver a subir la carpeta `public/emails/`.
 
 ## 2026-12-14
 
