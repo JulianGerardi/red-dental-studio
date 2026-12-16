@@ -17,6 +17,8 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 ## 2026-12-15
 
 ### Mails: nombres, textos y variables de las historias de Jira (CON-4272, CON-4273 a CON-4288) ([#403](https://github.com/JulianGerardi/red-dental-studio/pull/403))
+- **Card de detalles monocromática:** cabecera, borde e íconos van en gris y sólo la pastilla de estado lleva color. Se
+  borraron los PNG `icon-*-{info,warning,success,danger}.png` (quedan los `neutral`). La pastilla *Suspended* es nueva.
 - **Fuente nueva:** las historias del epic CON-4272, revisadas por Abril. El título de cada historia es el nombre del mail
   (p. ej. *Appointment proposed*, *Document ready to sign*, *Guardian account created*). Los **ids y las URLs
   (`<id>.html`, `#<id>`) no cambian**.

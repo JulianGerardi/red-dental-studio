@@ -353,6 +353,15 @@ turnos quedan como en esa sección, con los títulos de caja de Jira (*New appoi
 tres cajas de suscripción también llevan pastilla en danger: *Suspended* (CON-4284), *Canceled* y *Expired*; *Suspended*
 es nuevo (a validar con Julián).
 
+### Card monocromática (2026-12-16, decisión de Claude a pedido de Julián)
+
+La card queda neutra (cabecera gris, borde gris, íconos en cuadrado gris, título en tinta) y **sólo la pastilla de estado lleva
+color**. Por qué: los mails de turnos de Calendly, Airbnb y Stripe hacen lo mismo; con la suscripción, el rojo de toda la card
+más el aviso ámbar de solo lectura competían; y no depende de que el cliente de correo pinte fondos ni del modo oscuro: el
+estado igual se lee en el texto de la pastilla. Se borraron los 28 PNG `icon-*-{info,warning,success,danger}.png` (quedan los 7
+`neutral`). A validar: que la pastilla alcance para distinguir estados a simple vista. Lo que sigue de abajo describe la card
+coloreada de ese día y quedó superado por esta decisión.
+
 ## 2026-12-16 · Card de detalles con íconos y color por estado (CON-4272, CON-478)
 
 Pedido de Julián: la card *Appointment details* "quedó muy pobre"; sumarle los íconos de la app y color según el estado

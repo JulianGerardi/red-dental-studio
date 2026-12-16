@@ -44,7 +44,7 @@ const sacar = async (svg, archivo) => {
 }
 for (const [tono, i] of Object.entries(ICONOS)) await sacar(icono(i), `alert-${tono}.png`)
 for (const nombre of ICONOS_DETALLE)
-  for (const [tono, t] of Object.entries(TONO_DETALLE)) await sacar(icono({ color: t.color, trazos: trazosDe(nombre) }).replace('stroke=', `fill="none" color="${t.color}" stroke=`).replace('fill="none" fill="none"', 'fill="none"'), `icon-${nombre}-${tono}.png`)
+  for (const [tono, t] of Object.entries(TONO_DETALLE).filter(([k]) => k === 'neutral')) await sacar(icono({ color: t.color, trazos: trazosDe(nombre) }).replace('stroke=', `fill="none" color="${t.color}" stroke=`).replace('fill="none" fill="none"', 'fill="none"'), `icon-${nombre}-${tono}.png`)
 await sacar(logo(COLORES.red), 'sample-practice-logo.png')
 for (const [nombre, color] of Object.entries(COLORES)) await sacar(logo(color), `sample-practice-logo-${nombre}.png`)
 /* La "C" de Confidentally, recortada de su logo, a 24 × 28 (se ve a 12 × 14). */
