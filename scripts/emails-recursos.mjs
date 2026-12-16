@@ -1,10 +1,11 @@
 /* Genera las imágenes de los mails en public/emails/: los íconos del aviso (los de lucide que usa ui/alert, en el
-   color de cada tono), la marca de Confidentally del pie ("Powered by") y el logo inventado de la clínica de ejemplo,
+   color de cada tono), los de las filas de la card de detalles, la marca de Confidentally del pie ("Powered by") y el logo inventado de la clínica de ejemplo,
    en varios colores para probar que ninguno pise el degradé de la cabecera. Los mails no muestran SVG en Gmail ni en Outlook,
    así que van en PNG al doble de tamaño. Uso: `node scripts/emails-recursos.mjs` (necesita Playwright con Chromium).
    Ver design-reference/figma/modulos/emails.md. */
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { ICONOS_DETALLE, TONO_DETALLE } from '../src/emails/marco.ts'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const DESTINO = join(import.meta.dirname, '..', 'public', 'emails')
@@ -16,6 +17,11 @@ const ICONOS = {
   success: { color: '#1a804d', trazos: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' },
   danger: { color: '#b22626', trazos: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>' },
 }
+/* Íconos de las filas de la card de detalles: los mismos de lucide-react que usa la app, uno por tono de la card. */
+const LUCIDE = { calendar: 'CalendarDays', clock: 'Clock', user: 'User', 'map-pin': 'MapPin', key: 'KeyRound', 'calendar-x': 'CalendarX', 'calendar-clock': 'CalendarClock' }
+const lucide = createRequire(import.meta.url)('lucide-react')
+const trazosDe = (nombre) => lucide[LUCIDE[nombre]].render({}, null).props.iconNode
+  .map(([tag, { key, ...attrs }]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')
 const icono = ({ color, trazos }) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazos}</svg>`
 
@@ -37,6 +43,8 @@ const sacar = async (svg, archivo) => {
   await p.locator('svg').screenshot({ path: join(DESTINO, archivo), omitBackground: true })
 }
 for (const [tono, i] of Object.entries(ICONOS)) await sacar(icono(i), `alert-${tono}.png`)
+for (const nombre of ICONOS_DETALLE)
+  for (const [tono, t] of Object.entries(TONO_DETALLE)) await sacar(icono({ color: t.color, trazos: trazosDe(nombre) }).replace('stroke=', `fill="none" color="${t.color}" stroke=`).replace('fill="none" fill="none"', 'fill="none"'), `icon-${nombre}-${tono}.png`)
 await sacar(logo(COLORES.red), 'sample-practice-logo.png')
 for (const [nombre, color] of Object.entries(COLORES)) await sacar(logo(color), `sample-practice-logo-${nombre}.png`)
 /* La "C" de Confidentally, recortada de su logo, a 24 × 28 (se ve a 12 × 14). */

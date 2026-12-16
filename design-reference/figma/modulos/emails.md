@@ -254,3 +254,35 @@ propuesta *Treatment plan ready*.
   puede entender que perdió el turno. Se copió tal cual, como pidió Julián.
 - **Subscription canceled:** suma el aviso de solo lectura (*Your account is in read-only mode*) debajo de *Subscription
   details*.
+
+## 2026-12-16 · Card de detalles con íconos y color por estado (CON-4272, CON-478)
+
+Pedido de Julián: la card *Appointment details* "quedó muy pobre"; sumarle los íconos de la app y color según el estado
+del turno. La card es el bloque `detalles` de `marco.ts`: el cambio vale para todas las cards (turno, acceso y suscripción).
+
+- **Íconos:** los de lucide que usa la app (CalendarDays, Clock, User, MapPin; KeyRound para la contraseña; CalendarX y
+  CalendarClock en la suscripción), en un cuadrado de 32 px del tono de la card. Van en PNG al doble de tamaño
+  (`icon-<ícono>-<tono>.png`, 35 archivos de `scripts/emails-recursos.mjs`), porque Gmail y Outlook no muestran SVG.
+- **Filas:** el rótulo (Date, Time…) pasa arriba del valor, chico y gris, en vez de una columna a la izquierda: se lee
+  igual en escritorio y en celular y deja de hacer falta el ancho fijo de 144 px.
+- **Estado:** cabecera teñida, título en el color del tono y una pastilla con el estado, con los tonos del `Pill` de la
+  app (su regla: info = agendado, warning = pendiente, success = OK, danger = cancelado). Sin estado la card queda
+  neutra (gris), como *Your sign-in details*.
+
+| Mail | Pastilla | Tono |
+| --- | --- | --- |
+| Appointment request, Rescheduled (proposed) | Awaiting confirmation | warning |
+| Appointment booked | Scheduled | info |
+| Rescheduled (booked) | Rescheduled | info |
+| Appointment confirmed | Confirmed | success |
+| Appointment canceled | Canceled | danger |
+| Subscription canceled / expired | Canceled / Expired | danger |
+
+- La pastilla repite el estado en texto: el color solo no alcanza (daltonismo, clientes que no muestran fondos).
+- **No es el color del calendario:** ahí Canceled es gris y Booked/Confirmed comparten estado. En el mail se usa el Pill,
+  que es el que la app usa para decir un estado en texto; el gris para un turno cancelado se lee como "inactivo", no como
+  "se canceló".
+- En celular (≤ 620 px) la pastilla baja debajo del título, para que "Awaiting confirmation" no parta el título en dos.
+- **Texto nuevo** (no está en el Figma): las pastillas. *Scheduled*, *Confirmed* y *Canceled* repiten el título del
+  mail; *Awaiting confirmation* sale del título de Appointment request; *Rescheduled* y *Expired*, del asunto.
+- A validar: si en suscripción el rojo de la card más el aviso ámbar de solo lectura queda demasiado alarmante.

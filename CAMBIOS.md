@@ -3,6 +3,17 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-16
+
+### Mails: card de detalles con íconos y color por estado ([#404](https://github.com/JulianGerardi/red-dental-studio/pull/404))
+- **Bloque `detalles` (`src/emails/marco.ts`):** cada fila lleva ícono (los de lucide de la app) y el rótulo va arriba
+  del valor. Nuevo campo opcional `estado: { tono, texto }`: tiñe la cabecera y suma una pastilla con el estado, con los
+  tonos del `Pill` (info, warning, success, danger); sin estado la card queda gris.
+- **Estados:** Awaiting confirmation (request y rescheduled proposed), Scheduled (booked), Rescheduled (booked),
+  Confirmed, Canceled; en suscripción Canceled / Expired.
+- **Imágenes nuevas** en `public/emails/`: `icon-<ícono>-<tono>.png` (35, de `node scripts/emails-recursos.mjs`). Hay
+  que servirlas junto con las demás desde `{{assets_url}}`. Sin variables nuevas; plantillas regeneradas.
+
 ## 2026-12-14
 
 ### Login con datos reales, ícono de acceso universal y tipo de imagen en Radiographic ([#402](https://github.com/JulianGerardi/red-dental-studio/pull/402))

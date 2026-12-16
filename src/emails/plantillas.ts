@@ -2,7 +2,7 @@
    documento "Email Propuesta". `origen` dice de dónde sale: 'figma' tal cual el Figma, 'propuesta' lo completamos
    nosotros porque el Figma quedó a medio cambiar, y espera el ok. Detalle y anomalías en
    design-reference/figma/modulos/emails.md. */
-import { armarMail, enlace, variablesDe, type Bloque, type Remitente } from './marco.ts'
+import { armarMail, enlace, variablesDe, type Bloque, type Remitente, type TonoAviso } from './marco.ts'
 
 export type Categoria =
   | 'Onboarding' | 'Scheduling' | 'Treatment plan' | 'Consent/Document' | 'Patient' | 'Employee' | 'Subscription' | 'Guardian'
@@ -33,19 +33,21 @@ const DUDAS_CLINICA: Bloque = { tipo: 'nota', texto: `Questions? Contact {{pract
 const DUDAS_PLATAFORMA: Bloque = { tipo: 'nota', texto: `Questions? Contact ${enlace('mailto:{{support_email}}', '{{support_email}}')}.` }
 const FIRMA_CLINICA: Bloque = { tipo: 'firma', despedida: 'Best regards,', equipo: 'The {{practice_name}} team' }
 const FIRMA_PLATAFORMA: Bloque = { tipo: 'firma', despedida: 'Best regards,', equipo: 'The Confidentally team' }
-const TURNO: Bloque = {
+/* La card del turno lleva el estado en que queda, con el tono del Pill de la app (emails.md, 2026-12-16). */
+const turno = (tono: TonoAviso, estado: string): Bloque => ({
   tipo: 'detalles',
   titulo: 'Appointment details',
+  estado: { tono, texto: estado },
   filas: [
-    ['Date', '{{appointment_date}}'],
-    ['Time', '{{appointment_time}}'],
-    ['Provider', '{{provider_name}}'],
-    ['Location', '{{location_name}}<br>{{location_address}}'],
+    ['calendar', 'Date', '{{appointment_date}}'],
+    ['clock', 'Time', '{{appointment_time}}'],
+    ['user', 'Provider', '{{provider_name}}'],
+    ['map-pin', 'Location', '{{location_name}}<br>{{location_address}}'],
   ],
-}
+})
 /* Acceso con contraseña temporal, como lo volvió a pedir el Figma (emails.md, 2026-11-25). */
 const ACCESO: Bloque[] = [
-  { tipo: 'detalles', titulo: 'Your sign-in details', filas: [['Username', '{{username}}'], ['Temporary password', '{{temporary_password}}']] },
+  { tipo: 'detalles', titulo: 'Your sign-in details', filas: [['user', 'Username', '{{username}}'], ['key', 'Temporary password', '{{temporary_password}}']] },
   { tipo: 'parrafo', texto: 'To sign in, use the temporary password above.' },
   { tipo: 'boton', texto: 'Sign in', enlace: '{{login_link}}' },
 ]
@@ -93,7 +95,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment awaiting confirmation' },
       hola('patient_name'),
       { tipo: 'parrafo', texto: 'Your appointment at {{practice_name}} has been proposed.' },
-      TURNO,
+      turno('warning', 'Awaiting confirmation'),
       { tipo: 'parrafo', texto: 'To keep the time, confirm it within 24 hours. After that, the request expires and the time slot may no longer be available.' },
       { tipo: 'boton', texto: 'Confirm appointment', enlace: '{{portal_link}}' },
       DUDAS_CLINICA,
@@ -115,7 +117,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment scheduled' },
       hola('patient_name'),
       { tipo: 'parrafo', texto: 'Your appointment at {{practice_name}} has been scheduled.' },
-      TURNO,
+      turno('info', 'Scheduled'),
       DUDAS_CLINICA,
       FIRMA_CLINICA,
     ],
@@ -135,7 +137,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment confirmed' },
       hola('patient_name'),
       { tipo: 'parrafo', texto: 'Your appointment at {{practice_name}} has been confirmed.' },
-      TURNO,
+      turno('success', 'Confirmed'),
       DUDAS_CLINICA,
       FIRMA_CLINICA,
     ],
@@ -156,7 +158,7 @@ export const MAILS: Mail[] = [
       hola('patient_name'),
       { tipo: 'parrafo', texto: 'Your appointment at {{practice_name}} has been canceled.' },
       ANTERIOR,
-      TURNO,
+      turno('info', 'Rescheduled'),
       DUDAS_CLINICA,
       FIRMA_CLINICA,
     ],
@@ -177,7 +179,7 @@ export const MAILS: Mail[] = [
       hola('patient_name'),
       { tipo: 'parrafo', texto: 'Your appointment at {{practice_name}} has been proposed.' },
       ANTERIOR,
-      TURNO,
+      turno('warning', 'Awaiting confirmation'),
       { tipo: 'parrafo', texto: 'To keep the new time, confirm it within 24 hours. After that, the request expires and the time slot may no longer be available.' },
       { tipo: 'boton', texto: 'Confirm appointment', enlace: '{{portal_link}}' },
       DUDAS_CLINICA,
@@ -199,7 +201,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment canceled' },
       hola('patient_name'),
       { tipo: 'parrafo', texto: 'Your appointment at {{practice_name}} has been canceled.' },
-      TURNO,
+      turno('danger', 'Canceled'),
       DUDAS_CLINICA,
       FIRMA_CLINICA,
     ],
@@ -325,7 +327,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Subscription canceled' },
       hola('account_owner_name'),
       { tipo: 'parrafo', texto: 'Your Confidentally subscription for {{practice_name}} has been canceled.' },
-      { tipo: 'detalles', titulo: 'Subscription details', filas: [['Canceled on', '{{subscription_end_date}}']] },
+      { tipo: 'detalles', titulo: 'Subscription details', estado: { tono: 'danger', texto: 'Canceled' }, filas: [['calendar-x', 'Canceled on', '{{subscription_end_date}}']] },
       SOLO_LECTURA,
       { tipo: 'parrafo', texto: 'To subscribe again, contact our support team.' },
       DUDAS_PLATAFORMA,
@@ -347,7 +349,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Subscription expired' },
       hola('account_owner_name'),
       { tipo: 'parrafo', texto: 'Your Confidentally subscription for {{practice_name}} has expired.' },
-      { tipo: 'detalles', titulo: 'Subscription details', filas: [['Expired on', '{{subscription_end_date}}']] },
+      { tipo: 'detalles', titulo: 'Subscription details', estado: { tono: 'danger', texto: 'Expired' }, filas: [['calendar-clock', 'Expired on', '{{subscription_end_date}}']] },
       SOLO_LECTURA,
       { tipo: 'parrafo', texto: 'To renew it, contact our support team.' },
       DUDAS_PLATAFORMA,
