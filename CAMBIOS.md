@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-16
 
-### Mails: card de detalles con íconos y color por estado ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### Mails: card de detalles con íconos y color por estado ([#404](https://github.com/JulianGerardi/red-dental-studio/pull/404))
 - **Bloque `detalles` (`src/emails/marco.ts`):** cada fila lleva ícono (los de lucide de la app) y el rótulo va arriba
   del valor. Nuevo campo opcional `estado: { tono, texto }`: tiñe la cabecera y suma una pastilla con el estado, con los
   tonos del `Pill` (info, warning, success, danger); sin estado la card queda gris.
