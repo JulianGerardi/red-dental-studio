@@ -41,7 +41,7 @@ export type Bloque =
 export const ICONOS_DETALLE = ['calendar', 'clock', 'user', 'map-pin', 'key', 'calendar-x', 'calendar-clock'] as const
 export type IconoDetalle = (typeof ICONOS_DETALLE)[number]
 
-/* Card de detalles: con estado toma el tono del Pill de la app (cabecera, pastilla e íconos); sin estado queda neutra. */
+/* Card de detalles: neutra; el estado, si lo hay, va en una pastilla con el tono del Pill de la app. */
 export type TonoDetalle = TonoAviso | 'neutral'
 export const TONO_DETALLE: Record<TonoDetalle, { fondo: string; color: string; cabecera: string; borde: string }> = {
   ...(Object.fromEntries(Object.entries(TONO_AVISO).map(([k, t]) => [k, { ...t, cabecera: t.fondo, borde: mezclar(t.color, t.fondo, 0.25) }])) as Record<TonoAviso, { fondo: string; color: string; cabecera: string; borde: string }>),
@@ -76,14 +76,14 @@ function bloque(b: Bloque): string {
 </td></tr></table>`
     }
     case 'detalles': {
-      // Cabecera teñida con el título y la pastilla del estado; cada fila, ícono en un cuadrado del tono y rótulo sobre el valor.
-      const t = TONO_DETALLE[b.estado?.tono ?? 'neutral']
-      const tono = b.estado?.tono ?? 'neutral'
+      // Card neutra: sólo la pastilla del estado lleva color (emails.md, 2026-12-16); cada fila, ícono en un cuadrado gris y rótulo sobre el valor.
+      const t = TONO_DETALLE.neutral
+      const p = TONO_DETALLE[b.estado?.tono ?? 'neutral']
       const pastilla = b.estado
-        ? `<td class="det-estado" align="right" valign="middle" style="padding-left:12px;"><span style="display:inline-block;padding:2px 10px;border:1px solid ${t.color};border-radius:999px;background:#ffffff;font-size:11px;line-height:16px;font-weight:600;color:${t.color};white-space:nowrap;">${b.estado.texto}</span></td>`
+        ? `<td class="det-estado" align="right" valign="middle" style="padding-left:12px;"><span style="display:inline-block;padding:2px 10px;border:1px solid ${p.borde};border-radius:999px;background:${p.fondo};font-size:11px;line-height:16px;font-weight:600;color:${p.color};white-space:nowrap;">${b.estado.texto}</span></td>`
         : ''
       const filas = b.filas.map(([icono, r, v]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr>
-<td valign="top" style="width:32px;padding:0 12px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="32" height="32" align="center" valign="middle" bgcolor="${t.fondo}" style="width:32px;height:32px;border-radius:8px;background:${t.fondo};"><img src="{{assets_url}}/icon-${icono}-${tono}.png" width="16" height="16" alt="" style="display:block;border:0;width:16px;height:16px;margin:0 auto;"></td></tr></table></td>
+<td valign="top" style="width:32px;padding:0 12px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="32" height="32" align="center" valign="middle" bgcolor="${t.fondo}" style="width:32px;height:32px;border-radius:8px;background:${t.fondo};"><img src="{{assets_url}}/icon-${icono}-neutral.png" width="16" height="16" alt="" style="display:block;border:0;width:16px;height:16px;margin:0 auto;"></td></tr></table></td>
 <td valign="top"><p style="margin:0;font-size:12px;line-height:16px;color:${COLOR.apagado};">${r}</p><p style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:${COLOR.tinta};word-break:break-word;">${v}</p></td>
 </tr></table>`).join('\n')
       return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-collapse:separate;"><tr>
@@ -91,7 +91,7 @@ function bloque(b: Bloque): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td bgcolor="${t.cabecera}" style="background:${t.cabecera};border-bottom:1px solid ${t.borde};border-radius:8px 8px 0 0;padding:12px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td class="det-titulo" valign="middle" style="font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:${b.estado ? t.color : COLOR.tinta};">${b.titulo}</td>${pastilla}
+<td class="det-titulo" valign="middle" style="font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:${COLOR.tinta};">${b.titulo}</td>${pastilla}
 </tr></table>
 </td></tr>
 <tr><td style="padding:18px 20px 4px;">
@@ -122,8 +122,8 @@ const DEGRADE = 'linear-gradient(100deg,#ffffff 0px,#ffffff 280px,#e8eef8 380px,
 function cabecera(remitente: Remitente): string {
   const contenido = remitente === 'clinica'
     // Logo de la clínica: PNG de 88 px de alto (se ve a 44) y hasta 480 de ancho (240). Si no carga, el alt muestra su nombre.
-    ? `<img src="{{practice_logo_url}}" height="44" alt="{{practice_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:${COLOR.tinta};">`
-    : `<img src="{{assets_url}}/confidentally-logo.png" width="150" height="48" alt="Confidentally" style="display:block;border:0;width:150px;height:auto;">`
+    ? `<img src="{{account_logo_url}}" height="44" alt="{{account_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:${COLOR.tinta};">`
+    : `<img src="{{assets_url}}/confidentally-logo.png" width="200" height="39" alt="Confidentally" style="display:block;border:0;width:200px;height:auto;">`
   return `<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;background-image:${DEGRADE};padding:28px 40px;">${contenido}</td></tr>`
 }
 
@@ -134,14 +134,14 @@ const LEGALES = `<p style="margin:0;font-size:12px;line-height:18px;"><a href="{
    Confidentally, el copyright y su dirección. */
 function pie(remitente: Remitente): string {
   const contenido = remitente === 'clinica'
-    ? `<p style="margin:0 0 4px;${PIE_TEXTO}">{{practice_name}}</p>
-<p style="margin:0 0 8px;${PIE_TEXTO}">{{practice_address}}</p>
+    ? `<p style="margin:0 0 4px;${PIE_TEXTO}">{{account_name}}</p>
+<p style="margin:0 0 8px;${PIE_TEXTO}">{{account_address}}</p>
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 4px;"><tr>
 <td style="${PIE_TEXTO}">Powered by&nbsp;</td>
 <td style="padding:0 3px 0 2px;"><img src="{{assets_url}}/confidentally-mark.png" width="12" height="14" alt="" style="display:block;border:0;width:12px;height:14px;"></td>
 <td style="${PIE_TEXTO}">Confidentally</td>
 </tr></table>
-<p style="margin:0 0 8px;${PIE_TEXTO}">${enlace('mailto:{{practice_email}}', '{{practice_email}}')}<span>&nbsp;&middot;&nbsp;</span>${enlace('tel:{{practice_phone}}', '{{practice_phone}}')}</p>`
+<p style="margin:0 0 8px;${PIE_TEXTO}">${enlace('mailto:{{account_email}}', '{{account_email}}')}<span>&nbsp;&middot;&nbsp;</span>${enlace('tel:{{account_phone}}', '{{account_phone}}')}</p>`
     : `<p style="margin:0 0 4px;${PIE_TEXTO}">&copy; {{year}} Confidentally. All rights reserved.</p>
 <p style="margin:0 0 8px;${PIE_TEXTO}">{{company_address}}</p>`
   return `<tr><td align="center" class="px" bgcolor="${COLOR.caja}" style="background:${COLOR.caja};border-top:1px solid ${COLOR.linea};padding:28px 40px;font-family:${FUENTE};">

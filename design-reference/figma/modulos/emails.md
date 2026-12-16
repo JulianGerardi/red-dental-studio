@@ -1,7 +1,8 @@
 # Emails (mails que manda la plataforma)
 
-**Jira** (funcionamiento de la app; índice en [jira.md](../../jira.md)): no hay un epic de mails. Las historias están
-repartidas en Accounts (CON-3325, CON-3451), Firma (CON-2908, CON-2909), Guardian (CON-3162, CON-3998), Plan &
+**Jira** (funcionamiento de la app; índice en [jira.md](../../jira.md)): desde el 2026-12-11 hay un epic de mails,
+**CON-4272** (*Emails*), con una historia por mail, CON-4273 a CON-4288 (ver 2026-12-14). Las historias de la app que los
+disparan están repartidas en Accounts (CON-3325, CON-3451), Firma (CON-2908, CON-2909), Guardian (CON-3162, CON-3998), Plan &
 Subscriptions (CON-3268, CON-3498, CON-3499, CON-3501) y Scheduling (CON-478).
 
 Fuentes: el documento **"Email Propuesta" (tabla unificada)**, de SharePoint, y la página **📧 Email** del Figma
@@ -254,6 +255,112 @@ propuesta *Treatment plan ready*.
   puede entender que perdió el turno. Se copió tal cual, como pidió Julián.
 - **Subscription canceled:** suma el aviso de solo lectura (*Your account is in read-only mode*) debajo de *Subscription
   details*.
+
+## 2026-12-14 · Textos y nombres de las historias revisadas por Abril (CON-4272, CON-4273 a CON-4288)
+
+Pedido de Julián: Abril Viola revisó los 16 mails en Jira (comentario del 2026-12-14 en CON-4272). **Los títulos de las
+historias son los nombres corregidos de cada template**, y hay que adaptar el HTML y el Figma a lo que dicen. Desde acá
+**la fuente del texto es Jira, no el Figma ni el documento "Email Propuesta"**.
+
+### 1. Nombres (título de la historia, sin "[Email]")
+
+| Historia | Antes | Ahora |
+| --- | --- | --- |
+| CON-4273 | Clinic account ready | Clinic account created |
+| CON-4274 | Appointment request | Appointment proposed |
+| CON-4275 | Appointment booked | Appointment scheduled |
+| CON-4276 | Appointment confirmed | igual |
+| CON-4277 | Rescheduled (booked) | Appointment rescheduled (scheduled) |
+| CON-4278 | Rescheduled (proposed) | Appointment rescheduled (proposed) |
+| CON-4279 / CON-4280 | Appointment canceled / Treatment plan ready | igual |
+| CON-4281 | Document to sign | Document ready to sign |
+| CON-4282 | Patient portal ready | Patient account created |
+| CON-4283 | Employee account ready | Employee account created |
+| CON-4284 a CON-4286 | Subscription suspended / canceled / expired | igual |
+| CON-4287 | Guardian invitation | Guardian account created |
+| CON-4288 | Guardian access added | Guardian access granted |
+
+Los **ids de las plantillas no cambian** (`appointment-request`, `patient-welcome`…): las historias y el backend ya
+linkean a `#<id>` y a `<id>.html`. Cambia `nombre` (la lista, la captura de Figma y `emails.json`).
+
+### 2. Textos que cambian en las historias
+
+- **Asuntos y preheaders** de las 16 historias, tal cual. Ejemplos: *Your appointment has been proposed: please
+  confirm*, *Your treatment plan has been prepared*, *Your guardian access to {{patient_name}} has been granted*.
+- **Sin la nota "Questions? Contact…"** en ningún mail: las historias no la traen, así que el bloque `nota` ya no se usa.
+- **Reprogramado (scheduled)**: título "Appointment rescheduled", caja *NEW APPOINTMENT DETAILS*, cierra con "No further
+  action is needed." y sin botón. Ya no dice "Your previous appointment on…".
+- **Reprogramado (proposed)**: "A new date and time has been proposed for your appointment at {{account_name}}." y
+  *NEW APPOINTMENT DETAILS*. **Cancelado**: caja *CANCELED APPOINTMENT*.
+- **Document ready to sign**: título "Ready for your signature"; asunto, texto y botón usan `{{document_type}}`
+  (document, treatment consent form o procedure consent form).
+- **Suscripciones**: los tres mails llevan la caja *SUBSCRIPTION DETAILS* con su fecha (`{{suspension_date}}`,
+  `{{cancellation_date}}`, `{{expiration_date}}`, en la zona horaria de la cuenta) y el aviso de modo de sólo lectura.
+  *Canceled* pasa de "To subscribe again…" a "To restore full access, contact our support team." y el preheader de
+  *Canceled* y *Suspended* es el mismo.
+- *Employee account created*: "…access {{account_name}}’s Confidentally workspace and use the features included in your role."
+
+### 3. Variables
+
+Las que usa el backend: `{{first_name}}` (nombre de quien recibe, en todos los mails), `{{account_name}}`,
+`{{account_logo_url}}`, `{{account_address}}`, `{{account_email}}`, `{{account_phone}}`, `{{patient_name}}` (sólo en
+los dos de Guardian, es el paciente), `{{document_type}}`, `{{suspension_date}}`, `{{cancellation_date}}` y
+`{{expiration_date}}`. **Se van:** `practice_*`, `patient_name`/`guardian_name`/`employee_name`/`account_owner_name`
+como saludo, `previous_appointment_date`, `subscription_end_date` y `support_email`. Los datos de ejemplo del saludo
+cambian por mail (`ejemplo` en cada plantilla): Alexander (dueño), Lily (paciente), John (guardian y empleado).
+
+### 4. Cambios en la vista previa
+
+- La etiqueta *From the Figma* / *Proposal · pending approval* pasa a **Reviewed in Jira**, y la fila *Jira* muestra
+  primero la historia del mail (CON-42xx) y después las de la app. `emails.json` suma `story`, y `copy` dice
+  "reviewed in Jira".
+- Los nombres largos de la lista ya no se cortan con "…": se parten en dos renglones.
+
+### 5. Anomalías y pendientes
+
+1. **Las historias todavía dicen el nombre viejo** en la frase "quiero enviarle … el email *Appointment request*" (CON-4274,
+   por ejemplo) y en los links de la plantilla. Los links siguen vivos porque los ids no cambiaron; el texto lo corrige
+   quien edita Jira (es sólo lectura para nosotros).
+2. **`{{account_logo_url}}`** sigue "pendiente, backend confirma dónde se guarda" (descripción del epic).
+3. **Layout Confidentally:** el epic dice que `{{assets_url}}`, `{{company_address}}`, `{{privacy_url}}` y `{{terms_url}}`
+   (configuración de Confidentally) "no se ponen por ahora", pero los cuerpos de CON-4273 y CON-4284 a CON-4286 los
+   siguen trayendo. Se dejaron en las plantillas hasta que se aclare.
+4. Ubicación: las historias escriben "Location: {{location_name}}, {{location_address}}" en una línea; el mail las
+   parte en dos renglones dentro de la caja, igual que antes.
+
+### 6. Figma
+
+La página 📧 Email (`138:4`) se recapturó entera con los 16 nombres nuevos: 6 flujos, 19 pantallas. `verMail` ahora
+espera el asunto **ya completo con los datos de ejemplo** (`{{document_type}}` y `{{patient_name}}` van en el asunto
+y el título del iframe los trae resueltos). Los resúmenes de flujo se corrigieron (ya no hablan de "link de un solo uso"
+ni de aviso en el pedido de turno). `ordenar` y `arreglar` corridos; los motores de la library no, así que botones y
+chips quedan como capas.
+
+### 7. Logo de Confidentally
+
+Julián pasó el logo nuevo (mismo isotipo, con más aire y letras más separadas). `public/emails/confidentally-logo.png` se
+reemplazó, recortado a su contenido (636 × 123) y se ve a 200 × 39 en la cabecera de los 4 mails de Confidentally (antes
+150 × 48). El "Powered by" de la clínica (`confidentally-mark.png`) no cambia. Figma 📧 Email recapturado.
+
+### Para validar con usuarios
+
+- Que "proposed"   / "scheduled" se entienda sin contexto en la lista de mails y en la bandeja del paciente.
+
+### Card de detalles y textos de Jira (2026-12-16)
+
+Al traer `main` se combinó con la card nueva de la sección siguiente (íconos y pastilla de estado). Las pastillas de los
+turnos quedan como en esa sección, con los títulos de caja de Jira (*New appointment details*, *Canceled appointment*). Las
+tres cajas de suscripción también llevan pastilla en danger: *Suspended* (CON-4284), *Canceled* y *Expired*; *Suspended*
+es nuevo (a validar con Julián).
+
+### Card monocromática (2026-12-16, decisión de Claude a pedido de Julián)
+
+La card queda neutra (cabecera gris, borde gris, íconos en cuadrado gris, título en tinta) y **sólo la pastilla de estado lleva
+color**. Por qué: los mails de turnos de Calendly, Airbnb y Stripe hacen lo mismo; con la suscripción, el rojo de toda la card
+más el aviso ámbar de solo lectura competían; y no depende de que el cliente de correo pinte fondos ni del modo oscuro: el
+estado igual se lee en el texto de la pastilla. Se borraron los 28 PNG `icon-*-{info,warning,success,danger}.png` (quedan los 7
+`neutral`). A validar: que la pastilla alcance para distinguir estados a simple vista. Lo que sigue de abajo describe la card
+coloreada de ese día y quedó superado por esta decisión.
 
 ## 2026-12-16 · Card de detalles con íconos y color por estado (CON-4272, CON-478)
 

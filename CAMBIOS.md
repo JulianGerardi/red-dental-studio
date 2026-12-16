@@ -14,6 +14,25 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - **Imágenes nuevas** en `public/emails/`: `icon-<ícono>-<tono>.png` (35, de `node scripts/emails-recursos.mjs`). Hay
   que servirlas junto con las demás desde `{{assets_url}}`. Sin variables nuevas; plantillas regeneradas.
 
+## 2026-12-15
+
+### Mails: nombres, textos y variables de las historias de Jira (CON-4272, CON-4273 a CON-4288) ([#403](https://github.com/JulianGerardi/red-dental-studio/pull/403))
+- **Card de detalles monocromática:** cabecera, borde e íconos van en gris y sólo la pastilla de estado lleva color. Se
+  borraron los PNG `icon-*-{info,warning,success,danger}.png` (quedan los `neutral`). La pastilla *Suspended* es nueva.
+- **Fuente nueva:** las historias del epic CON-4272, revisadas por Abril. El título de cada historia es el nombre del mail
+  (p. ej. *Appointment proposed*, *Document ready to sign*, *Guardian account created*). Los **ids y las URLs
+  (`<id>.html`, `#<id>`) no cambian**.
+- **Para el backend:** las 16 plantillas de `public/emails/` se regeneraron con los asuntos, preheaders y cuerpos de las
+  historias. Variables nuevas: `{{first_name}}` (quien recibe), `{{account_name}}`, `{{account_logo_url}}`,
+  `{{account_address}}`, `{{account_email}}`, `{{account_phone}}`, `{{document_type}}`, `{{suspension_date}}`,
+  `{{cancellation_date}}`, `{{expiration_date}}`. **Dejar de usar:** `practice_*`, `patient_name` como saludo (sólo queda
+  en los dos de Guardian), `guardian_name`, `employee_name`, `account_owner_name`, `previous_appointment_date`,
+  `subscription_end_date` y `support_email`. Ningún mail lleva ya la nota "Questions? Contact…".
+- **Vista previa** (`/emails/`): etiqueta *Reviewed in Jira* y la historia del mail primero en la fila *Jira*;
+  `emails.json` suma `story`. Ver `modulos/emails.md` (2026-12-14).
+- **Logo de Confidentally** nuevo en los mails de la plataforma (`confidentally-logo.png`, ahora a 200 × 39). Si el backend
+  lo copió, hay que volver a subir la carpeta `public/emails/`.
+
 ## 2026-12-14
 
 ### Login con datos reales, ícono de acceso universal y tipo de imagen en Radiographic ([#402](https://github.com/JulianGerardi/red-dental-studio/pull/402))
