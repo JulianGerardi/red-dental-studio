@@ -129,7 +129,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment confirmed' },
       hola,
       { tipo: 'parrafo', texto: 'Your appointment at {{account_name}} has been confirmed.' },
-      turno('Appointment details', 'success', 'Booked'),
+      turno('Appointment details', 'info', 'Booked'),
       FIRMA_CLINICA,
     ],
   },

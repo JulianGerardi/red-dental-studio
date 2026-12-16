@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-16
 
+### Mails: *Appointment confirmed* con la pastilla Booked en azul ([#406](https://github.com/JulianGerardi/red-dental-studio/pull/406))
+- La pastilla de *Appointment confirmed* pasa de verde a azul (info), igual que las otras dos *Booked*: mismo texto, mismo color.
+  Cambia solo `appointment-confirmed.html` y `emails.json`.
+
 ### Mails: la pastilla de los turnos agendados dice *Booked* ([#405](https://github.com/JulianGerardi/red-dental-studio/pull/405))
 - *Appointment scheduled*, *Appointment confirmed* y *Appointment rescheduled (scheduled)* muestran la pastilla **Booked** (antes
   *Scheduled*, *Confirmed* y *Rescheduled*). Los tonos no cambian. Hay que regenerar las plantillas de `public/emails/`.
