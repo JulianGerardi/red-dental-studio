@@ -6,7 +6,7 @@
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>Review and sign your document</title>
+<title>Your {{document_type}} has been prepared for signature</title>
 <style>
   body { margin:0; padding:0; width:100% !important; -webkit-text-size-adjust:100%; }
   a { color:#1d56bc; }
@@ -22,35 +22,34 @@
 </style>
 </head>
 <body style="margin:0;padding:0;background:#f4f4f5;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Please review and sign your document in the patient portal.&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">Review and sign your {{document_type}}.&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f5" style="background:#f4f4f5;">
 <tr><td align="center" class="marco" style="padding:32px 16px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="tarjeta" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;background-image:linear-gradient(100deg,#ffffff 0px,#ffffff 280px,#e8eef8 380px,#c9dafa 100%);padding:28px 40px;"><img src="{{practice_logo_url}}" height="44" alt="{{practice_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:#09090b;"></td></tr>
+<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;background-image:linear-gradient(100deg,#ffffff 0px,#ffffff 280px,#e8eef8 380px,#c9dafa 100%);padding:28px 40px;"><img src="{{account_logo_url}}" height="44" alt="{{account_name}}" style="display:block;border:0;height:44px;width:auto;max-width:240px;font-size:20px;line-height:28px;font-weight:600;color:#09090b;"></td></tr>
 <tr><td class="px" style="padding:36px 40px;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-<p style="margin:0 0 16px;font-size:18px;line-height:28px;font-weight:600;color:#09090b;">Consent form ready to sign</p>
-<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">Hello {{patient_name}},</p>
-<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">Your consent form from {{practice_name}} has been prepared.</p>
-<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">To sign it, open the consent.</p>
+<p style="margin:0 0 16px;font-size:18px;line-height:28px;font-weight:600;color:#09090b;">Ready for your signature</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">Hello {{first_name}},</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">Your {{document_type}} from {{account_name}} has been prepared.</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">To sign it, open the {{document_type}}.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" style="margin:0 0 20px;"><tr>
 <td align="center" bgcolor="#1d56bc" style="border-radius:8px;background:#1d56bc;">
-<a href="{{document_link}}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">Sign consent</a>
+<a href="{{document_link}}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">Sign {{document_type}}</a>
 </td></tr></table>
 <p style="margin:0 0 4px;font-size:13px;line-height:20px;color:#71717a;">If the button doesn’t work, copy and paste this link into your browser:</p>
 <p style="margin:0 0 20px;font-size:13px;line-height:20px;word-break:break-all;"><a href="{{document_link}}" target="_blank" style="color:#1d56bc;text-decoration:none;">{{document_link}}</a></p>
-<p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#71717a;">Questions? Contact {{practice_name}} at <a href="mailto:{{practice_email}}" style="color:#1d56bc;text-decoration:none;">{{practice_email}}</a>.</p>
 <p style="margin:12px 0 4px;font-size:16px;line-height:24px;color:#3f3f46;">Best regards,</p>
-<p style="margin:0;font-size:16px;line-height:24px;font-weight:600;color:#09090b;">The {{practice_name}} team</p>
+<p style="margin:0;font-size:16px;line-height:24px;font-weight:600;color:#09090b;">The {{account_name}} team</p>
 </td></tr>
 <tr><td align="center" class="px" bgcolor="#fafafa" style="background:#fafafa;border-top:1px solid #e4e4e7;padding:28px 40px;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-<p style="margin:0 0 4px;font-size:12px;line-height:18px;color:#71717a;">{{practice_name}}</p>
-<p style="margin:0 0 8px;font-size:12px;line-height:18px;color:#71717a;">{{practice_address}}</p>
+<p style="margin:0 0 4px;font-size:12px;line-height:18px;color:#71717a;">{{account_name}}</p>
+<p style="margin:0 0 8px;font-size:12px;line-height:18px;color:#71717a;">{{account_address}}</p>
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 4px;"><tr>
 <td style="font-size:12px;line-height:18px;color:#71717a;">Powered by&nbsp;</td>
 <td style="padding:0 3px 0 2px;"><img src="{{assets_url}}/confidentally-mark.png" width="12" height="14" alt="" style="display:block;border:0;width:12px;height:14px;"></td>
 <td style="font-size:12px;line-height:18px;color:#71717a;">Confidentally</td>
 </tr></table>
-<p style="margin:0 0 8px;font-size:12px;line-height:18px;color:#71717a;"><a href="mailto:{{practice_email}}" style="color:#1d56bc;text-decoration:none;">{{practice_email}}</a><span>&nbsp;&middot;&nbsp;</span><a href="tel:{{practice_phone}}" style="color:#1d56bc;text-decoration:none;">{{practice_phone}}</a></p>
+<p style="margin:0 0 8px;font-size:12px;line-height:18px;color:#71717a;"><a href="mailto:{{account_email}}" style="color:#1d56bc;text-decoration:none;">{{account_email}}</a><span>&nbsp;&middot;&nbsp;</span><a href="tel:{{account_phone}}" style="color:#1d56bc;text-decoration:none;">{{account_phone}}</a></p>
 <p style="margin:0;font-size:12px;line-height:18px;"><a href="{{privacy_url}}" style="color:#1d56bc;text-decoration:none;">Privacy Policy</a><span style="color:#71717a;">&nbsp;&nbsp;&bull;&nbsp;&nbsp;</span><a href="{{terms_url}}" style="color:#1d56bc;text-decoration:none;">Terms of Service</a></p>
 </td></tr>
 </table>
