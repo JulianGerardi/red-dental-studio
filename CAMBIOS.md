@@ -5,6 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-16
 
+### Mails: la pastilla de los turnos agendados dice *Booked* ([#405](https://github.com/JulianGerardi/red-dental-studio/pull/405))
+- *Appointment scheduled*, *Appointment confirmed* y *Appointment rescheduled (scheduled)* muestran la pastilla **Booked** (antes
+  *Scheduled*, *Confirmed* y *Rescheduled*). Los tonos no cambian. Hay que regenerar las plantillas de `public/emails/`.
+
 ### Mails: card de detalles con íconos y color por estado ([#404](https://github.com/JulianGerardi/red-dental-studio/pull/404))
 - **Bloque `detalles` (`src/emails/marco.ts`):** cada fila lleva ícono (los de lucide de la app) y el rótulo va arriba
   del valor. Nuevo campo opcional `estado: { tono, texto }`: tiñe la cabecera y suma una pastilla con el estado, con los
