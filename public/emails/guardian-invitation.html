@@ -16,8 +16,8 @@
     .px { padding-left:24px !important; padding-right:24px !important; }
     .boton { width:100% !important; }
     .boton a { display:block !important; }
-    .rotulo, .valor { display:block !important; width:auto !important; }
-    .rotulo { padding-bottom:0 !important; }
+    .det-titulo, .det-estado { display:block !important; width:auto !important; }
+    .det-estado { padding:8px 0 0 !important; text-align:left !important; }
   }
 </style>
 </head>
@@ -32,13 +32,24 @@
 <p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">Hello {{first_name}},</p>
 <p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">Your guardian access to {{patient_name}} at {{account_name}} has been created.</p>
 <p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">With your account, you can view {{patient_name}}’s appointments, review treatment information, and manage account details on their behalf.</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;"><tr>
-<td style="background:#fafafa;border:1px solid #e4e4e7;border-radius:8px;padding:20px 20px 12px;">
-<p style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #e4e4e7;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#09090b;">Your sign-in details</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td class="rotulo" valign="top" style="padding:0 12px 8px 0;width:144px;font-size:14px;line-height:20px;color:#71717a;">Username</td><td class="valor" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;font-weight:600;color:#09090b;word-break:break-word;">{{username}}</td></tr>
-<tr><td class="rotulo" valign="top" style="padding:0 12px 8px 0;width:144px;font-size:14px;line-height:20px;color:#71717a;">Temporary password</td><td class="valor" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;font-weight:600;color:#09090b;word-break:break-word;">{{temporary_password}}</td></tr>
-</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-collapse:separate;"><tr>
+<td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td bgcolor="#fafafa" style="background:#fafafa;border-bottom:1px solid #e4e4e7;border-radius:8px 8px 0 0;padding:12px 20px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td class="det-titulo" valign="middle" style="font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#09090b;">Your sign-in details</td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:18px 20px 4px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr>
+<td valign="top" style="width:32px;padding:0 12px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="32" height="32" align="center" valign="middle" bgcolor="#f4f4f5" style="width:32px;height:32px;border-radius:8px;background:#f4f4f5;"><img src="{{assets_url}}/icon-user-neutral.png" width="16" height="16" alt="" style="display:block;border:0;width:16px;height:16px;margin:0 auto;"></td></tr></table></td>
+<td valign="top"><p style="margin:0;font-size:12px;line-height:16px;color:#71717a;">Username</p><p style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:#09090b;word-break:break-word;">{{username}}</p></td>
+</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr>
+<td valign="top" style="width:32px;padding:0 12px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="32" height="32" align="center" valign="middle" bgcolor="#f4f4f5" style="width:32px;height:32px;border-radius:8px;background:#f4f4f5;"><img src="{{assets_url}}/icon-key-neutral.png" width="16" height="16" alt="" style="display:block;border:0;width:16px;height:16px;margin:0 auto;"></td></tr></table></td>
+<td valign="top"><p style="margin:0;font-size:12px;line-height:16px;color:#71717a;">Temporary password</p><p style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:#09090b;word-break:break-word;">{{temporary_password}}</p></td>
+</tr></table>
+</td></tr></table>
 </td></tr></table>
 <p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f46;">To sign in, use the temporary password above.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" style="margin:0 0 20px;"><tr>

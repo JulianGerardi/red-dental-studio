@@ -32,10 +32,21 @@ export type Bloque =
   | { tipo: 'titulo'; texto: string }
   | { tipo: 'parrafo'; texto: string }
   | { tipo: 'aviso'; tono: TonoAviso; titulo: string; texto?: string }
-  | { tipo: 'detalles'; titulo: string; filas: [rotulo: string, valor: string][] }
+  | { tipo: 'detalles'; titulo: string; estado?: { tono: TonoAviso; texto: string }; filas: [icono: IconoDetalle, rotulo: string, valor: string][] }
   | { tipo: 'boton'; texto: string; enlace: string }
   | { tipo: 'nota'; texto: string }
   | { tipo: 'firma'; despedida: string; equipo: string }
+
+/** Íconos de lucide (los de la app) que llevan las filas de una card de detalles; salen en PNG de scripts/emails-recursos.mjs. */
+export const ICONOS_DETALLE = ['calendar', 'clock', 'user', 'map-pin', 'key', 'calendar-x', 'calendar-clock'] as const
+export type IconoDetalle = (typeof ICONOS_DETALLE)[number]
+
+/* Card de detalles: con estado toma el tono del Pill de la app (cabecera, pastilla e íconos); sin estado queda neutra. */
+export type TonoDetalle = TonoAviso | 'neutral'
+export const TONO_DETALLE: Record<TonoDetalle, { fondo: string; color: string; cabecera: string; borde: string }> = {
+  ...(Object.fromEntries(Object.entries(TONO_AVISO).map(([k, t]) => [k, { ...t, cabecera: t.fondo, borde: mezclar(t.color, t.fondo, 0.25) }])) as Record<TonoAviso, { fondo: string; color: string; cabecera: string; borde: string }>),
+  neutral: { fondo: COLOR.fondo, color: '#52525b', cabecera: COLOR.caja, borde: COLOR.linea }, // surface-muted · ink-medium
+}
 
 /** Quién habla: la clínica (paciente, guardian, empleado) o Confidentally (dueño de la cuenta). */
 export type Remitente = 'clinica' | 'plataforma'
@@ -64,14 +75,30 @@ function bloque(b: Bloque): string {
 </tr></table>
 </td></tr></table>`
     }
-    case 'detalles':
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;"><tr>
-<td style="background:${COLOR.caja};border:1px solid ${COLOR.linea};border-radius:8px;padding:20px 20px 12px;">
-<p style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid ${COLOR.linea};font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:${COLOR.tinta};">${b.titulo}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${b.filas.map(([r, v]) => `<tr><td class="rotulo" valign="top" style="padding:0 12px 8px 0;width:144px;font-size:14px;line-height:20px;color:${COLOR.apagado};">${r}</td><td class="valor" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;font-weight:600;color:${COLOR.tinta};word-break:break-word;">${v}</td></tr>`).join('\n')}
-</table>
+    case 'detalles': {
+      // Cabecera teñida con el título y la pastilla del estado; cada fila, ícono en un cuadrado del tono y rótulo sobre el valor.
+      const t = TONO_DETALLE[b.estado?.tono ?? 'neutral']
+      const tono = b.estado?.tono ?? 'neutral'
+      const pastilla = b.estado
+        ? `<td class="det-estado" align="right" valign="middle" style="padding-left:12px;"><span style="display:inline-block;padding:2px 10px;border:1px solid ${t.color};border-radius:999px;background:#ffffff;font-size:11px;line-height:16px;font-weight:600;color:${t.color};white-space:nowrap;">${b.estado.texto}</span></td>`
+        : ''
+      const filas = b.filas.map(([icono, r, v]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr>
+<td valign="top" style="width:32px;padding:0 12px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="32" height="32" align="center" valign="middle" bgcolor="${t.fondo}" style="width:32px;height:32px;border-radius:8px;background:${t.fondo};"><img src="{{assets_url}}/icon-${icono}-${tono}.png" width="16" height="16" alt="" style="display:block;border:0;width:16px;height:16px;margin:0 auto;"></td></tr></table></td>
+<td valign="top"><p style="margin:0;font-size:12px;line-height:16px;color:${COLOR.apagado};">${r}</p><p style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:${COLOR.tinta};word-break:break-word;">${v}</p></td>
+</tr></table>`).join('\n')
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-collapse:separate;"><tr>
+<td style="background:#ffffff;border:1px solid ${t.borde};border-radius:8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td bgcolor="${t.cabecera}" style="background:${t.cabecera};border-bottom:1px solid ${t.borde};border-radius:8px 8px 0 0;padding:12px 20px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td class="det-titulo" valign="middle" style="font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:${b.estado ? t.color : COLOR.tinta};">${b.titulo}</td>${pastilla}
+</tr></table>
+</td></tr>
+<tr><td style="padding:18px 20px 4px;">
+${filas}
+</td></tr></table>
 </td></tr></table>`
+    }
     case 'boton':
       // Botón "a prueba de balas": la celda lleva el color, así Outlook también lo pinta. El enlace de respaldo va siempre.
       return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boton" style="margin:0 0 20px;"><tr>
@@ -147,8 +174,8 @@ export function armarMail({ asunto, preheader, remitente, bloques }: {
     .px { padding-left:24px !important; padding-right:24px !important; }
     .boton { width:100% !important; }
     .boton a { display:block !important; }
-    .rotulo, .valor { display:block !important; width:auto !important; }
-    .rotulo { padding-bottom:0 !important; }
+    .det-titulo, .det-estado { display:block !important; width:auto !important; }
+    .det-estado { padding:8px 0 0 !important; text-align:left !important; }
   }
 </style>
 </head>

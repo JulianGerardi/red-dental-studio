@@ -1,6 +1,6 @@
 /* Los mails de la app. Desde el 2026-12-14 el texto sale de las historias de Jira (épica CON-4272, revisadas por Abril):
    el nombre de cada mail es el título de su historia. Detalle y anomalías en design-reference/figma/modulos/emails.md. */
-import { armarMail, variablesDe, type Bloque, type Remitente } from './marco.ts'
+import { armarMail, variablesDe, type Bloque, type Remitente, type TonoAviso } from './marco.ts'
 
 export type Categoria =
   | 'Onboarding' | 'Scheduling' | 'Treatment plan' | 'Consent/Document' | 'Patient' | 'Employee' | 'Subscription' | 'Guardian'
@@ -28,19 +28,21 @@ export interface Mail {
 const hola: Bloque = { tipo: 'parrafo', texto: 'Hello {{first_name}},' }
 const FIRMA_CLINICA: Bloque = { tipo: 'firma', despedida: 'Best regards,', equipo: 'The {{account_name}} team' }
 const FIRMA_PLATAFORMA: Bloque = { tipo: 'firma', despedida: 'Best regards,', equipo: 'The Confidentally team' }
-const turno = (titulo: string): Bloque => ({
+/* La card del turno lleva el estado en que queda, con el tono del Pill de la app (emails.md, 2026-12-16). */
+const turno = (titulo: string, tono: TonoAviso, estado: string): Bloque => ({
   tipo: 'detalles',
   titulo,
+  estado: { tono, texto: estado },
   filas: [
-    ['Date', '{{appointment_date}}'],
-    ['Time', '{{appointment_time}}'],
-    ['Provider', '{{provider_name}}'],
-    ['Location', '{{location_name}}<br>{{location_address}}'],
+    ['calendar', 'Date', '{{appointment_date}}'],
+    ['clock', 'Time', '{{appointment_time}}'],
+    ['user', 'Provider', '{{provider_name}}'],
+    ['map-pin', 'Location', '{{location_name}}<br>{{location_address}}'],
   ],
 })
 /* Acceso con contraseña temporal (emails.md, 2026-11-25). */
 const ACCESO: Bloque[] = [
-  { tipo: 'detalles', titulo: 'Your sign-in details', filas: [['Username', '{{username}}'], ['Temporary password', '{{temporary_password}}']] },
+  { tipo: 'detalles', titulo: 'Your sign-in details', filas: [['user', 'Username', '{{username}}'], ['key', 'Temporary password', '{{temporary_password}}']] },
   { tipo: 'parrafo', texto: 'To sign in, use the temporary password above.' },
   { tipo: 'boton', texto: 'Sign in', enlace: '{{login_link}}' },
 ]
@@ -87,7 +89,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment awaiting confirmation' },
       hola,
       { tipo: 'parrafo', texto: 'Your appointment at {{account_name}} has been proposed.' },
-      turno('Appointment details'),
+      turno('Appointment details', 'warning', 'Awaiting confirmation'),
       { tipo: 'parrafo', texto: 'To keep the time, confirm it within 24 hours. After that, the request expires and the time slot may no longer be available.' },
       { tipo: 'boton', texto: 'Confirm appointment', enlace: '{{portal_link}}' },
       FIRMA_CLINICA,
@@ -108,7 +110,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment scheduled' },
       hola,
       { tipo: 'parrafo', texto: 'Your appointment at {{account_name}} has been scheduled.' },
-      turno('Appointment details'),
+      turno('Appointment details', 'info', 'Scheduled'),
       FIRMA_CLINICA,
     ],
   },
@@ -127,7 +129,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment confirmed' },
       hola,
       { tipo: 'parrafo', texto: 'Your appointment at {{account_name}} has been confirmed.' },
-      turno('Appointment details'),
+      turno('Appointment details', 'success', 'Confirmed'),
       FIRMA_CLINICA,
     ],
   },
@@ -146,7 +148,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment rescheduled' },
       hola,
       { tipo: 'parrafo', texto: 'Your appointment at {{account_name}} has been rescheduled.' },
-      turno('New appointment details'),
+      turno('New appointment details', 'info', 'Rescheduled'),
       { tipo: 'parrafo', texto: 'No further action is needed.' },
       FIRMA_CLINICA,
     ],
@@ -166,7 +168,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment awaiting confirmation' },
       hola,
       { tipo: 'parrafo', texto: 'A new date and time has been proposed for your appointment at {{account_name}}.' },
-      turno('New appointment details'),
+      turno('New appointment details', 'warning', 'Awaiting confirmation'),
       { tipo: 'parrafo', texto: 'To keep the new time, confirm it within 24 hours. After that, the request expires and the time slot may no longer be available.' },
       { tipo: 'boton', texto: 'Confirm appointment', enlace: '{{portal_link}}' },
       FIRMA_CLINICA,
@@ -187,7 +189,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Appointment canceled' },
       hola,
       { tipo: 'parrafo', texto: 'Your appointment at {{account_name}} has been canceled.' },
-      turno('Canceled appointment'),
+      turno('Canceled appointment', 'danger', 'Canceled'),
       FIRMA_CLINICA,
     ],
   },
@@ -288,7 +290,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Subscription suspended' },
       hola,
       { tipo: 'parrafo', texto: 'Your Confidentally subscription for {{account_name}} has been suspended.' },
-      { tipo: 'detalles', titulo: 'Subscription details', filas: [['Suspended on', '{{suspension_date}}']] },
+      { tipo: 'detalles', titulo: 'Subscription details', estado: { tono: 'danger', texto: 'Suspended' }, filas: [['calendar-x', 'Suspended on', '{{suspension_date}}']] },
       SOLO_LECTURA,
       { tipo: 'parrafo', texto: 'To restore full access, contact our support team.' },
       FIRMA_PLATAFORMA,
@@ -310,7 +312,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Subscription canceled' },
       hola,
       { tipo: 'parrafo', texto: 'Your Confidentally subscription for {{account_name}} has been canceled.' },
-      { tipo: 'detalles', titulo: 'Subscription details', filas: [['Canceled on', '{{cancellation_date}}']] },
+      { tipo: 'detalles', titulo: 'Subscription details', estado: { tono: 'danger', texto: 'Canceled' }, filas: [['calendar-x', 'Canceled on', '{{cancellation_date}}']] },
       SOLO_LECTURA,
       { tipo: 'parrafo', texto: 'To restore full access, contact our support team.' },
       FIRMA_PLATAFORMA,
@@ -332,7 +334,7 @@ export const MAILS: Mail[] = [
       { tipo: 'titulo', texto: 'Subscription expired' },
       hola,
       { tipo: 'parrafo', texto: 'Your Confidentally subscription for {{account_name}} has expired.' },
-      { tipo: 'detalles', titulo: 'Subscription details', filas: [['Expired on', '{{expiration_date}}']] },
+      { tipo: 'detalles', titulo: 'Subscription details', estado: { tono: 'danger', texto: 'Expired' }, filas: [['calendar-clock', 'Expired on', '{{expiration_date}}']] },
       SOLO_LECTURA,
       { tipo: 'parrafo', texto: 'To renew it, contact our support team.' },
       FIRMA_PLATAFORMA,
