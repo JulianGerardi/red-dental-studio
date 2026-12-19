@@ -1,5 +1,6 @@
 import { PLACES } from '@/data/insuranceDefaults'
 import { formatMDY } from '@/lib/fecha'
+import { listaExamenes } from '@/components/clinical/dental/examenesPerio'
 
 /* Claims (epic CON-4056): datos mock y reglas del flujo. Ver design-reference/figma/modulos/claims.md. */
 
@@ -382,9 +383,11 @@ export const RADIOGRAFIAS = [
   { id: 'X2', fecha: '2025-03-31', nombre: 'Bitewings – four images', imagenes: [{ id: 'X2a', nombre: 'BW right posterior', mb: 0.9 }, { id: 'X2b', nombre: 'BW left posterior', mb: 0.9 }, { id: 'X2c', nombre: 'BW right anterior', mb: 0.8 }, { id: 'X2d', nombre: 'BW left anterior', mb: 0.8 }] },
   { id: 'X3', fecha: '2025-02-10', nombre: 'Panoramic', imagenes: [{ id: 'X3a', nombre: 'Panoramic image', mb: 3.4 }] },
 ]
-export const PERIOS = [{ id: 'PE1', fecha: '2025-04-03', mb: 0.6, provider: 'Dr. Salgado' }, { id: 'PE2', fecha: '2025-01-15', mb: 0.5, provider: 'Dr. Elena Martinez' }]
+/* Los exámenes periodontales son los de Clinical Mode (examenesPerio): el claim adjunta uno de ésos. */
+const isoDe = (f: string) => `${f.slice(6, 10)}-${f.slice(0, 2)}-${f.slice(3, 5)}`
+export const perios = () => listaExamenes().map((e) => ({ id: e.id, rotulo: e.fecha, fecha: isoDe(e.fecha), mb: 0.6, provider: '' }))
 export function infoAdjunto(a: Adjunto) {
-  if (a.tipo === 'perio') { const p = PERIOS.find((x) => x.id === a.id)!; return { nombre: 'Periodontal exam', fecha: p.fecha, mb: p.mb, provider: p.provider } }
+  if (a.tipo === 'perio') { const p = perios().find((x) => x.id === a.id) ?? { fecha: '', mb: 0.6, provider: '' }; return { nombre: 'Periodontal exam', fecha: p.fecha, mb: p.mb, provider: p.provider } }
   for (const x of RADIOGRAFIAS) { const i = x.imagenes.find((y) => y.id === a.id); if (i) return { nombre: `${x.nombre} – ${i.nombre}`, fecha: x.fecha, mb: i.mb, provider: '' } }
   return { nombre: a.id, fecha: '', mb: 0, provider: '' }
 }

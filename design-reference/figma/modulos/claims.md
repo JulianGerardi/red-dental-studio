@@ -127,3 +127,10 @@ Código: `pages/BillingClaims.tsx`; `PestanasBilling` en `components/claims/piez
    `FileText` se confundía con Documents).
 9. **Datos de prueba**: los claims de otros pacientes usan pacientes de la app (Marco Rivera, Sofia Chen…). Abril tiene
    once (se ve la paginación); Bayside Dental, dos, en sólo lectura (sin tacho); Riverside Care no entra.
+
+## Create claim y adjuntos (2026-12-19)
+
+1. **Motivo de no elegible** («Included in a draft claim.», cobertura vencida): rojo con ícono de alerta (`text-dash-bad-fg`, como `Alert` danger); antes era gris tenue y no se leía.
+2. **Lista de procedimientos larga**: se queda como scroll (no paginar: se eligen procedimientos de fechas distintas y la paginación esconde lo ya tildado). Buscador `SearchInput` (código, descripción, provider, seguro), scroll adentro de la caja con el encabezado fijo y el contador «N selected» que ya existía.
+3. **Add radiographic exam**: cada imagen con su miniatura (`Placa`, la de Clinical Mode).
+4. **Add periodontal exam**: lista los exámenes reales de Clinical Mode (`examenesPerio`) y debajo muestra el chart periodontal real del examen elegido, en chico y sin interacción. La librería es una sola instancia, por eso la vista previa es una y cambia con la selección (elegir en el drawer deja ese examen como el elegido en Clinical Mode).
