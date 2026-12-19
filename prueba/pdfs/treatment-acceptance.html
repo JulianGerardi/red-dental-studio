@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dental Treatment Plan & Informed Consent — {{patient_name}}</title>
+<title>Treatment plan &amp; consent — {{patient_name}}</title>
 <style>
-@page { size: A4; margin: 18mm 18mm 20mm;
+@page { size: Letter; margin: 18mm 18mm 20mm;
   @bottom-left { content: "{{{practice_name}}} · Informed consent for dental treatment · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
@@ -111,7 +111,7 @@ h2 + h3 { margin-top: 2pt; }
 @media screen {
   body { background: #f4f4f5; padding: 24px; }
   .hoja + .hoja { margin-top: 24px; }
-  .hoja { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
+  .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
 </style>
@@ -178,7 +178,7 @@ h2 + h3 { margin-top: 2pt; }
 <div class="cierre">
 <section>
 <h2>Provider attestation</h2>
-<p class="texto">I, {{provider_name}}, hereby attest that:</p><ul class="lista"><li>Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Patient education materials were reviewed and provided.</li><li>Discussion occurred in understandable language/terms.</li><li>Patient demonstrated understanding and appears capacity to consent.</li><li>Financial policies were explained.</li><li>No guarantees of outcomes were made.</li><li>This plan reflects the current standard of care.</li></ul>
+<p class="texto">I, {{provider_name}}, hereby attest that:</p><ul class="lista"><li>Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Patient education materials were reviewed and provided.</li><li>Discussion occurred in understandable language/terms.</li><li>Patient demonstrated understanding and appears to have capacity to consent.</li><li>Financial policies were explained.</li><li>No guarantees of outcomes were made.</li><li>This plan reflects the current standard of care.</li></ul>
 </section>
 <div class="firmas"><div class="firma">
 <div class="trazo">{{#patient_signed_date}}{{#patient_signature_image}}<img src="{{patient_signature_image}}" alt="Signature of {{patient_name}}">{{/patient_signature_image}}{{^patient_signature_image}}<span class="escrita">{{patient_name}}</span>{{/patient_signature_image}}{{/patient_signed_date}}{{^patient_signed_date}}<span class="pendiente">Pending signature</span>{{/patient_signed_date}}</div>
