@@ -22,9 +22,19 @@ referencia (Florida Dental Care) y pidió un escenario con toda la información.
   aceptación); *appears to have capacity to consent*; *development of complications*.
 - **Ejemplos coherentes:** clonazepam 0.5 mg, 1 tablet (antes "500 mg, 1.0 applications, buccal tablet"); en el consentimiento
   de procedimiento la firma es posterior al envío y anterior a la cita (antes firmaba el 25/11 para una cita del 15/10).
-- **Pendiente (con la nota de referencia de Abril):** tablas de *Tooth Mobility* y *Furcation Involvement*, *Status* del
-  referral, signos vitales fuera de rango marcados, pie con ID/fecha/HIPAA, NPI/licencia/DEA y bloque de firmas con testigo.
-  Esperan el escenario completo y el ok de Julián.
+- **Escenario completo de la nota clínica** (camino A: armado en nuestra plantilla a partir del PDF real de Abril; no se
+  cargó en red.dev: hace falta un encuentro abierto y no pude agendar el turno). Todas las secciones prendidas y con datos
+  coherentes entre sí (#19: caries, radiolucidez, movilidad, plan de tratamiento, corona en el laboratorio, anestesia sin
+  lidocaína por la alergia): 5 páginas Letter.
+  - **Tablas** en Dental Assessment (Finding, Area, Notes) y Radiographic (Finding, Area, Details, Notes), como el sistema.
+  - **Periodontal:** *Tooth Mobility (Grades I-III)* y *Furcation Involvement* (diente/superficie y grado), antes de los
+    sondajes. Variables nuevas: `has_mobility`, `mobility` (tooth, grade), `has_furcation`, `furcation` (tooth, surface,
+    grade). Grado como "Grade I/II/III"; el sistema imprime "1.0" (a validar con Abril).
+  - **Signos vitales:** la fila fuera de rango lleva "(Out of range)" en rojo (`out_of_range` en `vitals`, token
+    `field-error`); se va `out_of_range_values`.
+  - **Referral:** "Referral to … (especialidad)", *Referral notes* y **Status** (`status`).
+- **Pendiente (con la nota de referencia de Abril):** pie con ID/fecha/HIPAA, NPI/licencia/DEA, bloque de firmas con
+  testigo, separar *Provider contact* de *Patient contact*, y compararlo con lo que genere red.dev para el mismo caso. Esperan el ok de Julián.
 
 ## 2026-11-25 · Primera versión (CON-4115, CON-2220, CON-2287, CON-2923)
 

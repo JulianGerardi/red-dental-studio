@@ -7,6 +7,9 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ### PDFs: US Letter y formato de EE. UU.
 - Los 10 PDF de `public/pdfs/` pasan de A4 a **US Letter** (`@page { size: Letter }`); regenerar con `node scripts/pdfs-exportar.mjs --todos`.
+- **Nota clínica, escenario completo** (todas las secciones en el ejemplo): tablas en Dental Assessment y Radiographic;
+  Tooth Mobility y Furcation Involvement en el periodontal (`has_mobility`, `mobility`, `has_furcation`, `furcation`);
+  `out_of_range` por fila de signos vitales en lugar de `out_of_range_values`; el Referral suma `status`.
 - Ejemplos con dirección, teléfono y firmas en formato EE. UU.; el rechazo de tratamiento ya no repite el título de la
   aceptación. No cambian variables.
 

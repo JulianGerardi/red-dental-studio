@@ -16,6 +16,7 @@ export const COLOR = {
   caja: '#f4f4f5', // surface-muted
   diente: '#6390f0', // diente elegido del diagrama de arcadas
   franja: '#e8eef8', // brand-tint
+  error: '#dc2626', // field-error
 } as const
 
 const FUENTE = "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
@@ -201,6 +202,7 @@ h2 { margin: 0 0 5pt; font-size: 10.5pt; font-weight: 700; color: ${COLOR.marca}
 .importes dl div:last-child dt { color: ${COLOR.tinta}; }
 .importes .nota { max-width: 62mm; text-align: right; }
 .bloque { margin-bottom: 8pt; break-inside: avoid; }
+.fuera { font-weight: 700; color: ${COLOR.error}; }
 .bloque-titulo { margin: 0 0 1pt; font-weight: 600; color: ${COLOR.tinta}; }
 .lista b, .bloque b { font-weight: 600; color: ${COLOR.tinta}; }
 .hash { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 6.5pt; overflow-wrap: anywhere; }
