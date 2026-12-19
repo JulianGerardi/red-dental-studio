@@ -136,7 +136,7 @@ export function DateNav({ value, onChange, periodo = 'day', hoy = new Date(), ma
             type="button"
             className={cn(BOTON, 'min-w-0 gap-2 border-l px-3 font-medium whitespace-nowrap data-[state=open]:bg-surface-subtle sm:min-w-[184px]', fullWidth && 'flex-1', enHoy ? 'border-white/30 data-[state=open]:bg-dash-blue-hover' : 'border-line')}
           >
-            <Calendar aria-hidden className={cn('size-4 shrink-0', enHoy ? 'text-white' : 'text-dash-blue')} />
+            <Calendar aria-hidden className="size-4 shrink-0" />
             <span className={cn('truncate', fullWidth && 'flex-1 text-left')}>{conRango ? etiquetaRango(value!, fin!) : value ? etiquetaPeriodo(value, periodo) : vacio ?? 'All dates'}</span>
             <ChevronDown aria-hidden className={cn('size-3.5 shrink-0 transition-transform', enHoy ? 'text-white' : 'text-ink-muted', abierto && 'rotate-180')} />
           </button>

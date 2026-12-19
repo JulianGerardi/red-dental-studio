@@ -3,6 +3,15 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-19
+
+### El calendario del campo de fecha deja el azul ([#407](https://github.com/JulianGerardi/red-dental-studio/pull/407))
+- **Qué cambia:** el ícono de calendario de los campos de fecha (Birthdate y los demás) va en el gris del ícono de los
+  otros campos; el del selector de fecha de las barras (Dashboard, Scheduling, Notifications, Claims, Patient summary)
+  toma el color de sus flechas. En "hoy" sigue blanco.
+- **Para el dev:** `PartesFecha` (`ui/date-picker.tsx`) pasa de `text-dash-blue` a `text-ink-faint`; el `Calendar` de
+  `ui/date-nav.tsx` hereda el color del botón. Detalle en `dashboard.md`, 2026-12-19.
+
 ## 2026-12-16
 
 ### Mails: *Appointment confirmed* con la pastilla Booked en azul ([#406](https://github.com/JulianGerardi/red-dental-studio/pull/406))
