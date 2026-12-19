@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BNaMpP4w.js";e();
