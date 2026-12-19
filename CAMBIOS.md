@@ -3,6 +3,13 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-19
+
+### PDFs: US Letter y formato de EE. UU.
+- Los 10 PDF de `public/pdfs/` pasan de A4 a **US Letter** (`@page { size: Letter }`); regenerar con `node scripts/pdfs-exportar.mjs --todos`.
+- Ejemplos con dirección, teléfono y firmas en formato EE. UU.; el rechazo de tratamiento ya no repite el título de la
+  aceptación. No cambian variables.
+
 ## 2026-12-16
 
 ### Mails: *Appointment confirmed* con la pastilla Booked en azul ([#406](https://github.com/JulianGerardi/red-dental-studio/pull/406))

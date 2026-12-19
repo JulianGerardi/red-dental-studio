@@ -1,4 +1,4 @@
-/* Marco único de los PDFs: una hoja A4 (membrete con los datos del documento a la derecha, tipo y título, secciones con el
+/* Marco único de los PDFs: una hoja US Letter (membrete con los datos del documento a la derecha, tipo y título, secciones con el
    título en azul, firmas y pie) con bloques fijos para el contenido. El backend la completa con Mustache (sólo variables,
    listas y secciones vacías/llenas) y la pasa a PDF con un motor HTML (Chromium, WeasyPrint…). Las decisiones, en
    design-reference/figma/modulos/pdfs.md. */
@@ -140,7 +140,7 @@ function firma({ rol, prefijo: p, hash }: Firma) {
 }
 
 const ESTILOS = `
-@page { size: A4; margin: 18mm 18mm 20mm;
+@page { size: Letter; margin: 18mm 18mm 20mm;
   @bottom-left { content: "{{{practice_name}}} · PIE · {{{patient_name}}}"; font: 7pt ${FUENTE}; color: ${COLOR.tenue}; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt ${FUENTE}; color: ${COLOR.tenue}; }
 }
@@ -246,7 +246,7 @@ h2 + h3 { margin-top: 2pt; }
 @media screen {
   body { background: ${COLOR.caja}; padding: 24px; }
   .hoja + .hoja { margin-top: 24px; }
-  .hoja { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
+  .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: ${COLOR.tenue}; }
 }
 `

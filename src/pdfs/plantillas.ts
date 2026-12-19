@@ -33,15 +33,15 @@ export const COMUNES: Datos = {
   practice_initials: 'RD',
   practice_name: 'Red Dental Studio',
   location_name: 'Abril',
-  location_address: 'Aroser Allee 97, 5 B, Berlin, 13407, C, AR',
-  practice_phone: '+54 312321322',
+  location_address: '120 W 57th St, Suite 8, New York, NY 10019',
+  practice_phone: '(212) 555-0187',
   practice_email: 'abril@gmail.com',
   patient_name: 'John Smith',
   patient_birth_date: 'January 28, 1999 (27 yrs)',
   patient_id: '12345432',
   patient_phone: '(555) 234-5678',
   patient_email: 'john.smith@email.com',
-  patient_address: 'Av Siempreviva 1237, 222, New York, 1232, NY, US',
+  patient_address: '742 Evergreen Terrace, Apt 222, New York, NY 10001',
   provider_name: 'Elena Martinez',
   provider_email: 'emartinez@confidentally.com',
 }
@@ -135,7 +135,7 @@ const RECHAZO = p_('I acknowledge that my provider has explained my condition, t
   + p_('I understand that for each option presented, the provider discussed in terms I understand:') + ul([
     'the purpose of the treatment;', 'the expected benefits;', 'the risks and possible complications;', 'the likely limitations of the treatment;',
     'the expected consequences of delaying or declining treatment; and',
-    'the possible development complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.',
+    'the possible development of complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.',
   ])
   + p_('I further acknowledge that I had the opportunity to ask questions and that my questions were answered to my satisfaction. At this time, I voluntarily choose to decline this treatment plan.')
   + p_('I understand that by declining one or more of the treatment options offered, I may increase the risk of pain, infection, progression of disease, worsening of my condition, loss of function, need for more extensive future treatment, treatment failure, and other complications, which may be serious or irreversible depending on my condition. Future needs may be more extensive, complex, or costly treatment.')
@@ -147,7 +147,7 @@ const ATESTACION: Seccion = { titulo: 'Provider attestation', bloques: [{ tipo: 
   'Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.',
   'The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.',
   'Patient education materials were reviewed and provided.', 'Discussion occurred in understandable language/terms.',
-  'Patient demonstrated understanding and appears capacity to consent.', 'Financial policies were explained.',
+  'Patient demonstrated understanding and appears to have capacity to consent.', 'Financial policies were explained.',
   'No guarantees of outcomes were made.', 'This plan reflects the current standard of care.',
 ]) }] }
 const NOTA_ESTIMADO = 'Insurance estimates are NOT guarantees of payment. Patient responsible for all balances.'
@@ -195,7 +195,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     jira: acepta ? ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'] : ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
     hoja: {
       tipo: 'Treatment plan & consent',
-      titulo: 'Dental Treatment Plan & Informed Consent',
+      titulo: acepta ? 'Dental Treatment Plan & Informed Consent' : 'Dental Treatment Plan & Informed Refusal',
       aviso: '<p class="aviso">This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent.</p>',
       encabezado: { nombre: '{{provider_name}}', datos: [['Patient', '{{patient_name}}'], ['Date of birth', '{{patient_birth_date}}'], ['Treatment plan', '{{case_name}}'], ['Plan date', '{{plan_date}}'], ['Plan type', '{{plan_type}}'], ['Consent sent', '{{sent_date}}']] },
       secciones: [
@@ -368,7 +368,7 @@ export const PDFS: Pdf[] = [
       has_procedures: false, procedures: [{ code: 'D2140', description: 'Amalgam – one surface, primary or permanent', location: '#32', status: 'completed' }],
       has_workflows: false, workflows: [{ workflow_name: 'Local anesthesia', narrative: 'Infiltration with 1.7 ml of 2% lidocaine.' }],
       has_prescriptions: true,
-      prescriptions: [{ documents_sent: 'No', indications: '', medications: [{ drug: 'Clonazepam', strength: '500 mg', dose: '1.0 applications', frequency: 'as needed', duration: '7 days', dosage_form: 'buccal tablet' }] }],
+      prescriptions: [{ documents_sent: 'No', indications: '', medications: [{ drug: 'Clonazepam', strength: '0.5 mg', dose: '1 tablet', frequency: 'as needed', duration: '7 days', dosage_form: 'tablet' }] }],
       has_lab_orders: true,
       lab_orders: [{ laboratory: 'Olivos Laboratory', work_requested: 'Amalgam restoration model.', case: 'Restorative plan', special_instructions: 'Send the try-in before final polishing.', documents_sent: 'No', expected_return: '2026-09-30', lab_treatments: [{ description: 'Amalgam – one surface, primary or permanent', tooth: '32' }] }],
       has_referrals: false, referrals: [{ referral: 'Dr. Mark Bennett', specialties: 'Endodontics', notes: 'Please evaluate #19.', documents_sent: 'No', referral_procedures: [{ description: 'Endodontic therapy, molar tooth', tooth: '19' }] }],
@@ -507,7 +507,7 @@ export const PDFS: Pdf[] = [
     ejemplo: {
       lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0',
       expiration_date: 'December 9, 2026',
-      lab_name: 'Olivos Laboratory', lab_phone: '+1 212 5550142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, 3, New York, 10022, NY, US',
+      lab_name: 'Olivos Laboratory', lab_phone: '(212) 555-0142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, Suite 3, New York, NY 10022',
       work_request: 'Zirconia bridge, three units, shade B1.',
       dentition: 'Permanent',
       has_teeth: true,
@@ -685,7 +685,7 @@ export const PDFS: Pdf[] = [
       clinical_findings: 'Extensive decay affecting tooth structure and surrounding tissue.',
       nature_of_procedure: 'Removal of the tooth under local anesthesia. The socket is cleaned and, if needed, closed with stitches.',
       risks: [{ text: 'Pain, swelling and bruising for a few days.' }, { text: 'Bleeding after the procedure.' }, { text: 'Dry socket.' }, { text: 'Numbness of the lip, chin or tongue, usually temporary.' }],
-      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
+      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER, patient_signed_date: 'September 24, 2026', provider_signed_date: 'September 24, 2026',
     },
   },
   consentimientoCaso('acceptance'),

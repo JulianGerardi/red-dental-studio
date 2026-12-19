@@ -52,7 +52,7 @@ if (check) {
 } else {
   mkdirSync(DESTINO, { recursive: true })
   for (const [n, c] of viejos) writeFileSync(join(DESTINO, n), c)
-  /* Los PDF de ejemplo: sólo los que cambiaron o faltan (con --todos, todos). Chromium usa @page para el tamaño A4,
+  /* Los PDF de ejemplo: sólo los que cambiaron o faltan (con --todos, todos). Chromium usa @page para el tamaño Letter,
      los márgenes y el pie con el número de página. */
   const forzar = process.argv.includes('--todos')
   const rehacer = PDFS.filter((p) => forzar || !existsSync(join(DESTINO, `${p.id}.pdf`)) || viejos.some(([n]) => n === `${p.id}.html`))

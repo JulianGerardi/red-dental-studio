@@ -10,6 +10,22 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-19 · US Letter y correcciones de formato (pedido de Abril)
+
+Abril: en EE. UU. el estándar es US Letter (8,5 × 11 in), no A4. Además pasó una nota clínica real del sistema como
+referencia (Florida Dental Care) y pidió un escenario con toda la información.
+
+- **Los 10 PDF pasan a US Letter** (`@page { size: Letter }`, 612 × 792 pt); la vista previa en pantalla también (8,5 × 11 in).
+- **Datos de ejemplo en formato EE. UU.:** dirección de la clínica y del laboratorio (calle y suite, ciudad, estado de dos
+  letras y ZIP), teléfonos (212) 555-0187, paciente con calle y apartamento.
+- **Textos:** el rechazo de tratamiento se titula *Dental Treatment Plan & Informed Refusal* (antes repetía el título de la
+  aceptación); *appears to have capacity to consent*; *development of complications*.
+- **Ejemplos coherentes:** clonazepam 0.5 mg, 1 tablet (antes "500 mg, 1.0 applications, buccal tablet"); en el consentimiento
+  de procedimiento la firma es posterior al envío y anterior a la cita (antes firmaba el 25/11 para una cita del 15/10).
+- **Pendiente (con la nota de referencia de Abril):** tablas de *Tooth Mobility* y *Furcation Involvement*, *Status* del
+  referral, signos vitales fuera de rango marcados, pie con ID/fecha/HIPAA, NPI/licencia/DEA y bloque de firmas con testigo.
+  Esperan el escenario completo y el ok de Julián.
+
 ## 2026-11-25 · Primera versión (CON-4115, CON-2220, CON-2287, CON-2923)
 
 Pedido de Julián: "como hicimos con los mails, lo mismo pero con todos los PDF". Mismo formato que `/emails/`: una
