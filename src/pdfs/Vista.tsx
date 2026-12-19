@@ -17,8 +17,8 @@ import { CATEGORIAS, PDFS, ejemploDe, htmlDe, llevaFirmas, sinFirmas, type Pdf }
 const ASSETS = new URL(`${import.meta.env.BASE_URL}pdfs`, window.location.origin).href
 const LOGO = `${import.meta.env.BASE_URL}logo-confidentally-negro.png`
 const JIRA = 'https://confidetally.atlassian.net/browse/'
-/* Ancho de la hoja en pantalla: 210 mm más el margen gris de la plantilla (24 px por lado). */
-const ANCHO_HOJA = 842
+/* Ancho de la hoja en pantalla: 8,5 in (816 px) más el margen gris de la plantilla (24 px por lado). */
+const ANCHO_HOJA = 864
 
 type Modo = 'sample' | 'variables' | 'pdf'
 type Estado = 'signed' | 'pending'

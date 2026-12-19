@@ -10,6 +10,32 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-19 · US Letter y correcciones de formato (pedido de Abril)
+
+Abril: en EE. UU. el estándar es US Letter (8,5 × 11 in), no A4. Además pasó una nota clínica real del sistema como
+referencia (Florida Dental Care) y pidió un escenario con toda la información.
+
+- **Los 10 PDF pasan a US Letter** (`@page { size: Letter }`, 612 × 792 pt); la vista previa en pantalla también (8,5 × 11 in).
+- **Datos de ejemplo en formato EE. UU.:** dirección de la clínica y del laboratorio (calle y suite, ciudad, estado de dos
+  letras y ZIP), teléfonos (212) 555-0187, paciente con calle y apartamento.
+- **Textos:** el rechazo de tratamiento se titula *Dental Treatment Plan & Informed Refusal* (antes repetía el título de la
+  aceptación); *appears to have capacity to consent*; *development of complications*.
+- **Ejemplos coherentes:** clonazepam 0.5 mg, 1 tablet (antes "500 mg, 1.0 applications, buccal tablet"); en el consentimiento
+  de procedimiento la firma es posterior al envío y anterior a la cita (antes firmaba el 25/11 para una cita del 15/10).
+- **Escenario completo de la nota clínica** (camino A: armado en nuestra plantilla a partir del PDF real de Abril; no se
+  cargó en red.dev: hace falta un encuentro abierto y no pude agendar el turno). Todas las secciones prendidas y con datos
+  coherentes entre sí (#19: caries, radiolucidez, movilidad, plan de tratamiento, corona en el laboratorio, anestesia sin
+  lidocaína por la alergia): 5 páginas Letter.
+  - **Tablas** en Dental Assessment (Finding, Area, Notes) y Radiographic (Finding, Area, Details, Notes), como el sistema.
+  - **Periodontal:** *Tooth Mobility (Grades I-III)* y *Furcation Involvement* (diente/superficie y grado), antes de los
+    sondajes. Variables nuevas: `has_mobility`, `mobility` (tooth, grade), `has_furcation`, `furcation` (tooth, surface,
+    grade). Grado como "Grade I/II/III"; el sistema imprime "1.0" (a validar con Abril).
+  - **Signos vitales:** la fila fuera de rango lleva "(Out of range)" en rojo (`out_of_range` en `vitals`, token
+    `field-error`); se va `out_of_range_values`.
+  - **Referral:** "Referral to … (especialidad)", *Referral notes* y **Status** (`status`).
+- **Pendiente (con la nota de referencia de Abril):** pie con ID/fecha/HIPAA, NPI/licencia/DEA, bloque de firmas con
+  testigo, separar *Provider contact* de *Patient contact*, y compararlo con lo que genere red.dev para el mismo caso. Esperan el ok de Julián.
+
 ## 2026-11-25 · Primera versión (CON-4115, CON-2220, CON-2287, CON-2923)
 
 Pedido de Julián: "como hicimos con los mails, lo mismo pero con todos los PDF". Mismo formato que `/emails/`: una

@@ -33,15 +33,15 @@ export const COMUNES: Datos = {
   practice_initials: 'RD',
   practice_name: 'Red Dental Studio',
   location_name: 'Abril',
-  location_address: 'Aroser Allee 97, 5 B, Berlin, 13407, C, AR',
-  practice_phone: '+54 312321322',
+  location_address: '120 W 57th St, Suite 8, New York, NY 10019',
+  practice_phone: '(212) 555-0187',
   practice_email: 'abril@gmail.com',
   patient_name: 'John Smith',
   patient_birth_date: 'January 28, 1999 (27 yrs)',
   patient_id: '12345432',
   patient_phone: '(555) 234-5678',
   patient_email: 'john.smith@email.com',
-  patient_address: 'Av Siempreviva 1237, 222, New York, 1232, NY, US',
+  patient_address: '742 Evergreen Terrace, Apt 222, New York, NY 10001',
   provider_name: 'Elena Martinez',
   provider_email: 'emartinez@confidentally.com',
 }
@@ -78,7 +78,6 @@ const IMPORTES: Bloque = {
 }
 
 /* La nota clínica es texto (CON-2975): un finding de examen es "{finding} on #{tooth}/{surface} or location [details: (…)].({note})". */
-const FINDING = '<li>{{finding}} on {{location}}{{#details}} [details: ({{details}})]{{/details}}.{{#note}} ({{note}}){{/note}}</li>'
 
 /* Documents Uploaded, como el PDF de red.dev (archivo y peso) más el anexo donde va cada uno: los adjuntos siguen al
    documento, cada uno en su hoja (`Hoja.anexos`; Julián, 2026-11-27). */
@@ -135,7 +134,7 @@ const RECHAZO = p_('I acknowledge that my provider has explained my condition, t
   + p_('I understand that for each option presented, the provider discussed in terms I understand:') + ul([
     'the purpose of the treatment;', 'the expected benefits;', 'the risks and possible complications;', 'the likely limitations of the treatment;',
     'the expected consequences of delaying or declining treatment; and',
-    'the possible development complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.',
+    'the possible development of complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.',
   ])
   + p_('I further acknowledge that I had the opportunity to ask questions and that my questions were answered to my satisfaction. At this time, I voluntarily choose to decline this treatment plan.')
   + p_('I understand that by declining one or more of the treatment options offered, I may increase the risk of pain, infection, progression of disease, worsening of my condition, loss of function, need for more extensive future treatment, treatment failure, and other complications, which may be serious or irreversible depending on my condition. Future needs may be more extensive, complex, or costly treatment.')
@@ -147,7 +146,7 @@ const ATESTACION: Seccion = { titulo: 'Provider attestation', bloques: [{ tipo: 
   'Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.',
   'The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.',
   'Patient education materials were reviewed and provided.', 'Discussion occurred in understandable language/terms.',
-  'Patient demonstrated understanding and appears capacity to consent.', 'Financial policies were explained.',
+  'Patient demonstrated understanding and appears to have capacity to consent.', 'Financial policies were explained.',
   'No guarantees of outcomes were made.', 'This plan reflects the current standard of care.',
 ]) }] }
 const NOTA_ESTIMADO = 'Insurance estimates are NOT guarantees of payment. Patient responsible for all balances.'
@@ -195,7 +194,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     jira: acepta ? ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'] : ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
     hoja: {
       tipo: 'Treatment plan & consent',
-      titulo: 'Dental Treatment Plan & Informed Consent',
+      titulo: acepta ? 'Dental Treatment Plan & Informed Consent' : 'Dental Treatment Plan & Informed Refusal',
       aviso: '<p class="aviso">This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent.</p>',
       encabezado: { nombre: '{{provider_name}}', datos: [['Patient', '{{patient_name}}'], ['Date of birth', '{{patient_birth_date}}'], ['Treatment plan', '{{case_name}}'], ['Plan date', '{{plan_date}}'], ['Plan type', '{{plan_type}}'], ['Consent sent', '{{sent_date}}']] },
       secciones: [
@@ -246,6 +245,7 @@ export const PDFS: Pdf[] = [
       'Addenda (CON-2730), after the signature',
     ],
     cambios: [
+      ['2026-12-19', 'US Letter. Tables for Dental Assessment (Finding, Area, Notes) and Radiographic (Finding, Area, Details, Notes); Tooth Mobility and Furcation Involvement in the periodontal exam (new: has_mobility, mobility, has_furcation, furcation); out-of-range vitals marked per row (new: out_of_range in vitals; removed: out_of_range_values); Referral shows Status and reads “Referral to …” (new: status). The example now has every section on'],
       ['2026-11-28', 'Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Complete note from the reconstruction spec: Vital Signs, Medical History, Exams, Consent Summary, Operative Report, Workflows, orders and addenda after the signature; strict omission (a section without activity does not print)'],
@@ -273,8 +273,8 @@ export const PDFS: Pdf[] = [
 <table class="tabla"><thead><tr><th style="width:30%">System</th><th style="width:35%">Negative</th><th>Positive</th></tr></thead><tbody>{{#ros}}<tr><td>{{system}}</td><td>{{negative}}</td><td>{{positive}}</td></tr>{{/ros}}</tbody></table>{{/has_ros}}
 {{#has_vitals}}<h3>Vital Signs</h3>
 <p>Patient vitals were taken:</p>
-<table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody>{{#vitals}}<tr><td>{{measurement}}</td><td>{{value}}</td></tr>{{/vitals}}</tbody></table>
-{{#out_of_range_values}}<p><b>Out of range values:</b> {{out_of_range_values}}.</p>{{/out_of_range_values}}{{#vitals_notes}}<p><b>Notes:</b> {{vitals_notes}}</p>{{/vitals_notes}}{{/has_vitals}}
+<table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody>{{#vitals}}<tr><td>{{measurement}}</td><td>{{value}}{{#out_of_range}} <span class="fuera">(Out of range)</span>{{/out_of_range}}</td></tr>{{/vitals}}</tbody></table>
+{{#vitals_notes}}<p><b>Notes:</b> {{vitals_notes}}</p>{{/vitals_notes}}{{/has_vitals}}
 {{#has_physical}}<h3>Physical Examination</h3>
 <p>A physical examination was performed to assess the patient’s overall health status.</p>
 {{#physical}}<p class="rotulo">{{area}}:</p><p>{{#positive}}Positive for <b>{{term}}</b>{{/positive}}{{^positive}}Negative for {{term}}{{/positive}}{{#note}} ({{note}}){{/note}}.</p>{{/physical}}{{/has_physical}}
@@ -286,9 +286,11 @@ export const PDFS: Pdf[] = [
 <p>The intraoral examination identified:</p>
 <ul class="lista">{{#intraoral_findings}}<li>{{finding}} on <b>{{location}}</b>{{#details}} ({{details}}){{/details}}.</li>{{/intraoral_findings}}</ul>
 <p>All other intraoral structures appeared normal.</p>{{/has_intraoral}}
-{{#dental_assessment}}<div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p>{{#dental_assessment_no_findings}}<p>The dental assessment showed no significant findings; dentition appears healthy.</p>{{/dental_assessment_no_findings}}<ul class="lista">{{#dental_assessment_findings}}${FINDING}{{/dental_assessment_findings}}</ul>{{#dental_assessment_reviewed}}<p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.{{#dental_assessment_review_note}} Note: {{dental_assessment_review_note}}{{/dental_assessment_review_note}}</p>{{/dental_assessment_reviewed}}</div>{{/dental_assessment}}
-{{#radiographic_exams}}<div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p>{{#no_findings}}<p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p>{{/no_findings}}{{#has_findings}}<p>The radiographic examination revealed:</p><ul class="lista">{{#findings}}${FINDING}{{/findings}}</ul>{{/has_findings}}{{#reviewed}}<p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.{{#review_note}} Note: {{review_note}}{{/review_note}}</p>{{/reviewed}}</div>{{/radiographic_exams}}
+{{#dental_assessment}}<div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p>{{#dental_assessment_no_findings}}<p>The dental assessment showed no significant findings; dentition appears healthy.</p>{{/dental_assessment_no_findings}}{{^dental_assessment_no_findings}}<table class="tabla"><thead><tr><th style="width:34%">Finding</th><th style="width:26%">Area</th><th>Notes</th></tr></thead><tbody>{{#dental_assessment_findings}}<tr><td>{{finding}}</td><td>{{location}}</td><td>{{#note}}{{note}}{{/note}}{{^note}}-{{/note}}</td></tr>{{/dental_assessment_findings}}</tbody></table>{{/dental_assessment_no_findings}}{{#dental_assessment_reviewed}}<p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.{{#dental_assessment_review_note}} Note: {{dental_assessment_review_note}}{{/dental_assessment_review_note}}</p>{{/dental_assessment_reviewed}}</div>{{/dental_assessment}}
+{{#radiographic_exams}}<div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p>{{#no_findings}}<p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p>{{/no_findings}}{{#has_findings}}<p>The radiographic examination revealed:</p><table class="tabla"><thead><tr><th style="width:30%">Finding</th><th style="width:20%">Area</th><th style="width:25%">Details</th><th>Notes</th></tr></thead><tbody>{{#findings}}<tr><td>{{finding}}</td><td>{{location}}</td><td>{{#details}}{{details}}{{/details}}{{^details}}—{{/details}}</td><td>{{#note}}{{note}}{{/note}}{{^note}}—{{/note}}</td></tr>{{/findings}}</tbody></table>{{/has_findings}}{{#reviewed}}<p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.{{#review_note}} Note: {{review_note}}{{/review_note}}</p>{{/reviewed}}</div>{{/radiographic_exams}}
 {{#periodontal_exams}}<div class="bloque"><p class="bloque-titulo">Periodontal Examination ({{exam_date}}):</p>{{#reviewed}}<p>Periodontal chart reviewed: no changes since prior charting; status stable.</p>{{/reviewed}}{{#new_charting}}<p>A new periodontal charting was performed, with the following clinically significant findings documented individually for each tooth and respective surfaces.</p>
+{{#has_mobility}}<p class="rotulo">Tooth Mobility (Grades I-III)</p><table class="tabla"><thead><tr><th style="width:50%">Tooth</th><th>Grade</th></tr></thead><tbody>{{#mobility}}<tr><td>#{{tooth}}</td><td>{{grade}}</td></tr>{{/mobility}}</tbody></table>{{/has_mobility}}
+{{#has_furcation}}<p class="rotulo">Furcation Involvement</p><table class="tabla"><thead><tr><th style="width:50%">Tooth / Surface</th><th>Grade</th></tr></thead><tbody>{{#furcation}}<tr><td>#{{tooth}} {{surface}}</td><td>{{grade}}</td></tr>{{/furcation}}</tbody></table>{{/has_furcation}}
 {{#has_probing_depths}}<p class="rotulo">Probing Depths (≥ 4 mm)</p><ul class="lista">{{#probing_depths}}<li>#{{tooth}} {{surface}}: +{{value}} mm.</li>{{/probing_depths}}</ul>{{/has_probing_depths}}
 {{#has_gingival_margin}}<p class="rotulo">Gingival Margin Levels (including +1 mm recession and overgrowth)</p>{{#has_recession}}<p>Recession (+1 mm or greater):</p><ul class="lista">{{#recession}}<li>#{{tooth}} {{surface}}: +{{value}} mm.</li>{{/recession}}</ul>{{/has_recession}}{{#has_overgrowth}}<p>Overgrowth (negative values):</p><ul class="lista">{{#overgrowth}}<li>#{{tooth}} {{surface}}: -{{value}} mm.</li>{{/overgrowth}}</ul>{{/has_overgrowth}}{{/has_gingival_margin}}
 {{#has_bleeding}}<p class="rotulo">Bleeding on probing</p><ul class="lista">{{#bleeding}}<li>#{{tooth}} {{surface}}.</li>{{/bleeding}}</ul>{{/has_bleeding}}
@@ -309,7 +311,7 @@ export const PDFS: Pdf[] = [
         { titulo: 'Prescription', si: 'has_prescriptions', bloques: [{ tipo: 'libre', html: `<p>The following medication(s) was prescribed to the patient:</p>
 {{#prescriptions}}<div class="tarjeta">{{#medications}}<div class="bloque"><p><b>{{drug}}</b> {{strength}}.</p><p>Take {{dose}} {{frequency}} for {{duration}}.</p><p>Dosage form: {{dosage_form}}.</p></div>{{/medications}}{{#indications}}<p>Indications: {{indications}}</p>{{/indications}}<p>Documents sent: {{documents_sent}}</p></div>{{/prescriptions}}` }] },
         { titulo: 'Lab Order', si: 'has_lab_orders', bloques: [{ tipo: 'libre', html: `{{#lab_orders}}<div class="tarjeta"><p>Lab order sent to {{laboratory}}.</p><p>Lab work requested: {{work_requested}}</p>{{#case}}<p><b>Case:</b> {{case}}</p>{{/case}}<ul class="lista">{{#lab_treatments}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/lab_treatments}}</ul>{{#special_instructions}}<p>Special instructions: {{special_instructions}}</p>{{/special_instructions}}<p>Documents sent: {{documents_sent}}</p><p>Expected return: {{expected_return}}</p></div>{{/lab_orders}}` }] },
-        { titulo: 'Referral', si: 'has_referrals', bloques: [{ tipo: 'libre', html: `{{#referrals}}<div class="tarjeta"><p>Referral sent to {{referral}}{{#specialties}} ({{specialties}}){{/specialties}}.</p><ul class="lista">{{#referral_procedures}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/referral_procedures}}</ul>{{#notes}}<p>Notes: {{notes}}</p>{{/notes}}<p>Documents sent: {{documents_sent}}</p></div>{{/referrals}}` }] },
+        { titulo: 'Referral', si: 'has_referrals', bloques: [{ tipo: 'libre', html: `{{#referrals}}<div class="tarjeta"><p>Referral to {{referral}}{{#specialties}} ({{specialties}}){{/specialties}}.</p><ul class="lista">{{#referral_procedures}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/referral_procedures}}</ul>{{#notes}}<p>Referral notes: {{notes}}</p>{{/notes}}<p>Documents sent: {{documents_sent}}</p><p>Status: {{status}}</p></div>{{/referrals}}` }] },
         { titulo: 'Additional Notes', si: 'clinical_notes_html', bloques: [{ tipo: 'html', variable: 'clinical_notes_html' }] },
       ],
       firmas: [PROVIDER],
@@ -335,15 +337,23 @@ export const PDFS: Pdf[] = [
         { allergen: 'lidocaine', start_date: '06/02/2026', notes: '', reactions: [{ category: 'Anaphylactic', symptom: 'Difficulty Breathing' }, { category: 'Anaphylactic', symptom: 'Dizziness or Fainting' }], severity: 'Moderate' },
       ],
       past_surgeries: [{ name: 'Hip replacement', date: '12/01/2025' }],
-      encounter_questionnaires: [],
-      has_history_questionnaires: false,
-      history_questionnaires: [{ name: 'Family History', completed_at: 'August 20, 2026 at 2:30 PM', narrative: 'Patient reports a family history of diabetes.' }],
+      encounter_questionnaires: [{ name: 'Chief Complaint', narrative: 'The patient reports severe pain on the lower left side for three days, worse with cold and when biting.' }],
+      has_history_questionnaires: true,
+      history_questionnaires: [
+        { name: 'Dental and Oral Health History', completed_at: 'August 20, 2026 at 2:30 PM', narrative: 'The individual reports having a regular dentist. They are not currently receiving dental treatment from another dentist or dental office.' },
+        { name: 'Family History', completed_at: 'August 20, 2026 at 2:31 PM', narrative: 'The mother is alive. The mother has diabetes. The father is not alive. The father had hypertension.' },
+        { name: 'Social History', completed_at: 'August 20, 2026 at 2:31 PM', narrative: 'The individual reports no use of tobacco or nicotine products. They report consuming alcohol 2 to 4 times per month, and on a typical drinking day they have 1 or 2 drinks. No information about drug use was provided.' },
+      ],
       has_exams: true,
       has_ros: true,
       ros: [{ system: 'General', negative: '-', positive: 'Abnormal weight gain (since the last visit)' }],
       has_vitals: true,
-      vitals: [{ measurement: 'Height', value: '68 in' }, { measurement: 'Weight', value: '187 lbs' }, { measurement: 'BMI', value: '28.4' }],
-      out_of_range_values: '', vitals_notes: '',
+      vitals: [
+        { measurement: 'Height', value: '68 in' }, { measurement: 'Weight', value: '187 lbs' }, { measurement: 'BMI', value: '28.4' },
+        { measurement: 'Blood pressure', value: '148/92 mmHg', out_of_range: true }, { measurement: 'Heart rate', value: '78 bpm' },
+        { measurement: 'Respiratory rate', value: '16 rpm' }, { measurement: 'Temperature', value: '99.1 °F' }, { measurement: 'Oxygen saturation', value: '98%' },
+      ],
+      vitals_notes: 'The patient reports pain of 7/10 on #19; blood pressure rechecked after five minutes of rest.',
       has_physical: true,
       physical: [
         { area: 'General Appearance', positive: true, term: 'generally unwell', note: 'tired, poor sleep' },
@@ -356,22 +366,33 @@ export const PDFS: Pdf[] = [
       ],
       has_intraoral: true,
       intraoral_findings: [{ finding: 'Abscess (morphologic abnormality)', location: 'Soft Palate', details: 'size: large (e.g., >2 cm)' }],
-      /* Lo que sigue viene de Jira y no estaba en las notas de red.dev que vimos: apagado en el ejemplo, con sus campos. */
-      dental_assessment: false, dental_assessment_date: '08/20/2026', dental_assessment_no_findings: false, dental_assessment_reviewed: false, dental_assessment_review_note: '',
-      dental_assessment_findings: [{ finding: 'Deep caries', location: '#19/O, D', details: 'Extent: Deep', note: '' }],
-      radiographic_exams: [], periodontal_exams: [],
-      has_treatment_plan: false, has_treatment_cases: false,
+      /* Escenario completo (Abril, 2026-12-19): todas las secciones prendidas, con datos coherentes entre sí (#19: caries, radiolucidez, movilidad, plan, laboratorio). */
+      dental_assessment: true, dental_assessment_date: '08/20/2026', dental_assessment_no_findings: false, dental_assessment_reviewed: false, dental_assessment_review_note: '',
+      dental_assessment_findings: [{ finding: 'Deep caries', location: '#19 (O, D)', details: '', note: 'Extent: deep' }, { finding: 'Erosion of teeth', location: '#11 (M, I, D)', details: '', note: '' }],
+      radiographic_exams: [{ exam_date: '08/20/2026', no_findings: false, has_findings: true, reviewed: false, review_note: '', findings: [
+        { finding: 'Periapical radiolucency', location: '#19', details: 'Distal root', note: 'Consistent with chronic apical periodontitis' },
+        { finding: 'Apical granuloma', location: '#14', details: '', note: '' },
+      ] }],
+      periodontal_exams: [{ exam_date: '08/20/2026', reviewed: false, new_charting: true,
+        has_mobility: true, mobility: [{ tooth: '2', grade: 'Grade I' }, { tooth: '19', grade: 'Grade II' }],
+        has_furcation: true, furcation: [{ tooth: '1', surface: 'mesiobuccal', grade: 'Grade II' }, { tooth: '3', surface: 'buccal', grade: 'Grade III' }, { tooth: '14', surface: 'mesiobuccal', grade: 'Grade I' }],
+        has_probing_depths: true, probing_depths: [{ tooth: '3', surface: 'DB', value: '5' }, { tooth: '19', surface: 'D', value: '6' }],
+        has_gingival_margin: true, has_recession: true, recession: [{ tooth: '5', surface: 'B', value: '2' }], has_overgrowth: false, overgrowth: [],
+        has_bleeding: true, bleeding: [{ tooth: '3', surface: 'DB' }, { tooth: '19', surface: 'D' }],
+        has_suppuration: true, suppuration: [{ tooth: '19', surface: 'D' }] }],
+      has_treatment_plan: true, has_treatment_cases: true,
       treatment_cases: [{ name: 'Restorative plan', case_type: 'Definitive / Rehabilitation', recommended: true, total: '$2,430.00', decision: 'Accepted', visits: [
         { visit_name: 'Visit 1', visit_cost: '$1,180.00', procedures: [{ code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '#19' }] },
+        { visit_name: 'Visit 2', visit_cost: '$1,250.00', procedures: [{ code: 'D2740', description: 'Crown – porcelain/ceramic', anatomic_area: '#19' }] },
       ] }],
-      consent_presented: false, has_accepted_consents: false, accepted_consents: [{ consent_name: 'Informed Consent for Dental Treatment', plan_name: 'Restorative plan' }],
-      has_procedures: false, procedures: [{ code: 'D2140', description: 'Amalgam – one surface, primary or permanent', location: '#32', status: 'completed' }],
-      has_workflows: false, workflows: [{ workflow_name: 'Local anesthesia', narrative: 'Infiltration with 1.7 ml of 2% lidocaine.' }],
+      consent_presented: true, has_accepted_consents: true, accepted_consents: [{ consent_name: 'Informed Consent for Dental Treatment', plan_name: 'Restorative plan' }],
+      has_procedures: true, procedures: [{ code: 'D0140', description: 'Limited oral evaluation – problem focused', location: '', status: 'completed' }, { code: 'D3330', description: 'Endodontic therapy, molar tooth', location: '#19', status: 'in progress' }],
+      has_workflows: true, workflows: [{ workflow_name: 'Local anesthesia', narrative: 'Inferior alveolar nerve block with 1.8 ml of 4% articaine with epinephrine 1:100,000. Lidocaine was avoided because of the reported allergy.' }],
       has_prescriptions: true,
-      prescriptions: [{ documents_sent: 'No', indications: '', medications: [{ drug: 'Clonazepam', strength: '500 mg', dose: '1.0 applications', frequency: 'as needed', duration: '7 days', dosage_form: 'buccal tablet' }] }],
+      prescriptions: [{ documents_sent: 'No', indications: '', medications: [{ drug: 'Amoxicillin', strength: '500 mg', dose: '1 capsule', frequency: 'every 8 hours', duration: '7 days', dosage_form: 'capsule' }] }],
       has_lab_orders: true,
-      lab_orders: [{ laboratory: 'Olivos Laboratory', work_requested: 'Amalgam restoration model.', case: 'Restorative plan', special_instructions: 'Send the try-in before final polishing.', documents_sent: 'No', expected_return: '2026-09-30', lab_treatments: [{ description: 'Amalgam – one surface, primary or permanent', tooth: '32' }] }],
-      has_referrals: false, referrals: [{ referral: 'Dr. Mark Bennett', specialties: 'Endodontics', notes: 'Please evaluate #19.', documents_sent: 'No', referral_procedures: [{ description: 'Endodontic therapy, molar tooth', tooth: '19' }] }],
+      lab_orders: [{ laboratory: 'Olivos Laboratory', work_requested: 'Full-contour zirconia crown, shade A2.', case: 'Restorative plan', special_instructions: 'Send the try-in before final glazing.', documents_sent: 'No', expected_return: '2026-09-09', lab_treatments: [{ description: 'Crown – porcelain/ceramic', tooth: '19' }] }],
+      has_referrals: true, referrals: [{ referral: 'Dr. Mark Bennett', specialties: 'Periodontics', notes: 'Please evaluate the furcation involvement on #1, #3 and #14.', documents_sent: 'No', status: 'requested', referral_procedures: [{ description: 'Periodontal evaluation', tooth: '' }] }],
       clinical_notes_html: '<p>Patient responsibilities were discussed including but not limited to daily care, use/misuse, regular maintenance appointments, and routine examination of underlying oral tissues.</p><p>The patient was discharged to return home in satisfactory condition.</p>',
       ...FIRMADO_PROVIDER,
       provider_signed_date: 'August 20, 2026',
@@ -507,7 +528,7 @@ export const PDFS: Pdf[] = [
     ejemplo: {
       lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0',
       expiration_date: 'December 9, 2026',
-      lab_name: 'Olivos Laboratory', lab_phone: '+1 212 5550142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, 3, New York, 10022, NY, US',
+      lab_name: 'Olivos Laboratory', lab_phone: '(212) 555-0142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, Suite 3, New York, NY 10022',
       work_request: 'Zirconia bridge, three units, shade B1.',
       dentition: 'Permanent',
       has_teeth: true,
@@ -685,7 +706,7 @@ export const PDFS: Pdf[] = [
       clinical_findings: 'Extensive decay affecting tooth structure and surrounding tissue.',
       nature_of_procedure: 'Removal of the tooth under local anesthesia. The socket is cleaned and, if needed, closed with stitches.',
       risks: [{ text: 'Pain, swelling and bruising for a few days.' }, { text: 'Bleeding after the procedure.' }, { text: 'Dry socket.' }, { text: 'Numbness of the lip, chin or tongue, usually temporary.' }],
-      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
+      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER, patient_signed_date: 'September 24, 2026', provider_signed_date: 'September 24, 2026',
     },
   },
   consentimientoCaso('acceptance'),
