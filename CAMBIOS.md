@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-19
 
-### Claims: búsqueda en Create claim, miniaturas y periodontal real en los adjuntos (PR_N)
+### Claims: búsqueda en Create claim, miniaturas y periodontal real en los adjuntos ([#408](https://github.com/JulianGerardi/red-dental-studio/pull/408))
 - Create claim: el motivo de no elegible va en rojo con ícono (`text-dash-bad-fg`); la lista scrollea adentro con encabezado fijo y
   suma `SearchInput` (código, descripción, provider, seguro). Se mantiene scroll, no paginado.
 - Add radiographic exam: miniatura de cada imagen con `Placa`.
