@@ -1524,3 +1524,15 @@ Pedido de Julián ("las cards en el mobile que salgan como drawer"). `PatientDet
 celular: sube desde abajo con la manija y la barra del color del encuentro arriba (`BARRA_ARRIBA`), igual que el detalle
 del turno en Scheduling. Mismo contenido. Las filas de Pending task quedan en dos renglones (`patient-dashboard.md`).
 
+
+## El calendario del campo de fecha deja el azul (2026-12-19)
+
+Julián, sobre Settings › Account › Owner: "el ícono de birthday en azul en toda la app no va… tiene que ser alineado a
+la app". Reemplaza lo del 2026-12-02 (calendario azul en `PartesFecha` y `DateNav`).
+
+- **Campos de fecha** (`PartesFecha`: `DatePicker`, el `DateField` vacío de los formularios y el turno de cada visita de
+  Treatment plan): el calendario va en `ink-faint`, como el ícono de los demás campos (la lupa del buscador, el sobre y
+  el candado del login).
+- **Selector de fecha de una barra** (`DateNav`: Dashboard, Scheduling, Notifications, Claims, Patient summary): el
+  calendario toma el color del botón (`ink`), como sus flechas y como el *Date filter* y *Filters*; en "hoy" sigue blanco.
+- El azul queda para lo que es estado o acción: el borde del campo abierto, el día elegido y "hoy" en el calendario.
