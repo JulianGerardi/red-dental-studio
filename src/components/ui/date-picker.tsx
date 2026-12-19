@@ -44,7 +44,7 @@ export const fechaTriggerClasses = (variant: 'field' | 'toolbar') => cn(
     : 'h-8 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
 )
 
-/** Las partes del campo de fecha, como el selector del Dashboard (DateNav): calendario azul, la fecha y ⌄ al final.
+/** Las partes del campo de fecha: calendario en `ink-faint`, como el ícono de los demás campos (lupa, sobre, candado), la fecha y ⌄ al final (dashboard.md, 2026-12-19).
     Lo usan DatePicker, el DateField vacío de los formularios y el turno de cada visita de Treatment plan (dashboard.md / clinical-mode.md, 2026-12-02). */
 export function PartesFecha({ texto, abierto, seleccionado, icono: Icono = Calendar, sinFlecha }: {
   texto: ReactNode; abierto?: boolean; seleccionado?: boolean
@@ -55,7 +55,7 @@ export function PartesFecha({ texto, abierto, seleccionado, icono: Icono = Calen
 }) {
   return (
     <>
-      <Icono aria-hidden className={seleccionado ? 'text-white' : 'text-dash-blue'} />
+      <Icono aria-hidden className={seleccionado ? 'text-white' : 'text-ink-faint'} />
       <span className="min-w-0 flex-1 truncate text-left">{texto}</span>
       {!sinFlecha && <ChevronDown aria-hidden className={cn('size-3.5! transition-transform', seleccionado ? 'text-white' : 'text-ink-muted', abierto && 'rotate-180')} />}
     </>
