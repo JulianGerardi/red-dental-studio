@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleAlert } from 'lucide-react'
 import { Drawer, DrawerStep } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Alert } from '@/components/ui/alert'
+import { SearchInput } from '@/components/ui/search-input'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Pill } from '@/components/ui/pill'
 import { aviso } from '@/components/ui/toaster'
@@ -54,6 +55,7 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
   /* Cada paso arranca desde arriba: la lista del primero puede quedar scrolleada. */
   const setPaso = (n: number) => { setPasoCrudo(n); arriba.current?.closest('.overflow-y-auto')?.scrollTo({ top: 0 }) }
   const [elegidos, setElegidos] = useState<string[]>([])
+  const [buscar, setBuscar] = useState('')
 
   const filas = useMemo(
     () => PROCEDIMIENTOS.filter((p) => p.paciente === paciente)
@@ -62,6 +64,11 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
       .sort((a, b) => a.p.fecha.localeCompare(b.p.fecha) || a.p.id.localeCompare(b.p.id)),
     [claims, paciente],
   )
+  /* Lista larga: busca por código, descripción, provider o seguro y scrollea adentro con el encabezado fijo (claims.md). */
+  const visibles = useMemo(() => {
+    const q = buscar.trim().toLowerCase()
+    return q ? filas.filter(({ p }) => [p.codigo, p.desc, PROVIDERS[p.provider]!.name, SEGUROS[p.seguro]!.carrier].some((t) => t.toLowerCase().includes(q))) : filas
+  }, [filas, buscar])
   const grupos = useMemo(() => agrupar(elegidos), [elegidos])
   const alternar = (pid: string) => setElegidos((v) => (v.includes(pid) ? v.filter((x) => x !== pid) : [...v, pid]))
 
@@ -91,10 +98,11 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
         <p ref={arriba} className="text-[13px] text-ink-soft">Select the procedures to include. They can be from different dates.</p>
         {filas.length === 0 ? (
           <Alert title="There are no procedures available to include in a claim." />
-        ) : (
-          <div className="relative overflow-x-auto rounded-lg border border-line-row">
+        ) : (<>
+          <SearchInput size="sm" value={buscar} onChange={setBuscar} clearable placeholder="Search procedures" aria-label="Search procedures" />
+          <div className="relative max-h-[min(460px,calc(100dvh-380px))] min-h-52 overflow-auto rounded-lg border border-line-row">
             <div className="min-w-[660px]">
-              <div className={cn(TABLA_MINI_ENCABEZADO, 'rounded-t-[7px]')}>
+              <div className={cn(TABLA_MINI_ENCABEZADO, 'sticky top-0 z-10')}>
                 <span className="w-4 shrink-0" />
                 <span className="w-[76px] shrink-0">Date</span>
                 <span className="min-w-0 flex-1">Procedure</span>
@@ -103,13 +111,14 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
                 <span className="w-[112px] shrink-0">Insurance</span>
                 <span className="w-[76px] shrink-0 text-right">Fee</span>
               </div>
-              {filas.map(({ p, e }) => (
+              {visibles.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-ink-muted">No procedures match your search.</p>}
+              {visibles.map(({ p, e }) => (
                 <div key={p.id} className={cn(TABLA_MINI_FILA, 'items-start py-2')}>
                   <Checkbox className="mt-0.5" label={`Select ${p.codigo}`} on={elegidos.includes(p.id)} disabled={!e.ok} onChange={() => alternar(p.id)} />
                   <span className={cn('w-[76px] shrink-0 tabular-nums', !e.ok && APAGADO)}>{fechaUS(p.fecha)}</span>
                   <span className="min-w-0 flex-1">
                     <span className={cn('block', !e.ok && APAGADO)}><b className={cn('font-semibold', e.ok && 'text-ink')}>{p.codigo}</b> {p.desc}</span>
-                    {!e.ok && <span className="mt-0.5 block text-[11px] text-ink-muted">{e.motivo}</span>}
+                    {!e.ok && <span className="mt-1 flex items-start gap-1 text-[12px] font-medium text-dash-bad-fg"><CircleAlert className="mt-px size-3.5 shrink-0" aria-hidden />{e.motivo}</span>}
                   </span>
                   <span className={cn('w-[52px] shrink-0', !e.ok && APAGADO)}>{p.diente ? `#${p.diente}${p.sup ? ` ${p.sup}` : ''}` : '—'}</span>
                   <span className={cn('w-[120px] shrink-0 truncate', !e.ok && APAGADO)} title={PROVIDERS[p.provider]!.name}>{PROVIDERS[p.provider]!.name}</span>
@@ -119,7 +128,7 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
               ))}
             </div>
           </div>
-        )}
+        </>)}
         <div className="flex items-center justify-between gap-3">
           <span className="text-[12px] text-ink-muted" aria-live="polite">{elegidos.length} selected</span>
           <span className="flex items-center gap-2 text-[12px] text-ink-muted">

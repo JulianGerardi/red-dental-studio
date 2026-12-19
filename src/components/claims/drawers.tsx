@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Drawer } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/alert'
@@ -8,10 +8,13 @@ import { RadioMark } from '@/components/ui/radio-mark'
 import { aviso } from '@/components/ui/toaster'
 import { SelectField } from '@/components/patients/form'
 import { PillEstadoDiente } from '@/components/claims/secciones'
-import { TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { OdontogramEmbed } from '@/components/clinical/OdontogramEmbed'
+import { elegirExamen } from '@/components/clinical/dental/examenesPerio'
+import { LIENZO_CHART, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, TARJETA_INTERNA, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
+import { Placa } from '@/components/clinical/RadiographyViewer'
 import {
-  BILLINGS, FALTANTES, MAX_ADJUNTOS, MAX_MB, PERIOS, PROVIDERS, PROVIDERS_ELEGIBLES, RADIOGRAFIAS, billingElegible, especialidadElegida, fechaUS, infoAdjunto,
+  BILLINGS, FALTANTES, MAX_ADJUNTOS, MAX_MB, perios, PROVIDERS, PROVIDERS_ELEGIBLES, RADIOGRAFIAS, billingElegible, especialidadElegida, fechaUS,
   pesoAdjuntos, type Adjunto, type Claim,
 } from '@/data/claims'
 
@@ -36,16 +39,17 @@ function Cuerpo({ nota, children }: { nota?: string; children: React.ReactNode }
   )
 }
 /** Una opción única en una lista: la tarjeta con su punto, como las de Add Relationship. */
-function Opcion({ elegida, onElegir, titulo, detalle }: { elegida: boolean; onElegir: () => void; titulo: string; detalle: string }) {
+function Opcion({ elegida, onElegir, titulo, detalle, children }: { elegida: boolean; onElegir: () => void; titulo: string; detalle: string; children?: React.ReactNode }) {
   return (
     <button
       type="button" role="radio" aria-checked={elegida} onClick={onElegir}
-      className={cn('flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors', elegida ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted')}
+      className={cn('flex min-h-11 gap-3 rounded-lg px-3 py-2 text-left transition-colors', children ? 'items-start' : 'items-center', elegida ? TARJETA_SELECCIONADA : 'bg-surface shadow-inner-card hover:bg-surface-muted')}
     >
-      <RadioMark on={elegida} />
-      <span className="min-w-0">
+      <RadioMark on={elegida} className={children ? 'mt-0.5' : undefined} />
+      <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-semibold text-ink">{titulo}</span>
         <span className="block text-[11px] text-ink-muted">{detalle}</span>
+        {children}
       </span>
     </button>
   )
@@ -126,10 +130,11 @@ export function SumarRadiografia({ c, onClose, onListo }: { c: Claim; onClose: (
               />
               <b className="font-semibold">{fechaUS(x.fecha)}</b> · {x.nombre}
             </label>
-            <div className="mt-2 flex flex-col gap-2 pl-6">
+            <div className="mt-2 flex flex-col gap-2.5 pl-6">
               {x.imagenes.map((i) => (
                 <label key={i.id} className="flex items-center gap-2 text-[12px] text-ink-soft">
                   <Checkbox label={i.nombre} on={ya(i.id) || sel.includes(i.id)} disabled={ya(i.id)} onChange={(v) => setSel((s) => (v ? [...s, i.id] : s.filter((y) => y !== i.id)))} />
+                  <span className="h-10 w-14 shrink-0 overflow-hidden rounded-md bg-ink shadow-inner-card"><Placa id={i.id} chica /></span>
                   <span className="min-w-0 flex-1">{i.nombre}</span>
                   {ya(i.id) && <Pill size="sm" tone="neutral">Added</Pill>}
                   <span className="tabular-nums text-ink-muted">{i.mb.toFixed(1)} MB</span>
@@ -144,7 +149,40 @@ export function SumarRadiografia({ c, onClose, onListo }: { c: Claim; onClose: (
   )
 }
 
+/* Captura del examen: el chart periodontal real de Clinical Mode, en chico y sin interacción (claims.md). Hay una sola
+   instancia de la librería, así que se muestra la del examen elegido. */
+const ANCHO_CHART = 1180
+function CapturaPerio({ id }: { id: string }) {
+  const caja = useRef<HTMLDivElement>(null)
+  const chart = useRef<HTMLDivElement>(null)
+  const [escala, setEscala] = useState(0.4)
+  const [alto, setAlto] = useState(700)
+  useEffect(() => {
+    const el = caja.current, ch = chart.current
+    if (!el || !ch) return
+    const medir = () => { setEscala(el.clientWidth / ANCHO_CHART); setAlto(ch.offsetHeight) }
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el); ro.observe(ch)
+    /* La librería arma el chart después de montarse: se vuelve a medir cuando cambia su contenido. */
+    const mo = new MutationObserver(medir)
+    mo.observe(ch, { childList: true, subtree: true })
+    return () => { ro.disconnect(); mo.disconnect() }
+  }, [])
+  useEffect(() => { elegirExamen(id) }, [id])
+  return (
+    <div ref={caja} className={cn(TARJETA_INTERNA, 'relative w-full overflow-hidden')} style={{ height: alto * escala }} role="img" aria-label="Preview of the periodontal exam">
+      <div ref={chart} inert className="pointer-events-none absolute left-0 top-0 origin-top-left select-none" style={{ width: ANCHO_CHART, transform: `scale(${escala})` }}>
+        <div className={cn('p-4', LIENZO_CHART)}>
+          <OdontogramEmbed vista="perio" arcadaPerio={0} controlesAbiertos={false} onCerrarControles={() => {}} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function SumarPerio({ c, onClose, onListo }: { c: Claim; onClose: () => void; onListo: (a: Adjunto[]) => void }) {
+  const lista = perios()
   const [val, setVal] = useState('')
   const agregar = () => {
     if (c.adjuntos.some((a) => a.tipo === 'perio')) return aviso.error('A claim can have only one periodontal exam.')
@@ -152,13 +190,14 @@ export function SumarPerio({ c, onClose, onListo }: { c: Claim; onClose: () => v
     if (entran(c, nuevos)) onListo(nuevos)
   }
   return (
-    <Drawer open onClose={onClose} title="Add periodontal exam" footer={<Pie onClose={onClose} rotulo="Add" apagado={!val} onListo={agregar} />}>
+    <Drawer open onClose={onClose} title="Add periodontal exam" size="xl" footer={<Pie onClose={onClose} rotulo="Add" apagado={!val} onListo={agregar} />}>
       <Cuerpo nota="Select the exam to attach. A claim can have only one.">
       <div role="radiogroup" aria-label="Periodontal exam" className="flex flex-col gap-2">
-        {PERIOS.map((p) => (
-          <Opcion key={p.id} elegida={val === p.id} onElegir={() => setVal(p.id)} titulo={`${fechaUS(p.fecha)} · ${p.provider}`} detalle={`Periodontal exam · ${infoAdjunto({ id: p.id, tipo: 'perio' }).mb.toFixed(1)} MB`} />
+        {lista.map((p) => (
+          <Opcion key={p.id} elegida={val === p.id} onElegir={() => setVal(p.id)} titulo={p.rotulo} detalle={`Periodontal exam · ${p.mb.toFixed(1)} MB`} />
         ))}
       </div>
+      <CapturaPerio id={val || lista[0]!.id} />
       </Cuerpo>
     </Drawer>
   )

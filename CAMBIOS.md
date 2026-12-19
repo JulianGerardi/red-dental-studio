@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-19
 
+### Claims: búsqueda en Create claim, miniaturas y periodontal real en los adjuntos ([#408](https://github.com/JulianGerardi/red-dental-studio/pull/408))
+- Create claim: el motivo de no elegible va en rojo con ícono (`text-dash-bad-fg`); la lista scrollea adentro con encabezado fijo y
+  suma `SearchInput` (código, descripción, provider, seguro). Se mantiene scroll, no paginado.
+- Add radiographic exam: miniatura de cada imagen con `Placa`.
+- Add periodontal exam: lista los exámenes reales de Clinical Mode (`perios()` lee `listaExamenes()`, ya no hay `PERIOS`) y muestra
+  el chart real en chico (`OdontogramEmbed vista="perio"`, una sola instancia). Elegir uno deja ese examen elegido en Clinical Mode.
+  Detalle en `modulos/claims.md` (2026-12-19).
+
 ### El calendario del campo de fecha deja el azul ([#407](https://github.com/JulianGerardi/red-dental-studio/pull/407))
 - **Qué cambia:** el ícono de calendario de los campos de fecha (Birthdate y los demás) va en el gris del ícono de los
   otros campos; el del selector de fecha de las barras (Dashboard, Scheduling, Notifications, Claims, Patient summary)
