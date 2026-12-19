@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dental Treatment Plan & Informed Consent — {{patient_name}}</title>
+<title>Treatment plan &amp; consent — {{patient_name}}</title>
 <style>
-@page { size: A4; margin: 18mm 18mm 20mm;
+@page { size: Letter; margin: 18mm 18mm 20mm;
   @bottom-left { content: "{{{practice_name}}} · Informed refusal of dental treatment · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
@@ -66,6 +66,7 @@ h2 { margin: 0 0 5pt; font-size: 10.5pt; font-weight: 700; color: #1d56bc; break
 .importes dl div:last-child dt { color: #09090b; }
 .importes .nota { max-width: 62mm; text-align: right; }
 .bloque { margin-bottom: 8pt; break-inside: avoid; }
+.fuera { font-weight: 700; color: #dc2626; }
 .bloque-titulo { margin: 0 0 1pt; font-weight: 600; color: #09090b; }
 .lista b, .bloque b { font-weight: 600; color: #09090b; }
 .hash { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 6.5pt; overflow-wrap: anywhere; }
@@ -111,7 +112,7 @@ h2 + h3 { margin-top: 2pt; }
 @media screen {
   body { background: #f4f4f5; padding: 24px; }
   .hoja + .hoja { margin-top: 24px; }
-  .hoja { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
+  .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
 </style>
@@ -123,7 +124,7 @@ h2 + h3 { margin-top: 2pt; }
 <dl class="ficha"><div class="quien">{{provider_name}}</div>{{#patient_name}}<div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{/patient_name}}{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#case_name}}<div><dt>Treatment plan:</dt> <dd>{{case_name}}</dd></div>{{/case_name}}{{#plan_date}}<div><dt>Plan date:</dt> <dd>{{plan_date}}</dd></div>{{/plan_date}}{{#plan_type}}<div><dt>Plan type:</dt> <dd>{{plan_type}}</dd></div>{{/plan_type}}{{#sent_date}}<div><dt>Consent sent:</dt> <dd>{{sent_date}}</dd></div>{{/sent_date}}</dl>
 </header>
 <p class="tipo">Treatment plan &amp; consent</p>
-<h1>Dental Treatment Plan & Informed Consent</h1>
+<h1>Dental Treatment Plan & Informed Refusal</h1>
 <p class="aviso">This document is part of your clinical record and outlines the agreed-upon treatment plan and informed consent.</p>
 <section>
 <h2>Treatment plan summary</h2>
@@ -173,12 +174,12 @@ h2 + h3 { margin-top: 2pt; }
 </section>
 <section>
 <h2>Declination of treatment / informed refusal</h2>
-<p class="texto">I acknowledge that my provider has explained my condition, the recommended treatment plan and the reasonable alternative treatment options available to me, including the option of no treatment.</p><p class="texto">I understand that for each option presented, the provider discussed in terms I understand:</p><ul class="lista"><li>the purpose of the treatment;</li><li>the expected benefits;</li><li>the risks and possible complications;</li><li>the likely limitations of the treatment;</li><li>the expected consequences of delaying or declining treatment; and</li><li>the possible development complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.</li></ul><p class="texto">I further acknowledge that I had the opportunity to ask questions and that my questions were answered to my satisfaction. At this time, I voluntarily choose to decline this treatment plan.</p><p class="texto">I understand that by declining one or more of the treatment options offered, I may increase the risk of pain, infection, progression of disease, worsening of my condition, loss of function, need for more extensive future treatment, treatment failure, and other complications, which may be serious or irreversible depending on my condition. Future needs may be more extensive, complex, or costly treatment.</p><p class="texto">If I have elected a limited, interim, or less comprehensive option, I understand that such treatment may not be the provider&#39;s preferred or optimal recommendation, may have reduced durability or predictability, and may not fully address the underlying condition.</p><p class="texto">I understand that no guarantees or assurances have been made regarding the outcome of any accepted, declined, delayed, or limited treatment option.</p><p class="texto">I voluntarily accept responsibility for the consequences that may result from declining any recommended or alternative treatment option(s), including the decision to postpone treatment or proceed with a more limited option.</p><p class="texto">I understand that I may request re-evaluation in the future; however, future treatment recommendations, timing, provider availability, fees, and prognosis may change based on changes in my condition or other circumstances.</p>
+<p class="texto">I acknowledge that my provider has explained my condition, the recommended treatment plan and the reasonable alternative treatment options available to me, including the option of no treatment.</p><p class="texto">I understand that for each option presented, the provider discussed in terms I understand:</p><ul class="lista"><li>the purpose of the treatment;</li><li>the expected benefits;</li><li>the risks and possible complications;</li><li>the likely limitations of the treatment;</li><li>the expected consequences of delaying or declining treatment; and</li><li>the possible development of complications, progression to irreversible state, or the possible need for more extensive treatment in the future if care is postponed or refused.</li></ul><p class="texto">I further acknowledge that I had the opportunity to ask questions and that my questions were answered to my satisfaction. At this time, I voluntarily choose to decline this treatment plan.</p><p class="texto">I understand that by declining one or more of the treatment options offered, I may increase the risk of pain, infection, progression of disease, worsening of my condition, loss of function, need for more extensive future treatment, treatment failure, and other complications, which may be serious or irreversible depending on my condition. Future needs may be more extensive, complex, or costly treatment.</p><p class="texto">If I have elected a limited, interim, or less comprehensive option, I understand that such treatment may not be the provider&#39;s preferred or optimal recommendation, may have reduced durability or predictability, and may not fully address the underlying condition.</p><p class="texto">I understand that no guarantees or assurances have been made regarding the outcome of any accepted, declined, delayed, or limited treatment option.</p><p class="texto">I voluntarily accept responsibility for the consequences that may result from declining any recommended or alternative treatment option(s), including the decision to postpone treatment or proceed with a more limited option.</p><p class="texto">I understand that I may request re-evaluation in the future; however, future treatment recommendations, timing, provider availability, fees, and prognosis may change based on changes in my condition or other circumstances.</p>
 </section>
 <div class="cierre">
 <section>
 <h2>Provider attestation</h2>
-<p class="texto">I, {{provider_name}}, hereby attest that:</p><ul class="lista"><li>Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Patient education materials were reviewed and provided.</li><li>Discussion occurred in understandable language/terms.</li><li>Patient demonstrated understanding and appears capacity to consent.</li><li>Financial policies were explained.</li><li>No guarantees of outcomes were made.</li><li>This plan reflects the current standard of care.</li></ul>
+<p class="texto">I, {{provider_name}}, hereby attest that:</p><ul class="lista"><li>Risks, benefits, alternatives, and consequences of the proposed treatment plan were discussed in detail with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Patient education materials were reviewed and provided.</li><li>Discussion occurred in understandable language/terms.</li><li>Patient demonstrated understanding and appears to have capacity to consent.</li><li>Financial policies were explained.</li><li>No guarantees of outcomes were made.</li><li>This plan reflects the current standard of care.</li></ul>
 </section>
 <div class="firmas"><div class="firma">
 <div class="trazo">{{#patient_signed_date}}{{#patient_signature_image}}<img src="{{patient_signature_image}}" alt="Signature of {{patient_name}}">{{/patient_signature_image}}{{^patient_signature_image}}<span class="escrita">{{patient_name}}</span>{{/patient_signature_image}}{{/patient_signed_date}}{{^patient_signed_date}}<span class="pendiente">Pending signature</span>{{/patient_signed_date}}</div>

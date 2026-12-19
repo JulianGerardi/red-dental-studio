@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{patient_name}} — {{patient_name}}</title>
+<title>Radiographic exam — {{patient_name}}</title>
 <style>
-@page { size: A4; margin: 18mm 18mm 20mm;
+@page { size: Letter; margin: 18mm 18mm 20mm;
   @bottom-left { content: "{{{practice_name}}} · Radiographic exam · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
@@ -66,6 +66,7 @@ h2 { margin: 0 0 5pt; font-size: 10.5pt; font-weight: 700; color: #1d56bc; break
 .importes dl div:last-child dt { color: #09090b; }
 .importes .nota { max-width: 62mm; text-align: right; }
 .bloque { margin-bottom: 8pt; break-inside: avoid; }
+.fuera { font-weight: 700; color: #dc2626; }
 .bloque-titulo { margin: 0 0 1pt; font-weight: 600; color: #09090b; }
 .lista b, .bloque b { font-weight: 600; color: #09090b; }
 .hash { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 6.5pt; overflow-wrap: anywhere; }
@@ -111,7 +112,7 @@ h2 + h3 { margin-top: 2pt; }
 @media screen {
   body { background: #f4f4f5; padding: 24px; }
   .hoja + .hoja { margin-top: 24px; }
-  .hoja { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
+  .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
 </style>

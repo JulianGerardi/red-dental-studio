@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{patient_name}} — {{patient_name}}</title>
+<title>Dental clinical note — {{patient_name}}</title>
 <style>
-@page { size: A4; margin: 18mm 18mm 20mm;
+@page { size: Letter; margin: 18mm 18mm 20mm;
   @bottom-left { content: "{{{practice_name}}} · Dental clinical note · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
@@ -66,6 +66,7 @@ h2 { margin: 0 0 5pt; font-size: 10.5pt; font-weight: 700; color: #1d56bc; break
 .importes dl div:last-child dt { color: #09090b; }
 .importes .nota { max-width: 62mm; text-align: right; }
 .bloque { margin-bottom: 8pt; break-inside: avoid; }
+.fuera { font-weight: 700; color: #dc2626; }
 .bloque-titulo { margin: 0 0 1pt; font-weight: 600; color: #09090b; }
 .lista b, .bloque b { font-weight: 600; color: #09090b; }
 .hash { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 6.5pt; overflow-wrap: anywhere; }
@@ -111,7 +112,7 @@ h2 + h3 { margin-top: 2pt; }
 @media screen {
   body { background: #f4f4f5; padding: 24px; }
   .hoja + .hoja { margin-top: 24px; }
-  .hoja { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
+  .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
 </style>
@@ -142,8 +143,8 @@ h2 + h3 { margin-top: 2pt; }
 <table class="tabla"><thead><tr><th style="width:30%">System</th><th style="width:35%">Negative</th><th>Positive</th></tr></thead><tbody>{{#ros}}<tr><td>{{system}}</td><td>{{negative}}</td><td>{{positive}}</td></tr>{{/ros}}</tbody></table>{{/has_ros}}
 {{#has_vitals}}<h3>Vital Signs</h3>
 <p>Patient vitals were taken:</p>
-<table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody>{{#vitals}}<tr><td>{{measurement}}</td><td>{{value}}</td></tr>{{/vitals}}</tbody></table>
-{{#out_of_range_values}}<p><b>Out of range values:</b> {{out_of_range_values}}.</p>{{/out_of_range_values}}{{#vitals_notes}}<p><b>Notes:</b> {{vitals_notes}}</p>{{/vitals_notes}}{{/has_vitals}}
+<table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody>{{#vitals}}<tr><td>{{measurement}}</td><td>{{value}}{{#out_of_range}} <span class="fuera">(Out of range)</span>{{/out_of_range}}</td></tr>{{/vitals}}</tbody></table>
+{{#vitals_notes}}<p><b>Notes:</b> {{vitals_notes}}</p>{{/vitals_notes}}{{/has_vitals}}
 {{#has_physical}}<h3>Physical Examination</h3>
 <p>A physical examination was performed to assess the patient’s overall health status.</p>
 {{#physical}}<p class="rotulo">{{area}}:</p><p>{{#positive}}Positive for <b>{{term}}</b>{{/positive}}{{^positive}}Negative for {{term}}{{/positive}}{{#note}} ({{note}}){{/note}}.</p>{{/physical}}{{/has_physical}}
@@ -155,9 +156,11 @@ h2 + h3 { margin-top: 2pt; }
 <p>The intraoral examination identified:</p>
 <ul class="lista">{{#intraoral_findings}}<li>{{finding}} on <b>{{location}}</b>{{#details}} ({{details}}){{/details}}.</li>{{/intraoral_findings}}</ul>
 <p>All other intraoral structures appeared normal.</p>{{/has_intraoral}}
-{{#dental_assessment}}<div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p>{{#dental_assessment_no_findings}}<p>The dental assessment showed no significant findings; dentition appears healthy.</p>{{/dental_assessment_no_findings}}<ul class="lista">{{#dental_assessment_findings}}<li>{{finding}} on {{location}}{{#details}} [details: ({{details}})]{{/details}}.{{#note}} ({{note}}){{/note}}</li>{{/dental_assessment_findings}}</ul>{{#dental_assessment_reviewed}}<p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.{{#dental_assessment_review_note}} Note: {{dental_assessment_review_note}}{{/dental_assessment_review_note}}</p>{{/dental_assessment_reviewed}}</div>{{/dental_assessment}}
-{{#radiographic_exams}}<div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p>{{#no_findings}}<p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p>{{/no_findings}}{{#has_findings}}<p>The radiographic examination revealed:</p><ul class="lista">{{#findings}}<li>{{finding}} on {{location}}{{#details}} [details: ({{details}})]{{/details}}.{{#note}} ({{note}}){{/note}}</li>{{/findings}}</ul>{{/has_findings}}{{#reviewed}}<p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.{{#review_note}} Note: {{review_note}}{{/review_note}}</p>{{/reviewed}}</div>{{/radiographic_exams}}
+{{#dental_assessment}}<div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p>{{#dental_assessment_no_findings}}<p>The dental assessment showed no significant findings; dentition appears healthy.</p>{{/dental_assessment_no_findings}}{{^dental_assessment_no_findings}}<table class="tabla"><thead><tr><th style="width:34%">Finding</th><th style="width:26%">Area</th><th>Notes</th></tr></thead><tbody>{{#dental_assessment_findings}}<tr><td>{{finding}}</td><td>{{location}}</td><td>{{#note}}{{note}}{{/note}}{{^note}}-{{/note}}</td></tr>{{/dental_assessment_findings}}</tbody></table>{{/dental_assessment_no_findings}}{{#dental_assessment_reviewed}}<p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.{{#dental_assessment_review_note}} Note: {{dental_assessment_review_note}}{{/dental_assessment_review_note}}</p>{{/dental_assessment_reviewed}}</div>{{/dental_assessment}}
+{{#radiographic_exams}}<div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p>{{#no_findings}}<p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p>{{/no_findings}}{{#has_findings}}<p>The radiographic examination revealed:</p><table class="tabla"><thead><tr><th style="width:30%">Finding</th><th style="width:20%">Area</th><th style="width:25%">Details</th><th>Notes</th></tr></thead><tbody>{{#findings}}<tr><td>{{finding}}</td><td>{{location}}</td><td>{{#details}}{{details}}{{/details}}{{^details}}—{{/details}}</td><td>{{#note}}{{note}}{{/note}}{{^note}}—{{/note}}</td></tr>{{/findings}}</tbody></table>{{/has_findings}}{{#reviewed}}<p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.{{#review_note}} Note: {{review_note}}{{/review_note}}</p>{{/reviewed}}</div>{{/radiographic_exams}}
 {{#periodontal_exams}}<div class="bloque"><p class="bloque-titulo">Periodontal Examination ({{exam_date}}):</p>{{#reviewed}}<p>Periodontal chart reviewed: no changes since prior charting; status stable.</p>{{/reviewed}}{{#new_charting}}<p>A new periodontal charting was performed, with the following clinically significant findings documented individually for each tooth and respective surfaces.</p>
+{{#has_mobility}}<p class="rotulo">Tooth Mobility (Grades I-III)</p><table class="tabla"><thead><tr><th style="width:50%">Tooth</th><th>Grade</th></tr></thead><tbody>{{#mobility}}<tr><td>#{{tooth}}</td><td>{{grade}}</td></tr>{{/mobility}}</tbody></table>{{/has_mobility}}
+{{#has_furcation}}<p class="rotulo">Furcation Involvement</p><table class="tabla"><thead><tr><th style="width:50%">Tooth / Surface</th><th>Grade</th></tr></thead><tbody>{{#furcation}}<tr><td>#{{tooth}} {{surface}}</td><td>{{grade}}</td></tr>{{/furcation}}</tbody></table>{{/has_furcation}}
 {{#has_probing_depths}}<p class="rotulo">Probing Depths (≥ 4 mm)</p><ul class="lista">{{#probing_depths}}<li>#{{tooth}} {{surface}}: +{{value}} mm.</li>{{/probing_depths}}</ul>{{/has_probing_depths}}
 {{#has_gingival_margin}}<p class="rotulo">Gingival Margin Levels (including +1 mm recession and overgrowth)</p>{{#has_recession}}<p>Recession (+1 mm or greater):</p><ul class="lista">{{#recession}}<li>#{{tooth}} {{surface}}: +{{value}} mm.</li>{{/recession}}</ul>{{/has_recession}}{{#has_overgrowth}}<p>Overgrowth (negative values):</p><ul class="lista">{{#overgrowth}}<li>#{{tooth}} {{surface}}: -{{value}} mm.</li>{{/overgrowth}}</ul>{{/has_overgrowth}}{{/has_gingival_margin}}
 {{#has_bleeding}}<p class="rotulo">Bleeding on probing</p><ul class="lista">{{#bleeding}}<li>#{{tooth}} {{surface}}.</li>{{/bleeding}}</ul>{{/has_bleeding}}
@@ -192,7 +195,7 @@ h2 + h3 { margin-top: 2pt; }
 </section>{{/has_lab_orders}}
 {{#has_referrals}}<section>
 <h2>Referral</h2>
-{{#referrals}}<div class="tarjeta"><p>Referral sent to {{referral}}{{#specialties}} ({{specialties}}){{/specialties}}.</p><ul class="lista">{{#referral_procedures}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/referral_procedures}}</ul>{{#notes}}<p>Notes: {{notes}}</p>{{/notes}}<p>Documents sent: {{documents_sent}}</p></div>{{/referrals}}
+{{#referrals}}<div class="tarjeta"><p>Referral to {{referral}}{{#specialties}} ({{specialties}}){{/specialties}}.</p><ul class="lista">{{#referral_procedures}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/referral_procedures}}</ul>{{#notes}}<p>Referral notes: {{notes}}</p>{{/notes}}<p>Documents sent: {{documents_sent}}</p><p>Status: {{status}}</p></div>{{/referrals}}
 </section>{{/has_referrals}}
 <div class="cierre">
 {{#clinical_notes_html}}<section>

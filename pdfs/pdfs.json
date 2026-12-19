@@ -26,7 +26,6 @@
       "has_exams",
       "has_ros",
       "has_vitals",
-      "out_of_range_values",
       "vitals_notes",
       "has_physical",
       "has_extraoral",
@@ -96,7 +95,8 @@
       ],
       "vitals": [
         "measurement",
-        "value"
+        "value",
+        "out_of_range"
       ],
       "physical": [
         "area",
@@ -117,39 +117,65 @@
       "dental_assessment_findings": [
         "finding",
         "location",
-        "details",
         "note"
       ],
       "radiographic_exams": [
         "exam_date",
         "no_findings",
         "has_findings",
-        "findings",
+        "reviewed",
+        "review_note"
+      ],
+      "radiographic_exams.findings": [
         "finding",
         "location",
         "details",
-        "note",
-        "reviewed",
-        "review_note"
+        "note"
       ],
       "periodontal_exams": [
         "exam_date",
         "reviewed",
         "new_charting",
+        "has_mobility",
+        "has_furcation",
         "has_probing_depths",
-        "probing_depths",
-        "tooth",
-        "surface",
-        "value",
         "has_gingival_margin",
         "has_recession",
-        "recession",
         "has_overgrowth",
-        "overgrowth",
         "has_bleeding",
-        "bleeding",
-        "has_suppuration",
-        "suppuration"
+        "has_suppuration"
+      ],
+      "periodontal_exams.mobility": [
+        "tooth",
+        "grade"
+      ],
+      "periodontal_exams.furcation": [
+        "tooth",
+        "surface",
+        "grade"
+      ],
+      "periodontal_exams.probing_depths": [
+        "tooth",
+        "surface",
+        "value"
+      ],
+      "periodontal_exams.recession": [
+        "tooth",
+        "surface",
+        "value"
+      ],
+      "periodontal_exams.overgrowth": [
+        "tooth",
+        "surface",
+        "value"
+      ],
+      "periodontal_exams.bleeding": [
+        "tooth",
+        "surface"
+      ],
+      "periodontal_exams.suppuration": [
+        "tooth",
+        "surface"
       ],
       "treatment_cases": [
         "name",
@@ -209,7 +235,8 @@
         "referral",
         "specialties",
         "notes",
-        "documents_sent"
+        "documents_sent",
+        "status"
       ],
       "referrals.referral_procedures": [
         "description",
@@ -229,8 +256,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
@@ -303,13 +330,28 @@
           "date": "12/01/2025"
         }
       ],
-      "encounter_questionnaires": [],
-      "has_history_questionnaires": false,
+      "encounter_questionnaires": [
+        {
+          "name": "Chief Complaint",
+          "narrative": "The patient reports severe pain on the lower left side for three days, worse with cold and when biting."
+        }
+      ],
+      "has_history_questionnaires": true,
       "history_questionnaires": [
         {
-          "name": "Family History",
+          "name": "Dental and Oral Health History",
           "completed_at": "August 20, 2026 at 2:30 PM",
-          "narrative": "Patient reports a family history of diabetes."
+          "narrative": "The individual reports having a regular dentist. They are not currently receiving dental treatment from another dentist or dental office."
+        },
+        {
+          "name": "Family History",
+          "completed_at": "August 20, 2026 at 2:31 PM",
+          "narrative": "The mother is alive. The mother has diabetes. The father is not alive. The father had hypertension."
+        },
+        {
+          "name": "Social History",
+          "completed_at": "August 20, 2026 at 2:31 PM",
+          "narrative": "The individual reports no use of tobacco or nicotine products. They report consuming alcohol 2 to 4 times per month, and on a typical drinking day they have 1 or 2 drinks. No information about drug use was provided."
         }
       ],
       "has_exams": true,
@@ -334,10 +376,30 @@
         {
           "measurement": "BMI",
           "value": "28.4"
+        },
+        {
+          "measurement": "Blood pressure",
+          "value": "148/92 mmHg",
+          "out_of_range": true
+        },
+        {
+          "measurement": "Heart rate",
+          "value": "78 bpm"
+        },
+        {
+          "measurement": "Respiratory rate",
+          "value": "16 rpm"
+        },
+        {
+          "measurement": "Temperature",
+          "value": "99.1 °F"
+        },
+        {
+          "measurement": "Oxygen saturation",
+          "value": "98%"
         }
       ],
-      "out_of_range_values": "",
-      "vitals_notes": "",
+      "vitals_notes": "The patient reports pain of 7/10 on #19; blood pressure rechecked after five minutes of rest.",
       "has_physical": true,
       "physical": [
         {
@@ -374,7 +436,7 @@
           "details": "size: large (e.g., >2 cm)"
         }
       ],
-      "dental_assessment": false,
+      "dental_assessment": true,
       "dental_assessment_date": "08/20/2026",
       "dental_assessment_no_findings": false,
       "dental_assessment_reviewed": false,
@@ -382,15 +444,120 @@
       "dental_assessment_findings": [
         {
           "finding": "Deep caries",
-          "location": "#19/O, D",
-          "details": "Extent: Deep",
+          "location": "#19 (O, D)",
+          "details": "",
+          "note": "Extent: deep"
+        },
+        {
+          "finding": "Erosion of teeth",
+          "location": "#11 (M, I, D)",
+          "details": "",
           "note": ""
         }
       ],
-      "radiographic_exams": [],
-      "periodontal_exams": [],
-      "has_treatment_plan": false,
-      "has_treatment_cases": false,
+      "radiographic_exams": [
+        {
+          "exam_date": "08/20/2026",
+          "no_findings": false,
+          "has_findings": true,
+          "reviewed": false,
+          "review_note": "",
+          "findings": [
+            {
+              "finding": "Periapical radiolucency",
+              "location": "#19",
+              "details": "Distal root",
+              "note": "Consistent with chronic apical periodontitis"
+            },
+            {
+              "finding": "Apical granuloma",
+              "location": "#14",
+              "details": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "periodontal_exams": [
+        {
+          "exam_date": "08/20/2026",
+          "reviewed": false,
+          "new_charting": true,
+          "has_mobility": true,
+          "mobility": [
+            {
+              "tooth": "2",
+              "grade": "Grade I"
+            },
+            {
+              "tooth": "19",
+              "grade": "Grade II"
+            }
+          ],
+          "has_furcation": true,
+          "furcation": [
+            {
+              "tooth": "1",
+              "surface": "mesiobuccal",
+              "grade": "Grade II"
+            },
+            {
+              "tooth": "3",
+              "surface": "buccal",
+              "grade": "Grade III"
+            },
+            {
+              "tooth": "14",
+              "surface": "mesiobuccal",
+              "grade": "Grade I"
+            }
+          ],
+          "has_probing_depths": true,
+          "probing_depths": [
+            {
+              "tooth": "3",
+              "surface": "DB",
+              "value": "5"
+            },
+            {
+              "tooth": "19",
+              "surface": "D",
+              "value": "6"
+            }
+          ],
+          "has_gingival_margin": true,
+          "has_recession": true,
+          "recession": [
+            {
+              "tooth": "5",
+              "surface": "B",
+              "value": "2"
+            }
+          ],
+          "has_overgrowth": false,
+          "overgrowth": [],
+          "has_bleeding": true,
+          "bleeding": [
+            {
+              "tooth": "3",
+              "surface": "DB"
+            },
+            {
+              "tooth": "19",
+              "surface": "D"
+            }
+          ],
+          "has_suppuration": true,
+          "suppuration": [
+            {
+              "tooth": "19",
+              "surface": "D"
+            }
+          ]
+        }
+      ],
+      "has_treatment_plan": true,
+      "has_treatment_cases": true,
       "treatment_cases": [
         {
           "name": "Restorative plan",
@@ -409,32 +576,49 @@
                   "anatomic_area": "#19"
                 }
               ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_cost": "$1,250.00",
+              "procedures": [
+                {
+                  "code": "D2740",
+                  "description": "Crown – porcelain/ceramic",
+                  "anatomic_area": "#19"
+                }
+              ]
             }
           ]
         }
       ],
-      "consent_presented": false,
-      "has_accepted_consents": false,
+      "consent_presented": true,
+      "has_accepted_consents": true,
       "accepted_consents": [
         {
           "consent_name": "Informed Consent for Dental Treatment",
           "plan_name": "Restorative plan"
         }
       ],
-      "has_procedures": false,
+      "has_procedures": true,
       "procedures": [
         {
-          "code": "D2140",
-          "description": "Amalgam – one surface, primary or permanent",
-          "location": "#32",
+          "code": "D0140",
+          "description": "Limited oral evaluation – problem focused",
+          "location": "",
           "status": "completed"
+        },
+        {
+          "code": "D3330",
+          "description": "Endodontic therapy, molar tooth",
+          "location": "#19",
+          "status": "in progress"
         }
       ],
-      "has_workflows": false,
+      "has_workflows": true,
       "workflows": [
         {
           "workflow_name": "Local anesthesia",
-          "narrative": "Infiltration with 1.7 ml of 2% lidocaine."
+          "narrative": "Inferior alveolar nerve block with 1.8 ml of 4% articaine with epinephrine 1:100,000. Lidocaine was avoided because of the reported allergy."
         }
       ],
       "has_prescriptions": true,
@@ -444,12 +628,12 @@
           "indications": "",
           "medications": [
             {
-              "drug": "Clonazepam",
+              "drug": "Amoxicillin",
               "strength": "500 mg",
-              "dose": "1.0 applications",
-              "frequency": "as needed",
+              "dose": "1 capsule",
+              "frequency": "every 8 hours",
               "duration": "7 days",
-              "dosage_form": "buccal tablet"
+              "dosage_form": "capsule"
             }
           ]
         }
@@ -458,30 +642,31 @@
       "lab_orders": [
         {
           "laboratory": "Olivos Laboratory",
-          "work_requested": "Amalgam restoration model.",
+          "work_requested": "Full-contour zirconia crown, shade A2.",
           "case": "Restorative plan",
-          "special_instructions": "Send the try-in before final polishing.",
+          "special_instructions": "Send the try-in before final glazing.",
           "documents_sent": "No",
-          "expected_return": "2026-09-30",
+          "expected_return": "2026-09-09",
           "lab_treatments": [
             {
-              "description": "Amalgam – one surface, primary or permanent",
-              "tooth": "32"
+              "description": "Crown – porcelain/ceramic",
+              "tooth": "19"
             }
           ]
         }
       ],
-      "has_referrals": false,
+      "has_referrals": true,
       "referrals": [
         {
           "referral": "Dr. Mark Bennett",
-          "specialties": "Endodontics",
-          "notes": "Please evaluate #19.",
+          "specialties": "Periodontics",
+          "notes": "Please evaluate the furcation involvement on #1, #3 and #14.",
           "documents_sent": "No",
+          "status": "requested",
           "referral_procedures": [
             {
-              "description": "Endodontic therapy, molar tooth",
-              "tooth": "19"
+              "description": "Periodontal evaluation",
+              "tooth": ""
             }
           ]
         }
@@ -500,6 +685,10 @@
       ]
     },
     "changes": [
+      {
+        "date": "2026-12-19",
+        "what": "US Letter. Tables for Dental Assessment (Finding, Area, Notes) and Radiographic (Finding, Area, Details, Notes); Tooth Mobility and Furcation Involvement in the periodontal exam (new: has_mobility, mobility, has_furcation, furcation); out-of-range vitals marked per row (new: out_of_range in vitals; removed: out_of_range_values); Referral shows Status and reads “Referral to …” (new: status). The example now has every section on"
+      },
       {
         "date": "2026-11-28",
         "what": "Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb"
@@ -593,8 +782,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
@@ -734,8 +923,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
@@ -843,21 +1032,21 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_phone": "(555) 234-5678",
       "patient_email": "john.smith@email.com",
-      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
+      "patient_address": "742 Evergreen Terrace, Apt 222, New York, NY 10001",
       "provider_name": "Elena Martinez",
       "provider_email": "emartinez@confidentally.com",
       "lab_order_id": "019d699e-935f-7ee6-9945-46a1628442d0",
       "expiration_date": "December 9, 2026",
       "lab_name": "Olivos Laboratory",
-      "lab_phone": "+1 212 5550142",
+      "lab_phone": "(212) 555-0142",
       "lab_email": "orders@olivoslab.com",
-      "lab_address": "410 Park Ave, 3, New York, 10022, NY, US",
+      "lab_address": "410 Park Ave, Suite 3, New York, NY 10022",
       "work_request": "Zirconia bridge, three units, shade B1.",
       "dentition": "Permanent",
       "has_teeth": true,
@@ -965,14 +1154,14 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
       "patient_phone": "(555) 234-5678",
       "patient_email": "john.smith@email.com",
-      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
+      "patient_address": "742 Evergreen Terrace, Apt 222, New York, NY 10001",
       "provider_name": "Elena Martinez",
       "provider_email": "emartinez@confidentally.com",
       "prescription_id": "019E8941",
@@ -1102,14 +1291,14 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
       "patient_phone": "(555) 234-5678",
       "patient_email": "john.smith@email.com",
-      "patient_address": "Av Siempreviva 1237, 222, New York, 1232, NY, US",
+      "patient_address": "742 Evergreen Terrace, Apt 222, New York, NY 10001",
       "provider_name": "Elena Martinez",
       "provider_email": "emartinez@confidentally.com",
       "created_date": "November 25, 2026",
@@ -1202,7 +1391,6 @@
     "template": "treatment-plan.html",
     "sample_pdf": "treatment-plan.pdf",
     "variables": [
-      "case_name",
       "patient_name",
       "practice_name",
       "practice_initials",
@@ -1216,6 +1404,7 @@
       "case_status",
       "insurance_name",
       "presented_date",
+      "case_name",
       "case_total",
       "total_insurance_portion",
       "total_insurance_adjustments",
@@ -1253,8 +1442,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
@@ -1382,7 +1571,6 @@
     "template": "procedure-consent.html",
     "sample_pdf": "procedure-consent.pdf",
     "variables": [
-      "consent_title",
       "patient_name",
       "practice_name",
       "practice_initials",
@@ -1396,6 +1584,7 @@
       "appointment",
       "procedure_name",
       "sent_date",
+      "consent_title",
       "diagnosis",
       "clinical_findings",
       "nature_of_procedure",
@@ -1412,8 +1601,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
@@ -1440,7 +1629,7 @@
           "text": "Numbness of the lip, chin or tongue, usually temporary."
         }
       ],
-      "patient_signed_date": "November 25, 2026",
+      "patient_signed_date": "September 24, 2026",
       "patient_signature_image": ""
     },
     "changes": [
@@ -1541,8 +1730,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
@@ -1800,8 +1989,8 @@
       "practice_initials": "RD",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
-      "location_address": "Aroser Allee 97, 5 B, Berlin, 13407, C, AR",
-      "practice_phone": "+54 312321322",
+      "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "practice_phone": "(212) 555-0187",
       "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999 (27 yrs)",
