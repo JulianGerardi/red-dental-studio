@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-19
 
-### PDFs: US Letter y formato de EE. UU.
+### PDFs: US Letter y formato de EE. UU. ([#409](https://github.com/JulianGerardi/red-dental-studio/pull/409))
 - Los 10 PDF de `public/pdfs/` pasan de A4 a **US Letter** (`@page { size: Letter }`); regenerar con `node scripts/pdfs-exportar.mjs --todos`.
 - **Nota clínica, escenario completo** (todas las secciones en el ejemplo): tablas en Dental Assessment y Radiographic;
   Tooth Mobility y Furcation Involvement en el periodontal (`has_mobility`, `mobility`, `has_furcation`, `furcation`);
