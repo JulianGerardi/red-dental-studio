@@ -115,63 +115,68 @@ h2 + h3 { margin-top: 2pt; }
   .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
+
+/* Standard header, details block and signature updates */
+.membrete { align-items: center; }
+.clinica { flex-direction: row; align-items: center; gap: 12pt; }
+.iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
+.logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
+.ficha .quien { display: none; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
+.dos div { margin: 0; }
+.dos .ancho { grid-column: 1 / -1; }
+.firma .rel { display: block; }
+.lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
+.tabla .sub { margin-top: 1pt; }
+.membrete + h1 { margin-top: 20pt; }
 </style>
 </head>
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><span class="iniciales">{{practice_initials}}</span><div class="datos"><b>{{practice_name}}</b><span>{{location_name}} · {{location_address}}</span><span>{{practice_phone}} · {{practice_email}}</span></div></div>
-<dl class="ficha"><div class="quien">{{provider_name}}</div>{{#patient_phone}}<div><dt>Patient Phone:</dt> <dd>{{patient_phone}}</dd></div>{{/patient_phone}}{{#provider_email}}<div><dt>Email:</dt> <dd>{{provider_email}}</dd></div>{{/provider_email}}{{#created_date}}<div><dt>Created:</dt> <dd>{{created_date}}</dd></div>{{/created_date}}{{#asap}}<div><dt>ASAP:</dt> <dd>{{asap}}</dd></div>{{/asap}}{{#mandatory}}<div><dt>Mandatory to continue treatment:</dt> <dd>{{mandatory}}</dd></div>{{/mandatory}}</dl>
+<div class="clinica"><!--{{#practice_logo}}--><img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'"><!--{{/practice_logo}}--><!--{{^practice_logo}}--><span class="iniciales">{{practice_initials}}</span><!--{{/practice_logo}}--><div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span><!--{{#practice_npi}}--><span>NPI: {{practice_npi}}</span><!--{{/practice_npi}}--></div></div>
+<dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
-<p class="tipo">Referral</p>
-<h1>{{patient_name}}</h1>
+<h1>Referral</h1>
 <section>
-<h2>Patient Information</h2>
-<dl class="campos"><div><dt>Name:</dt> <dd>{{patient_name}}</dd></div><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><div><dt>Phone:</dt> <dd>{{patient_phone}}</dd></div><div><dt>Email:</dt> <dd>{{patient_email}}</dd></div><div><dt>Address:</dt> <dd>{{patient_address}}</dd></div></dl>
+<h2>Referral details</h2>
+<dl class="campos dos"><!--{{#created_date}}--><div><dt>Date:</dt> <dd>{{created_date}}</dd></div><!--{{/created_date}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · NPI: {{provider_npi}} · License: {{provider_license}}</dd></div></dl>
 </section>
 <section>
 <h2>Referred Provider</h2>
-<dl class="campos"><div><dt>Name:</dt> <dd>{{contact_name}}</dd></div><div><dt>Provider type:</dt> <dd>{{contact_type}}</dd></div><div><dt>Specialty:</dt> <dd>{{contact_specialty}}</dd></div><div><dt>Phone:</dt> <dd>{{contact_phone}}</dd></div><div><dt>Email:</dt> <dd>{{contact_email}}</dd></div><div><dt>Address:</dt> <dd>{{contact_address}}</dd></div></dl>
-</section>
-<section>
-<h2>Provider Information</h2>
-<dl class="campos"><div><dt>Name:</dt> <dd>{{provider_name}}</dd></div><div><dt>Email:</dt> <dd>{{provider_email}}</dd></div></dl>
+<dl class="campos dos"><div><dt>Name:</dt> <dd>{{contact_name}}</dd></div><div><dt>Provider type:</dt> <dd>{{contact_type}}</dd></div><div><dt>Specialty:</dt> <dd>{{contact_specialty}}</dd></div><div><dt>Phone:</dt> <dd>{{contact_phone}}</dd></div><div><dt>Email:</dt> <dd>{{contact_email}}</dd></div><div><dt>Address:</dt> <dd>{{contact_address}}</dd></div></dl>
 </section>
 <section>
 <h2>Procedures to refer</h2>
 <table class="tabla">
-<thead><tr><th style="width:9%">Code</th><th>Description</th><th style="width:12%">Area</th></tr></thead>
-<tbody>{{#procedures}}<tr><td>{{code}}</td><td>{{description}}{{#findings}}<span class="sub"><b>Finding:</b> {{description}}</span>{{/findings}}{{#diagnoses}}<span class="sub"><b>Diagnosis:</b> {{code}} · {{description}}</span>{{/diagnoses}}</td><td>{{anatomic_area}}</td></tr>{{/procedures}}
-{{^procedures}}<tr><td class="vacio" colspan="3">No procedures selected.</td></tr>{{/procedures}}</tbody>
+<thead><tr><th>CDT procedure</th><th style="width:12%">Tooth/area</th><th style="width:26%">Finding</th><th style="width:28%">Diagnosis</th></tr></thead>
+<tbody><!--{{#procedures}}--><tr><td>{{code}} - {{description}}</td><td>{{anatomic_area}}</td><td><!--{{#findings}}--><span class="sub">{{description}}</span><!--{{/findings}}--><!--{{^findings}}-->—<!--{{/findings}}--></td><td><!--{{#diagnoses}}--><span class="sub">{{code}} · {{description}}</span><!--{{/diagnoses}}--><!--{{^diagnoses}}-->—<!--{{/diagnoses}}--></td></tr><!--{{/procedures}}--></tbody>
 </table>
 </section>
-{{#referral_note}}<section>
+<!--{{#referral_note}}--><section>
 <h2>Referral note</h2>
 <p class="texto">{{referral_note}}</p>
-</section>{{/referral_note}}
-<div class="cierre">
-{{#has_documents}}<section>
+<!--{{#urgency_text}}--><p class="texto">{{urgency_text}}</p><!--{{/urgency_text}}-->
+</section><!--{{/referral_note}}--><!--{{^referral_note}}--><!--{{#urgency_text}}--><section>
+<h2>Referral note</h2>
+<p class="texto">{{urgency_text}}</p>
+</section><!--{{/urgency_text}}--><!--{{/referral_note}}-->
+<!--{{#has_documents}}--><section>
 <h2>Documents Uploaded</h2>
 <table class="tabla">
 <thead><tr><th style="width:12%">Annex</th><th>File</th><th style="width:14%">Type</th><th class="der" style="width:14%">Size</th></tr></thead>
-<tbody>{{#attachments}}<tr><td>{{#has_file}}{{annex_label}}{{/has_file}}{{^has_file}}—{{/has_file}}</td><td>{{name}}</td><td>{{file_type}}</td><td class="der">{{file_size}}</td></tr>{{/attachments}}
-{{^attachments}}<tr><td class="vacio" colspan="4">No documents uploaded.</td></tr>{{/attachments}}</tbody>
+<tbody><!--{{#attachments}}--><tr><td><!--{{#has_file}}-->{{annex_label}}<!--{{/has_file}}--><!--{{^has_file}}-->—<!--{{/has_file}}--></td><td>{{name}}</td><td>{{file_type}}</td><td class="der">{{file_size}}</td></tr><!--{{/attachments}}-->
+<!--{{^attachments}}--><tr><td class="vacio" colspan="4">No documents uploaded.</td></tr><!--{{/attachments}}--></tbody>
 </table>
-</section>{{/has_documents}}
-<div class="firmas"><div class="firma">
-<div class="trazo">{{#provider_signed_date}}{{#provider_signature_image}}<img src="{{provider_signature_image}}" alt="Signature of {{provider_name}}">{{/provider_signature_image}}{{^provider_signature_image}}<span class="escrita">{{provider_name}}</span>{{/provider_signature_image}}{{/provider_signed_date}}{{^provider_signed_date}}<span class="pendiente">Pending signature</span>{{/provider_signed_date}}</div>
-<b>{{provider_name}} · Referring provider</b>
-<span>{{#provider_signed_date}}Signed electronically · {{provider_signed_date}}{{/provider_signed_date}}{{^provider_signed_date}}Not signed yet{{/provider_signed_date}}</span>
-</div></div>
-</div>
+</section><!--{{/has_documents}}-->
 
 <footer class="pie-pantalla"><span>{{practice_name}} · Referral · {{patient_name}}</span></footer>
 </main>
-{{#attachments}}{{#has_file}}<main class="hoja anexo">
+<!--{{#attachments}}--><!--{{#has_file}}--><main class="hoja anexo">
 <header class="anexo-cabeza"><p class="tipo">Annex {{annex_label}} · Referral</p><h1>{{name}}</h1><span>{{file_type}} · {{patient_name}}</span></header>
-{{#is_image}}<figure class="anexo-imagen"><img src="{{file_url}}" alt="{{name}}"></figure>{{/is_image}}
-{{^is_image}}<p class="anexo-pdf">The attached document starts on the next page.</p>{{/is_image}}
+<!--{{#is_image}}--><figure class="anexo-imagen"><img src="{{file_url}}" alt="{{name}}"></figure><!--{{/is_image}}-->
+<!--{{^is_image}}--><p class="anexo-pdf">The attached document starts on the next page.</p><!--{{/is_image}}-->
 <footer class="pie-pantalla"><span>{{practice_name}} · Referral · {{patient_name}}</span></footer>
-</main>{{/has_file}}{{/attachments}}
+</main><!--{{/has_file}}--><!--{{/attachments}}-->
 </body>
 </html>

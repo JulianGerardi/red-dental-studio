@@ -10,6 +10,19 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-21 · Plantillas de Abril, tal cual
+
+Abril pasó los HTML finales de 8 documentos y una lista de cambios; se adoptan **tal cual** (`src/pdfs/html/*.ts`, el export copia el mismo archivo):
+
+- Encabezado único (logo o iniciales, clínica, dirección de la location, teléfono, NPI | Patient, Date of birth, Patient ID, Gender); sin email, provider ni edad.
+- `h1` = título del documento; sección "… details" en dos columnas; medicaciones en tabla; sin etiqueta de categoría salvo en anexos.
+- Credenciales del provider: Prescription NPI + licencia (+ DEA si hay controlada); Referral y Lab order NPI + licencia; consentimientos, planes y nota clínica sólo licencia.
+- Firmas: Acceptance y Refusal paciente o tutor + provider; Procedure consent sólo paciente; Clinical note provider; Proposal, Prescription, Referral y Lab order ninguna. El tutor imprime nombre y relación. Las casillas de Patient affirmations se marcan al firmar el paciente.
+- Documentos del plan: **Proposal** (nuevo, reemplaza a `treatment-plan`), **Acceptance** e **Informed Refusal** (sin Plan modification, Changes in goals or preferences, Partial treatment / withdrawal, Patient responsibilities ni Provider discretion and safety).
+- Textos: "Clinical indications", "Patient affirmations", "has the capacity to consent", "development of complications", "may include more extensive", "recommended treatment plan".
+- Pie sin cambios de estructura ("clínica · título · paciente" y Page X of N). Fechas en texto, vacíos "—", listas y secciones vacías ocultas.
+- **Anomalía / decisión mía:** Periodontal exam y Radiographic exam no vinieron entre los 9 HTML; se les aplicó el mismo encabezado, `h1` y bloque de datos desde `marco.ts`. Pendiente confirmar con Abril.
+
 ## 2026-12-19 · US Letter y correcciones de formato (pedido de Abril)
 
 Abril: en EE. UU. el estándar es US Letter (8,5 × 11 in), no A4. Además pasó una nota clínica real del sistema como

@@ -3,6 +3,20 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-21
+
+### PDFs: plantillas de Abril, tal cual (PR pendiente)
+- Los 8 HTML que dejó Abril/el backend son ahora la **fuente de verdad**: viven en `src/pdfs/html/<id>.ts` y `public/pdfs/<id>.html` sale idéntico
+  (clinical-note, lab-order, prescription, referral, procedure-consent, treatment-proposal, treatment-acceptance, treatment-refusal).
+  Periodontal y Radiographic exam siguen armándose con `marco.ts`, que suma el mismo encabezado, `h1` y bloque "… details".
+- **Encabezado único:** logo (`practice_logo`) o iniciales + nombre, `location_address`, teléfono y `practice_npi`; a la derecha Patient, Date of birth,
+  Patient ID (`patient_number`) y Gender (`patient_gender`). Sin email de la clínica, provider ni edad. El `h1` es el título del documento.
+- **Provider:** `provider_full_name`, `provider_license`, `provider_npi`, `provider_dea` (+ `has_controlled`) según el documento.
+- **Plan:** `treatment-plan` se reemplaza por **`treatment-proposal`** (sin firmas); el Refusal pierde cinco bloques y tiene título e introducción propios;
+  Acceptance y Refusal firman paciente o tutor (`patient_signer_name`, `patient_signer_relationship`) y provider. Las casillas se marcan al firmar.
+- Fechas en texto ("November 25, 2026"), firmas con hora, listas y secciones vacías ocultas (`has_*`), "—" en celdas vacías.
+- Regenerar con `node scripts/pdfs-exportar.mjs --todos`.
+
 ## 2026-12-19
 
 ### PDFs: US Letter y formato de EE. UU. ([#409](https://github.com/JulianGerardi/red-dental-studio/pull/409))
