@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-21
 
-### PDFs: plantillas de Abril, tal cual (PR pendiente)
+### PDFs: plantillas de Abril, tal cual ([#410](https://github.com/JulianGerardi/red-dental-studio/pull/410))
 - Los 8 HTML que dejó Abril/el backend son ahora la **fuente de verdad**: viven en `src/pdfs/html/<id>.ts` y `public/pdfs/<id>.html` sale idéntico
   (clinical-note, lab-order, prescription, referral, procedure-consent, treatment-proposal, treatment-acceptance, treatment-refusal).
   Periodontal y Radiographic exam siguen armándose con `marco.ts`, que suma el mismo encabezado, `h1` y bloque "… details".
