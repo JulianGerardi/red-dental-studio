@@ -11,17 +11,25 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
+      "patient_number",
+      "patient_gender",
       "visit_date",
       "visit_time",
-      "patient_phone",
-      "auto_generated",
+      "provider_full_name",
+      "provider_license",
+      "has_encounter_questionnaires",
+      "has_medical_history",
+      "has_past_medical_conditions",
+      "has_current_medications",
+      "has_known_allergies",
+      "no_known_allergies",
+      "has_past_surgeries",
       "has_history_questionnaires",
       "has_exams",
       "has_ros",
@@ -47,9 +55,14 @@
       "clinical_notes_html",
       "provider_signed_date",
       "provider_signature_image",
+      "provider_name",
       "has_addenda"
     ],
     "lists": {
+      "encounter_questionnaires": [
+        "name",
+        "narrative"
+      ],
       "past_medical_conditions": [
         "name",
         "status",
@@ -78,10 +91,6 @@
       "past_surgeries": [
         "name",
         "date"
-      ],
-      "encounter_questionnaires": [
-        "name",
-        "narrative"
       ],
       "history_questionnaires": [
         "name",
@@ -253,24 +262,26 @@
       "clinical_notes_html"
     ],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_phone": "(555) 234-5678",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
       "provider_name": "Elena Martinez",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
       "visit_date": "August 20, 2026",
       "visit_time": "02:34 PM to 03:20 PM",
-      "auto_generated": false,
       "past_medical_conditions": [
         {
           "name": "Diabetes mellitus type 1",
           "status": "Chronic",
-          "start_date": "06/02/2026",
+          "start_date": "June 2, 2026",
           "notes": "Controlled with insulin."
         }
       ],
@@ -281,7 +292,7 @@
           "unit": "mg",
           "frequency": "as needed",
           "status": "Suspended",
-          "start_date": "06/02/2026",
+          "start_date": "June 2, 2026",
           "notes": ""
         },
         {
@@ -290,14 +301,14 @@
           "unit": "mg",
           "frequency": "as needed",
           "status": "Suspended",
-          "start_date": "07/02/2026",
+          "start_date": "July 2, 2026",
           "notes": ""
         }
       ],
       "known_allergies": [
         {
           "allergen": "sulfa drugs",
-          "start_date": "05/11/2026",
+          "start_date": "May 11, 2026",
           "notes": "",
           "reactions": [
             {
@@ -309,7 +320,7 @@
         },
         {
           "allergen": "lidocaine",
-          "start_date": "06/02/2026",
+          "start_date": "June 2, 2026",
           "notes": "",
           "reactions": [
             {
@@ -327,7 +338,7 @@
       "past_surgeries": [
         {
           "name": "Hip replacement",
-          "date": "12/01/2025"
+          "date": "December 1, 2025"
         }
       ],
       "encounter_questionnaires": [
@@ -337,6 +348,13 @@
         }
       ],
       "has_history_questionnaires": true,
+      "has_encounter_questionnaires": true,
+      "has_medical_history": true,
+      "has_past_medical_conditions": true,
+      "has_current_medications": true,
+      "has_known_allergies": true,
+      "no_known_allergies": false,
+      "has_past_surgeries": true,
       "history_questionnaires": [
         {
           "name": "Dental and Oral Health History",
@@ -437,7 +455,7 @@
         }
       ],
       "dental_assessment": true,
-      "dental_assessment_date": "08/20/2026",
+      "dental_assessment_date": "August 20, 2026",
       "dental_assessment_no_findings": false,
       "dental_assessment_reviewed": false,
       "dental_assessment_review_note": "",
@@ -457,7 +475,7 @@
       ],
       "radiographic_exams": [
         {
-          "exam_date": "08/20/2026",
+          "exam_date": "August 20, 2026",
           "no_findings": false,
           "has_findings": true,
           "reviewed": false,
@@ -480,7 +498,7 @@
       ],
       "periodontal_exams": [
         {
-          "exam_date": "08/20/2026",
+          "exam_date": "August 20, 2026",
           "reviewed": false,
           "new_charting": true,
           "has_mobility": true,
@@ -672,7 +690,7 @@
         }
       ],
       "clinical_notes_html": "<p>Patient responsibilities were discussed including but not limited to daily care, use/misuse, regular maintenance appointments, and routine examination of underlying oral tissues.</p><p>The patient was discharged to return home in satisfactory condition.</p>",
-      "provider_signed_date": "August 20, 2026",
+      "provider_signed_date": "August 20, 2026 · 11:05 AM",
       "provider_signature_image": "",
       "has_addenda": true,
       "addenda": [
@@ -685,6 +703,10 @@
       ]
     },
     "changes": [
+      {
+        "date": "2026-12-21",
+        "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: license. Provider signature only."
+      },
       {
         "date": "2026-12-19",
         "what": "US Letter. Tables for Dental Assessment (Finding, Area, Notes) and Radiographic (Finding, Area, Details, Notes); Tooth Mobility and Furcation Involvement in the periodontal exam (new: has_mobility, mobility, has_furcation, furcation); out-of-range vitals marked per row (new: out_of_range in vitals; removed: out_of_range_values); Referral shows Status and reads “Referral to …” (new: status). The example now has every section on"
@@ -747,18 +769,22 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
-      "patient_id",
+      "patient_number",
+      "patient_gender",
       "exam_date",
+      "location_name",
+      "provider_full_name",
+      "provider_license",
       "exam_notes",
       "provider_signed_date",
-      "provider_signature_image"
+      "provider_signature_image",
+      "provider_name"
     ],
     "lists": {
       "teeth": [
@@ -779,16 +805,20 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
       "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_id": "12345432",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
       "provider_name": "Elena Martinez",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
       "exam_date": "November 25, 2026",
       "teeth": [
         {
@@ -855,7 +885,7 @@
         }
       ],
       "exam_notes": "Recommend scaling and root planing in the upper left and lower left quadrants. Re-evaluation in 6 weeks.",
-      "provider_signed_date": "November 25, 2026",
+      "provider_signed_date": "November 25, 2026 · 10:42 AM",
       "provider_signature_image": ""
     },
     "changes": [
@@ -891,19 +921,22 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
-      "patient_id",
+      "patient_number",
+      "patient_gender",
       "exam_date",
       "image_count",
+      "provider_full_name",
+      "provider_license",
       "exam_notes",
       "provider_signed_date",
-      "provider_signature_image"
+      "provider_signature_image",
+      "provider_name"
     ],
     "lists": {
       "images": [
@@ -920,16 +953,19 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_id": "12345432",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
       "provider_name": "Elena Martinez",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
       "exam_date": "November 25, 2026",
       "image_count": "2",
       "images": [
@@ -954,7 +990,7 @@
         }
       ],
       "exam_notes": "",
-      "provider_signed_date": "November 25, 2026",
+      "provider_signed_date": "November 25, 2026 · 10:42 AM",
       "provider_signature_image": ""
     },
     "changes": [
@@ -990,18 +1026,19 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
-      "lab_order_id",
-      "patient_phone",
-      "provider_email",
+      "practice_npi",
+      "patient_birth_date",
+      "patient_number",
+      "patient_gender",
+      "created_date",
       "expiration_date",
-      "patient_email",
-      "patient_address",
+      "provider_full_name",
+      "provider_npi",
+      "provider_license",
       "lab_name",
       "lab_phone",
       "lab_email",
@@ -1010,6 +1047,7 @@
       "has_teeth",
       "dentition",
       "special_instructions",
+      "urgency_text",
       "has_documents"
     ],
     "lists": {
@@ -1029,19 +1067,21 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_phone": "(555) 234-5678",
-      "patient_email": "john.smith@email.com",
-      "patient_address": "742 Evergreen Terrace, Apt 222, New York, NY 10001",
-      "provider_name": "Elena Martinez",
-      "provider_email": "emartinez@confidentally.com",
-      "lab_order_id": "019d699e-935f-7ee6-9945-46a1628442d0",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
+      "provider_npi": "1098765432",
+      "created_date": "November 25, 2026",
+      "urgency_text": "ASAP · Mandatory",
       "expiration_date": "December 9, 2026",
       "lab_name": "Olivos Laboratory",
       "lab_phone": "(212) 555-0142",
@@ -1080,6 +1120,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-21",
+        "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: NPI and license. No signatures."
+      },
+      {
         "date": "2026-11-28",
         "what": "Everything in the red.dev document, in its order: Lab Order ID, Patient Phone, Email and Expiration Date in the header; Patient Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications (the red.dev arches: Permanent, Primary or Mixed), Special Instructions and Documents Uploaded. New: has_teeth, special_instructions, has_documents, dentition = Mixed"
       },
@@ -1116,23 +1160,23 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
-      "prescription_id",
-      "patient_phone",
-      "provider_email",
+      "practice_npi",
+      "patient_birth_date",
+      "patient_number",
+      "patient_gender",
       "issued_date",
       "expiration_date",
-      "patient_birth_date",
-      "patient_email",
+      "provider_full_name",
+      "provider_npi",
+      "provider_license",
+      "has_controlled",
+      "provider_dea",
       "patient_address",
-      "additional_indications",
-      "provider_signed_date",
-      "provider_signature_image"
+      "additional_indications"
     ],
     "lists": {
       "medications": [
@@ -1151,20 +1195,22 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_phone": "(555) 234-5678",
-      "patient_email": "john.smith@email.com",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
       "patient_address": "742 Evergreen Terrace, Apt 222, New York, NY 10001",
-      "provider_name": "Elena Martinez",
-      "provider_email": "emartinez@confidentally.com",
-      "prescription_id": "019E8941",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
+      "provider_npi": "1098765432",
+      "provider_dea": "AM1234563",
+      "has_controlled": false,
       "issued_date": "November 25, 2026",
       "expiration_date": "May 25, 2027",
       "medications": [
@@ -1195,11 +1241,13 @@
           "controlled_substance": "No"
         }
       ],
-      "additional_indications": "Take after meals. Stop ibuprofen if stomach pain appears.",
-      "provider_signed_date": "November 25, 2026",
-      "provider_signature_image": ""
+      "additional_indications": "Take after meals. Stop ibuprofen if stomach pain appears."
     },
     "changes": [
+      {
+        "date": "2026-12-21",
+        "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Medications as a table; provider NPI and license, plus DEA only with a controlled substance. No signatures."
+      },
       {
         "date": "2026-11-28",
         "what": "Prescription ID back (eight characters, as red.dev), Valid From and Patient Information; header like red.dev. The app opens this template from the prescription (Clinical Mode, Pending tasks): it is now the same as the app"
@@ -1238,20 +1286,18 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
-      "patient_phone",
-      "provider_email",
-      "created_date",
-      "asap",
-      "mandatory",
+      "practice_npi",
       "patient_birth_date",
-      "patient_email",
-      "patient_address",
+      "patient_number",
+      "patient_gender",
+      "created_date",
+      "provider_full_name",
+      "provider_npi",
+      "provider_license",
       "contact_name",
       "contact_type",
       "contact_specialty",
@@ -1259,9 +1305,8 @@
       "contact_email",
       "contact_address",
       "referral_note",
-      "has_documents",
-      "provider_signed_date",
-      "provider_signature_image"
+      "urgency_text",
+      "has_documents"
     ],
     "lists": {
       "procedures": [
@@ -1288,22 +1333,21 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_phone": "(555) 234-5678",
-      "patient_email": "john.smith@email.com",
-      "patient_address": "742 Evergreen Terrace, Apt 222, New York, NY 10001",
-      "provider_name": "Elena Martinez",
-      "provider_email": "emartinez@confidentally.com",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
+      "provider_npi": "1098765432",
+      "urgency_text": "ASAP · Mandatory",
       "created_date": "November 25, 2026",
-      "asap": "Yes",
-      "mandatory": "Yes",
       "contact_name": "Dr. Mark Bennett",
       "contact_type": "Dentist",
       "contact_specialty": "Endodontics",
@@ -1349,11 +1393,13 @@
           "is_image": false,
           "file_url": ""
         }
-      ],
-      "provider_signed_date": "November 25, 2026",
-      "provider_signature_image": ""
+      ]
     },
     "changes": [
+      {
+        "date": "2026-12-21",
+        "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. New sections Referred Provider, Procedures to refer and Referral note; provider NPI and license. No signatures."
+      },
       {
         "date": "2026-11-28",
         "what": "Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral"
@@ -1382,52 +1428,53 @@
     ]
   },
   {
-    "id": "treatment-plan",
+    "id": "treatment-proposal",
     "category": "Treatment & consent",
-    "name": "Treatment plan",
+    "name": "Treatment plan proposal",
     "generated": "When the case is presented to the patient; download from the treatment plan and patient documents.",
     "signed_by": "Not signed. The patient accepts it with the treatment acceptance consent.",
-    "layout": "proposal, pending approval",
-    "template": "treatment-plan.html",
-    "sample_pdf": "treatment-plan.pdf",
+    "layout": "same as the app",
+    "template": "treatment-proposal.html",
+    "sample_pdf": "treatment-proposal.pdf",
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
-      "patient_id",
-      "case_status",
-      "insurance_name",
-      "presented_date",
+      "patient_number",
+      "patient_gender",
+      "plan_date",
       "case_name",
+      "plan_type",
+      "provider_full_name",
+      "provider_license",
+      "plan_type_description",
       "case_total",
       "total_insurance_portion",
+      "deductible_applied",
       "total_insurance_adjustments",
       "total_patient_portion",
-      "deductible_applied",
-      "case_notes"
+      "has_benefits",
+      "has_risks",
+      "has_alternatives",
+      "has_indications",
+      "has_consequences"
     ],
     "lists": {
       "visits": [
         "visit_name",
-        "visit_fee",
-        "visit_insurance_portion",
-        "visit_insurance_adjustment",
-        "visit_patient_portion"
+        "visit_fee"
       ],
       "visits.procedures": [
         "code",
         "description",
         "anatomic_area",
-        "fee",
-        "insurance_portion",
-        "insurance_adjustment",
-        "patient_portion"
+        "phase",
+        "fee"
       ],
       "visits.procedures.findings": [
         "description"
@@ -1435,31 +1482,120 @@
       "visits.procedures.diagnoses": [
         "code",
         "description"
+      ],
+      "benefits": [
+        "text"
+      ],
+      "risks": [
+        "text"
+      ],
+      "alternatives": [
+        "text"
+      ],
+      "indications": [
+        "text"
+      ],
+      "consequences": [
+        "text"
       ]
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_id": "12345432",
-      "provider_name": "Elena Martinez",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
       "case_name": "Restorative plan",
-      "presented_date": "November 25, 2026",
-      "case_status": "Presented",
-      "insurance_name": "Delta Dental PPO",
+      "plan_date": "November 20, 2026",
+      "has_benefits": true,
+      "has_risks": true,
+      "has_alternatives": true,
+      "has_indications": true,
+      "has_consequences": true,
+      "plan_type": "Definitive / Rehabilitation",
+      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
+      "benefits": [
+        {
+          "text": "Assessment of condition and risks."
+        },
+        {
+          "text": "Aim to improve treatment predictability and long-term stability."
+        },
+        {
+          "text": "Align care with patient goals, timeline, and budget."
+        },
+        {
+          "text": "Management of disease burden."
+        },
+        {
+          "text": "Dental risk reduction."
+        }
+      ],
+      "risks": [
+        {
+          "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+        },
+        {
+          "text": "Treatment plan may need modification based on response to therapy or new information."
+        },
+        {
+          "text": "Staged treatment requires multiple visits and time commitment."
+        },
+        {
+          "text": "No guarantee of outcomes; may require retreatment or different approach."
+        },
+        {
+          "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+        }
+      ],
+      "alternatives": [
+        {
+          "text": "Palliative care / temporization only."
+        },
+        {
+          "text": "Different sequencing or phased approach."
+        },
+        {
+          "text": "Referral to specialist."
+        },
+        {
+          "text": "No treatment."
+        },
+        {
+          "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+        }
+      ],
+      "indications": [
+        {
+          "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+        },
+        {
+          "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+        }
+      ],
+      "consequences": [
+        {
+          "text": "Irreversible progression of disease."
+        },
+        {
+          "text": "Loss of currently available treatment options."
+        },
+        {
+          "text": "Worsening treatment conditions."
+        }
+      ],
       "visits": [
         {
           "visit_name": "Visit 1",
           "visit_fee": "$1,180.00",
-          "visit_insurance_portion": "$780.00",
-          "visit_insurance_adjustment": "$173.00",
-          "visit_patient_portion": "$227.00",
           "procedures": [
             {
               "phase": "1",
@@ -1499,9 +1635,6 @@
         {
           "visit_name": "Visit 2",
           "visit_fee": "$1,250.00",
-          "visit_insurance_portion": "$850.00",
-          "visit_insurance_adjustment": "$187.50",
-          "visit_patient_portion": "$212.50",
           "procedures": [
             {
               "phase": "1",
@@ -1531,25 +1664,12 @@
       "total_insurance_portion": "$1,630.00",
       "total_insurance_adjustments": "$360.50",
       "total_patient_portion": "$439.50",
-      "deductible_applied": "$50.00",
-      "case_notes": "Root canal first; crown once the tooth is asymptomatic."
+      "deductible_applied": "$50.00"
     },
     "changes": [
       {
-        "date": "2026-11-28",
-        "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Findings and diagnoses under each procedure (CON-2204); Area instead of Tooth; the same amounts as the acceptance consent (Fee, Insurance, Adjustment, Patient and the Estimate block)"
-      },
-      {
-        "date": "2026-11-27",
-        "what": "Section titles in blue, without numbers or boxes"
-      },
-      {
-        "date": "2026-11-25",
-        "what": "First version"
+        "date": "2026-12-21",
+        "what": "New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures"
       }
     ],
     "jira": [
@@ -1573,44 +1693,64 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
-      "patient_id",
+      "patient_number",
+      "patient_gender",
+      "consent_title",
+      "sent_date",
       "appointment",
       "procedure_name",
-      "sent_date",
-      "consent_title",
+      "provider_full_name",
+      "provider_license",
       "diagnosis",
       "clinical_findings",
       "nature_of_procedure",
+      "has_risks",
       "patient_signed_date",
-      "patient_signature_image"
+      "patient_signature_image",
+      "patient_signer_name",
+      "patient_signer_relationship"
     ],
     "lists": {
       "risks": [
+        "text"
+      ],
+      "extra_sections": [
+        "title",
         "text"
       ]
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
-      "patient_id": "12345432",
-      "provider_name": "Elena Martinez",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
+      "has_risks": true,
+      "extra_sections": [
+        {
+          "title": "Post-operative care",
+          "text": "Bite on the gauze for 30 minutes and avoid rinsing for 24 hours."
+        }
+      ],
+      "patient_signer_name": "",
+      "patient_signer_relationship": "",
       "consent_title": "Tooth extraction consent",
-      "sent_date": "09/23/2026 — 10:30 AM",
-      "appointment": "10/15/2026 · 9:00 AM",
+      "sent_date": "September 23, 2026 · 10:30 AM",
+      "appointment": "October 15, 2026 · 9:00 AM",
       "procedure_name": "D7140 · Extraction, erupted tooth",
       "diagnosis": "Non-restorable tooth with recurrent infection.",
       "clinical_findings": "Extensive decay affecting tooth structure and surrounding tissue.",
@@ -1629,10 +1769,14 @@
           "text": "Numbness of the lip, chin or tongue, usually temporary."
         }
       ],
-      "patient_signed_date": "September 24, 2026",
+      "patient_signed_date": "September 24, 2026 · 9:15 AM",
       "patient_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-21",
+        "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Only the patient (or legal guardian) signs; the guardian’s name and relationship are printed. Provider credentials: license."
+      },
       {
         "date": "2026-11-29",
         "what": "Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes"
@@ -1668,25 +1812,35 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
-      "case_name",
+      "patient_number",
+      "patient_gender",
       "plan_date",
+      "case_name",
       "plan_type",
-      "sent_date",
+      "provider_full_name",
+      "provider_license",
       "plan_type_description",
       "case_total",
       "total_insurance_portion",
       "deductible_applied",
       "total_insurance_adjustments",
       "total_patient_portion",
+      "has_benefits",
+      "has_risks",
+      "has_alternatives",
+      "has_indications",
+      "has_consequences",
       "patient_signed_date",
+      "provider_name",
       "patient_signature_image",
+      "patient_signer_name",
+      "patient_signer_relationship",
       "provider_signed_date",
       "provider_signature_image"
     ],
@@ -1727,18 +1881,26 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
       "provider_name": "Elena Martinez",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
       "case_name": "Restorative plan",
-      "plan_date": "11/20/2026",
-      "sent_date": "11/25/2026 — 10:30 AM",
+      "plan_date": "November 20, 2026",
+      "has_benefits": true,
+      "has_risks": true,
+      "has_alternatives": true,
+      "has_indications": true,
+      "has_consequences": true,
       "plan_type": "Definitive / Rehabilitation",
       "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
       "benefits": [
@@ -1884,12 +2046,18 @@
       "total_insurance_adjustments": "$360.50",
       "total_patient_portion": "$439.50",
       "deductible_applied": "$50.00",
-      "patient_signed_date": "November 25, 2026",
+      "patient_signer_name": "",
+      "patient_signer_relationship": "",
+      "patient_signed_date": "November 25, 2026 · 10:38 AM",
       "patient_signature_image": "",
-      "provider_signed_date": "November 25, 2026",
+      "provider_signed_date": "November 25, 2026 · 10:42 AM",
       "provider_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-21",
+        "what": "Template as Abril left it: standard header, “Patient affirmations” (the boxes are checked when the patient signs), “I personally discussed” attestation, guardian name and relationship on the signature, signatures with the time"
+      },
       {
         "date": "2026-11-29",
         "what": "Rebuilt like the red.dev \"Dental Treatment Plan & Informed Consent\": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, authorization and consent and provider attestation. The app opens it from the consent card"
@@ -1931,21 +2099,31 @@
     "variables": [
       "patient_name",
       "practice_name",
+      "practice_logo",
       "practice_initials",
-      "location_name",
       "location_address",
       "practice_phone",
-      "practice_email",
-      "provider_name",
+      "practice_npi",
       "patient_birth_date",
-      "case_name",
+      "patient_number",
+      "patient_gender",
       "plan_date",
+      "case_name",
       "plan_type",
-      "sent_date",
+      "provider_full_name",
+      "provider_license",
       "plan_type_description",
       "case_total",
+      "has_benefits",
+      "has_risks",
+      "has_alternatives",
+      "has_indications",
+      "has_consequences",
       "patient_signed_date",
+      "provider_name",
       "patient_signature_image",
+      "patient_signer_name",
+      "patient_signer_relationship",
       "provider_signed_date",
       "provider_signature_image"
     ],
@@ -1986,18 +2164,26 @@
     },
     "raw_html": [],
     "sample_data": {
+      "practice_logo": "",
       "practice_initials": "RD",
+      "practice_npi": "1234567890",
       "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
       "practice_phone": "(212) 555-0187",
-      "practice_email": "abril@gmail.com",
       "patient_name": "John Smith",
-      "patient_birth_date": "January 28, 1999 (27 yrs)",
+      "patient_birth_date": "January 28, 1999",
+      "patient_number": "P-12345432",
+      "patient_gender": "Male",
       "provider_name": "Elena Martinez",
+      "provider_full_name": "Elena Martinez, DDS",
+      "provider_license": "DDS-123456",
       "case_name": "Extraction and implant",
-      "plan_date": "11/20/2026",
-      "sent_date": "11/25/2026 — 10:30 AM",
+      "plan_date": "November 20, 2026",
+      "has_benefits": true,
+      "has_risks": true,
+      "has_alternatives": true,
+      "has_indications": true,
+      "has_consequences": true,
       "plan_type": "Definitive / Rehabilitation",
       "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
       "benefits": [
@@ -2106,12 +2292,18 @@
         }
       ],
       "case_total": "$2,350.00",
-      "patient_signed_date": "November 25, 2026",
+      "patient_signer_name": "Maria Smith",
+      "patient_signer_relationship": "Mother",
+      "patient_signed_date": "November 25, 2026 · 10:38 AM",
       "patient_signature_image": "",
-      "provider_signed_date": "November 25, 2026",
+      "provider_signed_date": "November 25, 2026 · 10:42 AM",
       "provider_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-21",
+        "what": "Own title and introduction; the estimate shows only procedures and the total; Plan modification, Changes in goals or preferences, Partial treatment / withdrawal, Patient responsibilities and Provider discretion and safety removed; Declination text corrected; attestation adapted; the HIPAA sentence loose at the end"
+      },
       {
         "date": "2026-11-29",
         "what": "Rebuilt like the red.dev \"Dental Treatment Plan & Informed Consent\": plan type, summary by visit (CDT procedure, Tooth/area, Finding, Diagnosis, Phase, Fee), estimate, plan discussion by plan type, the plan conditions, affirmations, declination / informed refusal and provider attestation. The app opens it from the consent card"
