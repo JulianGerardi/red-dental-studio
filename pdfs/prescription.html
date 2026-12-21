@@ -115,34 +115,48 @@ h2 + h3 { margin-top: 2pt; }
   .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
+
+/* Standard header, details block and signature updates */
+.membrete { align-items: center; }
+.clinica { flex-direction: row; align-items: center; gap: 12pt; }
+.iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
+.logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
+.ficha .quien { display: none; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
+.dos div { margin: 0; }
+.dos .ancho { grid-column: 1 / -1; }
+.firma .rel { display: block; }
+.lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
+.tabla .sub { margin-top: 1pt; }
+.membrete + h1 { margin-top: 20pt; }
 </style>
 </head>
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><span class="iniciales">{{practice_initials}}</span><div class="datos"><b>{{practice_name}}</b><span>{{location_name}} · {{location_address}}</span><span>{{practice_phone}} · {{practice_email}}</span></div></div>
-<dl class="ficha"><div class="quien">{{provider_name}}</div>{{#prescription_id}}<div><dt>Prescription ID:</dt> <dd>{{prescription_id}}</dd></div>{{/prescription_id}}{{#patient_phone}}<div><dt>Patient Phone:</dt> <dd>{{patient_phone}}</dd></div>{{/patient_phone}}{{#provider_email}}<div><dt>Email:</dt> <dd>{{provider_email}}</dd></div>{{/provider_email}}{{#issued_date}}<div><dt>Valid From:</dt> <dd>{{issued_date}}</dd></div>{{/issued_date}}{{#expiration_date}}<div><dt>Expiration Date:</dt> <dd>{{expiration_date}}</dd></div>{{/expiration_date}}</dl>
+<div class="clinica"><!--{{#practice_logo}}--><img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'"><!--{{/practice_logo}}--><!--{{^practice_logo}}--><span class="iniciales">{{practice_initials}}</span><!--{{/practice_logo}}--><div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span><!--{{#practice_npi}}--><span>NPI: {{practice_npi}}</span><!--{{/practice_npi}}--></div></div>
+<dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
-<p class="tipo">Prescription</p>
-<h1>{{patient_name}}</h1>
+<h1>Prescription</h1>
 <section>
-<h2>Patient Information</h2>
-<dl class="campos"><div><dt>Name:</dt> <dd>{{patient_name}}</dd></div><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><div><dt>Phone:</dt> <dd>{{patient_phone}}</dd></div><div><dt>Email:</dt> <dd>{{patient_email}}</dd></div><div><dt>Address:</dt> <dd>{{patient_address}}</dd></div></dl>
+<h2>Prescription details</h2>
+<dl class="campos dos"><!--{{#issued_date}}--><div><dt>Date:</dt> <dd>{{issued_date}}</dd></div><!--{{/issued_date}}--><!--{{#expiration_date}}--><div><dt>Expiration date:</dt> <dd>{{expiration_date}}</dd></div><!--{{/expiration_date}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · NPI: {{provider_npi}} · License: {{provider_license}}<!--{{#has_controlled}}--> · DEA: {{provider_dea}}<!--{{/has_controlled}}--></dd></div><!--{{#has_controlled}}--><div class="ancho"><dt>Patient address:</dt> <dd>{{patient_address}}</dd></div><!--{{/has_controlled}}--></dl>
 </section>
 <section>
 <h2>Medications</h2>
-{{#medications}}<div class="tarjeta"><p class="tarjeta-titulo">{{drug_name}} {{strength}} · {{dosage_form}}</p><dl class="campos"><div><dt>Directions:</dt> <dd>{{dose}} {{route}}, {{frequency}}, for {{duration}}</dd></div><div><dt>Quantity to dispense:</dt> <dd>{{quantity}}</dd></div><div><dt>Refills:</dt> <dd>{{refills}}</dd></div><div><dt>Generic substitution:</dt> <dd>{{generic_substitution}}</dd></div><div><dt>Controlled substance:</dt> <dd>{{controlled_substance}}</dd></div></dl></div>{{/medications}}
+<table class="tabla">
+<thead><tr><th>Medication</th><th style="width:36%">Directions</th><th class="der" style="width:9%">Quantity</th><th class="der" style="width:7%">Refills</th><th style="width:10%">Generic</th><th style="width:11%">Controlled</th></tr></thead>
+<tbody><!--{{#medications}}--><tr><td><b>{{drug_name}}</b> {{strength}}<span class="sub">{{dosage_form}}</span></td><td>{{dose}} {{route}}, {{frequency}}, for {{duration}}</td><td class="der">{{quantity}}</td><td class="der">{{refills}}</td><td>{{generic_substitution}}</td><td>{{controlled_substance}}</td></tr><!--{{/medications}}--></tbody>
+</table>
 </section>
 <div class="cierre">
-<section>
+<!--{{#additional_indications}}--><section>
 <h2>Additional instructions</h2>
-<p class="texto">{{additional_indications}}{{^additional_indications}}No additional instructions.{{/additional_indications}}</p>
+<p class="texto">{{additional_indications}}</p>
+</section><!--{{/additional_indications}}-->
+<section>
+<p class="texto"><b>Prescribed by {{provider_full_name}}</b></p>
 </section>
-<div class="firmas"><div class="firma">
-<div class="trazo">{{#provider_signed_date}}{{#provider_signature_image}}<img src="{{provider_signature_image}}" alt="Signature of {{provider_name}}">{{/provider_signature_image}}{{^provider_signature_image}}<span class="escrita">{{provider_name}}</span>{{/provider_signature_image}}{{/provider_signed_date}}{{^provider_signed_date}}<span class="pendiente">Pending signature</span>{{/provider_signed_date}}</div>
-<b>{{provider_name}} · Prescriber</b>
-<span>{{#provider_signed_date}}Signed electronically · {{provider_signed_date}}{{/provider_signed_date}}{{^provider_signed_date}}Not signed yet{{/provider_signed_date}}</span>
-</div></div>
 </div>
 
 <footer class="pie-pantalla"><span>{{practice_name}} · Prescription · {{patient_name}}</span></footer>

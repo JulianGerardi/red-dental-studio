@@ -115,41 +115,62 @@ h2 + h3 { margin-top: 2pt; }
   .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
+
+/* Standard header, details block and signature updates */
+.membrete { align-items: center; }
+.clinica { flex-direction: row; align-items: center; gap: 12pt; }
+.iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
+.logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
+.ficha .quien { display: none; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
+.dos div { margin: 0; }
+.dos .ancho { grid-column: 1 / -1; }
+.firma .rel { display: block; }
+.lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
+.tabla .sub { margin-top: 1pt; }
+.membrete + h1 { margin-top: 20pt; }
 </style>
 </head>
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><span class="iniciales">{{practice_initials}}</span><div class="datos"><b>{{practice_name}}</b><span>{{location_name}} · {{location_address}}</span><span>{{practice_phone}} · {{practice_email}}</span></div></div>
-<dl class="ficha"><div class="quien">{{provider_name}}</div>{{#patient_name}}<div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{/patient_name}}{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#patient_id}}<div><dt>Patient ID:</dt> <dd>{{patient_id}}</dd></div>{{/patient_id}}{{#appointment}}<div><dt>Appointment:</dt> <dd>{{appointment}}</dd></div>{{/appointment}}{{#procedure_name}}<div><dt>Procedure:</dt> <dd>{{procedure_name}}</dd></div>{{/procedure_name}}{{#sent_date}}<div><dt>Consent sent:</dt> <dd>{{sent_date}}</dd></div>{{/sent_date}}</dl>
+<div class="clinica"><!--{{#practice_logo}}--><img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'"><!--{{/practice_logo}}--><!--{{^practice_logo}}--><span class="iniciales">{{practice_initials}}</span><!--{{/practice_logo}}--><div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span><!--{{#practice_npi}}--><span>NPI: {{practice_npi}}</span><!--{{/practice_npi}}--></div></div>
+<dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
-<p class="tipo">Informed consent</p>
 <h1>{{consent_title}}</h1>
 <section>
+<h2>Procedure details</h2>
+<dl class="campos dos"><!--{{#sent_date}}--><div><dt>Date:</dt> <dd>{{sent_date}}</dd></div><!--{{/sent_date}}--><!--{{#appointment}}--><div><dt>Appointment:</dt> <dd>{{appointment}}</dd></div><!--{{/appointment}}--><!--{{#procedure_name}}--><div><dt>Procedure:</dt> <dd>{{procedure_name}}</dd></div><!--{{/procedure_name}}--><div ><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
+</section>
+<!--{{#diagnosis}}--><section>
 <h2>Diagnosis</h2>
 <p class="texto">{{diagnosis}}</p>
-</section>
-<section>
+</section><!--{{/diagnosis}}-->
+<!--{{#clinical_findings}}--><section>
 <h2>Clinical findings</h2>
 <p class="texto">{{clinical_findings}}</p>
-</section>
-<section>
+</section><!--{{/clinical_findings}}-->
+<!--{{#nature_of_procedure}}--><section>
 <h2>Nature of procedure</h2>
 <p class="texto">{{nature_of_procedure}}</p>
-</section>
-<section>
-<h2>Risk and complications</h2>
-<ul class="lista">{{#risks}}<li>{{text}}</li>{{/risks}}{{^risks}}<li>No content yet.</li>{{/risks}}</ul>
-</section>
+</section><!--{{/nature_of_procedure}}-->
+<!--{{#has_risks}}--><section>
+<h2>Risks and complications</h2>
+<ul class="lista"><!--{{#risks}}--><li>{{text}}</li><!--{{/risks}}--></ul>
+</section><!--{{/has_risks}}-->
+<!--{{#extra_sections}}--><section>
+<h2>{{title}}</h2>
+<p class="texto">{{text}}</p>
+</section><!--{{/extra_sections}}-->
 <div class="cierre">
 <section>
 <h2>Patient acknowledgment</h2>
 <ul class="lista"><li>I have read and understood the information provided.</li><li>I had the opportunity to ask questions.</li><li>My questions were answered to my satisfaction.</li><li>I voluntarily consent to the proposed treatment.</li></ul>
 </section>
 <div class="firmas"><div class="firma">
-<div class="trazo">{{#patient_signed_date}}{{#patient_signature_image}}<img src="{{patient_signature_image}}" alt="Signature of {{patient_name}}">{{/patient_signature_image}}{{^patient_signature_image}}<span class="escrita">{{patient_name}}</span>{{/patient_signature_image}}{{/patient_signed_date}}{{^patient_signed_date}}<span class="pendiente">Pending signature</span>{{/patient_signed_date}}</div>
-<b>{{patient_name}} · Patient / legal guardian</b>
-<span>{{#patient_signed_date}}Signed electronically · {{patient_signed_date}}{{/patient_signed_date}}{{^patient_signed_date}}Not signed yet{{/patient_signed_date}}</span>
+<div class="trazo"><!--{{#patient_signed_date}}--><!--{{#patient_signature_image}}--><img src="{{patient_signature_image}}" alt="Signature of {{#patient_signer_name}}{{patient_signer_name}}{{/patient_signer_name}}{{^patient_signer_name}}{{patient_name}}{{/patient_signer_name}}"><!--{{/patient_signature_image}}--><!--{{^patient_signature_image}}--><span class="escrita"><!--{{#patient_signer_name}}-->{{patient_signer_name}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--></span><!--{{/patient_signature_image}}--><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/patient_signed_date}}--></div>
+<b><!--{{#patient_signer_name}}-->{{patient_signer_name}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--> · Patient / legal guardian</b><!--{{#patient_signer_relationship}}--><span class="rel">On behalf of {{patient_name}} · {{patient_signer_relationship}}</span><!--{{/patient_signer_relationship}}-->
+<span><!--{{#patient_signed_date}}-->Signed electronically · {{patient_signed_date}}<!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}-->Not signed yet<!--{{/patient_signed_date}}--></span>
 </div></div>
 </div>
 

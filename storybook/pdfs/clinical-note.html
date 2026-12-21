@@ -115,104 +115,122 @@ h2 + h3 { margin-top: 2pt; }
   .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: #a1a1aa; }
 }
+
+/* Standard header, details block and signature updates */
+.membrete { align-items: center; }
+.clinica { flex-direction: row; align-items: center; gap: 12pt; }
+.iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
+.logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
+.ficha .quien { display: none; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
+.dos div { margin: 0; }
+.dos .ancho { grid-column: 1 / -1; }
+.firma .rel { display: block; }
+.lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
+.tabla .sub { margin-top: 1pt; }
+.membrete + h1 { margin-top: 20pt; }
 </style>
 </head>
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><span class="iniciales">{{practice_initials}}</span><div class="datos"><b>{{practice_name}}</b><span>{{location_name}} · {{location_address}}</span><span>{{practice_phone}} · {{practice_email}}</span></div></div>
-<dl class="ficha"><div class="quien">{{provider_name}}</div>{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#visit_date}}<div><dt>Date of visit:</dt> <dd>{{visit_date}} — {{visit_time}}</dd></div>{{/visit_date}}{{#patient_phone}}<div><dt>Contact:</dt> <dd>{{patient_phone}}</dd></div>{{/patient_phone}}</dl>
+<div class="clinica"><!--{{#practice_logo}}--><img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'"><!--{{/practice_logo}}--><!--{{^practice_logo}}--><span class="iniciales">{{practice_initials}}</span><!--{{/practice_logo}}--><div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span><!--{{#practice_npi}}--><span>NPI: {{practice_npi}}</span><!--{{/practice_npi}}--></div></div>
+<dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
-<p class="tipo">Dental clinical note</p>
-<h1>{{patient_name}}</h1>
-{{#auto_generated}}<p class="aviso">Generated automatically when the encounter closed after 48 hours without activity. Workflow narratives are not included.</p>{{/auto_generated}}
+<h1>Dental clinical note</h1>
 <section>
-<h2>Medical History</h2>
-<p class="rotulo">Past medical conditions:{{^past_medical_conditions}} <span>Patient reports no known medical conditions.</span>{{/past_medical_conditions}}</p>
-<ul class="lista">{{#past_medical_conditions}}<li>{{name}} {{status}} ({{start_date}}).{{#notes}} {{notes}}{{/notes}}</li>{{/past_medical_conditions}}</ul>
-<p class="rotulo">Current medications:</p><ul class="lista">{{#current_medications}}<li><b>{{name}}</b> {{dose}} {{unit}} · {{frequency}} · {{status}} ({{start_date}}).{{#notes}} {{notes}}{{/notes}}</li>{{/current_medications}}{{^current_medications}}<li>Patient reports no current medications.</li>{{/current_medications}}</ul>
-<p class="rotulo">Known allergies:</p><ul class="lista">{{#known_allergies}}<li>Allergy to {{allergen}} ({{start_date}}).{{#notes}} {{notes}}{{/notes}}<ul class="lista">{{#reactions}}<li>{{category}} – {{symptom}}</li>{{/reactions}}{{#severity}}<li>Severity: {{severity}}</li>{{/severity}}</ul></li>{{/known_allergies}}{{^known_allergies}}<li>No known allergies reported.</li>{{/known_allergies}}</ul>
-<p class="rotulo">Past surgeries and/or hospitalizations:</p><ul class="lista">{{#past_surgeries}}<li>{{name}} ({{date}}).</li>{{/past_surgeries}}{{^past_surgeries}}<li>No past surgeries or hospitalizations reported.</li>{{/past_surgeries}}</ul>
-{{#encounter_questionnaires}}<div class="narrativa"><p class="narrativa-titulo">{{name}}</p><p>{{narrative}}</p></div>{{/encounter_questionnaires}}
-{{#has_history_questionnaires}}<h3>Patient History</h3>{{#history_questionnaires}}<div class="narrativa"><p class="narrativa-titulo">{{name}}<span>Completed on {{completed_at}}</span></p><p>{{narrative}}</p></div>{{/history_questionnaires}}{{/has_history_questionnaires}}
+<h2>Visit details</h2>
+<dl class="campos dos"><!--{{#visit_date}}--><div><dt>Date of visit:</dt> <dd>{{visit_date}} · {{visit_time}}</dd></div><!--{{/visit_date}}--><div ><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
 </section>
-{{#has_exams}}<section>
+<!--{{#has_encounter_questionnaires}}--><!--{{#encounter_questionnaires}}--><section>
+<h2>{{name}}</h2>
+<p class="texto">{{narrative}}</p>
+</section><!--{{/encounter_questionnaires}}--><!--{{/has_encounter_questionnaires}}-->
+<!--{{#has_medical_history}}--><section>
+<h2>Medical History</h2>
+<!--{{#has_past_medical_conditions}}--><p class="rotulo">Past medical conditions:</p><ul class="lista"><!--{{#past_medical_conditions}}--><li>{{name}} {{status}} ({{start_date}}).<!--{{#notes}}--> {{notes}}<!--{{/notes}}--></li><!--{{/past_medical_conditions}}--></ul><!--{{/has_past_medical_conditions}}-->
+<!--{{#has_current_medications}}--><p class="rotulo">Current medications:</p><ul class="lista"><!--{{#current_medications}}--><li><b>{{name}}</b> {{dose}} {{unit}} · {{frequency}} · {{status}} ({{start_date}}).<!--{{#notes}}--> {{notes}}<!--{{/notes}}--></li><!--{{/current_medications}}--></ul><!--{{/has_current_medications}}-->
+<!--{{#has_known_allergies}}--><p class="rotulo">Known allergies:</p><ul class="lista"><!--{{#known_allergies}}--><li>Allergy to {{allergen}} ({{start_date}}).<!--{{#notes}}--> {{notes}}<!--{{/notes}}--><ul class="lista"><!--{{#reactions}}--><li>{{category}} – {{symptom}}</li><!--{{/reactions}}--><!--{{#severity}}--><li>Severity: {{severity}}</li><!--{{/severity}}--></ul></li><!--{{/known_allergies}}--></ul><!--{{/has_known_allergies}}--><!--{{#no_known_allergies}}--><p class="rotulo">Known allergies:</p><ul class="lista"><li>No known allergies reported.</li></ul><!--{{/no_known_allergies}}-->
+<!--{{#has_past_surgeries}}--><p class="rotulo">Past surgeries and/or hospitalizations:</p><ul class="lista"><!--{{#past_surgeries}}--><li>{{name}} ({{date}}).</li><!--{{/past_surgeries}}--></ul><!--{{/has_past_surgeries}}-->
+<!--{{#has_history_questionnaires}}--><h3>Patient History</h3><!--{{#history_questionnaires}}--><div class="narrativa"><p class="narrativa-titulo">{{name}}<span>Completed on {{completed_at}}</span></p><p>{{narrative}}</p></div><!--{{/history_questionnaires}}--><!--{{/has_history_questionnaires}}-->
+</section><!--{{/has_medical_history}}-->
+<!--{{#has_exams}}--><section>
 <h2>Exams</h2>
-{{#has_ros}}<h3>Review of Systems (ROS)</h3>
+<!--{{#has_ros}}--><h3>Review of Systems (ROS)</h3>
 <p>The review of systems was performed to evaluate the presence or absence of symptoms across major body systems.</p>
-<table class="tabla"><thead><tr><th style="width:30%">System</th><th style="width:35%">Negative</th><th>Positive</th></tr></thead><tbody>{{#ros}}<tr><td>{{system}}</td><td>{{negative}}</td><td>{{positive}}</td></tr>{{/ros}}</tbody></table>{{/has_ros}}
-{{#has_vitals}}<h3>Vital Signs</h3>
+<table class="tabla"><thead><tr><th style="width:30%">System</th><th style="width:35%">Negative</th><th>Positive</th></tr></thead><tbody><!--{{#ros}}--><tr><td>{{system}}</td><td>{{negative}}</td><td>{{positive}}</td></tr><!--{{/ros}}--></tbody></table><!--{{/has_ros}}-->
+<!--{{#has_vitals}}--><h3>Vital Signs</h3>
 <p>Patient vitals were taken:</p>
-<table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody>{{#vitals}}<tr><td>{{measurement}}</td><td>{{value}}{{#out_of_range}} <span class="fuera">(Out of range)</span>{{/out_of_range}}</td></tr>{{/vitals}}</tbody></table>
-{{#vitals_notes}}<p><b>Notes:</b> {{vitals_notes}}</p>{{/vitals_notes}}{{/has_vitals}}
-{{#has_physical}}<h3>Physical Examination</h3>
+<table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody><!--{{#vitals}}--><tr><td>{{measurement}}</td><td>{{value}}<!--{{#out_of_range}}--> <span class="fuera">(Out of range)</span><!--{{/out_of_range}}--></td></tr><!--{{/vitals}}--></tbody></table>
+<!--{{#vitals_notes}}--><p><b>Notes:</b> {{vitals_notes}}</p><!--{{/vitals_notes}}--><!--{{/has_vitals}}-->
+<!--{{#has_physical}}--><h3>Physical Examination</h3>
 <p>A physical examination was performed to assess the patient’s overall health status.</p>
-{{#physical}}<p class="rotulo">{{area}}:</p><p>{{#positive}}Positive for <b>{{term}}</b>{{/positive}}{{^positive}}Negative for {{term}}{{/positive}}{{#note}} ({{note}}){{/note}}.</p>{{/physical}}{{/has_physical}}
-{{#has_extraoral}}<h3>Extraoral Examination</h3>
+<!--{{#physical}}--><p class="rotulo">{{area}}:</p><p><!--{{#positive}}-->Positive for <b>{{term}}</b><!--{{/positive}}--><!--{{^positive}}-->Negative for {{term}}<!--{{/positive}}--><!--{{#note}}--> ({{note}})<!--{{/note}}-->.</p><!--{{/physical}}--><!--{{/has_physical}}-->
+<!--{{#has_extraoral}}--><h3>Extraoral Examination</h3>
 <p>The extraoral examination revealed:</p>
-<ul class="lista">{{#extraoral_findings}}<li>{{finding}} on <b>{{location}}</b>{{#details}} ({{details}}){{/details}}.</li>{{/extraoral_findings}}</ul>
-<p>All other extraoral structures appeared normal.</p>{{/has_extraoral}}
-{{#has_intraoral}}<h3>Intraoral Examination</h3>
+<ul class="lista"><!--{{#extraoral_findings}}--><li>{{finding}} on <b>{{location}}</b><!--{{#details}}--> ({{details}})<!--{{/details}}-->.</li><!--{{/extraoral_findings}}--></ul>
+<p>All other extraoral structures appeared normal.</p><!--{{/has_extraoral}}-->
+<!--{{#has_intraoral}}--><h3>Intraoral Examination</h3>
 <p>The intraoral examination identified:</p>
-<ul class="lista">{{#intraoral_findings}}<li>{{finding}} on <b>{{location}}</b>{{#details}} ({{details}}){{/details}}.</li>{{/intraoral_findings}}</ul>
-<p>All other intraoral structures appeared normal.</p>{{/has_intraoral}}
-{{#dental_assessment}}<div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p>{{#dental_assessment_no_findings}}<p>The dental assessment showed no significant findings; dentition appears healthy.</p>{{/dental_assessment_no_findings}}{{^dental_assessment_no_findings}}<table class="tabla"><thead><tr><th style="width:34%">Finding</th><th style="width:26%">Area</th><th>Notes</th></tr></thead><tbody>{{#dental_assessment_findings}}<tr><td>{{finding}}</td><td>{{location}}</td><td>{{#note}}{{note}}{{/note}}{{^note}}-{{/note}}</td></tr>{{/dental_assessment_findings}}</tbody></table>{{/dental_assessment_no_findings}}{{#dental_assessment_reviewed}}<p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.{{#dental_assessment_review_note}} Note: {{dental_assessment_review_note}}{{/dental_assessment_review_note}}</p>{{/dental_assessment_reviewed}}</div>{{/dental_assessment}}
-{{#radiographic_exams}}<div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p>{{#no_findings}}<p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p>{{/no_findings}}{{#has_findings}}<p>The radiographic examination revealed:</p><table class="tabla"><thead><tr><th style="width:30%">Finding</th><th style="width:20%">Area</th><th style="width:25%">Details</th><th>Notes</th></tr></thead><tbody>{{#findings}}<tr><td>{{finding}}</td><td>{{location}}</td><td>{{#details}}{{details}}{{/details}}{{^details}}—{{/details}}</td><td>{{#note}}{{note}}{{/note}}{{^note}}—{{/note}}</td></tr>{{/findings}}</tbody></table>{{/has_findings}}{{#reviewed}}<p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.{{#review_note}} Note: {{review_note}}{{/review_note}}</p>{{/reviewed}}</div>{{/radiographic_exams}}
-{{#periodontal_exams}}<div class="bloque"><p class="bloque-titulo">Periodontal Examination ({{exam_date}}):</p>{{#reviewed}}<p>Periodontal chart reviewed: no changes since prior charting; status stable.</p>{{/reviewed}}{{#new_charting}}<p>A new periodontal charting was performed, with the following clinically significant findings documented individually for each tooth and respective surfaces.</p>
-{{#has_mobility}}<p class="rotulo">Tooth Mobility (Grades I-III)</p><table class="tabla"><thead><tr><th style="width:50%">Tooth</th><th>Grade</th></tr></thead><tbody>{{#mobility}}<tr><td>#{{tooth}}</td><td>{{grade}}</td></tr>{{/mobility}}</tbody></table>{{/has_mobility}}
-{{#has_furcation}}<p class="rotulo">Furcation Involvement</p><table class="tabla"><thead><tr><th style="width:50%">Tooth / Surface</th><th>Grade</th></tr></thead><tbody>{{#furcation}}<tr><td>#{{tooth}} {{surface}}</td><td>{{grade}}</td></tr>{{/furcation}}</tbody></table>{{/has_furcation}}
-{{#has_probing_depths}}<p class="rotulo">Probing Depths (≥ 4 mm)</p><ul class="lista">{{#probing_depths}}<li>#{{tooth}} {{surface}}: +{{value}} mm.</li>{{/probing_depths}}</ul>{{/has_probing_depths}}
-{{#has_gingival_margin}}<p class="rotulo">Gingival Margin Levels (including +1 mm recession and overgrowth)</p>{{#has_recession}}<p>Recession (+1 mm or greater):</p><ul class="lista">{{#recession}}<li>#{{tooth}} {{surface}}: +{{value}} mm.</li>{{/recession}}</ul>{{/has_recession}}{{#has_overgrowth}}<p>Overgrowth (negative values):</p><ul class="lista">{{#overgrowth}}<li>#{{tooth}} {{surface}}: -{{value}} mm.</li>{{/overgrowth}}</ul>{{/has_overgrowth}}{{/has_gingival_margin}}
-{{#has_bleeding}}<p class="rotulo">Bleeding on probing</p><ul class="lista">{{#bleeding}}<li>#{{tooth}} {{surface}}.</li>{{/bleeding}}</ul>{{/has_bleeding}}
-{{#has_suppuration}}<p class="rotulo">Suppuration</p><ul class="lista">{{#suppuration}}<li>#{{tooth}} {{surface}}.</li>{{/suppuration}}</ul>{{/has_suppuration}}{{/new_charting}}</div>{{/periodontal_exams}}
-</section>{{/has_exams}}
-{{#has_treatment_plan}}<section>
+<ul class="lista"><!--{{#intraoral_findings}}--><li>{{finding}} on <b>{{location}}</b><!--{{#details}}--> ({{details}})<!--{{/details}}-->.</li><!--{{/intraoral_findings}}--></ul>
+<p>All other intraoral structures appeared normal.</p><!--{{/has_intraoral}}-->
+<!--{{#dental_assessment}}--><div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p><!--{{#dental_assessment_no_findings}}--><p>The dental assessment showed no significant findings; dentition appears healthy.</p><!--{{/dental_assessment_no_findings}}--><!--{{^dental_assessment_no_findings}}--><table class="tabla"><thead><tr><th style="width:34%">Finding</th><th style="width:26%">Area</th><th>Notes</th></tr></thead><tbody><!--{{#dental_assessment_findings}}--><tr><td>{{finding}}</td><td>{{location}}</td><td><!--{{#note}}-->{{note}}<!--{{/note}}--><!--{{^note}}-->-<!--{{/note}}--></td></tr><!--{{/dental_assessment_findings}}--></tbody></table><!--{{/dental_assessment_no_findings}}--><!--{{#dental_assessment_reviewed}}--><p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.<!--{{#dental_assessment_review_note}}--> Note: {{dental_assessment_review_note}}<!--{{/dental_assessment_review_note}}--></p><!--{{/dental_assessment_reviewed}}--></div><!--{{/dental_assessment}}-->
+<!--{{#radiographic_exams}}--><div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p><!--{{#no_findings}}--><p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p><!--{{/no_findings}}--><!--{{#has_findings}}--><p>The radiographic examination revealed:</p><table class="tabla"><thead><tr><th style="width:30%">Finding</th><th style="width:20%">Area</th><th style="width:25%">Details</th><th>Notes</th></tr></thead><tbody><!--{{#findings}}--><tr><td>{{finding}}</td><td>{{location}}</td><td><!--{{#details}}-->{{details}}<!--{{/details}}--><!--{{^details}}-->—<!--{{/details}}--></td><td><!--{{#note}}-->{{note}}<!--{{/note}}--><!--{{^note}}-->—<!--{{/note}}--></td></tr><!--{{/findings}}--></tbody></table><!--{{/has_findings}}--><!--{{#reviewed}}--><p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.<!--{{#review_note}}--> Note: {{review_note}}<!--{{/review_note}}--></p><!--{{/reviewed}}--></div><!--{{/radiographic_exams}}-->
+<!--{{#periodontal_exams}}--><div class="bloque"><p class="bloque-titulo">Periodontal Examination ({{exam_date}}):</p><!--{{#reviewed}}--><p>Periodontal chart reviewed: no changes since prior charting; status stable.</p><!--{{/reviewed}}--><!--{{#new_charting}}--><p>A new periodontal charting was performed, with the following clinically significant findings documented individually for each tooth and respective surfaces.</p>
+<!--{{#has_mobility}}--><p class="rotulo">Tooth Mobility (Grades I-III)</p><table class="tabla"><thead><tr><th style="width:50%">Tooth</th><th>Grade</th></tr></thead><tbody><!--{{#mobility}}--><tr><td>#{{tooth}}</td><td>{{grade}}</td></tr><!--{{/mobility}}--></tbody></table><!--{{/has_mobility}}-->
+<!--{{#has_furcation}}--><p class="rotulo">Furcation Involvement</p><table class="tabla"><thead><tr><th style="width:50%">Tooth / Surface</th><th>Grade</th></tr></thead><tbody><!--{{#furcation}}--><tr><td>#{{tooth}} {{surface}}</td><td>{{grade}}</td></tr><!--{{/furcation}}--></tbody></table><!--{{/has_furcation}}-->
+<!--{{#has_probing_depths}}--><p class="rotulo">Probing Depths (≥ 4 mm)</p><ul class="lista"><!--{{#probing_depths}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/probing_depths}}--></ul><!--{{/has_probing_depths}}-->
+<!--{{#has_gingival_margin}}--><p class="rotulo">Gingival Margin Levels</p><!--{{#has_recession}}--><p>Recession (≥ 1 mm):</p><ul class="lista"><!--{{#recession}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/recession}}--></ul><!--{{/has_recession}}--><!--{{#has_overgrowth}}--><p>Overgrowth:</p><ul class="lista"><!--{{#overgrowth}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/overgrowth}}--></ul><!--{{/has_overgrowth}}--><!--{{/has_gingival_margin}}-->
+<!--{{#has_bleeding}}--><p class="rotulo">Bleeding on probing</p><ul class="lista"><!--{{#bleeding}}--><li>#{{tooth}} {{surface}}.</li><!--{{/bleeding}}--></ul><!--{{/has_bleeding}}-->
+<!--{{#has_suppuration}}--><p class="rotulo">Suppuration</p><ul class="lista"><!--{{#suppuration}}--><li>#{{tooth}} {{surface}}.</li><!--{{/suppuration}}--></ul><!--{{/has_suppuration}}--><!--{{/new_charting}}--></div><!--{{/periodontal_exams}}-->
+</section><!--{{/has_exams}}-->
+<!--{{#has_treatment_plan}}--><section>
 <h2>Treatment Plan</h2>
-{{#has_treatment_cases}}<p>Treatment plan(s) were proposed that included the following sequence(s) of events for each option presented:</p>
-{{#treatment_cases}}<div class="bloque"><p class="bloque-titulo">{{name}} – {{case_type}}{{#recommended}} (Recommended){{/recommended}} · Est. total cost: {{total}}</p>{{#visits}}<p>{{visit_name}} (Est. cost: {{visit_cost}})</p><ul class="lista">{{#procedures}}<li><b>{{code}}</b> — {{description}}{{#anatomic_area}} — {{anatomic_area}}{{/anatomic_area}}.</li>{{/procedures}}</ul>{{/visits}}<p>Patient Decision: {{decision}}</p></div>{{/treatment_cases}}{{/has_treatment_cases}}
-{{#consent_presented}}<p><b>Consent Summary:</b> The treatment plan(s) presented, including full BRAINS discussion (Benefits, Risks, Alternatives, Including No Treatment, and Sensible Expectations) for each individual option, were thoroughly reviewed and discussed with the patient in clear, understandable language.</p>
-<p>All procedures, potential complications, prognosis, financial implications, treatment sequences, and patient decisions (accepted/declined) for every presented plan were explained in detail. The patient had ample opportunity to ask questions, which were fully answered to their satisfaction. Patient verbalized understanding of each proposed treatment option, associated risks (including but not limited to infection, pain, nerve injury, failure rates &lt;5%, tooth fracture), benefits, reasonable alternatives, and consequences of declination or no treatment.</p>
-<p>Written informed consent forms were recorded separately for each presented treatment plan (accepted and/or declined options). All patient decisions have been documented accordingly.</p>{{/consent_presented}}
-{{#has_accepted_consents}}<p class="rotulo">The following informed consent(s) were accepted by the patient:</p><ul class="lista">{{#accepted_consents}}<li>{{consent_name}} – {{plan_name}}</li>{{/accepted_consents}}</ul>{{/has_accepted_consents}}
-</section>{{/has_treatment_plan}}
-{{#has_procedures}}<section>
+<!--{{#has_treatment_cases}}--><p>Treatment plan(s) were proposed that included the following sequence(s) of events for each option presented:</p>
+<!--{{#treatment_cases}}--><div class="bloque"><p class="bloque-titulo">{{name}} – {{case_type}}<!--{{#recommended}}--> (Recommended)<!--{{/recommended}}--> · Est. total cost: {{total}}</p><!--{{#visits}}--><p>{{visit_name}} (Est. cost: {{visit_cost}})</p><ul class="lista"><!--{{#procedures}}--><li><b>{{code}}</b> — {{description}}<!--{{#anatomic_area}}--> — {{anatomic_area}}<!--{{/anatomic_area}}-->.</li><!--{{/procedures}}--></ul><!--{{/visits}}--><p>Patient Decision: {{decision}}</p></div><!--{{/treatment_cases}}--><!--{{/has_treatment_cases}}-->
+<!--{{#consent_presented}}--><p><b>Consent Summary:</b> The treatment plan(s) presented, including full BRAINS discussion (Benefits, Risks, Alternatives, Including No Treatment, and Sensible Expectations) for each individual option, were thoroughly reviewed and discussed with the patient in clear, understandable language.</p>
+<p>All procedures, potential complications, prognosis, financial implications, treatment sequences, and patient decisions (accepted/declined) for every presented plan were explained in detail. The patient had ample opportunity to ask questions, which were fully answered to their satisfaction. The patient verbalized understanding of each proposed treatment option, associated risks (including but not limited to infection, pain, nerve injury, failure rates &lt;5%, tooth fracture), benefits, reasonable alternatives, and consequences of declination or no treatment.</p>
+<p>Written informed consent forms were recorded separately for each presented treatment plan (accepted and/or declined options). All patient decisions have been documented accordingly.</p><!--{{/consent_presented}}-->
+<!--{{#has_accepted_consents}}--><p class="rotulo">The following informed consent(s) were accepted by the patient:</p><ul class="lista"><!--{{#accepted_consents}}--><li>{{consent_name}} – {{plan_name}}</li><!--{{/accepted_consents}}--></ul><!--{{/has_accepted_consents}}-->
+</section><!--{{/has_treatment_plan}}-->
+<!--{{#has_procedures}}--><section>
 <h2>Operative Report</h2>
 <h3>Procedure</h3>
-<ul class="lista">{{#procedures}}<li><b>{{code}}</b> — {{description}}{{#location}} on <b>{{location}}</b>{{/location}} <em>[{{status}}]</em>.</li>{{/procedures}}</ul>
-</section>{{/has_procedures}}
-{{#has_workflows}}<section>
+<ul class="lista"><!--{{#procedures}}--><li><b>{{code}}</b> — {{description}}<!--{{#location}}--> on <b>{{location}}</b><!--{{/location}}--> <em>[{{status}}]</em>.</li><!--{{/procedures}}--></ul>
+</section><!--{{/has_procedures}}-->
+<!--{{#has_workflows}}--><section>
 <h2>Workflows</h2>
-{{#workflows}}<div class="narrativa"><p class="narrativa-titulo">{{workflow_name}}</p><p>{{narrative}}</p></div>{{/workflows}}
-</section>{{/has_workflows}}
-{{#has_prescriptions}}<section>
+<!--{{#workflows}}--><div class="narrativa"><p class="narrativa-titulo">{{workflow_name}}</p><p>{{narrative}}</p></div><!--{{/workflows}}-->
+</section><!--{{/has_workflows}}-->
+<!--{{#has_prescriptions}}--><section>
 <h2>Prescription</h2>
 <p>The following medication(s) was prescribed to the patient:</p>
-{{#prescriptions}}<div class="tarjeta">{{#medications}}<div class="bloque"><p><b>{{drug}}</b> {{strength}}.</p><p>Take {{dose}} {{frequency}} for {{duration}}.</p><p>Dosage form: {{dosage_form}}.</p></div>{{/medications}}{{#indications}}<p>Indications: {{indications}}</p>{{/indications}}<p>Documents sent: {{documents_sent}}</p></div>{{/prescriptions}}
-</section>{{/has_prescriptions}}
-{{#has_lab_orders}}<section>
+<!--{{#prescriptions}}--><div class="tarjeta"><!--{{#medications}}--><div class="bloque"><p><b>{{drug}}</b> {{strength}}.</p><p>Take {{dose}} {{frequency}} for {{duration}}.</p><p>Dosage form: {{dosage_form}}.</p></div><!--{{/medications}}--><!--{{#indications}}--><p>Indications: {{indications}}</p><!--{{/indications}}--><p>Documents sent: {{documents_sent}}</p></div><!--{{/prescriptions}}-->
+</section><!--{{/has_prescriptions}}-->
+<!--{{#has_lab_orders}}--><section>
 <h2>Lab Order</h2>
-{{#lab_orders}}<div class="tarjeta"><p>Lab order sent to {{laboratory}}.</p><p>Lab work requested: {{work_requested}}</p>{{#case}}<p><b>Case:</b> {{case}}</p>{{/case}}<ul class="lista">{{#lab_treatments}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/lab_treatments}}</ul>{{#special_instructions}}<p>Special instructions: {{special_instructions}}</p>{{/special_instructions}}<p>Documents sent: {{documents_sent}}</p><p>Expected return: {{expected_return}}</p></div>{{/lab_orders}}
-</section>{{/has_lab_orders}}
-{{#has_referrals}}<section>
+<!--{{#lab_orders}}--><div class="tarjeta"><p>Lab order sent to {{laboratory}}.</p><p>Lab work requested: {{work_requested}}</p><!--{{#case}}--><p><b>Case:</b> {{case}}</p><!--{{/case}}--><ul class="lista"><!--{{#lab_treatments}}--><li>{{description}}<!--{{#tooth}}--> — #{{tooth}}<!--{{/tooth}}-->.</li><!--{{/lab_treatments}}--></ul><!--{{#special_instructions}}--><p>Special instructions: {{special_instructions}}</p><!--{{/special_instructions}}--><p>Documents sent: {{documents_sent}}</p><p>Expected return: {{expected_return}}</p></div><!--{{/lab_orders}}-->
+</section><!--{{/has_lab_orders}}-->
+<!--{{#has_referrals}}--><section>
 <h2>Referral</h2>
-{{#referrals}}<div class="tarjeta"><p>Referral to {{referral}}{{#specialties}} ({{specialties}}){{/specialties}}.</p><ul class="lista">{{#referral_procedures}}<li>{{description}}{{#tooth}} — #{{tooth}}{{/tooth}}.</li>{{/referral_procedures}}</ul>{{#notes}}<p>Referral notes: {{notes}}</p>{{/notes}}<p>Documents sent: {{documents_sent}}</p><p>Status: {{status}}</p></div>{{/referrals}}
-</section>{{/has_referrals}}
+<!--{{#referrals}}--><div class="tarjeta"><p>Referral to {{referral}}<!--{{#specialties}}--> ({{specialties}})<!--{{/specialties}}-->.</p><ul class="lista"><!--{{#referral_procedures}}--><li>{{description}}<!--{{#tooth}}--> — #{{tooth}}<!--{{/tooth}}-->.</li><!--{{/referral_procedures}}--></ul><!--{{#notes}}--><p>Referral notes: {{notes}}</p><!--{{/notes}}--><p>Documents sent: {{documents_sent}}</p><p>Status: {{status}}</p></div><!--{{/referrals}}-->
+</section><!--{{/has_referrals}}-->
 <div class="cierre">
-{{#clinical_notes_html}}<section>
+<!--{{#clinical_notes_html}}--><section>
 <h2>Additional Notes</h2>
 <div class="prosa">{{{clinical_notes_html}}}</div>
-</section>{{/clinical_notes_html}}
+</section><!--{{/clinical_notes_html}}-->
 <div class="firmas"><div class="firma">
-<div class="trazo">{{#provider_signed_date}}{{#provider_signature_image}}<img src="{{provider_signature_image}}" alt="Signature of {{provider_name}}">{{/provider_signature_image}}{{^provider_signature_image}}<span class="escrita">{{provider_name}}</span>{{/provider_signature_image}}{{/provider_signed_date}}{{^provider_signed_date}}<span class="pendiente">Pending signature</span>{{/provider_signed_date}}</div>
+<div class="trazo"><!--{{#provider_signed_date}}--><!--{{#provider_signature_image}}--><img src="{{provider_signature_image}}" alt="Signature of {{provider_name}}"><!--{{/provider_signature_image}}--><!--{{^provider_signature_image}}--><span class="escrita">{{provider_name}}</span><!--{{/provider_signature_image}}--><!--{{/provider_signed_date}}--><!--{{^provider_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/provider_signed_date}}--></div>
 <b>{{provider_name}} · Provider</b>
-<span>{{#provider_signed_date}}Signed electronically · {{provider_signed_date}}{{/provider_signed_date}}{{^provider_signed_date}}Not signed yet{{/provider_signed_date}}</span>
+<span><!--{{#provider_signed_date}}-->Signed electronically · {{provider_signed_date}}<!--{{/provider_signed_date}}--><!--{{^provider_signed_date}}-->Not signed yet<!--{{/provider_signed_date}}--></span>
 </div></div>
 </div>
-{{#has_addenda}}<section>
+<!--{{#has_addenda}}--><section>
 <h2>Addenda</h2>
 <p class="nota">Added after the note was signed. They do not change the signed note.</p>
-{{#addenda}}<div class="narrativa"><p class="narrativa-titulo">Addendum by {{author}}<span>{{created_at}}</span></p><p>{{text}}<span class="firmado">Signed electronically by {{author}} · {{signed_date}}</span></p></div>{{/addenda}}
-</section>{{/has_addenda}}
+<!--{{#addenda}}--><div class="narrativa"><p class="narrativa-titulo">Addendum by {{author}}<span>{{created_at}}</span></p><p>{{text}}<span class="firmado">Signed electronically by {{author}} · {{signed_date}}</span></p></div><!--{{/addenda}}-->
+</section><!--{{/has_addenda}}-->
 <footer class="pie-pantalla"><span>{{practice_name}} · Dental clinical note · {{patient_name}}</span></footer>
 </main>
 </body>
