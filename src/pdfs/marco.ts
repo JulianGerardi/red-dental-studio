@@ -251,6 +251,20 @@ h2 + h3 { margin-top: 2pt; }
   .hoja { width: 8.5in; min-height: 11in; margin: 0 auto; padding: 18mm 18mm 12mm; display: flex; flex-direction: column; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0/.06), 0 2px 4px rgb(0 0 0/.05), 0 16px 32px -12px rgb(0 0 0/.22); }
   .pie-pantalla { display: flex; justify-content: space-between; margin-top: auto; padding-top: 24pt; font-size: 7pt; color: ${COLOR.tenue}; }
 }
+
+/* Standard header, details block and signature updates */
+.membrete { align-items: center; }
+.clinica { flex-direction: row; align-items: center; gap: 12pt; }
+.iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
+.logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
+.ficha .quien { display: none; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
+.dos div { margin: 0; }
+.dos .ancho { grid-column: 1 / -1; }
+.firma .rel { display: block; }
+.lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
+.tabla .sub { margin-top: 1pt; }
+.membrete + h1 { margin-top: 20pt; }
 `
 
 const seccion = (s: Seccion) => {
@@ -274,11 +288,14 @@ export function armarHoja(h: Hoja): string {
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><span class="iniciales">{{practice_initials}}</span><div class="datos"><b>{{practice_name}}</b><span>{{location_name}} · {{location_address}}</span><span>{{practice_phone}} · {{practice_email}}</span></div></div>
-<dl class="ficha"><div class="quien">${h.encabezado.nombre}</div>${h.encabezado.datos.map(([r, v]) => siTiene(v, `<div><dt>${esc(r)}:</dt> <dd>${v}</dd></div>`)).join('')}</dl>
+<div class="clinica">{{#practice_logo}}<img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'">{{/practice_logo}}{{^practice_logo}}<span class="iniciales">{{practice_initials}}</span>{{/practice_logo}}<div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span>{{#practice_npi}}<span>NPI: {{practice_npi}}</span>{{/practice_npi}}</div></div>
+<dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#patient_number}}<div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div>{{/patient_number}}{{#patient_gender}}<div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div>{{/patient_gender}}</dl>
 </header>
-<p class="tipo">${esc(h.tipo)}</p>
-<h1>${h.titulo}</h1>${h.aviso ? `\n${h.aviso}` : ''}
+<h1>${esc(h.tipo)}</h1>
+<section>
+<h2>${esc(h.tipo)} details</h2>
+<dl class="campos dos">${h.encabezado.datos.map(([r, v]) => siTiene(v, `<div><dt>${esc(r)}:</dt> <dd>${v}</dd></div>`)).join('')}<div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
+</section>${h.aviso ? `\n${h.aviso}` : ''}
 ${h.firmas?.length && h.secciones.length
     ? `${h.secciones.slice(0, -1).map(seccion).join('\n')}\n<div class="cierre">\n${seccion(h.secciones.at(-1)!)}\n<div class="firmas">${h.firmas.map(firma).join('')}</div>\n</div>`
     : `${h.secciones.map(seccion).join('\n')}\n${h.firmas?.length ? `<div class="firmas">${h.firmas.map(firma).join('')}</div>` : ''}`}
