@@ -3153,7 +3153,7 @@ Treatment Plan por los de la historia. Reemplaza los cinco estados del prototipo
 | Not required | **Not required** | sin tooltip | gris atenuado (`ink-faint`) |
 | Not generated | **Not generated** | "Consent will be automatically generated 24h before the appointment, or when starting/completing the procedure." | gris (`ink-muted`) |
 | Not sent | — (se ve como Not generated) | | |
-| Pending | **Requested** | "Consent requested, pending patient signature." | ámbar (`warn-fg`) |
+| Pending | **Requested** | "Consent requested, pending patient signature." | violeta (`purple-fg`; ámbar hasta el 2026-12-22) |
 | Signed | **Accepted** | "Consent signed and accepted." | verde (`dash-ok-fg`) |
 | — | **Rejected** | "Consent rejected by patient." | rojo (`dash-bad-fg`) |
 | — | **Discarded** | "Consent discarded." | gris (`ink-muted`), ícono de anulado |
@@ -5066,7 +5066,7 @@ datos; Consent history como se aplica ese componente en otros lados.
 
 - **Status** del caso en texto normal ("Status: Presented"), como Create on y Create by.
 - **Card del consentimiento del caso**: el ícono y el tono del estado son los de `CONSENT` (los consentimientos de cada
-  procedimiento: Requested ámbar con el reloj, Accepted verde, Discarded gris); la pill es `Pill tone`, no clases propias.
+  procedimiento: Requested violeta con el reloj (ámbar hasta el 2026-12-22), Accepted verde, Discarded gris); la pill es `Pill tone`, no clases propias.
 - **Consent history** como *View execution history* (EndEncounterDrawer): `ui/drawer` con la tabla del sistema (Version ·
   Date · Status · Document). La versión vigente lleva *View consent*, que abre el documento; las anteriores, *Replaced*.
   Reemplaza el popover de la vuelta anterior (el contenido sigue siendo el de red.dev: versión, estado y fecha).
@@ -6470,7 +6470,7 @@ archivo): es un agregado nuestro.
 - **Pendiente, a proponer:** cambiar el tipo de una imagen ya subida (hoy sólo se elige al subirla) y buscar estudios
   por tipo en la grilla.
 
-## CON-2215 · CON-2976 · CON-2322 · Procedures en las tablas, el PDF en el ⋮ y vencimiento en Referral (2026-12-22)
+## CON-2215 · CON-2976 · Procedures en las tablas y el PDF en el ⋮ (2026-12-22)
 
 Pedido de Julián con una captura de Prescription. Relevado en red.dev en sólo lectura (`red-dev/clinical-records/`) y
 aprobado el comparativo antes de programar.
@@ -6491,11 +6491,15 @@ aprobado el comparativo antes de programar.
 4. **El PDF pasa al ⋮** como *View PDF*, en el bloque de *Edit* (`row-actions-menu` › `ACCESO`), sólo cuando el registro
    ya tiene documento; sale la columna *PDF*. En las tres pestañas, por consistencia (Julián pidió Referral; red.dev lo
    deja como ícono suelto). La ficha sigue con su botón *PDF* en el título.
-5. **New referral pide *Expiration date\**** en el título, como Lab order y Prescription: vacía, obligatoria y no puede
-   quedar en el pasado. Sale el vencimiento a 30 días que se suponía. **Anomalía:** ni red.dev ni CON-2322 tienen el
-   campo; falta la historia y el backend no lo guarda.
+5. **New referral no pide *Expiration date*.** Se había sumado a pedido de Julián y se sacó antes de publicar, con su ok: ni
+   red.dev ni CON-2322 tienen el campo y el backend no lo guarda. Queda pendiente de una historia; la tabla sigue
+   mostrando 30 días desde que se crea.
 6. **Datos de ejemplo:** algunas órdenes y derivaciones suman un segundo procedimiento y otras no tienen, para ver el
    "+N" y el vacío.
 
 **A validar:** si el código solo alcanza para reconocer el procedimiento de un vistazo o hace falta el nombre corto.
 
+## Requested pasa a violeta (2026-12-22)
+
+CON-2643. Aprobado por Julián: un solo color para Requested en tareas, órdenes, derivaciones y consentimientos
+(`TONO_ESTADO` y `CONSENT`). El porqué, en `dashboard.md` (2026-12-22).

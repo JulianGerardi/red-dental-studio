@@ -20,42 +20,35 @@ test('Pending documents arriba de Pending task y Appointments a la derecha', asy
   await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
 })
 
-/* Pending task filtra por tipo con tabs, no con el Filter (Julián, 2026-10-29; antes era el embudo del Dashboard,
-   dashboard.md 2026-08-28) y carga el resto al acercarse al final del scroll, sin botón (patient-dashboard.md,
-   2026-10-28). */
-test('Pending task: tabs por tipo acotan la lista y el resto se ve scrolleando, sin botón', async ({ app, screen }) => {
+/* Pestañas por urgencia y el tipo en Filter (Julián, 2026-12-22; antes tabs por tipo); el resto carga al acercarse al final
+   del scroll, sin botón (patient-dashboard.md, 2026-10-28). El paciente no se repite en cada fila. */
+test('Pending task: pestañas por urgencia y Filter por tipo, sin el nombre del paciente', async ({ app, screen }) => {
   await app.open('/patients/1')
-  await expect(screen.getByRole('tab', 'All (9)')).toBeVisible()
+  const tabs = screen.getByRole('tablist', 'Pending tasks by due date')
+  await expect(tabs.getByRole('tab', /^Overdue \(2\)/)).toHaveAttribute('aria-selected', 'true')
+  await tabs.getByRole('tab', /^Due this week \(4\)/).tap()
+  await expect(screen.getByText(/^Dr\. Elena Martinez · Ended /).first()).toBeVisible()
+  await expect(screen.getByText(/^John Smith · /)).toHaveCount(0)
 
-  /* La card mide lo que deja el menú del paciente (la pantalla termina en Address, 2026-10-29): arrancan montadas
-     unas pocas y el resto se suma al scrollear. */
-  const caja = screen.getByRole('region', 'All pending tasks')
-  await expect(caja).toBeVisible()
-  /* Dentro de esa caja no hay "Show more": a diferencia de Pending documents, que sí lo lleva. */
-  await expect(caja.getByRole('button', /Show \d+ more/)).toHaveCount(0)
-
-  await screen.getByRole('tab', /^Referrals/).tap()
-  await expect(screen.getByText('Complete this task')).toHaveCount(2)
-  await expect(screen.getByText(/^Referrals\s*·\s*2 tasks?$/)).toBeVisible()
-
-  await screen.getByRole('tab', /^All/).tap()
-  // Llegar a la última fila montada acerca el scroll al final y carga la tanda siguiente.
-  for (let i = 0; i < 3; i++) await screen.getByText('Complete this task').last().scrollIntoView()
-  await expect(screen.getByText('Complete this task')).toHaveCount(9)
+  await screen.getByRole('button', /^Filter pending tasks/).tap()
+  await screen.getByRole('menuitemradio', /^Referrals/).tap()
+  await expect(screen.getByText('No results match your filters')).toHaveCount(0)
+  await expect(screen.getByText('Nothing due this week')).toBeVisible()
+  await expect(tabs.getByRole('tab', /^Later \(2\)/)).toBeVisible()
 })
 
-/* Pending documents filtra con las mismas tres categorías de urgencia que ya agrupaban la lista, como tabs (Julián,
-   2026-10-29; antes era All/Patient/Office). Misma pieza que Pending task (ui/show-more, cargarAlScroll + enCaja +
-   llenarAlto): la caja mide siempre el mismo alto fijo -no se acomoda al total- para no saltar al cambiar de tab. */
-test('Pending documents: tabs por urgencia, sin botón', async ({ app, screen }) => {
+/* Pending documents, con las mismas pestañas y fila: sólo consentimientos (Julián, 2026-12-22). La caja mide siempre lo
+   mismo, para no saltar al cambiar de pestaña. */
+test('Pending documents: consentimientos por urgencia y Filter por tipo', async ({ app, screen }) => {
   await app.open('/patients/1')
-  /* Arranca en Overdue (el primer grupo, 2 documentos). */
-  await expect(screen.getByRole('tab', 'Overdue (2)')).toBeVisible()
-  await expect(screen.getByText('Informed Consent – Periodontal treatment')).toBeVisible()
-  await expect(screen.getByText('Notice of privacy practices (HIPAA)')).toHaveCount(0)
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
+  const tabs = screen.getByRole('tablist', 'Pending documents by due date')
+  await expect(tabs.getByRole('tab', /^Overdue \(2\)/)).toHaveAttribute('aria-selected', 'true')
+  await expect(screen.getByText(/^Consent – Treatment plan – Restorative Plan/)).toBeVisible()
 
-  await screen.getByRole('tab', /^Later/).tap()
-  await expect(screen.getByText('Notice of privacy practices (HIPAA)')).toBeVisible()
-  await expect(screen.getByText('Informed Consent – Periodontal treatment')).toHaveCount(0)
+  await tabs.getByRole('tab', /^Later/).tap()
+  await expect(screen.getByText(/^Consent – Procedures – D2391/)).toBeVisible()
+  await screen.getByRole('button', /^Filter pending documents/).tap()
+  await screen.getByRole('menuitemradio', /^Consent – Treatment plan/).tap()
+  await expect(screen.getByText(/^Consent – Procedures – D2391/)).toHaveCount(0)
+  await expect(screen.getByText(/^Consent – Treatment plan – Bridge Option/)).toBeVisible()
 })

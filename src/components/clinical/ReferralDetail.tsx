@@ -1,13 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { aviso } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SearchPicker } from '@/components/ui/search-picker'
-import { FieldError, FieldLabel, FormFooter, SearchField, TextArea } from '@/components/patients/form'
-import { DatePicker } from '@/components/ui/date-picker'
-import { formatMDY } from '@/lib/fecha'
+import { FieldLabel, FormFooter, SearchField, TextArea } from '@/components/patients/form'
 import { Card } from '@/components/settings/primitives'
 import { OBLIGATORIO } from '@/lib/validacion'
 import type { DatosDerivacion, ProveedorDerivacion } from '@/data/clinical-mode'
@@ -15,7 +13,7 @@ import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
 import { NewProviderDrawer } from './NewProviderDrawer'
 import { Adjuntos, AvisosFicha, BotonDocumento, EncabezadoFicha, ProcedimientoResumen, ProcedimientosVinculados, type Adjunto } from './FichaClinica'
-import { PROCEDIMIENTOS_REFERRAL, agregarProveedor, guardarRegistro, hoy, proveedoresDerivacion, type Registro } from './registros'
+import { PROCEDIMIENTOS_REFERRAL, agregarProveedor, guardarRegistro, hoy, proveedoresDerivacion, urge, type Registro } from './registros'
 import { avisoDe, usePermiso } from '@/lib/permisos'
 
 /* La ficha de una Referral: la misma para New referral, Edit y la vista de una derivación que ya no se edita. Mismos datos
@@ -24,9 +22,6 @@ import { avisoDe, usePermiso } from '@/lib/permisos'
 
 const MAX_NOTA = 500
 const VACIA: DatosDerivacion = { proveedor: '', nota: '', procedimientos: [], asap: false, obligatoria: false, adjuntos: [] }
-
-const aFecha = (s: string) => { const f = new Date(s); return s && !Number.isNaN(f.getTime()) ? f : null }
-const hoyDia = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()) }
 
 export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
   registro: Registro
@@ -44,8 +39,6 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
   const [nota, setNota] = useState(inicio.nota)
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>(inicio.adjuntos)
   const [intento, setIntento] = useState(false)
-  /* Expiration date*, como Lab order y Prescription (Julián, 2026-12-22; ni red.dev ni CON-2322 lo piden: clinical-mode.md). */
-  const [vence, setVence] = useState<Date | null>(() => aFecha(registro.expiration))
   const [nuevoProveedor, setNuevoProveedor] = useState(false)
 
   /* Sólo se edita en Pending (CON-2323); no pide un encuentro abierto (Julián, 2026-11-27). */
@@ -61,16 +54,14 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
   const revisar = () => ({
     proveedor: elegido ? undefined : proveedor.trim() ? 'Select a provider from the list.' : OBLIGATORIO,
     nota: nota.trim() ? undefined : OBLIGATORIO,
-    vence: !vence ? OBLIGATORIO : vence < hoyDia() ? 'Date cannot be in the past' : undefined,
   })
-  const errores: ReturnType<typeof revisar> = intento ? revisar() : { proveedor: undefined, nota: undefined, vence: undefined }
-  const otroError = [errores.vence, errores.proveedor].find((e) => e && e !== OBLIGATORIO)
+  const errores: ReturnType<typeof revisar> = intento ? revisar() : { proveedor: undefined, nota: undefined }
 
   const guardarSiVale = () => {
     setIntento(true)
     const e = revisar()
-    if (e.proveedor || e.nota || e.vence) return false
-    guardarRegistro({ ...registro, expiration: formatMDY(vence!), updated: hoy(), derivacion: { proveedor: elegido!.nombre, nota: nota.trim(), procedimientos, asap, obligatoria, adjuntos: adjuntos.map((a) => ({ nombre: a.nombre, bytes: a.bytes ?? 0, url: a.url })) } })
+    if (e.proveedor || e.nota) return false
+    guardarRegistro({ ...registro, updated: hoy(), derivacion: { proveedor: elegido!.nombre, nota: nota.trim(), procedimientos, asap, obligatoria, adjuntos: adjuntos.map((a) => ({ nombre: a.nombre, bytes: a.bytes ?? 0, url: a.url })) } })
     return true
   }
   const guardar = () => {
@@ -80,7 +71,7 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
   }
   /* Request deja la derivación sin edición: si hay cambios sin guardar, antes se validan y se guardan, así sale con lo
      que se ve en pantalla. Sin cambios, pasa como desde la tabla. */
-  const foto = JSON.stringify([vence?.getTime(), proveedor, asap, obligatoria, nota, procedimientos, adjuntos.map((a) => a.nombre)])
+  const foto = JSON.stringify([proveedor, asap, obligatoria, nota, procedimientos, adjuntos.map((a) => a.nombre)])
   const [original] = useState(foto)
   const accion = (t: PendingTask, a: AccionUI) => { if (a === 'Request' && editable && foto !== original && !guardarSiVale()) return; onAccion(t, a) }
 
@@ -92,21 +83,14 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
         titulo={nuevo ? 'New referral' : 'Referral'} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="referrals"
         /* Quién deriva, cuándo (CON-2609) y hasta cuándo vale, de sólo lectura, en el título como en Lab order. En New no
            van: red.dev no los muestra (Julián, 2026-11-28). */
-        datos={nuevo ? undefined : [['Referring provider', registro.provider ?? '—'], ['Referral date', registro.register]]}
-        campo={(
-          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[144px]">
-            <FieldLabel required>Expiration date</FieldLabel>
-            <DatePicker value={vence} onChange={setVence} error={!!errores.vence} label="Expiration date" disabled={!editable} className="h-9 w-full" />
-            {errores.vence && <FieldError>{errores.vence}</FieldError>}
-          </div>
-        )}
+        datos={nuevo ? undefined : [['Referring provider', registro.provider ?? '—'], ['Referral date', registro.register], ...(registro.expiration ? [['Expiration date', <span key="vence" className={cn(urge(registro) && 'text-dash-bad-fg')}>{registro.expiration}</span>] as [string, ReactNode]] : [])]}
         acciones={!nuevo && <>
           <BotonDocumento registro={registro} onAccion={onAccion} />
           <MenuTarea task={registro} onAccion={accion} sin={['Edit']} />
         </>}
       />
 
-      <AvisosFicha editable={editable} sinPermiso={porEstado ? avisoDe(acceso) : undefined} nuevo={nuevo} nombre="referral" incompleto={Object.values(errores).includes(OBLIGATORIO)} error={otroError} />
+      <AvisosFicha editable={editable} sinPermiso={porEstado ? avisoDe(acceso) : undefined} nuevo={nuevo} nombre="referral" incompleto={Object.values(errores).includes(OBLIGATORIO)} error={errores.proveedor !== OBLIGATORIO ? errores.proveedor : undefined} />
 
       {/* Una card debajo de la otra, como los formularios de la app. */}
       <Card title="General information">

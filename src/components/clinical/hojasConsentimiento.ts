@@ -19,10 +19,10 @@ const firmado = (prefijo: 'patient' | 'provider', fecha?: string, rubrica?: Rubr
   fecha ? { [`${prefijo}_signed_date`]: fecha, [`${prefijo}_signature_image`]: rubrica?.imagen ?? '' } : {}
 
 /** El consentimiento de un procedimiento: la plantilla procedure-consent. */
-export function hojaConsentimientoProcedimiento(p: Pick<Procedimiento, 'codigo' | 'nombre'> & Partial<Pick<Procedimiento, 'proveedor' | 'firmas' | 'rubricas'>>) {
+export function hojaConsentimientoProcedimiento(p: Pick<Procedimiento, 'codigo' | 'nombre'> & Partial<Pick<Procedimiento, 'proveedor' | 'firmas' | 'rubricas'>> & { /** Quién firma; por defecto, el paciente de la ficha. */ paciente?: string }) {
   const proveedor = p.proveedor ?? 'Perez Martinez'
   return completar(hoja('procedure-consent'), {
-    ...PACIENTE_DATOS, provider_name: proveedor,
+    ...PACIENTE_DATOS, ...(p.paciente && { patient_name: p.paciente }), provider_name: proveedor,
     consent_title: `${DOCUMENTO_CONSENTIMIENTO.titulo} – ${p.nombre}`, procedure_name: `${p.codigo} · ${p.nombre}`,
     appointment: '10/15/2026 · 9:00 AM', sent_date: ENVIADO,
     diagnosis: 'Non-restorable tooth with recurrent infection.',

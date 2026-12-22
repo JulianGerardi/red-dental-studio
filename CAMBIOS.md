@@ -5,14 +5,25 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-22
 
-### Lab order, Prescription y Referral: Procedures, el PDF en el ⋮ y vencimiento en Referral (CON-2215, CON-2976, CON-2322) ([#411](https://github.com/JulianGerardi/red-dental-studio/pull/411))
+### Lab order, Prescription y Referral: Procedures y el PDF en el ⋮ (CON-2215, CON-2976) ([#411](https://github.com/JulianGerardi/red-dental-studio/pull/411))
 - **Columna *Procedures*** en Lab order y Referral con `ChipsCelda` (reemplaza a `MedicacionesCelda`): código en el chip,
   nombre en el tooltip y "+N". Los chips abiertos quedan en una línea: `anchoContenido` mide `data-slot="chip"` (nuevo en
   `ui/chip`) y filas `data-chips` enteras. `clinical/registros` suma `procedimientosDeRegistro`.
 - **El PDF va en el ⋮** (*View PDF*, `ItemsTarea` con `pdf`) en las tres tablas; sale la columna *PDF*.
-- **New referral pide *Expiration date\***; no hay historia ni campo en el backend (anotado en `clinical-mode.md`).
-- **Un solo ícono de documento** en Pending task (`ICONO_SUELTO` + `FileText`, sin punto) y **ver el documento** en
-  Pending documents (`VerDocumento`). Detalle en los `.md` de clinical-mode, dashboard y patient-dashboard (2026-12-22).
+- **Un solo ícono de documento** en Pending task y Pending documents (`ICONO_SUELTO` + `FileText`, sin borde ni punto rojo),
+  el mismo que tenían las tablas.
+
+### Pending documents y Pending task: una sola fila, por urgencia ([#412](https://github.com/JulianGerardi/red-dental-studio/pull/412))
+- **Qué cambia:** las dos listas usan la misma fila y pestañas Overdue / Due this week / Later; el tipo pasa al `Filter`. El botón
+  es el paso que sigue (`Request`, `Delivered`, `Complete`, `Activate`, `Fulfill`, `Sign`) y el ⋮ lleva el resto; sale *Complete this
+  task* (el registro se abre desde *Edit*). Pending documents se suma al Dashboard y muestra sólo consentimientos pedidos.
+- **Piezas nuevas:** `dashboard/filaPendiente.ts` (qué dice cada fila según su entidad), `dashboard/usePendientes.tsx` (pestañas,
+  Filter y lista), `clinical/ConsentPendiente.tsx` (ver y firmar un consentimiento) y `lib/fechasRelativas.ts`.
+- **Máquina de estados** (`dashboard/tareas.tsx`): suma Clinical note (`Fulfill`, CON-2383 y CON-2248; `Sign`) y los consentimientos
+  (`Sign`, `Discard`). `accionPrincipal(t)` da el botón. Clinical note vence a las 48 h de cerrado el encuentro (CON-3127).
+- **Reglas:** los borradores (Pending) no van en el Dashboard, salvo Prescription. **Requested es violeta en toda la app.**
+- Un consentimiento con todas las firmas pasa solo a Accepted (CON-2927): no hay Accept ni Reject.
+- Detalle en `modulos/dashboard.md` (2026-12-22). El Storybook todavía no está actualizado.
 
 ## 2026-12-21
 

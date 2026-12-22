@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -51,7 +51,7 @@ export function Chip({ children, onRemove, removeLabel, disabled, className, ton
 
 /** "+N": lo que no entra en la línea junto a los chips (franjas de Working hours, medicaciones de una receta). Tocarlo
  *  despliega el resto. Mismo alto y color que un chip, sin ✕. */
-export function ChipMas({ n, label, onClick, className }: {
+export function ChipMas({ n, label, onClick, className, ...props }: Omit<ComponentProps<'button'>, 'children'> & {
   n: number
   /** Qué despliega, para el lector de pantalla: "Show 2 more hours on Monday". */
   label: string
@@ -60,7 +60,7 @@ export function ChipMas({ n, label, onClick, className }: {
 }) {
   return (
     <button
-      data-slot="chip" type="button" onClick={onClick} aria-label={label}
+      data-slot="chip" type="button" onClick={onClick} aria-label={label} {...props}
       className={cn('relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-1.5 inline-flex h-6 shrink-0 items-center rounded-full bg-dash-count-bg px-2.5 text-[12px] font-medium text-dash-blue hover:underline focus-visible:outline-2 focus-visible:outline-dash-blue', className)}
     >
       +{n}
