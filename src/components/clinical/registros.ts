@@ -201,6 +201,10 @@ export const registroDe = (id: string | undefined) => TIPOS_REGISTRO.flatMap(reg
 /** Los creados con New para un paciente: entran a su Pending Task (Patient Dashboard) mientras sigan pendientes. */
 export const creadosDe = (patientId: string): Registro[] => registros.filter((r) => r.id.startsWith('nuevo-') && r.patientId === patientId)
 
+/** Los procedimientos vinculados a una orden o una derivación, para la columna Procedures de la tabla. */
+export const procedimientosDeRegistro = (r: Registro): ProcedimientoFicha[] =>
+  r.lab ? procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB) : r.derivacion ? procedimientosDe(r.derivacion.procedimientos, PROCEDIMIENTOS_REFERRAL) : []
+
 /** Lo que la fila de Pending task muestra de un registro: su contenido, abierto o no todavía (dashboard.md, 2026-12-22). */
 export function resumenDe(t: PendingTask): { con?: string; especialidad?: string; asap?: boolean; controlada?: boolean; chips: string[] } {
   const r = registros.find((x) => x.id === t.id) ?? contenidoDe(t)

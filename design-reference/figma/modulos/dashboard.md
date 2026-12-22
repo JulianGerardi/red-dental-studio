@@ -1579,3 +1579,15 @@ especificación de Julián; relevamiento en `design-reference/red-dev/pending-ta
 - La cuenta de la Clinical note es de 48 h y el rojo empieza a los 3 días: siempre sale en rojo. Umbral por confirmar.
 - Encounter Completed es azul acá y violeta en Patient Summary: no se tocó.
 - Las firmas de Pending documents no se reflejan en Treatment plan de Clinical Mode: son datos mock separados.
+
+## El mismo ícono de documento que las tablas (2026-12-22)
+
+Pedido de Julián: el documento de una tarea se veía distinto al de la tabla de Lab order (botón con borde y un punto
+rojo, contra el ícono suelto de la tabla). Ahora es el mismo, `FileText` suelto (`ICONO_SUELTO`), en Pending task y Pending
+documents (`DashboardRows` › `TaskRow`). El punto salía en todas las filas con documento: no distinguía nada. red.dev
+también usa dos (rojo enmarcado en Pending Tasks, gris en la tabla): se unifica con el de las tablas
+(`red-dev/clinical-records/`, capturas 01 y 11).
+
+**Corrección de Abril (2026-12-22):** el punto rojo vuelve, pero sólo donde falta una firma: los consentimientos de Pending
+documents y la Clinical note ya Fulfilled. Lab order, Referral y Prescription no lo llevan porque su documento no pide una
+acción. Sale del mismo dato que la línea "Missing: … signature" (`filaPendiente` › `faltaFirma`).

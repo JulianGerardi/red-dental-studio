@@ -45,6 +45,16 @@ test('Las tres tablas paginan como el resto de la app', async ({ app, screen }) 
   }
 })
 
+/* Código y nombre, como en Pending task (Abril, clinical-mode.md, 2026-12-22). */
+test('La columna Procedures muestra código y nombre, y "+N" despliega el resto', async ({ app, screen }) => {
+  await abrir(app, screen, 'Lab order')
+  await expect(screen.getByText('D2750 - Crown – porcelain fused to high noble metal').first()).toBeVisible()
+  const mas = screen.getByRole('button', /^Show \d+ more procedures: /)
+  const antes = await mas.count()
+  await mas.first().tap()
+  await expect(mas).toHaveCount(antes - 1)
+})
+
 /* Como red.dev, la barra de la tabla trae sólo Filter (a la izquierda) y New: sin buscador ni filtro de fecha. */
 test('La tabla sólo trae Filter: sin buscador ni filtro de fecha', async ({ app, screen }) => {
   for (const [tab, plural] of [['Lab order', 'lab orders'], ['Prescription', 'prescriptions'], ['Referral', 'referrals']] as const) {
@@ -123,9 +133,9 @@ test('Prescription: New valida, crea en Pending, se edita, se activa y se cancel
   await expect(screen.getByRole('textbox', /^Quantity to dispense/)).toHaveValue('25')
   await screen.getByRole('button', 'Back to prescriptions').tap()
   await expect(screen.getByText('The prescription has been successfully marked as Active.')).toBeVisible()
-  /* El documento existe desde que está Active: el botón de la fila se prende. */
-  await expect(screen.getByRole('button', /^View PDF of the prescription of Ibuprofen 600 mg, Active, created (?!10\/30)/)).toBeEnabled()
+  /* El documento existe desde que está Active: el ⋮ de la fila suma View PDF (clinical-mode.md, 2026-12-22). */
   await screen.getByRole('button', /^Actions for prescription of Ibuprofen 600 mg, Active, created (?!10\/30)/).tap()
+  await expect(screen.getByRole('menuitem', 'View PDF')).toBeEnabled()
   await expect(screen.getByRole('menuitem', 'Edit')).toBeEnabled()
   await expect(screen.getByRole('menuitem', 'Expire')).toHaveCount(0)
   await screen.getByRole('menuitem', 'Cancel').tap()
@@ -143,8 +153,8 @@ test('Prescription: Filter por estado y provider, sin Expire a mano y Delete só
   await screen.getByRole('menuitemcheckbox', /^Active/).press('Escape')
   await expect(screen.getByText(/Showing 1 to 1 of 1 results/)).toBeVisible()
   await screen.getByRole('button', /^Actions for prescription of Ibuprofen 600 mg, Active/).tap()
-  /* Expired lo pone el sistema: el ⋮ de una Active trae Edit y Cancel (README, botoneras). */
-  await expect(screen.getByRole('menuitem')).toHaveCount(2)
+  /* Expired lo pone el sistema: el ⋮ de una Active trae View PDF, Edit y Cancel (README, botoneras; clinical-mode.md, 2026-12-22). */
+  await expect(screen.getByRole('menuitem')).toHaveCount(3)
   await expect(screen.getByRole('menuitem', 'Expire')).toHaveCount(0)
   await screen.getByRole('menuitem', 'Cancel').press('Escape')
   await screen.getByRole('button', /^Filter prescriptions(?! by)/).tap()

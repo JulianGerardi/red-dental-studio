@@ -202,6 +202,17 @@ test('Pending documents: Sign firma como provider y el consentimiento completo s
   await expect(pestana(screen, 'documents', /^Overdue \(1\)/)).toBeVisible()
 })
 
+/* El punto rojo del documento sale sólo si le falta una firma (Abril, dashboard.md, 2026-12-22). */
+test('El documento lleva el punto rojo sólo cuando le falta una firma', async ({ app, screen, browser }) => {
+  const puntos = () => browser.evaluate(() => [...document.querySelectorAll('button[aria-label^="Open PDF"]')]
+    .map((b) => `${/lab order|referral|prescription/.exec(b.getAttribute('aria-label') ?? '')?.[0] ?? 'firma'}:${!!b.querySelector('[data-slot="globo"]')}`))
+  await app.open('/')
+  await pestana(screen, 'tasks', /^Later/).tap()
+  await expect(screen.getByRole('button', /^Sign: Clinical note/)).toBeVisible()
+  /* Pending documents (dos consentimientos), dos Referral y la nota Fulfilled que espera la firma. */
+  expect(await puntos()).toEqual(['firma:true', 'firma:true', 'referral:false', 'referral:false', 'firma:true'])
+})
+
 test('Pending documents: el ⋮ abre el documento con Edit y Discard pregunta', async ({ app, screen }) => {
   await app.open('/patients/1')
   await pestana(screen, 'documents', /^Later/).tap()

@@ -11,9 +11,9 @@ import { MenuTarea, accionPrincipal, accionesDe, etiquetaDe, motivoAccion, nombr
 import { CONSENT_PLAN, CONSENT_PROC } from '@/data/pendingDocuments'
 import { useSede } from '@/lib/permisos'
 import { Avatar } from '@/components/ui/avatar'
-import { Pill as PillTag } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
-import { CAJA_ICONO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
+import { Pill as PillTag } from '@/components/ui/pill'
+import { CAJA_ICONO, ICONO_SUELTO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -198,14 +198,15 @@ export function TaskRow({ task, onAccion, hoy = new Date(), conPaciente = true, 
         </span>
         {/* Sin huecos: lo que una fila no tiene no guarda su lugar, y todas terminan en el mismo borde (Julián, 2026-12-22). */}
         {task.pdf !== false && (
-          <Button
-            variant="secondary" size="sm" iconOnly className="relative"
+          /* El mismo ícono de documento que las tablas de Clinical Mode: suelto. El punto rojo, sólo si le falta una firma (Abril, dashboard.md, 2026-12-22). */
+          <button
+            type="button" className={ICONO_SUELTO}
             aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
             onClick={() => onAccion?.(task, 'PDF')}
           >
-            <FileText />
-            <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
-          </Button>
+            <FileText className="size-4" />
+            {f.faltaFirma && <Globo n={1} punto texto={['missing signature', 'missing signatures']} className="absolute top-0.5 right-0.5" />}
+          </button>
         )}
         {principal && (
           <span className="grid shrink-0 max-sm:order-3 [&>*]:col-start-1 [&>*]:row-start-1">

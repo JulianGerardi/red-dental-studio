@@ -24,7 +24,6 @@
   "emails/main.tsx": "Entrada de la página de mails (/emails/), sin interfaz propia.",
   "pdfs/Vista.tsx": "Página aparte para el backend (/pdfs/), fuera de la app: la vista previa de los PDFs. Se arma con piezas del design system; ver design-reference/figma/modulos/pdfs.md.",
   "pdfs/main.tsx": "Entrada de la página de PDFs (/pdfs/), sin interfaz propia.",
-  "components/clinical/RegistrosPanel.tsx#MedicacionesCelda": "La celda Medication de Prescription (chip y +N). Se ve en Modules / Clinical / Lab order, Prescription and Referral (Prescriptions).",
   "components/clinical/PatientSummaryPanel.tsx#NotaCelda": "Celda Clinical note de la tabla de Patient Summary. Se ve en Modules / Clinical / Patient summary → Patient Summary.",
   "components/clinical/PatientSummaryPanel.tsx#ProcedimientosCelda": "Celda Procedures de la tabla de Patient Summary (chip y +N). Se ve en Modules / Clinical / Patient summary → Patient Summary.",
   "components/clinical/PatientSummaryPanel.tsx#Hecho": "El tilde o la raya de Exams, Ref, Lab y Prescription en la tabla de Patient Summary. Se ve en Modules / Clinical / Patient summary → Patient Summary.",
@@ -48,5 +47,6 @@
   "components/clinical/TreatmentPlanList.tsx#BarraAvance": "Parte de PlanCard y de Progress en Treatment (2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
   "components/clinical/TreatmentPlanList.tsx#AllTreatment": "Encabezado del panel de planes (Overview y Treatment, 2026-12-02): story pendiente hasta que Julián pida documentar la tanda.",
   "components/ui/date-picker.tsx#PartesFecha": "Partes internas del trigger de DatePicker, DateFilter y DateField: se ven en sus stories.",
-  "components/ui/tabs.tsx#TabsInterno": "El cuerpo de Tabs, que lo monta de nuevo cuando cambia su juego de pestañas. Se ve en las stories de Tabs."
+  "components/ui/tabs.tsx#TabsInterno": "El cuerpo de Tabs, que lo monta de nuevo cuando cambia su juego de pestañas. Se ve en las stories de Tabs.",
+  "components/clinical/RegistrosPanel.tsx#ChipsCelda": "La celda de chips con \"+N\" (Medication de Prescription y Procedures de Lab order y Referral). Se ve en Modules / Clinical / Lab order, Prescription and Referral."
 }
