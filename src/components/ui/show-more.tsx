@@ -86,6 +86,13 @@ export function ShowMore({
     return () => ro.disconnect()
   }, [llenarAlto, filas, total])
 
+  /* cargarAlScroll: con filas de distinto alto, dos tandas pueden no llenar la caja; suma otra hasta que asome algo. */
+  useLayoutEffect(() => {
+    const [caja, contenido] = [ref.current, contenidoRef.current]
+    if (!llenarAlto || !cargarAlScroll || mostrando >= total || !caja?.clientHeight || !contenido) return
+    if (contenido.offsetHeight < caja.clientHeight + ASOMA) setVisiblesScroll(Math.min(mostrando + limiteEfectivo, total))
+  }, [llenarAlto, cargarAlScroll, mostrando, total, limiteEfectivo])
+
   /* Sin llenarAlto: la caja mide `limit` filas y asoma el borde de la siguiente bajo el degradé, para que se vea que
      hay más. Se vuelve a medir si cambia el ancho. */
   useLayoutEffect(() => {

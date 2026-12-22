@@ -15,10 +15,16 @@ export type PendingTask = {
   /** La ficha del paciente: Complete this Task abre su Clinical Mode. */
   patientId?: string
   provider?: string
+  /** Cuándo se registró; en una Clinical note, cuándo terminó el encuentro. */
   register: string
+  /** Fecha límite; vacía si no tiene. En una Clinical note, cuándo se cierra sola. */
   expiration: string
   /** Ya tiene documento (la orden se pidió, la nota se cerró): se ve el botón PDF. */
   pdf?: boolean
+  /** Sólo un consentimiento: el plan, o el procedimiento con su código CDT. */
+  consent?: { codigo?: string; nombre: string }
+  /** Sólo un consentimiento: cuándo firmó cada uno. */
+  firmas?: { Patient?: string; Provider?: string }
 }
 
 /* Lo que hace "Complete this task". Lo comparten la card y la fila de la propuesta (DashboardRows). */

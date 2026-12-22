@@ -17,7 +17,8 @@ import { OperatoryList } from '@/components/dashboard/OperatoryList'
 import { ResumenTablero, TableroSalas } from '@/components/dashboard/TableroSalas'
 import { useMedia } from '@/lib/media'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
-import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
+import { usePendientes } from '@/components/dashboard/usePendientes'
+import { TIPOS_DOCUMENTO } from '@/data/pendingDocuments'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { setEstadoEncuentro } from '@/lib/encuentro'
@@ -25,7 +26,7 @@ import { WaitingRoomList } from '@/components/dashboard/WaitingRoomList'
 import { ListGroup } from '@/components/ui/list-group'
 import { Tabs } from '@/components/ui/tabs'
 import {
-  DIAS, DIA_CARGADO, DIA_DE_CARGA, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, fechaDesdeClave,
+  DIAS, DIA_CARGADO, DIA_DE_CARGA, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, esBorrador, fechaDesdeClave,
   horaDelDia, pendientesDeLlegar, puedeNoShow, reprogramar, type DiaDashboard, type EnEspera, type EtapaEspera, type Origen,
 } from '@/components/dashboard/dashboard-data'
 import {
@@ -96,7 +97,7 @@ const conDia = (dias: Record<string, DiaDashboard>, carga: keyof typeof DIA_DE_C
   carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'busy' ? DIA_CARGADO : DIA_DE_CARGA[carga] } : dias
 
 /* Cuántas filas se ven en cada panel antes de scrollear (ver ui/show-more): los de la comparativa del 2026-11-19. */
-const TOPE = { turnos: 6, espera: 6, tareas: 5, salas: 6 }
+const TOPE = { turnos: 6, espera: 6, tareas: 5, documentos: 4, salas: 6 }
 
 /* Qué deja editar Edit appointment desde la Waiting Room, según la etapa (dashboard.md, 2026-11-19). Lo bloqueado se ve
    en sólo lectura. */
@@ -133,12 +134,6 @@ export default function Dashboard() {
   /* Las salas que se ven en Rooms (Filter del panel, dashboard.md, 2026-12-07). Vacío = todas. */
   const [salasVer, setSalasVer] = useState<string[]>([])
   const [salas, setSalas] = useState<string[]>([])
-  /* Tabs en vez del embudo (Julián, 2026-10-29): vuelve lo que `dashboard.md` (2026-08-28) había sacado del Figma por
-     redundante con el filtro -ahora el filtro se saca a favor de las tabs, en las dos pantallas que comparten
-     PendingTaskList-. */
-  const [tipoTarea, setTipoTarea] = useState('All')
-  /* Pending task también se filtra por provider: cada uno ve sus tareas (Julián, 2026-11-24; dashboard.md). */
-  const [providersTarea, setProvidersTarea] = useState<string[]>([])
   /* La Waiting Room se filtra por etapa visible, no por sala (dashboard.md, 2026-11-19). */
   const [etapas, setEtapas] = useState<string[]>([])
   const [selected, setSelected] =
@@ -342,7 +337,7 @@ export default function Dashboard() {
   /* Las tareas con sus cambios (Request, Cancel…); las que ya no están pendientes salen. El encuentro del paciente -en
      el sillón (In progress) o en pausa (On hold)- ya no habilita nada: sólo se le pasa a Clinical Mode (dashboard.md,
      2026-11-27). */
-  const todasLasTareas = useTareasVivas(dia.tasks)
+  const todasLasTareas = useTareasVivas(dia.tasks).filter((t) => !esBorrador(t))
   /* Como red.dev, el encuentro sale del turno: con check-in queda Planned (Start encounter); sin turno no hay encuentro ni
      botón (clinical-mode.md, 2026-11-30). */
   const encuentroDe = (t: PendingTask) =>
@@ -351,10 +346,9 @@ export default function Dashboard() {
         : dia.waiting.some((w) => w.name === t.person) ? 'sinEmpezar' as const : 'sinEncuentro' as const
   /* Clinical Mode lee el encuentro compartido: antes de abrir la tarea se deja el de ese paciente. */
   const accionesTarea = useAccionesTarea({ alAbrir: (t) => setEstadoEncuentro(encuentroDe(t)) })
-  /* Primero el provider (Filter) y después el tipo (pestañas): las cantidades de las pestañas son las del provider elegido. */
-  const tareasDelProvider = todasLasTareas.filter((t) => providersTarea.length === 0 || (!!t.provider && providersTarea.includes(t.provider)))
-  const tareas = tipoTarea === 'All' ? tareasDelProvider : tareasDelProvider.filter((t) => t.kind === tipoTarea)
-  const providersDeTareas = [...new Set(todasLasTareas.map((t) => t.provider).filter((x): x is string => !!x))].sort()
+  const comunes = { hoy: date, clave: `${claveFecha(date)}-${carga}`, enDashboard: true, onAccion: accionesTarea.hacer }
+  const tareas = usePendientes({ ...comunes, items: todasLasTareas, tipos: TASK_KINDS, que: 'tasks', limit: TOPE.tareas, vacio: 'There are no tasks waiting on this day.' })
+  const documentos = usePendientes({ ...comunes, items: useTareasVivas(dia.documents), tipos: TIPOS_DOCUMENTO, que: 'documents', limit: TOPE.documentos, vacio: 'There are no consents waiting for a signature.' })
   const enEspera = dia.waiting.filter((w) => etapas.length === 0 || etapas.includes(w.etapa))
   const salasVistas = dia.rooms.filter((r) => salasVer.length === 0 || salasVer.includes(r.name))
   const tableroArriba = useMedia('(max-width: 1279px)')
@@ -502,52 +496,13 @@ export default function Dashboard() {
       )}
 
       {/* Pending Task va abajo, a todo el ancho: arriba queda la fila de tres (Julián, 2026-10-19). */}
-      {/* Pestañas y Filter por provider a la derecha del título, a la par de los Filter de los paneles de arriba
-          (dashboard.md, 2026-11-24). */}
-      <Panel
-        title="Pending task" className="mt-4"
-        controls={
-          /* max-w-full + min-w-0: en el celular las pestañas scrollean dentro de la card en vez de cortarse (dashboard.md, 2026-11-28). */
-          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
-            <Tabs
-              size="sm" aria-label="Filter tasks" className="max-w-full"
-              tabs={[
-                { value: 'All', count: tareasDelProvider.length },
-                ...TASK_KINDS.map((k) => ({ value: k, count: tareasDelProvider.filter((t) => t.kind === k).length })),
-              ]}
-              value={tipoTarea} onChange={setTipoTarea}
-            />
-            <FilterMenu
-              label="Filter tasks by provider" size="sm"
-              groups={[{
-                title: 'Provider', value: providersTarea, onChange: setProvidersTarea,
-                options: providersDeTareas.map((p) => ({ value: p, count: todasLasTareas.filter((t) => t.provider === p).length })),
-              }]}
-            />
-          </div>
-        }
-      >
-        {tareas.length === 0 ? (
-          /* Como Appointments y Waiting room: vacío de verdad, o con tareas que el filtro deja afuera. */
-          todasLasTareas.length > 0 && providersTarea.length > 0 && tareasDelProvider.length === 0 ? (
-            <EmptyState icon={Activity} title="No results match your filters" detail="Try other providers." />
-          ) : (
-            <EmptyState
-              icon={Activity}
-              title="Nothing pending"
-              detail={
-                todasLasTareas.length === 0
-                  ? 'There are no tasks waiting on this day.'
-                  : 'No pending tasks of this type today.'
-              }
-            />
-          )
-        ) : (
-          /* Caja de alto fijo con scroll adentro y sin botón, como en el Patient Dashboard (dashboard.md, 2026-12-03). */
-          <div className="flex h-[400px] min-h-0 flex-col">
-            <PendingTaskList tasks={tareas} limit={TOPE.tareas} llenarAlto cargarAlScroll hoy={date} onAccion={accionesTarea.hacer} />
-          </div>
-        )}
+      {/* Caja de alto fijo con scroll adentro, como en la ficha: no salta al cambiar de pestaña (dashboard.md, 2026-12-03). Los
+          consentimientos, arriba (dashboard.md, 2026-12-22). */}
+      <Panel title="Pending documents" className="mt-4" controls={documentos.controles}>
+        <div className="flex h-[400px] min-h-0 flex-col sm:h-[280px]">{documentos.cuerpo}</div>
+      </Panel>
+      <Panel title="Pending task" className="mt-4" controls={tareas.controles}>
+        <div className="flex h-[400px] min-h-0 flex-col">{tareas.cuerpo}</div>
         {accionesTarea.dialogo}
       </Panel>
 
