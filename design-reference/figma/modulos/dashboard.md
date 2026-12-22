@@ -1587,3 +1587,7 @@ rojo, contra el ícono suelto de la tabla). Ahora es el mismo, `FileText` suelto
 documents (`DashboardRows` › `TaskRow`). El punto salía en todas las filas con documento: no distinguía nada. red.dev
 también usa dos (rojo enmarcado en Pending Tasks, gris en la tabla): se unifica con el de las tablas
 (`red-dev/clinical-records/`, capturas 01 y 11).
+
+**Corrección de Abril (2026-12-22):** el punto rojo vuelve, pero sólo donde falta una firma: los consentimientos de Pending
+documents y la Clinical note ya Fulfilled. Lab order, Referral y Prescription no lo llevan porque su documento no pide una
+acción. Sale del mismo dato que la línea "Missing: … signature" (`filaPendiente` › `faltaFirma`).

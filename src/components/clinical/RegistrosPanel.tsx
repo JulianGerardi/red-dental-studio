@@ -41,7 +41,7 @@ const especialidadDe = (nombre?: string) => proveedoresDerivacion().find((p) => 
 /* Qué filas tienen el "+N" abierto, en el panel: así la tabla se vuelve a dibujar y mide los chips abiertos. */
 const ChipsAbiertos = createContext<{ abiertos: string[]; abrir: (id: string) => void }>({ abiertos: [], abrir: () => {} })
 
-function ChipsCelda({ fila, items, que }: { fila: string; items: { id: string; texto: string; titulo?: string }[]; que: string }) {
+function ChipsCelda({ fila, items, que }: { fila: string; items: { id: string; texto: string }[]; que: string }) {
   const { abiertos, abrir } = useContext(ChipsAbiertos)
   const abierto = abiertos.includes(fila)
   if (!items.length) return <>—</>
@@ -49,7 +49,7 @@ function ChipsCelda({ fila, items, que }: { fila: string; items: { id: string; t
   return (
     /* La columna mide los chips enteros y crece si hay lugar; si no entran, bajan de renglón (y uno solo muy largo se corta). */
     <span data-chips className="flex min-w-0 flex-wrap items-center gap-1.5">
-      {visibles.map((x) => <Chip key={x.id} title={x.titulo ?? x.texto} className="min-w-0">{x.texto}</Chip>)}
+      {visibles.map((x) => <Chip key={x.id} title={x.texto} className="min-w-0">{x.texto}</Chip>)}
       {items.length > visibles.length && (
         <ChipMas
           n={items.length - visibles.length} label={`Show ${items.length - visibles.length} more ${que}: ${items.slice(1).map((x) => x.texto).join(', ')}`}
@@ -60,8 +60,8 @@ function ChipsCelda({ fila, items, que }: { fila: string; items: { id: string; t
   )
 }
 const medicaciones = (r: Registro) => (r.receta?.medicaciones ?? []).map((m) => ({ id: String(m.id), texto: nombreMedicacion(m) }))
-/* El código en el chip y el nombre en el tooltip: la columna queda corta (Julián, 2026-12-22). */
-const procedimientos = (r: Registro) => procedimientosDeRegistro(r).map((p) => ({ id: p.id, texto: p.codigo, titulo: `${p.codigo} · ${p.nombre}` }))
+/* Código y nombre, como los chips de Pending task (Abril, clinical-mode.md, 2026-12-22). */
+const procedimientos = (r: Registro) => procedimientosDeRegistro(r).map((p) => ({ id: p.id, texto: `${p.codigo} - ${p.nombre}` }))
 const columnaProcedimientos: DataTableColumn<Registro> = { key: 'procedimientos', header: 'Procedures', cell: (r) => <ChipsCelda fila={`${r.id}:procedimientos`} items={procedimientos(r)} que="procedures" /> }
 
 const CONFIG: Record<TipoRegistro, {

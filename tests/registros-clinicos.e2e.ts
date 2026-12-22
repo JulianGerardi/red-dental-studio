@@ -45,6 +45,16 @@ test('Las tres tablas paginan como el resto de la app', async ({ app, screen }) 
   }
 })
 
+/* Código y nombre, como en Pending task (Abril, clinical-mode.md, 2026-12-22). */
+test('La columna Procedures muestra código y nombre, y "+N" despliega el resto', async ({ app, screen }) => {
+  await abrir(app, screen, 'Lab order')
+  await expect(screen.getByText('D2750 - Crown – porcelain fused to high noble metal').first()).toBeVisible()
+  const mas = screen.getByRole('button', /^Show \d+ more procedures: /)
+  const antes = await mas.count()
+  await mas.first().tap()
+  await expect(mas).toHaveCount(antes - 1)
+})
+
 /* Como red.dev, la barra de la tabla trae sólo Filter (a la izquierda) y New: sin buscador ni filtro de fecha. */
 test('La tabla sólo trae Filter: sin buscador ni filtro de fecha', async ({ app, screen }) => {
   for (const [tab, plural] of [['Lab order', 'lab orders'], ['Prescription', 'prescriptions'], ['Referral', 'referrals']] as const) {

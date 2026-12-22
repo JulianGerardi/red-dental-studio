@@ -6476,14 +6476,15 @@ Pedido de Julián con una captura de Prescription. Relevado en red.dev en sólo 
 aprobado el comparativo antes de programar.
 
 1. **Columna *Procedures*** en Lab order (después de *Laboratory*) y Referral (después de *Referred provider*): el código
-   del primer procedimiento en un `Chip`, el nombre completo en su tooltip, y el resto detrás de "+N" (`ChipMas`), como
+   y el nombre del primer procedimiento en un `Chip`, igual que en Pending task (corrección de Abril: son pocos por orden y
+   el nombre dice más que el código solo; antes iba en el tooltip), y el resto detrás de "+N" (`ChipMas`), como
    *Medication* en Prescription. Sin procedimientos, "—". red.dev no la tiene; los datos son los vinculados a la orden
    (CON-2215) o a la derivación (CON-2976). `ChipsCelda` reemplaza a `MedicacionesCelda` y sirve a las dos.
 2. **Los chips no se apilan si hay lugar:** el "+N" abierto los deja en una línea y la columna crece; si de verdad no
    entran, bajan de renglón (y uno solo muy largo se corta con "…"). Hacía falta que la tabla los mida enteros:
    `columnasParejas` › `anchoContenido` cuenta la caja de un chip (`data-slot="chip"`, como las pills) y, en una fila de
    chips (`data-chips`), su ancho completo aunque esté cortada. El estado del "+N" pasó al panel (`ChipsAbiertos`) para
-   que la tabla vuelva a medir al abrirlo.
+   que la tabla vuelva a medir al abrirlo. La medida lleva 2 px de margen: por el redondeo el "+N" bajaba de renglón.
 3. **Las fechas (*Last update*, *Created date*, *Expiration date*)** no se achicaron a mano: miden 120/130 px y lo que se
    veía era el sobrante que la regla de tablas parejas reparte en los huecos. Con la columna nueva y los chips enteros
    ese sobrante se ocupa y quedan más juntas. Si igual sobra aire, la alternativa es que la columna de chips tome el
@@ -6497,7 +6498,8 @@ aprobado el comparativo antes de programar.
 6. **Datos de ejemplo:** algunas órdenes y derivaciones suman un segundo procedimiento y otras no tienen, para ver el
    "+N" y el vacío.
 
-**A validar:** si el código solo alcanza para reconocer el procedimiento de un vistazo o hace falta el nombre corto.
+**A validar:** código y nombre o sólo el código: Abril lo quiere consultar con Juan. En tablet el nombre completo deja
+*Status* detrás del scroll horizontal de la tabla; con el código solo se veía.
 
 ## Requested pasa a violeta (2026-12-22)
 

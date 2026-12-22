@@ -11,6 +11,7 @@ import { MenuTarea, accionPrincipal, accionesDe, etiquetaDe, motivoAccion, nombr
 import { CONSENT_PLAN, CONSENT_PROC } from '@/data/pendingDocuments'
 import { useSede } from '@/lib/permisos'
 import { Avatar } from '@/components/ui/avatar'
+import { Globo } from '@/components/ui/globo'
 import { Pill as PillTag } from '@/components/ui/pill'
 import { CAJA_ICONO, ICONO_SUELTO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
@@ -197,13 +198,14 @@ export function TaskRow({ task, onAccion, hoy = new Date(), conPaciente = true, 
         </span>
         {/* Sin huecos: lo que una fila no tiene no guarda su lugar, y todas terminan en el mismo borde (Julián, 2026-12-22). */}
         {task.pdf !== false && (
-          /* El mismo ícono de documento que las tablas de Clinical Mode: suelto, sin borde ni punto (dashboard.md, 2026-12-22). */
+          /* El mismo ícono de documento que las tablas de Clinical Mode: suelto. El punto rojo, sólo si le falta una firma (Abril, dashboard.md, 2026-12-22). */
           <button
             type="button" className={ICONO_SUELTO}
             aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
             onClick={() => onAccion?.(task, 'PDF')}
           >
             <FileText className="size-4" />
+            {f.faltaFirma && <Globo n={1} punto texto={['missing signature', 'missing signatures']} className="absolute top-0.5 right-0.5" />}
           </button>
         )}
         {principal && (

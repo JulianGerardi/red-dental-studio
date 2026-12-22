@@ -27,7 +27,8 @@ export function anchoContenido(celda: HTMLElement) {
       return a + el.getBoundingClientRect().width + (texto ? texto.scrollWidth - texto.clientWidth : 0) + (i ? hueco : 0)
     }, 0)
     const r = fila.getBoundingClientRect()
-    if (enteros) { izq = Math.min(izq, r.left); der = Math.max(der, r.left + enteros) }
+    /* 2 px de margen: el reparto redondea y, por una fracción, el "+N" bajaba de renglón. */
+    if (enteros) { izq = Math.min(izq, r.left); der = Math.max(der, r.left + enteros + 2) }
   }
   /* Dentro de un panel que entra con escala, lo medido sale más chico y el texto queda cortado: se lleva a tamaño real. */
   const escala = celda.offsetWidth ? celda.getBoundingClientRect().width / celda.offsetWidth : 1

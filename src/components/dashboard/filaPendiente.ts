@@ -60,6 +60,8 @@ export type FilaPendiente = {
   /** Qué son los chips, para "+N" ("Show 2 more procedures"). */
   chipsDe: string
   meta: string
+  /** Al documento le falta una firma: su ícono lleva el punto rojo. */
+  faltaFirma?: boolean
   tiempo: { linea1: string; linea2: string; rojo: boolean }
 }
 
@@ -69,11 +71,11 @@ export function filaDe(t: PendingTask, hoy: Date, conPaciente: boolean): FilaPen
   if (t.kind === 'Clinical note') {
     return {
       titulo: 'Clinical note', estado: { texto: `Encounter ${t.state.toLowerCase()}`, tono: TONO_NOTA[t.state] ?? 'neutral' }, chips: [], chipsDe: '', tiempo,
-      meta: unir(t.state === 'Fulfilled' ? faltan(['Provider']) : `Ended ${t.register}`),
+      meta: unir(t.state === 'Fulfilled' ? faltan(['Provider']) : `Ended ${t.register}`), faltaFirma: t.state === 'Fulfilled',
     }
   }
   const estado = { texto: t.state, tono: TONO_ESTADO[t.state] ?? 'neutral' }
-  if (esConsentimiento(t)) return { titulo: tituloConsentimiento(t), estado, chips: [], chipsDe: '', meta: unir(faltan(firmasQueFaltan(t))), tiempo }
+  if (esConsentimiento(t)) return { titulo: tituloConsentimiento(t), estado, chips: [], chipsDe: '', meta: unir(faltan(firmasQueFaltan(t))), faltaFirma: firmasQueFaltan(t).length > 0, tiempo }
   const r = resumenDe(t)
   return {
     titulo: [nombreTarea(t), [r.con, r.especialidad].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
