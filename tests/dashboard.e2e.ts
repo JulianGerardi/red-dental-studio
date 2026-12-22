@@ -32,7 +32,7 @@ test('Con muchos turnos cada columna lleva su total y scroll adentro', async ({ 
   await expect(screen.getByRole('heading', 'To check in 12 appointments')).toBeVisible()
   await expect(screen.getByRole('region', 'All appointments')).toBeVisible()
   await expect(screen.getByRole('button', /^Check in/)).toHaveCount(12)
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
+  await expect(screen.getByRole('button', /Show \d+ more (?!procedures|medications)/)).toHaveCount(0)
 })
 
 /* Check in saca la cita de Appointments y la deja en Checked in de la Waiting room; Check out la saca de la sala
@@ -66,18 +66,20 @@ test('Rooms: Now y Next en la sala cerrada y No bookings sin turnos', async ({ a
   await expect(salas.getByText('Unavailable')).toHaveCount(0)
 })
 
-/* Pending task filtra por tipo con tabs, no con el embudo (Julián, 2026-10-29; antes el Filter que había reemplazado
-   esas mismas tabs, dashboard.md 2026-08-28). Como en el Patient Dashboard, va en una caja de alto fijo que scrollea
-   adentro, sin "Show N more" (dashboard.md, 2026-12-03). */
-test('Pending task: tabs por tipo acotan la lista', async ({ app, screen }) => {
+/* Pestañas por urgencia y el tipo en Filter, junto al provider (Julián, 2026-12-22; antes tabs por tipo). Caja de alto fijo
+   que scrollea adentro, sin "Show N more" (dashboard.md, 2026-12-03). */
+test('Pending task: pestañas por urgencia y Filter por tipo', async ({ app, screen }) => {
   await app.open('/')
-  await expect(screen.getByRole('tab', 'All (8)')).toBeVisible()
-  await expect(screen.getByRole('region', 'All pending tasks')).toBeVisible()
+  const tabs = screen.getByRole('tablist', 'Pending tasks by due date')
+  await expect(tabs.getByRole('tab', /^Overdue \(2\)/)).toHaveAttribute('aria-selected', 'true')
+  await expect(screen.getByText('Overdue 4 days')).toBeVisible()
+  await expect(screen.getByText('Complete this task')).toHaveCount(0)
 
-  await screen.getByRole('tab', /^Referrals/).tap()
-  await expect(screen.getByText('Complete this task')).toHaveCount(2)
-  await expect(screen.getByText(/^Referrals\s*·\s*2 tasks?$/)).toBeVisible()
-  await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
+  await screen.getByRole('button', /^Filter pending tasks/).tap()
+  await screen.getByRole('menuitemradio', /^Prescriptions/).tap()
+  await expect(tabs.getByRole('tab', /^Overdue \(1\)/)).toBeVisible()
+  await expect(tabs.getByRole('tab', /^Due this week \(1\)/)).toBeVisible()
+  await expect(screen.getByRole('button', /^Show \d+ more pending/)).toHaveCount(0)
 })
 
 /* Cada acción del turno avisa lo suyo y el escudo de al lado de Today lleva a las preguntas frecuentes (dashboard.md,

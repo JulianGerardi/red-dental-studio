@@ -1,39 +1,49 @@
-/* Documentos del paciente que alguien tiene que resolver: firmar, subir, actualizar o revisar. Las fechas son relativas a
-   hoy en el mock (5 de octubre de 2026). Ver design-reference/figma/modulos/patient-dashboard.md. */
+import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
+import { enDias } from '@/lib/fechasRelativas'
 
-export type Responsable = 'Patient' | 'Provider' | 'Front desk'
-export type MotivoDoc = 'Pending signature' | 'Expired' | 'Missing' | 'Needs review'
-export type TipoDoc = 'consent' | 'form' | 'insurance' | 'referral' | 'privacy' | 'image' | 'financial' | 'id'
+/* Los consentimientos pedidos que esperan una firma: los únicos documentos de Pending documents (dashboard.md,
+   2026-12-22). El del plan lo firman el paciente y el provider; el del procedimiento, sólo el paciente (red.dev,
+   clinical-mode.md, 2026-11-29). */
+export const CONSENT_PLAN = 'Consent – Treatment plan'
+export const CONSENT_PROC = 'Consent – Procedures'
+export const TIPOS_DOCUMENTO = [CONSENT_PLAN, CONSENT_PROC]
+export const esConsentimiento = (t: Pick<PendingTask, 'kind'>) => TIPOS_DOCUMENTO.includes(t.kind)
 
-export type DocPendiente = {
-  id: string
-  nombre: string
-  detalle: string
-  tipo: TipoDoc
-  motivo: MotivoDoc
-  responsable: Responsable
-  /** Fecha límite, como se muestra. */
-  vence: string
-  /** Días hasta la fecha límite; negativo si ya venció. */
-  dias: number
-  /** Qué hace quien lo resuelve desde acá. */
-  accion: string
-  /** Fecha en que se resolvió; resuelto, ya no figura entre los pendientes. */
-  resuelto?: string
-}
+const FIRMANTES: Record<string, ('Patient' | 'Provider')[]> = { [CONSENT_PLAN]: ['Patient', 'Provider'], [CONSENT_PROC]: ['Patient'] }
+/** Las firmas que faltan. */
+export const firmasQueFaltan = (t: Pick<PendingTask, 'kind' | 'firmas'>) => (FIRMANTES[t.kind] ?? []).filter((r) => !t.firmas?.[r])
 
-export const DOCS_PENDIENTES: DocPendiente[] = [
-  { id: 'd1', nombre: 'Informed Consent – Periodontal treatment', detalle: 'Sent Sep 28 · patient has not signed', tipo: 'consent', motivo: 'Pending signature', responsable: 'Patient', vence: '09/30/2026', dias: -5, accion: 'Send reminder' },
-  { id: 'd2', nombre: 'Medical history', detalle: 'Last updated 08/12/2025 · older than 12 months', tipo: 'form', motivo: 'Expired', responsable: 'Patient', vence: '10/02/2026', dias: -3, accion: 'Request update' },
-  { id: 'd3', nombre: 'Insurance card – AETNA Dental PPO', detalle: 'Back side of the card is missing', tipo: 'insurance', motivo: 'Missing', responsable: 'Front desk', vence: '10/07/2026', dias: 2, accion: 'Upload' },
-  { id: 'd4', nombre: 'Referral to periodontist', detalle: 'Drafted by Perez Martinez · needs the provider signature', tipo: 'referral', motivo: 'Pending signature', responsable: 'Provider', vence: '10/08/2026', dias: 3, accion: 'Sign' },
-  { id: 'd5', nombre: 'Notice of privacy practices (HIPAA)', detalle: 'New version, acknowledgement required', tipo: 'privacy', motivo: 'Pending signature', responsable: 'Patient', vence: '10/15/2026', dias: 10, accion: 'Send reminder' },
-  { id: 'd6', nombre: 'Panoramic X-ray from previous dentist', detalle: 'Received Oct 3 · waiting to be reviewed', tipo: 'image', motivo: 'Needs review', responsable: 'Provider', vence: '10/20/2026', dias: 15, accion: 'Review' },
+/* `vence` y `creado` en días desde hoy; sin `vence`, no tiene fecha límite. */
+type Ejemplo = { plan?: string; proc?: [codigo: string, nombre: string]; creado: number; vence?: number; firmo?: 'Patient' | 'Provider' }
+const EJEMPLOS: Ejemplo[] = [
+  { plan: 'Restorative Plan', creado: -12, vence: -5, firmo: 'Patient' },
+  { proc: ['D2950', 'Core buildup, including any pins when required'], creado: -9, vence: -1 },
+  { proc: ['D7140', 'Extraction – erupted tooth or exposed root (elevation and/or forceps removal)'], creado: -4, vence: 2 },
+  { plan: 'Endodontic Treatment', creado: -3, vence: 5 },
+  { plan: 'Bridge Option', creado: -2, vence: 14, firmo: 'Provider' },
+  { proc: ['D2391', 'Resin-based composite – one surface, posterior'], creado: -8 },
 ]
 
-/* Carga por clínica (figma/README.md, "Carga por clínica"): los mismos seis, repetidos hasta `n`, con fechas corridas. */
-export const docsPendientes = (n: number): DocPendiente[] => Array.from({ length: n }, (_, i) => {
-  const d = DOCS_PENDIENTES[i % DOCS_PENDIENTES.length]!
-  const dias = d.dias + Math.floor(i / DOCS_PENDIENTES.length) * 7 - 14
-  return { ...d, id: `${d.id}-max-${i}`, dias, vence: new Date(2026, 9, 5 + dias).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) }
-})
+type Persona = { name: string; provider: string }
+/** `n` consentimientos pedidos, repartidos entre `gente`, con fechas contra `base`. */
+export const consentimientos = (clave: string, n: number, base: Date, gente: Persona[]): PendingTask[] =>
+  Array.from({ length: n }, (_, i) => {
+    const e = EJEMPLOS[i % EJEMPLOS.length]!
+    const p = gente[i % gente.length]!
+    /* Cada vuelta corre las fechas dos días, para que no se repitan. */
+    const corre = Math.floor(i / EJEMPLOS.length) * 2 * (i % 2 ? 1 : -1)
+    const creado = e.creado - Math.abs(corre)
+    return {
+      id: `${clave}-consent-${i + 1}`, kind: e.plan ? CONSENT_PLAN : CONSENT_PROC, state: 'Requested',
+      person: p.name, initials: p.name.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase(),
+      patientId: p.name.toLowerCase().replace(/\s+/g, '-'), provider: p.provider,
+      register: enDias(base, creado), expiration: e.vence === undefined ? '' : enDias(base, e.vence + corre), pdf: true,
+      consent: e.plan ? { nombre: e.plan } : { codigo: e.proc![0], nombre: e.proc![1] },
+      firmas: e.firmo ? { [e.firmo]: enDias(base, creado + 1) } : {},
+    }
+  })
+
+/** Los del paciente de la ficha. */
+const DEL_PACIENTE = [{ name: 'John Smith', provider: 'Dr. Elena Martinez' }]
+export const docsPendientes = (n: number) => consentimientos(`paciente-${n}`, n, new Date(), DEL_PACIENTE)
+export const DOCS_PENDIENTES: PendingTask[] = docsPendientes(EJEMPLOS.length)

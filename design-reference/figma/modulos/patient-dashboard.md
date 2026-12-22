@@ -734,3 +734,11 @@ PDF quedaba a tres cuartos del ancho por el hueco del ⋮ y *Complete this task*
   acción a la derecha.
 - Mismos datos y acciones; desde 640 px no cambia nada.
 
+## Pending documents y Pending task con la misma fila (2026-12-22)
+
+CON-2643, CON-2866, CON-2927, CON-4119. Las reglas, en `dashboard.md` (2026-12-22). Lo propio de la ficha:
+
+- Se ven también los borradores (Lab order y Referral en Pending), que en el Dashboard no.
+- La fila no repite el nombre del paciente y `Filter` tiene sólo el tipo.
+- Pending documents muestra sólo Consent – Treatment plan y Consent – Procedures; salieron los seis documentos inventados
+  (HIPAA, historia clínica y demás).

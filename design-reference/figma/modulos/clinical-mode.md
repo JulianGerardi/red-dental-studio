@@ -3153,7 +3153,7 @@ Treatment Plan por los de la historia. Reemplaza los cinco estados del prototipo
 | Not required | **Not required** | sin tooltip | gris atenuado (`ink-faint`) |
 | Not generated | **Not generated** | "Consent will be automatically generated 24h before the appointment, or when starting/completing the procedure." | gris (`ink-muted`) |
 | Not sent | — (se ve como Not generated) | | |
-| Pending | **Requested** | "Consent requested, pending patient signature." | ámbar (`warn-fg`) |
+| Pending | **Requested** | "Consent requested, pending patient signature." | violeta (`purple-fg`; ámbar hasta el 2026-12-22) |
 | Signed | **Accepted** | "Consent signed and accepted." | verde (`dash-ok-fg`) |
 | — | **Rejected** | "Consent rejected by patient." | rojo (`dash-bad-fg`) |
 | — | **Discarded** | "Consent discarded." | gris (`ink-muted`), ícono de anulado |
@@ -5066,7 +5066,7 @@ datos; Consent history como se aplica ese componente en otros lados.
 
 - **Status** del caso en texto normal ("Status: Presented"), como Create on y Create by.
 - **Card del consentimiento del caso**: el ícono y el tono del estado son los de `CONSENT` (los consentimientos de cada
-  procedimiento: Requested ámbar con el reloj, Accepted verde, Discarded gris); la pill es `Pill tone`, no clases propias.
+  procedimiento: Requested violeta con el reloj (ámbar hasta el 2026-12-22), Accepted verde, Discarded gris); la pill es `Pill tone`, no clases propias.
 - **Consent history** como *View execution history* (EndEncounterDrawer): `ui/drawer` con la tabla del sistema (Version ·
   Date · Status · Document). La versión vigente lleva *View consent*, que abre el documento; las anteriores, *Replaced*.
   Reemplaza el popover de la vuelta anterior (el contenido sigue siendo el de red.dev: versión, estado y fecha).
@@ -6469,3 +6469,8 @@ archivo): es un agregado nuestro.
   en la card del estudio, el de su primera imagen; y en la cabecera del voice mode ("… Image 2 of 3 · Bitewing").
 - **Pendiente, a proponer:** cambiar el tipo de una imagen ya subida (hoy sólo se elige al subirla) y buscar estudios
   por tipo en la grilla.
+
+## Requested pasa a violeta (2026-12-22)
+
+CON-2643. Aprobado por Julián: un solo color para Requested en tareas, órdenes, derivaciones y consentimientos
+(`TONO_ESTADO` y `CONSENT`). El porqué, en `dashboard.md` (2026-12-22).

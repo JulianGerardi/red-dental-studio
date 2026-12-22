@@ -1,16 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, Activity } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Globo } from '@/components/ui/globo'
-import { EmptyState } from '@/components/ui/empty-state'
 import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 import { aviso } from '@/components/ui/toaster'
-import { PendingTaskList } from '@/components/dashboard/PendingTaskList'
+import { usePendientes } from '@/components/dashboard/usePendientes'
 import { TASK_KINDS, TAREAS_PACIENTE, TAREAS_PACIENTE_DE_CARGA } from '@/components/dashboard/dashboard-data'
 import { PACIENTE_DE_CARGA, useCarga } from '@/data/cargaMaxima'
 import { docsPendientes } from '@/data/pendingDocuments'
@@ -74,17 +73,19 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
     })
   }
   const [modal, setModal] = useState<'contact' | null>(null)
-  /* Igual que el Dashboard (dashboard.md, 2026-10-29): tabs por tipo, en vez del filtro. */
-  const [tipoTarea, setTipoTarea] = useState('All')
-  /* Las nueve del paciente, repartidas entre los cuatro tipos (patient-dashboard.md, 2026-10-28), con sus cambios. El ⋮
+  /* Las del paciente, repartidas entre los cuatro tipos (patient-dashboard.md, 2026-10-28), con sus cambios. El ⋮
      de cada tarea no pide un encuentro abierto (dashboard.md, 2026-11-27). */
   /* Más lo que se creó en Clinical Mode con New para este paciente, mientras siga pendiente (clinical-mode.md, 2026-11-28). */
   const TASKS = useTareasVivas([...creadosDe(id), ...(carga === 'normal' ? TAREAS_PACIENTE : TAREAS_PACIENTE_DE_CARGA[carga])])
   const accionesTarea = useAccionesTarea({ paciente: id })
-  const tareas = tipoTarea === 'All' ? TASKS : TASKS.filter((t) => t.kind === tipoTarea)
+  const docs = useMemo(() => (cargado ? docsPendientes(cargado.pendientes) : undefined), [cargado])
   const [apptTab, setApptTab] = useState<'Next' | 'Next appointments'>('Next')
   /* Desde lg Appointments es una columna del alto de Pending Task + Pending documents: entran más turnos. */
   const enColumna = useMedia('(min-width: 1024px)')
+  const tareas = usePendientes({
+    items: TASKS, tipos: TASK_KINDS, que: 'tasks', hoy: new Date(), clave: `${id}-${carga}`, enCaja: enColumna, limit: TOPE.tareas,
+    onAccion: accionesTarea.hacer, vacio: 'There are no tasks waiting for this patient.',
+  })
 
   return (
     <div className={CONTENEDOR_PAGINA}>
@@ -152,28 +153,17 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   deja el menú -alto fijo, no se acomoda al total: no salta al cambiar de tab (Julián, 2026-10-29)- y
                   scrollean adentro pasado ese alto (patient-dashboard.md, 2026-10-25). */}
               <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
-                <PendingDocuments enCaja={enColumna} docs={cargado ? docsPendientes(cargado.pendientes) : undefined} />
+                <PendingDocuments enCaja={enColumna} docs={docs} clave={`${id}-${carga}`} />
               </Card>
 
               <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
-                {/* Pestañas a la derecha del título, como en el Dashboard (patient-dashboard.md, 2026-11-24). */}
+                {/* Pestañas por urgencia y Filter a la derecha del título, como en el Dashboard (patient-dashboard.md, 2026-12-22). */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[15px] font-bold text-ink">Pending task</h2>
-                  <Tabs
-                    size="sm" aria-label="Filter tasks"
-                    tabs={[
-                      { value: 'All', count: TASKS.length },
-                      ...TASK_KINDS.map((k) => ({ value: k, count: TASKS.filter((t) => t.kind === k).length })),
-                    ]}
-                    value={tipoTarea} onChange={setTipoTarea}
-                  />
+                  {tareas.controles}
                 </div>
                 <div className="mt-4 flex min-h-0 flex-1 flex-col">
-                  {tareas.length === 0 ? (
-                    <EmptyState icon={Activity} title="Nothing pending" detail="No pending tasks of this type." className="py-8" />
-                  ) : (
-                    <PendingTaskList tasks={tareas} limit={TOPE.tareas} llenarAlto={enColumna} cargarAlScroll={enColumna} onAccion={accionesTarea.hacer} />
-                  )}
+                  {tareas.cuerpo}
                   {accionesTarea.dialogo}
                 </div>
               </Card>

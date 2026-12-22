@@ -1,44 +1,29 @@
 import { ShowMore } from '@/components/ui/show-more'
 import { TaskRow } from './DashboardRows'
-import type { AccionUI } from './tareas'
+import { accionPrincipal, etiquetaDe, type AccionUI } from './tareas'
 import type { PendingTask } from './PendingTaskCard'
-import { Globo } from '@/components/ui/globo'
 
-/* Las tareas pendientes con el diseño de Pending documents (Julián, 2026-10-19): agrupadas por tipo, cada grupo con su
-   rótulo en versalitas y la cuenta, y las filas en una sola caja con divisores finos. Caja con scroll adentro
-   (ui/show-more). La usan Pending Task del Dashboard y del Patient Dashboard.
+/* Las filas de Pending task y de Pending documents: una sola caja con divisores finos y scroll adentro (ui/show-more), en el
+   orden en que llegan. Sin rótulos de grupo: la pestaña ya dice la urgencia (Julián, 2026-12-22).
    Ver design-reference/figma/modulos/dashboard.md. */
-const ORDEN = ['Clinical note', 'Lab orders', 'Prescriptions', 'Referrals']
-
-/* Dentro de cada tipo, por vencimiento y después por registro (CON-2641 y CON-2643, CA4). */
-const fecha = (s: string) => new Date(s).getTime() || 0
-const porVencimiento = (a: PendingTask, b: PendingTask) => fecha(a.expiration) - fecha(b.expiration) || fecha(a.register) - fecha(b.register) || a.person.localeCompare(b.person)
-
-export function PendingTaskList({ tasks, limit, llenarAlto, cargarAlScroll, onAccion, hoy }: {
+export function PendingTaskList({ tasks, limit, llenarAlto, cargarAlScroll, onAccion, hoy, conPaciente, label = 'pending tasks' }: {
   tasks: PendingTask[]; limit?: number; llenarAlto?: boolean; cargarAlScroll?: boolean
   onAccion?: (t: PendingTask, a: AccionUI) => void
   hoy?: Date
+  /** El nombre del paciente en cada fila: sí en el Dashboard, no en su ficha. */
+  conPaciente?: boolean
+  label?: string
 }) {
-  const tipos = [...new Set([...ORDEN.filter((k) => tasks.some((t) => t.kind === k)), ...tasks.map((t) => t.kind)])]
-  const enOrden = tipos.flatMap((k) => tasks.filter((t) => t.kind === k).sort(porVencimiento))
-  if (enOrden.length === 0) return null
+  if (tasks.length === 0) return null
+  /* Los botones de la lista miden todos lo del más ancho (dashboard.md, 2026-12-22). */
+  const botones = [...new Set(tasks.map(accionPrincipal))].filter((a) => a !== undefined).map(etiquetaDe)
   return (
-    <ShowMore total={enOrden.length} limit={limit ?? enOrden.length} llenarAlto={llenarAlto} filas=":scope > section > ul > li" cargarAlScroll={cargarAlScroll} label="pending tasks" className="flex flex-col gap-4">
-      {(n) => {
-        const visibles = enOrden.slice(0, n)
-        return tipos.map((k) => {
-          const del = visibles.filter((t) => t.kind === k)
-          if (!del.length) return null
-          return (
-            <section key={k} aria-label={k} className="flex flex-col gap-1.5">
-              <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{k}&nbsp;<Globo n={tasks.filter((t) => t.kind === k).length} texto={['task', 'tasks']} /></p>
-              <ul className="shadow-hairline flex flex-col divide-y divide-line-soft rounded-lg">
-                {del.map((t, i) => <li key={t.id ?? i}><TaskRow task={t} onAccion={onAccion} hoy={hoy} /></li>)}
-              </ul>
-            </section>
-          )
-        })
-      }}
+    <ShowMore total={tasks.length} limit={limit ?? tasks.length} llenarAlto={llenarAlto} filas=":scope > ul > li" cargarAlScroll={cargarAlScroll} label={label}>
+      {(n) => (
+        <ul className="shadow-hairline flex flex-col divide-y divide-line-soft rounded-lg">
+          {tasks.slice(0, n).map((t, i) => <li key={t.id ?? i}><TaskRow task={t} onAccion={onAccion} hoy={hoy} conPaciente={conPaciente} botones={botones} /></li>)}
+        </ul>
+      )}
     </ShowMore>
   )
 }

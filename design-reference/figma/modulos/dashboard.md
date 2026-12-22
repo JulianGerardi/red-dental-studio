@@ -1536,3 +1536,46 @@ la app". Reemplaza lo del 2026-12-02 (calendario azul en `PartesFecha` y `DateNa
 - **Selector de fecha de una barra** (`DateNav`: Dashboard, Scheduling, Notifications, Claims, Patient summary): el
   calendario toma el color del botón (`ink`), como sus flechas y como el *Date filter* y *Filters*; en "hoy" sigue blanco.
 - El azul queda para lo que es estado o acción: el borde del campo abierto, el día elegido y "hoy" en el calendario.
+
+## Pending documents y Pending task: una sola fila, por urgencia (2026-12-22)
+
+CON-2641, CON-2643, CON-2383, CON-2248, CON-1700, CON-3127, CON-4119, CON-2866, CON-2927, CON-2928, CON-2727. Pedido y
+especificación de Julián; relevamiento en `design-reference/red-dev/pending-tasks/`. Reemplaza las pestañas por tipo
+(2026-10-29), los rótulos de grupo, *Complete this task* y *Expired / Expires*.
+
+**Reglas comunes** (`filaPendiente.ts`, `TaskRow`, `usePendientes`)
+
+- Fila: ícono, título con la pill de su estado y el aviso (ASAP, Controlled), chips, meta, tiempo, documento, botón y ⋮.
+- Pestañas Overdue / Due this week (hoy a 6 días) / Later (el resto y lo que no vence), lo más atrasado primero. Abre en la
+  primera con algo y no salta sola al resolver la última. El tipo va en `Filter`, junto al provider en el Dashboard.
+- Tiempo en dos líneas; rojo si venció o vence en 3 días o menos. Sin fecha límite, "Pending N days" y "Since".
+- El botón es el primer paso que avanza en la máquina de estados (`accionPrincipal`). Con una
+  sola acción no hay ⋮. El registro se abre desde *Edit*.
+- **Sin huecos** (Julián, 2026-12-22, al ver la primera versión): si falta el botón, el documento o el ⋮, no se guarda su
+  lugar y todas las filas terminan en el mismo borde derecho. Reemplaza el hueco reservado del 2026-11-24 y 2026-11-30.
+  Los botones de una lista miden todos lo del más ancho.
+- Chips con el nombre completo: dos y "+N" en un popover. Sin procedimientos, no hay línea.
+- El paciente se nombra en el Dashboard y no en su ficha.
+
+**Aprobado por Julián** (las seis recomendaciones del comparativo)
+
+1. La nota de un encuentro *Fulfilled* sin firmar sigue en la lista (Later), con `Sign`: red la muestra y sin eso nadie la firma.
+2. Los borradores (Pending) no van en el Dashboard, salvo Prescription, que sólo está pendiente en Pending.
+3. Consentimientos: sólo Requested, con "Missing: …" y sin Accept ni Reject (salen de la firma del paciente).
+4. Requested es violeta en toda la app (era azul en tareas y ámbar en consentimientos).
+5. Pending documents también en el Dashboard, arriba de Pending task. En red no existe.
+6. Prescription: medicamento en el título, Controlled, vencimiento y `Activate`; las demás medicaciones, en chips.
+
+**Decisiones de implementación**
+
+- Clinical note: vence a los dos días de cerrado el encuentro ("Auto-fulfills"). Pasado ese plazo se muestra Fulfilled: nunca
+  Overdue. `Fulfill` pregunta y avisa con los textos de CON-2248.
+- *Edit* de un consentimiento abre el documento (no tiene campos) con las firmas que faltan; `Sign` abre directo la del provider.
+- Los datos mock se fechan contra el día de la pantalla (`lib/fechasRelativas`), para que haya filas en las tres pestañas.
+
+**Anomalías y pendientes**
+
+- El consentimiento de un procedimiento lo firma sólo el paciente (red.dev, 2026-11-29): nunca muestra `Sign`.
+- La cuenta de la Clinical note es de 48 h y el rojo empieza a los 3 días: siempre sale en rojo. Umbral por confirmar.
+- Encounter Completed es azul acá y violeta en Patient Summary: no se tocó.
+- Las firmas de Pending documents no se reflejan en Treatment plan de Clinical Mode: son datos mock separados.
