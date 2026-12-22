@@ -203,9 +203,8 @@ export function TaskRow({ task, onAccion, hoy = new Date(), conPaciente = true, 
             aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
             onClick={() => onAccion?.(task, 'PDF')}
           >
-            <FileText />
-            <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
-          </Button>
+            <FileText className="size-4" />
+          </button>
         )}
         {principal && (
           <span className="grid shrink-0 max-sm:order-3 [&>*]:col-start-1 [&>*]:row-start-1">
