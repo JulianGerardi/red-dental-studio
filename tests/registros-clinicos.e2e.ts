@@ -238,7 +238,8 @@ test('Lab order: Request desde la ficha guarda los cambios pendientes y la orden
   await expect(screen.getByLabel(/Dental work requested/)).toHaveValue('Final: zirconia crown, shade B2.')
 
   await screen.getByRole('link', 'Exit Clinical Mode').tap()
-  await expect(screen.getByRole('tab', 'Lab orders (4)')).toBeVisible()
+  await screen.getByRole('button', /^Filter pending tasks/).tap()
+  await expect(screen.getByRole('menuitemradio', /^Lab orders\s*4$/)).toBeVisible()
 })
 
 test('Lab order: New crea en Pending; Request, Delay y Deliver siguen la máquina de estados (CON-2215, CON-2221, CON-2226)', async ({ app, screen }) => {
@@ -323,10 +324,9 @@ test('Referral: New crea en Pending, se pide y se rechaza (CON-2322, CON-2394, C
   await expect(screen.getByRole('button', 'PDF')).toHaveCount(0)
 })
 
-test('Pending Task → Prescription: Complete this task abre la receta y Activate la saca de las pendientes (CON-2643)', async ({ app, screen }) => {
+test('Pending Task → Prescription: Edit abre la receta y Activate la saca de las pendientes (CON-2643)', async ({ app, screen }) => {
   await app.open('/')
-  await screen.getByRole('tab', /^Prescriptions/).tap()
-  await screen.getByRole('button', 'Actions for Prescription for Henry Richardson').tap()
+  await screen.getByRole('button', 'Actions for Prescription for Olivia Brooks').tap()
   await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByRole('heading', 'Prescription')).toBeVisible()
   await expect(screen.getByText('Directions for use')).toBeVisible()
@@ -338,7 +338,7 @@ test('Pending Task → Prescription: Complete this task abre la receta y Activat
 })
 
 /* Regresión: New después de entrar por una tarea crea un registro nuevo, en Pending, y no pisa el de la tarea. */
-test('New después de Complete this task suma un registro y deja el de la tarea como estaba', async ({ app, screen }) => {
+test('New después de entrar por una tarea suma un registro y deja el de la tarea como estaba', async ({ app, screen }) => {
   await app.open('/patients/john-smith/clinical-mode?tab=Referral&task=paciente-referrals-1')
   await expect(screen.getByRole('heading', 'Referral')).toBeVisible()
   await screen.getByRole('button', 'Back to referrals').tap()

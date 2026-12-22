@@ -28,7 +28,7 @@ export type Firmante = keyof FirmasConsentimiento
 export const CONSENT: Record<ConsentProcedimiento, { icono: LucideIcon; clase: string; tono: PillTone }> = {
   'Not required': { icono: FileMinus2, clase: 'text-ink-muted', tono: 'neutral' },
   'Not generated': { icono: File, clase: 'text-ink-muted', tono: 'neutral' },
-  Requested: { icono: FileClock, clase: 'text-warn-fg', tono: 'warning' },
+  Requested: { icono: FileClock, clase: 'text-purple-fg', tono: 'purple' },
   Accepted: { icono: FileCheck2, clase: 'text-dash-ok-fg', tono: 'success' },
   Rejected: { icono: FileX2, clase: 'text-dash-bad-fg', tono: 'danger' },
   Discarded: { icono: Ban, clase: 'text-ink-muted', tono: 'neutral' },

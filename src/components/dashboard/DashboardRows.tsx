@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, ClipboardList, Clock, FileText, FlaskConical, Pill, Send, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ClipboardList, Clock, FileSignature, FileText, FlaskConical, Pill, Send, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
+import { Chip, ChipMas } from '@/components/ui/chip'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ACCION_TURNO, ANILLO_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
-import { completarTarea, type PendingTask } from './PendingTaskCard'
-import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
+import type { PendingTask } from './PendingTaskCard'
+import { filaDe } from './filaPendiente'
+import { MenuTarea, accionPrincipal, accionesDe, etiquetaDe, motivoAccion, nombreTarea, type AccionUI } from './tareas'
+import { CONSENT_PLAN, CONSENT_PROC } from '@/data/pendingDocuments'
+import { useSede } from '@/lib/permisos'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { CAJA_ICONO, ICONO_SUELTO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
+import { Globo } from '@/components/ui/globo'
+import { CAJA_ICONO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -129,75 +134,93 @@ export function AppointmentRow({ appt, id, activa, onSelect, onEdit, ocultarOper
 }
 
 const ICONO_TAREA: Record<string, LucideIcon> = {
-  'Clinical note': ClipboardList, 'Lab orders': FlaskConical, Prescriptions: Pill, Referrals: Send,
+  'Clinical note': ClipboardList, 'Lab orders': FlaskConical, Prescriptions: Pill, Referrals: Send, [CONSENT_PLAN]: FileSignature, [CONSENT_PROC]: FileSignature,
 }
 
-/* Días hasta el vencimiento, negativo si ya pasó: Expired / Expires y el tooltip (dashboard.md, 2026-12-03). */
-const diasParaVencer = (t: PendingTask, hoy: Date) => {
-  const f = new Date(t.expiration)
-  return Number.isNaN(f.getTime()) ? null : Math.round((f.getTime() - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime()) / 864e5)
+/* Los procedimientos de la fila: dos con su nombre completo y el resto detrás de "+N", que los abre en un popover. */
+function ChipsFila({ chips, de }: { chips: string[]; de: string }) {
+  const resto = chips.slice(2)
+  return (
+    <span className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
+      {chips.slice(0, 2).map((c) => <Chip key={c} tone="neutral" className="h-auto min-h-6 rounded-xl py-0.5 leading-4 md:pointer-coarse:h-auto [&>span]:whitespace-normal">{c}</Chip>)}
+      {resto.length > 0 && (
+        <Popover>
+          <PopoverTrigger asChild><ChipMas n={resto.length} label={`Show ${resto.length} more ${de}`} /></PopoverTrigger>
+          <PopoverContent align="start" className="w-auto max-w-[320px]" aria-label={`More ${de}`}>
+            <ul className="flex flex-col gap-1.5 text-[12px] text-ink">{resto.map((c) => <li key={c}>{c}</li>)}</ul>
+          </PopoverContent>
+        </Popover>
+      )}
+    </span>
+  )
 }
-const dias = (n: number) => `${n} day${n === 1 ? '' : 's'}`
-const cuandoVence = (d: number) => (d < 0 ? `Expired ${dias(-d)} ago` : d === 0 ? 'Expires today' : `Expires in ${dias(d)}`)
 
 type PropsTarea = {
   task: PendingTask
-  /** Lo que hacen el ⋮, el PDF y Complete this Task (`useAccionesTarea`). Sin esto, el botón sólo avisa. */
+  /** Lo que hacen el botón, el ⋮ y el PDF (`useAccionesTarea`). */
   onAccion?: (t: PendingTask, a: AccionUI) => void
   /** El día contra el que se mide el vencimiento (el del Dashboard); por defecto, hoy. */
   hoy?: Date
+  conPaciente?: boolean
+  /** Los botones de toda la lista: miden lo del más ancho. */
+  botones?: string[]
 }
 
-/* Una tarea con el diseño de Pending documents (Julián, 2026-10-19): el ícono del tipo en su cuadrado, el tipo con su
-   estado en pills, quién y cuándo se registró abajo, el vencimiento a la derecha, el PDF, Complete this Task y el ⋮.
-   El PDF sólo si ya hay documento, como red.dev (dashboard.md, 2026-11-20). Va adentro de la lista
-   con divisores de PendingTaskList. Ver design-reference/figma/modulos/dashboard.md. */
-export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
+/* La fila de Pending task y de Pending documents, la misma para las dos (Julián, 2026-12-22): ícono, título con su estado y
+   aviso, chips, meta, tiempo en dos líneas, documento, el botón con el verbo del paso que sigue y el ⋮. Lo que dice cada
+   entidad sale de filaPendiente; las acciones, de la máquina de estados (tareas). Lo que
+   una fila no tiene no deja hueco. Ver design-reference/figma/modulos/dashboard.md (2026-12-22). */
+export function TaskRow({ task, onAccion, hoy = new Date(), conPaciente = true, botones = [] }: PropsTarea) {
+  const { sede } = useSede()
   const Icono = ICONO_TAREA[task.kind] ?? ClipboardList
-  const faltan = diasParaVencer(task, hoy)
-  const expirada = faltan !== null && faltan < 0
-  const fecha = task.kind === 'Clinical note' ? 'Completed' : 'Register'
+  const f = filaDe(task, hoy, conPaciente)
+  const principal = accionPrincipal(task)
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
       <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
       {/* El nombre pide 14rem: en una columna angosta el vencimiento y el botón bajan a otro renglón en vez de aplastarlo. */}
       <span className="min-w-0 flex-1 basis-56 max-sm:basis-0">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-semibold text-ink">{task.kind}</span>
-          <PillTag tone={TONO_ESTADO[task.state] ?? 'info'} size="sm">{task.state}</PillTag>
+        {/* En línea con el título: si ocupa dos renglones, la pill sigue a la última palabra (el espacio se pierde al cortar). */}
+        <span className="block text-[13px] leading-5 font-semibold text-ink">
+          {f.titulo}{'\u2002'}
+          <PillTag tone={f.estado.tono} size="sm" className="align-middle whitespace-nowrap">{f.estado.texto}</PillTag>
+          {f.aviso && <>{'\u2002'}<PillTag tone={f.aviso.tono} size="sm" className="align-middle whitespace-nowrap">{f.aviso.texto}</PillTag></>}
         </span>
-        <span className="block truncate text-[12px] text-ink-muted" title={task.person}>
-          {task.person}{task.provider ? ` · ${task.provider}` : ''} · {fecha} {task.register}
-        </span>
+        {f.chips.length > 0 && <ChipsFila chips={f.chips} de={f.chipsDe} />}
+        <span className="mt-0.5 block text-[12px] text-ink-muted sm:truncate" title={f.meta}>{f.meta}</span>
       </span>
-      {/* Celular: el PDF y el ⋮ suben al renglón del nombre; abajo, el vencimiento a la izquierda y Complete this task a la derecha (README, Celular, 2026-12-12). */}
+      {/* Celular: el PDF y el ⋮ suben al renglón del nombre; abajo, el vencimiento a la izquierda y el botón a la derecha (README, Celular, 2026-12-12). */}
       <span aria-hidden className="hidden h-0 w-full max-sm:order-1 max-sm:-mt-2 max-sm:block" />
       <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 max-sm:contents sm:ml-auto sm:w-auto sm:flex-nowrap sm:shrink-0">
-        <TooltipProvider delayDuration={150}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span tabIndex={faltan === null ? undefined : 0} className="mr-auto flex flex-col gap-0.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue max-sm:order-2 sm:mr-0 sm:items-end sm:text-right">
-                <span className="text-dash-bad-fg text-[12px] font-semibold tabular-nums">{task.expiration}</span>
-                <span className="text-[11px] text-ink-muted">{expirada ? 'Expired' : 'Expires'}</span>
-              </span>
-            </TooltipTrigger>
-            {faltan !== null && <TooltipContent side="top">{cuandoVence(faltan)}</TooltipContent>}
-          </Tooltip>
-        </TooltipProvider>
-        {/* Sin documento queda el hueco: Complete this Task no se corre de una fila a otra. */}
-        {task.pdf === false ? <span className="size-7 shrink-0 max-sm:hidden" aria-hidden /> : (
-          /* El mismo ícono de documento que las tablas de Clinical Mode: suelto, sin borde ni punto (dashboard.md, 2026-12-22). */
-          <button
-            type="button" className={ICONO_SUELTO}
+        <span className="mr-auto flex flex-col gap-0.5 whitespace-nowrap tabular-nums max-sm:order-2 sm:mr-0 sm:items-end sm:text-right">
+          <span className={cn('text-[12px] font-semibold', f.tiempo.rojo ? 'text-dash-bad-fg' : 'text-ink')}>{f.tiempo.linea1}</span>
+          <span className="text-[11px] text-ink-muted">{f.tiempo.linea2}</span>
+        </span>
+        {/* Sin huecos: lo que una fila no tiene no guarda su lugar, y todas terminan en el mismo borde (Julián, 2026-12-22). */}
+        {task.pdf !== false && (
+          <Button
+            variant="secondary" size="sm" iconOnly className="relative"
             aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
             onClick={() => onAccion?.(task, 'PDF')}
           >
-            <FileText className="size-4" />
-          </button>
+            <FileText />
+            <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
+          </Button>
         )}
-        <Button size="sm" className="shrink-0 max-sm:order-3" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
-        {/* El hueco del ⋮ queda aunque la tarea no tenga acciones (Clinical note): las fechas no se corren (dashboard.md, 2026-11-24). */}
-        {onAccion && <span className="flex size-7 shrink-0 items-center justify-center max-sm:empty:hidden"><MenuTarea task={task} onAccion={onAccion} /></span>}
+        {principal && (
+          <span className="grid shrink-0 max-sm:order-3 [&>*]:col-start-1 [&>*]:row-start-1">
+            {/* Todos los botones de la lista miden lo del más ancho. */}
+            {botones.map((b) => <span key={b} aria-hidden className={cn(buttonClasses({ size: 'sm' }), 'invisible max-sm:hidden')}>{b}</span>)}
+            <Button
+              size="sm" className="w-full" motivo={motivoAccion(sede, task, principal)} onClick={() => onAccion?.(task, principal)}
+              aria-label={`${etiquetaDe(principal)}: ${f.titulo}${conPaciente ? `, ${task.person}` : ''}`}
+            >
+              {etiquetaDe(principal)}
+            </Button>
+          </span>
+        )}
+        {/* Con una sola acción no hay ⋮ (Clinical note). */}
+        {onAccion && accionesDe(task).length > 1 && <MenuTarea task={task} onAccion={onAccion} />}
       </span>
     </div>
   )

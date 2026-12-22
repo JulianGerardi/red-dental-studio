@@ -11,8 +11,19 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
   `ui/chip`) y filas `data-chips` enteras. `clinical/registros` suma `procedimientosDeRegistro`.
 - **El PDF va en el ⋮** (*View PDF*, `ItemsTarea` con `pdf`) en las tres tablas; sale la columna *PDF*.
 - **New referral pide *Expiration date\***; no hay historia ni campo en el backend (anotado en `clinical-mode.md`).
-- **Un solo ícono de documento** en Pending task (`ICONO_SUELTO` + `FileText`, sin punto) y **ver el documento** en
-  Pending documents (`VerDocumento`). Detalle en los `.md` de clinical-mode, dashboard y patient-dashboard (2026-12-22).
+- Detalle en `modulos/clinical-mode.md` (2026-12-22). Pending task y Pending documents quedan como los dejó #412.
+
+### Pending documents y Pending task: una sola fila, por urgencia ([#412](https://github.com/JulianGerardi/red-dental-studio/pull/412))
+- **Qué cambia:** las dos listas usan la misma fila y pestañas Overdue / Due this week / Later; el tipo pasa al `Filter`. El botón
+  es el paso que sigue (`Request`, `Delivered`, `Complete`, `Activate`, `Fulfill`, `Sign`) y el ⋮ lleva el resto; sale *Complete this
+  task* (el registro se abre desde *Edit*). Pending documents se suma al Dashboard y muestra sólo consentimientos pedidos.
+- **Piezas nuevas:** `dashboard/filaPendiente.ts` (qué dice cada fila según su entidad), `dashboard/usePendientes.tsx` (pestañas,
+  Filter y lista), `clinical/ConsentPendiente.tsx` (ver y firmar un consentimiento) y `lib/fechasRelativas.ts`.
+- **Máquina de estados** (`dashboard/tareas.tsx`): suma Clinical note (`Fulfill`, CON-2383 y CON-2248; `Sign`) y los consentimientos
+  (`Sign`, `Discard`). `accionPrincipal(t)` da el botón. Clinical note vence a las 48 h de cerrado el encuentro (CON-3127).
+- **Reglas:** los borradores (Pending) no van en el Dashboard, salvo Prescription. **Requested es violeta en toda la app.**
+- Un consentimiento con todas las firmas pasa solo a Accepted (CON-2927): no hay Accept ni Reject.
+- Detalle en `modulos/dashboard.md` (2026-12-22). El Storybook todavía no está actualizado.
 
 ## 2026-12-21
 

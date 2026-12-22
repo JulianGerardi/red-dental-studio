@@ -108,11 +108,5 @@
       "na": true,
       "reason": "`disabled:` sólo apaga una flecha en el límite del calendario; el bloque no tiene un estado deshabilitado propio."
     }
-  },
-  "components/patients/PendingDocuments.tsx": {
-    "disabled": {
-      "story": "components/patients/PendingDocuments.stories.tsx#States",
-      "reason": "El ícono de ver apagado es el del documento Missing, que está en la lista de ejemplo."
-    }
   }
 }

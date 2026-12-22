@@ -1,14 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Ban, CheckCheck, CircleX, Clock, FileText, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
+import { Ban, CheckCheck, CircleCheck, CircleX, Clock, FileText, PackageCheck, PenLine, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { RowActionsItems, RowActionsMenu, bloqueDe } from '@/components/ui/row-actions-menu'
 import type { PillTone } from '@/components/ui/pill'
 import type { PendingTask } from './PendingTaskCard'
 import { abrirDocumento, abrirHoja, documentoTarea } from './documentoTarea'
 /* Ciclo a propósito (registros usa tareaViva): se llaman sólo dentro de funciones. */
 import { hojaDeRegistro } from '@/components/clinical/registros'
+import { ConsentPendiente, hojaDeConsentimiento } from '@/components/clinical/ConsentPendiente'
+import { CONSENT_PLAN, CONSENT_PROC, esConsentimiento, firmasQueFaltan } from '@/data/pendingDocuments'
 import { canEn, motivoDe, useSede } from '@/lib/permisos'
 import type { Grant } from '@/data/permisos'
 
@@ -16,19 +18,20 @@ import type { Grant } from '@/data/permisos'
    orden en Clinical Mode. Sale de los videos de red.dev de Julián (sólo lo que muestran); ver
    design-reference/figma/modulos/dashboard.md (2026-11-20). */
 
-/* `Finish` es el *Complete* de una Referral pedida (CON-2398): no confundir con `Complete`, que abre la tarea. */
-export type AccionTarea = 'Edit' | 'Request' | 'Activate' | 'Deliver' | 'Delay' | 'Finish' | 'Expire' | 'Reject' | 'Cancel' | 'Delete'
-export type AccionUI = AccionTarea | 'Complete' | 'PDF'
+/* `Finish` es el *Complete* de una Referral pedida (CON-2398). */
+export type AccionTarea = 'Edit' | 'Sign' | 'Fulfill' | 'Discard' | 'Request' | 'Activate' | 'Deliver' | 'Delay' | 'Finish' | 'Expire' | 'Reject' | 'Cancel' | 'Delete'
+export type AccionUI = AccionTarea | 'PDF'
 
-const SINGULAR: Record<string, string> = { 'Clinical note': 'Clinical note', 'Lab orders': 'Lab order', Prescriptions: 'Prescription', Referrals: 'Referral' }
+const SINGULAR: Record<string, string> = { 'Clinical note': 'Clinical note', 'Lab orders': 'Lab order', Prescriptions: 'Prescription', Referrals: 'Referral', [CONSENT_PLAN]: 'Consent', [CONSENT_PROC]: 'Consent' }
 export const nombreTarea = (t: PendingTask) => SINGULAR[t.kind] ?? t.kind
 
-/* La pestaña de Clinical Mode que abre Complete this Task. La Clinical Note abre su propia pantalla. */
+/* La pestaña de Clinical Mode que abre Edit. La Clinical Note abre su propia pantalla. */
 export const PESTANA_TAREA: Record<string, string> = { 'Lab orders': 'Lab order', Prescriptions: 'Prescription', Referrals: 'Referral' }
 
-/* Un color por estado, el mismo en Pending Task, en las tres tablas de Clinical Mode y en sus fichas. */
+/* Un color por estado, el mismo en Pending Task, en las tres tablas de Clinical Mode y en sus fichas. Requested, violeta en
+   toda la app (Julián, 2026-12-22; antes azul acá y ámbar en los consentimientos). */
 export const TONO_ESTADO: Record<string, PillTone> = {
-  Pending: 'warning', Requested: 'info', Delayed: 'warning', Fulfilled: 'success', Active: 'success', Delivered: 'success',
+  Pending: 'warning', Requested: 'purple', Delayed: 'warning', Fulfilled: 'success', Active: 'success', Delivered: 'success',
   Completed: 'success', Rejected: 'danger', Cancelled: 'danger', Expired: 'neutral',
 }
 
@@ -43,20 +46,34 @@ const MAQUINA: Record<string, Record<string, AccionTarea[]>> = {
   'Lab orders': { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Deliver', 'Delay', 'Reject', 'Cancel'], Delayed: ['Deliver', 'Reject', 'Cancel'] },
   Prescriptions: { Pending: ['Activate', 'Cancel', 'Delete'], Active: ['Cancel'] },
   Referrals: { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Finish', 'Reject', 'Cancel'] },
+  /* El encuentro cerrado se da por Fulfilled (CON-2383); ya Fulfilled, queda firmar la nota (CON-2727). No lleva Edit. */
+  'Clinical note': { Completed: ['Fulfill'], Discharged: ['Fulfill'], Fulfilled: ['Sign'] },
+  /* Accepted y Rejected salen de la firma del paciente (CON-2927, CON-2928): no hay Accept ni Reject. */
+  [CONSENT_PLAN]: { Requested: ['Sign', 'Discard'] },
+  [CONSENT_PROC]: { Requested: ['Sign', 'Discard'] },
 }
-export const accionesDe = (t: PendingTask): AccionTarea[] => (MAQUINA[t.kind] ? ['Edit', ...(MAQUINA[t.kind][t.state] ?? [])] : [])
+export function accionesDe(t: PendingTask): AccionTarea[] {
+  if (!MAQUINA[t.kind]) return []
+  const propias = MAQUINA[t.kind]![t.state] ?? []
+  if (t.kind === 'Clinical note') return propias
+  /* Sign es la firma del provider: si ya firmó, o el documento no la lleva, no está. */
+  return ['Edit', ...(esConsentimiento(t) && !firmasQueFaltan(t).includes('Provider') ? propias.filter((a) => a !== 'Sign') : propias)]
+}
+export const etiquetaDe = (a: AccionTarea) => ETIQUETA[a] ?? a
+/** El botón de la fila: el primer paso que hace avanzar la tarea. Sin ninguno, no hay botón ni hueco (dashboard.md, 2026-12-22). */
+export const accionPrincipal = (t: PendingTask) => accionesDe(t).find((a) => bloqueDe(etiquetaDe(a)) === 1)
 /** El registro todavía se puede editar: sólo en Pending (CON-2218, CON-2354, CON-2323). */
 export const esEditable = (t: PendingTask) => !!MAQUINA[t.kind] && t.state === 'Pending'
 
 /* A qué estado lleva cada acción y si el registro sigue siendo una tarea pendiente (CON-2643). */
 const DESTINO: Partial<Record<AccionTarea, string>> = {
-  Request: 'Requested', Activate: 'Active', Deliver: 'Delivered', Delay: 'Delayed', Finish: 'Completed', Expire: 'Expired', Reject: 'Rejected', Cancel: 'Cancelled',
+  Request: 'Requested', Activate: 'Active', Deliver: 'Delivered', Delay: 'Delayed', Finish: 'Completed', Expire: 'Expired', Reject: 'Rejected', Cancel: 'Cancelled', Fulfill: 'Fulfilled', Discard: 'Discarded',
 }
-const PENDIENTES: Record<string, string[]> = { 'Lab orders': ['Pending', 'Requested', 'Delayed'], Prescriptions: ['Pending'], Referrals: ['Pending', 'Requested'] }
+const PENDIENTES: Record<string, string[]> = { 'Lab orders': ['Pending', 'Requested', 'Delayed'], Prescriptions: ['Pending'], Referrals: ['Pending', 'Requested'], 'Clinical note': ['Completed', 'Discharged', 'Fulfilled'] }
 
 /* Los íconos del ⋮ de red.dev (lucide): pencil, send, power, package-check, clock, check-check, timer-off, circle-x, ban, trash-2. */
 const ICONO: Record<AccionTarea, LucideIcon> = {
-  Edit: Pencil, Request: Send, Activate: Power, Deliver: PackageCheck, Delay: Clock, Finish: CheckCheck, Expire: TimerOff, Reject: CircleX, Cancel: Ban, Delete: Trash2,
+  Edit: Pencil, Sign: PenLine, Fulfill: CircleCheck, Discard: CircleX, Request: Send, Activate: Power, Deliver: PackageCheck, Delay: Clock, Finish: CheckCheck, Expire: TimerOff, Reject: CircleX, Cancel: Ban, Delete: Trash2,
 }
 const ETIQUETA: Partial<Record<AccionTarea, string>> = { Finish: 'Complete', Deliver: 'Delivered', Delay: 'Delayed' }
 
@@ -64,7 +81,7 @@ const ETIQUETA: Partial<Record<AccionTarea, string>> = { Finish: 'Complete', Del
    en Clinical Mode y al revés. ── */
 /* `fuera`: dejó de ser una tarea pendiente (sigue en su tabla de Clinical Mode con el estado nuevo). `borrada`: se
    eliminó (Delete) y no se ve en ningún lado. */
-type Cambio = { state?: string; pdf?: boolean; fuera?: boolean; borrada?: boolean; updated?: string }
+type Cambio = { firmas?: PendingTask['firmas']; state?: string; pdf?: boolean; fuera?: boolean; borrada?: boolean; updated?: string }
 let cambios: Record<string, Cambio> = {}
 const oyentes = new Set<() => void>()
 const guardar = (id: string, c: Cambio | undefined) => {
@@ -112,7 +129,7 @@ const HECHO: Partial<Record<AccionTarea, string>> = {
 const MARCADO: Partial<Record<AccionTarea, string>> = { Reject: 'marked as Rejected', Cancel: 'marked as Canceled' }
 
 /** Aplica la acción ya confirmada: cambia el estado, el documento y si sigue pendiente, y avisa. */
-export function aplicarAccion(t: PendingTask, accion: AccionTarea | 'Sign') {
+export function aplicarAccion(t: PendingTask, accion: AccionTarea) {
   if (!t.id) return
   const id = t.id
   const antes = cambios[id]
@@ -125,20 +142,32 @@ export function aplicarAccion(t: PendingTask, accion: AccionTarea | 'Sign') {
     const estado = DESTINO[accion]!
     guardar(id, { ...antes, state: estado, pdf: conPdf(viva, estado), fuera: !PENDIENTES[t.kind]?.includes(estado), updated: HOY() })
   }
+  /* Textos de CON-2248 y del consentimiento del caso (ConsentBlock). */
+  if (accion === 'Fulfill') { aviso.ok('The encounter status has been updated to Fulfilled.'); return }
+  if (accion === 'Discard') { aviso.ok('Consent discarded.'); return }
   const hecho = (t.kind !== 'Referrals' && MARCADO[accion]) || HECHO[accion]
   aviso.ok(`The ${nombre} has been successfully ${hecho}.`)
+}
+
+/** Una firma de un consentimiento: con todas, pasa a Accepted y deja de estar pendiente (CON-2927). */
+export function firmarConsentimiento(t: PendingTask, rol: 'Patient' | 'Provider') {
+  if (!t.id) return
+  const firmas = { ...tareaViva(t).firmas, [rol]: HOY() }
+  const listo = firmasQueFaltan({ kind: t.kind, firmas }).length === 0
+  guardar(t.id, { ...cambios[t.id], firmas, state: listo ? 'Accepted' : 'Requested', fuera: listo, updated: HOY() })
+  aviso.ok(`Consent for ${t.person} signed as ${rol.toLowerCase()}.`)
 }
 
 /* El PDF de la tarea (formato de red.dev, documentoTarea.ts) en una pestaña nueva. */
 export function abrirPdf(t: PendingTask) {
   const alFallar = () => aviso.error("We couldn't open the PDF. Allow pop-ups for this site and try again.")
   /* Lab order, Prescription y Referral salen de las plantillas de PDF (src/pdfs); la Clinical note, del PDF de la tarea. */
-  const hoja = hojaDeRegistro(tareaViva(t))
+  const hoja = esConsentimiento(t) ? hojaDeConsentimiento(tareaViva(t)) : hojaDeRegistro(tareaViva(t))
   if (hoja) abrirHoja(hoja, alFallar)
   else abrirDocumento(documentoTarea(t), alFallar)
 }
 
-type Pregunta = { t: PendingTask; accion: Exclude<AccionTarea, 'Edit'> }
+type Pregunta = { t: PendingTask; accion: Exclude<AccionTarea, 'Edit' | 'Sign'> }
 type TextoPregunta = { title: string; texto: string }
 
 /* Toda acción que cambia el estado pregunta antes, con el título y el texto de red.dev (recorridos del 2026-11-27 y 28)
@@ -166,6 +195,9 @@ const PREGUNTAS: Record<string, Partial<Record<Pregunta['accion'], TextoPregunta
     Cancel: { title: 'Cancel referral', texto: 'Are you sure you want to cancel this referral?' },
     Delete: { title: 'Delete referral', texto: 'Are you sure you want to delete this referral? This action cannot be undone.' },
   },
+  'Clinical note': { Fulfill: { title: 'Fulfill encounter', texto: 'Are you sure you want to fulfill this encounter?' } },
+  [CONSENT_PLAN]: { Discard: { title: 'Discard consent', texto: 'Are you sure you want to discard this consent?' } },
+  [CONSENT_PROC]: { Discard: { title: 'Discard consent', texto: 'Are you sure you want to discard this consent?' } },
 }
 
 /** Lo que hace cada botón de la tarea y las preguntas que abre. `paciente` fuerza la ficha (Patient Dashboard);
@@ -173,6 +205,8 @@ const PREGUNTAS: Record<string, Partial<Record<Pregunta['accion'], TextoPregunta
 export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alAbrir?: (t: PendingTask) => void } = {}) {
   const navegar = useNavigate()
   const [pregunta, setPregunta] = useState<Pregunta | null>(null)
+  /* El consentimiento abierto acá mismo; con `firmar`, directo en la firma del provider. */
+  const [consent, setConsent] = useState<{ t: PendingTask; firmar: boolean } | null>(null)
 
   const abrir = (t: PendingTask) => {
     alAbrir?.(t)
@@ -185,7 +219,8 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
 
   const hacer = (t: PendingTask, accion: AccionUI) => {
     if (accion === 'PDF') abrirPdf(t)
-    else if (accion === 'Complete' || accion === 'Edit') abrir(t)
+    else if (esConsentimiento(t) && (accion === 'Edit' || accion === 'Sign')) setConsent({ t, firmar: accion === 'Sign' })
+    else if (accion === 'Edit' || accion === 'Sign') abrir(t)
     else setPregunta({ t, accion })
   }
 
@@ -198,6 +233,11 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
     >
       <p>{texto.texto}</p>
     </ConfirmDialog>
+  ) : consent ? (
+    <ConsentPendiente
+      task={tareaViva(consent.t)} firmar={consent.firmar} onClose={() => setConsent(null)} onPdf={() => abrirPdf(consent.t)}
+      onFirmar={(rol) => { firmarConsentimiento(consent.t, rol); if (consent.firmar) setConsent(null) }}
+    />
   ) : null
 
   return { hacer, dialogo }
@@ -226,10 +266,10 @@ export function ItemsTarea({ task, onAccion, sin = [], pdf }: PropsMenu) {
   const { sede } = useSede()
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
   const documento = pdf && task.pdf ? [{ label: 'View PDF', icon: FileText, onSelect: () => onAccion(task, 'PDF') }] : []
-  return <RowActionsItems items={[...documento, ...acciones.map((a) => ({ label: ETIQUETA[a] ?? a, icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))]} />
+  return <RowActionsItems items={[...documento, ...acciones.map((a) => ({ label: etiquetaDe(a), icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))]} />
 }
 
-/** El ⋮ de un registro: no se dibuja si no tiene acciones. */
+/** El ⋮ de un registro: no se dibuja si no tiene acciones. Una fila de Pending task con una sola acción tampoco lo lleva. */
 export function MenuTarea({ task, onAccion, sin = [] }: PropsMenu) {
   if (!accionesDe(task).some((a) => !sin.includes(a))) return null
   return (

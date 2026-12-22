@@ -2,12 +2,16 @@ import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 
 /* Lo que hacen los botones de Pending Task (videos de red.dev de Julián, 2026-11-20; CON-2641 y CON-2643). Ver
-   design-reference/figma/modulos/dashboard.md. */
+   design-reference/figma/modulos/dashboard.md (2026-12-22: pestañas por urgencia y un botón con el paso que sigue). */
+
+type Pantalla = Parameters<Parameters<typeof test>[1]>[0]['screen']
+const pestana = (screen: Pantalla, que: 'tasks' | 'documents', cual: RegExp) =>
+  screen.getByRole('tablist', `Pending ${que} by due date`).getByRole('tab', cual)
 
 /* James Foster todavía no llegó: su ⋮ funciona igual, sin encuentro abierto (dashboard.md, 2026-11-27). */
 test('Sin encuentro abierto las opciones del ⋮ funcionan: Cancel pregunta y saca la orden', async ({ app, screen }) => {
   await app.open('/')
-  await screen.getByRole('tab', /^Lab orders/).tap()
+  await pestana(screen, 'tasks', /^Due this week/).tap()
   await screen.getByRole('button', 'Actions for Lab order for James Foster').tap()
   await expect(screen.getByRole('menuitem', 'Cancel')).not.toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('menuitem', 'Cancel').tap()
@@ -15,26 +19,27 @@ test('Sin encuentro abierto las opciones del ⋮ funcionan: Cancel pregunta y sa
   await expect(screen.getByRole('button', 'Actions for Lab order for James Foster')).toHaveCount(0)
 })
 
-test('Request pasa la orden a Requested y Cancel la saca de la lista', async ({ app, screen }) => {
+/* Un borrador se ve en la ficha y no en el Dashboard; el botón es el paso que sigue: Request y, ya pedida, Delivered. */
+test('El botón pide la orden y pasa a Delivered; el borrador no está en el Dashboard', async ({ app, screen }) => {
   await app.open('/')
-  await screen.getByRole('tab', /^Lab orders/).tap()
-  await screen.getByRole('button', 'Actions for Lab order for Olivia Brooks').tap()
-  await screen.getByRole('menuitem', 'Request').tap()
+  await pestana(screen, 'tasks', /^Later/).tap()
+  await expect(screen.getByRole('button', /^Request: /)).toHaveCount(0)
+
+  await app.open('/patients/1')
+  await pestana(screen, 'tasks', /^Later/).tap()
+  await screen.getByRole('button', /^Request: Lab order/).tap()
   await screen.getByRole('dialog', 'Request lab order').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The lab order has been successfully marked as Requested.')).toBeVisible()
-  await expect(screen.getByRole('button', 'Open PDF of the lab order for Olivia Brooks')).toBeVisible()
-
-  await screen.getByRole('button', 'Actions for Lab order for Olivia Brooks').tap()
-  await screen.getByRole('menuitem', 'Cancel').tap()
-  await screen.getByRole('dialog', 'Cancel lab order').getByRole('button', 'Confirm').tap()
-  await expect(screen.getByRole('tab', 'Lab orders (1)')).toBeVisible()
+  await screen.getByRole('button', /^Delivered: Lab order/).tap()
+  await screen.getByRole('dialog', 'Deliver lab order').getByRole('button', 'Confirm').tap()
+  await expect(pestana(screen, 'tasks', /^Later \(3\)/)).toBeVisible()
 })
 
-test('Complete this Task abre el detalle de la orden; una ya pedida, en sólo lectura', async ({ app, screen }) => {
+test('Edit abre el detalle de la orden; una ya pedida, en sólo lectura', async ({ app, screen }) => {
   await app.open('/')
-  await screen.getByRole('tab', /^Lab orders/).tap()
-  /* Por vencimiento, la de James Foster (todavía no llegó) va primero. */
-  await screen.getByRole('button', /Complete this task/).first().tap()
+  await pestana(screen, 'tasks', /^Due this week/).tap()
+  await screen.getByRole('button', 'Actions for Lab order for James Foster').tap()
+  await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByText('Read-only mode')).toBeVisible()
   await expect(screen.getByRole('button', 'Save')).toBeDisabled()
   await screen.getByRole('button', 'Back').tap()
@@ -42,9 +47,9 @@ test('Complete this Task abre el detalle de la orden; una ya pedida, en sólo le
 })
 
 test('Edit abre la orden editable: New laboratory crea el laboratorio y lo elige, y Save pide el trabajo (CON-2218, CON-2285)', async ({ app, screen }) => {
-  await app.open('/')
-  await screen.getByRole('tab', /^Lab orders/).tap()
-  await screen.getByRole('button', 'Actions for Lab order for Olivia Brooks').tap()
+  await app.open('/patients/1')
+  await pestana(screen, 'tasks', /^Later/).tap()
+  await screen.getByRole('button', 'Actions for Lab order for John Smith').tap()
   await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByText('Read-only mode')).toHaveCount(0)
 
@@ -75,20 +80,17 @@ test('Edit abre la orden editable: New laboratory crea el laboratorio y lo elige
   await expect(screen.getByText('Uncompleted fields')).toBeVisible()
   await expect(screen.getByText('This field is required.')).toBeVisible()
   await screen.getByLabel(/Dental work requested/).fill('Porcelain crown')
-  /* La orden venció: guardarla así avisa; con una fecha que viene, se guarda (CON-2215). */
-  await screen.getByRole('button', 'Save').tap()
-  await expect(screen.getByText('Date cannot be in the past').first()).toBeVisible()
   await screen.getByRole('button', /^Delivery expiration date/).tap()
   await screen.getByRole('button', 'Next year').tap()
-  await screen.getByRole('button', /15, 2027$/).tap()
+  await screen.getByRole('button', / 15, \d{4}$/).tap()
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('The lab order has been successfully updated.')).toBeVisible()
 })
 
-test('Complete this Task abre la Clinical Note; se firma con el login y Back to History va a Patient Summary', async ({ app, screen }) => {
+test('Sign abre la Clinical Note; se firma con el login y Back to History va a Patient Summary', async ({ app, screen }) => {
   await app.open('/patients/1')
-  await screen.getByRole('tab', /^Clinical note/).tap()
-  await screen.getByRole('button', /Complete this task/).first().tap()
+  await pestana(screen, 'tasks', /^Later/).tap()
+  await screen.getByRole('button', /^Sign: Clinical note/).tap()
   await expect(screen.getByRole('heading', 'Clinical note - John Smith')).toBeVisible()
   await expect(screen.getByText('Dental Clinical Note').first()).toBeVisible()
 
@@ -107,11 +109,12 @@ test('Complete this Task abre la Clinical Note; se firma con el login y Back to 
 })
 
 /* Referral (video de red.dev de Julián, 2026-11-25; CON-2322, CON-2323, CON-2394). Ver clinical-mode.md. */
-test('Complete this task abre el detalle de la Referral; una ya pedida, en sólo lectura', async ({ app, screen }) => {
+test('Edit abre el detalle de la Referral; una ya pedida, en sólo lectura', async ({ app, screen }) => {
   await app.open('/')
-  await screen.getByRole('tab', /^Referrals/).tap()
+  await pestana(screen, 'tasks', /^Later/).tap()
   /* Sophia Collins todavía no llegó: su derivación (Requested) se ve en sólo lectura. */
-  await screen.getByRole('button', /Complete this task/).first().tap()
+  await screen.getByRole('button', 'Actions for Referral for Sophia Collins').tap()
+  await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByRole('heading', 'Referral')).toBeVisible()
   await expect(screen.getByText('Read-only mode')).toBeVisible()
   await expect(screen.getByRole('button', 'Save')).toBeDisabled()
@@ -119,9 +122,11 @@ test('Complete this task abre el detalle de la Referral; una ya pedida, en sólo
 })
 
 test('Una Referral Pending se edita, valida y se pide desde su ⋮', async ({ app, screen }) => {
-  await app.open('/')
-  await screen.getByRole('tab', /^Referrals/).tap()
-  await screen.getByRole('button', /Complete this task/).last().tap()
+  await app.open('/patients/1')
+  await pestana(screen, 'tasks', /^Later/).tap()
+  /* La más vieja primero: la segunda Referral es la Pending. */
+  await screen.getByRole('button', 'Actions for Referral for John Smith').last().tap()
+  await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByText('Read-only mode')).toHaveCount(0)
 
   await screen.getByRole('textbox', /^Referral note/).fill('')
@@ -129,7 +134,7 @@ test('Una Referral Pending se edita, valida y se pide desde su ⋮', async ({ ap
   await expect(screen.getByText('This field is required.')).toBeVisible()
 
   /* Con cambios sin guardar, Request valida antes: con la nota vacía no pregunta (clinical-mode.md, 2026-11-28). */
-  await screen.getByRole('button', 'Actions for Referral for Olivia Brooks').tap()
+  await screen.getByRole('button', 'Actions for Referral for John Smith').tap()
   await screen.getByRole('menuitem', 'Request').tap()
   await expect(screen.getByRole('dialog', 'Request referral')).toHaveCount(0)
   await screen.getByRole('textbox', /^Referral note/).fill('Evaluate tooth 14 before the crown.')
@@ -141,7 +146,7 @@ test('Una Referral Pending se edita, valida y se pide desde su ⋮', async ({ ap
   for (let i = 0; i < (hoy.getFullYear() - 2026) * 12 + hoy.getMonth() - 3 + 2; i++) await screen.getByRole('button', 'Next month').tap()
   await screen.getByRole('button', / 15, \d{4}$/).tap()
 
-  await screen.getByRole('button', 'Actions for Referral for Olivia Brooks').tap()
+  await screen.getByRole('button', 'Actions for Referral for John Smith').tap()
   await screen.getByRole('menuitem', 'Request').tap()
   await screen.getByRole('dialog', 'Request referral').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The referral has been successfully marked as Requested.')).toBeVisible()
@@ -175,12 +180,45 @@ test('Referral Requested: Complete pregunta y la saca de Pending Task', async ({
   await expect(screen.getByText('The referral has been successfully completed.')).toBeVisible()
 })
 
-/* Sin la pill Expired date: debajo de la fecha, Expired o Expires, y el tooltip dice cuántos días (dashboard.md, 2026-12-03). */
-test('El vencimiento dice Expired o Expires y el tooltip cuenta los días', async ({ app, screen }) => {
+/* La nota de un encuentro cerrado cuenta las 48 h: se da por Fulfilled a mano (CON-2383, CON-2248) y pasa a Later, a firmar. */
+test('Clinical note: Fulfill pregunta y la nota pasa a Later con Sign', async ({ app, screen }) => {
   await app.open('/')
-  await screen.getByRole('tab', /^Lab orders/).tap()
-  await expect(screen.getByText('Expired date')).toHaveCount(0)
-  await expect(screen.getByText('Expiration date')).toHaveCount(0)
-  await screen.getByText(/^Expire[sd]$/).first().hover()
-  await expect(screen.getByText(/^(Expired \d+ days? ago|Expires today|Expires in \d+ days?)$/).first()).toBeVisible()
+  await pestana(screen, 'tasks', /^Due this week/).tap()
+  await expect(screen.getByText(/^Auto-fulfills /).first()).toBeVisible()
+  await expect(screen.getByRole('button', /^Actions for Clinical note/)).toHaveCount(0)
+  await screen.getByRole('button', /^Fulfill: Clinical note/).first().tap()
+  await screen.getByRole('dialog', 'Fulfill encounter').getByRole('button', 'Confirm').tap()
+  await expect(screen.getByText('The encounter status has been updated to Fulfilled.')).toBeVisible()
+  await expect(pestana(screen, 'tasks', /^Due this week \(3\)/)).toBeVisible()
+  await pestana(screen, 'tasks', /^Later/).tap()
+  await expect(screen.getByRole('button', /^Sign: Clinical note/)).toHaveCount(2)
+})
+
+/* La firma del provider está sólo en el consentimiento del plan; el del procedimiento lo firma el paciente y no lleva botón. */
+test('Pending documents: Sign firma como provider y el consentimiento completo sale de la lista', async ({ app, screen }) => {
+  await app.open('/')
+  await expect(screen.getByText(/^Consent – Procedures – D2950/)).toBeVisible()
+  await expect(screen.getByRole('button', /^Sign: Consent – Procedures/)).toHaveCount(0)
+  await screen.getByRole('button', /^Sign: Consent – Treatment plan – Restorative Plan/).tap()
+  const firma = screen.getByRole('dialog', 'Provider signature')
+  await firma.getByPlaceholder('example@example.com').fill('sarah@example.com')
+  await firma.getByPlaceholder('Enter password').fill('secret')
+  await firma.getByRole('button', 'Sign').tap()
+  await expect(screen.getByText('Consent for Henry Richardson signed as provider.')).toBeVisible()
+  await expect(pestana(screen, 'documents', /^Overdue \(1\)/)).toBeVisible()
+})
+
+test('Pending documents: el ⋮ abre el documento con Edit y Discard pregunta', async ({ app, screen }) => {
+  await app.open('/patients/1')
+  await pestana(screen, 'documents', /^Later/).tap()
+  await screen.getByRole('button', 'Actions for Consent for John Smith').last().tap()
+  await expect(screen.getByRole('menuitem', 'Sign')).toHaveCount(0)
+  await screen.getByRole('menuitem', 'Edit').tap()
+  await expect(screen.getByRole('button', 'Patient signature')).toBeVisible()
+  await screen.getByRole('button', 'Back').tap()
+  await screen.getByRole('button', 'Actions for Consent for John Smith').last().tap()
+  await screen.getByRole('menuitem', 'Discard').tap()
+  await screen.getByRole('dialog', 'Discard consent').getByRole('button', 'Confirm').tap()
+  await expect(screen.getByText('Consent discarded.')).toBeVisible()
+  await expect(pestana(screen, 'documents', /^Later \(1\)/)).toBeVisible()
 })
