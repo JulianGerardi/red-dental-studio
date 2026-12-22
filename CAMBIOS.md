@@ -3,6 +3,17 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-22
+
+### Lab order, Prescription y Referral: Procedures, el PDF en el ⋮ y vencimiento en Referral (CON-2215, CON-2976, CON-2322) ([#411](https://github.com/JulianGerardi/red-dental-studio/pull/411))
+- **Columna *Procedures*** en Lab order y Referral con `ChipsCelda` (reemplaza a `MedicacionesCelda`): código en el chip,
+  nombre en el tooltip y "+N". Los chips abiertos quedan en una línea: `anchoContenido` mide `data-slot="chip"` (nuevo en
+  `ui/chip`) y filas `data-chips` enteras. `clinical/registros` suma `procedimientosDeRegistro`.
+- **El PDF va en el ⋮** (*View PDF*, `ItemsTarea` con `pdf`) en las tres tablas; sale la columna *PDF*.
+- **New referral pide *Expiration date\***; no hay historia ni campo en el backend (anotado en `clinical-mode.md`).
+- **Un solo ícono de documento** en Pending task (`ICONO_SUELTO` + `FileText`, sin punto) y **ver el documento** en
+  Pending documents (`VerDocumento`). Detalle en los `.md` de clinical-mode, dashboard y patient-dashboard (2026-12-22).
+
 ## 2026-12-21
 
 ### PDFs: plantillas de Abril, tal cual ([#410](https://github.com/JulianGerardi/red-dental-studio/pull/410))
