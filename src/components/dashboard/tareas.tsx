@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Ban, CheckCheck, CircleX, Clock, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
+import { Ban, CheckCheck, CircleX, Clock, FileText, PackageCheck, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { RowActionsItems, RowActionsMenu } from '@/components/ui/row-actions-menu'
@@ -205,7 +205,11 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
 
 /* Las acciones de un registro según su estado, como ítems de menú: las usan el ⋮ de Pending Task, el de la ficha y el
    de las tablas de Clinical Mode. Ninguna pide un encuentro abierto (dashboard.md, 2026-11-27). */
-type PropsMenu = { task: PendingTask; onAccion: (t: PendingTask, a: AccionUI) => void; sin?: AccionTarea[] }
+type PropsMenu = {
+  task: PendingTask; onAccion: (t: PendingTask, a: AccionUI) => void; sin?: AccionTarea[]
+  /** Suma View PDF cuando el registro ya tiene documento (tablas de Clinical Mode, clinical-mode.md, 2026-12-22). */
+  pdf?: boolean
+}
 
 /* Sin permiso de update, Edit sigue (abre la ficha de sólo lectura: canRead) y el resto queda gris con el motivo. */
 const GRANT_UPDATE: Record<string, Grant> = { 'Lab orders': 'update.labOrder', Prescriptions: 'update.prescription', Referrals: 'update.referral' }
@@ -218,10 +222,11 @@ export function motivoAccion(sede: string, t: PendingTask, a: AccionTarea) {
   return motivoDe(canEn(sede, grant, `You do not have permission to ${VERBO[a] ?? a.toLowerCase()} this ${nombreTarea(t).toLowerCase()}.`))
 }
 
-export function ItemsTarea({ task, onAccion, sin = [] }: PropsMenu) {
+export function ItemsTarea({ task, onAccion, sin = [], pdf }: PropsMenu) {
   const { sede } = useSede()
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
-  return <RowActionsItems items={acciones.map((a) => ({ label: ETIQUETA[a] ?? a, icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))} />
+  const documento = pdf && task.pdf ? [{ label: 'View PDF', icon: FileText, onSelect: () => onAccion(task, 'PDF') }] : []
+  return <RowActionsItems items={[...documento, ...acciones.map((a) => ({ label: ETIQUETA[a] ?? a, icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))]} />
 }
 
 /** El ⋮ de un registro: no se dibuja si no tiene acciones. */

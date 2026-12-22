@@ -7,9 +7,8 @@ import { completarTarea, type PendingTask } from './PendingTaskCard'
 import { MenuTarea, TONO_ESTADO, nombreTarea, type AccionUI } from './tareas'
 import { Avatar } from '@/components/ui/avatar'
 import { Pill as PillTag } from '@/components/ui/pill'
-import { Globo } from '@/components/ui/globo'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { CAJA_ICONO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
+import { CAJA_ICONO, ICONO_SUELTO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
 /* Las filas del Dashboard con volumen (propuesta del 2026-10-12, ver design-reference/figma/modulos/dashboard.md): lo
@@ -187,14 +186,14 @@ export function TaskRow({ task, onAccion, hoy = new Date() }: PropsTarea) {
         </TooltipProvider>
         {/* Sin documento queda el hueco: Complete this Task no se corre de una fila a otra. */}
         {task.pdf === false ? <span className="size-7 shrink-0 max-sm:hidden" aria-hidden /> : (
-          <Button
-            variant="secondary" size="sm" iconOnly className="relative"
+          /* El mismo ícono de documento que las tablas de Clinical Mode: suelto, sin borde ni punto (dashboard.md, 2026-12-22). */
+          <button
+            type="button" className={ICONO_SUELTO}
             aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
             onClick={() => onAccion?.(task, 'PDF')}
           >
-            <FileText />
-            <Globo n={1} punto texto={['pending document', 'pending documents']} className="absolute -top-0.5 -right-0.5" />
-          </Button>
+            <FileText className="size-4" />
+          </button>
         )}
         <Button size="sm" className="shrink-0 max-sm:order-3" onClick={() => (onAccion ? onAccion(task, 'Complete') : completarTarea(task))}>Complete this task <ArrowRight /></Button>
         {/* El hueco del ⋮ queda aunque la tarea no tenga acciones (Clinical note): las fechas no se corren (dashboard.md, 2026-11-24). */}

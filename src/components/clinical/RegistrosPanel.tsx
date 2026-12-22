@@ -1,7 +1,6 @@
-import { useState, type ComponentType } from 'react'
-import { ArrowRightLeft, FileText, FlaskConical, Pill as IconoPastilla, Plus, type LucideIcon } from 'lucide-react'
+import { createContext, useContext, useState, type ComponentType } from 'react'
+import { ArrowRightLeft, FlaskConical, Pill as IconoPastilla, Plus, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_SUELTO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipMas } from '@/components/ui/chip'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
@@ -15,7 +14,7 @@ import { PrescriptionDetail } from './PrescriptionDetail'
 import { ReferralDetail } from './ReferralDetail'
 import { cargarPermisos, usePermiso, useSede } from '@/lib/permisos'
 import type { Grant } from '@/data/permisos'
-import { asegurarRegistro, nuevoRegistro, proveedoresDerivacion, urge, useRegistros, type Registro, type TipoRegistro } from './registros'
+import { asegurarRegistro, nuevoRegistro, procedimientosDeRegistro, proveedoresDerivacion, urge, useRegistros, type Registro, type TipoRegistro } from './registros'
 
 /* Las pestañas Lab order, Prescription y Referral de Clinical Mode son el mismo panel: la tabla estándar (sólo *Filter*
    a la izquierda, como red.dev, y la acción New a la derecha: sin buscador ni filtro de fecha, Julián 2026-11-28), la
@@ -36,25 +35,34 @@ const columnasFecha = (): DataTableColumn<Registro>[] => [
 const proveedor = (header: string): DataTableColumn<Registro> => ({ key: 'proveedor', header, cell: (r) => <TextCell>{r.provider ?? '—'}</TextCell> })
 const especialidadDe = (nombre?: string) => proveedoresDerivacion().find((p) => p.nombre === nombre)?.especialidad
 
-/* Las medicaciones de una receta en la fila: la primera en un chip y el resto detrás de "+N", que las despliega (como las
-   franjas de Working hours, sin la ✕). */
-function MedicacionesCelda({ r }: { r: Registro }) {
-  const [abierto, setAbierto] = useState(false)
-  const todas = r.receta?.medicaciones ?? []
-  if (!todas.length) return <>—</>
-  const visibles = abierto ? todas : todas.slice(0, 1)
+/* Una lista en chips dentro de la fila: el primero y el resto detrás de "+N", que los despliega en la misma línea (como
+   las franjas de Working hours, sin la ✕). Medicaciones de una receta y procedimientos de una orden o una derivación
+   (clinical-mode.md, 2026-12-22). */
+/* Qué filas tienen el "+N" abierto, en el panel: así la tabla se vuelve a dibujar y mide los chips abiertos. */
+const ChipsAbiertos = createContext<{ abiertos: string[]; abrir: (id: string) => void }>({ abiertos: [], abrir: () => {} })
+
+function ChipsCelda({ fila, items, que }: { fila: string; items: { id: string; texto: string; titulo?: string }[]; que: string }) {
+  const { abiertos, abrir } = useContext(ChipsAbiertos)
+  const abierto = abiertos.includes(fila)
+  if (!items.length) return <>—</>
+  const visibles = abierto ? items : items.slice(0, 1)
   return (
-    <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-      {visibles.map((m) => <Chip key={m.id} title={nombreMedicacion(m)}>{nombreMedicacion(m)}</Chip>)}
-      {todas.length > visibles.length && (
+    /* La columna mide los chips enteros y crece si hay lugar; si no entran, bajan de renglón (y uno solo muy largo se corta). */
+    <span data-chips className="flex min-w-0 flex-wrap items-center gap-1.5">
+      {visibles.map((x) => <Chip key={x.id} title={x.titulo ?? x.texto} className="min-w-0">{x.texto}</Chip>)}
+      {items.length > visibles.length && (
         <ChipMas
-          n={todas.length - visibles.length} label={`Show ${todas.length - visibles.length} more medications: ${todas.slice(1).map(nombreMedicacion).join(', ')}`}
-          onClick={(e) => { e.stopPropagation(); setAbierto(true) }}
+          n={items.length - visibles.length} label={`Show ${items.length - visibles.length} more ${que}: ${items.slice(1).map((x) => x.texto).join(', ')}`}
+          onClick={(e) => { e.stopPropagation(); abrir(fila) }}
         />
       )}
     </span>
   )
 }
+const medicaciones = (r: Registro) => (r.receta?.medicaciones ?? []).map((m) => ({ id: String(m.id), texto: nombreMedicacion(m) }))
+/* El código en el chip y el nombre en el tooltip: la columna queda corta (Julián, 2026-12-22). */
+const procedimientos = (r: Registro) => procedimientosDeRegistro(r).map((p) => ({ id: p.id, texto: p.codigo, titulo: `${p.codigo} · ${p.nombre}` }))
+const columnaProcedimientos: DataTableColumn<Registro> = { key: 'procedimientos', header: 'Procedures', cell: (r) => <ChipsCelda fila={`${r.id}:procedimientos`} items={procedimientos(r)} que="procedures" /> }
 
 const CONFIG: Record<TipoRegistro, {
   /** Además de Status y Provider, Lab order filtra por laboratorio (CON-2219). */
@@ -73,7 +81,7 @@ const CONFIG: Record<TipoRegistro, {
     nombre: 'lab order', plural: 'lab orders', icono: FlaskConical, Ficha: LabOrderDetail, crear: 'create.labOrder',
     grupoExtra: { titulo: 'Laboratory', de: (r) => r.lab?.laboratorio ?? '' },
     estados: ['Pending', 'Requested', 'Delayed', 'Delivered', 'Rejected', 'Cancelled'],
-    columnas: [proveedor('Provider'), { key: 'laboratorio', header: 'Laboratory', cell: (r) => <TextCell>{r.lab?.laboratorio || '—'}</TextCell> }, columnaEstado, ...columnasFecha()],
+    columnas: [proveedor('Provider'), { key: 'laboratorio', header: 'Laboratory', cell: (r) => <TextCell>{r.lab?.laboratorio || '—'}</TextCell> }, columnaProcedimientos, columnaEstado, ...columnasFecha()],
     rotulo: (r) => `lab order for ${r.lab?.laboratorio || r.person}, ${r.state}, created ${r.register}`,
   },
   Prescriptions: {
@@ -81,7 +89,7 @@ const CONFIG: Record<TipoRegistro, {
     estados: ['Pending', 'Active', 'Expired', 'Cancelled'],
     columnas: [
       proveedor('Provider'),
-      { key: 'medicacion', header: 'Medication', cell: (r) => <MedicacionesCelda r={r} /> },
+      { key: 'medicacion', header: 'Medication', cell: (r) => <ChipsCelda fila={`${r.id}:medicaciones`} items={medicaciones(r)} que="medications" /> },
       columnaEstado, ...columnasFecha(),
     ],
     rotulo: (r) => `prescription of ${r.receta?.medicaciones.map(nombreMedicacion).join(', ') || r.person}, ${r.state}, created ${r.register}`,
@@ -97,6 +105,8 @@ const CONFIG: Record<TipoRegistro, {
           {especialidadDe(r.derivacion?.proveedor) && <span className="truncate text-[11px]">{especialidadDe(r.derivacion?.proveedor)}</span>}
         </span>
       ) },
+      /* CON-2976: los procedimientos derivados, como en Lab order (Julián, 2026-12-22). */
+      columnaProcedimientos,
       /* CON-2609: Referral date, provider referido, provider creador y Status; el vencimiento, como la lista de red.dev. */
       columnaEstado, ...columnasFecha(),
     ],
@@ -117,6 +127,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
   maximo?: number
 }) {
   const c = CONFIG[kind]
+  const [chipsAbiertos, setChipsAbiertos] = useState<string[]>([])
   const [vista, setVista] = useState<Vista>(() => {
     asegurarRegistro(tarea)
     return tarea?.id ? { modo: 'ficha', id: tarea.id } : { modo: 'lista' }
@@ -162,22 +173,11 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
     ...(c.grupoExtra ? [{ title: c.grupoExtra.titulo, options: unicos(c.grupoExtra.de).map(contar(c.grupoExtra.de)), value: extras, onChange: setExtras }] : []),
     ...(kind !== 'Referrals' ? [{ title: 'Provider', options: unicos((r) => r.provider ?? '').map(contar((r) => r.provider ?? '')), value: proveedores, onChange: setProveedores }] : []),
   ]
-  /* El documento en la fila, como el ícono de red.dev: se abre cuando existe; si todavía no, se ve apagado. */
-  const columnaPdf: DataTableColumn<Registro> = {
-    key: 'pdf', header: 'PDF', width: 64, cell: (r) => (
-      <button
-        type="button" disabled={!r.pdf} aria-label={`View PDF of the ${c.rotulo(r)}`} title={r.pdf ? 'View PDF' : 'No document yet'}
-        onClick={(e) => { e.stopPropagation(); hacer(r, 'PDF') }}
-        className={cn(ICONO_SUELTO, 'disabled:cursor-not-allowed disabled:opacity-40')}
-      >
-        <FileText className="size-4" />
-      </button>
-    ),
-  }
   return (
+    <ChipsAbiertos.Provider value={{ abiertos: chipsAbiertos, abrir: (id) => setChipsAbiertos((v) => [...v, id]) }}>
     <div>
       <DataTable
-        columns={[...c.columnas, columnaPdf]}
+        columns={c.columnas}
         rows={visibles}
         rowKey={(r) => r.id}
         rowLabel={c.rotulo}
@@ -186,7 +186,8 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
         rowActionsLoad={(r) => cargarPermisos(`${sede}:${r.id}`)}
         rowActions={(r) => (
           /* A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28): Edit siempre, fuera de Pending en sólo lectura (README, botoneras). */
-          <ItemsTarea task={r} onAccion={hacer} />
+          /* El documento, en el ⋮ como View PDF cuando ya existe; sin columna propia (Julián, 2026-12-22). */
+          <ItemsTarea task={r} onAccion={hacer} pdf />
         )}
         pageSize={10}
         empty={registros.length === 0
@@ -195,5 +196,6 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
       />
       {acciones.dialogo}
     </div>
+    </ChipsAbiertos.Provider>
   )
 }

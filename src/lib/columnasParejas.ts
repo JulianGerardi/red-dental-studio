@@ -17,7 +17,18 @@ export function anchoContenido(celda: HTMLElement) {
     rango.selectNodeContents(n)
     for (const r of rango.getClientRects()) sumar(r)
   }
-  for (const el of celda.querySelectorAll('svg, img, [data-slot="avatar"], [data-slot="pill"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
+  for (const el of celda.querySelectorAll('svg, img, [data-slot="avatar"], [data-slot="pill"], [data-slot="chip"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
+  /* Una fila de chips (`data-chips`) cuenta lo que ocupan enteros y en una línea, aunque ahora estén cortados o en dos
+     renglones: así la columna crece si hay lugar (Medication y Procedures, clinical-mode.md, 2026-12-22). */
+  for (const fila of celda.querySelectorAll<HTMLElement>('[data-chips]')) {
+    const hueco = parseFloat(getComputedStyle(fila).columnGap) || 0
+    const enteros = [...fila.children].reduce((a, el, i) => {
+      const texto = el.querySelector<HTMLElement>('.truncate')
+      return a + el.getBoundingClientRect().width + (texto ? texto.scrollWidth - texto.clientWidth : 0) + (i ? hueco : 0)
+    }, 0)
+    const r = fila.getBoundingClientRect()
+    if (enteros) { izq = Math.min(izq, r.left); der = Math.max(der, r.left + enteros) }
+  }
   /* Dentro de un panel que entra con escala, lo medido sale más chico y el texto queda cortado: se lleva a tamaño real. */
   const escala = celda.offsetWidth ? celda.getBoundingClientRect().width / celda.offsetWidth : 1
   return der > izq ? Math.ceil((der - izq) / (Math.abs(escala - 1) > 0.02 ? escala : 1)) : 0

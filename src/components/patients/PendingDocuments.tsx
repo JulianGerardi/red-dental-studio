@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import {
-  ClipboardList, CreditCard, FileSignature, IdCard, Inbox, Scan, Send, ShieldCheck, Wallet,
+  ClipboardList, CreditCard, FileSignature, FileText, IdCard, Inbox, Scan, Send, ShieldCheck, Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { CAJA_ICONO } from '@/lib/estilos'
+import { CAJA_ICONO, ICONO_SUELTO } from '@/lib/estilos'
+import { abrirDocumento } from '@/components/dashboard/documentoTarea'
 import { aviso } from '@/components/ui/toaster'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -44,6 +45,25 @@ function IconoDoc({ d }: { d: DocPendiente }) {
   return <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
 }
 
+/* Ver el documento: el mismo ícono que Pending task y las tablas de Clinical Mode, y abre el PDF en otra pestaña con lo que
+   se sabe de él. El que falta (Missing) todavía no existe: queda apagado (patient-dashboard.md, 2026-12-22). */
+function VerDocumento({ d, paciente }: { d: DocPendiente; paciente: string }) {
+  const falta = d.motivo === 'Missing'
+  const abrir = () => abrirDocumento({
+    titulo: d.nombre, paciente, provider: '', sinFirma: true,
+    secciones: [{ titulo: d.nombre, campos: [['Status', d.motivo], ['Details', d.detalle], ['Due date', d.vence], ['Responsible', d.responsable]] }],
+  }, () => aviso.error("We couldn't open the document. Allow pop-ups for this site and try again."))
+  return (
+    <button
+      type="button" disabled={falta} onClick={abrir}
+      aria-label={falta ? `${d.nombre}: no document yet` : `View ${d.nombre}`} title={falta ? 'No document yet' : 'View document'}
+      className={cn(ICONO_SUELTO, 'disabled:cursor-not-allowed disabled:opacity-40')}
+    >
+      <FileText className="size-4" />
+    </button>
+  )
+}
+
 /* Cuántos documentos se ven antes de "Show N more" (patient-dashboard.md, 2026-10-12). */
 const TOPE = 4
 
@@ -53,8 +73,10 @@ const GRUPOS: { titulo: string; filtro: (d: DocPendiente) => boolean }[] = [
   { titulo: 'Later', filtro: (d) => d.dias > 7 },
 ]
 
-export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES, enCaja = true }: {
+export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES, enCaja = true, paciente = 'John Smith' }: {
   docs?: DocPendiente[]
+  /** A nombre de quién sale el documento. */
+  paciente?: string
   /** Alto fijo con scroll adentro; sin columna (< lg) no hay alto del que tirar y va con "Show N more" (README, Responsive, 2026-12-01). */
   enCaja?: boolean
 }) {
@@ -120,6 +142,7 @@ export function PendingDocuments({ docs: iniciales = DOCS_PENDIENTES, enCaja = t
                           </span>
                           {/* El hueco del botón mide lo de la acción más ancha (fantasmas invisibles en la misma celda): las
                               fechas quedan en columna aunque cada fila diga otra cosa (patient-dashboard.md, 2026-11-30). */}
+                          <VerDocumento d={d} paciente={paciente} />
                           <span className="grid shrink-0 justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
                             {acciones.map((a) => <span key={a} aria-hidden className={cn(buttonClasses({ size: 'sm' }), 'invisible')}>{a}</span>)}
                             <Button size="sm" onClick={() => resolver(d)}>{d.accion}</Button>

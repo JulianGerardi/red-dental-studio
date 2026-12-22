@@ -6469,3 +6469,33 @@ archivo): es un agregado nuestro.
   en la card del estudio, el de su primera imagen; y en la cabecera del voice mode ("… Image 2 of 3 · Bitewing").
 - **Pendiente, a proponer:** cambiar el tipo de una imagen ya subida (hoy sólo se elige al subirla) y buscar estudios
   por tipo en la grilla.
+
+## CON-2215 · CON-2976 · CON-2322 · Procedures en las tablas, el PDF en el ⋮ y vencimiento en Referral (2026-12-22)
+
+Pedido de Julián con una captura de Prescription. Relevado en red.dev en sólo lectura (`red-dev/clinical-records/`) y
+aprobado el comparativo antes de programar.
+
+1. **Columna *Procedures*** en Lab order (después de *Laboratory*) y Referral (después de *Referred provider*): el código
+   del primer procedimiento en un `Chip`, el nombre completo en su tooltip, y el resto detrás de "+N" (`ChipMas`), como
+   *Medication* en Prescription. Sin procedimientos, "—". red.dev no la tiene; los datos son los vinculados a la orden
+   (CON-2215) o a la derivación (CON-2976). `ChipsCelda` reemplaza a `MedicacionesCelda` y sirve a las dos.
+2. **Los chips no se apilan si hay lugar:** el "+N" abierto los deja en una línea y la columna crece; si de verdad no
+   entran, bajan de renglón (y uno solo muy largo se corta con "…"). Hacía falta que la tabla los mida enteros:
+   `columnasParejas` › `anchoContenido` cuenta la caja de un chip (`data-slot="chip"`, como las pills) y, en una fila de
+   chips (`data-chips`), su ancho completo aunque esté cortada. El estado del "+N" pasó al panel (`ChipsAbiertos`) para
+   que la tabla vuelva a medir al abrirlo.
+3. **Las fechas (*Last update*, *Created date*, *Expiration date*)** no se achicaron a mano: miden 120/130 px y lo que se
+   veía era el sobrante que la regla de tablas parejas reparte en los huecos. Con la columna nueva y los chips enteros
+   ese sobrante se ocupa y quedan más juntas. Si igual sobra aire, la alternativa es que la columna de chips tome el
+   sobrante: es un cambio de `ui/data-table` y espera el ok de Julián.
+4. **El PDF pasa al ⋮** como *View PDF*, en el bloque de *Edit* (`row-actions-menu` › `ACCESO`), sólo cuando el registro
+   ya tiene documento; sale la columna *PDF*. En las tres pestañas, por consistencia (Julián pidió Referral; red.dev lo
+   deja como ícono suelto). La ficha sigue con su botón *PDF* en el título.
+5. **New referral pide *Expiration date\**** en el título, como Lab order y Prescription: vacía, obligatoria y no puede
+   quedar en el pasado. Sale el vencimiento a 30 días que se suponía. **Anomalía:** ni red.dev ni CON-2322 tienen el
+   campo; falta la historia y el backend no lo guarda.
+6. **Datos de ejemplo:** algunas órdenes y derivaciones suman un segundo procedimiento y otras no tienen, para ver el
+   "+N" y el vacío.
+
+**A validar:** si el código solo alcanza para reconocer el procedimiento de un vistazo o hace falta el nombre corto.
+

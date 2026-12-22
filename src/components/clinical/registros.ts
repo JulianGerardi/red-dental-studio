@@ -96,13 +96,14 @@ function contenidoDe(t: PendingTask): Pick<Registro, 'lab' | 'receta' | 'derivac
   if (t.kind === 'Lab orders') {
     const o = ordenLab(t)
     return { lab: {
-      ...LAB_VACIO, laboratorio: o.lab.nombre, procedimientos: PROCEDIMIENTOS_ORDEN, denticion: o.denticion, trabajo: o.trabajo,
+      /* Algunas con un segundo procedimiento, para ver el "+N" de la columna Procedures (clinical-mode.md, 2026-12-22). */
+      ...LAB_VACIO, laboratorio: o.lab.nombre, procedimientos: n % 3 === 1 ? [...PROCEDIMIENTOS_ORDEN, ...PROCEDIMIENTOS_LAB.map((p) => p.id).filter((id) => !PROCEDIMIENTOS_ORDEN.includes(id)).slice(0, 1)] : PROCEDIMIENTOS_ORDEN, denticion: o.denticion, trabajo: o.trabajo,
       dientes: o.piezas.map(([d]) => d), superficies: Object.fromEntries(o.piezas.filter(([, s]) => s.length).map(([d, s]) => [d, s as SuperficieLab[]])),
     } }
   }
   if (t.kind === 'Prescriptions') return { receta: RECETAS[n % RECETAS.length]! }
   const i = n % PROVEEDORES_DERIVACION.length
-  return { derivacion: { proveedor: PROVEEDORES_DERIVACION[i]!.nombre, nota: NOTAS[i % NOTAS.length]!, procedimientos: ['pr12'], asap: false, obligatoria: false, adjuntos: i === 0 ? [{ nombre: 'periapical-19.jpg', bytes: 8806 }] : [] } }
+  return { derivacion: { proveedor: PROVEEDORES_DERIVACION[i]!.nombre, nota: NOTAS[i % NOTAS.length]!, procedimientos: n % 3 === 0 ? [] : n % 3 === 1 ? ['pr12', ...PROCEDIMIENTOS_REFERRAL.map((p) => p.id).filter((id) => id !== 'pr12').slice(0, 1)] : ['pr12'], asap: false, obligatoria: false, adjuntos: i === 0 ? [{ nombre: 'periapical-19.jpg', bytes: 8806 }] : [] } }
 }
 
 const PACIENTE = { person: 'John Smith', initials: 'JS', patientId: 'john-smith' }
@@ -211,13 +212,11 @@ export function asegurarRegistro(t: PendingTask | undefined) {
 }
 
 let serie = 1
-/* Una derivación no pide vencimiento en su ficha (red.dev tampoco); la lista lo muestra: 30 días desde que se crea. */
-const enUnMes = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 30).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) }
 /** Un registro nuevo, en Pending, a nombre del provider del encuentro (CON-2215: se registra el proveedor y la fecha). */
 export const nuevoRegistro = (kind: TipoRegistro, paciente?: Partial<Pick<PendingTask, 'person' | 'initials' | 'patientId'>>): Registro => ({
   ...PACIENTE, person: paciente?.person ?? PACIENTE.person, initials: paciente?.initials ?? PACIENTE.initials, patientId: paciente?.patientId ?? PACIENTE.patientId,
   id: `nuevo-${kind.toLowerCase().replace(/\s+/g, '-')}-${serie++}`, kind, state: 'Pending', provider: MARTINEZ,
-  register: hoy(), updated: hoy(), expiration: kind === 'Referrals' ? enUnMes() : '', pdf: false,
+  register: hoy(), updated: hoy(), expiration: '', pdf: false,
 })
 
 export function useRegistros(kind: TipoRegistro) {
@@ -239,6 +238,9 @@ export const agregarProveedor = (p: ProveedorDerivacion) => { proveedoresCreados
    completadas con lo cargado en la ficha. Ver design-reference/figma/modulos/pdfs.md. ── */
 
 const procedimientosDe = (ids: string[], catalogo: ProcedimientoFicha[]) => catalogo.filter((p) => ids.includes(p.id))
+/** Los procedimientos vinculados a una orden o una derivación, para la columna Procedures de la tabla. */
+export const procedimientosDeRegistro = (r: Registro): ProcedimientoFicha[] =>
+  r.lab ? procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB) : r.derivacion ? procedimientosDe(r.derivacion.procedimientos, PROCEDIMIENTOS_REFERRAL) : []
 const zona = (p: ProcedimientoFicha) => (p.pieza && p.pieza !== '-' ? [p.pieza, p.superficie && p.superficie !== '-' ? p.superficie : ''].filter(Boolean).join(' · ') : p.ubicacion && p.ubicacion !== '-' ? p.ubicacion : '-')
 const fechaLarga = (s: string) => { const f = new Date(s); return s && !Number.isNaN(f.getTime()) ? largo(f) : s || '-' }
 const siNo = (v: boolean) => (v ? 'Yes' : 'No')

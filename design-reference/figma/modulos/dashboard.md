@@ -1536,3 +1536,12 @@ la app". Reemplaza lo del 2026-12-02 (calendario azul en `PartesFecha` y `DateNa
 - **Selector de fecha de una barra** (`DateNav`: Dashboard, Scheduling, Notifications, Claims, Patient summary): el
   calendario toma el color del botón (`ink`), como sus flechas y como el *Date filter* y *Filters*; en "hoy" sigue blanco.
 - El azul queda para lo que es estado o acción: el borde del campo abierto, el día elegido y "hoy" en el calendario.
+
+## Pending task: el mismo ícono de documento que las tablas (2026-12-22)
+
+Pedido de Julián: el documento de una tarea se veía distinto al de la tabla de Lab order (botón con borde y un punto
+rojo, contra el ícono suelto de la tabla). Ahora es el mismo: `FileText` suelto (`ICONO_SUELTO`), sin borde ni punto, en
+el Dashboard y en el Patient Dashboard (`DashboardRows` › `TaskRow`). Sin documento queda el mismo hueco. red.dev
+también usa dos (rojo enmarcado en Pending Tasks, gris en la tabla): se unifica con el de las tablas
+(`red-dev/clinical-records/`, capturas 01 y 11).
+
