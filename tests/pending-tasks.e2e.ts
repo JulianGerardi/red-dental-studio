@@ -139,12 +139,6 @@ test('Una Referral Pending se edita, valida y se pide desde su ⋮', async ({ ap
   await expect(screen.getByRole('dialog', 'Request referral')).toHaveCount(0)
   await screen.getByRole('textbox', /^Referral note/).fill('Evaluate tooth 14 before the crown.')
   await expect(screen.getByText('This field is required.')).toHaveCount(0)
-  /* La tarea de ejemplo venció (04/15/2026): Request también pide un vencimiento válido (clinical-mode.md, 2026-12-22).
-     El calendario abre en abril de 2026; se avanza hasta pasado el mes que viene. */
-  await screen.getByRole('button', /^Expiration date/).tap()
-  const hoy = new Date()
-  for (let i = 0; i < (hoy.getFullYear() - 2026) * 12 + hoy.getMonth() - 3 + 2; i++) await screen.getByRole('button', 'Next month').tap()
-  await screen.getByRole('button', / 15, \d{4}$/).tap()
 
   await screen.getByRole('button', 'Actions for Referral for John Smith').tap()
   await screen.getByRole('menuitem', 'Request').tap()

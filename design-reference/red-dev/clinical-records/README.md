@@ -34,6 +34,6 @@ que cambie datos (Request, Complete, Delete…).
 
 ## Qué se decidió (ver `figma/modulos/clinical-mode.md`, 2026-12-22)
 
-Columna *Procedures* en Lab order y Referral; el PDF de la fila pasa al ⋮ (*View PDF*) en las tres; *Expiration date\**
-en Referral. Todo pedido por Julián; lo que se aparta de red.dev está anotado ahí. Pending task y Pending documents los
-resolvió otra sesión (#412).
+Columna *Procedures* en Lab order y Referral; el PDF de la fila pasa al ⋮ (*View PDF*) en las tres; un solo ícono de
+documento (el suelto de las tablas) también en Pending task y Pending documents. *Expiration date* en Referral quedó
+afuera: no está en red.dev, en Jira ni en el backend. Lo que se aparta de red.dev está anotado ahí.

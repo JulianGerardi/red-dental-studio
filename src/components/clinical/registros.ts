@@ -201,6 +201,10 @@ export const registroDe = (id: string | undefined) => TIPOS_REGISTRO.flatMap(reg
 /** Los creados con New para un paciente: entran a su Pending Task (Patient Dashboard) mientras sigan pendientes. */
 export const creadosDe = (patientId: string): Registro[] => registros.filter((r) => r.id.startsWith('nuevo-') && r.patientId === patientId)
 
+/** Los procedimientos vinculados a una orden o una derivación, para la columna Procedures de la tabla. */
+export const procedimientosDeRegistro = (r: Registro): ProcedimientoFicha[] =>
+  r.lab ? procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB) : r.derivacion ? procedimientosDe(r.derivacion.procedimientos, PROCEDIMIENTOS_REFERRAL) : []
+
 /** Lo que la fila de Pending task muestra de un registro: su contenido, abierto o no todavía (dashboard.md, 2026-12-22). */
 export function resumenDe(t: PendingTask): { con?: string; especialidad?: string; asap?: boolean; controlada?: boolean; chips: string[] } {
   const r = registros.find((x) => x.id === t.id) ?? contenidoDe(t)
@@ -228,11 +232,13 @@ export function asegurarRegistro(t: PendingTask | undefined) {
 }
 
 let serie = 1
+/* Una derivación no pide vencimiento en su ficha (red.dev tampoco); la lista lo muestra: 30 días desde que se crea. */
+const enUnMes = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 30).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) }
 /** Un registro nuevo, en Pending, a nombre del provider del encuentro (CON-2215: se registra el proveedor y la fecha). */
 export const nuevoRegistro = (kind: TipoRegistro, paciente?: Partial<Pick<PendingTask, 'person' | 'initials' | 'patientId'>>): Registro => ({
   ...PACIENTE, person: paciente?.person ?? PACIENTE.person, initials: paciente?.initials ?? PACIENTE.initials, patientId: paciente?.patientId ?? PACIENTE.patientId,
   id: `nuevo-${kind.toLowerCase().replace(/\s+/g, '-')}-${serie++}`, kind, state: 'Pending', provider: MARTINEZ,
-  register: hoy(), updated: hoy(), expiration: '', pdf: false,
+  register: hoy(), updated: hoy(), expiration: kind === 'Referrals' ? enUnMes() : '', pdf: false,
 })
 
 export function useRegistros(kind: TipoRegistro) {
@@ -254,9 +260,6 @@ export const agregarProveedor = (p: ProveedorDerivacion) => { proveedoresCreados
    completadas con lo cargado en la ficha. Ver design-reference/figma/modulos/pdfs.md. ── */
 
 const procedimientosDe = (ids: string[], catalogo: ProcedimientoFicha[]) => catalogo.filter((p) => ids.includes(p.id))
-/** Los procedimientos vinculados a una orden o una derivación, para la columna Procedures de la tabla. */
-export const procedimientosDeRegistro = (r: Registro): ProcedimientoFicha[] =>
-  r.lab ? procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB) : r.derivacion ? procedimientosDe(r.derivacion.procedimientos, PROCEDIMIENTOS_REFERRAL) : []
 const zona = (p: ProcedimientoFicha) => (p.pieza && p.pieza !== '-' ? [p.pieza, p.superficie && p.superficie !== '-' ? p.superficie : ''].filter(Boolean).join(' · ') : p.ubicacion && p.ubicacion !== '-' ? p.ubicacion : '-')
 const fechaLarga = (s: string) => { const f = new Date(s); return s && !Number.isNaN(f.getTime()) ? largo(f) : s || '-' }
 const siNo = (v: boolean) => (v ? 'Yes' : 'No')

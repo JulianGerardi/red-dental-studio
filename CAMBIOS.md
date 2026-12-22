@@ -5,13 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-22
 
-### Lab order, Prescription y Referral: Procedures, el PDF en el ⋮ y vencimiento en Referral (CON-2215, CON-2976, CON-2322) ([#411](https://github.com/JulianGerardi/red-dental-studio/pull/411))
+### Lab order, Prescription y Referral: Procedures y el PDF en el ⋮ (CON-2215, CON-2976) ([#411](https://github.com/JulianGerardi/red-dental-studio/pull/411))
 - **Columna *Procedures*** en Lab order y Referral con `ChipsCelda` (reemplaza a `MedicacionesCelda`): código en el chip,
   nombre en el tooltip y "+N". Los chips abiertos quedan en una línea: `anchoContenido` mide `data-slot="chip"` (nuevo en
   `ui/chip`) y filas `data-chips` enteras. `clinical/registros` suma `procedimientosDeRegistro`.
 - **El PDF va en el ⋮** (*View PDF*, `ItemsTarea` con `pdf`) en las tres tablas; sale la columna *PDF*.
-- **New referral pide *Expiration date\***; no hay historia ni campo en el backend (anotado en `clinical-mode.md`).
-- Detalle en `modulos/clinical-mode.md` (2026-12-22). Pending task y Pending documents quedan como los dejó #412.
+- **Un solo ícono de documento** en Pending task y Pending documents (`ICONO_SUELTO` + `FileText`, sin borde ni punto rojo),
+  el mismo que tenían las tablas.
 
 ### Pending documents y Pending task: una sola fila, por urgencia ([#412](https://github.com/JulianGerardi/red-dental-studio/pull/412))
 - **Qué cambia:** las dos listas usan la misma fila y pestañas Overdue / Due this week / Later; el tipo pasa al `Filter`. El botón

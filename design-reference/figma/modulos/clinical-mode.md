@@ -6470,7 +6470,7 @@ archivo): es un agregado nuestro.
 - **Pendiente, a proponer:** cambiar el tipo de una imagen ya subida (hoy sólo se elige al subirla) y buscar estudios
   por tipo en la grilla.
 
-## CON-2215 · CON-2976 · CON-2322 · Procedures en las tablas, el PDF en el ⋮ y vencimiento en Referral (2026-12-22)
+## CON-2215 · CON-2976 · Procedures en las tablas y el PDF en el ⋮ (2026-12-22)
 
 Pedido de Julián con una captura de Prescription. Relevado en red.dev en sólo lectura (`red-dev/clinical-records/`) y
 aprobado el comparativo antes de programar.
@@ -6491,9 +6491,9 @@ aprobado el comparativo antes de programar.
 4. **El PDF pasa al ⋮** como *View PDF*, en el bloque de *Edit* (`row-actions-menu` › `ACCESO`), sólo cuando el registro
    ya tiene documento; sale la columna *PDF*. En las tres pestañas, por consistencia (Julián pidió Referral; red.dev lo
    deja como ícono suelto). La ficha sigue con su botón *PDF* en el título.
-5. **New referral pide *Expiration date\**** en el título, como Lab order y Prescription: vacía, obligatoria y no puede
-   quedar en el pasado. Sale el vencimiento a 30 días que se suponía. **Anomalía:** ni red.dev ni CON-2322 tienen el
-   campo; falta la historia y el backend no lo guarda.
+5. **New referral no pide *Expiration date*.** Se había sumado a pedido de Julián y se sacó antes de publicar, con su ok: ni
+   red.dev ni CON-2322 tienen el campo y el backend no lo guarda. Queda pendiente de una historia; la tabla sigue
+   mostrando 30 días desde que se crea.
 6. **Datos de ejemplo:** algunas órdenes y derivaciones suman un segundo procedimiento y otras no tienen, para ver el
    "+N" y el vacío.
 

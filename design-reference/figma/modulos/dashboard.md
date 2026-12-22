@@ -1537,11 +1537,6 @@ la app". Reemplaza lo del 2026-12-02 (calendario azul en `PartesFecha` y `DateNa
   calendario toma el color del botón (`ink`), como sus flechas y como el *Date filter* y *Filters*; en "hoy" sigue blanco.
 - El azul queda para lo que es estado o acción: el borde del campo abierto, el día elegido y "hoy" en el calendario.
 
-## Pending task: el mismo ícono de documento que las tablas (2026-12-22, no se hizo)
-
-Se había armado en #411 y se dejó afuera: Julián lo resuelve en la otra sesión, que rehízo la fila en #412 (sección
-siguiente). Queda el botón con borde y el punto de documento pendiente.
-
 ## Pending documents y Pending task: una sola fila, por urgencia (2026-12-22)
 
 CON-2641, CON-2643, CON-2383, CON-2248, CON-1700, CON-3127, CON-4119, CON-2866, CON-2927, CON-2928, CON-2727. Pedido y
@@ -1584,3 +1579,11 @@ especificación de Julián; relevamiento en `design-reference/red-dev/pending-ta
 - La cuenta de la Clinical note es de 48 h y el rojo empieza a los 3 días: siempre sale en rojo. Umbral por confirmar.
 - Encounter Completed es azul acá y violeta en Patient Summary: no se tocó.
 - Las firmas de Pending documents no se reflejan en Treatment plan de Clinical Mode: son datos mock separados.
+
+## El mismo ícono de documento que las tablas (2026-12-22)
+
+Pedido de Julián: el documento de una tarea se veía distinto al de la tabla de Lab order (botón con borde y un punto
+rojo, contra el ícono suelto de la tabla). Ahora es el mismo, `FileText` suelto (`ICONO_SUELTO`), en Pending task y Pending
+documents (`DashboardRows` › `TaskRow`). El punto salía en todas las filas con documento: no distinguía nada. red.dev
+también usa dos (rojo enmarcado en Pending Tasks, gris en la tabla): se unifica con el de las tablas
+(`red-dev/clinical-records/`, capturas 01 y 11).
