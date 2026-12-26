@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-26
 
-### La guía de botoneras en Storybook, y Remove sólo con el caso en Planning (CON-4052)
+### La guía de botoneras en Storybook, y Remove sólo con el caso en Planning (CON-4052) ([#414](https://github.com/JulianGerardi/red-dental-studio/pull/414))
 - **Qué cambia en la app:** *Remove from visit* y *Remove from case* ya no aparecen en los procedimientos de un caso en Presented.
 - **Storybook:** página nueva *Patterns / Action menus*, con el ⋮ de las 15 entidades de la guía, estado por estado. Reemplaza al HTML suelto
   como referencia.
