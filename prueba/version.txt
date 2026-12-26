@@ -1,1 +1,1 @@
-claude/view-en-solo-lectura 8660cb50aa3b0e5a8c44abd073c74015b9d25976
+claude/botoneras-al-sistema 251cc14ecd50867beb6fd5f7770b7ad13a80e16b
