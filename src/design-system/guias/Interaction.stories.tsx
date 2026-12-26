@@ -42,7 +42,8 @@ export const InteractionStates: Story = {
         <Reglas items={[
           ['Celeste es estado, nunca hover.', <><C>info-bg</C> y <C>dash-count-bg</C> marcan lo elegido, lo actual o lo sin leer. El gris es el único hover.</>],
           ['Un solo seleccionado por tipo.', <>Azul pleno con texto blanco para controles; <C>dash-count-bg</C> con el filo gris para cards y filas. El borde celeste ya no marca nada.</>],
-          ['Deshabilitado siempre se explica.', 'Si una acción está apagada, un tooltip o un texto al lado dice por qué (Edit apagado fuera de Pending, PDF sin documento).'],
+          ['Deshabilitado siempre se explica.', 'Si una acción está apagada, un tooltip o un texto al lado dice por qué (PDF sin documento, No-show antes de la hora del turno).'],
+          ['Lo que ya no se puede modificar dice View.', 'Edit no se apaga ni promete algo que no se puede hacer: View ocupa su lugar y abre la ficha en sólo lectura, sin Save.'],
           ['El tacho va en rojo.', <>Sólo ícono: <C>ICONO_TACHO</C>; con texto: <C>BOTON_BORRAR</C> sobre un Button secondary o ghost.</>],
         ]} />
       </Seccion>

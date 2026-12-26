@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Ban, CheckCheck, CircleCheck, CircleX, Clock, FileText, PackageCheck, PenLine, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
+import { Ban, CheckCheck, CircleCheck, CircleX, Clock, Eye, FileText, PackageCheck, PenLine, Pencil, Power, Send, TimerOff, Trash2, type LucideIcon } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { RowActionsItems, RowActionsMenu, bloqueDe } from '@/components/ui/row-actions-menu'
@@ -19,7 +19,7 @@ import type { Grant } from '@/data/permisos'
    design-reference/figma/modulos/dashboard.md (2026-11-20). */
 
 /* `Finish` es el *Complete* de una Referral pedida (CON-2398). */
-export type AccionTarea = 'Edit' | 'Sign' | 'Fulfill' | 'Discard' | 'Request' | 'Activate' | 'Deliver' | 'Delay' | 'Finish' | 'Expire' | 'Reject' | 'Cancel' | 'Delete'
+export type AccionTarea = 'Edit' | 'View' | 'Sign' | 'Fulfill' | 'Discard' | 'Request' | 'Activate' | 'Deliver' | 'Delay' | 'Finish' | 'Expire' | 'Reject' | 'Cancel' | 'Delete'
 export type AccionUI = AccionTarea | 'PDF'
 
 const SINGULAR: Record<string, string> = { 'Clinical note': 'Clinical note', 'Lab orders': 'Lab order', Prescriptions: 'Prescription', Referrals: 'Referral', [CONSENT_PLAN]: 'Consent', [CONSENT_PROC]: 'Consent' }
@@ -40,7 +40,7 @@ export const TONO_ESTADO: Record<string, PillTone> = {
    abierta. Prescription (CON-2357): Pending → Active, que se puede dar por vencida (Expire) y se cancela en Pending o Active (CON-2355). Referral (CON-2324):
    Pending → Requested → Completed / Rejected. Un estado final no tiene acciones. El orden es el del ⋮ de red.dev
    (recorrido del 2026-11-28). Ver clinical-mode.md (2026-11-27 y 2026-11-28). */
-/* Con la guía de botoneras (README, 2026-12-01): Edit siempre primero (fuera de Pending abre la ficha de sólo lectura),
+/* Con la guía de botoneras (README, 2026-12-01 y 2026-12-26): el acceso siempre primero, Edit en Pending y View después,
    Delivered antes que Delayed y sin Expire en Prescription (lo pone el sistema). */
 const MAQUINA: Record<string, Record<string, AccionTarea[]>> = {
   'Lab orders': { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Deliver', 'Delay', 'Reject', 'Cancel'], Delayed: ['Deliver', 'Reject', 'Cancel'] },
@@ -57,13 +57,17 @@ export function accionesDe(t: PendingTask): AccionTarea[] {
   const propias = MAQUINA[t.kind]![t.state] ?? []
   if (t.kind === 'Clinical note') return propias
   /* Sign es la firma del provider: si ya firmó, o el documento no la lleva, no está. */
-  return ['Edit', ...(esConsentimiento(t) && !firmasQueFaltan(t).includes('Provider') ? propias.filter((a) => a !== 'Sign') : propias)]
+  return [soloLectura(t) ? 'View' : 'Edit', ...(esConsentimiento(t) && !firmasQueFaltan(t).includes('Provider') ? propias.filter((a) => a !== 'Sign') : propias)]
 }
 export const etiquetaDe = (a: AccionTarea) => ETIQUETA[a] ?? a
 /** El botón de la fila: el primer paso que hace avanzar la tarea. Sin ninguno, no hay botón ni hueco (dashboard.md, 2026-12-22). */
 export const accionPrincipal = (t: PendingTask) => accionesDe(t).find((a) => bloqueDe(etiquetaDe(a)) === 1)
 /** El registro todavía se puede editar: sólo en Pending (CON-2218, CON-2354, CON-2323). */
 export const esEditable = (t: PendingTask) => !!MAQUINA[t.kind] && t.state === 'Pending'
+/** Lab order, Prescription o Referral ya fuera de Pending: el ⋮ dice View y la ficha no lleva Save (README, 2026-12-26). */
+export const soloLectura = (t: PendingTask) => t.kind in PESTANA_TAREA && !esEditable(t)
+/** El título de la ficha: "New / Edit / View lab order". */
+export const tituloFicha = (t: PendingTask, nuevo?: boolean) => `${nuevo ? 'New' : soloLectura(t) ? 'View' : 'Edit'} ${nombreTarea(t).toLowerCase()}`
 
 /* A qué estado lleva cada acción y si el registro sigue siendo una tarea pendiente (CON-2643). */
 const DESTINO: Partial<Record<AccionTarea, string>> = {
@@ -73,7 +77,7 @@ const PENDIENTES: Record<string, string[]> = { 'Lab orders': ['Pending', 'Reques
 
 /* Los íconos del ⋮ de red.dev (lucide): pencil, send, power, package-check, clock, check-check, timer-off, circle-x, ban, trash-2. */
 const ICONO: Record<AccionTarea, LucideIcon> = {
-  Edit: Pencil, Sign: PenLine, Fulfill: CircleCheck, Discard: CircleX, Request: Send, Activate: Power, Deliver: PackageCheck, Delay: Clock, Finish: CheckCheck, Expire: TimerOff, Reject: CircleX, Cancel: Ban, Delete: Trash2,
+  Edit: Pencil, View: Eye, Sign: PenLine, Fulfill: CircleCheck, Discard: CircleX, Request: Send, Activate: Power, Deliver: PackageCheck, Delay: Clock, Finish: CheckCheck, Expire: TimerOff, Reject: CircleX, Cancel: Ban, Delete: Trash2,
 }
 const ETIQUETA: Partial<Record<AccionTarea, string>> = { Finish: 'Complete', Deliver: 'Delivered', Delay: 'Delayed' }
 
@@ -134,7 +138,7 @@ export function aplicarAccion(t: PendingTask, accion: AccionTarea) {
   const id = t.id
   const antes = cambios[id]
   if (accion === 'Sign') { guardar(id, { ...antes, fuera: true }); aviso.ok('Clinical note signed.'); return }
-  if (accion === 'Edit') return
+  if (accion === 'Edit' || accion === 'View') return
   const viva = tareaViva(t)
   const nombre = nombreTarea(t).toLowerCase()
   if (accion === 'Delete') guardar(id, { ...antes, fuera: true, borrada: true })
@@ -167,7 +171,7 @@ export function abrirPdf(t: PendingTask) {
   else abrirDocumento(documentoTarea(t), alFallar)
 }
 
-type Pregunta = { t: PendingTask; accion: Exclude<AccionTarea, 'Edit' | 'Sign'> }
+type Pregunta = { t: PendingTask; accion: Exclude<AccionTarea, 'Edit' | 'View' | 'Sign'> }
 type TextoPregunta = { title: string; texto: string }
 
 /* Toda acción que cambia el estado pregunta antes, con el título y el texto de red.dev (recorridos del 2026-11-27 y 28)
@@ -220,7 +224,7 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
   const hacer = (t: PendingTask, accion: AccionUI) => {
     if (accion === 'PDF') abrirPdf(t)
     else if (esConsentimiento(t) && (accion === 'Edit' || accion === 'Sign')) setConsent({ t, firmar: accion === 'Sign' })
-    else if (accion === 'Edit' || accion === 'Sign') abrir(t)
+    else if (accion === 'Edit' || accion === 'View' || accion === 'Sign') abrir(t)
     else setPregunta({ t, accion })
   }
 
@@ -258,15 +262,17 @@ const VERBO: Partial<Record<AccionTarea, string>> = { Deliver: 'mark as delivere
 /** El motivo por el que el usuario no puede hacer esa acción sobre el registro en la Location actual. */
 export function motivoAccion(sede: string, t: PendingTask, a: AccionTarea) {
   const grant = GRANT_UPDATE[t.kind]
-  if (!grant || a === 'Edit') return undefined
+  if (!grant || a === 'Edit' || a === 'View') return undefined
   return motivoDe(canEn(sede, grant, `You do not have permission to ${VERBO[a] ?? a.toLowerCase()} this ${nombreTarea(t).toLowerCase()}.`))
 }
 
 export function ItemsTarea({ task, onAccion, sin = [], pdf }: PropsMenu) {
   const { sede } = useSede()
   const acciones = accionesDe(task).filter((a) => !sin.includes(a))
-  const documento = pdf && task.pdf ? [{ label: 'View PDF', icon: FileText, onSelect: () => onAccion(task, 'PDF') }] : []
-  return <RowActionsItems items={[...documento, ...acciones.map((a) => ({ label: etiquetaDe(a), icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))]} />
+  const items = acciones.map((a) => ({ label: etiquetaDe(a), icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))
+  /* View PDF, segundo: el acceso (Edit o View) va siempre primero. */
+  if (pdf && task.pdf) items.splice(1, 0, { label: 'View PDF', icon: FileText, onSelect: () => onAccion(task, 'PDF'), motivo: undefined })
+  return <RowActionsItems items={items} />
 }
 
 /** El ⋮ de un registro: no se dibuja si no tiene acciones. Una fila de Pending task con una sola acción tampoco lo lleva. */

@@ -15,7 +15,7 @@ import {
   type Medicacion,
 } from '@/data/recetas'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
+import { MenuTarea, TONO_ESTADO, esEditable, tituloFicha, type AccionUI } from '@/components/dashboard/tareas'
 import { AvisosFicha, BotonDocumento, EncabezadoFicha } from './FichaClinica'
 import { guardarRegistro, hoy, type Registro } from './registros'
 import { avisoDe, usePermiso } from '@/lib/permisos'
@@ -128,14 +128,14 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
   return (
     <div className="flex flex-col gap-4">
       <EncabezadoFicha
-        titulo={nuevo ? 'New prescription' : 'Prescription'} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="prescriptions"
+        titulo={tituloFicha(registro, nuevo)} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="prescriptions"
         /* CON-2230: se guarda quién la hizo y cuándo; van en el título, como en Lab order y Referral. En New no van: todavía
            no existe y red.dev sólo muestra el vencimiento (Julián, 2026-11-28). */
         datos={nuevo ? undefined : [['Prescribing provider', registro.provider ?? '—'], ['Prescription date', registro.register]]}
         /* El vencimiento también va en el título, como red.dev. El calendario es el de toda la app, sin días apagados:
            que no quede en el pasado ni más allá del límite (CON-2230) se revisa al guardar. */
         campo={(
-          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[144px]">
+          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[150px]">
             {/* El rótulo arriba, a 8 px como en los formularios, y el campo de fecha de la app (h-9, ancho completo). */}
             <FieldLabel required>Expiration date</FieldLabel>
             <DatePicker value={vence} onChange={setVence} error={!!errorVence} label="Expiration date" disabled={!editable} className="h-9 w-full" />
@@ -144,7 +144,7 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
         )}
         acciones={!nuevo && <>
           <BotonDocumento registro={registro} onAccion={onAccion} compacto />
-          <MenuTarea task={registro} onAccion={accion} sin={['Edit']} />
+          <MenuTarea task={registro} onAccion={accion} sin={['Edit', 'View']} />
         </>}
       />
 
@@ -220,7 +220,7 @@ export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
       </Card>
 
       <div className="mt-1 flex justify-end">
-        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
+        <FormFooter onCancel={onVolver} onSave={porEstado ? guardar : undefined} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
       </div>
 
       {reusar && (

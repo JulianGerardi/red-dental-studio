@@ -6505,3 +6505,15 @@ aprobado el comparativo antes de programar.
 
 CON-2643. Aprobado por Julián: un solo color para Requested en tareas, órdenes, derivaciones y consentimientos
 (`TONO_ESTADO` y `CONSENT`). El porqué, en `dashboard.md` (2026-12-22).
+
+## View en vez de Edit fuera de Pending (2026-12-26)
+
+Pedido de Abril (Teams). Sin historia de Jira; toca CON-2218, CON-2354 y CON-2323. En Lab order, Prescription y Referral el ⋮ dice *View* en todo
+estado posterior a Pending, y la ficha se titula *View …*, sin *Save*. La regla y la tabla de menús, en el
+[README](../README.md) ("View en vez de Edit cuando ya no se puede modificar"). Abril habla de "drawer o modal": acá
+sigue siendo la ficha dentro de la pestaña.
+
+**Celular:** con el título más largo, *PDF* y ⋮ quedaban solos en una fila. Ahora el título va en la suya y el estado comparte
+la de abajo con las acciones (`EncabezadoFicha`, menos de 640 px).
+**iPad vertical** (800 a 900 px): el título baja a 18 px, el rótulo de los datos a 11 y las separaciones a 8 (también junto a las líneas), para que el nombre del
+profesional se lea entero en *View prescription*. Hasta 1280 px el campo de fecha mide 150 px en vez de 144: con 144 se cortaba el año.

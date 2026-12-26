@@ -37,7 +37,7 @@ function Abierto({ motivo, children }: { motivo: string; children: ReactElement 
 }
 
 const VARIANTES: [string, string, string, string][] = [
-  ['A · ⋮ of a record', 'Lab order, Prescription, Referral, Pending task', 'Cada acción se apaga con su motivo; Edit queda (abre la ficha de sólo lectura). Los permisos se piden al abrir el ⋮.', 'RowActionsMenu cargar · motivo del ítem'],
+  ['A · ⋮ of a record', 'Lab order, Prescription, Referral, Pending task', 'Cada acción se apaga con su motivo; Edit (o View, fuera de Pending) queda y abre la ficha de sólo lectura. Los permisos se piden al abrir el ⋮.', 'RowActionsMenu cargar · motivo del ítem'],
   ['B · Context rule', 'Appointment (Cancel con el turno empezado)', 'Permitida pero el estado no deja: la apaga el contexto, no el permiso.', 'motivoDe(a, contexto)'],
   ['C · Create from another screen', 'Add Procedure en los exámenes', 'El botón se apaga con el motivo; el resto de la pantalla sigue igual.', 'Button motivo'],
   ['D · New, Export, switches', 'New referral, Export CSV, Settings › Ledger', 'Apagado con el motivo. Un tipo del sistema también, con su propio texto.', 'Button motivo · Switch motivo'],

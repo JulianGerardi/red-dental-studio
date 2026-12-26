@@ -17,7 +17,7 @@ import { Adjuntos, AvisosFicha, BotonDocumento, EncabezadoFicha, ProcedimientoRe
 import { LAB_VACIO, PROCEDIMIENTOS_LAB, agregarLaboratorio, guardarRegistro, hoy, laboratorios as listaLaboratorios, type Registro } from './registros'
 import type { Denticion, Laboratorio } from '@/data/laboratorios'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
+import { MenuTarea, TONO_ESTADO, esEditable, tituloFicha, type AccionUI } from '@/components/dashboard/tareas'
 import { formatMDY } from '@/lib/fecha'
 import { avisoDe, usePermiso } from '@/lib/permisos'
 
@@ -112,14 +112,14 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
   return (
     <div className="flex flex-col gap-4">
       <EncabezadoFicha
-        titulo={nuevo ? 'New lab order' : 'Lab order'} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="lab orders"
+        titulo={tituloFicha(registro, nuevo)} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="lab orders"
         /* CON-2215 (comentario de Abril): quién la pide y cuándo, de sólo lectura, en el título junto al PDF. En New no
            van, como en Prescription y Referral (Julián, 2026-11-28). */
         datos={nuevo ? undefined : [['Ordering provider', registro.provider ?? '—'], ['Order date', registro.register]]}
         /* El vencimiento de la entrega va arriba, en el título, como en red.dev y en Prescription (Julián, 2026-11-28). Que
            no quede en el pasado (CON-2215) se revisa al guardar. */
         campo={(
-          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[144px]">
+          <div className="flex w-[190px] flex-col gap-2 min-[800px]:max-xl:w-[150px]">
             <FieldLabel required>Delivery expiration date</FieldLabel>
             <DatePicker value={vence} onChange={setVence} error={!!errores.vence} label="Delivery expiration date" disabled={!editable} className="h-9 w-full" />
             {errores.vence && <FieldError>{errores.vence}</FieldError>}
@@ -127,7 +127,7 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
         )}
         acciones={!nuevo && <>
           <BotonDocumento registro={registro} onAccion={onAccion} compacto />
-          <MenuTarea task={registro} onAccion={accion} sin={['Edit']} />
+          <MenuTarea task={registro} onAccion={accion} sin={['Edit', 'View']} />
         </>}
       />
 
@@ -208,7 +208,7 @@ export function LabOrderDetail({ registro, nuevo, onVolver, onAccion }: {
       </Card>
 
       <div className="mt-1 flex justify-end">
-        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
+        <FormFooter onCancel={onVolver} onSave={porEstado ? guardar : undefined} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
       </div>
 
       {nuevoLab && (
