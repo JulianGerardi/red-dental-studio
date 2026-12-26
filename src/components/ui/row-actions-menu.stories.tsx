@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Ban, CalendarClock, Check, CircleX, Copy, Eye, FileText, PackageCheck, Clock, Pencil, Play, Send, Trash2, UserPen, X, Unlink, CircleCheck, UserX, LogIn } from 'lucide-react'
+import { Archive, Ban, CalendarClock, Check, CircleX, Eye, FileText, GitCompareArrows, PackageCheck, Power, Clock, Pencil, Play, Send, Trash2, UserPen, X, Unlink, CircleCheck, UserX, LogIn } from 'lucide-react'
 import { pulsar } from '@/design-system/play'
 import { RowActionsEmpty, RowActionsGroup, RowActionsItems, RowActionsMenu, ItemBloqueado, bloqueDe, esRoja, type ItemMenu } from './row-actions-menu'
 import { DropdownMenuSeparator } from './dropdown-menu'
@@ -22,7 +22,7 @@ const ENTIDADES: Record<Entidad, ItemMenu[]> = {
     { label: 'Edit appointment', icon: Pencil }, { label: 'Edit patient', icon: UserPen }, { label: 'Check out', icon: CircleCheck },
   ],
   'Procedure (Planned)': [
-    { label: 'Edit', icon: Pencil }, { label: 'Start', icon: Play }, { label: 'Complete', icon: Check },
+    { label: 'Edit', icon: Pencil }, { label: 'Complete', icon: Check }, { label: 'Refer', icon: Send }, { label: 'Discard', icon: CircleX },
     { label: 'Remove from visit', icon: Unlink }, { label: 'Remove from case', icon: Unlink }, { label: 'Delete', icon: Trash2 },
   ],
   Condition: [
@@ -42,7 +42,7 @@ const ENTIDADES: Record<Entidad, ItemMenu[]> = {
     { label: 'Reject', icon: CircleX }, { label: 'Cancel', icon: Ban },
   ],
   'Fee schedule': [
-    { label: 'Edit', icon: Pencil }, { label: 'Duplicate', icon: Copy }, { label: 'Compare fees', icon: Copy }, { label: 'Archive', icon: Ban },
+    { label: 'Edit', icon: Pencil }, { label: 'Compare fees', icon: GitCompareArrows }, { label: 'Deactivate', icon: Power }, { label: 'Archive', icon: Archive },
   ],
   'Nothing to do': [],
 }
@@ -60,7 +60,7 @@ const meta = {
         component: [
           'El **⋮ de acciones** de toda la app (`@/components/ui/row-actions-menu`): mismo botón, título *Actions*, ítems de 13 px con ícono gris de 16 px y ancho mínimo de 200 px. Ningún menú arma su ⋮ con `DropdownMenu` + `MoreVertical` a mano.',
           '',
-          '- **Botoneras por entidad y estado** (README, 2026-12-01): `RowActionsItems` ordena las acciones en cuatro bloques, cada uno tras una línea: **acceso** (*Edit* o *View*, siempre primero) · **avanzar** (los pasos del flujo; en Condition, los resultados en un bloque aparte) · **cerrar** (rojo, *Cancel* último) · **borrar** (*Remove* normal, *Delete* rojo y último). Un bloque sin acciones no se dibuja.',
+          '- **Botoneras por entidad y estado** (README, 2026-12-01): `RowActionsItems` ordena las acciones en cuatro bloques, cada uno tras una línea: **acceso** (*Edit* o *View*, siempre primero) · **avanzar** (los pasos del flujo; en Condition, los resultados en un bloque aparte) · **cerrar** (rojo, *Cancel* último) · **borrar** (*Remove* normal, *Delete* rojo y último). Un bloque sin acciones no se dibuja. Todas las entidades, estado por estado, en *Patterns / Action menus*.',
           '- **Edit o View** (README, 2026-12-26): *Edit* (lápiz) si el registro se puede modificar; si ya no, *View* (ojo) en el mismo lugar y siempre habilitado. Nunca los dos juntos. *View* abre la misma ficha en sólo lectura, sin *Save*. Hoy: Lab order, Prescription y Referral fuera de *Pending*.',
           '- **Gris con tooltip** (`motivo`) sólo cuando la acción corresponde al estado pero falta una condición o el permiso; el tooltip dice cuál. Sin permiso, *Edit* queda: abre la ficha de sólo lectura (Patterns / Permissions, CON-4218, CON-4131).',
           '- **Permisos al abrir** (`cargar`): el ⋮ muestra un spinner mientras llegan y el menú se abre solo; si fallan, toast de error y se reintenta al volver a tocarlo.',

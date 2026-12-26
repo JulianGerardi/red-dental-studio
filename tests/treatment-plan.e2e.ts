@@ -222,6 +222,14 @@ test('Remove from case lo deja en Unassigned', async ({ app, screen }) => {
   await expect(screen.getByText(/^D4341 Periodontal scaling/)).toBeVisible()
 })
 
+/* Remove from visit y Remove from case, sólo con el caso en Planning (README, "botoneras por entidad y estado"). */
+test('un caso presentado no ofrece Remove en sus procedimientos', async ({ app, screen }) => {
+  await app.open('/patients/patient-0001/clinical-mode?case=c4')
+  await screen.getByRole('button', /Actions for D/).first().tap()
+  await expect(screen.getByRole('menuitem', 'Discard')).toBeVisible()
+  await expect(screen.getByRole('menuitem', /^Remove from/)).toHaveCount(0)
+})
+
 /* Cada fila se despliega con el detalle de la Problem list: en un caso, con el estado de su consentimiento. */
 test('las filas del caso y las sueltas se despliegan con su detalle', async ({ app, screen }) => {
   await app.open('/patients/patient-0001/clinical-mode')

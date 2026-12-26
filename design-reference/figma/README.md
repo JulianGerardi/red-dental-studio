@@ -1379,6 +1379,21 @@ un registro que ya no se edita promete algo que no se puede hacer.
 Queda por definir: los consentimientos pedidos (Pending documents) siguen con *Edit*, que abre el documento para firmar; el
 mensaje de Abril no los nombra.
 
+### Las 15 entidades contra la guía (2026-12-26)
+
+Julián pidió trasladar al sistema la guía de botoneras (el HTML de Abril, ya con *View*). Se compararon sus 15 entidades, estado por
+estado, con la app; la referencia viva queda en Storybook, *Patterns / Action menus*.
+
+- **Corregido:** *Remove from visit* y *Remove from case* aparecían también con el caso en Presented; van sólo en Planning.
+- **La app difiere de la guía, a definir con Abril** (no se tocó):
+  1. *Cancel* de una Prescription Active: la guía pide justificación del profesional; CON-2355 y red.dev, sólo confirmar.
+  2. Appointment en curso: la guía suma *Cancel*; la app no lo ofrece desde On hold (CON-1670).
+  3. Appointment Fulfilled, Canceled o No-show: la guía deja *Edit*; la app no (CON-3249).
+  4. Appointment Proposed: la guía dice *Book* y *Move to waiting list*; la app, *Booked* y *Waiting list*, como red.dev.
+  5. Appointment en Check-in: la guía pone *Start* en el ⋮; en la app es el botón *Start encounter*.
+- **Guía y app contra Jira:** las dos dan *Check out* en On hold; CON-1670 lo permite sólo con el encuentro Completed o Fulfilled.
+- **La app suma** *View PDF*, *Compare fees* (Julián, 2026-10-09) y *Deactivate patient* (red.dev), que la guía no tiene.
+
 ### ~~Regla: menú ⋮ en cuatro grupos (2026-12-01)~~
 
 Reemplazada por la de arriba. Ponía *View* en Acceso sin línea con Avanzar, y en rojo *Suspend*, *Deactivate*,
