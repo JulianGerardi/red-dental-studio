@@ -1694,3 +1694,15 @@ el lugar de *Edit*; abre la misma ficha en sólo lectura, titulada *View …*, c
 - *Modules / Patients / Form layout*: *Footer · Read only* (`FormFooter` sin `onSave`).
 - *Foundations / Interaction states*: regla *Lo que ya no se puede modificar dice View*; sale el ejemplo "Edit apagado fuera de
   Pending". *Patterns / Permissions*, *LabOrderPanel* y *Waiting room and task menu*: textos al día.
+
+## La guía de botoneras en Storybook (2026-12-26)
+
+Julián pidió trasladar al sistema el HTML de Abril (*Botoneras de acciones por entidad y estado*).
+
+- **Patterns / Action menus** (`guias/PatternActionMenus.stories.tsx`): reglas, una tabla por entidad (State, Access, Move forward,
+  Close, Remove) con su ⋮ real, cómo se nombran y Do / Don't. Los estados seguidos con el mismo menú van en una sola fila. Conserva la
+  numeración de la guía.
+- **Leído del código:** Procedure (`accionesDe`), Case y Treatment (`accionesCaso`, `accionesTratamiento`, ahora exportadas), Condition
+  (`accionesCondicion`), Lab order, Prescription y Referral (`accionesDe` de tareas y `conPdf`, ahora exportada). Appointment, Patient
+  overview y Settings se escriben ahí: si cambia su menú en la pantalla, se cambia también en la página.
+- *Components / Actions / RowActionsMenu*: el ejemplo *Procedure (Planned)* tenía *Start* y *Fee schedule*, *Duplicate*: no existen en la app.

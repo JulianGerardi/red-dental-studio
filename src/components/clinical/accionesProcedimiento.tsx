@@ -56,12 +56,12 @@ export type ItemAccion = { accion: AccionProcedimiento; bloqueada?: boolean; mot
 
 /** Las acciones válidas en el estado (README, "botoneras", 2026-12-01): Start en Pending; Complete en Planned, Pending e In
     progress; Refer y Discard en Planned y Pending; Discontinue en In progress; Delete y los dos Remove sólo en Planned, los
-    Remove además con el caso en Planning. Start y Complete bloqueados por el plan quedan grises con su motivo. */
-export function accionesDe(estado: Procedimiento['estado'], contexto: ContextoPlan, enCaso = false): ItemAccion[][] {
+    Remove además con el caso en Planning (no en Presented). Start y Complete bloqueados por el plan quedan grises con su motivo. */
+export function accionesDe(estado: Procedimiento['estado'], contexto: ContextoPlan, casoEnPlanning = false): ItemAccion[][] {
   const editar: ItemAccion[] = [{ accion: 'edit' }]
   if (contexto === 'cerrado') return [editar]
   const bloqueada = contexto === 'planificando' || contexto === 'esperando-consentimiento'
-  const quitar: ItemAccion[] = enCaso && contexto === 'planificando' ? [{ accion: 'remove-visit' }, { accion: 'remove' }] : []
+  const quitar: ItemAccion[] = casoEnPlanning ? [{ accion: 'remove-visit' }, { accion: 'remove' }] : []
   if (estado === 'Planned') return [editar, [{ accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }, ...quitar, { accion: 'delete' }]]
   if (estado === 'Pending') return [editar, [{ accion: 'start', bloqueada }, { accion: 'complete', bloqueada }, { accion: 'refer' }, { accion: 'discard' }]]
   if (estado === 'In progress') return [editar, [{ accion: 'complete' }, { accion: 'discontinue' }]]

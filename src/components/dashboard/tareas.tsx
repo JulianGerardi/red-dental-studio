@@ -121,7 +121,7 @@ const HOY = () => new Date().toLocaleDateString('en-US', { month: '2-digit', day
 /* El documento existe según el estado, como red.dev: la Lab order desde que se pide (CON-2584: cancelada desde Pending
    no tiene), la Prescription mientras está Active (CON-2287) y la Referral mientras está Requested (el código de
    red.dev: `documentId: "REQUESTED" === status ? … : undefined`). */
-const conPdf = (t: PendingTask, estado: string) =>
+export const conPdf = (t: PendingTask, estado: string) =>
   t.kind === 'Prescriptions' ? estado === 'Active' : t.kind === 'Referrals' ? estado === 'Requested' : estado === 'Requested' || (estado !== 'Pending' && !!t.pdf)
 
 /* Los avisos, con el texto de Jira ("The lab order has been successfully marked as Requested.", CON-2221). */

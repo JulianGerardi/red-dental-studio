@@ -208,11 +208,11 @@ export const SIN_CONSENTIMIENTO_NI_TURNO: EstadoCaso[] = ['Planning', 'Pending',
 const PRESENTAR: AccionMenu = { label: 'Present', clave: 'present', icono: Presentation }
 const PLANEANDO: EstadoCaso[] = ['Planning', 'Pending']
 const ABIERTO: EstadoCaso[] = [...PLANEANDO, 'Presented', 'Waiting for consent', 'Accepted', 'In progress']
-const accionesCaso = (e: EstadoCaso): AccionMenu[] => [
+export const accionesCaso = (e: EstadoCaso): AccionMenu[] => [
   ...(e === 'Presented' ? [{ label: 'Accept', clave: 'accept', icono: Check }, { label: 'Discard', clave: 'discard', icono: CircleX }] as AccionMenu[] : []),
   ...(e === 'Planning' ? [{ label: 'Delete', clave: 'delete', icono: Trash2 } as AccionMenu] : []),
 ]
-const accionesTratamiento = (e: EstadoCaso): AccionMenu[] => [
+export const accionesTratamiento = (e: EstadoCaso): AccionMenu[] => [
   ...(PLANEANDO.includes(e) ? [PRESENTAR] : []),
   ...(ABIERTO.includes(e) && !PLANEANDO.includes(e) ? [EXPIRAR] : []),
   ...(ABIERTO.includes(e) ? [CANCELAR] : []),
@@ -1190,7 +1190,7 @@ export function VistaCaso({
               arrastrable={planificando}
               seleccion={seleccion}
               onSeleccion={marcarEn(v.procedimientos.map((p) => p.id))}
-              acciones={contexto ? (p) => accionesDe(p.estado, contexto, true) : undefined}
+              acciones={contexto ? (p) => accionesDe(p.estado, contexto, planificando) : undefined}
               onAccion={onAccion}
               onConsentimiento={onConsentimiento}
               detalle={detalle}

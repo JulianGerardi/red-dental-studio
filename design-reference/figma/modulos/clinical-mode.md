@@ -6517,3 +6517,9 @@ sigue siendo la ficha dentro de la pestaña.
 la de abajo con las acciones (`EncabezadoFicha`, menos de 640 px).
 **iPad vertical** (800 a 900 px): el título baja a 18 px, el rótulo de los datos a 11 y las separaciones a 8 (también junto a las líneas), para que el nombre del
 profesional se lea entero en *View prescription*. Hasta 1280 px el campo de fecha mide 150 px en vez de 144: con 144 se cortaba el año.
+
+## Remove from visit y Remove from case, sólo en Planning (2026-12-26)
+
+CON-4052 no los nombra; la regla es la guía de botoneras ([README](../README.md), "Las 15 entidades contra la guía"). Con el caso en
+Presented seguían en el ⋮, porque `accionesDe` los ataba a *planificando* (Planning, Pending o Presented). Ahora el tercer parámetro es
+`casoEnPlanning`. e2e en `tests/treatment-plan.e2e.ts`.
