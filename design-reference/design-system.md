@@ -1681,3 +1681,16 @@ de la guía de botoneras (README de figma, *botoneras por entidad y estado*):
   Layout / LocationSelector*: descripción (cambiar de Location vuelve a pedir los permisos). *Screens*: `pantallaEn(ruta, sede)`
   y las variantes *PatientLedgerWithoutPermission*, *PatientLedgerPermissionsError* (fail closed), *BillingWithoutExport*,
   *SettingsMyAccountReadOnly* y *SettingsLedgerOptionsWithoutPermission*.
+
+## View en vez de Edit cuando ya no se puede modificar (2026-12-26)
+
+La regla está en `figma/README.md` (2026-12-26): en Lab order, Prescription y Referral, fuera de *Pending*, *View* (ojo) ocupa
+el lugar de *Edit*; abre la misma ficha en sólo lectura, titulada *View …*, con *Back* solo al pie.
+
+- *Components / Actions / RowActionsMenu*: la entidad *Lab order* se separa en *Pending* (Edit) y *Requested* (View y View PDF);
+  muestras *Editable record* y *Read-only record* en States; *View* y *View PDF* en *Blocks by label*.
+- *Modules / Clinical / Lab order, Prescription and Referral*: story nueva *Edit or View by state*, con los ⋮ abiertos y la tabla
+  de todos los estados leída de `accionesDe` y `tituloFicha`; las tres fichas y Parts, con los títulos y el pie nuevos.
+- *Modules / Patients / Form layout*: *Footer · Read only* (`FormFooter` sin `onSave`).
+- *Foundations / Interaction states*: regla *Lo que ya no se puede modificar dice View*; sale el ejemplo "Edit apagado fuera de
+  Pending". *Patterns / Permissions*, *LabOrderPanel* y *Waiting room and task menu*: textos al día.

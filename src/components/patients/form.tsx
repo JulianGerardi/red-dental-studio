@@ -880,6 +880,7 @@ export function FormFooter({
   onCancel, onSave, cancelLabel = 'Cancel', saveLabel = 'Save', saveDisabled, saveMotivo,
 }: {
   onCancel: () => void
+  /** Sin él (una ficha de sólo lectura) queda sólo el botón de cierre. */
   onSave?: () => void
   cancelLabel?: string
   saveLabel?: string
@@ -897,16 +898,18 @@ export function FormFooter({
       >
         {cancelLabel}
       </button>
-      <ConMotivo motivo={saveMotivo} side="top">
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saveDisabled || !!saveMotivo}
-          className={buttonClasses({ size: 'md', className: 'px-6' })}
-        >
-          {saveLabel}
-        </button>
-      </ConMotivo>
+      {onSave && (
+        <ConMotivo motivo={saveMotivo} side="top">
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saveDisabled || !!saveMotivo}
+            className={buttonClasses({ size: 'md', className: 'px-6' })}
+          >
+            {saveLabel}
+          </button>
+        </ConMotivo>
+      )}
     </div>
   )
 }

@@ -28,11 +28,13 @@ test('Sin encuentro abierto se crea y se edita; lo que ya no está en Pending se
   await expect(screen.getByText('Read-only mode')).toHaveCount(0)
   await expect(screen.getByRole('button', 'Save')).toBeEnabled()
   await screen.getByRole('button', 'Back to prescriptions').tap()
-  /* Una receta Active no se edita, con o sin encuentro: en el ⋮, Edit la abre en sólo lectura (README, botoneras). A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28). */
+  /* Una receta Active no se edita, con o sin encuentro: el ⋮ trae View en vez de Edit y la ficha no lleva Save (README, 2026-12-26). A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28). */
   await screen.getByRole('button', /^Actions for prescription of Ibuprofen 600 mg, Active/).tap()
-  await screen.getByRole('menuitem', 'Edit').tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByText('This prescription cannot be edited because it is not in an editable state.')).toBeVisible()
-  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+  await expect(screen.getByRole('heading', 'View prescription')).toBeVisible()
+  await expect(screen.getByRole('button', 'Save')).toHaveCount(0)
+  await expect(screen.getByRole('button', 'Back', { exact: true })).toBeVisible()
 })
 
 /* El paginador de todas las tablas: con más de 10 registros aparece y pasa de página, como red.dev. */
@@ -136,7 +138,8 @@ test('Prescription: New valida, crea en Pending, se edita, se activa y se cancel
   /* El documento existe desde que está Active: el ⋮ de la fila suma View PDF (clinical-mode.md, 2026-12-22). */
   await screen.getByRole('button', /^Actions for prescription of Ibuprofen 600 mg, Active, created (?!10\/30)/).tap()
   await expect(screen.getByRole('menuitem', 'View PDF')).toBeEnabled()
-  await expect(screen.getByRole('menuitem', 'Edit')).toBeEnabled()
+  await expect(screen.getByRole('menuitem').first()).toHaveText('View')
+  await expect(screen.getByRole('menuitem', 'Edit')).toHaveCount(0)
   await expect(screen.getByRole('menuitem', 'Expire')).toHaveCount(0)
   await screen.getByRole('menuitem', 'Cancel').tap()
   /* Toda pregunta se contesta con Cancel / Confirm, en azul (red.dev). */
@@ -167,11 +170,11 @@ test('Prescription: Filter por estado y provider, sin Expire a mano y Delete só
   await screen.getByRole('dialog', 'Delete prescription').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('The prescription has been successfully deleted.')).toBeVisible()
   await expect(screen.getByText(/Showing 1 to 10 of 19 results/)).toBeVisible()
-  /* Fuera de Pending el ⋮ trae sólo Edit, que abre la ficha en sólo lectura. */
+  /* En un estado final el ⋮ trae sólo View, que abre la ficha en sólo lectura. */
   await screen.getByRole('button', /^Actions for prescription of .*Expired/).first().tap()
   await expect(screen.getByRole('menuitem')).toHaveCount(1)
   /* La ficha muestra el documento siempre, como red.dev: en una receta vencida está disponible (la tabla, sólo en Active). */
-  await screen.getByRole('menuitem', 'Edit').tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByRole('button', 'PDF')).not.toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('button', 'Back to prescriptions').tap()
   /* En Pending, apagado y dice por qué. */
@@ -242,9 +245,9 @@ test('Lab order: Request desde la ficha guarda los cambios pendientes y la orden
   await screen.getByRole('dialog', 'Request lab order').getByRole('button', 'Confirm').tap()
   await expect(screen.getByText('Read-only mode')).toBeVisible()
   await screen.getByRole('button', 'Back to lab orders').tap()
-  /* Ya no está en Pending: Edit la abre en sólo lectura. */
+  /* Ya no está en Pending: View la abre en sólo lectura. */
   await screen.getByRole('button', /^Actions for lab order for Smile Lab Studio, Requested/).first().tap()
-  await screen.getByRole('menuitem', 'Edit').tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByLabel(/Dental work requested/)).toHaveValue('Final: zirconia crown, shade B2.')
 
   await screen.getByRole('link', 'Exit Clinical Mode').tap()
@@ -285,7 +288,7 @@ test('Lab order: New crea en Pending; Request, Delay y Deliver siguen la máquin
 
   /* La ficha de una orden que ya no se edita: sólo lectura, con lo cargado y su ⋮. */
   await screen.getByRole('button', /^Actions for lab order .*Delayed/).first().tap()
-  await screen.getByRole('menuitem', 'Edit').tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByText('This lab order cannot be edited because it is not in an editable state.')).toBeVisible()
   await expect(screen.getByLabel(/Dental work requested/)).toHaveValue('Zirconia crown, shade A2.')
   await screen.getByRole('button', /^Actions for Lab order/).tap()
@@ -334,7 +337,7 @@ test('Pending Task → Prescription: Edit abre la receta y Activate la saca de l
   await app.open('/')
   await screen.getByRole('button', 'Actions for Prescription for Olivia Brooks').tap()
   await screen.getByRole('menuitem', 'Edit').tap()
-  await expect(screen.getByRole('heading', 'Prescription')).toBeVisible()
+  await expect(screen.getByRole('heading', 'Edit prescription')).toBeVisible()
   await expect(screen.getByText('Directions for use')).toBeVisible()
   await screen.getByRole('button', /^Actions for Prescription/).tap()
   await screen.getByRole('menuitem', 'Activate').tap()
@@ -346,7 +349,7 @@ test('Pending Task → Prescription: Edit abre la receta y Activate la saca de l
 /* Regresión: New después de entrar por una tarea crea un registro nuevo, en Pending, y no pisa el de la tarea. */
 test('New después de entrar por una tarea suma un registro y deja el de la tarea como estaba', async ({ app, screen }) => {
   await app.open('/patients/john-smith/clinical-mode?tab=Referral&task=paciente-referrals-1')
-  await expect(screen.getByRole('heading', 'Referral')).toBeVisible()
+  await expect(screen.getByRole('heading', 'View referral')).toBeVisible()
   await screen.getByRole('button', 'Back to referrals').tap()
   await expect(screen.getByText(/Showing 1 to 10 of 15 results/)).toBeVisible()
   await screen.getByRole('button', /New referral/).tap()

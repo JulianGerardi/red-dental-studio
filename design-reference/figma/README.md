@@ -1314,7 +1314,7 @@ mañana (abajo, tachada).
 
 | Bloque | Qué contiene | Estilo |
 |---|---|---|
-| 1. Acceso | *Edit* (siempre primero y habilitado; no existe *View*), *Duplicate*, *Enable/Disable clinical practitioner*, *Compare fees*, *Manage licenses*, *View history* | Normal |
+| 1. Acceso | *Edit*, o *View* si el registro ya no se puede modificar (siempre primero y habilitado; ver 2026-12-26, abajo), *View PDF*, *Duplicate*, *Enable/Disable clinical practitioner*, *Compare fees*, *Manage licenses*, *View history* | Normal |
 | 2. Avanzar | Pasos del flujo en su orden y resultados reversibles: *Start*, *Complete*, *Refer*, *Request*, *Check in*, *Check out*, *Present*, *Accept*, *Activate*, *Deactivate*, *Suspend*, *Reactivate*, *Archive*, *Unarchive*, *Delivered*, *Delayed* | Normal |
 | 2b. (sólo Condition) | Los resultados que cierran la condición: *Treated*, *Treated externally*, *No treatment needed*, *Patient declined* | Normal, tras su línea |
 | 3. Cerrar | Estado terminal negativo: *Discard*, *Discontinue*, *Expire*, *Reject*, *No-show*, *Terminate*, *Cancel* (siempre último) | Rojo |
@@ -1346,12 +1346,38 @@ Por entidad (lo que cambió en la app):
   Patients. Settings › Hours: *Mark as no-show* → *No-show*.
 - **Employee:** *Edit · Disable/Enable clinical practitioner │ Suspend o Reactivate │ Terminate │ Delete*; sale el
   *Disable* genérico. Suspend / Reactivate / Terminate siguen sin estado de cuenta detrás (aviso).
-- **Lab order / Referral / Prescription:** *Edit* siempre (fuera de Pending abre la ficha de sólo lectura; antes, gris
-  o *View*); *Deliver/Delay* → *Delivered/Delayed*; sin *Expire* en Prescription.
+- **Lab order / Referral / Prescription:** *Edit* en Pending y *View* después (desde el 2026-12-26; antes, *Edit* siempre); *Deliver/Delay* → *Delivered/Delayed*; sin *Expire* en Prescription.
 - **Fee schedule:** suma *Edit*; *Archive* deja de ser rojo; *Restore* → *Unarchive*.
 - **Role, Insurance plan, listas de Settings:** *Deactivate* vuelve a normal. Rol de sistema: *View* → *Edit*.
 - **Account:** *Suspend* normal. **Patients:** sale *View* (el nombre ya lleva a la ficha); *Recent patients* dice
   *Edit patient*. **Treatment panel, notas clínicas:** *View* → *Edit*.
+
+### View en vez de Edit cuando ya no se puede modificar (2026-12-26)
+
+Pedido de Abril (Teams, 2026-12-26), aprobado por Julián. Sin historia de Jira. Reemplaza el "no existe *View*" del 1/12: mostrar *Edit* en
+un registro que ya no se edita promete algo que no se puede hacer.
+
+- **Cuándo:** Lab order, Prescription y Referral en todo estado posterior a Pending. *View* ocupa el lugar de *Edit*:
+  primero y siempre habilitado, con el ojo (`Eye`) en vez del lápiz. *View PDF* va segundo.
+- **Qué abre:** la misma ficha, en sólo lectura y sin *Save*; el pie queda con *Back*. Título: *New / Edit / View* + entidad
+  (`tituloFicha`).
+- **No cambia:** el resto de las acciones, ni *Edit* en Pending sin permiso (sigue *Save* apagado con el motivo).
+
+| Entidad | Estado | Menú |
+|---|---|---|
+| Lab order | Pending | Edit │ Request │ Cancel │ Delete |
+| Lab order | Requested | View │ Delivered · Delayed │ Reject · Cancel |
+| Lab order | Delayed | View │ Delivered │ Reject · Cancel |
+| Lab order | Delivered, Rejected, Canceled | View |
+| Prescription | Pending | Edit │ Activate │ Cancel │ Delete |
+| Prescription | Active | View │ Cancel |
+| Prescription | Canceled, Expired | View |
+| Referral | Pending | Edit │ Request │ Cancel │ Delete |
+| Referral | Requested | View │ Complete │ Reject · Cancel |
+| Referral | Completed, Rejected, Canceled | View |
+
+Queda por definir: los consentimientos pedidos (Pending documents) siguen con *Edit*, que abre el documento para firmar; el
+mensaje de Abril no los nombra.
 
 ### ~~Regla: menú ⋮ en cuatro grupos (2026-12-01)~~
 

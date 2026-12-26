@@ -10,7 +10,7 @@ import { Card } from '@/components/settings/primitives'
 import { OBLIGATORIO } from '@/lib/validacion'
 import type { DatosDerivacion, ProveedorDerivacion } from '@/data/clinical-mode'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { MenuTarea, TONO_ESTADO, esEditable, type AccionUI } from '@/components/dashboard/tareas'
+import { MenuTarea, TONO_ESTADO, esEditable, tituloFicha, type AccionUI } from '@/components/dashboard/tareas'
 import { NewProviderDrawer } from './NewProviderDrawer'
 import { Adjuntos, AvisosFicha, BotonDocumento, EncabezadoFicha, ProcedimientoResumen, ProcedimientosVinculados, type Adjunto } from './FichaClinica'
 import { PROCEDIMIENTOS_REFERRAL, agregarProveedor, guardarRegistro, hoy, proveedoresDerivacion, urge, type Registro } from './registros'
@@ -80,13 +80,13 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
   return (
     <div className="flex flex-col gap-4">
       <EncabezadoFicha
-        titulo={nuevo ? 'New referral' : 'Referral'} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="referrals"
+        titulo={tituloFicha(registro, nuevo)} estado={registro.state} tono={TONO_ESTADO[registro.state]} onVolver={onVolver} volverA="referrals"
         /* Quién deriva, cuándo (CON-2609) y hasta cuándo vale, de sólo lectura, en el título como en Lab order. En New no
            van: red.dev no los muestra (Julián, 2026-11-28). */
         datos={nuevo ? undefined : [['Referring provider', registro.provider ?? '—'], ['Referral date', registro.register], ...(registro.expiration ? [['Expiration date', <span key="vence" className={cn(urge(registro) && 'text-dash-bad-fg')}>{registro.expiration}</span>] as [string, ReactNode]] : [])]}
         acciones={!nuevo && <>
           <BotonDocumento registro={registro} onAccion={onAccion} />
-          <MenuTarea task={registro} onAccion={accion} sin={['Edit']} />
+          <MenuTarea task={registro} onAccion={accion} sin={['Edit', 'View']} />
         </>}
       />
 
@@ -142,7 +142,7 @@ export function ReferralDetail({ registro, nuevo, onVolver, onAccion }: {
       </Card>
 
       <div className="mt-1 flex justify-end">
-        <FormFooter onCancel={onVolver} onSave={guardar} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
+        <FormFooter onCancel={onVolver} onSave={porEstado ? guardar : undefined} saveDisabled={!editable} saveMotivo={porEstado ? acceso.motivo : undefined} cancelLabel={porEstado && !avisoDe(acceso) ? 'Cancel' : 'Back'} />
       </div>
 
       {nuevoProveedor && (

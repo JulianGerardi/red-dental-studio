@@ -52,6 +52,12 @@ export const FooterSaveWithReason: Story = {
   play: async ({ canvasElement }) => { canvasElement.querySelector<HTMLElement>('span[tabindex="0"]')?.focus() },
 }
 
+/* Ficha de sólo lectura (View): sin onSave no hay Save, queda sólo el botón de cierre (README, 2026-12-26). */
+export const FooterReadOnly: Story = {
+  name: 'Footer · Read only',
+  render: () => <FormFooter onCancel={() => {}} cancelLabel="Back" />,
+}
+
 export const Modal: Story = {
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 620 } } },
   render: () => (

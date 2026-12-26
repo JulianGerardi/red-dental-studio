@@ -57,18 +57,18 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
     )
   }
   /* Con un campo, desde 800 (iPad vertical) todo va en la fila del título, como en Referral: en tablet se achican las separaciones y, si
-     no entra, se corta el valor del dato, no la fila (clinical-mode.md, 2026-12-11).
-     Celular: las acciones suben a la fila del título y los datos van debajo, de a dos, con el campo a todo el ancho
-     (clinical-mode.md, 2026-12-12). */
+     no entra, se corta el valor del dato, no la fila (clinical-mode.md, 2026-12-11). Hasta 900, más compacto: el título es más largo (2026-12-26).
+     Celular: el título en su fila, el estado y las acciones en la de abajo y los datos después, de a dos, con el campo a
+     todo el ancho (clinical-mode.md, 2026-12-12 y 2026-12-26). */
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-3', campo && 'min-[800px]:flex-nowrap min-[800px]:max-xl:gap-x-3')}>
-      <div className="flex min-h-8 shrink-0 items-center gap-3 max-md:min-w-0 max-md:shrink">
+    <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:gap-x-3', campo && 'min-[800px]:flex-nowrap min-[900px]:max-xl:gap-x-3 min-[800px]:max-[900px]:gap-x-2')}>
+      <div className={cn('flex min-h-8 shrink-0 items-center gap-3 max-md:min-w-0 max-md:shrink', campo && 'min-[800px]:max-[900px]:gap-2', acciones && 'max-sm:contents')}>
         {onVolver && (
           <button type="button" onClick={onVolver} aria-label={`Back to ${volverA ?? 'the list'}`} title={`Back to ${volverA ?? 'the list'}`} className={cn(ICONO_SUELTO, '-ml-1')}>
             <ArrowLeft className="size-4" />
           </button>
         )}
-        <h2 className="text-xl leading-[1.3] font-semibold text-ink">{titulo}</h2>
+        <h2 className={cn('text-xl leading-[1.3] font-semibold text-ink', campo && 'min-[800px]:max-[900px]:text-lg', acciones && 'max-sm:basis-[calc(100%-3rem)]')}>{titulo}</h2>
         {estado && <Pill tone={tono ?? 'info'}>{estado}</Pill>}
       </div>
       {(datos?.length || campo || acciones) && (
@@ -77,12 +77,12 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
               campo; así los tres se leen como una fila de formulario y no como texto pegado a un input. El campo va
               fuera del <dl> (no es un dato): su línea divisoria aparece desde 640 px, donde entran en una fila. */}
           {(!!datos?.length || campo) && (
-            <div className={cn('flex flex-wrap items-stretch gap-x-4 gap-y-3 max-md:order-last max-md:grid max-md:w-full max-md:grid-cols-2', campo && 'min-w-0 min-[800px]:flex-nowrap min-[800px]:max-xl:gap-x-3')}>
+            <div className={cn('flex flex-wrap items-stretch gap-x-4 gap-y-3 max-md:order-last max-md:grid max-md:w-full max-md:grid-cols-2', campo && 'min-w-0 min-[800px]:flex-nowrap min-[900px]:max-xl:gap-x-3 min-[800px]:max-[900px]:gap-x-2')}>
               {!!datos?.length && (
                 <dl className={cn('flex flex-wrap items-stretch gap-y-3 divide-x divide-line max-md:contents max-md:divide-x-0', campo && 'min-w-0 min-[800px]:flex-nowrap')}>
                   {datos.map(([rotulo, valor]) => (
-                    <div key={rotulo} className={cn('flex flex-col px-4 first:pl-0 last:pr-0 max-md:min-w-0 max-md:gap-0.5 max-md:px-0', campo ? 'min-w-0 gap-2 min-[800px]:max-xl:px-3' : 'gap-0.5')}>
-                      <dt className={cn(campo ? 'truncate text-xs leading-4 font-medium text-ink' : 'text-[11px] leading-4 text-ink-muted', 'max-md:text-[11px] max-md:font-normal max-md:text-ink-muted')}>{rotulo}</dt>
+                    <div key={rotulo} className={cn('flex flex-col px-4 first:pl-0 last:pr-0 max-md:min-w-0 max-md:gap-0.5 max-md:px-0', campo ? 'min-w-0 gap-2 min-[900px]:max-xl:px-3 min-[800px]:max-[900px]:px-2' : 'gap-0.5')}>
+                      <dt className={cn(campo ? 'truncate text-xs leading-4 font-medium text-ink min-[800px]:max-[900px]:text-[11px]' : 'text-[11px] leading-4 text-ink-muted', 'max-md:text-[11px] max-md:font-normal max-md:text-ink-muted')}>{rotulo}</dt>
                       <dd className={cn('text-[13px] font-medium text-ink', campo ? 'flex h-9 min-w-0 items-center max-md:h-5' : 'leading-5')}>
                         {campo ? <span className="truncate" title={typeof valor === 'string' ? valor : undefined}>{valor}</span> : valor}
                       </dd>
@@ -90,7 +90,7 @@ export function EncabezadoFicha({ titulo, estado, tono, acciones, onVolver, volv
                   ))}
                 </dl>
               )}
-              {campo && <div className={cn('shrink-0 max-md:col-span-2 max-md:*:w-full', !!datos?.length && 'md:border-l md:border-line md:pl-4 min-[800px]:max-xl:pl-3')}>{campo}</div>}
+              {campo && <div className={cn('shrink-0 max-md:col-span-2 max-md:*:w-full', !!datos?.length && 'md:border-l md:border-line md:pl-4 min-[800px]:max-xl:pl-3 min-[800px]:max-[900px]:pl-2!')}>{campo}</div>}
             </div>
           )}
           {/* Las acciones, a la altura del campo (24 px = rótulo + separación) aunque debajo aparezca su error. */}

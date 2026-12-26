@@ -18,8 +18,8 @@ import { asegurarRegistro, nuevoRegistro, procedimientosDeRegistro, proveedoresD
 
 /* Las pestañas Lab order, Prescription y Referral de Clinical Mode son el mismo panel: la tabla estándar (sólo *Filter*
    a la izquierda, como red.dev, y la acción New a la derecha: sin buscador ni filtro de fecha, Julián 2026-11-28), la
-   fila que abre la ficha, el ⋮ con las acciones del estado (la máquina de `dashboard/tareas`; fuera de Pending, *Edit*
-   apagado) y la ficha, que es una sola para New, Edit y la vista de sólo lectura. red.dev lista Prescription y Referral
+   fila que abre la ficha, el ⋮ con las acciones del estado (la máquina de `dashboard/tareas`; fuera de Pending, *View*
+   en vez de *Edit*) y la ficha, que es una sola para New, Edit y la vista de sólo lectura. red.dev lista Prescription y Referral
    en cards; acá las tres van en tabla, como el resto de la app. Ver design-reference/figma/modulos/clinical-mode.md
    (2026-11-27 y 2026-11-28). */
 
@@ -142,7 +142,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
   const crear = usePermiso(c.crear, `You don't have permission to create ${c.plural}.`)
   const aLista = () => setVista({ modo: 'lista' })
   /* Edit abre la ficha acá mismo; el resto pasa por la pregunta de su acción. */
-  const hacer = (t: PendingTask, a: AccionUI) => (a === 'Edit' && t.id ? setVista({ modo: 'ficha', id: t.id }) : acciones.hacer(t, a))
+  const hacer = (t: PendingTask, a: AccionUI) => ((a === 'Edit' || a === 'View') && t.id ? setVista({ modo: 'ficha', id: t.id }) : acciones.hacer(t, a))
 
   if (vista.modo === 'nuevo') return <c.Ficha registro={vista.borrador} nuevo onVolver={aLista} onAccion={hacer} />
 
@@ -185,7 +185,7 @@ export function RegistrosPanel({ kind, paciente, pacienteId, tarea, maximo }: {
         actions={nuevo}
         rowActionsLoad={(r) => cargarPermisos(`${sede}:${r.id}`)}
         rowActions={(r) => (
-          /* A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28): Edit siempre, fuera de Pending en sólo lectura (README, botoneras). */
+          /* A la ficha se entra sólo desde el ⋮ (Julián, 2026-11-28): Edit en Pending, View después (README, 2026-12-26). */
           /* El documento, en el ⋮ como View PDF cuando ya existe; sin columna propia (Julián, 2026-12-22). */
           <ItemsTarea task={r} onAccion={hacer} pdf />
         )}

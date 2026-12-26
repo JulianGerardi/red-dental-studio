@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Ban, CalendarClock, Check, Copy, Pencil, Play, Send, Trash2, UserPen, X, Unlink, CircleCheck, UserX, LogIn } from 'lucide-react'
+import { Ban, CalendarClock, Check, CircleX, Copy, Eye, FileText, PackageCheck, Clock, Pencil, Play, Send, Trash2, UserPen, X, Unlink, CircleCheck, UserX, LogIn } from 'lucide-react'
 import { pulsar } from '@/design-system/play'
 import { RowActionsEmpty, RowActionsGroup, RowActionsItems, RowActionsMenu, ItemBloqueado, bloqueDe, esRoja, type ItemMenu } from './row-actions-menu'
 import { DropdownMenuSeparator } from './dropdown-menu'
 import { Bloque, Forzar, Lienzo, Muestra, SpecsMedidas, Tabla, TablaPartes, Token } from '@/design-system/kit'
 
 /* Estructura de Buttons (design-system.md, 2026-12-01): botoneras por entidad y estado, README "botoneras". */
-type Entidad = 'Referral (no permission)' | 'Appointment (Booked)' | 'Appointment (Waiting room)' | 'Procedure (Planned)' | 'Condition' | 'Employee' | 'Lab order' | 'Fee schedule' | 'Nothing to do'
+type Entidad = 'Referral (no permission)' | 'Appointment (Booked)' | 'Appointment (Waiting room)' | 'Procedure (Planned)' | 'Condition' | 'Employee' | 'Lab order (Pending)' | 'Lab order (Requested)' | 'Fee schedule' | 'Nothing to do'
 
 const ENTIDADES: Record<Entidad, ItemMenu[]> = {
   'Referral (no permission)': [
@@ -34,8 +34,12 @@ const ENTIDADES: Record<Entidad, ItemMenu[]> = {
     { label: 'Edit', icon: Pencil }, { label: 'Disable clinical practitioner', icon: UserX }, { label: 'Suspend', icon: Ban },
     { label: 'Terminate', icon: X }, { label: 'Delete', icon: Trash2 },
   ],
-  'Lab order': [
-    { label: 'Edit', icon: Pencil }, { label: 'Delivered', icon: Check }, { label: 'Delayed', icon: CalendarClock }, { label: 'Cancel', icon: X }, { label: 'Delete', icon: Trash2 },
+  'Lab order (Pending)': [
+    { label: 'Edit', icon: Pencil }, { label: 'Request', icon: Send }, { label: 'Cancel', icon: Ban }, { label: 'Delete', icon: Trash2 },
+  ],
+  'Lab order (Requested)': [
+    { label: 'View', icon: Eye }, { label: 'View PDF', icon: FileText }, { label: 'Delivered', icon: PackageCheck }, { label: 'Delayed', icon: Clock },
+    { label: 'Reject', icon: CircleX }, { label: 'Cancel', icon: Ban },
   ],
   'Fee schedule': [
     { label: 'Edit', icon: Pencil }, { label: 'Duplicate', icon: Copy }, { label: 'Compare fees', icon: Copy }, { label: 'Archive', icon: Ban },
@@ -56,7 +60,8 @@ const meta = {
         component: [
           'El **⋮ de acciones** de toda la app (`@/components/ui/row-actions-menu`): mismo botón, título *Actions*, ítems de 13 px con ícono gris de 16 px y ancho mínimo de 200 px. Ningún menú arma su ⋮ con `DropdownMenu` + `MoreVertical` a mano.',
           '',
-          '- **Botoneras por entidad y estado** (README, 2026-12-01): `RowActionsItems` ordena las acciones en cuatro bloques, cada uno tras una línea: **acceso** (*Edit* siempre primero, sin *View*) · **avanzar** (los pasos del flujo; en Condition, los resultados en un bloque aparte) · **cerrar** (rojo, *Cancel* último) · **borrar** (*Remove* normal, *Delete* rojo y último). Un bloque sin acciones no se dibuja.',
+          '- **Botoneras por entidad y estado** (README, 2026-12-01): `RowActionsItems` ordena las acciones en cuatro bloques, cada uno tras una línea: **acceso** (*Edit* o *View*, siempre primero) · **avanzar** (los pasos del flujo; en Condition, los resultados en un bloque aparte) · **cerrar** (rojo, *Cancel* último) · **borrar** (*Remove* normal, *Delete* rojo y último). Un bloque sin acciones no se dibuja.',
+          '- **Edit o View** (README, 2026-12-26): *Edit* (lápiz) si el registro se puede modificar; si ya no, *View* (ojo) en el mismo lugar y siempre habilitado. Nunca los dos juntos. *View* abre la misma ficha en sólo lectura, sin *Save*. Hoy: Lab order, Prescription y Referral fuera de *Pending*.',
           '- **Gris con tooltip** (`motivo`) sólo cuando la acción corresponde al estado pero falta una condición o el permiso; el tooltip dice cuál. Sin permiso, *Edit* queda: abre la ficha de sólo lectura (Patterns / Permissions, CON-4218, CON-4131).',
           '- **Permisos al abrir** (`cargar`): el ⋮ muestra un spinner mientras llegan y el menú se abre solo; si fallan, toast de error y se reintenta al volver a tocarlo.',
           '- **Sin acciones:** *No actions available*, en vez de un menú vacío.',
@@ -113,7 +118,7 @@ export const Parts: Story = {
 }
 
 const FILAS_BLOQUES: [string, string][] = [
-  ['Edit', 'Acceso'], ['Duplicate', 'Acceso'], ['Start', 'Avanzar'], ['Check in', 'Avanzar'], ['Archive', 'Avanzar'],
+  ['Edit', 'Acceso'], ['View', 'Acceso'], ['View PDF', 'Acceso'], ['Duplicate', 'Acceso'], ['Start', 'Avanzar'], ['Check in', 'Avanzar'], ['Archive', 'Avanzar'],
   ['Treated', 'Resultado (Condition)'], ['Discard', 'Cerrar'], ['No-show', 'Cerrar'], ['Cancel', 'Cerrar'],
   ['Remove from case', 'Borrar'], ['Delete', 'Borrar'],
 ]
@@ -159,6 +164,16 @@ export const States: Story = {
           </Espacio>
         </Muestra>
       </div>
+      <Bloque titulo="Edit or View" nota="Si el registro se puede modificar, Edit; si ya no, View en el mismo lugar. Nunca los dos juntos.">
+        <div className="flex flex-wrap items-start gap-8">
+          <Muestra titulo="Editable record" nota="Lab order en Pending: Edit primero, con el lápiz." ancho={260}>
+            <Espacio alto={240}><Menu entidad="Lab order (Pending)" /></Espacio>
+          </Muestra>
+          <Muestra titulo="Read-only record" nota="Lab order en Requested: View ocupa el lugar de Edit, con el ojo; View PDF, segundo." ancho={260}>
+            <Espacio alto={300}><Menu entidad="Lab order (Requested)" /></Espacio>
+          </Muestra>
+        </div>
+      </Bloque>
       <Bloque titulo="Blocks by label" nota="bloqueDe() decide el bloque por la etiqueta y esRoja() el rojo. Leído del código: si cambia la regla, cambia esta tabla.">
         <Tabla encabezado={['Label', 'Expected', 'Block', 'Red']} minimo={480}>
           {FILAS_BLOQUES.map(([l, esperado]) => (

@@ -3,6 +3,20 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-26
+
+### View en vez de Edit cuando el registro ya no se puede modificar ([#413](https://github.com/JulianGerardi/red-dental-studio/pull/413))
+- **Qué cambia:** en Lab order, Prescription y Referral, fuera de *Pending*, el ⋮ empieza con **View** (ojo) en el lugar de *Edit*,
+  siempre habilitado; *View PDF* va segundo. Abre la misma ficha en sólo lectura, titulada *View …* (en Pending, *Edit …*), con
+  *Back* solo al pie. Igual en Pending task del Dashboard.
+- **Para el dev** (`dashboard/tareas.tsx`): acción `View`, `soloLectura(t)` y `tituloFicha(t, nuevo)`; `accionesDe` da `Edit` o `View`,
+  nunca los dos. `FormFooter` sin `onSave` no dibuja *Save*.
+- **Encabezado de la ficha** (`EncabezadoFicha`): en celular el título va en su fila; en iPad vertical es más compacto, y el campo de
+  fecha mide 150 px en tablet (con 144 se cortaba el año).
+- **Storybook al día:** story *Edit or View by state* en *Lab order, Prescription and Referral*; *RowActionsMenu*, *Form layout* e
+  *Interaction states*.
+- **A definir:** si los consentimientos pedidos también pasan a *View*. Regla y tabla por estado en `figma/README.md` (2026-12-26).
+
 ## 2026-12-22
 
 ### Lab order, Prescription y Referral: Procedures y el PDF en el ⋮ (CON-2215, CON-2976) ([#411](https://github.com/JulianGerardi/red-dental-studio/pull/411))

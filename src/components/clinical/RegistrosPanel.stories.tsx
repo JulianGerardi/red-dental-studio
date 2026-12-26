@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Bloque, ConRotulo, Lienzo, Muestras, SpecsMedidas, TablaPartes } from '@/design-system/kit'
+import { Bloque, ConRotulo, Lienzo, Muestra, Muestras, SpecsMedidas, Tabla, TablaPartes } from '@/design-system/kit'
+import { RowActionsMenu } from '@/components/ui/row-actions-menu'
+import { ItemsTarea, accionesDe, etiquetaDe, tituloFicha } from '@/components/dashboard/tareas'
 import { EnSede } from '@/design-system/sede'
 import { LABORATORIOS } from '@/data/laboratorios'
 import { RegistrosPanel } from './RegistrosPanel'
@@ -29,7 +31,9 @@ const meta = {
         component: [
           'Las pestañas **Lab order**, **Prescription** y **Referral** de Clinical Mode comparten todo: el panel (`RegistrosPanel`, tabla estándar con *Filter* —Status y Provider— y *New*), la ficha (`FichaClinica`: título con quién y cuándo, el PDF y el ⋮) y la máquina de estados de Pending Task (`MAQUINA` en `dashboard/tareas`).',
           '',
-          '**Estados:** Lab order Pending → Requested → Delivered / Delayed / Rejected / Cancelled; Prescription Pending → Active → Expired / Cancelled; Referral Pending → Requested → Completed / Rejected / Cancelled. Sólo *Pending* se edita: fuera de Pending, *View* (sólo lectura) y *Edit* apagado con su motivo. *Delete* en el ⋮. A la ficha se entra sólo desde el ⋮ (sin clic en la fila). Ninguna pide encuentro abierto.',
+          '**Estados:** Lab order Pending → Requested → Delivered / Delayed / Rejected / Cancelled; Prescription Pending → Active → Expired / Cancelled; Referral Pending → Requested → Completed / Rejected / Cancelled. Sólo *Pending* se edita. *Delete* en el ⋮. A la ficha se entra sólo desde el ⋮ (sin clic en la fila). Ninguna pide encuentro abierto.',
+          '',
+          '**Edit o View (2026-12-26):** en *Pending*, el ⋮ empieza con *Edit* (lápiz) y la ficha se titula *Edit lab order*, con *Cancel* y *Save*. En todo estado posterior, *View* (ojo) ocupa ese lugar, siempre habilitado: abre la misma ficha con los campos apagados, titulada *View lab order*, y al pie queda sólo *Back*. *View PDF* va segundo. Se ve en *Edit or View by state*.',
           '',
           '**Documento:** cada registro abre su plantilla de `src/pdfs` completada con lo cargado; mientras no existe, el botón *PDF* se ve apagado con el motivo en un tooltip.',
           '',
@@ -61,7 +65,55 @@ export const Playground: Story = {
 const nada = () => {}
 const de = (kind: TipoRegistro, estado: string) => registrosDe(kind).find((r) => r.state === estado) ?? registrosDe(kind)[0]!
 
-/* Las tres fichas: nueva, Pending (editable) y fuera de Pending (sólo lectura). */
+/* Los estados de cada máquina, en orden; el menú y el título salen del código (`accionesDe`, `tituloFicha`). */
+const ESTADOS: [TipoRegistro, string[]][] = [
+  ['Lab orders', ['Pending', 'Requested', 'Delayed', 'Delivered', 'Rejected', 'Canceled']],
+  ['Prescriptions', ['Pending', 'Active', 'Expired', 'Canceled']],
+  ['Referrals', ['Pending', 'Requested', 'Completed', 'Rejected', 'Canceled']],
+]
+
+export const EditOrView: Story = {
+  name: 'Edit or View by state',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Lienzo className="max-w-[1180px]">
+      <Bloque titulo="The ⋮ before and after Pending" nota="View ocupa el lugar de Edit, con el ojo en vez del lápiz. Nunca van los dos juntos.">
+        <div className="flex flex-wrap items-start gap-8">
+          {(['Pending', 'Requested', 'Delivered'] as const).map((estado) => (
+            <Muestra key={estado} titulo={estado} nota={estado === 'Pending' ? 'Se puede modificar: Edit.' : estado === 'Requested' ? 'Ya se pidió: View y los pasos que siguen.' : 'Estado final: View y el documento.'} ancho={260}>
+              <div className="flex justify-end pr-2" style={{ height: 300 }}>
+                <RowActionsMenu label={`lab order ${estado}`} abierto><ItemsTarea task={de('Lab orders', estado)} onAccion={nada} pdf /></RowActionsMenu>
+              </div>
+            </Muestra>
+          ))}
+        </div>
+      </Bloque>
+      <Bloque titulo="Every state" nota="Leído del código. View PDF se suma en segundo lugar cuando el registro ya tiene documento.">
+        <Tabla encabezado={['Record', 'State', 'Title', '⋮', 'Footer']} minimo={820}>
+          {ESTADOS.map(([kind, estados]) => (
+            <Fragment key={kind}>
+              {estados.map((state) => {
+                const t = { ...de(kind, state), state }
+                const acciones = accionesDe(t).map(etiquetaDe)
+                return (
+                  <tr key={state}>
+                    <td className="font-semibold">{kind}</td>
+                    <td>{state}</td>
+                    <td>{tituloFicha(t)}</td>
+                    <td>{acciones.join(' · ')}</td>
+                    <td>{acciones[0] === 'Edit' ? 'Cancel · Save' : 'Back'}</td>
+                  </tr>
+                )
+              })}
+            </Fragment>
+          ))}
+        </Tabla>
+      </Bloque>
+    </Lienzo>
+  ),
+}
+
+/* Las tres fichas: nueva, Pending (Edit) y fuera de Pending (View, sólo lectura). */
 export const LabOrderDetails: Story = {
   name: 'Lab order detail',
   parameters: { controls: { disable: true } },
@@ -69,7 +121,7 @@ export const LabOrderDetails: Story = {
     <Lienzo className="max-w-[1180px]">
       <Bloque titulo="New lab order" nota="Ordering provider y Order date se completan solos (CON-2215). Teeth & surface arranca en Permanent con la arcada a la vista."><LabOrderDetail registro={nuevoRegistro('Lab orders')} nuevo onVolver={nada} onAccion={nada} /></Bloque>
       <Bloque titulo="Pending: editable"><LabOrderDetail registro={de('Lab orders', 'Pending')} onVolver={nada} onAccion={nada} /></Bloque>
-      <Bloque titulo="Delivered: read only" nota="El aviso dice por qué no se edita (CON-2218)."><LabOrderDetail registro={de('Lab orders', 'Delivered')} onVolver={nada} onAccion={nada} /></Bloque>
+      <Bloque titulo="Delivered: View lab order" nota="Sólo lectura: el aviso dice por qué no se edita (CON-2218) y al pie queda sólo Back."><LabOrderDetail registro={de('Lab orders', 'Delivered')} onVolver={nada} onAccion={nada} /></Bloque>
     </Lienzo>
   ),
 }
@@ -81,7 +133,7 @@ export const PrescriptionDetails: Story = {
     <Lienzo className="max-w-[1180px]">
       <Bloque titulo="New prescription"><PrescriptionDetail registro={nuevoRegistro('Prescriptions')} nuevo onVolver={nada} onAccion={nada} /></Bloque>
       <Bloque titulo="Pending: editable"><PrescriptionDetail registro={de('Prescriptions', 'Pending')} onVolver={nada} onAccion={nada} /></Bloque>
-      <Bloque titulo="Active: read only" nota="El documento se habilita en Active, Expired y Canceled (CON-2354)."><PrescriptionDetail registro={de('Prescriptions', 'Active')} onVolver={nada} onAccion={nada} /></Bloque>
+      <Bloque titulo="Active: View prescription" nota="Sólo lectura, sin Save. El documento se habilita en Active, Expired y Canceled (CON-2354)."><PrescriptionDetail registro={de('Prescriptions', 'Active')} onVolver={nada} onAccion={nada} /></Bloque>
     </Lienzo>
   ),
 }
@@ -93,7 +145,7 @@ export const ReferralDetails: Story = {
     <Lienzo className="max-w-[1180px]">
       <Bloque titulo="New referral"><ReferralDetail registro={nuevoRegistro('Referrals')} nuevo onVolver={nada} onAccion={nada} /></Bloque>
       <Bloque titulo="Pending: editable"><ReferralDetail registro={de('Referrals', 'Pending')} onVolver={nada} onAccion={nada} /></Bloque>
-      <Bloque titulo="Requested: read only" nota="Requested suma Complete y Reject en el ⋮ (CON-2323)."><ReferralDetail registro={de('Referrals', 'Requested')} onVolver={nada} onAccion={nada} /></Bloque>
+      <Bloque titulo="Requested: View referral" nota="Sólo lectura, sin Save. Requested suma Complete y Reject en el ⋮ (CON-2323)."><ReferralDetail registro={de('Referrals', 'Requested')} onVolver={nada} onAccion={nada} /></Bloque>
     </Lienzo>
   ),
 }
@@ -127,8 +179,9 @@ export const Parts: Story = {
         <Bloque titulo="Parts">
           <TablaPartes partes={[
             ['Panel', 'Tabla estándar con Filter (Status, Provider), New y el ⋮ por fila. El pie de todas las tablas.', 'RegistrosPanel'],
-            ['Título de la ficha', 'Volver, título con el estado, quién y cuándo, el PDF y el ⋮.', 'EncabezadoFicha · BotonDocumento'],
+            ['Título de la ficha', 'Volver, New / Edit / View y la entidad con su estado, quién y cuándo, el PDF y el ⋮.', 'EncabezadoFicha · tituloFicha · BotonDocumento'],
             ['Avisos', 'Por qué no se edita (fuera de Pending o sin permiso de update / create) y los campos que faltan al guardar.', 'AvisosFicha'],
+            ['Pie', 'Cancel y Save; en View, sólo Back.', 'FormFooter'],
             ['Procedimiento', 'Caso o Independent, diente y superficie; uno debajo del otro, cada uno con su tacho.', 'ProcedimientoResumen · ProcedimientosVinculados'],
             ['Teeth & surface', 'Las arcadas de red.dev y la rueda de superficies del diente elegido (Lab order).', 'ArcadaAnatomica · RuedaSuperficies'],
             ['Attachments', 'Soltar o elegir PDF, JPG o PNG hasta 10MB; cada archivo con su ✕.', 'Adjuntos'],

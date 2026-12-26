@@ -23,7 +23,7 @@ const meta = {
         component: [
           '**Waiting room** del Dashboard, alineada con Appointments: las visitas agrupadas por etapa (*Checked in*, *On hold*, *Ready to check out*) con el rótulo de cada una y su contador (`· n`), los minutos de espera en una pill y *Check out* en la última etapa. Vacía de verdad o vaciada por el filtro, con su `EmptyState` (CON-4178).',
           '',
-          '**El ⋮ de una tarea** (`MenuTarea` / `ItemsTarea`): *Edit* primero (fuera de Pending abre la ficha de sólo lectura) y las acciones de su estado en los bloques de toda botonera (README, 2026-12-01), iguales en el Dashboard, el Patient Dashboard y Clinical Mode; funciona siempre, sin encuentro abierto. Un estado final no tiene menú. **Sin permiso de update** en la Location (CON-4218, CON-4131), las acciones del estado quedan grises con el motivo del backend y *Edit* sigue, porque abre la ficha de sólo lectura: ver *Task menu · without permission* y *Patterns / Permissions*.',
+          '**El ⋮ de una tarea** (`MenuTarea` / `ItemsTarea`): *Edit* primero o, en Lab order, Prescription y Referral fuera de Pending, *View* (la ficha de sólo lectura) y las acciones de su estado en los bloques de toda botonera (README, 2026-12-01), iguales en el Dashboard, el Patient Dashboard y Clinical Mode; funciona siempre, sin encuentro abierto. Un estado final no tiene menú. **Sin permiso de update** en la Location (CON-4218, CON-4131), las acciones del estado quedan grises con el motivo del backend y *Edit* sigue, porque abre la ficha de sólo lectura: ver *Task menu · without permission* y *Patterns / Permissions*.',
           '',
           '**Cancel** y **No-show** de un turno (CON-1827, CON-1828): Cancel pide el motivo; No show sólo en Booked y no libera el lugar.',
           '',
@@ -59,7 +59,7 @@ export const Parts: Story = {
           ['Rótulo de etapa', 'Checked in · 3: el nombre y el contador azul.', 'ListGroup · Globo'],
           ['Fila', 'Hora, paciente (abre la ficha rápida), provider y sala; la espera en una pill.', 'DashboardRows'],
           ['Check out', 'Sólo en Ready to check out.', 'Button success'],
-          ['⋮ de tarea', 'Edit │ las acciones del estado │ Reject · Cancel en rojo │ Delete.', 'MenuTarea · ItemsTarea'],
+          ['⋮ de tarea', 'Edit o View │ las acciones del estado │ Reject · Cancel en rojo │ Delete.', 'MenuTarea · ItemsTarea'],
         ]} />
       </Bloque>
       <Bloque titulo="Task menu">

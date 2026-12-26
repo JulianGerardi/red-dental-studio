@@ -82,7 +82,7 @@ export const Parts: Story = {
           <tr><td className="font-semibold">Provider · Patient</td><td>El Avatar y el nombre, sin link.</td><td>como <code>PersonCell</code></td></tr>
           <tr><td className="font-semibold">Status</td><td>La pill del estado.</td><td><code>Pill</code></td></tr>
           <tr><td className="font-semibold">Expiration date</td><td>En rojo y semibold si vence pronto (<code>urgente</code>).</td><td>—</td></tr>
-          <tr><td className="font-semibold">Row menu</td><td>La botonera de Lab order (README, 2026-12-01): Edit │ Request, Delivered, Delayed │ Reject, Cancel (rojos) │ Delete, según el estado. Cada una pide confirmar.</td><td><code>RowActionsMenu</code></td></tr>
+          <tr><td className="font-semibold">Row menu</td><td>La botonera de Lab order (README, 2026-12-01 y 2026-12-26): Edit en Pending o View después, con View PDF segundo │ Request, Delivered, Delayed │ Reject, Cancel (rojos) │ Delete, según el estado. Cada una pide confirmar.</td><td><code>RowActionsMenu</code></td></tr>
           <tr><td className="font-semibold">Footer</td><td>"Showing X to Y of N active prescriptions", Show 5 / 10 / 20 y las páginas.</td><td><code>DataTable</code></td></tr>
         </Tabla>
       </Bloque>
@@ -142,7 +142,7 @@ export const States: Story = {
           <tr><td className="font-semibold">Default</td><td>Las 9 órdenes del frame, sin filtro.</td><td>Playground</td></tr>
           <tr><td className="font-semibold">Filter open</td><td>Los seis estados con cantidad y color, en el orden del pedido.</td><td>Filter Open</td></tr>
           <tr><td className="font-semibold">Filtered</td><td>Filter azul con la cuenta; el pie cuenta sólo las filtradas ("Showing 1 to 2 of 2 results").</td><td>Filtered</td></tr>
-          <tr><td className="font-semibold">Row menu</td><td>Edit y las acciones del estado; Cancel en rojo mientras la orden sigue abierta.</td><td>Row Menu</td></tr>
+          <tr><td className="font-semibold">Row menu</td><td>Edit (en Pending) o View (después) y las acciones del estado; Cancel en rojo mientras la orden sigue abierta.</td><td>Row Menu</td></tr>
           <tr><td className="font-semibold">Canceled</td><td>Confirmado, la orden pasa a Canceled.</td><td>Canceled</td></tr>
           <tr><td className="font-semibold">Empty</td><td>El paciente no tiene órdenes: "No lab orders yet".</td><td>Empty</td></tr>
           <tr><td className="font-semibold">Phone</td><td>La barra baja en filas; la tabla scrollea adentro de su caja.</td><td>Phone</td></tr>

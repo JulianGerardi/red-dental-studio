@@ -35,13 +35,13 @@ test('El botón pide la orden y pasa a Delivered; el borrador no está en el Das
   await expect(pestana(screen, 'tasks', /^Later \(3\)/)).toBeVisible()
 })
 
-test('Edit abre el detalle de la orden; una ya pedida, en sólo lectura', async ({ app, screen }) => {
+test('View abre una orden ya pedida, en sólo lectura y sin Save', async ({ app, screen }) => {
   await app.open('/')
   await pestana(screen, 'tasks', /^Due this week/).tap()
   await screen.getByRole('button', 'Actions for Lab order for James Foster').tap()
-  await screen.getByRole('menuitem', 'Edit').tap()
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByText('Read-only mode')).toBeVisible()
-  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+  await expect(screen.getByRole('button', 'Save')).toHaveCount(0)
   await screen.getByRole('button', 'Back').tap()
   await expect(screen.getByRole('button', /New lab order/)).toBeVisible()
 })
@@ -109,15 +109,15 @@ test('Sign abre la Clinical Note; se firma con el login y Back to History va a P
 })
 
 /* Referral (video de red.dev de Julián, 2026-11-25; CON-2322, CON-2323, CON-2394). Ver clinical-mode.md. */
-test('Edit abre el detalle de la Referral; una ya pedida, en sólo lectura', async ({ app, screen }) => {
+test('View abre una Referral ya pedida, en sólo lectura y sin Save', async ({ app, screen }) => {
   await app.open('/')
   await pestana(screen, 'tasks', /^Later/).tap()
   /* Sophia Collins todavía no llegó: su derivación (Requested) se ve en sólo lectura. */
   await screen.getByRole('button', 'Actions for Referral for Sophia Collins').tap()
-  await screen.getByRole('menuitem', 'Edit').tap()
-  await expect(screen.getByRole('heading', 'Referral')).toBeVisible()
+  await screen.getByRole('menuitem', 'View').tap()
+  await expect(screen.getByRole('heading', 'View referral')).toBeVisible()
   await expect(screen.getByText('Read-only mode')).toBeVisible()
-  await expect(screen.getByRole('button', 'Save')).toBeDisabled()
+  await expect(screen.getByRole('button', 'Save')).toHaveCount(0)
   await expect(screen.getByRole('button', 'New provider')).toBeDisabled()
 })
 
