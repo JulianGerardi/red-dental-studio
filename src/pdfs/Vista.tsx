@@ -145,7 +145,7 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
   const filas: [string, React.ReactNode][] = [
     ['Generated', pdf.cuando],
     ['Signed by', pdf.firma],
-    ['Jira', <span key="jira" className="flex flex-wrap gap-x-2">{pdf.jira.map((k) => <a key={k} href={JIRA + k} target="_blank" rel="noreferrer" className="text-dash-blue hover:underline">{k}</a>)}</span>],
+    ['Jira', <span key="jira" className="flex flex-wrap gap-x-2">{[pdf.historia, ...pdf.jira].map((k) => <a key={k} href={JIRA + k} target="_blank" rel="noreferrer" className="text-dash-blue hover:underline">{k}</a>)}</span>],
   ]
   const chip = (v: string) => <li key={v} className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-ink-soft">{v}</li>
   return (

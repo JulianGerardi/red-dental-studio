@@ -29,6 +29,8 @@ export interface Pdf {
   completado?: string[]
   /** Qué cambió en la plantilla, lo último primero: [fecha ISO, qué]. Lo lee el backend en pdfs.json. Ver pdfs.md. */
   cambios: [string, string][]
+  /** Historia de este documento (épica CON-4327) y las historias de la app que lo generan. */
+  historia: string
   jira: string[]
   /** Las plantillas de Abril (2026-12-21) vienen como HTML y se usan tal cual; `hoja` queda para las que no pasó. */
   html?: string
@@ -110,6 +112,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: acepta ? 'CON-4335' : 'CON-4336',
     jira: acepta ? ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'] : ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
     html: acepta ? treatmentAcceptance : treatmentRefusal,
     ejemplo: {
@@ -150,6 +153,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4328',
     jira: ['CON-2975', 'CON-3081', 'CON-3605', 'CON-3668', 'CON-2727', 'CON-2728', 'CON-2730', 'CON-2731', 'CON-2816', 'CON-2617', 'CON-1619', 'CON-2055', 'CON-2191', 'CON-2615', 'CON-2614', 'CON-2616', 'CON-2620', 'CON-2621', 'CON-2937', 'CON-2641', 'CON-2643', 'CON-4115'],
     html: clinicalNote,
     /* El ejemplo es la nota más completa de red.dev que pasó Julián (2026-11-28), con el paciente de la ficha. */
@@ -242,6 +246,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4329',
     jira: ['CON-1122', 'CON-1418', 'CON-1428', 'CON-4115'],
     hoja: {
       tipo: 'Periodontal exam',
@@ -294,6 +299,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4330',
     jira: ['CON-1649', 'CON-1657', 'CON-1658', 'CON-4115'],
     hoja: {
       tipo: 'Radiographic exam',
@@ -336,6 +342,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4331',
     jira: ['CON-2215', 'CON-2220', 'CON-2584', 'CON-2643', 'CON-4115'],
     html: labOrder,
     ejemplo: {
@@ -368,6 +375,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4332',
     jira: ['CON-2230', 'CON-2287', 'CON-3034', 'CON-2212', 'CON-2354', 'CON-4115'],
     html: prescription,
     ejemplo: {
@@ -394,6 +402,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4333',
     jira: ['CON-2322', 'CON-3033', 'CON-3128', 'CON-2616', 'CON-2321', 'CON-2323', 'CON-4115'],
     html: referral,
     ejemplo: {
@@ -420,6 +429,7 @@ export const PDFS: Pdf[] = [
     cambios: [
       ['2026-12-21', 'New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures'],
     ],
+    historia: 'CON-4334',
     jira: ['CON-1634', 'CON-2036', 'CON-1598', 'CON-2204', 'CON-3710', 'CON-4115'],
     html: treatmentProposal,
     ejemplo: {
@@ -443,6 +453,7 @@ export const PDFS: Pdf[] = [
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
     ],
+    historia: 'CON-4337',
     jira: ['CON-195', 'CON-4119', 'CON-4115'],
     html: procedureConsent,
     ejemplo: {

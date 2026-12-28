@@ -11,6 +11,12 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-28 · Cada documento lleva a su historia (CON-4327)
+
+- La fila *Jira* de la página empieza con la historia propia del documento (`historia`, CON-4328 a CON-4337), seguida de las
+  de la app. Es lo mismo que hace la página de emails, donde cada mail muestra la suya.
+- En `pdfs.json` va en `story`, igual que en `emails.json`; `jira` sigue siendo sólo la lista de historias de la app.
+
 ## 2026-12-28 · Prescription y Referral no llevan firma (CON-4327, CON-4332, CON-4333)
 
 - *Signed by* de la página y `signed_by` de `pdfs.json` decían que las firmaban el prescriptor y el provider que deriva. Las

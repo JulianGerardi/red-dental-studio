@@ -732,6 +732,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4328",
     "jira": [
       "CON-2975",
       "CON-3081",
@@ -902,6 +903,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4329",
     "jira": [
       "CON-1122",
       "CON-1418",
@@ -1007,6 +1009,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4330",
     "jira": [
       "CON-1649",
       "CON-1657",
@@ -1140,6 +1143,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4331",
     "jira": [
       "CON-2215",
       "CON-2220",
@@ -1265,6 +1269,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4332",
     "jira": [
       "CON-2230",
       "CON-2287",
@@ -1417,6 +1422,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4333",
     "jira": [
       "CON-2322",
       "CON-3033",
@@ -1672,6 +1678,7 @@
         "what": "New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures"
       }
     ],
+    "story": "CON-4334",
     "jira": [
       "CON-1634",
       "CON-2036",
@@ -1794,6 +1801,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4337",
     "jira": [
       "CON-195",
       "CON-4119",
@@ -2079,6 +2087,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4335",
     "jira": [
       "CON-2923",
       "CON-2715",
@@ -2325,6 +2334,7 @@
         "what": "First version"
       }
     ],
+    "story": "CON-4336",
     "jira": [
       "CON-2923",
       "CON-2716",
