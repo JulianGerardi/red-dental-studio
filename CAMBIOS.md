@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-28
 
-### PDFs: Prescription y Referral no llevan firma (CON-4327, CON-4332, CON-4333)
+### PDFs: Prescription y Referral no llevan firma (CON-4327, CON-4332, CON-4333) ([#416](https://github.com/JulianGerardi/red-dental-studio/pull/416))
 - **Qué cambia:** en la página de PDFs, *Signed by* dice *Not signed* en Prescription y Referral. Antes nombraba a un firmante que las
   plantillas no tienen.
 - **Para el dev:** es sólo `signed_by` de esos dos en `pdfs.json`; las plantillas, las variables y los PDF de ejemplo no cambian.
