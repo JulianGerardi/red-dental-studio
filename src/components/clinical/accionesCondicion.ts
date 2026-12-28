@@ -1,10 +1,10 @@
-import { Activity, CheckCheck, CircleCheck, CircleOff, Pencil, RotateCcw, Send, ShieldX, Trash2, UserRoundX, type LucideIcon } from 'lucide-react'
+import { Activity, CheckCheck, CircleCheck, CircleOff, CircleX, Pencil, RotateCcw, Send, ShieldX, Trash2, UserRoundX, type LucideIcon } from 'lucide-react'
 import type { EstadoProblema } from '@/data/clinical-mode'
 
-/* El ⋮ de una condición, igual en la Problem List y en el examen (README, "botoneras por entidad y estado", 2026-12-01). */
+/* El ⋮ de un finding, igual en la Problem List y en el examen (README, "botoneras"; Discard, clinical-mode.md 2026-12-28). */
 export type AccionCondicion =
   | 'edit' | 'reactivate' | 'monitor' | 'refer' | 'clinic-declined'
-  | 'treated' | 'externally-treated' | 'no-treatment' | 'patient-declined' | 'delete'
+  | 'treated' | 'externally-treated' | 'no-treatment' | 'patient-declined' | 'discard' | 'delete'
 
 export const ACCION_CONDICION: Record<AccionCondicion, { label: string; icono: LucideIcon; a?: EstadoProblema }> = {
   edit: { label: 'Edit', icono: Pencil },
@@ -16,6 +16,7 @@ export const ACCION_CONDICION: Record<AccionCondicion, { label: string; icono: L
   'externally-treated': { label: 'Treated externally', icono: CheckCheck, a: 'Externally treated' },
   'no-treatment': { label: 'No treatment needed', icono: CircleOff, a: 'No treatment needed' },
   'patient-declined': { label: 'Patient declined', icono: UserRoundX, a: 'Patient declined' },
+  discard: { label: 'Discard', icono: CircleX, a: 'Discarded' },
   delete: { label: 'Delete', icono: Trash2 },
 }
 
@@ -37,6 +38,7 @@ export function accionesCondicion(e: string, conCompletado = true): { accion: Ac
     ...si(activo, 'externally-treated'),
     ...si(activo, 'no-treatment'),
     ...si(activo, 'patient-declined'),
-    ...si(!['In treatment', 'Treated', 'Externally treated'].includes(e), 'delete'),
+    ...si(['Active', 'In treatment', 'Monitoring'].includes(e), 'discard'),
+    ...si(!['In treatment', 'Treated', 'Externally treated', 'Discarded'].includes(e), 'delete'),
   ]
 }

@@ -113,8 +113,8 @@ export default function Patients() {
           </div>
 
           <div className="mt-4">
-            {/* El nombre navega al dashboard del paciente; el kebab abre Edit. */}
-            <PatientsTable rows={rows} onRowAction={editar} />
+            {/* El nombre y Overview van al dashboard del paciente (patients.md, 2026-12-28). */}
+            <PatientsTable rows={rows} onEdit={editar} onDeactivate={desactivar} />
           </div>
         </div>
 

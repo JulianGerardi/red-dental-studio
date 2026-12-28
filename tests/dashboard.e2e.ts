@@ -66,19 +66,31 @@ test('Rooms: Now y Next en la sala cerrada y No bookings sin turnos', async ({ a
   await expect(salas.getByText('Unavailable')).toHaveCount(0)
 })
 
-/* Pestañas por urgencia y el tipo en Filter, junto al provider (Julián, 2026-12-22; antes tabs por tipo). Caja de alto fijo
-   que scrollea adentro, sin "Show N more" (dashboard.md, 2026-12-03). */
-test('Pending task: pestañas por urgencia y Filter por tipo', async ({ app, screen }) => {
+/* Pestañas por tipo y chips de tiempo que se tocan y se destocan; sin Prescription, sin borradores y sin Pending documents
+   (CON-4321, CON-4323; dashboard.md, 2026-12-28). */
+test('Pending tasks: pestañas por tipo y filtro de tiempo', async ({ app, screen }) => {
   await app.open('/')
-  const tabs = screen.getByRole('tablist', 'Pending tasks by due date')
-  await expect(tabs.getByRole('tab', /^Overdue \(2\)/)).toHaveAttribute('aria-selected', 'true')
-  await expect(screen.getByText('Overdue 4 days')).toBeVisible()
-  await expect(screen.getByText('Complete this task')).toHaveCount(0)
+  await expect(screen.getByRole('heading', 'Pending documents')).toHaveCount(0)
+  const tabs = screen.getByRole('tablist', 'Pending tasks by type')
+  await expect(tabs.getByRole('tab')).toHaveCount(3)
+  await expect(tabs.getByRole('tab', /^Clinical note \(3\)/)).toHaveAttribute('aria-selected', 'true')
 
-  await screen.getByRole('button', /^Filter pending tasks/).tap()
-  await screen.getByRole('menuitemradio', /^Prescriptions/).tap()
-  await expect(tabs.getByRole('tab', /^Overdue \(1\)/)).toBeVisible()
-  await expect(tabs.getByRole('tab', /^Due this week \(1\)/)).toBeVisible()
+  await tabs.getByRole('tab', /^Lab order \(2\)/).tap()
+  const rangos = screen.getByRole('group', 'Filter pending tasks by time')
+  await rangos.getByRole('button', /^Overdue/).tap()
+  await expect(rangos.getByRole('button', /^Overdue/)).toHaveAttribute('aria-pressed', 'true')
+  await expect(screen.getByText('Overdue 4 days')).toBeVisible()
+  await expect(screen.getByRole('button', 'Actions for Lab order for James Foster')).toHaveCount(0)
+  await rangos.getByRole('button', /^Later/).tap()
+  await expect(screen.getByText('There are no pending tasks.')).toBeVisible()
+  await rangos.getByRole('button', /^Later/).tap()
+  await expect(screen.getByRole('button', 'Actions for Lab order for James Foster')).toBeVisible()
+
+  /* Al cambiar de pestaña el rango se restablece y cambia: la Referral cuenta desde que se creó. */
+  await rangos.getByRole('button', /^Overdue/).tap()
+  await tabs.getByRole('tab', /^Referral \(2\)/).tap()
+  await expect(rangos.getByText('Pending since')).toBeVisible()
+  await expect(rangos.getByRole('button', /^Over 7 days/)).toHaveAttribute('aria-pressed', 'false')
   await expect(screen.getByRole('button', /^Show \d+ more pending/)).toHaveCount(0)
 })
 
@@ -162,7 +174,8 @@ test('Waiting room: el menú y Edit appointment según la etapa', async ({ app, 
 
   await screen.getByRole('button', 'Actions for Henry Richardson').first().tap()
   await expect(screen.getByRole('menuitem', /^Cancel$/)).toHaveCount(0)
-  await expect(screen.getByRole('menuitem', 'Check out')).toBeVisible()
+  /* On hold no se puede cerrar la visita (CON-1682). */
+  await expect(screen.getByRole('menuitem', 'Check out')).toHaveAttribute('aria-disabled', 'true')
   await screen.getByRole('menuitem', 'Edit appointment').tap()
   await expect(screen.getByText('This visit is on hold')).toBeVisible()
   await expect(screen.getByRole('tab', 'Schedule')).toHaveAttribute('aria-selected', 'true')

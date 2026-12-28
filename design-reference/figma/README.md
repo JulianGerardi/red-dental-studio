@@ -1314,9 +1314,9 @@ mañana (abajo, tachada).
 
 | Bloque | Qué contiene | Estilo |
 |---|---|---|
-| 1. Acceso | *Edit*, o *View* si el registro ya no se puede modificar (siempre primero y habilitado; ver 2026-12-26, abajo), *View PDF*, *Duplicate*, *Enable/Disable clinical practitioner*, *Compare fees*, *Manage licenses*, *View history* | Normal |
+| 1. Acceso | *Overview* del paciente, *Edit*, o *View* si el registro ya no se puede modificar (siempre primero y habilitado; ver 2026-12-26, abajo), *View PDF*, *Duplicate*, *Enable/Disable clinical practitioner*, *Compare fees*, *Manage licenses*, *View history* | Normal |
 | 2. Avanzar | Pasos del flujo en su orden y resultados reversibles: *Start*, *Complete*, *Refer*, *Request*, *Check in*, *Check out*, *Present*, *Accept*, *Activate*, *Deactivate*, *Suspend*, *Reactivate*, *Archive*, *Unarchive*, *Delivered*, *Delayed* | Normal |
-| 2b. (sólo Condition) | Los resultados que cierran la condición: *Treated*, *Treated externally*, *No treatment needed*, *Patient declined* | Normal, tras su línea |
+| 2b. (sólo Finding) | Los resultados que cierran la condición: *Treated*, *Treated externally*, *No treatment needed*, *Patient declined* | Normal, tras su línea |
 | 3. Cerrar | Estado terminal negativo: *Discard*, *Discontinue*, *Expire*, *Reject*, *No-show*, *Terminate*, *Cancel* (siempre último) | Rojo |
 | 4. Borrar | *Remove from visit*, *Remove from case* (normal: desvincula) y *Delete* (rojo, último) | — |
 
@@ -1337,20 +1337,19 @@ Por entidad (lo que cambió en la app):
   pierde los encabezados General / Phase / Procedure (es una sola entidad).
 - **Treatment / Case:** sale *Generate consent* (la guía: los consentimientos son automáticos). *Expire* ya no aparece
   en Planning ni Pending. Encabezados *Case* y *Treatment* sólo si las dos secciones tienen acciones.
-- **Condition** (Problem list y examen, una sola definición en `clinical/accionesCondicion.ts`): *Edit │ Reactivate ·
-  Monitor · Refer · Clinic declined │ Treated · Treated externally · No treatment needed · Patient declined │ Delete*.
-  Salen *Start treatment* (In treatment lo pone el sistema), *Discard*, *Rollback* (ahora *Reactivate*) y *View* del
-  examen. Ninguno rojo salvo Delete.
+- **Finding** (Problem list y examen, una sola definición en `clinical/accionesCondicion.ts`): *Edit │ Reactivate ·
+  Monitor · Refer · Clinic declined │ Treated · Treated externally · No treatment needed · Patient declined │ Discard │ Delete*
+  (*Discard* volvió el 2026-12-28). Salen *Start treatment* (In treatment lo pone el sistema), *Rollback* (ahora *Reactivate*) y
+  *View* del examen.
 - **Appointment** (Dashboard): *Edit appointment · Edit patient │ Check in │ No-show · Cancel* en Booked; en la Waiting
-  Room *Edit appointment · Edit patient │ Check out* (o *Cancel* en Checked in, CON-1670). Sale *View* de la card de
+  Room *Edit appointment · Edit patient │ Check out* (o *Cancel* en Checked in, CON-1670; en On hold, *Check out* gris, 2026-12-28). Sale *View* de la card de
   Patients. Settings › Hours: *Mark as no-show* → *No-show*.
 - **Employee:** *Edit · Disable/Enable clinical practitioner │ Suspend o Reactivate │ Terminate │ Delete*; sale el
   *Disable* genérico. Suspend / Reactivate / Terminate siguen sin estado de cuenta detrás (aviso).
 - **Lab order / Referral / Prescription:** *Edit* en Pending y *View* después (desde el 2026-12-26; antes, *Edit* siempre); *Deliver/Delay* → *Delivered/Delayed*; sin *Expire* en Prescription.
 - **Fee schedule:** suma *Edit*; *Archive* deja de ser rojo; *Restore* → *Unarchive*.
-- **Role, Insurance plan, listas de Settings:** *Deactivate* vuelve a normal. Rol de sistema: *View* → *Edit*.
-- **Account:** *Suspend* normal. **Patients:** sale *View* (el nombre ya lleva a la ficha); *Recent patients* dice
-  *Edit patient*. **Treatment panel, notas clínicas:** *View* → *Edit*.
+- **Role, Insurance plan, listas de Settings:** *Deactivate* vuelve a normal. Rol de sistema: *View* (desde el 2026-12-28).
+- **Account:** *Suspend* normal. **Patients:** *Overview · Edit patient │ Deactivate patient* en la tabla y en *Recent patients* (2026-12-28). **Treatment panel, notas clínicas:** *View* → *Edit*.
 
 ### View en vez de Edit cuando ya no se puede modificar (2026-12-26)
 
@@ -1391,8 +1390,22 @@ estado, con la app; la referencia viva queda en Storybook, *Patterns / Action me
   3. Appointment Fulfilled, Canceled o No-show: la guía deja *Edit*; la app no (CON-3249).
   4. Appointment Proposed: la guía dice *Book* y *Move to waiting list*; la app, *Booked* y *Waiting list*, como red.dev.
   5. Appointment en Check-in: la guía pone *Start* en el ⋮; en la app es el botón *Start encounter*.
-- **Guía y app contra Jira:** las dos dan *Check out* en On hold; CON-1670 lo permite sólo con el encuentro Completed o Fulfilled.
-- **La app suma** *View PDF*, *Compare fees* (Julián, 2026-10-09) y *Deactivate patient* (red.dev), que la guía no tiene.
+- **La app suma** *View PDF*, *Compare fees* (Julián, 2026-10-09), que la guía no tiene.
+
+### Correcciones de Abril a la guía (2026-12-28)
+
+Mensajes de Teams del 2026-12-28 sobre *Patterns / Action menus*. Lo que cambió, en la app y en la página:
+
+| Entidad | Cambio | Detalle |
+|---|---|---|
+| Finding | Se llama sólo *Finding*; suma *Discard* y el estado Discarded | `clinical-mode.md` |
+| Rol del sistema | *View* en vez de *Edit* | `roles.md` |
+| Patient | *Overview · Edit patient │ Deactivate patient* también en la tabla | `patients.md` |
+| Appointment On hold | *Check out* en gris, con el motivo (CON-1682) | `dashboard.md` |
+| Pending tasks y documents | Rehechas con CON-4321 y CON-4323; sin permiso, la acción no se muestra | `dashboard.md`, `patient-dashboard.md` |
+
+De los puntos a definir del 2026-12-26, sus mensajes no tocan los cinco de arriba: la app sigue igual. Los consentimientos en Requested
+siguen con *Edit*.
 
 ### ~~Regla: menú ⋮ en cuatro grupos (2026-12-01)~~
 

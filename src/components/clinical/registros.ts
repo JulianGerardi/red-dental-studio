@@ -14,7 +14,7 @@ import type { SuperficieLab } from './dental/RuedaSuperficies'
 
 /* Los registros de Clinical Mode que comparten flujo: Lab order, Prescription y Referral. Cada uno es una tarea
    (`PendingTask`: estado, provider, fechas, documento) más su contenido, y vive fuera de React como las tareas: lo que se
-   crea, edita o cambia de estado en la ficha se ve en la tabla, en Pending Task y en el PDF. El estado lo manda
+   crea, edita o cambia de estado en la ficha se ve en la tabla, en Pending tasks y en el PDF. El estado lo manda
    `dashboard/tareas` (la máquina de estados y las preguntas). Ver design-reference/figma/modulos/clinical-mode.md
    (2026-11-27). */
 
@@ -90,10 +90,10 @@ const NOTAS = [
   'Generalized pocketing of 5 to 6 mm after scaling and root planing. Please evaluate for periodontal surgery.',
 ]
 
-/* Uno, varios o ninguno: la fila de Pending task muestra dos y "+N" (dashboard.md, 2026-12-22). */
+/* Uno, varios o ninguno: la fila de Pending tasks muestra dos y "+N" (dashboard.md, 2026-12-22). */
 const PROCEDIMIENTOS_LAB_EJEMPLO = [PROCEDIMIENTOS_ORDEN, ['pr13', 'pr15', 'pr14'], [], ['pr14', 'pr15']]
 
-/* El contenido de una tarea de Pending Task que todavía no se abrió, fijo por id: el mismo que arma su PDF. */
+/* El contenido de una tarea de Pending tasks que todavía no se abrió, fijo por id: el mismo que arma su PDF. */
 function contenidoDe(t: PendingTask): Pick<Registro, 'lab' | 'receta' | 'derivacion'> {
   const n = hash(t.id ?? t.person)
   if (t.kind === 'Lab orders') {
@@ -105,7 +105,7 @@ function contenidoDe(t: PendingTask): Pick<Registro, 'lab' | 'receta' | 'derivac
   }
   if (t.kind === 'Prescriptions') return { receta: RECETAS[n % RECETAS.length]! }
   const i = n % PROVEEDORES_DERIVACION.length
-  return { derivacion: { proveedor: PROVEEDORES_DERIVACION[i]!.nombre, nota: NOTAS[i % NOTAS.length]!, procedimientos: n % 4 === 0 ? ['pr12', 'u1', 'u2', 'u3'] : ['pr12'], asap: false, obligatoria: false, adjuntos: i === 0 ? [{ nombre: 'periapical-19.jpg', bytes: 8806 }] : [] } }
+  return { derivacion: { proveedor: PROVEEDORES_DERIVACION[i]!.nombre, nota: NOTAS[i % NOTAS.length]!, procedimientos: n % 4 === 0 ? ['pr12', 'u1', 'u2', 'u3'] : ['pr12'], asap: n % 3 === 0, obligatoria: false, adjuntos: i === 0 ? [{ nombre: 'periapical-19.jpg', bytes: 8806 }] : [] } }
 }
 
 const PACIENTE = { person: 'John Smith', initials: 'JS', patientId: 'john-smith' }
@@ -198,25 +198,24 @@ export const registrosDe = (kind: TipoRegistro): Registro[] =>
 
 export const registroDe = (id: string | undefined) => TIPOS_REGISTRO.flatMap(registrosDe).find((r) => r.id === id)
 
-/** Los creados con New para un paciente: entran a su Pending Task (Patient Dashboard) mientras sigan pendientes. */
+/** Los creados con New para un paciente: entran a su Pending tasks (Patient Dashboard) mientras sigan pendientes. */
 export const creadosDe = (patientId: string): Registro[] => registros.filter((r) => r.id.startsWith('nuevo-') && r.patientId === patientId)
 
 /** Los procedimientos vinculados a una orden o una derivación, para la columna Procedures de la tabla. */
 export const procedimientosDeRegistro = (r: Registro): ProcedimientoFicha[] =>
   r.lab ? procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB) : r.derivacion ? procedimientosDe(r.derivacion.procedimientos, PROCEDIMIENTOS_REFERRAL) : []
 
-/** Lo que la fila de Pending task muestra de un registro: su contenido, abierto o no todavía (dashboard.md, 2026-12-22). */
+/** Lo que la fila de Pending tasks muestra de un registro: su contenido, abierto o no todavía (dashboard.md, 2026-12-28). */
 export function resumenDe(t: PendingTask): { con?: string; especialidad?: string; asap?: boolean; controlada?: boolean; chips: string[] } {
   const r = registros.find((x) => x.id === t.id) ?? contenidoDe(t)
   const chips = (ids: string[], catalogo: ProcedimientoFicha[]) => procedimientosDe(ids, catalogo).map((p) => `${p.codigo} - ${p.nombre}`)
   if (r.lab) return { con: r.lab.laboratorio, asap: r.lab.asap, chips: chips(r.lab.procedimientos, PROCEDIMIENTOS_LAB) }
   if (r.receta) {
-    const [primera, ...resto] = r.receta.medicaciones
-    return { con: primera && nombreMedicacion(primera), controlada: r.receta.medicaciones.some((m) => m.controlada), chips: resto.map(nombreMedicacion) }
+    return { controlada: r.receta.medicaciones.some((m) => m.controlada), chips: r.receta.medicaciones.map(nombreMedicacion) }
   }
   if (!r.derivacion) return { chips: [] }
-  const { proveedor, procedimientos } = r.derivacion
-  return { con: proveedor, especialidad: proveedoresDerivacion().find((p) => p.nombre === proveedor)?.especialidad, chips: chips(procedimientos, PROCEDIMIENTOS_REFERRAL) }
+  const { proveedor, asap, procedimientos } = r.derivacion
+  return { con: proveedor, asap, especialidad: proveedoresDerivacion().find((p) => p.nombre === proveedor)?.especialidad, chips: chips(procedimientos, PROCEDIMIENTOS_REFERRAL) }
 }
 
 /** Crea o reemplaza un registro (New y Save de la ficha). */
@@ -225,7 +224,7 @@ export function guardarRegistro(r: Registro) {
   avisarTareas()
 }
 
-/** La tarea de Pending Task que se abrió con Edit entra a su tabla, con su contenido, si todavía no estaba. */
+/** La tarea de Pending tasks que se abrió con Edit entra a su tabla, con su contenido, si todavía no estaba. */
 export function asegurarRegistro(t: PendingTask | undefined) {
   if (!t?.id || !TIPOS_REGISTRO.includes(t.kind as TipoRegistro) || registros.some((r) => r.id === t.id)) return
   registros = [{ ...t, id: t.id, kind: t.kind as TipoRegistro, updated: t.register, ...contenidoDe(t) }, ...registros]

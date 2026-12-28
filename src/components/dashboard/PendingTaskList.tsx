@@ -1,11 +1,13 @@
+import { Inbox, TriangleAlert } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { ShowMore } from '@/components/ui/show-more'
+import { useSede } from '@/lib/permisos'
 import { TaskRow } from './DashboardRows'
 import { accionPrincipal, etiquetaDe, type AccionUI } from './tareas'
 import type { PendingTask } from './PendingTaskCard'
 
-/* Las filas de Pending task y de Pending documents: una sola caja con divisores finos y scroll adentro (ui/show-more), en el
-   orden en que llegan. Sin rótulos de grupo: la pestaña ya dice la urgencia (Julián, 2026-12-22).
-   Ver design-reference/figma/modulos/dashboard.md. */
+/* Las filas de Pending tasks y de Pending documents: una sola caja con divisores finos y scroll adentro (ui/show-more), en
+   el orden en que llegan. Ver design-reference/figma/modulos/dashboard.md (2026-12-28). */
 export function PendingTaskList({ tasks, limit, llenarAlto, cargarAlScroll, onAccion, hoy, conPaciente, label = 'pending tasks' }: {
   tasks: PendingTask[]; limit?: number; llenarAlto?: boolean; cargarAlScroll?: boolean
   onAccion?: (t: PendingTask, a: AccionUI) => void
@@ -14,9 +16,10 @@ export function PendingTaskList({ tasks, limit, llenarAlto, cargarAlScroll, onAc
   conPaciente?: boolean
   label?: string
 }) {
+  const { sede } = useSede()
   if (tasks.length === 0) return null
-  /* Los botones de la lista miden todos lo del más ancho (dashboard.md, 2026-12-22). */
-  const botones = [...new Set(tasks.map(accionPrincipal))].filter((a) => a !== undefined).map(etiquetaDe)
+  /* Los botones de la lista miden todos lo del más ancho, y la fila que no tiene guarda ese lugar (CON-4321). */
+  const botones = [...new Set(tasks.map((t) => accionPrincipal(sede, t)))].filter((a) => a !== undefined).map(etiquetaDe)
   return (
     <ShowMore total={tasks.length} limit={limit ?? tasks.length} llenarAlto={llenarAlto} filas=":scope > ul > li" cargarAlScroll={cargarAlScroll} label={label}>
       {(n) => (
@@ -26,4 +29,11 @@ export function PendingTaskList({ tasks, limit, llenarAlto, cargarAlScroll, onAc
       )}
     </ShowMore>
   )
+}
+
+/** Lo que se ve sin filas: nada pendiente o, con `onReintentar`, la carga que falló (textos de CON-4321 y CON-4323). */
+export function SinPendientes({ que, onReintentar }: { que: 'tasks' | 'documents'; onReintentar?: () => void }) {
+  return onReintentar
+    ? <EmptyState icon={TriangleAlert} title={`Unable to load the pending ${que}.`} accion={{ label: 'Try again', onClick: onReintentar }} className="py-8" />
+    : <EmptyState icon={Inbox} title={`There are no pending ${que}.`} className="py-8" />
 }

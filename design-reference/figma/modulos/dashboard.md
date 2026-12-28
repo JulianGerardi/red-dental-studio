@@ -1591,3 +1591,45 @@ también usa dos (rojo enmarcado en Pending Tasks, gris en la tabla): se unifica
 **Corrección de Abril (2026-12-22):** el punto rojo vuelve, pero sólo donde falta una firma: los consentimientos de Pending
 documents y la Clinical note ya Fulfilled. Lab order, Referral y Prescription no lo llevan porque su documento no pide una
 acción. Sale del mismo dato que la línea "Missing: … signature" (`filaPendiente` › `faltaFirma`).
+
+## Pending tasks: una pestaña por tipo y filtro de tiempo (2026-12-28)
+
+CON-4323, CON-1682. Correcciones de Abril (Teams, 2026-12-28) con su maqueta `pending_documents_y_tasks.html`; de la maqueta se toma el
+funcionamiento, no la estética. Pending documents (CON-4321) comparte la fila y está en `patient-dashboard.md` (2026-12-28).
+
+**Reemplaza del 2026-12-22**
+
+| Antes | Ahora |
+|---|---|
+| Pestañas Overdue / Due this week / Later y `Filter` por tipo y provider | Una pestaña por tipo, con su cuenta, y el tiempo en chips |
+| Pending documents también en el Dashboard | Sólo en la ficha del paciente |
+| "Sin huecos": sin botón o sin documento, la fila se corría | El lugar del documento y el del botón quedan reservados: la columna no baila |
+| Con una sola acción no hay ⋮ | ⋮ en todas, menos en Clinical note |
+| Prescription en el Dashboard | Sólo en la ficha |
+| La nota vencida se mostraba Fulfilled siempre | Sólo Completed pasa sola a Fulfilled, a las 48 h; Discharged espera |
+
+**Reglas** (`filaPendiente.ts`, `usePendientes`, `TaskRow`)
+
+- Pestañas: Clinical note, Lab order, Prescription y Referral; en el Dashboard, sin Prescription ni borradores (Pending). Abre la primera
+  que tiene algo.
+- Chips de tiempo, ninguno elegido al abrir; el elegido se saca tocándolo otra vez y se borra al cambiar de pestaña. Lab order y Prescription:
+  *Overdue*, *Due this week*, *Later*. Clinical note y Referral no vencen: *Pending since* con *Up to 2 days*, *3–7 days*, *Over 7 days*.
+- Orden: las ASAP primero, después lo que vence antes; lo que no vence, lo más antiguo primero.
+- Rojo si venció, vence hoy o en 3 días o menos. Lo que no tiene fecha límite nunca va en rojo.
+- Chips de procedimientos o medicaciones: dos y "+N", que abre *Procedures · N* o *Medications · N*. En Prescription el título es
+  *Prescription* y todas las medicaciones van en chips.
+- **Sin permiso, la acción no se muestra** (`accionesPermitidas`): sin ninguna queda *View*. Es sólo para estas dos listas; el resto de la
+  app sigue en gris con el motivo.
+- El documento dice *View document* y, si falta una firma, *View document · Signature missing* con el punto rojo.
+- Vacío: *There are no pending tasks.* Error: título y *Try again* (`SinPendientes`).
+
+**Check out con el encuentro On hold** (CON-1682): en gris, con *Check out is not available while the encounter is on hold.* Con el encuentro
+Completed o Discharged, habilitado.
+
+**Decisiones**
+
+- El contador en cero no se escribe en los chips (regla de la app).
+- *There is no open encounter for the selected patient.* no se aplica: sigue la decisión del 2026-11-27.
+
+**A confirmar con Abril:** la tabla de visibilidad de CON-4321 lista un consentimiento *Accepted* con la firma del profesional pendiente, y
+los criterios 3 y 9 dicen que mientras falte una firma sigue en Requested. Se siguieron los criterios.

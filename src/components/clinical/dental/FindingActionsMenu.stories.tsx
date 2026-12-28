@@ -44,9 +44,9 @@ const meta = {
         component: [
           'El ⋮ de cada finding, en el panel de **Findings** de los exámenes (`ExamLayout`). Es el mismo menú de una condición en la Problem List: los dos salen de `accionesCondicion` (`clinical/accionesCondicion.ts`) y se dibujan con `RowActionsItems` (Components / Overlays / RowActionsMenu).',
           '',
-          '**Botonera de Condition** (README, *botoneras por entidad y estado*, 2026-12-01): *Edit* │ *Reactivate* · *Monitor* · *Refer* · *Clinic declined* │ *Treated* · *Treated externally* · *No treatment needed* · *Patient declined* │ *Delete*. Los resultados que cierran la condición van en su propio bloque; ninguno en rojo salvo *Delete*. Sin *View*, *Start treatment* (In treatment lo pone el sistema), *Discard* ni "Mark as".',
+          '**Botonera de Finding** (README, *botoneras por entidad y estado*, 2026-12-01): *Edit* │ *Reactivate* · *Monitor* · *Refer* · *Clinic declined* │ *Treated* · *Treated externally* · *No treatment needed* · *Patient declined* · *Discard* │ *Delete*. Los resultados que cierran la condición van en su propio bloque; en rojo, *Discard* y *Delete*. Sin *View*, *Start treatment* (In treatment lo pone el sistema) ni "Mark as".',
           '',
-          '**Por estado:** las acciones sólo en una condición abierta (Active, In treatment, Monitoring, Referred, Clinic declined), sin la que lleva al estado en que ya está. *Reactivate* en Monitoring, Patient declined y No treatment needed. *Delete* en todos menos In treatment, Treated y Externally treated. *Treated* queda gris con tooltip si no hay un procedimiento vinculado Completed.',
+          '**Por estado:** las acciones sólo en una condición abierta (Active, In treatment, Monitoring, Referred, Clinic declined), sin la que lleva al estado en que ya está. *Reactivate* en Monitoring, Patient declined y No treatment needed. *Discard* en Active, In treatment y Monitoring; en Discarded queda sólo *Edit*. *Delete* en todos menos In treatment, Treated, Externally treated y Discarded. *Treated* queda gris con tooltip si no hay un procedimiento vinculado Completed.',
           '',
           '**Probalo:** en *Playground* cambiá el estado, si tiene un procedimiento Completed y si hay encuentro desde *Controls*, y abrí el menú.',
         ].join('\n'),

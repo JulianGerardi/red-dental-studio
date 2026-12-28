@@ -18,7 +18,6 @@ import { ResumenTablero, TableroSalas } from '@/components/dashboard/TableroSala
 import { useMedia } from '@/lib/media'
 import { AppointmentRow } from '@/components/dashboard/DashboardRows'
 import { usePendientes } from '@/components/dashboard/usePendientes'
-import { TIPOS_DOCUMENTO } from '@/data/pendingDocuments'
 import { useAccionesTarea, useTareasVivas } from '@/components/dashboard/tareas'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { setEstadoEncuentro } from '@/lib/encuentro'
@@ -26,7 +25,7 @@ import { WaitingRoomList } from '@/components/dashboard/WaitingRoomList'
 import { ListGroup } from '@/components/ui/list-group'
 import { Tabs } from '@/components/ui/tabs'
 import {
-  DIAS, DIA_CARGADO, DIA_DE_CARGA, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS, claveFecha, claveTurno, esBorrador, fechaDesdeClave,
+  DIAS, DIA_CARGADO, DIA_DE_CARGA, DIA_VACIO, ETAPAS_ESPERA, HOY_DEMO, TASK_KINDS_DASHBOARD, claveFecha, claveTurno, esBorrador, fechaDesdeClave,
   horaDelDia, pendientesDeLlegar, puedeNoShow, reprogramar, type DiaDashboard, type EnEspera, type EtapaEspera, type Origen,
 } from '@/components/dashboard/dashboard-data'
 import {
@@ -97,7 +96,7 @@ const conDia = (dias: Record<string, DiaDashboard>, carga: keyof typeof DIA_DE_C
   carga ? { ...dias, [claveFecha(HOY_DEMO)]: carga === 'busy' ? DIA_CARGADO : DIA_DE_CARGA[carga] } : dias
 
 /* Cuántas filas se ven en cada panel antes de scrollear (ver ui/show-more): los de la comparativa del 2026-11-19. */
-const TOPE = { turnos: 6, espera: 6, tareas: 5, documentos: 4, salas: 6 }
+const TOPE = { turnos: 6, espera: 6, tareas: 5, salas: 6 }
 
 /* Qué deja editar Edit appointment desde la Waiting Room, según la etapa (dashboard.md, 2026-11-19). Lo bloqueado se ve
    en sólo lectura. */
@@ -277,14 +276,14 @@ export default function Dashboard() {
     { label: 'No-show', icon: UserX, onSelect: () => setCerrando({ tipo: 'noshow', turno: a }), motivo: puedeNoShow(a, date) ? undefined : 'Available once the appointment time has passed.' },
     { label: 'Cancel', icon: CalendarX, onSelect: () => setCerrando({ tipo: 'cancel', turno: a }) },
   ]
-  /* En la Waiting Room: Cancel sólo en Checked in, con el encounter Planned (CON-1670); Check out desde que el encuentro
-     arrancó (On hold, Ready to check out). */
+  /* En la Waiting Room: Cancel sólo en Checked in, con el encounter Planned (CON-1670); Check out con el encounter Completed
+     o Discharged, y gris con su motivo mientras está On hold (CON-1682; dashboard.md, 2026-12-28). */
   const accionesEspera = (p: EnEspera): AccionMenu[] => [
     { label: 'Edit appointment', icon: Pencil, onSelect: () => editar(p, { clave: claveFecha(date), panel: 'waiting', index: dia.waiting.indexOf(p) }, p.etapa) },
     editarPaciente(p),
     ...(p.etapa === 'Checked in'
       ? [{ label: 'Cancel', icon: CalendarX, onSelect: () => setCerrando({ tipo: 'cancel', turno: p }) }]
-      : [{ label: 'Check out', icon: LogOut, onSelect: () => { accionTurno({ ...p, accion: 'Check out' }); hacerCheckOut(p) } }]),
+      : [{ label: 'Check out', icon: LogOut, motivo: p.etapa === 'On hold' ? 'Check out is not available while the encounter is on hold.' : undefined, onSelect: () => { accionTurno({ ...p, accion: 'Check out' }); hacerCheckOut(p) } }]),
   ]
 
   /* Lo que dice la ficha rápida de la visita: el estado del encounter (una cita Booked todavía no tiene) y Start
@@ -346,9 +345,9 @@ export default function Dashboard() {
         : dia.waiting.some((w) => w.name === t.person) ? 'sinEmpezar' as const : 'sinEncuentro' as const
   /* Clinical Mode lee el encuentro compartido: antes de abrir la tarea se deja el de ese paciente. */
   const accionesTarea = useAccionesTarea({ alAbrir: (t) => setEstadoEncuentro(encuentroDe(t)) })
-  const comunes = { hoy: date, clave: `${claveFecha(date)}-${carga}`, enDashboard: true, onAccion: accionesTarea.hacer }
-  const tareas = usePendientes({ ...comunes, items: todasLasTareas, tipos: TASK_KINDS, que: 'tasks', limit: TOPE.tareas, vacio: 'There are no tasks waiting on this day.' })
-  const documentos = usePendientes({ ...comunes, items: useTareasVivas(dia.documents), tipos: TIPOS_DOCUMENTO, que: 'documents', limit: TOPE.documentos, vacio: 'There are no consents waiting for a signature.' })
+  const tareas = usePendientes({
+    items: todasLasTareas, tipos: TASK_KINDS_DASHBOARD, hoy: date, clave: `${claveFecha(date)}-${carga}`, enDashboard: true, limit: TOPE.tareas, onAccion: accionesTarea.hacer,
+  })
   const enEspera = dia.waiting.filter((w) => etapas.length === 0 || etapas.includes(w.etapa))
   const salasVistas = dia.rooms.filter((r) => salasVer.length === 0 || salasVer.includes(r.name))
   const tableroArriba = useMedia('(max-width: 1279px)')
@@ -495,13 +494,9 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Pending Task va abajo, a todo el ancho: arriba queda la fila de tres (Julián, 2026-10-19). */}
-      {/* Caja de alto fijo con scroll adentro, como en la ficha: no salta al cambiar de pestaña (dashboard.md, 2026-12-03). Los
-          consentimientos, arriba (dashboard.md, 2026-12-22). */}
-      <Panel title="Pending documents" className="mt-4" controls={documentos.controles}>
-        <div className="flex h-[400px] min-h-0 flex-col sm:h-[280px]">{documentos.cuerpo}</div>
-      </Panel>
-      <Panel title="Pending task" className="mt-4" controls={tareas.controles}>
+      {/* Pending tasks va abajo, a todo el ancho: arriba queda la fila de tres (Julián, 2026-10-19). Caja de alto fijo con scroll
+          adentro: no salta al cambiar de pestaña. Pending documents, sólo en la ficha (CON-4321; dashboard.md, 2026-12-28). */}
+      <Panel title="Pending tasks" className="mt-4" controls={tareas.controles}>
         <div className="flex h-[400px] min-h-0 flex-col">{tareas.cuerpo}</div>
         {accionesTarea.dialogo}
       </Panel>

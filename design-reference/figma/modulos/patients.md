@@ -741,3 +741,14 @@ barra le quedaban 536 a 1024 y 692 a 1180: Status quedaba fuera de vista, detrá
 - **Pendiente, no tocado:** el mismo corte en otras tablas. A 1024–1280 desbordan Insurance, Claims y el Ledger del
   paciente, Billing, Billing › Claims y Employees: `hideOnTablet` mira el ancho de la pantalla (< 1024) y no el de la
   tabla. Propuesta: que `ui/data-table` oculte las secundarias cuando la tabla no entra en su caja.
+
+## El ⋮ del paciente: Overview, Edit patient y Deactivate patient (2026-12-28)
+
+Sin historia de Jira: corrección de Abril (Teams, 2026-12-28), con captura. Reemplaza la tercera vuelta del 2026-12-02 y resuelve lo que
+había quedado a validar (*Deactivate* también desde la tabla).
+
+- **Tabla y Recent patients, el mismo menú** (`accionesPaciente`): *Overview* · *Edit patient* │ *Deactivate patient*, que sólo sale en un
+  paciente Active. *Overview* abre la ficha, con el ícono que tiene en el menú del paciente.
+- *Deactivate patient* desactiva al momento y el aviso trae *Undo*, como ya hacía en Recent patients.
+- **Color normal:** en la captura de Abril está en rojo; en la guía, *Deactivate* no lo lleva (el rojo es para cerrar y borrar).
+- Today appointments no cambia: su fila es una cita.

@@ -146,7 +146,7 @@ const EN_LA_APP: { nombre: string; uso: string; ancho: number; nodo: ReactNode }
   { nombre: 'StatCard', uso: 'A metric with what it counts (Ledger, Billing).', ancho: 260, nodo: <StatCard label="Patient balance" value="$10,998.00" info="What the patient owes." /> },
   { nombre: 'AppointmentCard', uso: 'One appointment in Today appointments (Patients). The Dashboard uses rows (DashboardRows).', ancho: 360, nodo: <Appointment /> },
   { nombre: 'OperatoryCard', uso: 'One room and who is in it.', ancho: 300, nodo: <OperatoryCard room={{ name: 'Operatory 2', status: 'Available', patientsToday: 4, provider: 'Daniel Anderson' }} /> },
-  { nombre: 'TaskRow', uso: 'A pending task in Pending Task (Dashboard and Patient Dashboard), in its inner card.', ancho: 420, nodo: <div className={TARJETA_INTERNA}><TaskRow task={tarea} /></div> },
+  { nombre: 'TaskRow', uso: 'A pending task in Pending tasks (Dashboard and Patient Dashboard), in its inner card.', ancho: 420, nodo: <div className={TARJETA_INTERNA}><TaskRow task={tarea} /></div> },
   { nombre: 'PatientCard', uso: 'A patient in Recent patients (Patients). Its page: Modules / Patients / Recent patients.', ancho: 340, nodo: <PatientCard row={SEMILLA[0]!} onEdit={() => {}} /> },
   { nombre: 'PatientAppointmentCard', uso: 'One appointment in the Patient Dashboard. Same card as the appointment requests in Scheduling (TarjetaTurno): bar and pill in the status color.', ancho: 280, nodo: <PatientAppointment /> },
 ]
@@ -250,7 +250,7 @@ export const Specs: Story = {
           <tr><td className="font-semibold">Before</td><td>Each pop up had its own shadow: 0 8px 24–28px or 0 12px 32px, black at 12% to 22%</td></tr>
         </Tabla>
       </Bloque>
-      <Bloque titulo="Card inside a panel" nota="La misma superficie para todas las cards que van adentro de un panel (InnerCard): Appointments, Waiting Room, Rooms y Pending Task del Dashboard, los turnos y las tareas del Patient Dashboard y las cards chicas de Patients. Antes cada una tenía su sombra y la del Dashboard (0 4px 2px) se veía dura.">
+      <Bloque titulo="Card inside a panel" nota="La misma superficie para todas las cards que van adentro de un panel (InnerCard): Appointments, Waiting Room, Rooms y Pending tasks del Dashboard, los turnos y las tareas del Patient Dashboard y las cards chicas de Patients. Antes cada una tenía su sombra y la del Dashboard (0 4px 2px) se veía dura.">
         <div className="flex flex-wrap gap-4 rounded-lg bg-surface-subtle p-5">
           <InnerCard className="flex h-20 w-48 items-center justify-center text-[12px] text-ink-muted">InnerCard</InnerCard>
           <InnerCard className="flex h-20 w-48 items-center justify-center text-[12px] text-ink-muted">InnerCard</InnerCard>

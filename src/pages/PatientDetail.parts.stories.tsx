@@ -19,7 +19,7 @@ const meta = {
       decisionsFrom: 'pages/PatientDetail.tsx',
       description: {
         component: [
-          'El Overview del paciente (`@/pages/PatientDetail`): los cuatro bloques clínicos arriba y, abajo, **dos columnas**. A la izquierda **Pending Task** y debajo **Pending documents**; a la derecha **Appointments**, una columna de 280px del alto de las dos. Desde 1024px; antes, todo en una columna en ese orden.',
+          'El Overview del paciente (`@/pages/PatientDetail`): los cuatro bloques clínicos arriba y, abajo, **dos columnas**. A la izquierda **Pending documents** y debajo **Pending tasks**; a la derecha **Appointments**, una columna de 280px del alto de las dos. Desde 1024px; antes, todo en una columna en ese orden.',
           '',
           '**Cuántos se ven:** 3 tareas y 4 documentos siempre. Turnos: 7 en la columna (entran a la par de la izquierda) y 3 cuando va apilado. Más allá, "Show N more" (`ui/show-more`). La pantalla completa, con el menú y el header, está en *Screens*.',
           '',
@@ -56,9 +56,9 @@ export const Playground: Story = {
 const PARTES: [string, string, string][] = [
   ['Patient menu', 'Avatar, Start Encounter, Clinical Mode, las seis secciones y los datos General y Contact.', 'PatientSidePanel'],
   ['Clinical cards', 'Allergies, Medical Conditions, Medication y Past Surgery and Hospitalization, de a dos, con el ícono del bloque en el cuadrado celeste (Foundations / Icons). Cada una abre su listado flotante.', 'Card · CAJA_ICONO · ClinicalPopover'],
-  ['Pending task', 'Abajo de Pending documents, con el mismo diseño: lo que hay que hacer por este paciente, agrupado por tipo y en filas. Se ven 3.', 'Card · PendingTaskList'],
-  ['Pending documents', 'Debajo de Pending Task: los documentos a resolver por urgencia, con quién actúa y la acción. Se ven 4. En una columna angosta el vencimiento y el botón bajan a otro renglón.', 'Card · PendingDocuments'],
-  ['Appointments', 'Columna derecha de 280px, del alto de Pending Task + Pending documents. Se ven 7 en la columna y 3 apilado.', 'Card · ShowMore · PatientAppointmentCard'],
+  ['Pending tasks', 'Abajo de Pending documents, con la misma fila: lo que hay que hacer por este paciente, una pestaña por tipo y un filtro de tiempo.', 'Card · usePendientes'],
+  ['Pending documents', 'Arriba de Pending tasks: los consentimientos que esperan una firma, con Filter por tipo. Se ven 4. En una columna angosta el vencimiento y el botón bajan a otro renglón.', 'Card · PendingDocuments'],
+  ['Appointments', 'Columna derecha de 280px, del alto de Pending tasks + Pending documents. Se ven 7 en la columna y 3 apilado.', 'Card · ShowMore · PatientAppointmentCard'],
 ]
 
 /* Mapa del layout desde 1024px: qué va en cada columna. */
@@ -75,8 +75,8 @@ function Mapa() {
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
           <div className="flex flex-col gap-3">
-            {caja('Pending task', 'h-24')}
             {caja('Pending documents', 'h-24')}
+            {caja('Pending tasks', 'h-24')}
           </div>
           {caja('Appointments · 280px')}
         </div>
@@ -132,7 +132,7 @@ export const States: Story = {
             </Muestra>
           </Fila>
         </Bloque>
-        <Bloque titulo="One column · under 1024px" nota="Pending Task, Pending documents y Appointments, en ese orden. Los turnos vuelven a 3 para no alargar la página.">
+        <Bloque titulo="One column · under 1024px" nota="Pending documents, Pending tasks y Appointments, en ese orden. Los turnos vuelven a 3 para no alargar la página.">
           <Ventana ancho={768} alto={2300} escala={0.3} />
         </Bloque>
         <Bloque titulo="Pending documents in a narrow column" nota="Con menos de ~520px (la columna a 1024px, el celular) el vencimiento y el botón bajan a un segundo renglón, alineados a la derecha.">
@@ -152,7 +152,7 @@ const SPECS: [string, string, string][] = [
   ['Columns', 'minmax(0, 1fr) · 280px, desde 1024px (lg)', 'lg:grid-cols-[minmax(0,1fr)_280px]'],
   ['Clinical card', 'Ícono en CAJA_ICONO de 32px (ícono de 16), padding 16 × 8: la card mide 48px', 'CAJA_ICONO size-8 · px-4 py-2'],
   ['Clinical card icon', 'Uno por bloque, el mismo que en los contadores de Clinical Mode', 'ICONO_CATEGORIA'],
-  ['Gap', '20px entre columnas y entre Pending Task y Pending documents', 'gap-5'],
+  ['Gap', '20px entre columnas y entre Pending tasks y Pending documents', 'gap-5'],
   ['Appointments height', 'Se estira al alto de la columna izquierda; si tiene más turnos, la izquierda queda más corta', 'align-items: stretch'],
   ['Visible tasks', String(TOPE.tareas), 'TOPE.tareas'],
   ['Visible documents', '4', 'PendingDocuments · TOPE'],

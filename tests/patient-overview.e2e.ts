@@ -1,12 +1,12 @@
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 
-/* Overview del paciente: Pending documents arriba de Pending task a la izquierda (2026-10-19; antes al revés) y
+/* Overview del paciente: Pending documents arriba de Pending tasks a la izquierda (2026-10-19; antes al revés) y
    Appointments en la columna de la derecha, con 7 turnos a la vista. Ver design-reference/figma/modulos/patient-dashboard.md. */
 
-test('Pending documents arriba de Pending task y Appointments a la derecha', async ({ app, screen }) => {
+test('Pending documents arriba de Pending tasks y Appointments a la derecha', async ({ app, screen }) => {
   await app.open('/patients/1')
-  const tareas = await screen.getByRole('heading', 'Pending task').boundingBox()
+  const tareas = await screen.getByRole('heading', 'Pending tasks').boundingBox()
   const docs = await screen.getByRole('heading', 'Pending documents').boundingBox()
   const turnos = await screen.getByRole('heading', 'Appointments').boundingBox()
   expect(tareas && docs && turnos).toBeTruthy()
@@ -20,35 +20,29 @@ test('Pending documents arriba de Pending task y Appointments a la derecha', asy
   await expect(screen.getByRole('button', /Show \d+ more/)).toHaveCount(0)
 })
 
-/* Pestañas por urgencia y el tipo en Filter (Julián, 2026-12-22; antes tabs por tipo); el resto carga al acercarse al final
-   del scroll, sin botón (patient-dashboard.md, 2026-10-28). El paciente no se repite en cada fila. */
-test('Pending task: pestañas por urgencia y Filter por tipo, sin el nombre del paciente', async ({ app, screen }) => {
+/* Una pestaña por tipo, en este orden, y el paciente no se repite en cada fila (CON-4323; patient-dashboard.md, 2026-12-28). */
+test('Pending tasks: una pestaña por tipo, sin el nombre del paciente', async ({ app, screen }) => {
   await app.open('/patients/1')
-  const tabs = screen.getByRole('tablist', 'Pending tasks by due date')
-  await expect(tabs.getByRole('tab', /^Overdue \(2\)/)).toHaveAttribute('aria-selected', 'true')
-  await tabs.getByRole('tab', /^Due this week \(4\)/).tap()
-  await expect(screen.getByText(/^Dr\. Elena Martinez · Ended /).first()).toBeVisible()
+  const tabs = screen.getByRole('tablist', 'Pending tasks by type')
+  await expect(tabs.getByRole('tab')).toHaveCount(4)
+  await expect(tabs.getByRole('tab', /^Clinical note \(3\)/)).toHaveAttribute('aria-selected', 'true')
+  await tabs.getByRole('tab', /^Prescription \(2\)/).tap()
+  await expect(screen.getByText(/^Dr\. Elena Martinez · Registered /).first()).toBeVisible()
   await expect(screen.getByText(/^John Smith · /)).toHaveCount(0)
-
-  await screen.getByRole('button', /^Filter pending tasks/).tap()
-  await screen.getByRole('menuitemradio', /^Referrals/).tap()
-  await expect(screen.getByText('No results match your filters')).toHaveCount(0)
-  await expect(screen.getByText('Nothing due this week')).toBeVisible()
-  await expect(tabs.getByRole('tab', /^Later \(2\)/)).toBeVisible()
 })
 
-/* Pending documents, con las mismas pestañas y fila: sólo consentimientos (Julián, 2026-12-22). La caja mide siempre lo
-   mismo, para no saltar al cambiar de pestaña. */
-test('Pending documents: consentimientos por urgencia y Filter por tipo', async ({ app, screen }) => {
+/* Sin pestañas: primero los que tienen fecha límite y Filter por tipo, que deja un chip con su ✕ (CON-4321). */
+test('Pending documents: orden por fecha y Filter por tipo con su chip', async ({ app, screen, browser }) => {
   await app.open('/patients/1')
-  const tabs = screen.getByRole('tablist', 'Pending documents by due date')
-  await expect(tabs.getByRole('tab', /^Overdue \(2\)/)).toHaveAttribute('aria-selected', 'true')
   await expect(screen.getByText(/^Consent – Treatment plan – Restorative Plan/)).toBeVisible()
+  const tiempos = () => browser.evaluate(() => [...document.querySelectorAll('li')].map((l) => /Consent –.*?((Overdue|Due in|Pending) \d+ days?)/.exec(l.textContent ?? '')?.[1]).filter(Boolean))
+  expect((await tiempos()).slice(0, 5)).toEqual(['Overdue 5 days', 'Overdue 1 day', 'Due in 2 days', 'Due in 14 days', 'Pending 8 days'])
 
-  await tabs.getByRole('tab', /^Later/).tap()
-  await expect(screen.getByText(/^Consent – Procedures – D2391/)).toBeVisible()
   await screen.getByRole('button', /^Filter pending documents/).tap()
-  await screen.getByRole('menuitemradio', /^Consent – Treatment plan/).tap()
-  await expect(screen.getByText(/^Consent – Procedures – D2391/)).toHaveCount(0)
-  await expect(screen.getByText(/^Consent – Treatment plan – Bridge Option/)).toBeVisible()
+  await expect(screen.getByRole('menuitemradio', /^All types\s*7$/)).toBeVisible()
+  await screen.getByRole('menuitemradio', /^Consent – Procedures\s*3$/).tap()
+  await expect(screen.getByText(/^Consent – Treatment plan – Restorative Plan/)).toHaveCount(0)
+  await screen.getByRole('menuitemradio', /^Consent – Procedures/).press('Escape')
+  await screen.getByRole('button', 'Remove the Consent – Procedures filter').tap()
+  await expect(screen.getByText(/^Consent – Treatment plan – Restorative Plan/)).toBeVisible()
 })
