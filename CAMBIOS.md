@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-28
 
-### Correcciones de Abril: Pending tasks, Pending documents y menús ⋮ (CON-4321, CON-4323, CON-1682, CON-1451, CON-4065)
+### Correcciones de Abril: Pending tasks, Pending documents y menús ⋮ (CON-4321, CON-4323, CON-1682, CON-1451, CON-4065) ([#415](https://github.com/JulianGerardi/red-dental-studio/pull/415))
 - **Pending tasks:** una pestaña por tipo y el tiempo en chips (*Overdue*, *Due this week*, *Later*; Clinical note y Referral, por días de
   espera). En el Dashboard no van Prescription ni borradores, y se fue el `Filter` por provider.
 - **Pending documents:** sólo en la ficha del paciente, sin pestañas y con `Filter` por tipo. Los dos consentimientos piden firma del paciente
