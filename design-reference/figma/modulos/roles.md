@@ -125,3 +125,8 @@ arriba). *Permissions* va a la izquierda, como el resto: con columnas iguales, e
 
 - El "· 1/6" de cada categoría de Permissions heredaba los 16 px del botón y quedaba más grande que el nombre (12 px).
   Los 12 px van en el botón, así el `Globo` toma la letra del texto que acompaña, como en el resto de la app.
+
+## Rol del sistema: View en vez de Edit (2026-12-28) · CON-4065
+
+Corrección de Abril (Teams, 2026-12-28): un rol del sistema no se puede modificar, así que su ⋮ dice *View* (ojo) · *Duplicate*. Abre la misma
+página, que ya era de sólo lectura. Es la regla de *View en vez de Edit* del `../README.md` (2026-12-26).

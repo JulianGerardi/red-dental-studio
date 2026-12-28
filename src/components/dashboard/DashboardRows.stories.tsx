@@ -31,7 +31,7 @@ const meta = {
         component: [
           'Las filas del Dashboard (`@/components/dashboard/DashboardRows`, 2026-10-12): **lo mismo que cada card del Figma, en menos alto**. El turno trae la hora, las iniciales, el nombre, *Check In*, provider y operatorio, los chips **TR** y **CC**, **Check In**, **Check Out** o **Cancel** (cada uno con su color: verde, azul y rojo, 2026-10-13; en el Dashboard, Appointments dice siempre Check In y Waiting Room siempre Check Out) y el kebab con *Edit appointment*; la tarea trae el tipo, *Requested*, el paciente, el documento, *Expired date*, *Register*, *Expiration date* y **Complete this Task**. No hay datos ni acciones nuevas.',
           '',
-          '**Dónde:** Appointments, Waiting Room y Pending Task del Dashboard, y Pending Task del Patient Dashboard, adentro de *List group*: cada fila en su card interna (línea fina y sombra suave, como las salas), con tope y "Show N more" con scroll.',
+          '**Dónde:** Appointments, Waiting Room y Pending tasks del Dashboard, y Pending tasks y Pending documents de la ficha, adentro de *List group*: cada fila en su card interna (línea fina y sombra suave, como las salas), con tope y "Show N more" con scroll.',
           '',
           '**Se adaptan al ancho de su lista**, no al de la pantalla (`@container`): en angosto, en renglones (lo que no entra baja a su propio renglón en vez de cortarse); en columnas, como una tabla, desde 896px de lista el turno y desde 1024px la tarea, que tiene más partes. Con Appointments y Waiting Room a la par, una fila de 1440 o de 1920 queda en renglones: así no se corta el provider (2026-10-13).',
           '',
@@ -85,16 +85,18 @@ export const Parts: Story = {
           <ChipsTurno />
         </div>
       </Bloque>
-      <Bloque titulo="Task row" nota="Con el diseño de Pending documents (2026-10-19): el ícono del tipo, el tipo con sus pills, quién y cuándo se registró, el vencimiento, el documento y el botón. Las mismas partes que PendingTaskCard. Se agrupa en PendingTaskList.">
+      <Bloque titulo="Task row" nota="La fila de Pending tasks y Pending documents (CON-4321, CON-4323). Lo que dice cada entidad sale de filaPendiente; las acciones, de su estado. Se listan con PendingTaskList.">
         <Caja ancho={400}><li><TaskRow task={TAREA} /></li></Caja>
         <Caja ancho={1100}><li><TaskRow task={TAREA} /></li></Caja>
         <TablaPartes partes={[
-          ['Icon', 'El ícono del tipo (nota clínica, laboratorio, receta, derivación) en el cuadrado celeste de 36px (CAJA_ICONO).', 'task.kind · CAJA_ICONO'],
-          ['Kind · Requested · Expired date', 'El tipo en 13px Semibold y dos pills al lado: el estado (azul) y Expired date (ámbar).', 'task.kind · task.state · Pill'],
-          ['Patient · Register', 'Una línea gris: el paciente y la fecha en que se registró.', 'task.person · task.register'],
-          ['Expiration date', 'A la derecha, la fecha en rojo y su rótulo debajo.', 'task.expiration'],
-          ['Document', 'El PDF en un Button secondary sm iconOnly con el punto rojo de la campana (Globo punto, #257); se fue el cuadrado rojo hecho a mano.', 'Button · Globo punto'],
-          ['Complete this task', 'El botón en sm: el mismo texto y el mismo aviso.', 'Button · completarTarea'],
+          ['Icon', 'El ícono del tipo en el cuadrado celeste de 36px.', 'task.kind · CAJA_ICONO'],
+          ['Title · state · notice', 'El título de la entidad, la pill de su estado y, si corresponde, ASAP o Controlled.', 'filaDe · Pill'],
+          ['Chips', 'Dos procedimientos o medicaciones; "+N" abre la lista completa. Los largos se cortan, con su tooltip.', 'Chip · ChipMas · Popover'],
+          ['Meta', 'El paciente (sólo en el Dashboard), el provider y la fecha de registro o la firma que falta.', 'filaDe'],
+          ['Time', 'Overdue o Due in N days y su fecha; sin fecha límite, Pending N days. Rojo si venció, vence hoy o en 3 días o menos.', 'filaDe'],
+          ['Document', 'Abre el documento. Punto rojo si falta una firma; sin documento, el lugar queda vacío.', 'ICONO_SUELTO · Globo punto'],
+          ['Action', 'El paso que sigue (Request, Delivered, Activate, Complete, Fulfill, Sign). Sin permiso no se muestra.', 'Button sm · accionPrincipal'],
+          ['⋮', 'Edit o View │ el paso │ Reject · Cancel │ Delete. En la Clinical note no va.', 'MenuTarea'],
         ]} />
       </Bloque>
     </Lienzo>

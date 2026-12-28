@@ -3,6 +3,23 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-28
+
+### Correcciones de Abril: Pending tasks, Pending documents y menús ⋮ (CON-4321, CON-4323, CON-1682, CON-1451, CON-4065) ([#415](https://github.com/JulianGerardi/red-dental-studio/pull/415))
+- **Pending tasks:** una pestaña por tipo y el tiempo en chips (*Overdue*, *Due this week*, *Later*; Clinical note y Referral, por días de
+  espera). En el Dashboard no van Prescription ni borradores, y se fue el `Filter` por provider.
+- **Pending documents:** sólo en la ficha del paciente, sin pestañas y con `Filter` por tipo. Los dos consentimientos piden firma del paciente
+  y del provider.
+- **En estas dos listas, sin permiso la acción no se muestra** (CON-4321). El resto de la app sigue en gris con el motivo.
+- **Menús ⋮:** *Discard* en Finding; *View* en los roles del sistema; *Overview*, *Edit patient* y *Deactivate patient* en la tabla de Patients;
+  *Check out* en gris con el encuentro On hold.
+- **Para el dev:** `accionesPermitidas(sede, t)` y `accionPrincipal(sede, t)` en `dashboard/tareas`; `rangosDe`, `rangoDe` y `porPrioridad` en
+  `filaPendiente` reemplazan a la urgencia; `usePendientes` es sólo de tareas; `SinPendientes` es el vacío y el error de las dos listas;
+  `accionesPaciente` en `PatientsTable` arma el ⋮ del paciente.
+- **Storybook al día:** *Action menus*, *Pending task list*, *PendingDocuments*, *DashboardRows* y *FindingActionsMenu*.
+- **A confirmar con Abril:** la firma del provider en los consentimientos de Procedures (red.dev y Treatment plan piden sólo la del
+  paciente) y el estado *Accepted* de CON-4321. En `patient-dashboard.md` y `dashboard.md` (2026-12-28).
+
 ## 2026-12-26
 
 ### La guía de botoneras en Storybook, y Remove sólo con el caso en Planning (CON-4052) ([#414](https://github.com/JulianGerardi/red-dental-studio/pull/414))

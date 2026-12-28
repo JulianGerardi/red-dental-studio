@@ -84,7 +84,7 @@ export const States: Story = {
             <ListGroup limit={5} label="appointments">{turnos(12)}</ListGroup>
           </Forzar>
         </Muestra>
-        <Muestra titulo="Task rows" nota="Pending Task del Dashboard y del Patient Dashboard.">
+        <Muestra titulo="Task rows" nota="Pending tasks del Dashboard y del Patient Dashboard.">
           <div className={cn(TARJETA_PANEL, 'p-4')}><ListGroup limit={3} label="pending tasks">{tareas(6)}</ListGroup></div>
         </Muestra>
         <Muestra titulo="With title, collapsed">

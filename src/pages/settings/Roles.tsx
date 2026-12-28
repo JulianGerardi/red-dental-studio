@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Copy, Pencil, Plus, Power, ShieldCheck, Trash2 } from 'lucide-react'
+import { Copy, Eye, Pencil, Plus, Power, ShieldCheck, Trash2 } from 'lucide-react'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
 import { SettingsSearch } from '@/components/settings/SettingsSearch'
 import { RoleCard } from '@/components/settings/RoleCard'
@@ -100,7 +100,7 @@ export function SettingsRoles() {
                 rol={r} to={rutaRol(r.id)}
                 acciones={r.sistema ? (
                   <RowActionsItems items={[
-                    { label: 'Edit', icon: Pencil, onSelect: () => navigate(rutaRol(r.id)) },
+                    { label: 'View', icon: Eye, onSelect: () => navigate(rutaRol(r.id)) },
                     { label: 'Duplicate', icon: Copy, onSelect: () => navigate(rutaDuplicar(r.id)) },
                   ]} />
                 ) : (

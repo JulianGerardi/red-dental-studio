@@ -22,6 +22,7 @@ export const ACTIONS: Record<Exclude<FindingAction, 'edit'>, ActionCopy> = {
   'externally-treated': { label: 'Treated externally', title: 'Treated externally', question: 'Are you sure this condition was treated outside the clinic?', verb: 'mark this condition as treated elsewhere', status: 'Externally treated' },
   'no-treatment': { label: 'No treatment needed', title: 'No treatment needed', question: 'Are you sure this condition needs no treatment?', verb: 'close this condition without treatment', status: 'No treatment needed' },
   'patient-declined': { label: 'Patient declined', title: 'Patient declined', question: 'Are you sure you want to record that the patient declined treatment?', verb: 'record that the patient declined', status: 'Patient declined' },
+  discard: { label: 'Discard', title: 'Discard finding', question: 'Are you sure you want to discard this finding?', verb: 'discard this finding', status: 'Discarded', destructive: true },
   /* "This can't be undone" del original no aplica acá: como toda eliminación
      en la app, se puede deshacer desde el toast. */
   delete: { label: 'Delete', title: 'Delete finding', question: 'Are you sure you want to delete this finding?', verb: 'delete this finding', destructive: true },

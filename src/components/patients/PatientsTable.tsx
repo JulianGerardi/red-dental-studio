@@ -1,7 +1,8 @@
-import { Pencil, Users } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { PanelTop, PowerOff, UserPen, Users } from 'lucide-react'
 import { clavePacienteFoto, fotoGuardada } from '@/lib/usePhoto'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { RowActionsItems, type ItemMenu } from '@/components/ui/row-actions-menu'
 import { DataTable, PersonCell, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 
 /* Figma 3638:61352 — la capa se llama `table/referral-table`: es el componente
@@ -31,8 +32,15 @@ export const STATUS_TONO: Record<PatientStatus, PillTone> = {
   Inactive: 'neutral',
 }
 
+/** El ⋮ de un paciente, igual en la tabla y en Recent patients; Deactivate, sólo Active (patients.md, 2026-12-28). */
+export const accionesPaciente = (r: PatientRow, a: { ver: () => void; editar: () => void; desactivar?: () => void }): ItemMenu[] => [
+  { label: 'Overview', icon: PanelTop, onSelect: a.ver },
+  { label: 'Edit patient', icon: UserPen, onSelect: a.editar },
+  ...(r.status === 'Active' && a.desactivar ? [{ label: 'Deactivate patient', icon: PowerOff, onSelect: a.desactivar }] : []),
+]
+
 /* La tabla estándar de la app (ui/data-table) con las columnas de pacientes. El nombre y Overview llevan al dashboard
-   del paciente; Edit abre el formulario. La foto es la que se subió en la ficha (patients.md, 2026-11-06). */
+   del paciente; Edit patient abre el formulario. La foto es la que se subió en la ficha (patients.md, 2026-11-06). */
 const COLUMNAS: DataTableColumn<PatientRow>[] = [
   { key: 'name', header: 'Name', width: 220, cell: (r) => <PersonCell name={r.name} initials={r.initials} photo={fotoGuardada(clavePacienteFoto(r.id))} to={`/patients/${r.id}`} /> },
   { key: 'birthday', header: 'Date of birth', width: 120, hideOnTablet: true, cell: (r) => <TextCell>{r.birthday}</TextCell> },
@@ -42,11 +50,14 @@ const COLUMNAS: DataTableColumn<PatientRow>[] = [
 
 export function PatientsTable({
   rows,
-  onRowAction,
+  onEdit,
+  onDeactivate,
 }: {
   rows: PatientRow[]
-  onRowAction?: (row: PatientRow) => void
+  onEdit?: (row: PatientRow) => void
+  onDeactivate?: (row: PatientRow) => void
 }) {
+  const navigate = useNavigate()
   return (
     <DataTable
       columns={COLUMNAS}
@@ -56,9 +67,7 @@ export function PatientsTable({
       pageSize={POR_PAGINA}
       empty={{ icon: Users, title: 'No patients found', detail: 'Try a different name or last name.' }}
       rowActions={(r) => (
-        <DropdownMenuItem onSelect={() => onRowAction?.(r)}>
-          <Pencil className="size-4 shrink-0" /> Edit
-        </DropdownMenuItem>
+        <RowActionsItems items={accionesPaciente(r, { ver: () => navigate(`/patients/${r.id}`), editar: () => onEdit?.(r), desactivar: onDeactivate && (() => onDeactivate(r)) })} />
       )}
     />
   )

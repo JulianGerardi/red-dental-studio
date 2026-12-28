@@ -194,7 +194,7 @@ test('Referral: Delete va en el ⋮ de una Pending, como en Lab order y Prescrip
 })
 
 /* Request desde la ficha deja la orden sin edición: lo que se cambió y no se guardó sale igual en el pedido, y lo creado
-   aparece en Pending task del paciente (clinical-mode.md, 2026-11-28). */
+   aparece en Pending tasks del paciente (clinical-mode.md, 2026-11-28). */
 /* New provider valida el formato como New laboratory, y su teléfono, mail y dirección llegan al documento (Referred to). */
 test('Referral: New provider valida el formato y sus datos salen en el documento', async ({ app, screen }) => {
   await abrir(app, screen, 'Referral')
@@ -225,7 +225,7 @@ test('Referral: New provider valida el formato y sus datos salen en el documento
   await expect(screen.getByText('Ana Quiroga added and selected.')).toBeVisible()
 })
 
-test('Lab order: Request desde la ficha guarda los cambios pendientes y la orden entra a Pending task del paciente', async ({ app, screen }) => {
+test('Lab order: Request desde la ficha guarda los cambios pendientes y la orden entra a Pending tasks del paciente', async ({ app, screen }) => {
   await abrir(app, screen, 'Lab order')
   await screen.getByRole('button', /New lab order/).tap()
   /* El laboratorio escrito a mano vale si coincide con uno de la lista. */
@@ -251,8 +251,7 @@ test('Lab order: Request desde la ficha guarda los cambios pendientes y la orden
   await expect(screen.getByLabel(/Dental work requested/)).toHaveValue('Final: zirconia crown, shade B2.')
 
   await screen.getByRole('link', 'Exit Clinical Mode').tap()
-  await screen.getByRole('button', /^Filter pending tasks/).tap()
-  await expect(screen.getByRole('menuitemradio', /^Lab orders\s*4$/)).toBeVisible()
+  await expect(screen.getByRole('tablist', 'Pending tasks by type').getByRole('tab', /^Lab order \(4\)/)).toBeVisible()
 })
 
 test('Lab order: New crea en Pending; Request, Delay y Deliver siguen la máquina de estados (CON-2215, CON-2221, CON-2226)', async ({ app, screen }) => {
@@ -333,9 +332,10 @@ test('Referral: New crea en Pending, se pide y se rechaza (CON-2322, CON-2394, C
   await expect(screen.getByRole('button', 'PDF')).toHaveCount(0)
 })
 
-test('Pending Task → Prescription: Edit abre la receta y Activate la saca de las pendientes (CON-2643)', async ({ app, screen }) => {
-  await app.open('/')
-  await screen.getByRole('button', 'Actions for Prescription for Olivia Brooks').tap()
+test('Pending tasks → Prescription: Edit abre la receta y Activate la saca de las pendientes (CON-2643)', async ({ app, screen }) => {
+  await app.open('/patients/1')
+  await screen.getByRole('tablist', 'Pending tasks by type').getByRole('tab', /^Prescription/).tap()
+  await screen.getByRole('button', 'Actions for Prescription for John Smith').first().tap()
   await screen.getByRole('menuitem', 'Edit').tap()
   await expect(screen.getByRole('heading', 'Edit prescription')).toBeVisible()
   await expect(screen.getByText('Directions for use')).toBeVisible()

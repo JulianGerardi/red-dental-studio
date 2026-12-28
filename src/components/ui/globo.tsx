@@ -15,7 +15,7 @@ export function Globo({ n, texto, valor, invertido, aviso, punto, className }: {
   invertido?: boolean
   /** El globo rojo de la campana: avisa que hay algo sin leer. */
   aviso?: boolean
-  /** El rojo de `aviso` sin número: algo pendiente en un botón de ícono (el PDF de Pending task). */
+  /** El rojo de `aviso` sin número: algo pendiente en un botón de ícono (el documento de Pending tasks sin una firma). */
   punto?: boolean
   className?: string
 }) {

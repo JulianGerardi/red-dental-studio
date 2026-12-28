@@ -6523,3 +6523,12 @@ profesional se lea entero en *View prescription*. Hasta 1280 px el campo de fech
 CON-4052 no los nombra; la regla es la guía de botoneras ([README](../README.md), "Las 15 entidades contra la guía"). Con el caso en
 Presented seguían en el ⋮, porque `accionesDe` los ataba a *planificando* (Planning, Pending o Presented). Ahora el tercer parámetro es
 `casoEnPlanning`. e2e en `tests/treatment-plan.e2e.ts`.
+
+## Finding: acción Discard y estado Discarded en el ⋮ (2026-12-28)
+
+CON-1451. Corrección de Abril (Teams, 2026-12-28) sobre la página *Action menus*. Reemplaza "salen *Discard*…" del 2026-12-01.
+
+- *Discard* sale de Active, In treatment y Monitoring, en rojo y en el bloque Cerrar; pregunta antes (*Discard finding*).
+- En Discarded queda sólo *Edit*: sin *Delete* ni otra transición.
+- La guía la llama sólo *Finding* (antes *Finding / Condition*). Definición única en `clinical/accionesCondicion.ts`.
+- No se sumó "discard" al Voice mode: no está pedido.

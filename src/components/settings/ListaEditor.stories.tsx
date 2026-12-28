@@ -24,7 +24,7 @@ const meta = {
           '',
           '**Billing** (`BillingHeader`): título, la acción de la sección y debajo *Fee schedules · Carriers · Coverage tables* con `TabLinks`. **Assignments** de un fee schedule: Locations, Insurance plans, Providers y Patients con *Remove*.',
           '',
-          '**Roles:** cada rol en una card (`RoleCard`) con su estado, *System role*, permisos y Updated; la página del rol (`/settings/roles/:id`, también *New role* y *Duplicate*; el drawer de antes se borró) con los permisos por categoría (`PermissionsPicker`: plegable, "3/12" y *All permissions*). Un rol del sistema es sólo lectura (CON-4065).',
+          '**Roles:** cada rol en una card (`RoleCard`) con su estado, *System role*, permisos y Updated; la página del rol (`/settings/roles/:id`, también *New role* y *Duplicate*; el drawer de antes se borró) con los permisos por categoría (`PermissionsPicker`: plegable, "3/12" y *All permissions*). Un rol del sistema es sólo lectura: su ⋮ dice *View* y no *Edit* (CON-4065).',
           '',
           '**Probalo:** en *Playground* buscá y elegí un ítem; en *Roles* tildá permisos.',
         ].join('\n'),

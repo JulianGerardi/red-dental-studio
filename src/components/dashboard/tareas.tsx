@@ -14,7 +14,7 @@ import { CONSENT_PLAN, CONSENT_PROC, esConsentimiento, firmasQueFaltan } from '@
 import { canEn, motivoDe, useSede } from '@/lib/permisos'
 import type { Grant } from '@/data/permisos'
 
-/* Lo que hacen los botones de una tarea de Pending Task, en el Dashboard, en el Patient Dashboard y en el detalle de la
+/* Lo que hacen los botones de una tarea de Pending tasks, en el Dashboard, en el Patient Dashboard y en el detalle de la
    orden en Clinical Mode. Sale de los videos de red.dev de Julián (sólo lo que muestran); ver
    design-reference/figma/modulos/dashboard.md (2026-11-20). */
 
@@ -23,16 +23,16 @@ export type AccionTarea = 'Edit' | 'View' | 'Sign' | 'Fulfill' | 'Discard' | 'Re
 export type AccionUI = AccionTarea | 'PDF'
 
 const SINGULAR: Record<string, string> = { 'Clinical note': 'Clinical note', 'Lab orders': 'Lab order', Prescriptions: 'Prescription', Referrals: 'Referral', [CONSENT_PLAN]: 'Consent', [CONSENT_PROC]: 'Consent' }
-export const nombreTarea = (t: PendingTask) => SINGULAR[t.kind] ?? t.kind
+export const nombreTarea = (t: Pick<PendingTask, 'kind'>) => SINGULAR[t.kind] ?? t.kind
 
 /* La pestaña de Clinical Mode que abre Edit. La Clinical Note abre su propia pantalla. */
 export const PESTANA_TAREA: Record<string, string> = { 'Lab orders': 'Lab order', Prescriptions: 'Prescription', Referrals: 'Referral' }
 
-/* Un color por estado, el mismo en Pending Task, en las tres tablas de Clinical Mode y en sus fichas. Requested, violeta en
+/* Un color por estado, el mismo en Pending tasks, en las tres tablas de Clinical Mode y en sus fichas. Requested, violeta en
    toda la app (Julián, 2026-12-22; antes azul acá y ámbar en los consentimientos). */
 export const TONO_ESTADO: Record<string, PillTone> = {
   Pending: 'warning', Requested: 'purple', Delayed: 'warning', Fulfilled: 'success', Active: 'success', Delivered: 'success',
-  Completed: 'success', Rejected: 'danger', Cancelled: 'danger', Expired: 'neutral',
+  Completed: 'success', Accepted: 'success', Rejected: 'danger', Cancelled: 'danger', Expired: 'neutral',
 }
 
 /* La máquina de estados de cada registro, como red.dev (recorrido del 2026-11-27) y Jira: sólo se edita y se borra en
@@ -42,15 +42,16 @@ export const TONO_ESTADO: Record<string, PillTone> = {
    (recorrido del 2026-11-28). Ver clinical-mode.md (2026-11-27 y 2026-11-28). */
 /* Con la guía de botoneras (README, 2026-12-01 y 2026-12-26): el acceso siempre primero, Edit en Pending y View después,
    Delivered antes que Delayed y sin Expire en Prescription (lo pone el sistema). */
+/* El consentimiento (CON-4321): Accepted y Rejected salen de la firma del paciente (CON-2927, CON-2928), no hay Accept ni Reject. */
+const CONSENTIMIENTO: Record<string, AccionTarea[]> = { Pending: ['Request', 'Discard'], Requested: ['Sign', 'Discard'] }
 const MAQUINA: Record<string, Record<string, AccionTarea[]>> = {
   'Lab orders': { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Deliver', 'Delay', 'Reject', 'Cancel'], Delayed: ['Deliver', 'Reject', 'Cancel'] },
   Prescriptions: { Pending: ['Activate', 'Cancel', 'Delete'], Active: ['Cancel'] },
   Referrals: { Pending: ['Request', 'Cancel', 'Delete'], Requested: ['Finish', 'Reject', 'Cancel'] },
   /* El encuentro cerrado se da por Fulfilled (CON-2383); ya Fulfilled, queda firmar la nota (CON-2727). No lleva Edit. */
   'Clinical note': { Completed: ['Fulfill'], Discharged: ['Fulfill'], Fulfilled: ['Sign'] },
-  /* Accepted y Rejected salen de la firma del paciente (CON-2927, CON-2928): no hay Accept ni Reject. */
-  [CONSENT_PLAN]: { Requested: ['Sign', 'Discard'] },
-  [CONSENT_PROC]: { Requested: ['Sign', 'Discard'] },
+  [CONSENT_PLAN]: CONSENTIMIENTO,
+  [CONSENT_PROC]: CONSENTIMIENTO,
 }
 export function accionesDe(t: PendingTask): AccionTarea[] {
   if (!MAQUINA[t.kind]) return []
@@ -60,8 +61,13 @@ export function accionesDe(t: PendingTask): AccionTarea[] {
   return [soloLectura(t) ? 'View' : 'Edit', ...(esConsentimiento(t) && !firmasQueFaltan(t).includes('Provider') ? propias.filter((a) => a !== 'Sign') : propias)]
 }
 export const etiquetaDe = (a: AccionTarea) => ETIQUETA[a] ?? a
-/** El botón de la fila: el primer paso que hace avanzar la tarea. Sin ninguno, no hay botón ni hueco (dashboard.md, 2026-12-22). */
-export const accionPrincipal = (t: PendingTask) => accionesDe(t).find((a) => bloqueDe(etiquetaDe(a)) === 1)
+/** Lo que el usuario puede hacer con una fila de Pending: sin permiso, la acción no está; sin ninguna, sólo View (CON-4321). */
+export function accionesPermitidas(sede: string, t: PendingTask): AccionTarea[] {
+  const puede = accionesDe(t).filter((a) => !motivoAccion(sede, t, a))
+  return t.kind === 'Clinical note' || puede.some((a) => a !== 'Edit' && a !== 'View') ? puede : ['View']
+}
+/** El botón de la fila: el primer paso que hace avanzar la tarea, si el usuario puede darlo. */
+export const accionPrincipal = (sede: string, t: PendingTask) => accionesPermitidas(sede, t).find((a) => bloqueDe(etiquetaDe(a)) === 1)
 /** El registro todavía se puede editar: sólo en Pending (CON-2218, CON-2354, CON-2323). */
 export const esEditable = (t: PendingTask) => !!MAQUINA[t.kind] && t.state === 'Pending'
 /** Lab order, Prescription o Referral ya fuera de Pending: el ⋮ dice View y la ficha no lleva Save (README, 2026-12-26). */
@@ -73,7 +79,7 @@ export const tituloFicha = (t: PendingTask, nuevo?: boolean) => `${nuevo ? 'New'
 const DESTINO: Partial<Record<AccionTarea, string>> = {
   Request: 'Requested', Activate: 'Active', Deliver: 'Delivered', Delay: 'Delayed', Finish: 'Completed', Expire: 'Expired', Reject: 'Rejected', Cancel: 'Cancelled', Fulfill: 'Fulfilled', Discard: 'Discarded',
 }
-const PENDIENTES: Record<string, string[]> = { 'Lab orders': ['Pending', 'Requested', 'Delayed'], Prescriptions: ['Pending'], Referrals: ['Pending', 'Requested'], 'Clinical note': ['Completed', 'Discharged', 'Fulfilled'] }
+const PENDIENTES: Record<string, string[]> = { 'Lab orders': ['Pending', 'Requested', 'Delayed'], Prescriptions: ['Pending'], Referrals: ['Pending', 'Requested'], 'Clinical note': ['Completed', 'Discharged', 'Fulfilled'], [CONSENT_PLAN]: ['Pending', 'Requested'], [CONSENT_PROC]: ['Pending', 'Requested'] }
 
 /* Los íconos del ⋮ de red.dev (lucide): pencil, send, power, package-check, clock, check-check, timer-off, circle-x, ban, trash-2. */
 const ICONO: Record<AccionTarea, LucideIcon> = {
@@ -177,6 +183,10 @@ type TextoPregunta = { title: string; texto: string }
 /* Toda acción que cambia el estado pregunta antes, con el título y el texto de red.dev (recorridos del 2026-11-27 y 28)
    o de Jira cuando red.dev no lo tiene (CON-2356, CON-3436). Como red.dev, todas se contestan con Cancel / Confirm y el
    Confirm va en el azul de la marca, también en Reject, Cancel y Delete (Julián, 2026-11-28). */
+const PREGUNTAS_CONSENTIMIENTO: Partial<Record<Pregunta['accion'], TextoPregunta>> = {
+  Request: { title: 'Request consent', texto: 'Are you sure you want to mark this consent as Requested?' },
+  Discard: { title: 'Discard consent', texto: 'Are you sure you want to discard this consent?' },
+}
 const PREGUNTAS: Record<string, Partial<Record<Pregunta['accion'], TextoPregunta>>> = {
   'Lab orders': {
     Request: { title: 'Request lab order', texto: 'Are you sure you want to mark this order as Requested? Once marked as Requested, you will no longer be able to edit this order.' },
@@ -200,8 +210,8 @@ const PREGUNTAS: Record<string, Partial<Record<Pregunta['accion'], TextoPregunta
     Delete: { title: 'Delete referral', texto: 'Are you sure you want to delete this referral? This action cannot be undone.' },
   },
   'Clinical note': { Fulfill: { title: 'Fulfill encounter', texto: 'Are you sure you want to fulfill this encounter?' } },
-  [CONSENT_PLAN]: { Discard: { title: 'Discard consent', texto: 'Are you sure you want to discard this consent?' } },
-  [CONSENT_PROC]: { Discard: { title: 'Discard consent', texto: 'Are you sure you want to discard this consent?' } },
+  [CONSENT_PLAN]: PREGUNTAS_CONSENTIMIENTO,
+  [CONSENT_PROC]: PREGUNTAS_CONSENTIMIENTO,
 }
 
 /** Lo que hace cada botón de la tarea y las preguntas que abre. `paciente` fuerza la ficha (Patient Dashboard);
@@ -223,7 +233,7 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
 
   const hacer = (t: PendingTask, accion: AccionUI) => {
     if (accion === 'PDF') abrirPdf(t)
-    else if (esConsentimiento(t) && (accion === 'Edit' || accion === 'Sign')) setConsent({ t, firmar: accion === 'Sign' })
+    else if (esConsentimiento(t) && (accion === 'Edit' || accion === 'View' || accion === 'Sign')) setConsent({ t, firmar: accion === 'Sign' })
     else if (accion === 'Edit' || accion === 'View' || accion === 'Sign') abrir(t)
     else setPregunta({ t, accion })
   }
@@ -247,12 +257,14 @@ export function useAccionesTarea({ paciente, alAbrir }: { paciente?: string; alA
   return { hacer, dialogo }
 }
 
-/* Las acciones de un registro según su estado, como ítems de menú: las usan el ⋮ de Pending Task, el de la ficha y el
+/* Las acciones de un registro según su estado, como ítems de menú: las usan el ⋮ de Pending tasks, el de la ficha y el
    de las tablas de Clinical Mode. Ninguna pide un encuentro abierto (dashboard.md, 2026-11-27). */
 type PropsMenu = {
   task: PendingTask; onAccion: (t: PendingTask, a: AccionUI) => void; sin?: AccionTarea[]
   /** Suma View PDF cuando el registro ya tiene documento (tablas de Clinical Mode, clinical-mode.md, 2026-12-22). */
   pdf?: boolean
+  /** Pending tasks y Pending documents muestran sólo lo que el usuario puede hacer; el resto de la app, gris con el motivo. */
+  acciones?: AccionTarea[]
 }
 
 /* Sin permiso de update, Edit sigue (abre la ficha de sólo lectura: canRead) y el resto queda gris con el motivo. */
@@ -266,21 +278,21 @@ export function motivoAccion(sede: string, t: PendingTask, a: AccionTarea) {
   return motivoDe(canEn(sede, grant, `You do not have permission to ${VERBO[a] ?? a.toLowerCase()} this ${nombreTarea(t).toLowerCase()}.`))
 }
 
-export function ItemsTarea({ task, onAccion, sin = [], pdf }: PropsMenu) {
+export function ItemsTarea({ task, onAccion, sin = [], pdf, acciones: todas = accionesDe(task) }: PropsMenu) {
   const { sede } = useSede()
-  const acciones = accionesDe(task).filter((a) => !sin.includes(a))
+  const acciones = todas.filter((a) => !sin.includes(a))
   const items = acciones.map((a) => ({ label: etiquetaDe(a), icon: ICONO[a], onSelect: () => onAccion(task, a), motivo: motivoAccion(sede, task, a) }))
   /* View PDF, segundo: el acceso (Edit o View) va siempre primero. */
   if (pdf && task.pdf) items.splice(1, 0, { label: 'View PDF', icon: FileText, onSelect: () => onAccion(task, 'PDF'), motivo: undefined })
   return <RowActionsItems items={items} />
 }
 
-/** El ⋮ de un registro: no se dibuja si no tiene acciones. Una fila de Pending task con una sola acción tampoco lo lleva. */
-export function MenuTarea({ task, onAccion, sin = [] }: PropsMenu) {
-  if (!accionesDe(task).some((a) => !sin.includes(a))) return null
+/** El ⋮ de un registro: no se dibuja si no tiene acciones. */
+export function MenuTarea({ task, onAccion, sin = [], acciones = accionesDe(task) }: PropsMenu) {
+  if (!acciones.some((a) => !sin.includes(a))) return null
   return (
     <RowActionsMenu label={`${nombreTarea(task)} for ${task.person}`}>
-      <ItemsTarea task={task} onAccion={onAccion} sin={sin} />
+      <ItemsTarea task={task} onAccion={onAccion} sin={sin} acciones={acciones} />
     </RowActionsMenu>
   )
 }

@@ -6,7 +6,7 @@ import { DropdownMenuSeparator } from './dropdown-menu'
 import { Bloque, Forzar, Lienzo, Muestra, SpecsMedidas, Tabla, TablaPartes, Token } from '@/design-system/kit'
 
 /* Estructura de Buttons (design-system.md, 2026-12-01): botoneras por entidad y estado, README "botoneras". */
-type Entidad = 'Referral (no permission)' | 'Appointment (Booked)' | 'Appointment (Waiting room)' | 'Procedure (Planned)' | 'Condition' | 'Employee' | 'Lab order (Pending)' | 'Lab order (Requested)' | 'Fee schedule' | 'Nothing to do'
+type Entidad = 'Referral (no permission)' | 'Appointment (Booked)' | 'Appointment (On hold)' | 'Procedure (Planned)' | 'Finding' | 'Employee' | 'Lab order (Pending)' | 'Lab order (Requested)' | 'Fee schedule' | 'Nothing to do'
 
 const ENTIDADES: Record<Entidad, ItemMenu[]> = {
   'Referral (no permission)': [
@@ -18,17 +18,17 @@ const ENTIDADES: Record<Entidad, ItemMenu[]> = {
     { label: 'Edit appointment', icon: Pencil }, { label: 'Edit patient', icon: UserPen }, { label: 'Check in', icon: LogIn },
     { label: 'No-show', icon: UserX, motivo: 'Available from the appointment time (10:30 AM).' }, { label: 'Cancel', icon: X },
   ],
-  'Appointment (Waiting room)': [
-    { label: 'Edit appointment', icon: Pencil }, { label: 'Edit patient', icon: UserPen }, { label: 'Check out', icon: CircleCheck },
+  'Appointment (On hold)': [
+    { label: 'Edit appointment', icon: Pencil }, { label: 'Edit patient', icon: UserPen }, { label: 'Check out', icon: CircleCheck, motivo: 'Check out is not available while the encounter is on hold.' },
   ],
   'Procedure (Planned)': [
     { label: 'Edit', icon: Pencil }, { label: 'Complete', icon: Check }, { label: 'Refer', icon: Send }, { label: 'Discard', icon: CircleX },
     { label: 'Remove from visit', icon: Unlink }, { label: 'Remove from case', icon: Unlink }, { label: 'Delete', icon: Trash2 },
   ],
-  Condition: [
+  Finding: [
     { label: 'Edit', icon: Pencil }, { label: 'Monitor', icon: CalendarClock }, { label: 'Refer', icon: Play },
     { label: 'Treated', icon: Check, motivo: 'Link a Completed procedure first.' }, { label: 'Treated externally', icon: Check },
-    { label: 'No treatment needed', icon: Check }, { label: 'Patient declined', icon: Ban }, { label: 'Delete', icon: Trash2 },
+    { label: 'No treatment needed', icon: Check }, { label: 'Patient declined', icon: Ban }, { label: 'Discard', icon: CircleX }, { label: 'Delete', icon: Trash2 },
   ],
   Employee: [
     { label: 'Edit', icon: Pencil }, { label: 'Disable clinical practitioner', icon: UserX }, { label: 'Suspend', icon: Ban },
@@ -144,7 +144,7 @@ export const States: Story = {
           <Espacio alto={280}><Menu entidad="Procedure (Planned)" /></Espacio>
         </Muestra>
         <Muestra titulo="Blocked item (disabled)" nota="Treated sin procedimiento Completed: gris; el tooltip dice qué falta." ancho={260}>
-          <Espacio alto={340}><Menu entidad="Condition" /></Espacio>
+          <Espacio alto={340}><Menu entidad="Finding" /></Espacio>
         </Muestra>
         <Muestra titulo="Without permission" nota="Referral en Riverside Care: Edit queda; el resto, gris con el motivo del backend." ancho={260}>
           <Espacio alto={240}><Menu entidad="Referral (no permission)" /></Espacio>

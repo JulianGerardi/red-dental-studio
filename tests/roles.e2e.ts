@@ -30,7 +30,9 @@ test('New role pide nombre, descripción y al menos un permiso, y no deja repeti
 test('Un rol del sistema se abre en sólo lectura, y uno con usuarios no se desactiva', async ({ app, screen }) => {
   await app.open('/settings/roles')
   await screen.getByPlaceholder('Search roles').fill('admin')
-  await screen.getByRole('link', 'Administrator').tap()
+  await screen.getByRole('button', 'Actions for Administrator').tap()
+  await expect(screen.getByRole('menuitem', 'Edit')).toHaveCount(0)
+  await screen.getByRole('menuitem', 'View').tap()
   await expect(screen.getByRole('heading', 'Administrator')).toBeVisible()
   await expect(screen.getByRole('button', /Save/)).toHaveCount(0)
   await expect(screen.getByRole('switch', 'All Account permissions')).toBeDisabled()

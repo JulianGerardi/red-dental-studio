@@ -58,7 +58,7 @@ export const Parts: Story = {
         <TablaPartes partes={[
           ['Rótulo de etapa', 'Checked in · 3: el nombre y el contador azul.', 'ListGroup · Globo'],
           ['Fila', 'Hora, paciente (abre la ficha rápida), provider y sala; la espera en una pill.', 'DashboardRows'],
-          ['Check out', 'Sólo en Ready to check out.', 'Button success'],
+          ['Check out', 'El botón, sólo en Ready to check out. En el ⋮ de una visita On hold, en gris con su motivo.', 'Button success'],
           ['⋮ de tarea', 'Edit o View │ las acciones del estado │ Reject · Cancel en rojo │ Delete.', 'MenuTarea · ItemsTarea'],
         ]} />
       </Bloque>

@@ -76,6 +76,14 @@ test('New Condition de DentAssmt: la pieza elegida es el Selected area y Descrip
   await editar.getByLabel('Notes').fill('Check again at next visit.')
   await editar.getByRole('button', /^Save/).tap()
   await expect(screen.getByText('Descriptors: Painful, Round')).toBeVisible()
+
+  /* Discard cierra el finding: después sólo se puede editar (CON-1451; clinical-mode.md, 2026-12-28). */
+  await screen.getByRole('button', /^Actions for Tooth 14$/).tap()
+  await screen.getByRole('menuitem', 'Discard').tap()
+  await screen.getByRole('dialog', 'Discard finding').getByRole('button', 'Confirm').tap()
+  await screen.getByRole('button', /^Actions for Tooth 14$/).tap()
+  await expect(screen.getByRole('menuitem')).toHaveCount(1)
+  await expect(screen.getByRole('menuitem', 'Edit')).toBeVisible()
 })
 
 /* Con un cuadrante elegido, un procedimiento de arcada frena con el Validation warning de red.dev. */

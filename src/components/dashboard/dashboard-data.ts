@@ -2,7 +2,6 @@ import type { Appointment } from '@/components/dashboard/AppointmentCard'
 import type { Operatory } from '@/components/dashboard/OperatoryCard'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { PACIENTE_DE_CARGA, nombreNumero } from '@/data/cargaMaxima'
-import { consentimientos } from '@/data/pendingDocuments'
 import { enDias } from '@/lib/fechasRelativas'
 
 /* Todo el dashboard cuelga del filtro de fecha del panel de Appointments:
@@ -50,31 +49,31 @@ export type DiaDashboard = {
   waiting: EnEspera[]
   rooms: Operatory[]
   tasks: PendingTask[]
-  /** Los consentimientos que esperan una firma (Pending documents). */
-  documents: PendingTask[]
   encuentros: { abiertos: number; promedio: string }
 }
 
 export const TASK_KINDS = ['Clinical note', 'Lab orders', 'Prescriptions', 'Referrals']
+/** Las pestañas del Dashboard: Prescription sólo está pendiente como borrador, y los borradores no van ahí (CON-4323). */
+export const TASK_KINDS_DASHBOARD = TASK_KINDS.filter((k) => k !== 'Prescriptions')
 
 /* Cada tarea tiene su id, su paciente y un estado real de su tipo (CON-2643, CA3): la Clinical note, con el encuentro
-   Completed o Discharged (se cierra sola a las 48 h) o ya Fulfilled y sin firmar; Lab orders Requested, Delayed o Pending;
+   Completed (se cierra sola a las 48 h) o Discharged, o ya Fulfilled y sin firmar; Lab orders Requested, Delayed o Pending;
    Prescriptions Pending; Referrals Requested o Pending. El PDF existe una vez pedida la orden (dashboard.md, 2026-11-20 y
    2026-12-22). `vence`, en días desde la base. */
 const ESTADOS_TAREA: Record<string, string[]> = {
   'Clinical note': ['Completed', 'Discharged', 'Fulfilled'], 'Lab orders': ['Requested', 'Delayed', 'Pending'], Prescriptions: ['Pending'], Referrals: ['Requested', 'Pending'],
 }
-const VENCE: Record<string, number[]> = { 'Lab orders': [2, -4, 12, -1, 5], Prescriptions: [5, -2, 20, 3], Referrals: [9, 21, -5, 27] }
+const VENCE: Record<string, number[]> = { 'Lab orders': [2, -4, 12, -1, 5], Prescriptions: [5, -2, 20, 3], Referrals: [9, 29, 25, 18] }
 type Persona = { name: string; provider: string }
 const ELENA: Persona = { name: 'Elena Marquez', provider: 'Dr. Elena Martinez' }
 const inicialesDe = (n: string) => n.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()
 export const slugPaciente = (n: string) => n.toLowerCase().replace(/\s+/g, '-')
 
-/* Días de registro y de vencimiento. La nota abierta terminó hoy, ayer o anteayer y se cierra a los dos días (CON-1700,
+/* Días de registro y de vencimiento. La nota Completed terminó hoy, ayer o anteayer y se cierra sola a los dos días (CON-1700,
    CON-3127); la Referral no tiene fecha límite propia: su tabla muestra 30 días desde que se crea. */
 const fechasTarea = (kind: string, state: string, i: number): [registro: number, vence: number] => {
   if (kind === 'Clinical note') {
-    const fin = state === 'Fulfilled' ? -(5 + (i % 20)) : -((i + Math.floor(i / 3) + 1) % 3)
+    const fin = state === 'Fulfilled' ? -(8 + (i % 20)) : state === 'Discharged' ? -(3 + (i % 5)) : -((i + Math.floor(i / 3) + 1) % 3)
     return [fin, fin + 2]
   }
   const v = VENCE[kind]![i % VENCE[kind]!.length]!
@@ -96,9 +95,8 @@ const tareas = (clave: string, porTipo: number, base: Date, gente: Persona[] = [
     }),
   )
 
-/** Un borrador no se ve en el Dashboard de la locación, sólo en la ficha del paciente. Prescription sí: sólo está pendiente
- *  en Pending (dashboard.md, 2026-12-22). */
-export const esBorrador = (t: PendingTask) => t.state === 'Pending' && t.kind !== 'Prescriptions'
+/** Un borrador no se ve ni se cuenta en el Dashboard de la locación, sólo en la ficha del paciente (CON-4323). */
+export const esBorrador = (t: PendingTask) => t.state === 'Pending'
 
 /* Las salas de la clínica (Figma 476:66770: Emergency y cinco operatorios). El estado que se ve no sale de acá: el
    Dashboard lo calcula con los turnos de cada sala (`resumenSala`). */
@@ -174,7 +172,6 @@ export const DIAS: Record<string, DiaDashboard> = {
     ],
     rooms: salas(),
     tasks: tareas('28-02', 3, new Date(2026, 1, 28), GENTE_DEMO),
-    documents: consentimientos('28-02', 6, new Date(2026, 1, 28), GENTE_DEMO),
     encuentros: { abiertos: 5, promedio: '18 min avg.' },
   },
 
@@ -189,7 +186,6 @@ export const DIAS: Record<string, DiaDashboard> = {
     ],
     rooms: salas(),
     tasks: tareas('03-03', 1, new Date(2026, 2, 3)),
-    documents: consentimientos('03-03', 1, new Date(2026, 2, 3), [ELENA]),
     encuentros: { abiertos: 1, promedio: '22 min avg.' },
   },
 
@@ -201,7 +197,6 @@ export const DIAS: Record<string, DiaDashboard> = {
     waiting: [],
     rooms: salas(),
     tasks: tareas('10-03', 1, new Date(2026, 2, 10)).slice(0, 2),
-    documents: [],
     encuentros: { abiertos: 1, promedio: '12 min avg.' },
   },
 }
@@ -211,7 +206,6 @@ export const DIA_VACIO: DiaDashboard = {
   waiting: [],
   rooms: salas(),
   tasks: [],
-  documents: [],
   encuentros: { abiertos: 0, promedio: 'no data' },
 }
 
@@ -386,7 +380,6 @@ export const DIA_CARGADO: DiaDashboard = {
     espera(t, ETAPAS_ESPERA[i % 3]!, i % 3 === 0 ? 4 + i * 3 : i % 3 === 1 ? 6 + i : undefined, i % 3 === 0)),
   rooms: salas(),
   tasks: tareas('cargado', 7, HOY_DEMO, GENTE_CARGADA),
-  documents: consentimientos('cargado', 12, HOY_DEMO, GENTE_CARGADA),
   encuentros: { abiertos: 6, promedio: '21 min avg.' },
 }
 
@@ -410,7 +403,6 @@ const diaGenerado = (clave: string, sillones: number, filas: number, espera_: nu
       espera(t, ETAPAS_ESPERA[i % 3]!, i % 3 === 2 ? undefined : 2 + (i % 40), i % 7 === 0)),
     rooms: salas(['Emergency', ...Array.from({ length: sillones }, (_, i) => `Operatory ${i + 1}`)]),
     tasks: tareas(clave, porTipo, HOY_DEMO, gente),
-    documents: consentimientos(clave, porTipo, HOY_DEMO, gente),
     encuentros: { abiertos, promedio: `${20 + abiertos / 2} min avg.` },
   }
 }

@@ -7,12 +7,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ACCION_TURNO, ANILLO_TURNO, MenuCard, accionTurno, type AccionMenu, type Appointment } from './AppointmentCard'
 import type { PendingTask } from './PendingTaskCard'
 import { filaDe } from './filaPendiente'
-import { MenuTarea, accionPrincipal, accionesDe, etiquetaDe, motivoAccion, nombreTarea, type AccionUI } from './tareas'
+import { MenuTarea, accionPrincipal, accionesPermitidas, etiquetaDe, type AccionUI } from './tareas'
 import { CONSENT_PLAN, CONSENT_PROC } from '@/data/pendingDocuments'
 import { useSede } from '@/lib/permisos'
 import { Avatar } from '@/components/ui/avatar'
 import { Globo } from '@/components/ui/globo'
 import { Pill as PillTag } from '@/components/ui/pill'
+import { ConNombre } from '@/components/ui/tooltip'
 import { CAJA_ICONO, ICONO_SUELTO, TARJETA_SELECCIONADA, TOQUE_LINEA } from '@/lib/estilos'
 import { ClinicalBadge } from '@/components/clinical/ClinicalBadge'
 
@@ -137,17 +138,18 @@ const ICONO_TAREA: Record<string, LucideIcon> = {
   'Clinical note': ClipboardList, 'Lab orders': FlaskConical, Prescriptions: Pill, Referrals: Send, [CONSENT_PLAN]: FileSignature, [CONSENT_PROC]: FileSignature,
 }
 
-/* Los procedimientos de la fila: dos con su nombre completo y el resto detrás de "+N", que los abre en un popover. */
+/* Los procedimientos o medicaciones de la fila: dos, y "+N" abre la lista completa en un popover (CON-4323). */
 function ChipsFila({ chips, de }: { chips: string[]; de: string }) {
-  const resto = chips.slice(2)
+  const resto = chips.length - 2
   return (
     <span className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
-      {chips.slice(0, 2).map((c) => <Chip key={c} tone="neutral" className="h-auto min-h-6 rounded-xl py-0.5 leading-4 md:pointer-coarse:h-auto [&>span]:whitespace-normal">{c}</Chip>)}
-      {resto.length > 0 && (
+      {chips.slice(0, 2).map((c) => <Chip key={c} tone="neutral" title={c} className="md:pointer-coarse:h-6">{c}</Chip>)}
+      {resto > 0 && (
         <Popover>
-          <PopoverTrigger asChild><ChipMas n={resto.length} label={`Show ${resto.length} more ${de}`} /></PopoverTrigger>
-          <PopoverContent align="start" className="w-auto max-w-[320px]" aria-label={`More ${de}`}>
-            <ul className="flex flex-col gap-1.5 text-[12px] text-ink">{resto.map((c) => <li key={c}>{c}</li>)}</ul>
+          <PopoverTrigger asChild><ChipMas n={resto} label={`Show all ${chips.length} ${de.toLowerCase()}`} /></PopoverTrigger>
+          <PopoverContent align="start" className="w-auto max-w-[320px]" aria-label={de}>
+            <p className="text-[12px] font-semibold text-ink">{de} <Globo n={chips.length} texto={['item', 'items']} /></p>
+            <ul className="flex flex-col gap-1.5 text-[12px] text-ink">{chips.map((c) => <li key={c}>{c}</li>)}</ul>
           </PopoverContent>
         </Popover>
       )}
@@ -166,15 +168,16 @@ type PropsTarea = {
   botones?: string[]
 }
 
-/* La fila de Pending task y de Pending documents, la misma para las dos (Julián, 2026-12-22): ícono, título con su estado y
-   aviso, chips, meta, tiempo en dos líneas, documento, el botón con el verbo del paso que sigue y el ⋮. Lo que dice cada
-   entidad sale de filaPendiente; las acciones, de la máquina de estados (tareas). Lo que
-   una fila no tiene no deja hueco. Ver design-reference/figma/modulos/dashboard.md (2026-12-22). */
+/* La fila de Pending tasks y de Pending documents, la misma para las dos: ícono, título con su estado y aviso, chips, meta,
+   tiempo en dos líneas, documento, el botón con el verbo del paso que sigue y el ⋮. Lo que dice cada entidad sale de
+   filaPendiente; las acciones, de la máquina de estados (tareas). Sin documento o sin botón, su lugar queda vacío
+   (CON-4321). Ver design-reference/figma/modulos/dashboard.md (2026-12-28). */
 export function TaskRow({ task, onAccion, hoy = new Date(), conPaciente = true, botones = [] }: PropsTarea) {
   const { sede } = useSede()
   const Icono = ICONO_TAREA[task.kind] ?? ClipboardList
   const f = filaDe(task, hoy, conPaciente)
-  const principal = accionPrincipal(task)
+  const principal = accionPrincipal(sede, task)
+  const documento = f.faltaFirma ? 'View document · Signature missing' : 'View document'
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
       <span className={cn(CAJA_ICONO, 'size-9')}><Icono className="size-4" /></span>
@@ -196,32 +199,28 @@ export function TaskRow({ task, onAccion, hoy = new Date(), conPaciente = true, 
           <span className={cn('text-[12px] font-semibold', f.tiempo.rojo ? 'text-dash-bad-fg' : 'text-ink')}>{f.tiempo.linea1}</span>
           <span className="text-[11px] text-ink-muted">{f.tiempo.linea2}</span>
         </span>
-        {/* Sin huecos: lo que una fila no tiene no guarda su lugar, y todas terminan en el mismo borde (Julián, 2026-12-22). */}
-        {task.pdf !== false && (
-          /* El mismo ícono de documento que las tablas de Clinical Mode: suelto. El punto rojo, sólo si le falta una firma (Abril, dashboard.md, 2026-12-22). */
-          <button
-            type="button" className={ICONO_SUELTO}
-            aria-label={`Open PDF of the ${nombreTarea(task).toLowerCase()} for ${task.person}`} title="Open PDF"
-            onClick={() => onAccion?.(task, 'PDF')}
-          >
-            <FileText className="size-4" />
-            {f.faltaFirma && <Globo n={1} punto texto={['missing signature', 'missing signatures']} className="absolute top-0.5 right-0.5" />}
-          </button>
+        {/* El mismo ícono de documento que las tablas de Clinical Mode, con el punto rojo si le falta una firma. */}
+        {task.pdf === false ? <span aria-hidden className={cn(ICONO_SUELTO, 'invisible')} /> : (
+          <ConNombre nombre={documento}>
+            <button type="button" className={ICONO_SUELTO} aria-label={`${documento}: ${f.titulo}${conPaciente ? `, ${task.person}` : ''}`} onClick={() => onAccion?.(task, 'PDF')}>
+              <FileText className="size-4" />
+              {f.faltaFirma && <Globo n={1} punto texto={['missing signature', 'missing signatures']} className="absolute top-0.5 right-0.5" />}
+            </button>
+          </ConNombre>
         )}
-        {principal && (
+        {(principal || botones.length > 0) && (
           <span className="grid shrink-0 max-sm:order-3 [&>*]:col-start-1 [&>*]:row-start-1">
             {/* Todos los botones de la lista miden lo del más ancho. */}
             {botones.map((b) => <span key={b} aria-hidden className={cn(buttonClasses({ size: 'sm' }), 'invisible max-sm:hidden')}>{b}</span>)}
-            <Button
-              size="sm" className="w-full" motivo={motivoAccion(sede, task, principal)} onClick={() => onAccion?.(task, principal)}
-              aria-label={`${etiquetaDe(principal)}: ${f.titulo}${conPaciente ? `, ${task.person}` : ''}`}
-            >
-              {etiquetaDe(principal)}
-            </Button>
+            {principal && (
+              <Button size="sm" className="w-full" onClick={() => onAccion?.(task, principal)} aria-label={`${etiquetaDe(principal)}: ${f.titulo}${conPaciente ? `, ${task.person}` : ''}`}>
+                {etiquetaDe(principal)}
+              </Button>
+            )}
           </span>
         )}
-        {/* Con una sola acción no hay ⋮ (Clinical note). */}
-        {onAccion && accionesDe(task).length > 1 && <MenuTarea task={task} onAccion={onAccion} />}
+        {/* La Clinical note no lleva ⋮: su única acción es el botón. */}
+        {onAccion && task.kind !== 'Clinical note' && <MenuTarea task={task} onAccion={onAccion} acciones={accionesPermitidas(sede, task)} />}
       </span>
     </div>
   )

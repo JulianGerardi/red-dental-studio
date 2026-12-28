@@ -45,7 +45,7 @@ export const Parts: Story = {
           ['Celdas', 'El primer procedimiento y "+N"; tilde o raya; la nota con Signed / Unsigned.', 'ProcedimientosCelda · Hecho · NotaCelda'],
           ['Nota', 'El visor con la plantilla Clinical note completada, Sign y Add addendum.', 'PatientSummaryNote · DocumentViewer'],
           ['Firma', 'Login to sign: usuario y contraseña; con addendum, el texto y el login juntos.', 'FirmarDialog'],
-          ['Documento de una tarea', 'La nota de Pending Task como hoja armada (/patients/:id/clinical-note/:noteId).', 'VistaDocumento'],
+          ['Documento de una tarea', 'La nota de Pending tasks como hoja armada (/patients/:id/clinical-note/:noteId).', 'VistaDocumento'],
         ]} />
       </Bloque>
     </Lienzo>

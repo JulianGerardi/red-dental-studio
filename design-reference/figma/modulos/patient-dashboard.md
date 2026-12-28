@@ -743,3 +743,19 @@ CON-2643, CON-2866, CON-2927, CON-4119. Las reglas, en `dashboard.md` (2026-12-2
 - Pending documents muestra sólo Consent – Treatment plan y Consent – Procedures; salieron los seis documentos inventados
   (HIPAA, historia clínica y demás).
 - El documento se abre con el mismo ícono suelto que Pending task y las tablas de Clinical Mode (`dashboard.md`, 2026-12-22).
+
+## Pending documents: sin pestañas, y firma del provider en los dos consentimientos (2026-12-28)
+
+CON-4321. Correcciones de Abril (Teams, 2026-12-28). La fila, el orden y los permisos son los de Pending tasks (`dashboard.md`, 2026-12-28).
+
+- **Sólo consentimientos**, en Pending o Requested, y sólo en la ficha: se fueron del Dashboard.
+- **Sin pestañas.** `Filter` por tipo con su cuenta; el tipo elegido queda como chip con ✕ a la izquierda del botón.
+- **Orden:** primero los que tienen fecha de expiración, del más atrasado al menos urgente; después el resto, del más antiguo al más nuevo.
+- **Título:** *Consent – Treatment plan – {plan}* o *Consent – Procedures – {CDT} - {procedimiento}*, y debajo qué firma falta.
+- **Acciones por estado:** Pending, *Edit* │ *Request* │ *Discard*, sin documento todavía; Requested, *Edit* │ *Sign* │ *Discard*. *Sign* sólo si
+  falta la del profesional. Con las dos firmas sale de la lista.
+- **Los consentimientos de Procedures también llevan la firma del provider** (`FIRMANTES`): lo pide Abril.
+- *Edit* se mantiene en Requested: abre el documento, no un formulario.
+
+**A confirmar:** red.dev y el Treatment plan de Clinical Mode piden sólo la firma del paciente en los consentimientos de Procedures. Si la
+regla es la nueva, falta llevarla ahí.

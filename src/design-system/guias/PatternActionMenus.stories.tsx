@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-  Archive, ArchiveRestore, Ban, CalendarCheck, CalendarX, Copy, Eye, FileText, GitCompareArrows, ListPlus, LogIn, LogOut, Pause, Pencil, Power,
+  Archive, ArchiveRestore, Ban, CalendarCheck, CalendarX, Copy, Eye, FileText, GitCompareArrows, ListPlus, LogIn, LogOut, PanelTop, Pause, Pencil, Power,
   PowerOff, RotateCcw, Trash2, UserMinus, UserPen, UserPlus, UserX, type LucideIcon,
 } from 'lucide-react'
 import { ACCION_CONDICION, accionesCondicion } from '@/components/clinical/accionesCondicion'
@@ -68,6 +68,7 @@ const borrar = it('Delete', Trash2)
 const activar = it('Activate', Power)
 const desactivar = it('Deactivate', Power)
 const deTurno = [it('Edit appointment', Pencil), it('Edit patient', UserPen)]
+const dePaciente = [it('Overview', PanelTop), it('Edit patient', UserPen)]
 const cancelar = it('Cancel', CalendarX)
 const activoInactivo = (acceso: ItemMenu[]): Fila[] => [
   { estado: 'Active', tono: 'success', items: [...acceso, desactivar, borrar] },
@@ -91,9 +92,9 @@ const CLINICAS: Entidad[] = [
   { n: 2, nombre: 'Treatment: case', nota: 'Case y Treatment comparten un solo ⋮: los subtítulos aparecen cuando las dos partes tienen acciones.', filas: deCaso(accionesCaso) },
   { n: 2, nombre: 'Treatment: plan', nota: 'Sin acciones en ninguna de las dos partes, el menú dice No actions available.', filas: deCaso(accionesTratamiento) },
   {
-    n: 3, nombre: 'Condition (finding)',
-    nota: <>Avanzar tiene dos bloques: los que dejan la condición activa y los que la cierran. <i>Treated</i> queda en gris si no hay un procedimiento vinculado Completed. <i>In treatment</i> lo pone el sistema al aceptarse el plan.</>,
-    filas: (['Active', 'In treatment', 'Monitoring', 'Referred', 'Clinic declined', 'Patient declined', 'No treatment needed', 'Treated', 'Externally treated'] as const).map(condicion),
+    n: 3, nombre: 'Finding',
+    nota: <>Avanzar tiene dos bloques: los que dejan el finding activo y los que lo cierran. <i>Treated</i> queda en gris si no hay un procedimiento vinculado Completed. <i>In treatment</i> lo pone el sistema al aceptarse el plan. <i>Discard</i> sale de Active, In treatment y Monitoring; en Discarded queda sólo <i>Edit</i>.</>,
+    filas: (['Active', 'In treatment', 'Monitoring', 'Referred', 'Clinic declined', 'Patient declined', 'No treatment needed', 'Treated', 'Externally treated', 'Discarded'] as const).map(condicion),
   },
   { n: 6, nombre: 'Prescription', nota: <>Fuera de Pending, <i>View</i> abre la misma ficha en sólo lectura, titulada <i>View prescription</i> y sin <i>Save</i>. <i>Expired</i> lo pone el sistema.</>, filas: registro('Prescriptions', ['Pending', 'Active', 'Cancelled', 'Expired']) },
   { n: 7, nombre: 'Referral', nota: <>Fuera de Pending, <i>View</i> abre la misma ficha en sólo lectura, titulada <i>View referral</i> y sin <i>Save</i>. Cada cambio de estado pide confirmar.</>, filas: registro('Referrals', ['Pending', 'Requested', 'Completed', 'Rejected', 'Cancelled']) },
@@ -103,11 +104,11 @@ const CLINICAS: Entidad[] = [
 const TURNOS: Entidad[] = [
   {
     n: 4, nombre: 'Appointment',
-    nota: <>En el Dashboard la fila mezcla cita y paciente, por eso las etiquetas llevan la entidad. En Scheduling, <i>Edit</i> es el lápiz del detalle, y el paso que sigue (<i>Booked</i>, <i>Check in</i>) es su botón. <i>No-show</i> queda en gris hasta la hora del turno y, en Scheduling, <i>Cancel</i> desde que empieza.</>,
+    nota: <>En el Dashboard la fila mezcla cita y paciente, por eso las etiquetas llevan la entidad. En Scheduling, <i>Edit</i> es el lápiz del detalle, y el paso que sigue (<i>Booked</i>, <i>Check in</i>) es su botón. <i>No-show</i> queda en gris hasta la hora del turno y, en Scheduling, <i>Cancel</i> desde que empieza. <i>Check out</i>, en gris mientras el encuentro está On hold.</>,
     filas: [
       { estado: 'Booked', donde: 'Dashboard › Appointments', items: [...deTurno, it('Check in', LogIn), it('No-show', UserX, HORA), cancelar] },
       { estado: 'Checked in', donde: 'Dashboard › Waiting room', items: [...deTurno, cancelar] },
-      { estado: 'On hold', donde: 'Dashboard › Waiting room', items: [...deTurno, it('Check out', LogOut)] },
+      { estado: 'On hold', donde: 'Dashboard › Waiting room', items: [...deTurno, it('Check out', LogOut, 'Check out is not available while the encounter is on hold.')] },
       { estado: 'Ready to check out', donde: 'Dashboard › Waiting room', items: [...deTurno, it('Check out', LogOut)] },
       { estado: 'Proposed', donde: 'Scheduling › detail', items: [editar, it('Booked', CalendarCheck), it('Waiting list', ListPlus), cancelar] },
       { estado: 'Booked', donde: 'Scheduling › detail', items: [editar, it('Check in', LogIn), it('No-show', UserX, HORA), cancelar] },
@@ -116,12 +117,11 @@ const TURNOS: Entidad[] = [
     ],
   },
   {
-    n: 15, nombre: 'Patient overview', nota: 'En la tabla la fila es un paciente: alcanza con Edit. La de Today appointments es una cita: su acción va primero.',
+    n: 15, nombre: 'Patient', nota: <>En la tabla y en Recent patients la fila es un paciente: <i>Overview</i> abre su ficha. La de Today appointments es una cita: su acción va primero. <i>Deactivate patient</i>, sólo en un paciente Active.</>,
     filas: [
-      { estado: 'Any', donde: 'Patients › table', items: [editar] },
+      { estado: 'Active', donde: 'Table and Recent patients', items: [...dePaciente, it('Deactivate patient', PowerOff)] },
+      { estado: 'Inactive', donde: 'Table and Recent patients', items: dePaciente },
       { estado: 'Any', donde: 'Patients › Today appointments', items: deTurno },
-      { estado: 'Active', donde: 'Patients › Recent patients', items: [it('Edit patient', UserPen), it('Deactivate patient', PowerOff)] },
-      { estado: 'Inactive', donde: 'Patients › Recent patients', items: [it('Edit patient', UserPen)] },
     ],
   },
 ]
@@ -143,8 +143,8 @@ const SETTINGS: Entidad[] = [
     ],
   },
   {
-    n: 10, nombre: 'Role', nota: 'Un rol del sistema no se desactiva ni se borra.',
-    filas: [...activoInactivo([editar, it('Duplicate', Copy)]), { estado: 'System role', tono: 'neutral', items: [editar, it('Duplicate', Copy)] }],
+    n: 10, nombre: 'Role', nota: <>Un rol del sistema no se edita, no se desactiva ni se borra: <i>View</i> lo abre en sólo lectura.</>,
+    filas: [...activoInactivo([editar, it('Duplicate', Copy)]), { estado: 'System role', tono: 'neutral', items: [it('View', Eye), it('Duplicate', Copy)] }],
   },
   { n: 11, nombre: 'Consent template', nota: <>Única excepción a <i>Edit o View primero</i>: al elegir la plantilla, el editor se abre al costado.</>, filas: activoInactivo([]) },
   { n: 12, nombre: 'Carrier', filas: [{ estado: 'No states', items: [editar, borrar] }] },
@@ -232,7 +232,7 @@ export const ActionMenus: Story = {
       <Seccion titulo="Reglas">
         <Reglas items={[
           ['Cuatro bloques, siempre en este orden.', <><b>Acceso</b> · <b>avanzar</b> · <b>cerrar</b> · <b>borrar</b>, cada uno tras una línea. Un bloque sin acciones no se dibuja. Lo arma <C>RowActionsItems</C>.</>],
-          ['Edit o View, siempre primero y habilitado.', <><i>Edit</i> si el registro se puede modificar; si ya no, <i>View</i> en el mismo lugar. Nunca los dos juntos. Hoy <i>View</i> va en Prescription, Referral y Lab order, en todo estado posterior a Pending.</>],
+          ['Edit o View, siempre primero y habilitado.', <><i>Edit</i> si el registro se puede modificar; si ya no, <i>View</i> en el mismo lugar. Nunca los dos juntos. Hoy <i>View</i> va en Prescription, Referral y Lab order, en todo estado posterior a Pending, y en un System role.</>],
           ['Rojo sólo para cerrar y para Delete.', <><i>Discard</i>, <i>Reject</i>, <i>No-show</i>, <i>Terminate</i>, <i>Expire</i> y <i>Cancel</i>, que va último. Lo que se puede revertir (<i>Suspend</i>, <i>Deactivate</i>, <i>Archive</i>) va en color normal.</>],
           ['Remove desvincula, Delete borra.', <><i>Remove</i> va en color normal; <i>Delete</i>, en rojo y al final.</>],
           ['Lo que no corresponde al estado no aparece.', 'En gris queda sólo lo que es válido en ese estado pero le falta una condición; el tooltip dice cuál.'],

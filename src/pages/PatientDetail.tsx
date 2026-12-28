@@ -80,11 +80,10 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
   const accionesTarea = useAccionesTarea({ paciente: id })
   const docs = useMemo(() => (cargado ? docsPendientes(cargado.pendientes) : undefined), [cargado])
   const [apptTab, setApptTab] = useState<'Next' | 'Next appointments'>('Next')
-  /* Desde lg Appointments es una columna del alto de Pending Task + Pending documents: entran más turnos. */
+  /* Desde lg Appointments es una columna del alto de Pending tasks + Pending documents: entran más turnos. */
   const enColumna = useMedia('(min-width: 1024px)')
   const tareas = usePendientes({
-    items: TASKS, tipos: TASK_KINDS, que: 'tasks', hoy: new Date(), clave: `${id}-${carga}`, enCaja: enColumna, limit: TOPE.tareas,
-    onAccion: accionesTarea.hacer, vacio: 'There are no tasks waiting for this patient.',
+    items: TASKS, tipos: TASK_KINDS, hoy: new Date(), clave: `${id}-${carga}`, enCaja: enColumna, limit: TOPE.tareas, onAccion: accionesTarea.hacer,
   })
 
   return (
@@ -144,7 +143,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
             })}
           </div>
 
-          {/* Izquierda Pending Task y Pending documents; derecha Appointments, del alto de las dos
+          {/* Izquierda Pending tasks y Pending documents; derecha Appointments, del alto de las dos
               (patient-dashboard.md, 2026-10-17). */}
           <div className="grid gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_280px] lg:grid-rows-[minmax(0,1fr)]">
             <div className="flex min-h-0 min-w-0 flex-col gap-5">
@@ -153,13 +152,13 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
                   deja el menú -alto fijo, no se acomoda al total: no salta al cambiar de tab (Julián, 2026-10-29)- y
                   scrollean adentro pasado ese alto (patient-dashboard.md, 2026-10-25). */}
               <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
-                <PendingDocuments enCaja={enColumna} docs={docs} clave={`${id}-${carga}`} />
+                <PendingDocuments key={`${id}-${carga}`} enCaja={enColumna} docs={docs} />
               </Card>
 
               <Card className="flex min-h-0 flex-col p-5 lg:flex-1">
-                {/* Pestañas por urgencia y Filter a la derecha del título, como en el Dashboard (patient-dashboard.md, 2026-12-22). */}
+                {/* Pestañas por tipo a la derecha del título, como en el Dashboard (patient-dashboard.md, 2026-12-28). */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-[15px] font-bold text-ink">Pending task</h2>
+                  <h2 className="text-[15px] font-bold text-ink">Pending tasks</h2>
                   {tareas.controles}
                 </div>
                 <div className="mt-4 flex min-h-0 flex-1 flex-col">
@@ -173,7 +172,7 @@ export default function PatientDetail({ turnos = APPTS.length }: { turnos?: numb
               <h2 className="text-[15px] font-bold text-ink">Appointments</h2>
               <Tabs size="sm" fullWidth className="mt-3" aria-label="Appointments" tabs={['Next', 'Next appointments'] as const} value={apptTab} onChange={setApptTab} />
               <div className="mt-3 flex min-h-0 flex-1 flex-col">
-                {/* En columna, alto fijo y scroll adentro, como Pending Task; apilado, caja de 3 con scroll. */}
+                {/* En columna, alto fijo y scroll adentro, como Pending tasks; apilado, caja de 3 con scroll. */}
                 <ShowMore total={appts.length} limit={enColumna ? TOPE.turnosColumna : TOPE.turnos} llenarAlto={enColumna} cargarAlScroll={enColumna} label="appointments" className="flex flex-col gap-2">
                   {(n) => appts.slice(0, n).map((a, i) => (
                     <PatientAppointmentCard

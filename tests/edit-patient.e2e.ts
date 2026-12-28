@@ -38,3 +38,21 @@ test('pide el teléfono y la dirección que faltan', async ({ app, screen }) => 
   await screen.getByRole('button', 'Save').tap()
   await expect(screen.getByText('Area code must be 3 digits.')).toBeVisible()
 })
+
+/* El ⋮ de la tabla: Overview, Edit patient y Deactivate patient, que sólo sale en un paciente Active (patients.md, 2026-12-28). */
+test('Patients: el ⋮ abre la ficha y desactiva al paciente', async ({ app, screen }) => {
+  await app.open('/patients')
+  const tabla = screen.getByRole('table')
+  await tabla.getByRole('button', /^Actions for/).first().tap()
+  await expect(screen.getByRole('menuitem', 'Edit patient')).toBeVisible()
+  await screen.getByRole('menuitem', 'Overview').tap()
+  await expect(screen.getByRole('heading', 'Pending documents')).toBeVisible()
+
+  await app.open('/patients')
+  await tabla.getByRole('button', /^Actions for/).first().tap()
+  await screen.getByRole('menuitem', 'Deactivate patient').tap()
+  await expect(screen.getByText(/ deactivated\.$/)).toBeVisible()
+  await tabla.getByRole('button', /^Actions for/).first().tap()
+  await expect(screen.getByRole('menuitem', 'Overview')).toBeVisible()
+  await expect(screen.getByRole('menuitem', 'Deactivate patient')).not.toBeVisible()
+})

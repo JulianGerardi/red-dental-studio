@@ -12,7 +12,7 @@ const FOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://w
 /* Dónde va cada tamaño, leído de la app. */
 const USO: Record<AvatarSize, string> = {
   24: 'Cards de turno de Scheduling y del paciente, barra de Clinical Mode',
-  28: 'Filas del Dashboard (turnos y tareas), Pending Task, providers de View filters',
+  28: 'Filas del Dashboard (turnos y tareas), Pending tasks, providers de View filters',
   32: 'Tablas (PersonCell), listas y cards compactas, topbar, Currently being seen',
   36: 'Drawers y cards con tres renglones: Appointment details, Add relationship, Treatments',
   40: 'Relationships, paciente elegido en Billing',
