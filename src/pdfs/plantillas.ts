@@ -358,7 +358,7 @@ export const PDFS: Pdf[] = [
     categoria: 'Orders',
     nombre: 'Prescription',
     cuando: 'PDF icon of an Active prescription (Pending tasks, Clinical Mode, patient documents).',
-    firma: 'The prescriber.',
+    firma: 'Not signed. It shows “Prescribed by” and the provider.',
     origen: 'app',
     completado: ['Directions sentence and the generic / controlled lines, from the red.dev PDF; the fields are the same as New prescription (CON-2230)'],
     cambios: [
@@ -377,7 +377,6 @@ export const PDFS: Pdf[] = [
         { drug_name: 'Ibuprofen', strength: '400 mg', dosage_form: 'Tablet', dose: '1 tablet', route: 'oral', frequency: 'every 6 hours', duration: '3 days', quantity: '12', refills: '0', generic_substitution: 'Allowed', controlled_substance: 'No' },
       ],
       additional_indications: 'Take after meals. Stop ibuprofen if stomach pain appears.',
-      ...FIRMADO_PROVIDER,
     },
   },
   {
@@ -385,7 +384,7 @@ export const PDFS: Pdf[] = [
     categoria: 'Orders',
     nombre: 'Referral',
     cuando: 'While the referral is Requested; the document icon in the referrals table, in the referral and in Pending tasks.',
-    firma: 'The referring provider. It goes to the referred contact.',
+    firma: 'Not signed. It goes to the referred contact.',
     origen: 'propuesta',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
@@ -408,7 +407,6 @@ export const PDFS: Pdf[] = [
         { annex_label: 'A', name: 'Periapical_19.jpg', file_type: 'Image', file_size: '185 KB', has_file: true, is_image: true, file_url: '{{assets_url}}/sample-periapical.jpg' },
         { annex_label: 'B', name: 'Radiographic report.pdf', file_type: 'PDF', file_size: '412 KB', has_file: true, is_image: false, file_url: '' },
       ],
-      ...FIRMADO_PROVIDER,
     },
   },
   {

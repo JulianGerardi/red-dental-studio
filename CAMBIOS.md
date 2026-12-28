@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-28
 
+### PDFs: Prescription y Referral no llevan firma (CON-4327, CON-4332, CON-4333) ([#416](https://github.com/JulianGerardi/red-dental-studio/pull/416))
+- **Qué cambia:** en la página de PDFs, *Signed by* dice *Not signed* en Prescription y Referral. Antes nombraba a un firmante que las
+  plantillas no tienen.
+- **Para el dev:** es sólo `signed_by` de esos dos en `pdfs.json`; las plantillas, las variables y los PDF de ejemplo no cambian.
+- **Jira:** los PDFs ya tienen su epic, CON-4327, con una historia por documento.
+
 ### Correcciones de Abril: Pending tasks, Pending documents y menús ⋮ (CON-4321, CON-4323, CON-1682, CON-1451, CON-4065) ([#415](https://github.com/JulianGerardi/red-dental-studio/pull/415))
 - **Pending tasks:** una pestaña por tipo y el tiempo en chips (*Overdue*, *Due this week*, *Later*; Clinical note y Referral, por días de
   espera). En el Dashboard no van Prescription ni borradores, y se fue el `Filter` por provider.

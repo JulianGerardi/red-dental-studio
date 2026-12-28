@@ -230,10 +230,23 @@ el epic de su módulo.
 
 ## pdfs
 
-Documento: [figma/modulos/pdfs.md](figma/modulos/pdfs.md). No hay un epic de PDFs: la lista de documentos sale de
-CON-4115 y cada historia vive en el epic de su módulo.
+Documento: [figma/modulos/pdfs.md](figma/modulos/pdfs.md). Epic [CON-4327](https://confidetally.atlassian.net/browse/CON-4327) (*PDFs*, creado el 2026-12-28):
+una historia por documento. Las reglas de cada uno salen de las historias de su módulo.
 
-**Historias**
+**Historias del epic CON-4327**
+
+- [CON-4328](https://confidetally.atlassian.net/browse/CON-4328) [PDF] Clinical note
+- [CON-4329](https://confidetally.atlassian.net/browse/CON-4329) [PDF] Periodontal exam
+- [CON-4330](https://confidetally.atlassian.net/browse/CON-4330) [PDF] Radiographic exam
+- [CON-4331](https://confidetally.atlassian.net/browse/CON-4331) [PDF] Lab order
+- [CON-4332](https://confidetally.atlassian.net/browse/CON-4332) [PDF] Prescription
+- [CON-4333](https://confidetally.atlassian.net/browse/CON-4333) [PDF] Referral
+- [CON-4334](https://confidetally.atlassian.net/browse/CON-4334) [PDF] Treatment plan proposal
+- [CON-4335](https://confidetally.atlassian.net/browse/CON-4335) [PDF] Treatment plan acceptance
+- [CON-4336](https://confidetally.atlassian.net/browse/CON-4336) [PDF] Treatment plan informed refusal
+- [CON-4337](https://confidetally.atlassian.net/browse/CON-4337) [PDF] Procedure consent
+
+**Historias de donde salen las reglas**
 
 - [CON-4115](https://confidetally.atlassian.net/browse/CON-4115) [Documents] View
 - [CON-2641](https://confidetally.atlassian.net/browse/CON-2641) Dashboard: Pending Tasks de la Secretaria
