@@ -1,14 +1,22 @@
 # PDFs (documentos que genera la plataforma)
 
-**Jira** (funcionamiento de la app; índice en [jira.md](../../jira.md)): no hay un epic de PDFs. La lista de documentos
-sale de **CON-4115** (*[Documents] View*: consentimientos, treatment plans, lab orders, recetas, referrals y exámenes
-radiográficos y periodontales), más la Clinical note (CON-2641, CON-2643) y los consentimientos de aceptación y rechazo
-del caso (CON-2923). Cada documento trae además las historias de su módulo (CON-2220, CON-2287, CON-2230, CON-2322…).
+**Jira** (funcionamiento de la app; índice en [jira.md](../../jira.md)): epic **CON-4327** (*PDFs*), con una historia
+por documento (CON-4328 a CON-4337) y las dudas para Abril en *A definir*. La lista de documentos sale de **CON-4115**
+(*[Documents] View*: consentimientos, treatment plans, lab orders, recetas, referrals y exámenes radiográficos y
+periodontales), más la Clinical note (CON-2641, CON-2643) y los consentimientos de aceptación y rechazo del caso
+(CON-2923). Cada documento trae además las historias de su módulo (CON-2220, CON-2287, CON-2230, CON-2322…).
 
 Código: `src/pdfs/marco.ts` (la hoja A4, los bloques y un Mustache mínimo), `src/pdfs/plantillas.ts` (los 10 documentos,
 sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, página aparte en `/pdfs/`) y
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
+
+## 2026-12-28 · Prescription y Referral no llevan firma (CON-4327, CON-4332, CON-4333)
+
+- *Signed by* de la página y `signed_by` de `pdfs.json` decían que las firmaban el prescriptor y el provider que deriva. Las
+  plantillas del 2026-12-21 no tienen firma en ninguna de las dos: el texto había quedado de la versión anterior.
+- Ahora dicen *Not signed*, como Lab order y Treatment plan proposal, y sus datos de ejemplo ya no traen los de la firma.
+- No cambian las plantillas ni los PDF de ejemplo, así que no suma una entrada en `cambios`.
 
 ## 2026-12-21 · Plantillas de Abril, tal cual
 
