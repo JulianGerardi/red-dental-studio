@@ -1864,7 +1864,23 @@ a 1512 px y 25 rutas en nueve anchos (320 a 1920). Ningún color de una pieza ca
 8. **Celular:** Clinical Mode se corría de costado entre 320 y 390 px (faltaba `relative` en la tira de contadores) y en
    *Consent history* "View consent" quedaba cortado. Lo cubre `tests/anchos.e2e.ts`.
 
-**Sin tocar, a decidir por Julián (cambian un color o un texto del Figma):** *Inactive* y *Expired* van en gris en unas
-pantallas y en rojo en otras; *Completed* tiene tres colores; *Credit Adj* es gris en Billing y verde en Ledger; *ASAP* es ámbar en el Dashboard y rojo en
-Scheduling; el rojo de los
-menús ⋮ (`destructive`) no es el del resto (`dash-bad-fg`); "Inprogress" (anomalía 57); *Expired on* / *Created at* en Account.
+**A decidir por Julián:** el rojo de los menús ⋮ (`destructive`) no es el del resto (`dash-bad-fg`); "Inprogress" (anomalía 57);
+*Expired on* / *Created at* en Account. Los colores por estado se resolvieron el 2026-12-29 (abajo).
+
+## Un color por estado (2026-12-29)
+
+Sin historia de Jira: sale de la auditoría del 2026-12-28 y lo aprobó Julián. El mismo estado lleva el mismo tono de `Pill` en
+toda la app:
+
+| Estado | Tono | Antes |
+|---|---|---|
+| *Inactive* | `neutral` | `danger` en Roles, Fee schedules, Carriers e Insurance |
+| *Expired* | `neutral` | `danger` en Treatments (también la barra de avance) y en un consentimiento vencido |
+| *Credit Adj* | `success` | `neutral` en Billing |
+| *ASAP* | `danger` | `warning` en Pending tasks |
+| *Completed* | `success` | `neutral` en procedimientos y derivaciones, `purple` en Patient summary, `info` en la ficha y las notas del Dashboard |
+| *Planned* | `neutral` | `success` en procedimientos y en la ficha de la visita del Dashboard, igual que *Completed* |
+| *Fulfilled* | `success` | `info` en la ficha de la visita del Dashboard |
+
+No entran: la fecha de vencimiento en rojo (es una fecha, no un estado), el botón *Completed* apagado del encuentro y los
+mails, que tienen sus propios tonos.

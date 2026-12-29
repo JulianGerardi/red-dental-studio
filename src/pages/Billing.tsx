@@ -44,7 +44,7 @@ function detalleTipo(m: Movimiento): { texto: string; tono: PillTone } {
   if (m.tipo === 'Insurance') return { texto: 'Ins Payment', tono: 'purple' }
   if (m.tipo === 'Payment') return { texto: 'Pt Payment', tono: 'info' }
   return m.monto < 0
-    ? { texto: 'Credit Adj', tono: 'neutral' }
+    ? { texto: 'Credit Adj', tono: 'success' }
     : { texto: 'Charge Adj', tono: 'danger' }
 }
 

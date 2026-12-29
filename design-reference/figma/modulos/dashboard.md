@@ -1577,7 +1577,7 @@ especificación de Julián; relevamiento en `design-reference/red-dev/pending-ta
 
 - El consentimiento de un procedimiento lo firma sólo el paciente (red.dev, 2026-11-29): nunca muestra `Sign`.
 - La cuenta de la Clinical note es de 48 h y el rojo empieza a los 3 días: siempre sale en rojo. Umbral por confirmar.
-- Encounter Completed es azul acá y violeta en Patient Summary: no se tocó.
+- Encounter Completed era azul acá y violeta en Patient Summary: desde el 2026-12-29, verde en los dos (README).
 - Las firmas de Pending documents no se reflejan en Treatment plan de Clinical Mode: son datos mock separados.
 
 ## El mismo ícono de documento que las tablas (2026-12-22)

@@ -30,7 +30,7 @@ import { Switch as SwitchUI } from '@/components/ui/switch'
 
 /* Pills con fondo tintado, como el resto del sistema. Muestreados del frame:
    Primary y Self usan el azul, Child el verde, Spouse el neutro, Active el
-   verde e Inactive el rojo — los mismos seis tonos de `Pill`. */
+   verde e Inactive el gris de toda la app (README, 2026-12-29). */
 const ORDEN_TONO: PillTone = 'info'
 const RELACION_TONO: Record<PlanPaciente['relacion'], PillTone> = {
   Child: 'success',
@@ -40,7 +40,7 @@ const RELACION_TONO: Record<PlanPaciente['relacion'], PillTone> = {
 }
 const ESTADO_TONO: Record<PlanPaciente['estado'], PillTone> = {
   Active: 'success',
-  Inactive: 'danger',
+  Inactive: 'neutral',
 }
 
 /* La tabla estándar (ui/data-table): cada período en un renglón, sin partirse. Ver modulos/insurance.md (2026-12-11). */

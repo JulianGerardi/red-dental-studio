@@ -43,7 +43,7 @@ Breadcrumb **Patients › Search Patients › Documents ›**, título
 
 Tabla con grip de arrastre y columnas Order · Carrier · Plan · Subscriber ·
 Relation · Coverage Period · Priority Period · Status. Order, Relation y Status
-son pills outline: azul, gris y verde/rojo. En el segundo frame la celda de
+son pills outline: azul, gris y verde/rojo (*Inactive*, gris en la app desde el 2026-12-29). En el segundo frame la celda de
 Priority Period trae dos renglones (Primary … / Secondary …).
 
 Debajo, dos cards:

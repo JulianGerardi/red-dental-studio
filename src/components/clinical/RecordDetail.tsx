@@ -30,7 +30,7 @@ import { TONO_PROCEDIMIENTO, conColumnaConsent } from '@/components/clinical/acc
 import { tieneDocumento } from '@/components/clinical/ConsentDetail'
 export { TONO_PROCEDIMIENTO }
 export const TONO_DERIVACION: Record<EstadoDerivacion, PillTone> = {
-  Requested: 'purple', Accepted: 'success', Scheduled: 'info', Completed: 'neutral', Declined: 'danger',
+  Requested: 'purple', Accepted: 'success', Scheduled: 'info', Completed: 'success', Declined: 'danger',
 }
 
 /* ── Navegación ───────────────────────────────────────────────────── */

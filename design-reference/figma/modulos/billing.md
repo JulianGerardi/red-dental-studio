@@ -41,7 +41,7 @@ El Type de cada fila reusa el mismo vocabulario y los mismos tonos que la
 columna Type del Ledger de paciente (`Ledger.tsx`, `detalleTipo`): Charge
 muestra su código en vez de una pastilla genérica, Payment es "Pt Payment"
 azul, Insurance es "Ins Payment" violeta, y Adjustment es "Charge Adj" rojo
-o "Credit Adj" gris según el signo del monto.
+o "Credit Adj" verde según el signo del monto (gris hasta el 2026-12-29).
 
 ## El modal "Post payment"
 

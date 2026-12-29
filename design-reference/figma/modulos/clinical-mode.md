@@ -4207,7 +4207,7 @@ hoja de cada encuentro) y `ui/document-html` (la hoja de una plantilla dentro de
   *Status*, *Clinical note*, *Reason for appt*, *Provider*, *Procedures*, *Exams*, *Ref*, *Lab*, *Prescription* y
   *Actions* (el ojo). Pie estándar: *Showing 1 to 10 of N results*, *Rows per page* y paginador; 10 por página.
 - **Pills con los tonos de la app:** el encuentro, con los de los turnos (Fulfilled verde, Cancelled rojo) más In
-  progress azul, On hold ámbar, Completed violeta y Discharged gris (`TONO_ENCUENTRO`); la nota, *Signed* verde y
+  progress azul, On hold ámbar, Completed verde (violeta hasta el 2026-12-29) y Discharged gris (`TONO_ENCUENTRO`); la nota, *Signed* verde y
   *Unsigned* ámbar, como en el historial de un procedimiento (End Encounter). Sin nota, *No clinical note*; sin permiso,
   el candado y *Access restricted* (CON-4158).
 - **Procedures:** el primer código en un chip y el resto detrás de "+N", que los despliega en la fila (`ChipMas`, como

@@ -35,7 +35,7 @@ tratamiento 13px bold `#0056ef`, barra de progreso de 3px
 (**verde `#28c563`**, **roja `#ef4444`** si está cancelado) y la nota debajo.
 Footer blanco: "Created On" y "Total Amount" con iconos en `#0056ef`.
 
-Badges: Completed `#1a804d`/`#f0fcf5`, Expired `#b22626`/`#fff2f2`.
+Badges: Completed `#1a804d`/`#f0fcf5`, Expired `#b22626`/`#fff2f2` (en la app, gris desde el 2026-12-29: README, *Un color por estado*).
 
 ## Anomalías nuevas (29 a 32)
 

@@ -27,7 +27,7 @@ export function RoleCard({ rol, to, acciones }: { rol: Rol; to: string; acciones
       <p className="mt-1 line-clamp-2 text-[13px] text-ink-muted">{rol.descripcion}</p>
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4 max-sm:col-span-2 max-sm:pt-3">
         <span className="flex flex-wrap gap-1.5">
-          <Pill tone={rol.activo ? 'success' : 'danger'} size="sm">{rol.activo ? 'Active' : 'Inactive'}</Pill>
+          <Pill tone={rol.activo ? 'success' : 'neutral'} size="sm">{rol.activo ? 'Active' : 'Inactive'}</Pill>
           {rol.sistema && <Pill tone="neutral" size="sm">System role</Pill>}
         </span>
         <span className="ml-auto text-[12px] text-ink-muted tabular-nums">
