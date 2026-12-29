@@ -146,14 +146,14 @@ h2 + h3 { margin-top: 2pt; }
 <h2>Medications</h2>
 <table class="tabla">
 <thead><tr><th>Medication</th><th style="width:36%">Directions</th><th class="der" style="width:9%">Quantity</th><th class="der" style="width:7%">Refills</th><th style="width:10%">Generic</th><th style="width:11%">Controlled</th></tr></thead>
-<tbody><!--{{#medications}}--><tr><td><b>{{drug_name}}</b> {{strength}}<span class="sub">{{dosage_form}}</span></td><td>{{dose}} {{route}}, {{frequency}}, for {{duration}}</td><td class="der">{{quantity}}</td><td class="der">{{refills}}</td><td>{{generic_substitution}}</td><td>{{controlled_substance}}</td></tr><!--{{/medications}}--></tbody>
+<tbody><!--{{#medications}}--><tr><td><b>{{drug_name}}</b><!--{{#brand_name}}--> ({{brand_name}})<!--{{/brand_name}}--> {{strength}}<span class="sub">{{dosage_form}}</span></td><td>{{dose}} {{route}}, {{frequency}}, for {{duration}}</td><td class="der">{{quantity}}</td><td class="der">{{refill}}</td><td>{{allow_generic}}</td><td>{{controlled_substance}}</td></tr><!--{{/medications}}--></tbody>
 </table>
 </section>
 <div class="cierre">
-<!--{{#additional_indications}}--><section>
+<!--{{#indications}}--><section>
 <h2>Additional instructions</h2>
-<p class="texto">{{additional_indications}}</p>
-</section><!--{{/additional_indications}}-->
+<p class="texto">{{indications}}</p>
+</section><!--{{/indications}}-->
 <section>
 <p class="texto"><b>Prescribed by {{provider_full_name}}</b></p>
 </section>
