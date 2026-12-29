@@ -319,3 +319,8 @@ clínica (`data/clinica.ts`).
 
 Misma pieza que Fee schedules y Coverage tables (`PanelLista`): se pliega en una tira de chips y debajo de 1024
 arranca plegada. Detalle en `settings-billing.md` (misma fecha).
+
+## Consent history en celular (2026-12-28)
+
+Sin historia de Jira. "View consent" se salía de la tabla: en 390 px ahora entra entera y, más angosto, la tabla scrollea adentro
+de su caja (`PanelHistorial` en `ConsentBlock.tsx`). Ver `../README.md`, *Auditoría de consistencia*.

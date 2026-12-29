@@ -7,7 +7,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { Pencil, DoorOpen, Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PADDING_PAGINA, ICONO_TACHO } from '@/lib/estilos'
+import { ICONO_TACHO, oRaya, PADDING_PAGINA, TABLA_ENCABEZADO, TABLA_MARCO, TABLA_TEXTO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { aviso } from '@/components/ui/toaster'
 import { Card } from '@/components/settings/primitives'
@@ -272,8 +272,8 @@ export function WorkingHoursTab() {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className={cn(FILA_DIA, 'border-b border-line bg-surface-alt py-3 text-xs font-semibold text-ink-muted')}>
+    <div className={cn('overflow-hidden', TABLA_MARCO)}>
+      <div className={cn(FILA_DIA, TABLA_ENCABEZADO)}>
         <span>Day</span>
         <span>Status</span>
         <span className="max-sm:hidden">Hours</span>
@@ -284,9 +284,9 @@ export function WorkingHoursTab() {
         return (
           <div
             key={key}
-            className={cn(FILA_DIA, 'border-b border-line-soft py-3 last:border-0', !dia.abierto && 'bg-surface-subtle')}
+            className={cn(FILA_DIA, FILA_CAJA, !dia.abierto && 'bg-surface-subtle')}
           >
-            <span className="text-[13px] font-semibold text-ink">{label}</span>
+            <span>{label}</span>
             <SwitchOpenClose
               on={dia.abierto}
               label={`${label} open`}
@@ -299,7 +299,7 @@ export function WorkingHoursTab() {
                 onQuitar={(i) => setPregunta({ tipo: 'quitar', dias: [indice], rangos: dia.rangos.filter((_, j) => j !== i), quitada: dia.rangos[i] })}
               />
             ) : (
-              <span className="col-span-3 text-[12px] text-ink-muted sm:col-span-1">Closed all day.</span>
+              <span className="col-span-3 sm:col-span-1">Closed all day.</span>
             )}
             {/* Edit hours a la derecha, en su columna, como Edit room (locations.md, 2026-12-02). */}
             <span className="flex justify-end max-sm:col-start-3 max-sm:row-start-1">
@@ -362,6 +362,8 @@ export function WorkingHoursTab() {
    lista de espera. Dejar la locación sin salas activas también se pregunta. Ver figma/modulos/locations.md. */
 /* Exceptions usa la misma caja que Rooms (locations.md, 2026-11-20). */
 /* Columnas de datos del mismo ancho, como las demás tablas; las acciones al final en 160 px, el mismo en el encabezado y las filas (locations.md, 2026-11-25). */
+/* La fila de Working hours, Rooms y Exceptions: 56 px y 13 px negro, como toda tabla (README, 2026-12-28). */
+const FILA_CAJA = cn('min-h-14 border-t border-line-row py-2', TABLA_TEXTO)
 const FILA_EXCEPCION = 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_160px]'
 const FILA_DIA = 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 sm:grid-cols-[140px_140px_minmax(0,1fr)_auto] lg:grid-cols-[140px_140px_minmax(0,1fr)_160px]'
 const FILA_SALA = 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_160px]'
@@ -434,8 +436,8 @@ export function RoomsTab() {
         <Button onClick={() => setModal('nueva')}><Plus /> New room</Button>
       </div>
       {/* Misma caja que Working Hours: encabezado gris, switch en la fila y la inactiva en gris. */}
-      <div className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className={cn(FILA_SALA, 'border-b border-line bg-surface-alt py-3 text-xs font-semibold text-ink-muted max-lg:hidden')}>
+      <div className={cn('overflow-hidden', TABLA_MARCO)}>
+        <div className={cn(FILA_SALA, TABLA_ENCABEZADO, 'max-lg:hidden')}>
           <span>Room</span>
           <span>Abbreviation</span>
           <span>Type</span>
@@ -446,13 +448,13 @@ export function RoomsTab() {
           <EmptyState icon={DoorOpen} title="No rooms yet" detail="Add the rooms of this location so they can be booked for appointments." className="border-0 py-16" />
         )}
         {salas.map((s) => (
-          <div key={s.id} className={cn(FILA_SALA, 'border-b border-line-soft py-3 last:border-0', !s.activa && 'bg-surface-subtle')}>
+          <div key={s.id} className={cn(FILA_SALA, FILA_CAJA, 'max-lg:nth-2:border-t-0', !s.activa && 'bg-surface-subtle')}>
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-semibold text-ink">{s.nombre}</span>
+              <span className="block truncate">{s.nombre}</span>
               <span className="block text-[12px] text-ink-muted lg:hidden">{[s.tipo, s.abreviatura].filter(Boolean).join(' · ')}</span>
             </span>
-            <span className="text-[13px] text-ink-soft max-lg:hidden">{s.abreviatura || '-'}</span>
-            <span className="text-[13px] text-ink-soft max-lg:hidden">{s.tipo}</span>
+            <span className="max-lg:hidden">{oRaya(s.abreviatura)}</span>
+            <span className="max-lg:hidden">{s.tipo}</span>
             <SwitchOpenClose on={s.activa} onChange={(v) => aplicar({ ...s, activa: v })} labels={['Active', 'Inactive']} label={`${s.nombre} active`} />
             <span className="flex items-center justify-end gap-1">
               <button
@@ -565,8 +567,8 @@ export function ExceptionsTab() {
       <div className="mb-3 flex justify-end">
         <Button onClick={() => setModal('nueva')}><Plus /> Add exception</Button>
       </div>
-      <div className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className={cn(FILA_EXCEPCION, 'border-b border-line bg-surface-alt py-3 text-xs font-semibold text-ink-muted max-lg:hidden')}>
+      <div className={cn('overflow-hidden', TABLA_MARCO)}>
+        <div className={cn(FILA_EXCEPCION, TABLA_ENCABEZADO, 'max-lg:hidden')}>
           <span>Exception</span>
           <span>Date</span>
           <span>Status</span>
@@ -576,12 +578,12 @@ export function ExceptionsTab() {
           <EmptyState title="No exceptions" detail="Add a day that breaks from the regular schedule." className="border-0 py-16" />
         )}
         {excepciones.map((e) => (
-          <div key={e.id} className={cn(FILA_EXCEPCION, 'border-b border-line-soft py-3 last:border-0')}>
+          <div key={e.id} className={cn(FILA_EXCEPCION, FILA_CAJA, 'max-lg:nth-2:border-t-0')}>
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-semibold text-ink">{e.nombre}</span>
+              <span className="block truncate">{e.nombre}</span>
               <span className="block text-[12px] text-ink-muted lg:hidden">{formatMDY(e.fecha)}</span>
             </span>
-            <span className="text-[13px] text-ink-soft max-lg:hidden">{formatMDY(e.fecha)}</span>
+            <span className="max-lg:hidden">{formatMDY(e.fecha)}</span>
             {/* El estado con su nombre, como en el resto de la app; sin punto de color. */}
             <span><Pill tone={e.estado === 'Active' ? 'success' : 'neutral'}>{e.estado}</Pill></span>
             <span className="flex items-center justify-end gap-1">

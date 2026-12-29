@@ -40,8 +40,8 @@ export default function PatientClaims() {
     { key: 'seguro', header: 'Insurance', cell: (c) => <TextCell>{SEGUROS[c.seguro]!.carrier}</TextCell> },
     { key: 'orden', header: 'Coverage order', width: 110, hideOnTablet: true, cell: () => 'Primary' },
     { key: 'total', header: 'Total fee', width: 96, align: 'right', cell: (c) => <span className="tabular-nums">{plata(totalDe(c))}</span> },
-    { key: 'creado', header: 'Created', width: 96, cell: (c) => fechaUS(c.creado) },
-    { key: 'generado', header: 'Generated', width: 96, hideOnTablet: true, cell: (c) => fechaUS(c.generado) || '—' },
+    { key: 'creado', header: 'Created date', width: 96, cell: (c) => fechaUS(c.creado) },
+    { key: 'generado', header: 'Generated date', width: 96, hideOnTablet: true, cell: (c) => fechaUS(c.generado) || '—' },
     { key: 'sede', header: 'Location', width: 120, hideOnTablet: true, cell: (c) => <TextCell>{c.sede}</TextCell> },
   ]
   /* Delete draft va en el ⋮ de Actions, como en las demás tablas (claims.md, 2026-12-11). */

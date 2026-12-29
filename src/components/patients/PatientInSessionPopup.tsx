@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LogOut, PanelRightClose, Radio, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PESTANA_TABLET } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
 import { HOY_DEMO, datosDelDia } from '@/components/dashboard/dashboard-data'
 import { Avatar } from '@/components/ui/avatar'
 import { useArrastrable, type Posicion, type RectFlotante } from '@/lib/useArrastrable'
@@ -174,10 +175,10 @@ function useEnSesion() {
   const detalle = (
     <>
       <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-green uppercase">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-green uppercase">
           <Radio className="size-3" /> Currently being seen
         </div>
-        {hayEnCurso && <span className="text-[10px] font-semibold text-ink-muted">{visibles.length}</span>}
+        {hayEnCurso && <span className="text-[11px] font-semibold text-ink-muted">{visibles.length}</span>}
       </div>
 
       {hayEnCurso ? (
@@ -190,9 +191,7 @@ function useEnSesion() {
                 <Link to={`/patients/${slug(p.name)}`} className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-bold text-ink group-hover:underline">{p.name}</p>
                   <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                    <span className="bg-dash-count-bg text-dash-blue-hover shrink-0 rounded-full px-1.5 py-[1px] text-[11px] font-semibold whitespace-nowrap">
-                      {p.operatory}
-                    </span>
+                    <Pill size="sm" className="shrink-0 border-transparent bg-dash-count-bg whitespace-nowrap text-dash-blue-hover">{p.operatory}</Pill>
                     <span className="truncate text-[11px] text-ink-muted">{p.provider}</span>
                   </div>
                 </Link>

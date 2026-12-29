@@ -93,7 +93,9 @@ export const ETIQUETA_EXPANDIBLE =
 export const TABLA_TEXTO = 'text-[13px] text-ink'
 export const TABLA_MARCO = 'rounded-lg border border-line-row bg-surface'
 export const TABLA_ENCABEZADO = 'min-h-11 items-center rounded-t-[7px] bg-surface-alt px-4 text-[11px] font-semibold text-ink-muted'
-export const TABLA_FILA = `items-center border-t border-line-row px-4 py-2 last:rounded-b-[7px] ${TABLA_TEXTO}`
+export const TABLA_FILA = `min-h-11 items-center border-t border-line-row px-4 py-2 last:rounded-b-[7px] ${TABLA_TEXTO}`
+/* Dato vacío en una celda o una ficha: siempre la raya, también si el dato viene como "-" (README, Tablas). */
+export const oRaya = (t?: string) => (!t || t === '-' ? '—' : t)
 /* La tabla chica que va adentro de una card, un popover o un drawer (Code / Procedure, Apply credit): 36 px. */
 export const TABLA_MINI_ENCABEZADO = 'flex h-9 items-center gap-3 bg-surface-alt px-3 text-[11px] font-semibold text-ink-muted'
 export const TABLA_MINI_FILA = 'flex min-h-9 items-center gap-3 border-t border-line-row px-3 py-1.5 text-[12px] text-ink'

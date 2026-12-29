@@ -202,7 +202,7 @@ export function Adjuntos({ value, onChange, disabled, error = 'Invalid file form
         )}
       >
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[13px] font-semibold text-ink">Drag and drop your files</span>
+          <span className="text-[13px] font-bold text-ink">Drag and drop your files</span>
           <span className="text-[11px] text-ink-muted">PDF, JPG, PNG, up to 10MB</span>
         </span>
         <label className={cn('h-8 shrink-0 rounded-md border border-line bg-surface px-3 text-[13px] leading-8 font-medium focus-within:outline-2 focus-within:outline-dash-blue', disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-surface-muted')}>

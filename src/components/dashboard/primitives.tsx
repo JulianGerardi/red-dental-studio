@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { TARJETA_INTERNA, TARJETA_PANEL } from '@/lib/estilos'
+import { Pill } from '@/components/ui/pill'
 
 /* ── Escala tipográfica ──────────────────────────────────────────────
    El Figma usa 15/26/13px en el chrome exterior, pero adentro de los
@@ -116,15 +117,8 @@ export function StatusPill({
   className?: string
 }) {
   return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full border px-2 py-[3px] whitespace-nowrap',
-        'text-[11px] leading-none font-semibold',
-        PILL[tone],
-        className,
-      )}
-    >
+    <Pill size="sm" className={cn('shrink-0 justify-center whitespace-nowrap', PILL[tone], className)}>
       {children}
-    </span>
+    </Pill>
   )
 }

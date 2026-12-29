@@ -12,7 +12,7 @@ export function ListaDetalle({ titulo, lado, pie, children }: { titulo: string; 
   return (
     <div className="@container">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h3 className="text-[13px] font-semibold text-ink">{titulo}</h3>
+        <h3 className="text-[13px] font-bold text-ink">{titulo}</h3>
         {lado && <span className="text-[11px] text-ink-muted">{lado}</span>}
       </div>
       <div className="flex flex-col">{children}</div>

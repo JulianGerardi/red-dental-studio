@@ -37,7 +37,7 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
   return (
     <div className="@container w-full">
       <div className={cn(
-        'shadow-panel grid w-full rounded-xl bg-surface',
+        'shadow-panel grid w-full rounded-lg bg-surface',
         stats.length === 4 ? 'grid-cols-2 @2xl:grid-cols-4' : 'grid-cols-3',
       )}>
         {stats.map(({ label, value, nota, info, icon: Icon }, i) => (
@@ -56,7 +56,7 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
             </span>
             <span className="min-w-0 leading-tight">
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-[10px] font-semibold tracking-wide text-dash-muted uppercase">{label}</span>
+                <span className="truncate text-[11px] font-semibold tracking-wide text-dash-muted uppercase">{label}</span>
                 {info && <InfoTip title={label}>{info}</InfoTip>}
               </span>
               <span className="mt-1 block text-[17px] leading-none font-bold text-dash-blue tabular-nums"><NumeroAnimado valor={value} /></span>
@@ -77,7 +77,7 @@ export function StatStripApilada({ stats }: { stats: Stat[] }) {
 export function StatStrip({ stats = STATS, apilada = false, llena = false }: { stats?: Stat[]; apilada?: boolean; llena?: boolean }) {
   if (apilada) return <StatStripApilada stats={stats} />
   return (
-    <div className={cn('shadow-panel flex w-full flex-col rounded-xl bg-surface md:max-w-full md:flex-row md:items-center md:px-2', !llena && 'md:w-fit')}>
+    <div className={cn('shadow-panel flex w-full flex-col rounded-lg bg-surface md:max-w-full md:flex-row md:items-center md:px-2', !llena && 'md:w-fit')}>
       {stats.map(({ label, value, info, icon: Icon }, i) => (
         <div
           key={label}

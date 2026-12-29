@@ -17,10 +17,11 @@ export const PILL_TONES: Record<PillTone, string> = {
   purple: 'border-purple-fg bg-purple-bg text-purple-fg',
 }
 
-/* md en las celdas de una tabla; sm en cards, listas, drawers y filas compactas. */
+/* md (24 px) en las celdas de una tabla; sm (20 px) en cards, listas, drawers y filas compactas. El interlineado va fijo:
+   heredado, la misma pill medía de 18,7 a 24 px según dónde estuviera (README, 2026-12-28). */
 export const PILL_SIZES = {
-  md: 'px-2.5 py-[3px] text-[11px]',
-  sm: 'px-2 py-[1px] text-[11px]',
+  md: 'px-2.5 py-[3px] text-[11px] leading-4',
+  sm: 'px-2 py-[1px] text-[11px] leading-4',
 }
 
 export function Pill({

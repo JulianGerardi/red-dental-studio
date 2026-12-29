@@ -258,25 +258,25 @@ export function FilasTransaccion({ m, aplicaciones = APLICACIONES, movimientos =
         {filas.length === 0 ? (
           <Vacio>{cargo ? 'No payments or credits have been applied to this charge.' : 'This transaction has not been applied to any charges.'}</Vacio>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md border border-line-row bg-surface">
             <table className="w-full min-w-[560px] text-left text-[12px]">
-              <thead className="text-[11px] text-ink-muted">
+              <thead className="bg-surface-alt text-[11px] text-ink-muted">
                 <tr>
-                  <th className="py-1.5 pr-3 font-medium">Date applied</th>
-                  <th className="py-1.5 pr-3 font-medium">{cargo ? 'Source transaction' : 'Destination charge'}</th>
-                  <th className="py-1.5 pr-3 font-medium">Patient / account</th>
-                  <th className="py-1.5 pr-3 font-medium">{cargo ? 'Reference / reason' : 'Procedure / reason'}</th>
-                  <th className="py-1.5 text-right font-medium">Applied amount</th>
+                  <th className="h-9 px-3 font-semibold">Date applied</th>
+                  <th className="h-9 px-3 font-semibold">{cargo ? 'Source transaction' : 'Destination charge'}</th>
+                  <th className="h-9 px-3 font-semibold">Patient / account</th>
+                  <th className="h-9 px-3 font-semibold">{cargo ? 'Reference / reason' : 'Procedure / reason'}</th>
+                  <th className="h-9 px-3 text-right font-semibold">Applied amount</th>
                 </tr>
               </thead>
               <tbody>
                 {filas.map(({ a, otra }) => (
-                  <tr key={a.id} className="border-t border-line-soft">
-                    <td className="py-2 pr-3 whitespace-nowrap text-ink">{fechaCorta(a.fecha)}</td>
-                    <td className="py-2 pr-3"><EnlaceRegistro onClick={() => ver(otra)}>{nombreTipo(otra)} · {refDe(otra)}</EnlaceRegistro></td>
-                    <td className="py-2 pr-3 text-ink">{cuenta(otra)}</td>
-                    <td className="py-2 pr-3 text-ink">{otra.tipo === 'Charge' ? `${otra.codigo} · ${otra.descripcion}` : motivoDe(otra) ?? '—'}</td>
-                    <td className="py-2 text-right font-medium whitespace-nowrap text-ink tabular-nums">{moneda(a.monto)}</td>
+                  <tr key={a.id} className="border-t border-line-row">
+                    <td className="h-9 px-3 py-1.5 whitespace-nowrap text-ink">{fechaCorta(a.fecha)}</td>
+                    <td className="px-3 py-1.5"><EnlaceRegistro onClick={() => ver(otra)}>{nombreTipo(otra)} · {refDe(otra)}</EnlaceRegistro></td>
+                    <td className="px-3 py-1.5 text-ink">{cuenta(otra)}</td>
+                    <td className="px-3 py-1.5 text-ink">{otra.tipo === 'Charge' ? `${otra.codigo} · ${otra.descripcion}` : motivoDe(otra) ?? '—'}</td>
+                    <td className="px-3 py-1.5 text-right whitespace-nowrap text-ink tabular-nums">{moneda(a.monto)}</td>
                   </tr>
                 ))}
               </tbody>

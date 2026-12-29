@@ -94,13 +94,13 @@ export function RadiographyUpload({ onCancel, onSave, existentes = [] }: {
           setSobre(false)
           sumar([...e.dataTransfer.files])
         }}
-        className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
+        className={`flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-12 text-center transition-colors ${
           sobre ? 'border-dash-blue bg-dash-count-bg' : 'border-line-strong bg-surface'
         }`}
       >
         <FileText className="size-10 text-ink" strokeWidth={1.5} />
         <span>
-          <span className="block text-[17px] font-bold text-ink">Drag and drop your files</span>
+          <span className="block text-[14px] font-bold text-ink">Drag and drop your files</span>
           {/* Los formatos y el tope que acepta red.dev (el frame decía "JPEG, PND, PDF, and MP4, up to 50MB"). */}
           <span className="block text-[13px] text-ink-muted">
             PDF, JPG, and PNG formats, up to 10MB

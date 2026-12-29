@@ -119,7 +119,7 @@ export function SeccionFiltro({ titulo, conteo, className, children }: { titulo:
   return (
     <section className={cn('min-w-0', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[13px] font-medium text-ink">{titulo}</h3>
+        <h3 className="text-[13px] font-bold text-ink">{titulo}</h3>
         <p className="text-[11px] whitespace-nowrap text-ink-muted tabular-nums">{conteo}</p>
       </div>
       {children}

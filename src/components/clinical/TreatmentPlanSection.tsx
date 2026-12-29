@@ -27,7 +27,7 @@ import {
   NUEVO_GRUPO, COMPLETAR, MENU_PROCEDIMIENTO, ordenFecha,
   type Caso, type Cita, type EstadoCaso, type Procedimiento, type ClaveDialogo, type Rubrica, type Visita,
 } from '@/data/treatment-plan'
-import { ICONO_DATO, ICONO_SUELTO, ROTULO_DATO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
+import { ICONO_DATO, ICONO_SUELTO, oRaya, ROTULO_DATO, TABLA_LINK, TARJETA_CON_BARRA, TARJETA_INTERNA, TARJETA_SELECCIONADA, TARJETA_PANEL } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
 import { EncabezadoFicha } from '@/components/clinical/FichaClinica'
 import { FieldLabel, SelectField, control } from '@/components/patients/form'
@@ -795,7 +795,7 @@ export function TablaProcedimientos({
               </th>
             )}
             {columnas.map((c) => (
-              <th key={c} className={cn('h-10 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left', c === 'Actions' && fija && cn(fija, 'bg-surface-alt'))}>
+              <th key={c} className={cn('h-11 px-3 text-[11px] font-semibold whitespace-nowrap text-ink-muted', A_LA_DERECHA.includes(c) ? 'text-right' : 'text-left', c === 'Actions' && fija && cn(fija, 'bg-surface-alt'))}>
                 {c}
               </th>
             ))}
@@ -842,10 +842,10 @@ export function TablaProcedimientos({
                   />
                 </td>
               )}
-              <td className="h-12 px-3 text-[13px] whitespace-nowrap text-ink tabular-nums">{p.fecha}</td>
-              <td className="px-3 text-[13px] whitespace-nowrap text-ink">{p.ubicacion}</td>
-              <td className="px-3 text-[13px] text-ink">{p.pieza}</td>
-              <td className="px-3 text-[13px] text-ink">{p.superficie}</td>
+              <td className="h-11 px-3 text-[13px] whitespace-nowrap text-ink tabular-nums">{p.fecha}</td>
+              <td className="px-3 text-[13px] whitespace-nowrap text-ink">{oRaya(p.ubicacion)}</td>
+              <td className="px-3 text-[13px] text-ink">{oRaya(p.pieza)}</td>
+              <td className="px-3 text-[13px] text-ink">{oRaya(p.superficie)}</td>
               {/* La celda corta los nombres largos (D7140 Extraction…) en vez de estirar la tabla; el nombre entero está en
                   el tooltip y en el detalle, como en la tabla del Overview. */}
               <td className="w-full max-w-0 min-w-[120px] px-3 text-[13px] text-ink">
@@ -1175,12 +1175,12 @@ export function VistaCaso({
             onDragOver={planificando ? sobre(v.id) : undefined}
             onDragLeave={planificando ? () => setSoltando(null) : undefined}
             onDrop={planificando ? soltar(v.id) : undefined}
-            className={cn('overflow-hidden rounded-xl border bg-surface transition-colors', soltando === v.id ? 'border-dash-blue ring-dash-blue/30 ring-2' : 'border-line')}
+            className={cn('overflow-hidden transition-shadow', TARJETA_PANEL, soltando === v.id && 'ring-2 ring-dash-blue')}
           >
             {/* La visita encabeza su tabla (como la barra de antes, con los colores del sistema): "Visit 1 - $220" de red.dev
                 y el turno a la derecha (clinical-mode.md, 2026-11-30). */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-row px-4 py-2.5">
-              <h3 className="text-[14px] font-semibold text-ink">{v.nombre} - {v.total}</h3>
+              <h3 className="text-[15px] font-bold text-ink">{v.nombre} - {v.total}</h3>
               <CitaVisita cita={v.cita} />
             </div>
             <TablaProcedimientos
@@ -1208,7 +1208,7 @@ export function VistaCaso({
           onDragLeave={() => setSoltando(null)}
           onDrop={soltar(null)}
           className={cn(
-            'flex h-16 items-center justify-center rounded-xl border-2 border-dashed text-[13px] font-medium transition-colors',
+            'flex h-16 items-center justify-center rounded-lg border-2 border-dashed text-[13px] font-medium transition-colors',
             soltando === 'nueva' ? 'border-dash-blue bg-dash-count-bg text-dash-blue' : 'border-line bg-surface-subtle text-ink-muted',
           )}
         >
@@ -1217,7 +1217,7 @@ export function VistaCaso({
       )}
       {/* Fuera de Planning, el pie dice por qué no se suman visitas (como red.dev). */}
       {!planificando && (
-        <p className="flex h-14 items-center justify-center rounded-xl bg-surface-subtle px-4 text-center text-[13px] text-ink-muted">
+        <p className="flex h-14 items-center justify-center rounded-lg bg-surface-subtle px-4 text-center text-[13px] text-ink-muted">
           {['Waiting for consent', 'Accepted', 'In progress'].includes(caso.estado)
             ? 'New visits cannot be created for an accepted treatment case.'
             : 'You cannot create new visits on a treatment plan that has already been presented, accepted, or discarded.'}
@@ -1540,7 +1540,7 @@ export function TreatmentPlanSection({ casoInicial, estimadoInicial, consentimie
         {vista === 'unassigned' ? (
           <div className={cn(TARJETA_PANEL, 'p-4 sm:p-5')}>
             <div className="flex flex-wrap items-center gap-3 max-md:gap-2">
-              <p className="min-w-0 flex-1 text-[17px] font-bold text-ink">Unassigned</p>
+              <p className="min-w-0 flex-1 text-[15px] font-bold text-ink">Unassigned</p>
               {/* Celular: Move to queda con el título y los dos New, de a dos en su fila (clinical-mode.md, 2026-12-12). */}
               <span aria-hidden className="order-last hidden h-0 w-full max-md:block" />
               {/* Como red.dev: New Treatment Group con filas marcadas; nada sin un encuentro en curso. */}

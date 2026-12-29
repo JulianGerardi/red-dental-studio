@@ -53,7 +53,7 @@ export function AppointmentSlotPicker({
     <aside
       aria-label="Available times"
       className={cn(
-        'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex flex-col overflow-hidden rounded-xl border border-line bg-surface',
+        'motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] flex flex-col overflow-hidden rounded-lg border border-line bg-surface',
         className,
       )}
     >

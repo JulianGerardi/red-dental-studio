@@ -58,8 +58,8 @@ export default function BillingClaims() {
     { key: 'seguro', header: 'Insurance', width: 150, sortValue: carrier, cell: (c) => <TextCell>{carrier(c)}</TextCell> },
     { key: 'orden', header: 'Coverage order', width: 120, hideOnTablet: true, sortValue: () => 'Primary', cell: () => 'Primary' },
     { key: 'total', header: 'Total fee', width: 100, align: 'right', sortValue: totalDe, cell: (c) => <span className="tabular-nums">{plata(totalDe(c))}</span> },
-    { key: 'creado', header: 'Created', width: 100, sortValue: (c) => c.creado, cell: (c) => fechaUS(c.creado) },
-    { key: 'generado', header: 'Generated', width: 100, hideOnTablet: true, sortValue: (c) => c.generado ?? '', cell: (c) => fechaUS(c.generado) || '—' },
+    { key: 'creado', header: 'Created date', width: 100, sortValue: (c) => c.creado, cell: (c) => fechaUS(c.creado) },
+    { key: 'generado', header: 'Generated date', width: 100, hideOnTablet: true, sortValue: (c) => c.generado ?? '', cell: (c) => fechaUS(c.generado) || '—' },
   ]
   /* Delete draft va en el ⋮ de Actions, como en las demás tablas (claims.md, 2026-12-11). */
   const acciones = (c: Claim) => <RowActionsItems items={c.estado === 'DRAFT' ? [{ label: 'Delete draft', icon: Trash2, onSelect: () => setBorrando(c) }] : []} />
@@ -83,20 +83,21 @@ export default function BillingClaims() {
             defaultSort={{ key: 'creado', dir: 'desc' }}
             rowActions={puedeGestionar ? acciones : undefined}
             pageSize={10}
-            toolbarStart={<SearchInput clearable value={q} onChange={setQ} placeholder="Search by patient or claim number" aria-label="Search claims" className="max-sm:basis-full sm:w-[300px] sm:flex-none" />}
-            actions={(
+            /* Buscador, Filter y fecha, a la izquierda, como toda barra con filtros (claims.md, 2026-12-28). */
+            toolbarStart={(
               <>
-                {/* La fecha de la app (Dashboard, Notifications): un día o un rango, con All dates y su ✕. */}
-                <DateNav
-                  rango value={rango?.from ?? null} hasta={rango?.to} onChange={(from, to) => setRango({ from, to: to ?? from })} onClear={() => setRango(null)}
-                  vacio="All dates" marked={diasConClaims} label="Filter claims by created date"
-                />
+                <SearchInput clearable value={q} onChange={setQ} placeholder="Search by patient or claim number" aria-label="Search claims" className="max-sm:min-w-[200px] max-sm:flex-1 sm:w-[300px] sm:flex-none" />
                 <FilterMenu
                   label="Filter claims"
                   groups={[
                     { title: 'Status', options: ESTADOS, value: estados, onChange: setEstados },
                     { title: 'Insurance', options: aseguradoras, value: seguros, onChange: setSeguros },
                   ]}
+                />
+                {/* La fecha de la app (Dashboard, Notifications): un día o un rango, con All dates y su ✕. */}
+                <DateNav
+                  rango value={rango?.from ?? null} hasta={rango?.to} onChange={(from, to) => setRango({ from, to: to ?? from })} onClear={() => setRango(null)}
+                  vacio="All dates" marked={diasConClaims} label="Filter claims by created date"
                 />
               </>
             )}

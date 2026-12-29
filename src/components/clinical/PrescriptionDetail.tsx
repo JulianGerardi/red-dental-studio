@@ -38,7 +38,7 @@ const limite = () => { const d = new Date(); return new Date(d.getFullYear(), d.
 /* Los campos, de a dos (en celular, uno debajo del otro), como el resto de los formularios. */
 const DOS = 'grid gap-4 sm:grid-cols-2'
 
-const SubTitulo = ({ children }: { children: string }) => <h3 className="text-[13px] font-semibold text-ink">{children}</h3>
+const SubTitulo = ({ children }: { children: string }) => <h3 className="text-[13px] font-bold text-ink">{children}</h3>
 
 export function PrescriptionDetail({ registro, nuevo, onVolver, onAccion }: {
   registro: Registro

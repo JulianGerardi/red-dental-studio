@@ -48,7 +48,7 @@ export function WaitingRoomList({ pacientes, ahora, limit, seleccionada, onSelec
     <ShowMore total={total} limit={limit ?? total} alPie filas=":scope > section > ul > li" label="patients in the waiting room" className="flex flex-col gap-4">
       {() => grupos.map((g) => (
           <section key={g.etapa} aria-label={g.etapa} className="flex flex-col gap-2">
-            <p className="flex h-4 items-center px-0.5 text-[10px] leading-none font-semibold tracking-wide text-ink-muted uppercase">{g.etapa}&nbsp;<Globo n={g.filas.length} texto={['patient', 'patients']} /></p>
+            <p className="flex h-4 items-center px-0.5 text-[11px] leading-none font-semibold tracking-wide text-ink-muted uppercase">{g.etapa}&nbsp;<Globo n={g.filas.length} texto={['patient', 'patients']} /></p>
             <ul className="flex flex-col gap-4">
               {g.filas.map((p) => {
                 const id = `wait-${claveTurno(p)}`

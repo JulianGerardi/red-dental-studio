@@ -235,7 +235,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
 
             {favs.length > 0 && (
               <>
-                <p className="px-2.5 pt-1 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
+                <p className="px-2.5 pt-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
                   Favorites&nbsp;<Globo n={favs.length} texto={['location', 'locations']} />
                 </p>
                 {favs.map((loc) => (
@@ -251,7 +251,7 @@ export function LocationSelector({ locations = LOCATIONS }: {
             {resto.length > 0 && (
               <>
                 {favs.length > 0 && (
-                  <p className="px-2.5 pt-2 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
+                  <p className="px-2.5 pt-2 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
                     All locations&nbsp;<Globo n={resto.length} texto={['location', 'locations']} />
                   </p>
                 )}

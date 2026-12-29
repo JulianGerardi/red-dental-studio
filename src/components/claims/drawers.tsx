@@ -211,14 +211,14 @@ export function HistoriaDiente({ pieza, onClose }: { pieza: number; onClose: () 
       <div className="relative max-sm:overflow-x-auto">
       <div role="table" aria-label={`History of tooth ${pieza}`} className={cn(TABLA_MARCO, 'max-sm:min-w-[680px]')}>
         <div role="row" className={cn(COLS_HISTORIA, TABLA_ENCABEZADO)}>
-          {['Date', 'Provider', 'Condition / Procedure', 'Code', 'Status', 'Surface', 'Notes'].map((t) => <span key={t} role="columnheader">{t}</span>)}
+          {['Date', 'Provider', 'Condition / procedure', 'Code', 'Status', 'Surface', 'Notes'].map((t) => <span key={t} role="columnheader">{t}</span>)}
         </div>
         {FALTANTES[pieza]!.historia.map((r, i) => (
           <div key={i} role="row" className={cn(COLS_HISTORIA, TABLA_FILA)}>
             <span role="cell" className="tabular-nums">{r.fecha}</span>
             <span role="cell" className="break-words">{r.provider}</span>
             <span role="cell" className="break-words text-ink">{r.que}</span>
-            <span role="cell" className="font-semibold break-all tabular-nums text-ink">{r.codigo}</span>
+            <span role="cell" className="break-all tabular-nums">{r.codigo}</span>
             <span role="cell"><PillEstadoDiente estado={r.estado} /></span>
             <span role="cell">{r.sup}</span>
             <span role="cell" className="break-words">{r.nota}</span>

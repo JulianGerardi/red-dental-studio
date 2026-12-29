@@ -32,18 +32,18 @@ export function LedgerAllocationTable({
   return (
     <section aria-label="Ledger transactions" className="flex flex-col gap-3">
       <h2 className="text-sm font-bold text-ink">Ledger transactions</h2>
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface" aria-busy={cargando || undefined}>
+      <div className="overflow-x-auto rounded-lg border border-line-row bg-surface" aria-busy={cargando || undefined}>
         <div className="min-w-[940px]">
-          <div className={cn('grid bg-surface-alt py-2.5 text-[12px] font-semibold text-ink-muted', COLUMNAS)}>
+          <div className={cn('grid min-h-11 bg-surface-alt py-2.5 text-[11px] font-semibold text-ink-muted', COLUMNAS)}>
             {['Txn date', 'Patient', 'Provider', 'Code', 'Description'].map((t) => <span key={t} className={celda}>{t}</span>)}
-            {['Charge', 'Other Credit', 'Guar Estimate'].map((t) => <span key={t} className={cn(celda, 'justify-end text-right')}>{t}</span>)}
+            {['Charge', 'Other credit', 'Guar estimate'].map((t) => <span key={t} className={cn(celda, 'justify-end text-right')}>{t}</span>)}
             <span className={cn(celda, 'justify-end text-right max-lg:-my-2.5 max-lg:bg-surface-alt', fijaApplied)}>Applied</span>
             <span className={cn(celda, 'justify-end text-right max-lg:-my-2.5 max-lg:bg-surface-alt', fijaBalance)}>Balance</span>
           </div>
 
           {cargando ? (
             [0, 1, 2].map((i) => (
-              <div key={i} aria-hidden className={cn('grid h-[52px] items-center border-t border-line-row', COLUMNAS)}>
+              <div key={i} aria-hidden className={cn('grid h-11 items-center border-t border-line-row', COLUMNAS)}>
                 {Array.from({ length: 10 }, (_, k) => (
                   <span key={k} className="px-3"><span className="block h-3 w-full max-w-24 animate-pulse rounded bg-surface-muted" /></span>
                 ))}
@@ -56,13 +56,13 @@ export function LedgerAllocationTable({
               const ap = numero(aplicado[c.id])
               const excedido = ap > c.guarantor + 0.001
               return (
-                <div key={c.id} className={cn('grid min-h-[52px] items-center border-t border-line-row py-1.5 text-[13px] text-ink-soft', COLUMNAS)}>
+                <div key={c.id} className={cn('grid min-h-11 items-center border-t border-line-row py-1.5 text-[13px] text-ink', COLUMNAS)}>
                   <span className={celda}>{fechaCorta(c.fecha)}</span>
-                  <span className={cn(celda, 'text-ink')} title={c.paciente}><span className="truncate">{c.paciente}</span></span>
+                  <span className={celda} title={c.paciente}><span className="truncate">{c.paciente}</span></span>
                   <span className={celda} title={c.provider}><span className="truncate">{c.provider}</span></span>
-                  <span className={cn(celda, 'font-mono text-[12px]')}>{c.codigo === '—' ? '–' : c.codigo}</span>
+                  <span className={celda}>{c.codigo}</span>
                   <span className={celda} title={c.descripcion}><span className="truncate">{c.descripcion}</span></span>
-                  <span className={cn(celda, derecha, 'font-semibold text-ink')}>{moneda(c.cargo)}</span>
+                  <span className={cn(celda, derecha)}>{moneda(c.cargo)}</span>
                   <span className={cn(celda, derecha)}>{moneda(c.otroCredito)}</span>
                   <span className={cn(celda, derecha)}>{moneda(c.guarantor)}</span>
                   <span className={cn(celda, 'justify-end max-lg:-my-1.5 max-lg:bg-surface', fijaApplied)}>
