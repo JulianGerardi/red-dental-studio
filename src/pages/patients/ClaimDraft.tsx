@@ -57,7 +57,7 @@ function Pantalla({ inicial }: { inicial: Claim }) {
   const faltan = (mal: string[]) => aviso.error({ titulo: 'Uncompleted fields', texto: `Please complete or fix: ${mal.join(', ')}.` })
   const guardar = () => {
     const mal = revisar()
-    if (lugarInvalido(c)) mal.push('Place of Service')
+    if (lugarInvalido(c)) mal.push('Place of service')
     if (mal.length) return faltan(mal)
     guardarClaim(c)
     setGuardado(c)

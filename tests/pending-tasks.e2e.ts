@@ -265,7 +265,6 @@ test('Pending documents: un Pending se pide desde su botón y Discard pregunta',
   await app.open('/patients/1')
   await screen.getByRole('button', /^Filter pending documents/).tap()
   await screen.getByRole('menuitemradio', /^Consent – Treatment plan/).tap()
-  await screen.getByRole('menuitemradio', /^Consent – Treatment plan/).press('Escape')
   await expect(screen.getByRole('button', /: Consent – Treatment plan – Crown Option/)).toHaveCount(1)
   await screen.getByRole('button', 'Request: Consent – Treatment plan – Crown Option').tap()
   await screen.getByRole('dialog', 'Request consent').getByRole('button', 'Confirm').tap()

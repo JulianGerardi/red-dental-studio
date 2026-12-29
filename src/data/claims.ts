@@ -321,7 +321,7 @@ export function problemaProvider(c: Claim): string | null {
   return null
 }
 /** Con algo de esto sin resolver, Generate claim queda apagado (HU-07). */
-export const conflictos = (c: Claim) => [problemaBilling(c), problemaProvider(c), lugarInvalido(c) ? 'Select an active Place of Service.' : null].filter((x): x is string => !!x)
+export const conflictos = (c: Claim) => [problemaBilling(c), problemaProvider(c), lugarInvalido(c) ? 'Select an active place of service.' : null].filter((x): x is string => !!x)
 /** Los que se pueden elegir en Change treatment provider: Primary Provider con el empleado activo. */
 export const PROVIDERS_ELEGIBLES = Object.keys(PROVIDERS).filter((k) => PROVIDERS[k]!.primary && PROVIDERS[k]!.employee === 'active')
 

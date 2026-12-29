@@ -70,7 +70,7 @@ type ColBilling = 'fecha' | 'codigo' | 'paciente' | 'tipo' | 'desc' | 'provider'
 const esCargo = (m: Movimiento) => m.tipo !== 'Insurance' && m.monto > 0
 const TODAS: Record<ColBilling, DataTableColumn<FilaBilling>> = {
   fecha: { key: 'fecha', header: 'Trans. date', width: 92, locked: true, cell: (m) => m.fecha },
-  codigo: { key: 'codigo', header: 'CDT code', width: 64, cell: (m) => <span className="text-[12px] font-medium">{m.tipo === 'Charge' ? m.codigo : '—'}</span> },
+  codigo: { key: 'codigo', header: 'CDT code', width: 64, cell: (m) => (m.tipo === 'Charge' ? m.codigo : '—') },
   paciente: { key: 'paciente', header: 'Patient / account', width: 120, cell: (m) => <TextCell>{m.paciente}</TextCell> },
   tipo: {
     key: 'tipo', header: 'Type', width: 92, cell: (m) => {

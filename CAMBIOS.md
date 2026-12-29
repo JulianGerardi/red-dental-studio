@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-28
 
+### Auditoría de consistencia: pills, tablas, títulos y celular ([#418](https://github.com/JulianGerardi/red-dental-studio/pull/418))
+- **Pills en dos altos:** 24 px (`md`) y 20 px (`sm`). Antes la misma pill medía once altos distintos según la pantalla.
+- **Tablas:** filas de 44 o 56 px y celdas en 13 px regular negro, también los códigos; el saldo que resulta sigue en negrita. Working
+  hours, Rooms y Exceptions de una Location usan el formato de las demás tablas.
+- **Títulos y cards:** card en 15 px y sección en 13 px, los dos en negrita; todas las cards con esquinas de 8 px.
+- **Billing › Claims:** buscador, `Filter` y fecha a la izquierda, en el orden de las demás pantallas.
+- **Celular:** Clinical Mode ya no se corre de costado y "View consent" entra entero en *Consent history*.
+- **Para el dev:** `Pill` fija el interlineado, no hace falta ajustarlo afuera; `StatusPill` ahora es una `Pill` `sm`; `TABLA_FILA` trae
+  `min-h-11`; `oRaya(texto)` en `lib/estilos` devuelve "—" si el dato falta. Test nuevo: `tests/anchos.e2e.ts`.
+- **Colores sin cambios:** los estados que van con distinto color según la pantalla (*Inactive*, *Expired*, *Completed*, *Credit Adj*, *ASAP*)
+  quedan a definir por Julián. En `figma/README.md` (2026-12-28).
+
 ### PDFs: cada documento lleva a su historia de Jira (CON-4327) ([#417](https://github.com/JulianGerardi/red-dental-studio/pull/417))
 - **Qué cambia:** en la página de PDFs, la fila *Jira* empieza con la historia propia del documento (CON-4328 a CON-4337), como en la de emails.
 - **Para el dev:** `pdfs.json` suma `story` en cada documento, igual que `emails.json`. `jira`, las plantillas y los PDF de ejemplo no cambian.

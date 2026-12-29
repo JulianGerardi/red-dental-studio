@@ -75,11 +75,11 @@ export function ProviderCard({ c, ed, set, onCambiar }: Seccion & { onCambiar: (
         <Dato rotulo="Specialty">{q ? (esp?.name ?? <Pill size="sm" tone="danger">No active specialty</Pill>) : '—'}</Dato>
         <Dato rotulo="Location">{c.sede}</Dato>
         <SelectField
-          label="Place of Service" required disabled={!ed} buscable
+          label="Place of service" required disabled={!ed} buscable
           options={activos.map((p) => `${p.name} — ${p.code}`)}
           value={lugarInvalido(c) ? '' : rotuloLugar(c.lugar)}
           onChange={(v) => set({ lugar: activos.find((p) => `${p.name} — ${p.code}` === v)?.id ?? '' })}
-          error={lugarInvalido(c) ? 'Select an active Place of Service.' : undefined}
+          error={lugarInvalido(c) ? 'Select an active place of service.' : undefined}
         />
       </dl>
       {problema && <Alert tone="danger" title="Treating provider: action required" className="mt-4">{problema}</Alert>}
@@ -103,7 +103,7 @@ export function Procedimientos({ c, ed, set }: Seccion) {
       <div className="relative overflow-x-auto">
         <div role="table" aria-label="Procedures" className={cn(TABLA_MARCO, 'min-w-[860px]')}>
           <div role="row" className={cn(COLS_PROC, TABLA_ENCABEZADO)}>
-            {['Procedure Date', 'Area of Oral Cavity', 'Tooth', 'Surface', 'Procedure Code', 'Diag. Pointer', 'Description'].map((t) => <span key={t} role="columnheader">{t}</span>)}
+            {['Procedure date', 'Area of oral cavity', 'Tooth', 'Surface', 'Procedure code', 'Diag. pointer', 'Description'].map((t) => <span key={t} role="columnheader">{t}</span>)}
             <span role="columnheader" className="text-right">Fee</span>
             <span role="columnheader"><span className="sr-only">Actions</span></span>
           </div>
@@ -113,7 +113,7 @@ export function Procedimientos({ c, ed, set }: Seccion) {
               <span role="cell">{p.area || '—'}</span>
               <span role="cell">{p.diente || '—'}</span>
               <span role="cell">{p.sup || '—'}</span>
-              <span role="cell" className="font-semibold text-ink">{p.codigo}</span>
+              <span role="cell">{p.codigo}</span>
               <span role="cell">{punteros(c, p).join(', ') || '—'}</span>
               <span role="cell">{p.desc}</span>
               <span role="cell" className="text-right tabular-nums">{plata(p.fee * p.cant)}</span>
@@ -220,7 +220,7 @@ export function DientesFaltantes({ c, ed, set, onHistoria }: Seccion & { onHisto
                 {PIEZAS_FALTANTES.map((n) => (
                   <div key={n} role="row" className={cn('grid grid-cols-[16px_64px_1fr_96px] gap-3', TABLA_FILA)}>
                     <Checkbox label={`Tooth ${n}`} on={piezas.includes(n)} disabled={!ed} onChange={() => alternar(n)} />
-                    <span role="cell" className="font-semibold text-ink">#{n}</span>
+                    <span role="cell">#{n}</span>
                     <span role="cell"><PillEstadoDiente estado={FALTANTES[n]!.estado} /></span>
                     <span role="cell" className="text-right"><button type="button" className={cn(TABLA_LINK, 'text-[12px]')} onClick={() => onHistoria(n)}>View history</button></span>
                   </div>

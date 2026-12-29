@@ -1840,3 +1840,31 @@ selector. Cambiar de Location vuelve a pedirlos (400 ms de *Loading permissions.
 - **Ledger (3517)** — los tres botones de posteo apagados (Ledger del paciente y Billing con paciente, ahora la misma
   `AccionesLedger`); sin `read.ledgerTransaction`, el aviso *Read permission denied* arriba y la tabla sigue a la vista,
   como dice la guía.
+
+## Auditoría de consistencia (2026-12-28)
+
+Sin historia de Jira: pedido de Julián, auditar toda la app y corregir sólo lo que no sigue un patrón. Se midieron 417 estados
+a 1512 px y 25 rutas en nueve anchos (320 a 1920). Ningún color de una pieza cambió, salvo los grises que la regla
+*Texto de las celdas en negro* ya pedía en negro.
+
+1. **Pills: dos altos.** `Pill` fija el interlineado: `md` 24 px, `sm` 20 px. Heredado, la misma pill medía de 18,5 a 24,5 px
+   según dónde estaba. Las de sala (`StatusPill`, `PatientInSessionPopup`) usan `Pill` y conservan su color.
+2. **Filas de tabla: 44 o 56 px.** `TABLA_FILA` lleva `min-h-11` (Fee schedules, Consent history, Compare fees…); los
+   procedimientos del Treatment plan pasan de 40/48 a 44/44; *Ledger transactions* de los pagos, de 52 a 44; Working hours,
+   Rooms y Exceptions de una Location usan `TABLA_MARCO`, `TABLA_ENCABEZADO` y filas de 56. La lista de aplicaciones del
+   detalle de un movimiento es una tabla chica (36 px, banda gris).
+3. **Celdas en 13 px regular negro**, también los códigos (CDT, SNOMED), que iban en 12, en negrita o monoespaciados.
+   **Excepción:** el saldo que resulta (*Ledger bal.*, *Balance* de los pagos) sigue en negrita.
+4. **Dato vacío: siempre "—"** (`oRaya` en `lib/estilos`), también si el dato viene como "-".
+5. **Títulos:** card 15/700 (Vitals, visitas, Unassigned) y sección de un formulario o drawer 13/700. Los rótulos en mayúscula
+   suben de 10 a 11 px. Siguen en 10 lo que depende del espacio: turnos del calendario, avatares chicos, globos y documentos.
+6. **Esquinas:** las cards y cajas que iban en `rounded-xl` pasan a `rounded-lg`, como `TARJETA_PANEL`; `rounded-xl` queda para lo que flota.
+7. **Textos que faltaban de reglas viejas:** *Created date* y *Generated date* en Claims; "Procedure date", "Area of oral
+   cavity", "Place of service", "Other credit" y "Guar estimate" (sentence case). El PDF del ADA no cambia.
+8. **Celular:** Clinical Mode se corría de costado entre 320 y 390 px (faltaba `relative` en la tira de contadores) y en
+   *Consent history* "View consent" quedaba cortado. Lo cubre `tests/anchos.e2e.ts`.
+
+**Sin tocar, a decidir por Julián (cambian un color o un texto del Figma):** *Inactive* y *Expired* van en gris en unas
+pantallas y en rojo en otras; *Completed* tiene tres colores; *Credit Adj* es gris en Billing y verde en Ledger; *ASAP* es ámbar en el Dashboard y rojo en
+Scheduling; el rojo de los
+menús ⋮ (`destructive`) no es el del resto (`dash-bad-fg`); "Inprogress" (anomalía 57); *Expired on* / *Created at* en Account.

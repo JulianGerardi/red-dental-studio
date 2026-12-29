@@ -269,14 +269,14 @@ export function PlanDeductibles({ plan, onGuardar, onSucio }: PropsSeccion) {
       <Card title="Deductibles and benefits">
         <div className="flex flex-col gap-4 overflow-x-auto">
           <section className={cn(TARJETA_INTERNA, 'flex min-w-[520px] flex-col gap-3 p-4')}>
-            <h3 className="text-[13px] font-semibold text-ink">Deductibles</h3>
+            <h3 className="text-[13px] font-bold text-ink">Deductibles</h3>
             <div role="table" aria-label="Deductibles" className={TABLA_MARCO}>
               {encabezado(DEDUCIBLES)}
               {CLASES_DEDUCIBLE.map((k) => filaMontos(k, d.deducibles[k], DEDUCIBLES, (m) => setD({ ...d, deducibles: { ...d.deducibles, [k]: m } })))}
             </div>
           </section>
           <section className={cn(TARJETA_INTERNA, 'flex min-w-[520px] flex-col gap-3 p-4')}>
-            <h3 className="text-[13px] font-semibold text-ink">Benefits</h3>
+            <h3 className="text-[13px] font-bold text-ink">Benefits</h3>
             <div role="table" aria-label="Benefits" className={TABLA_MARCO}>
               {encabezado(BENEFICIOS)}
               {filaMontos('Maximum', d.beneficios, BENEFICIOS, (m) => setD({ ...d, beneficios: m }))}

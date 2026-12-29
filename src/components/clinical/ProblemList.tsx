@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { TARJETA_PANEL } from '@/lib/estilos'
+import { oRaya, TARJETA_PANEL } from '@/lib/estilos'
 import { useMemo, useState } from 'react'
 import {
   Info, Pencil, Search, type LucideIcon,
@@ -62,7 +62,7 @@ export function ToothCell({ pieza }: { pieza?: number }) {
 }
 
 const cuenta = <E extends string>(filas: { estado: E }[], e: E) => filas.filter((f) => f.estado === e).length
-const texto = (t: string) => <span className="truncate">{t || '-'}</span>
+const texto = (t: string) => <span className="truncate">{oRaya(t)}</span>
 /* En minúscula inicial, como las pills de toda la app (Julián, 2026-10-14). */
 const estadoPill = (tono: PillTone, e: string) => <Pill tone={tono} className="whitespace-nowrap">{e}</Pill>
 
@@ -178,7 +178,7 @@ export function ProblemList({ procedimientoInicial }: {
     ...comunes<Problema>(),
     { key: 'condicion', header: 'Condition', larga: true, cell: (r) => texto(r.condicion) },
     /* Dos renglones antes que cortado: "ROS, Physical" y "Dental assessment" no entran en una línea (clinical-mode.md, 2026-12-02). */
-    { key: 'examen', header: 'Exam', width: 76, cell: (r) => <span className="leading-tight">{r.examen || '-'}</span> },
+    { key: 'examen', header: 'Exam', width: 76, cell: (r) => <span className="leading-tight">{oRaya(r.examen)}</span> },
     { key: 'proveedor', header: 'Provider', width: 96, cell: (r) => texto(r.proveedor) },
     { key: 'nota', header: 'Note', width: 36, align: 'center', cell: (r) => <NoteCell nota={r.nota} /> },
     { key: 'estado', header: 'Status', width: 104, cell: (r) => estadoPill(TONO_PROBLEMA[r.estado], r.estado) },

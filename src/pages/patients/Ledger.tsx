@@ -82,7 +82,7 @@ type ColumnaLedger = {
 const A_LA_VISTA: ColLedger[] = ['fecha', 'monto', 'pendiente', 'saldo']
 const COLUMNAS: ColumnaLedger[] = [
   { id: 'fecha', label: 'Trans. date', bloqueada: true, claseCelda: 'tabular-nums', celda: (m) => fechaCorta(m.fecha) },
-  { id: 'codigo', label: 'CDT code', claseCelda: 'text-[12px] font-medium tabular-nums', celda: (m) => (m.tipo === 'Charge' ? m.codigo : '—') },
+  { id: 'codigo', label: 'CDT code', claseCelda: 'tabular-nums', celda: (m) => (m.tipo === 'Charge' ? m.codigo : '—') },
   /* Un pago o crédito de la cuenta (scope guarantor) no es de un paciente: CON-3755. */
   {
     id: 'paciente', label: 'Patient / account', claseCelda: 'truncate text-ink',
@@ -93,7 +93,7 @@ const COLUMNAS: ColumnaLedger[] = [
   { id: 'provider', label: 'Provider', claseCelda: 'truncate', titulo: (m) => m.provider, celda: (m) => m.provider },
   /* Los negativos bajan la cuenta: van en verde. */
   {
-    id: 'monto', label: 'Amount', derecha: true, claseCelda: 'font-medium tabular-nums',
+    id: 'monto', label: 'Amount', derecha: true, claseCelda: 'tabular-nums',
     celda: (m) => <span className={m.monto < 0 ? 'text-dash-ok-fg' : 'text-ink'}>{moneda(m.monto)}</span>,
   },
   /* Trans. Bal.: lo que falta del cargo; un pago o crédito no tiene saldo propio (—). Ledger Bal.: la cuenta corrida. */

@@ -231,12 +231,12 @@ export default function Insurance() {
                     {elegida && <Pill tone={ESTADO_TONO[elegida.estado]}>{elegida.estado}</Pill>}
                   </div>
                   <div className="mt-3 flex flex-col gap-3" aria-busy={cargando || undefined}>
-                    <FilaDato icon={PersonStanding} label="Subscriber" value={elegida?.subscriber ?? '-'} />
-                    <FilaDato icon={CreditCard} label="Subscriber ID" value={elegida?.subscriberId ?? '-'} />
-                    <FilaDato icon={ShieldHalf} label="Carrier" value={elegida?.carrier ?? '-'} loading={cargando} />
-                    <FilaDato icon={Hospital} label="Plan" value={elegida?.plan ?? '-'} loading={cargando} />
-                    <FilaDato icon={AArrowUp} label="Coverage period" value={elegida?.cobertura ?? '-'} />
-                    <FilaDato icon={Eye} label="Dependents" value={elegida ? String(elegida.dependientes) : '-'} loading={cargando} />
+                    <FilaDato icon={PersonStanding} label="Subscriber" value={elegida?.subscriber ?? '—'} />
+                    <FilaDato icon={CreditCard} label="Subscriber ID" value={elegida?.subscriberId ?? '—'} />
+                    <FilaDato icon={ShieldHalf} label="Carrier" value={elegida?.carrier ?? '—'} loading={cargando} />
+                    <FilaDato icon={Hospital} label="Plan" value={elegida?.plan ?? '—'} loading={cargando} />
+                    <FilaDato icon={AArrowUp} label="Coverage period" value={elegida?.cobertura ?? '—'} />
+                    <FilaDato icon={Eye} label="Dependents" value={elegida ? String(elegida.dependientes) : '—'} loading={cargando} />
                   </div>
 
                   {/* mt-auto: el pie baja al piso de la card, a la altura de Cancel/Save del panel de al lado (Julián,

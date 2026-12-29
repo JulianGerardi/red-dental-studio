@@ -439,7 +439,7 @@ export function ClinicalTopBar({
           <dd className="flex shrink-0 items-center gap-2">{pastillas}</dd>
         </dl>
       )}
-      <span ref={tira} className={cn('flex items-center gap-1.5 max-[1419px]:order-last max-[1419px]:w-full', movil && 'tira-desliza overflow-x-auto px-0.5 py-1')}>
+      <span ref={tira} className={cn('relative flex items-center gap-1.5 max-[1419px]:order-last max-[1419px]:w-full', movil && 'tira-desliza overflow-x-auto px-0.5 py-1')}>
         {contadores.map(contadorBoton)}
         {partida && !movil && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
       </span>

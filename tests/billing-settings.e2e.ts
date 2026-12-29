@@ -194,7 +194,6 @@ test('con asociaciones no se archiva; Assignments las quita, y Restore deja Acti
   await expect(screen.getByRole('link', /^Standard 2025/)).toHaveCount(0)
   await screen.getByRole('button', /^Filter/).tap()
   await screen.getByRole('menuitemradio', /^Archived/).tap()
-  await screen.getByRole('menuitemradio', /^Archived/).press('Escape')
   await screen.getByRole('button', 'Actions for Standard 2025').tap()
   await screen.getByRole('menuitem', 'Unarchive').tap()
   await screen.getByRole('dialog', 'Restore fee schedule?').getByRole('button', 'Restore').tap()

@@ -108,11 +108,12 @@ Código: `pages/BillingClaims.tsx`; `PestanasBilling` en `components/claims/piez
    acá, el claim lleva migas `Billing / Claims / …` y `Cancel`, `Back to claims` y `Delete draft` vuelven al manager.
 3. **Búsqueda** por paciente o número; **filtros** `Status` e `Insurance` en el `FilterMenu` y la fecha con `DateNav`,
    la del Dashboard y Notifications (`rango`, `All dates` y su ✕; Julián, 2026-12-11: antes era `DateFilter`, que
-   ninguna otra pantalla usa), sobre `Created`. HU-13 no dice sobre qué fecha: a confirmar. En el celular la búsqueda
-   ocupa su fila y la fecha y `Filter` bajan a la siguiente.
+   ninguna otra pantalla usa), sobre `Created date`. HU-13 no dice sobre qué fecha: a confirmar. Desde el 2026-12-28 van a la
+   izquierda y en el orden de toda barra: búsqueda, `Filter` y fecha. En el celular, la búsqueda con `Filter`, y abajo la fecha
+   con `Sort`.
 4. **Orden por columna: pieza nueva en `DataTable`** (`sortValue` por columna y `defaultSort`), porque HU-13 lo pide y
    ninguna tabla de la app ordenaba. El título es un botón con `aria-sort` y **sólo la columna ordenada muestra su
-   flecha** (Julián, 2026-12-11: sin flechas al lado de cada título); arranca por `Created`, lo más nuevo arriba. Es
+   flecha** (Julián, 2026-12-11: sin flechas al lado de cada título); arranca por `Created date`, lo más nuevo arriba. Es
    opcional: las demás tablas no cambian.
 5. **Vacíos**: `No claims found.` sin claims y `No claims match your filters.` con búsqueda o filtros. El criterio 5 de
    HU-13 dice `No claims found.` también para el filtro; seguimos la regla de negocio de la misma historia.

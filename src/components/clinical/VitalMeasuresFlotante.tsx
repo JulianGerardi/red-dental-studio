@@ -33,11 +33,11 @@ const simple = (id: string) => SIMPLES.find((s) => s.id === id)!.campo.zonas
 
 /** Un valor de la tabla; fuera de lo normal, con el triángulo del color de su estado (como red.dev). */
 export function Valor({ v, unidad, zonas, decimales = 0 }: { v?: number; unidad?: string; zonas?: Zona[]; decimales?: number }) {
-  if (v === undefined) return <span className="text-ink-muted">–</span>
+  if (v === undefined) return '—'
   const z = zonas ? zonaDe(v, zonas) : null
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
-      {v.toFixed(decimales)}{unidad && <span className="text-ink-muted">{unidad}</span>}
+      {v.toFixed(decimales)}{unidad}
       {z && z.tono !== 'ok' && <TriangleAlert aria-label={z.categoria} className="size-3.5" style={{ color: TONO[z.tono].color }} />}
     </span>
   )
@@ -45,8 +45,8 @@ export function Valor({ v, unidad, zonas, decimales = 0 }: { v?: number; unidad?
 
 const COLUMNAS: DataTableColumn<RegistroVital>[] = [
   { key: 'fecha', header: 'Date', width: 96, locked: true, cell: (r) => <span className="tabular-nums">{r.fecha}</span> },
-  { key: 'hora', header: 'Taken at', width: 80, cell: (r) => <span className="tabular-nums text-ink-medium">{r.hora}</span> },
-  { key: 'bp', header: 'Blood pressure', width: 124, cell: (r) => (r.sistolica === undefined && r.diastolica === undefined ? <span className="text-ink-muted">–</span> : (
+  { key: 'hora', header: 'Taken at', width: 80, cell: (r) => <span className="tabular-nums">{r.hora}</span> },
+  { key: 'bp', header: 'Blood pressure', width: 124, cell: (r) => (r.sistolica === undefined && r.diastolica === undefined ? '—' : (
     <span className="inline-flex items-center gap-1"><Valor v={r.sistolica} zonas={SISTOLICA.zonas} />/<Valor v={r.diastolica} zonas={DIASTOLICA.zonas} /></span>
   )) },
   { key: 'resp', header: 'Respiration', width: 92, cell: (r) => <Valor v={r.respiracion} zonas={simple('respiration')} /> },
@@ -56,7 +56,7 @@ const COLUMNAS: DataTableColumn<RegistroVital>[] = [
   { key: 'peso', header: 'Weight', width: 88, cell: (r) => <Valor v={r.pesoLb} unidad=" lb" decimales={1} /> },
   { key: 'altura', header: 'Height', width: 72, cell: (r) => <Valor v={r.alturaIn} unidad=" in" /> },
   { key: 'bmi', header: 'BMI', width: 80, cell: (r) => <Valor v={r.bmi} zonas={BMI_ZONAS} decimales={2} /> },
-  { key: 'nota', header: 'Note', larga: true, cell: (r) => (r.nota ? <span title={r.nota} className="truncate text-ink-medium">{r.nota}</span> : <span className="text-ink-muted">–</span>) },
+  { key: 'nota', header: 'Note', larga: true, cell: (r) => (r.nota ? <span title={r.nota} className="truncate">{r.nota}</span> : '—') },
 ]
 
 /** El botón Vital measures y su tabla flotando sobre la pantalla, como la Problem List (no un drawer). */

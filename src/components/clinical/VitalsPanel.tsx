@@ -210,7 +210,7 @@ export function TarjetaVital({ titulo, subtitulo, categoria, tono, medidor, chil
     <section aria-label={titulo} className={cn('flex flex-col p-4', TARJETA_PANEL)}>
       <div className="flex min-h-6 items-start justify-between gap-2">
         <span className="min-w-0">
-          <span className="block text-[17px] font-bold text-ink">{titulo}</span>
+          <span className="block text-[15px] font-bold text-ink">{titulo}</span>
           <span className="block text-[12px] text-ink-medium">{subtitulo}</span>
         </span>
         {categoria && tono && <Pill className={cn('shrink-0', TONO[tono].pill)}>{categoria}</Pill>}
@@ -390,7 +390,7 @@ export function VitalsPanel() {
         })}
 
         <section aria-label="Note" className={cn('flex flex-col p-4', TARJETA_PANEL)}>
-          <span className="block text-[17px] font-bold text-ink">Note</span>
+          <span className="block text-[15px] font-bold text-ink">Note</span>
           <span className="block text-[12px] text-ink-medium">Observations for this vitals session</span>
           <textarea
             value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Add notes" rows={4} aria-label="Note"

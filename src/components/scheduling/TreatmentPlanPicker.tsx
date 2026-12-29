@@ -134,7 +134,7 @@ export function VisitRow({ visita, on, onClick }: { visita: Visita; on: boolean;
           {visita.procedimientos.length} Procedures
         </span>
         <span className="ml-auto shrink-0 text-right">
-          <span className="text-[10px] tracking-wide text-ink-muted uppercase">Total </span>
+          <span className="text-[11px] tracking-wide text-ink-muted uppercase">Total </span>
           <span className="text-dash-blue text-[15px] font-bold">{visita.total}</span>
         </span>
       </div>

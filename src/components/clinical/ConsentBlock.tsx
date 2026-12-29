@@ -34,15 +34,17 @@ export function FilaFirma({ f }: { f: Firma }) {
 
 /* Consent history: las versiones de red.dev (estado, "Version N", fecha) en un drawer con la tabla del sistema, como View
    execution history (EndEncounterDrawer). La versión vigente abre el documento (2026-11-29). */
-const COLUMNAS_HISTORIAL = 'grid grid-cols-[var(--cols,minmax(84px,1fr)_minmax(96px,1fr)_minmax(96px,1fr)_minmax(110px,1fr))] gap-3'
+const COLUMNAS_HISTORIAL = 'grid grid-cols-[var(--cols,minmax(58px,1fr)_minmax(72px,1fr)_minmax(68px,1fr)_minmax(80px,1fr))] gap-2'
 export function PanelHistorial({ estadoActual = 'Requested', onClose, onAbrir }: { estadoActual?: string; onClose: () => void; onAbrir?: () => void }) {
   const versiones = [...new Set(CONSENTIMIENTO.historial.map((h) => h.version))]
   const tono = CONSENT[estadoConsent(estadoActual)].tono
-  const pareja = useGridParejo([{ min: 84, achica: true }, { min: 96, achica: true }, { min: 96, achica: true }, { min: 110, achica: true }])
+  const pareja = useGridParejo([{ min: 58, achica: true }, { min: 72, achica: true }, { min: 68, achica: true }, { min: 80, achica: true }], 8)
   return (
     <Drawer open onClose={onClose} title="Consent history">
       <div className="flex flex-col gap-3">
-        <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Consent versions" className={TABLA_MARCO}>
+        {/* En 390 entra entera; más angosto scrollea adentro de su caja (consents.md, 2026-12-28). */}
+        <div className="overflow-x-auto">
+        <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Consent versions" className={cn(TABLA_MARCO, 'min-w-[336px]')}>
           <div role="row" data-fila-pareja className={cn(COLUMNAS_HISTORIAL, TABLA_ENCABEZADO)}>
             <span role="columnheader">Version</span>
             <span role="columnheader">Date</span>
@@ -50,8 +52,8 @@ export function PanelHistorial({ estadoActual = 'Requested', onClose, onAbrir }:
             <span role="columnheader">Document</span>
           </div>
           {versiones.map((v, i) => (
-            <div key={v} role="row" data-fila-pareja className={cn(COLUMNAS_HISTORIAL, 'py-2.5', TABLA_FILA)}>
-              <span role="cell" className="font-semibold text-ink">Version {v.replace(/^v/, '')}</span>
+            <div key={v} role="row" data-fila-pareja className={cn(COLUMNAS_HISTORIAL, TABLA_FILA)}>
+              <span role="cell" className="whitespace-nowrap">Version {v.replace(/^v/, '')}</span>
               <span role="cell" className="whitespace-nowrap">{CONSENTIMIENTO.historial.filter((h) => h.version === v).at(-1)!.fecha}</span>
               <span role="cell"><Pill tone={i === 0 ? tono : 'neutral'} size="sm">{i === 0 ? estadoActual : 'Replaced'}</Pill></span>
               <span role="cell">
@@ -61,6 +63,7 @@ export function PanelHistorial({ estadoActual = 'Requested', onClose, onAbrir }:
               </span>
             </div>
           ))}
+        </div>
         </div>
         <p className="text-[12px] leading-relaxed text-ink-muted">Each row is a version of the case consent. A new version replaces the previous one.</p>
       </div>

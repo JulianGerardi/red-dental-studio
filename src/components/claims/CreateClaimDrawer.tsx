@@ -140,7 +140,7 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
 
       <DrawerStep index={1} step={paso} className="gap-4">
         <div>
-          <h3 className="text-[15px] font-bold text-ink">{grupos.length} claim{grupos.length === 1 ? '' : 's'} will be created</h3>
+          <h3 className="text-[13px] font-bold text-ink">{grupos.length} claim{grupos.length === 1 ? '' : 's'} will be created</h3>
           <p className="mt-1 text-[13px] text-ink-soft">
             {grupos.length > 1
               ? 'Procedures are grouped by insurance, billing profile and treating provider. Each claim is created as a draft and can be reviewed before generating.'
@@ -161,7 +161,7 @@ export function CreateClaimDrawer({ paciente = 'John Smith', onClose }: { pacien
                 <Dato rotulo="Service dates">{fechaUS(desde)}{desde !== hasta && ` – ${fechaUS(hasta)}`}</Dato>
                 <Dato rotulo="Billing profile"><Resolucion que="Billing profile" r={g.billing} nombre={g.billing.id ? BILLINGS[g.billing.id]!.name : ''} /></Dato>
                 <Dato rotulo="Treating provider"><Resolucion que="Treating provider" r={g.provider} nombre={g.provider.id ? PROVIDERS[g.provider.id]!.name : ''} /></Dato>
-                <Dato rotulo="Place of Service">{rotuloLugar(LUGAR_INICIAL)}</Dato>
+                <Dato rotulo="Place of service">{rotuloLugar(LUGAR_INICIAL)}</Dato>
                 <Dato rotulo="Total"><b className="font-semibold">{plata(g.lista.reduce((s, p) => s + p.fee * p.cant, 0))}</b></Dato>
               </dl>
             </section>

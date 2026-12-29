@@ -42,7 +42,6 @@ test('Pending documents: orden por fecha y Filter por tipo con su chip', async (
   await expect(screen.getByRole('menuitemradio', /^All types\s*7$/)).toBeVisible()
   await screen.getByRole('menuitemradio', /^Consent – Procedures\s*3$/).tap()
   await expect(screen.getByText(/^Consent – Treatment plan – Restorative Plan/)).toHaveCount(0)
-  await screen.getByRole('menuitemradio', /^Consent – Procedures/).press('Escape')
   await screen.getByRole('button', 'Remove the Consent – Procedures filter').tap()
   await expect(screen.getByText(/^Consent – Treatment plan – Restorative Plan/)).toBeVisible()
 })
