@@ -2,6 +2,8 @@ import type { PendingTask } from './PendingTaskCard'
 import { CLINICA } from '@/data/clinica'
 import { LABORATORIOS, type Denticion } from '@/data/laboratorios'
 import { diagramaBoca } from '@/lib/diagramaBoca'
+import type { Datos } from '@/pdfs/marco'
+import { COMUNES } from '@/pdfs/plantillas'
 
 /* El documento de una tarea de Pending Task: el mismo contenido arma la vista de la Clinical Note y el PDF. Formato del
    PDF de red.dev que pasó Julián (2026-11-20): encabezado de la clínica, Dental Clinical Note, Medical History,
@@ -31,6 +33,25 @@ export function paciente(nombre: string) {
   const direccion = DIRECCIONES[n % DIRECCIONES.length]!
   if (nombre === 'John Smith') return { nacimiento: new Date(1999, 0, 28), telefono: '(555) 234-5678', email, direccion }
   return { nacimiento: new Date(1960 + (n % 45), n % 12, (n % 27) + 1), telefono: `+1 ${200 + (n % 700)} ${String(1000000 + n * 7919).slice(-7)}`, email, direccion }
+}
+
+/** Lo común de un PDF armado por la app (encabezado y provider), con las variables de CON-4327. El género sólo se conoce
+    para el paciente de la ficha; sin dato, el renglón no sale. Ver pdfs.md (2026-12-29). */
+export function comunesPdf(nombre: string, provider: string): Datos {
+  const p = paciente(nombre)
+  return {
+    ...COMUNES, patient_name: nombre, patient_birth_date: largo(p.nacimiento), patient_gender: nombre === 'John Smith' ? COMUNES.patient_gender : '',
+    patient_address: p.direccion, provider_name: provider, provider_full_name: provider,
+  }
+}
+
+/** Las fechas numéricas de los datos, escritas ("November 25, 2026"), también adentro de las listas (CON-4327). */
+export function conFechasEscritas(datos: Datos): Datos {
+  const escribir = (s: string) => s
+    .replace(/\b(\d{2})\/(\d{2})\/(\d{4})\b/g, (_, m, d, a) => largo(new Date(+a, +m - 1, +d)))
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (_, a, m, d) => largo(new Date(+a, +m - 1, +d)))
+  return Object.fromEntries(Object.entries(datos).map(([k, v]) =>
+    [k, Array.isArray(v) ? v.map(conFechasEscritas) : typeof v === 'string' && /date|appointment|expected_return|(created|completed)_at/.test(k) ? escribir(v) : v]))
 }
 
 /* La orden de laboratorio de la tarea, fija por id: laboratorio, trabajo pedido y dientes. Los datos que muestra el PDF

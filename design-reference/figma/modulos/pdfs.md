@@ -24,9 +24,17 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 - Ahora dicen *Not signed*, como Lab order y Treatment plan proposal, y sus datos de ejemplo ya no traen los de la firma.
 - No cambian las plantillas ni los PDF de ejemplo, así que no suma una entrada en `cambios`.
 
-## 2026-12-29 · Lab order: variables de backend (CON-4331)
+## 2026-12-29 · Variables de backend (CON-4327, CON-4331, CON-4332)
 
-Comentario de Abril en CON-4331: renombrar variables en la plantilla (también en `@page` y el pie en pantalla), la etiqueta "Expiration date" → "Requested return date" y usar `urgency_text` en vez de un booleano. La épica CON-4327 define las variables comunes del encabezado con los mismos nombres (`location_*`, `account_*`), así que el renombre se aplicó a los 10 PDF (`marco.ts` y las 8 plantillas de Abril). Periodontal exam: se quitó el campo "Location", que ahora chocaría con `location_name` del encabezado.
+- **Encabezado (CON-4327), en los 10:** `location_name`, `location_phone`, `location_npi`, `location_address`, `account_logo`, `account_initials`. Periodontal exam
+  pierde el campo "Location", que repetía el encabezado.
+- **Lab order (comentario de Abril en CON-4331):** `created_at`, `work_requested`, etiqueta "Requested return date" y `urgency_text` con la frase del ticket.
+- **Prescription (descripción de CON-4332):** `indications`, `refill`, `allow_generic` y `brand_name` ("Amoxicillin (Amoxil) 500 mg"; sin marca, "Ibuprofen 400 mg").
+- **La app usa estas plantillas:** al cambiar una variable hay que cambiarla también en `clinical/registros.ts`, `clinical/hojasConsentimiento.ts` y
+  `lib/historial.ts`; si falta, la sección desaparece o el `{{…}}` queda a la vista. Pasó con el #410 (riesgos, Medical History, urgencia, DEA) y se corrigió acá.
+- **Anomalías:** la frase de `urgency_text` del Referral no está en CON-4333; se usó la forma de Lab order más "It is mandatory to continue treatment.". Los números de
+  licencia, NPI y DEA de la app son los de ejemplo, y las medicaciones de la app no tienen marca. CON-4329 (Periodontal) y CON-4330 (Radiographic) están en
+  *Cancelled*: falta decidir si los dos PDF se sacan.
 
 ## 2026-12-21 · Plantillas de Abril, tal cual
 

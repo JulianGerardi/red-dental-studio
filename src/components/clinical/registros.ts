@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { hash, largo, mailProvider, ordenLab, paciente } from '@/components/dashboard/documentoTarea'
+import { comunesPdf, hash, largo, ordenLab } from '@/components/dashboard/documentoTarea'
 import { completar, type Datos } from '@/pdfs/marco'
-import { COMUNES, PDFS, htmlDe } from '@/pdfs/plantillas'
+import { PDFS, URGENTE, htmlDe } from '@/pdfs/plantillas'
 /* Ciclo a propósito (tareas usa hojaDeRegistro): se llaman sólo dentro de funciones. */
 import { avisarTareas, suscribirTareas, tareaViva } from '@/components/dashboard/tareas'
 import { PROCEDIMIENTOS, PROCEDIMIENTOS_ORDEN, PROVEEDORES_DERIVACION, VINCULOS_PROCEDIMIENTO, type DatosDerivacion, type ProveedorDerivacion } from '@/data/clinical-mode'
@@ -262,14 +262,6 @@ const procedimientosDe = (ids: string[], catalogo: ProcedimientoFicha[]) => cata
 const zona = (p: ProcedimientoFicha) => (p.pieza && p.pieza !== '-' ? [p.pieza, p.superficie && p.superficie !== '-' ? p.superficie : ''].filter(Boolean).join(' · ') : p.ubicacion && p.ubicacion !== '-' ? p.ubicacion : '-')
 const fechaLarga = (s: string) => { const f = new Date(s); return s && !Number.isNaN(f.getTime()) ? largo(f) : s || '-' }
 const siNo = (v: boolean) => (v ? 'Yes' : 'No')
-/* Los IDs del documento, como los imprime red.dev: el de la Lab order es un UUID y el de la Prescription, ocho
-   caracteres. Acá salen del id del registro, siempre los mismos. */
-const hex = (semilla: string, n: number) => {
-  let x = hash(semilla) || 1
-  return Array.from({ length: n }, () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) & 15).toString(16) }).join('')
-}
-/* Con la versión (7) y la variante de los UUID de red.dev. */
-const uuidDe = (id: string) => { const h = hex(id, 32); return `${h.slice(0, 8)}-${h.slice(8, 12)}-7${h.slice(13, 16)}-9${h.slice(17, 20)}-${h.slice(20)}` }
 const peso = (b?: number) => (b === undefined ? '-' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`)
 /* Documents Uploaded y sus anexos: tiene hoja de anexo la imagen que se subió en esta sesión (hay archivo para mostrar);
    los adjuntos de ejemplo y los PDF sólo se listan (el backend agrega los PDF detrás). */
@@ -292,25 +284,18 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
   if (!pdf) return undefined
   /* La tarea llega con sus cambios (tareaViva): si ya se pidió, `updated` es la fecha de ese cambio. */
   const r: Registro = registroDe(t.id) ?? { ...t, id: t.id ?? '', kind: t.kind as TipoRegistro, updated: (t as { updated?: string }).updated ?? t.register, ...contenidoDe(t) }
-  const p = paciente(r.person)
   const provider = (r.provider ?? '').replace(/^Dr\.\s*/, '')
-  const edad = Math.floor((Date.now() - p.nacimiento.getTime()) / 31557600000)
-  /* La firma del provider queda puesta cuando el documento ya salió (la orden pedida, la receta activa…). */
-  const firmado = r.state === 'Pending' ? {} : { provider_signed_date: fechaLarga(r.updated), provider_signature_image: '' }
-  const comunes: Datos = {
-    ...COMUNES, patient_name: r.person, patient_birth_date: `${largo(p.nacimiento)} (${edad} yrs)`, patient_phone: p.telefono, patient_email: p.email,
-    patient_address: p.direccion, provider_name: provider, provider_email: mailProvider(provider),
-  }
   let propios: Datos = {}
   if (r.lab) {
     const lab = laboratorios().find((l) => l.nombre === r.lab!.laboratorio)
     const permanentes = r.lab.dientes.filter((d) => /^\d+$/.test(d))
     propios = {
-      lab_order_id: uuidDe(r.id), expiration_date: fechaLarga(r.expiration), lab_name: r.lab.laboratorio, lab_phone: lab?.telefono ?? '-', lab_email: lab?.email ?? '-', lab_address: lab?.direccion ?? '-',
-      /* Un renglón por dato: ASAP, el trabajo y los procedimientos vinculados (clinical-mode.md, 2026-11-27); las
+      created_at: fechaLarga(r.register), expiration_date: fechaLarga(r.expiration), lab_name: r.lab.laboratorio, lab_phone: lab?.telefono ?? '-', lab_email: lab?.email ?? '-', lab_address: lab?.direccion ?? '-',
+      urgency_text: r.lab.asap ? URGENTE.lab : '',
+      /* Un renglón por dato: el trabajo y los procedimientos vinculados (clinical-mode.md, 2026-11-27); las
          indicaciones van en su sección, como red.dev (pdfs.md, 2026-11-28). */
-      work_request: [
-        r.lab.asap ? 'ASAP.' : '', r.lab.trabajo,
+      work_requested: [
+        r.lab.trabajo,
         ...procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB).map((x, i) => `${i ? '' : 'Procedures:\n'}${x.codigo} · ${x.nombre}${zona(x) !== '-' ? ` (${zona(x)})` : ''}`),
       ].filter(Boolean).join('\n'),
       special_instructions: r.lab.indicaciones.trim(),
@@ -322,29 +307,28 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
     }
   } else if (r.receta) {
     propios = {
-      prescription_id: hex(r.id, 8).toUpperCase(), issued_date: fechaLarga(r.register), expiration_date: fechaLarga(r.expiration), additional_indications: r.receta.indicaciones,
+      issued_date: fechaLarga(r.register), expiration_date: fechaLarga(r.expiration), indications: r.receta.indicaciones,
+      has_controlled: r.receta.medicaciones.some((m) => m.controlada),
       medications: r.receta.medicaciones.map((m) => ({
-        drug_name: m.nombre, strength: nombreMedicacion({ ...m, nombre: '' }), dosage_form: m.forma,
+        drug_name: m.nombre, brand_name: '', strength: nombreMedicacion({ ...m, nombre: '' }), dosage_form: m.forma,
         dose: [m.dosis, unidadDeDosis(m.dosis, m.unidadDosis)].filter(Boolean).join(' '), route: m.via.toLowerCase(), frequency: m.frecuencia.toLowerCase(),
-        duration: `${m.duracion} ${(Number(m.duracion) === 1 ? m.unidadDuracion.replace(/s$/, '') : m.unidadDuracion).toLowerCase()}`, quantity: m.cantidad, refills: m.refills || '0',
-        generic_substitution: m.generico ? 'Allowed' : 'Not allowed', controlled_substance: siNo(m.controlada),
+        duration: `${m.duracion} ${(Number(m.duracion) === 1 ? m.unidadDuracion.replace(/s$/, '') : m.unidadDuracion).toLowerCase()}`, quantity: m.cantidad, refill: m.refills || '0',
+        allow_generic: m.generico ? 'Allowed' : 'Not allowed', controlled_substance: siNo(m.controlada),
       })),
-      ...firmado,
     }
   } else if (r.derivacion) {
     const d = r.derivacion
     const destino = proveedoresDerivacion().find((x) => x.nombre === d.proveedor)
     propios = {
-      created_date: fechaLarga(r.register), asap: siNo(d.asap), mandatory: siNo(d.obligatoria),
+      created_date: fechaLarga(r.register), urgency_text: [d.asap && URGENTE.referral, d.obligatoria && URGENTE.obligatorio].filter(Boolean).join(' '),
       contact_name: d.proveedor, contact_type: 'Dentist', contact_specialty: destino?.especialidad || '-',
       contact_phone: destino?.telefono || '-', contact_email: destino?.email || '-', contact_address: destino?.direccion || '-',
       procedures: procedimientosDe(d.procedimientos, PROCEDIMIENTOS_REFERRAL).map((x) => ({ code: x.codigo, description: x.nombre, anatomic_area: zona(x), findings: [], diagnoses: [] })),
       referral_note: d.nota,
       ...adjuntosDe(d.adjuntos),
-      ...firmado,
     }
   }
-  return completar(htmlDe(pdf), { ...comunes, ...propios })
+  return completar(htmlDe(pdf), { ...comunesPdf(r.person, provider), ...propios })
 }
 
 export { LAB_VACIO }

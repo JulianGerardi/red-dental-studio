@@ -5,10 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-29
 
-### PDFs: variables de backend y Lab order (CON-4327, CON-4331)
-- `lab-order.html`: `practice_name/phone/npi` → `location_name/phone/npi`, `practice_logo/initials` → `account_logo/initials`, `created_date` → `created_at`, `work_request` → `work_requested` (cuerpo, `@page` y pie en pantalla).
-- La etiqueta "Expiration date" pasa a **"Requested return date"** (la variable sigue siendo `expiration_date`). `urgency_text` ya traía el texto ASAP.
-- **Los 10 PDF** usan las variables comunes que definió backend en CON-4327: `location_name/phone/npi/address`, `account_logo/initials` (reemplazan a `practice_*`). El Periodontal exam pierde el campo "Location" (ya está en el encabezado).
+### PDFs: variables de backend, Lab order y Prescription (CON-4327, CON-4331, CON-4332)
+- **Los 10 PDF:** `practice_name/phone/npi` → `location_name/phone/npi` y `practice_logo/initials` → `account_logo/initials` (cuerpo, `@page` y pie en pantalla).
+- **Lab order (comentario de Abril en CON-4331):** `created_date` → `created_at`, `work_request` → `work_requested`; "Expiration date" pasa a
+  **"Requested return date"** (la variable sigue siendo `expiration_date`); `urgency_text` trae la frase entera, "This lab order is urgent (ASAP).".
+- **Prescription (CON-4332):** `additional_indications` → `indications`, `refills` → `refill`, `generic_substitution` → `allow_generic`; nuevo `brand_name`, entre paréntesis después del nombre si existe.
+- **Los PDF que abre la app** (Clinical Mode, Pending tasks, Patient Summary) usan las mismas plantillas y desde el #410 les faltaban datos. Ahora
+  salen de `comunesPdf` y `conFechasEscritas` (`dashboard/documentoTarea.ts`): vuelven los riesgos del consentimiento, Medical History de la nota,
+  la fecha y la urgencia de la orden, y el DEA con sustancias controladas; el provider es el del registro y las fechas van escritas, sin edad.
 
 ## 2026-12-28
 

@@ -1,8 +1,8 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { ENCUENTROS_HISTORIAL, ENCUENTRO_HOY, HISTORIA_PACIENTE, type Adenda, type EncuentroHistorial } from '@/data/historial'
 import { useEstadoEncuentro } from '@/lib/encuentro'
-import { largo, mailProvider, paciente as datosPaciente } from '@/components/dashboard/documentoTarea'
-import { COMUNES, PDFS, htmlDe } from '@/pdfs/plantillas'
+import { comunesPdf, conFechasEscritas, largo } from '@/components/dashboard/documentoTarea'
+import { PDFS, htmlDe } from '@/pdfs/plantillas'
 import { completar, type Datos } from '@/pdfs/marco'
 
 /* El historial de encuentros de Patient Summary y lo que cambia al firmar una nota o sumarle un addendum. Vive fuera de
@@ -64,21 +64,18 @@ const hay = (x: unknown[]) => x.length > 0
 
 /** Las variables de la plantilla Clinical note para un encuentro: sólo las secciones de lo que se hizo (CON-2975). */
 export function datosNota(e: EncuentroHistorial, paciente: string): Datos {
-  const p = datosPaciente(paciente)
-  const edad = Math.floor((Date.now() - p.nacimiento.getTime()) / 31557600000)
   const provider = e.provider.replace(/^Dr\.\s*/, '')
   const v = e.eventos
   return {
-    ...COMUNES,
-    patient_name: paciente, patient_birth_date: `${largo(p.nacimiento)} (${edad} yrs)`, patient_phone: p.telefono, patient_email: p.email, patient_address: p.direccion,
-    provider_name: provider, provider_email: mailProvider(provider),
+    ...comunesPdf(paciente, provider),
     visit_date: largo(new Date(e.fecha)), visit_time: e.horario,
     auto_generated: !!e.automatica,
     ...HISTORIA_PACIENTE,
-    encounter_questionnaires: [], has_history_questionnaires: false, history_questionnaires: [],
+    has_medical_history: true, has_past_medical_conditions: true, has_current_medications: true, has_known_allergies: true, no_known_allergies: false, has_past_surgeries: true,
+    has_encounter_questionnaires: false, encounter_questionnaires: [], has_history_questionnaires: false, history_questionnaires: [],
     has_exams: huboExamenes(e),
     has_ros: hay(v.ros), ros: v.ros,
-    has_vitals: hay(v.vitals), vitals: v.vitals, out_of_range_values: '', vitals_notes: '',
+    has_vitals: hay(v.vitals), vitals: v.vitals, vitals_notes: '',
     has_physical: hay(v.physical), physical: v.physical,
     has_extraoral: hay(v.extraoral_findings), extraoral_findings: v.extraoral_findings,
     has_intraoral: hay(v.intraoral_findings), intraoral_findings: v.intraoral_findings,
@@ -101,7 +98,7 @@ const PLANTILLA = htmlDe(PDFS.find((x) => x.id === 'clinical-note')!)
 /** La Clinical Note del encuentro: la hoja HTML de la plantilla, la misma en la pantalla y en el PDF. La pestaña se
  *  titula como la de red.dev ("Dental Clinical Note — <paciente>"). */
 export const hojaNota = (e: EncuentroHistorial, paciente: string) =>
-  completar(PLANTILLA, datosNota(e, paciente)).replace(/<title>[^<]*<\/title>/, `<title>Dental Clinical Note — ${paciente}</title>`)
+  completar(PLANTILLA, conFechasEscritas(datosNota(e, paciente))).replace(/<title>[^<]*<\/title>/, `<title>Dental Clinical Note — ${paciente}</title>`)
 
 /** Varias notas en un solo documento, cada una desde su página (Download de varias). */
 export function hojasJuntas(hojas: string[]) {
