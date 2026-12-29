@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-29
 
+### Un color por estado en toda la app ([#420](https://github.com/JulianGerardi/red-dental-studio/pull/420))
+- **Qué cambia:** el mismo estado lleva el mismo color en todas las pantallas. Gris: *Inactive*, *Expired* y *Planned*. Verde: *Completed*,
+  *Fulfilled* y *Credit Adj*. Rojo: *ASAP*. Antes *Completed*, por ejemplo, salía en cuatro colores según la pantalla.
+- **Para el dev:** cambian sólo los mapas de tono (`TONO_ESTADO` y `TONO_ARANCEL` en `data/finanzas`, `TONO_PROCEDIMIENTO`, `TONO_ENCUENTRO`,
+  `TONO_DERIVACION`, `TONO_NOTA`); los tokens no se tocan. Un estado nuevo usa el tono de la tabla de `figma/README.md` (2026-12-29).
+
 ### PDFs: variables de backend, Lab order y Prescription (CON-4327, CON-4331, CON-4332) ([#419](https://github.com/JulianGerardi/red-dental-studio/pull/419))
 - **Los 10 PDF:** `practice_name/phone/npi` → `location_name/phone/npi` y `practice_logo/initials` → `account_logo/initials` (cuerpo, `@page` y pie en pantalla).
 - **Lab order (comentario de Abril en CON-4331):** `created_date` → `created_at`, `work_request` → `work_requested`; "Expiration date" pasa a
