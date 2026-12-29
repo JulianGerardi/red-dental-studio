@@ -24,6 +24,19 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 - Ahora dicen *Not signed*, como Lab order y Treatment plan proposal, y sus datos de ejemplo ya no traen los de la firma.
 - No cambian las plantillas ni los PDF de ejemplo, así que no suma una entrada en `cambios`.
 
+## 2026-12-29 · Treatment plan proposal (CON-4334)
+
+Los cambios del comentario de Abril (31854). Secciones: Plan details, Treatment plan summary, Estimate, Notes, Plan discussion y Plan conditions.
+
+- **Seguro:** `has_insurance_estimates` muestra las columnas Insurance y Patient, los totales del seguro y la leyenda. Fee, subtotal y Total case estimate van siempre.
+- **Sin banderas en Plan discussion:** Mustache no sabe si una lista está vacía, así que el título sin ítems lo oculta el CSS
+  (`.con-lista:not(:has(li))`). Probado en Chromium y WeasyPrint 70, los dos motores que nombra CON-4327.
+- **Subtotal** como última fila de la tabla, alineado con Fee. Un título no queda separado de su lista al cambiar de página.
+- **Dos casos de ejemplo:** `ejemplo` (con seguro) y `otroEjemplo` (sin seguro); en `pdfs.json`, `sample_data` y `other_samples`.
+- **Ya estaba:** US Letter y los 20 pt sobre el título. No había `practice_email` en la plantilla (el encabezado no lleva email desde el 2026-12-21).
+- **Anomalías:** la descripción del ticket dice `has_estimates` y el comentario `has_insurance_estimates` (se usó el comentario, que además muestra siempre el total). El título
+  impreso es "Dental Treatment Plan Proposal" y el ticket lo cita sin "Dental": no se tocó. Se mantiene "The terms below apply if you accept this plan.", que el comentario no nombra.
+
 ## 2026-12-29 · Variables de backend (CON-4327, CON-4331, CON-4332)
 
 - **Encabezado (CON-4327), en los 10:** `location_name`, `location_phone`, `location_npi`, `location_address`, `account_logo`, `account_initials`. Periodontal exam

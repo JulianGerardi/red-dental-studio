@@ -37,6 +37,8 @@ export interface Pdf {
   hoja?: Hoja
   /** Los datos de ejemplo, específicos de este documento (los comunes van en COMUNES). */
   ejemplo: Datos
+  /** Un segundo caso de ejemplo: qué cambia respecto de `ejemplo`. `base` nombra al primero en la vista previa. */
+  otroEjemplo?: { base: string; nombre: string; datos: Datos }
 }
 
 /** `urgency_text`: el de la Lab order lo define CON-4331; los del Referral siguen la misma forma (CON-4333 no los trae). */
@@ -80,6 +82,7 @@ const FIRMADO_PACIENTE = { patient_signed_date: 'November 25, 2026 · 10:38 AM',
 const PROC_ENDODONCIA = { phase: '1', code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', fee: '$1,100.00', insurance_portion: '$708.00', insurance_adjustment: '$165.00', patient_portion: '$227.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }
 const PROC_PROFILAXIS = { phase: '1', code: 'D1110', description: 'Prophylaxis, adult', anatomic_area: 'Full mouth', fee: '$80.00', insurance_portion: '$72.00', insurance_adjustment: '$8.00', patient_portion: '$0.00', findings: [], diagnoses: [] }
 const PROC_CORONA = { phase: '1', code: 'D2740', description: 'Crown, porcelain/ceramic', anatomic_area: '19', fee: '$1,250.00', insurance_portion: '$850.00', insurance_adjustment: '$187.50', patient_portion: '$212.50', findings: [{ description: 'Deep caries' }], diagnoses: [{ code: 'K02.52', description: 'Dental caries penetrating into dentin' }] }
+const sinSeguro = ({ phase, code, description, anatomic_area, fee, findings, diagnoses }: typeof PROC_ENDODONCIA): Datos => ({ phase, code, description, anatomic_area, fee, findings, diagnoses })
 const TOTALES_CASO = { case_total: '$2,430.00', total_insurance_portion: '$1,630.00', total_insurance_adjustments: '$360.50', total_patient_portion: '$439.50', deductible_applied: '$50.00' }
 
 
@@ -437,8 +440,9 @@ export const PDFS: Pdf[] = [
     cuando: 'When the case is presented to the patient; download from the treatment plan and patient documents.',
     firma: 'Not signed. The patient accepts it with the treatment acceptance consent.',
     origen: 'app',
-    completado: ['Template as Abril left it (2026-12-21)'],
+    completado: ['Template as Abril left it (2026-12-21), with the changes of CON-4334'],
     cambios: [
+      ['2026-12-29', 'As in CON-4334: Plan details with Case name and Insurance (insurance_name, only when there is one); one table by visit with Code, Description (Finding and Diagnosis below), Area, Phase and Fee, plus Insurance and Patient (insurance_portion, patient_portion) when has_insurance_estimates is true, and the visit subtotal; Estimate as its own section: Total case estimate always, the rest and the insurance legend only with has_insurance_estimates; new Notes (notes). Removed: plan_type_description, has_benefits, has_risks, has_alternatives, has_indications and has_consequences (an empty list hides its title by itself), and Changes in goals or preferences, Partial treatment / withdrawal and Provider discretion and safety. Two sample cases: sample_data and other_samples'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures'],
     ],
@@ -446,10 +450,19 @@ export const PDFS: Pdf[] = [
     jira: ['CON-1634', 'CON-2036', 'CON-1598', 'CON-2204', 'CON-3710', 'CON-4115'],
     html: treatmentProposal,
     ejemplo: {
-      case_name: 'Restorative plan', plan_date: 'November 20, 2026',
+      case_name: 'Restorative plan', plan_date: 'November 20, 2026', insurance_name: 'Delta Dental PPO', has_insurance_estimates: true,
+      notes: 'Patient prefers morning appointments. Start with tooth 19 before the crown.',
       ...EJEMPLO_DISCUSION,
       visits: [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS] }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: [PROC_CORONA] }],
       ...TOTALES_CASO,
+    },
+    otroEjemplo: {
+      base: 'With insurance', nombre: 'No insurance',
+      datos: {
+        insurance_name: '', has_insurance_estimates: false,
+        total_insurance_portion: '', deductible_applied: '', total_insurance_adjustments: '', total_patient_portion: '',
+        visits: [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS].map(sinSeguro) }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: [PROC_CORONA].map(sinSeguro) }],
+      },
     },
   },
   {
@@ -490,10 +503,10 @@ export const CATEGORIAS = [...new Set(PDFS.map((p) => p.categoria))]
 export const htmlDe = (p: Pdf) => p.html ?? armarHoja(p.hoja!)
 /** Datos de ejemplo completos (comunes + del documento). Las imágenes de ejemplo cuelgan de `assets`: la carpeta
     public/pdfs/ donde se publique. */
-export function ejemploDe(p: Pdf, assets: string): Datos {
+export function ejemploDe(p: Pdf, assets: string, otro = false): Datos {
   const poner = (v: Datos[string]): Datos[string] =>
     typeof v === 'string' ? v.replace('{{assets_url}}', assets) : Array.isArray(v) ? v.map((d) => Object.fromEntries(Object.entries(d).map(([k, x]) => [k, poner(x)]))) : v
-  return Object.fromEntries(Object.entries({ ...COMUNES, ...p.ejemplo }).map(([k, v]) => [k, poner(v)]))
+  return Object.fromEntries(Object.entries({ ...COMUNES, ...p.ejemplo, ...(otro && p.otroEjemplo?.datos) }).map(([k, v]) => [k, poner(v)]))
 }
 /** Si lleva firmas: la vista previa deja ver la hoja firmada o sin firmar. */
 export const llevaFirmas = (p: Pdf) => (p.html ? /_signed_date/.test(p.html) : !!p.hoja?.firmas?.length)

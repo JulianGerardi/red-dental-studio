@@ -20,6 +20,8 @@ archivos['pdfs.json'] = JSON.stringify(
     const { variables, listas } = variablesDe(htmlDe(p), ejemplo)
     const faltan = [...variables, ...Object.keys(listas).filter((l) => !l.includes('.'))].filter((v) => !(v in ejemplo))
     if (faltan.length) throw new Error(`${p.id}: faltan datos de ejemplo para ${faltan.join(', ')}`)
+    /* Sólo lo que usa la plantilla: COMUNES trae datos que no todos los documentos imprimen. */
+    const usados = (datos) => Object.fromEntries(Object.entries(datos).filter(([k]) => variables.includes(k) || k in listas))
     return {
       id: p.id,
       category: p.categoria,
@@ -32,8 +34,8 @@ archivos['pdfs.json'] = JSON.stringify(
       variables,
       lists: listas,
       raw_html: variables.filter((v) => v.endsWith('_html')),
-      /* Sólo lo que usa la plantilla: COMUNES trae datos que no todos los documentos imprimen. */
-      sample_data: Object.fromEntries(Object.entries(ejemplo).filter(([k]) => variables.includes(k) || k in listas)),
+      sample_data: usados(ejemplo),
+      ...(p.otroEjemplo && { other_samples: [{ name: p.otroEjemplo.nombre, sample_data: usados(ejemploDe(p, PUBLICADO, true)) }] }),
       changes: p.cambios.map(([date, what]) => ({ date, what })),
       story: p.historia,
       jira: p.jira,
