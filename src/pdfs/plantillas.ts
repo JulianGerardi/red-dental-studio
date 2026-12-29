@@ -336,6 +336,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Same data and order as the red.dev document; attachments also go as annexes, one page each'],
     cambios: [
+      ['2026-12-29', 'Variables renamed as backend asked (CON-4331): practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials; created_date → created_at; work_request → work_requested (body, @page footer and on-screen footer). “Expiration date” label is now “Requested return date” (the variable is still expiration_date). urgency_text already carries the ASAP text'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: NPI and license. No signatures.'],
       ['2026-11-28', 'Everything in the red.dev document, in its order: Lab Order ID, Patient Phone, Email and Expiration Date in the header; Patient Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications (the red.dev arches: Permanent, Primary or Mixed), Special Instructions and Documents Uploaded. New: has_teeth, special_instructions, has_documents, dentition = Mixed'],
       ['2026-11-27', 'Attachments as annexes, one page each (annex_label, name, file_type, is_image, file_url)'],
@@ -346,10 +347,11 @@ export const PDFS: Pdf[] = [
     jira: ['CON-2215', 'CON-2220', 'CON-2584', 'CON-2643', 'CON-4115'],
     html: labOrder,
     ejemplo: {
-      lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_date: 'November 25, 2026', urgency_text: 'ASAP · Mandatory',
+      lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_at: 'November 25, 2026', urgency_text: 'ASAP · Mandatory',
+      location_name: 'Red Dental Studio', location_phone: '(212) 555-0187', location_npi: '1234567890', account_logo: '', account_initials: 'RD',
       expiration_date: 'December 9, 2026',
       lab_name: 'Olivos Laboratory', lab_phone: '(212) 555-0142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, Suite 3, New York, NY 10022',
-      work_request: 'Zirconia bridge, three units, shade B1.',
+      work_requested: 'Zirconia bridge, three units, shade B1.',
       dentition: 'Permanent',
       has_teeth: true,
       teeth: [{ tooth: '19', surfaces: '' }, { tooth: '20', surfaces: 'O' }, { tooth: '21', surfaces: 'M, D' }],

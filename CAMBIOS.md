@@ -87,6 +87,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - Un consentimiento con todas las firmas pasa solo a Accepted (CON-2927): no hay Accept ni Reject.
 - Detalle en `modulos/dashboard.md` (2026-12-22). El Storybook todavía no está actualizado.
 
+## 2026-12-29
+
+### PDFs: Lab order con las variables que pidió backend (CON-4331)
+- `lab-order.html`: `practice_name/phone/npi` → `location_name/phone/npi`, `practice_logo/initials` → `account_logo/initials`, `created_date` → `created_at`, `work_request` → `work_requested` (cuerpo, `@page` y pie en pantalla).
+- La etiqueta "Expiration date" pasa a **"Requested return date"** (la variable sigue siendo `expiration_date`). `urgency_text` ya traía el texto ASAP.
+- Los otros 9 PDF siguen con `practice_*` hasta que backend pida lo mismo.
+
 ## 2026-12-21
 
 ### PDFs: plantillas de Abril, tal cual ([#410](https://github.com/JulianGerardi/red-dental-studio/pull/410))

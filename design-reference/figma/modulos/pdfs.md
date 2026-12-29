@@ -24,6 +24,10 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 - Ahora dicen *Not signed*, como Lab order y Treatment plan proposal, y sus datos de ejemplo ya no traen los de la firma.
 - No cambian las plantillas ni los PDF de ejemplo, así que no suma una entrada en `cambios`.
 
+## 2026-12-29 · Lab order: variables de backend (CON-4331)
+
+Comentario de Abril en CON-4331: renombrar variables en la plantilla (también en `@page` y el pie en pantalla), la etiqueta "Expiration date" → "Requested return date" y usar `urgency_text` en vez de un booleano. Aplicado sólo en Lab order. **Anomalía:** los demás PDF siguen con `practice_*`; si backend lo extiende, se renombra igual en `marco.ts` y las plantillas.
+
 ## 2026-12-21 · Plantillas de Abril, tal cual
 
 Abril pasó los HTML finales de 8 documentos y una lista de cambios; se adoptan **tal cual** (`src/pdfs/html/*.ts`, el export copia el mismo archivo):
