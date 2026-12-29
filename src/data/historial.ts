@@ -136,7 +136,7 @@ export const ENCUENTROS_HISTORIAL: EncuentroHistorial[] = [
     procedimientos: [proc('D3330', 'Endodontic therapy, molar tooth', '#19', 'in progress'), proc('D0220', 'Intraoral – periapical first radiographic image', '#19')],
     eventos: {
       radiographic_exams: [radiografia('11/03/2026', conNota('Periapical radiolucency', '#19', 'Size: 3 mm; Root: Mesial', 'Consistent with chronic apical periodontitis.'))],
-      referrals: [{ referral: 'Dr. Mark Bennett', specialties: 'Endodontics', notes: 'Please evaluate #19 before we place the crown.', documents_sent: 'Yes', referral_procedures: [{ description: 'Endodontic therapy, molar tooth', tooth: '19' }] }],
+      referrals: [{ referral: 'Dr. Mark Bennett', specialties: 'Endodontics', notes: 'Please evaluate #19 before we place the crown.', documents_sent: 'Yes', status: 'requested', referral_procedures: [{ description: 'Endodontic therapy, molar tooth', tooth: '19' }] }],
     },
   }),
   /* De otro provider: se lee con Read Clinical Note, pero sólo la firma quien atendió (CON-3508). */
@@ -207,7 +207,7 @@ export const ENCUENTROS_HISTORIAL: EncuentroHistorial[] = [
   }),
   control('enc-0805-25', '08/05/2025', '', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION]),
   control('enc-0520-25', '05/20/2025', '', 'Dr. Emily Chen', 'Filling', [proc('D2391', 'Resin-based composite – one surface, posterior', '#3/O')], {
-    referrals: [{ referral: 'Dr. Laura Kim', specialties: 'Orthodontics', notes: 'Evaluate crowding in the lower anterior teeth.', documents_sent: 'No', referral_procedures: [] }],
+    referrals: [{ referral: 'Dr. Laura Kim', specialties: 'Orthodontics', notes: 'Evaluate crowding in the lower anterior teeth.', documents_sent: 'No', status: 'requested', referral_procedures: [] }],
   }),
   control('enc-0211-25', '02/11/2025', '', PROVIDER_SESION, 'Cleaning', [PROFILAXIS, EVALUACION], { vitals: vitales() }),
   control('enc-0114-25', '01/14/2025', '', PROVIDER_SESION, 'New patient exam', [proc('D0150', 'Comprehensive oral evaluation – new or established patient', ''), proc('D0210', 'Intraoral – comprehensive series of radiographic images', '')], {
