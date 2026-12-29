@@ -6,7 +6,7 @@
 <title>Lab order — {{patient_name}}</title>
 <style>
 @page { size: Letter; margin: 18mm 18mm 20mm;
-  @bottom-left { content: "{{{practice_name}}} · Lab order · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
+  @bottom-left { content: "{{{location_name}}} · Lab order · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
 * { box-sizing: border-box; }
@@ -134,13 +134,13 @@ h2 + h3 { margin-top: 2pt; }
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><!--{{#practice_logo}}--><img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'"><!--{{/practice_logo}}--><!--{{^practice_logo}}--><span class="iniciales">{{practice_initials}}</span><!--{{/practice_logo}}--><div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span><!--{{#practice_npi}}--><span>NPI: {{practice_npi}}</span><!--{{/practice_npi}}--></div></div>
+<div class="clinica"><!--{{#account_logo}}--><img class="logo" src="{{account_logo}}" alt="{{location_name}}" onerror="this.style.display='none'"><!--{{/account_logo}}--><!--{{^account_logo}}--><span class="iniciales">{{account_initials}}</span><!--{{/account_logo}}--><div class="datos"><b>{{location_name}}</b><span>{{location_address}}</span><span>{{location_phone}}</span><!--{{#location_npi}}--><span>NPI: {{location_npi}}</span><!--{{/location_npi}}--></div></div>
 <dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
 <h1>Lab order</h1>
 <section>
 <h2>Order details</h2>
-<dl class="campos dos"><!--{{#created_date}}--><div><dt>Date:</dt> <dd>{{created_date}}</dd></div><!--{{/created_date}}--><!--{{#expiration_date}}--><div><dt>Expiration date:</dt> <dd>{{expiration_date}}</dd></div><!--{{/expiration_date}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · NPI: {{provider_npi}} · License: {{provider_license}}</dd></div></dl>
+<dl class="campos dos"><!--{{#created_at}}--><div><dt>Date:</dt> <dd>{{created_at}}</dd></div><!--{{/created_at}}--><!--{{#expiration_date}}--><div><dt>Requested return date:</dt> <dd>{{expiration_date}}</dd></div><!--{{/expiration_date}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · NPI: {{provider_npi}} · License: {{provider_license}}</dd></div></dl>
 </section>
 <section>
 <h2>Receiving Laboratory</h2>
@@ -148,7 +148,7 @@ h2 + h3 { margin-top: 2pt; }
 </section>
 <section>
 <h2>Dental Work Request</h2>
-<p class="texto">{{work_request}}</p>
+<p class="texto">{{work_requested}}</p>
 </section>
 <!--{{#has_teeth}}--><section>
 <h2>Teeth &amp; Surface Specifications</h2>
@@ -173,13 +173,13 @@ h2 + h3 { margin-top: 2pt; }
 </table>
 </section><!--{{/has_documents}}-->
 
-<footer class="pie-pantalla"><span>{{practice_name}} · Lab order · {{patient_name}}</span></footer>
+<footer class="pie-pantalla"><span>{{location_name}} · Lab order · {{patient_name}}</span></footer>
 </main>
 <!--{{#attachments}}--><!--{{#has_file}}--><main class="hoja anexo">
 <header class="anexo-cabeza"><p class="tipo">Annex {{annex_label}} · Lab order</p><h1>{{name}}</h1><span>{{file_type}} · {{patient_name}}</span></header>
 <!--{{#is_image}}--><figure class="anexo-imagen"><img src="{{file_url}}" alt="{{name}}"></figure><!--{{/is_image}}-->
 <!--{{^is_image}}--><p class="anexo-pdf">The attached document starts on the next page.</p><!--{{/is_image}}-->
-<footer class="pie-pantalla"><span>{{practice_name}} · Lab order · {{patient_name}}</span></footer>
+<footer class="pie-pantalla"><span>{{location_name}} · Lab order · {{patient_name}}</span></footer>
 </main><!--{{/has_file}}--><!--{{/attachments}}-->
 </body>
 </html>
