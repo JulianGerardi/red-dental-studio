@@ -42,14 +42,12 @@ export interface Pdf {
 /* Lo que todos los documentos llevan: membrete de la clínica y datos del paciente. La clínica es la de la app
    (data/clinica.ts) y el paciente, John Smith de la ficha. */
 export const COMUNES: Datos = {
-  practice_logo: '',
-  practice_initials: 'RD',
-  practice_npi: '1234567890',
-  practice_name: 'Red Dental Studio',
-  location_name: 'Abril',
+  account_logo: '',
+  account_initials: 'RD',
+  location_npi: '1234567890',
+  location_name: 'Red Dental Studio',
   location_address: '120 W 57th St, Suite 8, New York, NY 10019',
-  practice_phone: '(212) 555-0187',
-  practice_email: 'abril@gmail.com',
+  location_phone: '(212) 555-0187',
   patient_name: 'John Smith',
   patient_birth_date: 'January 28, 1999',
   patient_number: 'P-12345432',
@@ -103,6 +101,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     origen: 'app',
     completado: ['Section order and titles in the style of our PDFs'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-12-21', acepta
         ? 'Template as Abril left it: standard header, “Patient affirmations” (the boxes are checked when the patient signs), “I personally discussed” attestation, guardian name and relationship on the signature, signatures with the time'
         : 'Own title and introduction; the estimate shows only procedures and the total; Plan modification, Changes in goals or preferences, Partial treatment / withdrawal, Patient responsibilities and Provider discretion and safety removed; Declination text corrected; attestation adapted; the HIPAA sentence loose at the end'],
@@ -145,6 +144,7 @@ export const PDFS: Pdf[] = [
       'Addenda (CON-2730), after the signature',
     ],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: license. Provider signature only.'],
       ['2026-12-19', 'US Letter. Tables for Dental Assessment (Finding, Area, Notes) and Radiographic (Finding, Area, Details, Notes); Tooth Mobility and Furcation Involvement in the periodontal exam (new: has_mobility, mobility, has_furcation, furcation); out-of-range vitals marked per row (new: out_of_range in vitals; removed: out_of_range_values); Referral shows Status and reads “Referral to …” (new: status). The example now has every section on'],
       ['2026-11-28', 'Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb'],
@@ -242,6 +242,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['The whole layout: no PDF of this exam exists yet', 'Columns from the Periodontal chart (Miller class, PD, CAL, BOP)'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
@@ -251,7 +252,7 @@ export const PDFS: Pdf[] = [
     hoja: {
       tipo: 'Periodontal exam',
       titulo: '{{patient_name}}',
-      encabezado: { nombre: '{{provider_name}}', datos: [['Exam date', '{{exam_date}}'], ['Location', '{{location_name}}']] },
+      encabezado: { nombre: '{{provider_name}}', datos: [['Exam date', '{{exam_date}}']] },
       secciones: [
         { titulo: 'Periodontal chart', bloques: [
           { tipo: 'tabla', lista: 'teeth', vacio: 'No teeth charted.', columnas: [
@@ -295,6 +296,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['The whole layout: no PDF of this exam exists yet'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
@@ -348,8 +350,7 @@ export const PDFS: Pdf[] = [
     html: labOrder,
     ejemplo: {
       lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_at: 'November 25, 2026', urgency_text: 'ASAP · Mandatory',
-      location_name: 'Red Dental Studio', location_phone: '(212) 555-0187', location_npi: '1234567890', account_logo: '', account_initials: 'RD',
-      expiration_date: 'December 9, 2026',
+            expiration_date: 'December 9, 2026',
       lab_name: 'Olivos Laboratory', lab_phone: '(212) 555-0142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, Suite 3, New York, NY 10022',
       work_requested: 'Zirconia bridge, three units, shade B1.',
       dentition: 'Permanent',
@@ -371,6 +372,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Directions sentence and the generic / controlled lines, from the red.dev PDF; the fields are the same as New prescription (CON-2230)'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Medications as a table; provider NPI and license, plus DEA only with a controlled substance. No signatures.'],
       ['2026-11-28', 'Prescription ID back (eight characters, as red.dev), Valid From and Patient Information; header like red.dev. The app opens this template from the prescription (Clinical Mode, Pending tasks): it is now the same as the app'],
       ['2026-11-27', 'Medications without boxes, like the rest of the sections'],
@@ -398,6 +400,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. New sections Referred Provider, Procedures to refer and Referral note; provider NPI and license. No signatures.'],
       ['2026-11-28', 'Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral'],
       ['2026-11-27', 'Findings and diagnoses of each procedure (CON-2616); attachments as annexes, one page each'],
@@ -429,6 +432,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Template as Abril left it (2026-12-21)'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-12-21', 'New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures'],
     ],
     historia: 'CON-4334',
@@ -449,6 +453,7 @@ export const PDFS: Pdf[] = [
     firma: 'The patient (or legal guardian).',
     origen: 'app',
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Only the patient (or legal guardian) signs; the guardian’s name and relationship are printed. Provider credentials: license.'],
       ['2026-11-29', 'Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],

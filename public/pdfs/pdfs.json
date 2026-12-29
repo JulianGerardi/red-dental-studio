@@ -10,12 +10,12 @@
     "sample_pdf": "clinical-note.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -262,12 +262,12 @@
       "clinical_notes_html"
     ],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -704,6 +704,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-12-21",
         "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: license. Provider signature only."
       },
@@ -769,17 +773,16 @@
     "sample_pdf": "periodontal-exam.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
       "exam_date",
-      "location_name",
       "provider_full_name",
       "provider_license",
       "exam_notes",
@@ -806,13 +809,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
-      "location_name": "Abril",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -891,6 +893,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-11-28",
         "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
       },
@@ -922,12 +928,12 @@
     "sample_pdf": "radiographic-exam.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -955,12 +961,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -996,6 +1002,10 @@
       "provider_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
       {
         "date": "2026-11-28",
         "what": "Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)"
@@ -1070,8 +1080,12 @@
     },
     "raw_html": [],
     "sample_data": {
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
       "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -1081,10 +1095,6 @@
       "provider_npi": "1098765432",
       "created_at": "November 25, 2026",
       "urgency_text": "ASAP · Mandatory",
-      "location_phone": "(212) 555-0187",
-      "location_npi": "1234567890",
-      "account_logo": "",
-      "account_initials": "RD",
       "expiration_date": "December 9, 2026",
       "lab_name": "Olivos Laboratory",
       "lab_phone": "(212) 555-0142",
@@ -1167,12 +1177,12 @@
     "sample_pdf": "prescription.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -1203,12 +1213,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -1253,6 +1263,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-12-21",
         "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Medications as a table; provider NPI and license, plus DEA only with a controlled substance. No signatures."
       },
@@ -1294,12 +1308,12 @@
     "sample_pdf": "referral.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -1342,12 +1356,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -1406,6 +1420,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-12-21",
         "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. New sections Referred Provider, Procedures to refer and Referral note; provider NPI and license. No signatures."
       },
@@ -1448,12 +1466,12 @@
     "sample_pdf": "treatment-proposal.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -1511,12 +1529,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -1678,6 +1696,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-12-21",
         "what": "New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures"
       }
@@ -1703,12 +1725,12 @@
     "sample_pdf": "procedure-consent.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -1738,12 +1760,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -1785,6 +1807,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-12-21",
         "what": "Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Only the patient (or legal guardian) signs; the guardian’s name and relationship are printed. Provider credentials: license."
       },
@@ -1823,12 +1849,12 @@
     "sample_pdf": "treatment-acceptance.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -1893,12 +1919,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -2067,6 +2093,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
+      {
         "date": "2026-12-21",
         "what": "Template as Abril left it: standard header, “Patient affirmations” (the boxes are checked when the patient signs), “I personally discussed” attestation, guardian name and relationship on the signature, signatures with the time"
       },
@@ -2111,12 +2141,12 @@
     "sample_pdf": "treatment-refusal.pdf",
     "variables": [
       "patient_name",
-      "practice_name",
-      "practice_logo",
-      "practice_initials",
+      "location_name",
+      "account_logo",
+      "account_initials",
       "location_address",
-      "practice_phone",
-      "practice_npi",
+      "location_phone",
+      "location_npi",
       "patient_birth_date",
       "patient_number",
       "patient_gender",
@@ -2177,12 +2207,12 @@
     },
     "raw_html": [],
     "sample_data": {
-      "practice_logo": "",
-      "practice_initials": "RD",
-      "practice_npi": "1234567890",
-      "practice_name": "Red Dental Studio",
+      "account_logo": "",
+      "account_initials": "RD",
+      "location_npi": "1234567890",
+      "location_name": "Red Dental Studio",
       "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
-      "practice_phone": "(212) 555-0187",
+      "location_phone": "(212) 555-0187",
       "patient_name": "John Smith",
       "patient_birth_date": "January 28, 1999",
       "patient_number": "P-12345432",
@@ -2313,6 +2343,10 @@
       "provider_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-29",
+        "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. Periodontal exam: the “Location” field is gone (the header already shows the location)"
+      },
       {
         "date": "2026-12-21",
         "what": "Own title and introduction; the estimate shows only procedures and the total; Plan modification, Changes in goals or preferences, Partial treatment / withdrawal, Patient responsibilities and Provider discretion and safety removed; Declination text corrected; attestation adapted; the HIPAA sentence loose at the end"

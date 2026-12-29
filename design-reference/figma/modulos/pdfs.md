@@ -26,7 +26,7 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 
 ## 2026-12-29 · Lab order: variables de backend (CON-4331)
 
-Comentario de Abril en CON-4331: renombrar variables en la plantilla (también en `@page` y el pie en pantalla), la etiqueta "Expiration date" → "Requested return date" y usar `urgency_text` en vez de un booleano. Aplicado sólo en Lab order. **Anomalía:** los demás PDF siguen con `practice_*`; si backend lo extiende, se renombra igual en `marco.ts` y las plantillas.
+Comentario de Abril en CON-4331: renombrar variables en la plantilla (también en `@page` y el pie en pantalla), la etiqueta "Expiration date" → "Requested return date" y usar `urgency_text` en vez de un booleano. La épica CON-4327 define las variables comunes del encabezado con los mismos nombres (`location_*`, `account_*`), así que el renombre se aplicó a los 10 PDF (`marco.ts` y las 8 plantillas de Abril). Periodontal exam: se quitó el campo "Location", que ahora chocaría con `location_name` del encabezado.
 
 ## 2026-12-21 · Plantillas de Abril, tal cual
 

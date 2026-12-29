@@ -5,10 +5,10 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-29
 
-### PDFs: Lab order con las variables que pidió backend (CON-4331)
+### PDFs: variables de backend y Lab order (CON-4327, CON-4331)
 - `lab-order.html`: `practice_name/phone/npi` → `location_name/phone/npi`, `practice_logo/initials` → `account_logo/initials`, `created_date` → `created_at`, `work_request` → `work_requested` (cuerpo, `@page` y pie en pantalla).
 - La etiqueta "Expiration date" pasa a **"Requested return date"** (la variable sigue siendo `expiration_date`). `urgency_text` ya traía el texto ASAP.
-- Los otros 9 PDF siguen con `practice_*` hasta que backend pida lo mismo.
+- **Los 10 PDF** usan las variables comunes que definió backend en CON-4327: `location_name/phone/npi/address`, `account_logo/initials` (reemplazan a `practice_*`). El Periodontal exam pierde el campo "Location" (ya está en el encabezado).
 
 ## 2026-12-28
 

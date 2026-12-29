@@ -6,7 +6,7 @@
 <title>Periodontal exam — {{patient_name}}</title>
 <style>
 @page { size: Letter; margin: 18mm 18mm 20mm;
-  @bottom-left { content: "{{{practice_name}}} · Periodontal exam · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
+  @bottom-left { content: "{{{location_name}}} · Periodontal exam · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
 * { box-sizing: border-box; }
@@ -134,13 +134,13 @@ h2 + h3 { margin-top: 2pt; }
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica">{{#practice_logo}}<img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'">{{/practice_logo}}{{^practice_logo}}<span class="iniciales">{{practice_initials}}</span>{{/practice_logo}}<div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span>{{#practice_npi}}<span>NPI: {{practice_npi}}</span>{{/practice_npi}}</div></div>
+<div class="clinica">{{#account_logo}}<img class="logo" src="{{account_logo}}" alt="{{location_name}}" onerror="this.style.display='none'">{{/account_logo}}{{^account_logo}}<span class="iniciales">{{account_initials}}</span>{{/account_logo}}<div class="datos"><b>{{location_name}}</b><span>{{location_address}}</span><span>{{location_phone}}</span>{{#location_npi}}<span>NPI: {{location_npi}}</span>{{/location_npi}}</div></div>
 <dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#patient_number}}<div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div>{{/patient_number}}{{#patient_gender}}<div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div>{{/patient_gender}}</dl>
 </header>
 <h1>Periodontal exam</h1>
 <section>
 <h2>Periodontal exam details</h2>
-<dl class="campos dos">{{#exam_date}}<div><dt>Exam date:</dt> <dd>{{exam_date}}</dd></div>{{/exam_date}}{{#location_name}}<div><dt>Location:</dt> <dd>{{location_name}}</dd></div>{{/location_name}}<div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
+<dl class="campos dos">{{#exam_date}}<div><dt>Exam date:</dt> <dd>{{exam_date}}</dd></div>{{/exam_date}}<div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
 </section>
 <section>
 <h2>Periodontal chart</h2>
@@ -171,7 +171,7 @@ h2 + h3 { margin-top: 2pt; }
 </div></div>
 </div>
 
-<footer class="pie-pantalla"><span>{{practice_name}} · Periodontal exam · {{patient_name}}</span></footer>
+<footer class="pie-pantalla"><span>{{location_name}} · Periodontal exam · {{patient_name}}</span></footer>
 </main>
 </body>
 </html>
