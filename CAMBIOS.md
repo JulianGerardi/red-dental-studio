@@ -5,6 +5,15 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-29
 
+### PDFs: Treatment plan proposal según el comentario de Abril (CON-4334)
+- **Plan details:** "Case name" en lugar de "Treatment plan" y nueva línea Insurance (`insurance_name`), sólo si existe.
+- **Treatment plan summary:** una tabla por visita con Code, Description (Finding y Diagnosis debajo), Area, Phase, Fee y el subtotal de la visita.
+  Con `has_insurance_estimates` se suman las columnas Insurance y Patient (`insurance_portion`, `patient_portion`).
+- **Estimate** es una sección aparte: Total case estimate va siempre; lo demás y la leyenda del seguro, sólo con `has_insurance_estimates`. **Notes** es nueva (`notes`).
+- **Salen:** `plan_type_description`, las banderas `has_benefits/risks/alternatives/indications/consequences` y tres condiciones del plan (quedan en el consentimiento).
+- **Para el dev:** una lista vacía oculta su título con CSS (`:has()`), probado en Chromium y en WeasyPrint 70. `pdfs.json` suma `other_samples` con el caso
+  sin seguro, y la página de PDFs lo muestra con *With insurance / No insurance*. Los consentimientos no cambian.
+
 ### Un color por estado en toda la app ([#420](https://github.com/JulianGerardi/red-dental-studio/pull/420))
 - **Qué cambia:** el mismo estado lleva el mismo color en todas las pantallas. Gris: *Inactive*, *Expired* y *Planned*. Verde: *Completed*,
   *Fulfilled* y *Credit Adj*. Rojo: *ASAP*. Antes *Completed*, por ejemplo, salía en cuatro colores según la pantalla.

@@ -42,6 +42,17 @@ test('Los PDF sin firmas no muestran el selector de firma', async ({ app, screen
   await expect(screen.getByRole('tab', 'Signed')).not.toBeVisible()
 })
 
+test('Treatment plan proposal: el ejemplo cambia entre con y sin seguro (CON-4334)', async ({ app, screen }) => {
+  await app.open('/pdfs/#treatment-proposal')
+  await expect(screen.getByRole('heading', /^Treatment plan proposal$/)).toBeVisible()
+  await expect(screen.getByText(/^\{\{insurance_name\}\}$/)).toBeVisible()
+  const sinSeguro = screen.getByRole('tab', 'No insurance')
+  await sinSeguro.tap()
+  await expect(sinSeguro).toHaveAttribute('aria-selected', 'true')
+  await screen.getByRole('tab', 'Variables').tap()
+  await expect(screen.getByRole('tab', 'No insurance')).not.toBeVisible()
+})
+
 test('La nota clínica arma una sección por evento del encounter y las adendas van después de la firma', async ({ app, screen }) => {
   await app.open('/pdfs/#clinical-note')
   await expect(screen.getByRole('heading', /^Clinical note$/)).toBeVisible()
