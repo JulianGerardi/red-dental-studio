@@ -21,9 +21,9 @@ import { PatientSummaryNote } from './PatientSummaryNote'
    El ojo abre la nota en el visor de documentos sin salir de la pestaña: al volver, la página, los filtros y lo elegido
    siguen como estaban (CON-3773). Ver design-reference/figma/modulos/clinical-mode.md (2026-11-27, Patient Summary). */
 
-/* Un tono por estado del encuentro, con los de los turnos de la app (Fulfilled verde, Cancelled rojo). */
+/* Un tono por estado del encuentro, con los de los turnos de la app (Completed y Fulfilled verde, Cancelled rojo). */
 export const TONO_ENCUENTRO: Record<EstadoHistorial, PillTone> = {
-  'In progress': 'info', 'On hold': 'warning', Discharged: 'neutral', Completed: 'purple', Fulfilled: 'success', Cancelled: 'danger',
+  'In progress': 'info', 'On hold': 'warning', Discharged: 'neutral', Completed: 'success', Fulfilled: 'success', Cancelled: 'danger',
 }
 const ESTADOS = Object.keys(TONO_ENCUENTRO) as EstadoHistorial[]
 

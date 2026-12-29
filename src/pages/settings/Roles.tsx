@@ -194,7 +194,7 @@ function FormularioRol({ rol, origen }: { rol?: Rol; origen?: Rol }) {
         titulo={titulo}
         etiquetas={rol && (
           <>
-            <Pill tone={rol.activo ? 'success' : 'danger'} size="sm">{rol.activo ? 'Active' : 'Inactive'}</Pill>
+            <Pill tone={rol.activo ? 'success' : 'neutral'} size="sm">{rol.activo ? 'Active' : 'Inactive'}</Pill>
             {rol.sistema && <Pill tone="neutral" size="sm">System role</Pill>}
           </>
         )}

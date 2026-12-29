@@ -21,7 +21,7 @@ import { Pill } from '@/components/ui/pill'
 
 /* Los estados del consentimiento del caso (Requested, Accepted, Discarded, como red.dev) con las piezas del de cada
    procedimiento: el tono de CONSENT (ConsentDetail) en la pill (2026-11-29). */
-const estadoConsent = (e: string) => (e === 'Expired' ? 'Rejected' : e) as keyof typeof CONSENT
+const estadoConsent = (e: string) => (e === 'Expired' ? 'Discarded' : e) as keyof typeof CONSENT
 
 /* Una firma en la línea de datos, en gris como la de TaskRow: quién y si firmó (el estado lo dice la pill). */
 export function FilaFirma({ f }: { f: Firma }) {

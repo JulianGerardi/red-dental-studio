@@ -11,7 +11,7 @@ export const OPCIONES_PROCEDIMIENTO = PROCEDURES.map((p) => opcionProcedimiento(
 export const codigoDeOpcion = (opcion: string) => opcion.split(' - ')[0]
 
 export type Estado = 'Active' | 'Inactive'
-export const TONO_ESTADO: Record<Estado, PillTone> = { Active: 'success', Inactive: 'danger' }
+export const TONO_ESTADO: Record<Estado, PillTone> = { Active: 'success', Inactive: 'neutral' }
 
 /* ── Catálogos de los selects, tal cual red.dev ─────────────────────── */
 
@@ -44,7 +44,7 @@ export const TELEFONO_VACIO: Telefono = { codigo: '(+1) United States of America
 
 export const ESTADOS_ARANCEL = ['Active', 'Inactive', 'Archived'] as const
 export type EstadoArancel = (typeof ESTADOS_ARANCEL)[number]
-export const TONO_ARANCEL: Record<EstadoArancel, PillTone> = { Active: 'success', Inactive: 'danger', Archived: 'neutral' }
+export const TONO_ARANCEL: Record<EstadoArancel, PillTone> = { Active: 'success', Inactive: 'neutral', Archived: 'neutral' }
 
 /* Las versiones son las hojas de precios en el tiempo (CON-1151, CON-1369): la vigente es la última que ya empezó
    (Active), las de antes quedan Expired y las que todavía no empezaron, Scheduled. Los cambios se arman en un Draft (uno

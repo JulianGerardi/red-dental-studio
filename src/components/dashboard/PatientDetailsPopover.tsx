@@ -45,7 +45,7 @@ const FILAS: Fila[] = [
 const W_MAX = 360
 
 /* El color del estado del encounter, con los tonos de ui/pill. */
-const TONO_ENCOUNTER: Record<string, PillTone> = { Planned: 'success', 'On hold': 'warning' }
+const TONO_ENCOUNTER: Record<string, PillTone> = { Planned: 'neutral', 'On hold': 'warning', Completed: 'success', Fulfilled: 'success' }
 
 export function PatientDetailsPopover({
   name,

@@ -49,7 +49,7 @@ function tiempoDe(t: PendingTask, hoy: Date) {
   return { linea1: d < 0 ? `Overdue ${dias(-d)}` : d === 0 ? 'Due today' : `Due in ${dias(d)}`, linea2: `Due ${t.expiration}`, rojo: d <= DIAS_EN_ROJO }
 }
 
-const TONO_NOTA: Record<string, PillTone> = { Completed: 'info', Discharged: 'neutral', Fulfilled: 'success' }
+const TONO_NOTA: Record<string, PillTone> = { Completed: 'success', Discharged: 'neutral', Fulfilled: 'success' }
 const faltan = (roles: string[]) => (roles.length ? `Missing: ${roles.map((r) => r.toLowerCase()).join(' and ')} ${roles.length > 1 ? 'signatures' : 'signature'}` : undefined)
 
 export type FilaPendiente = {
@@ -80,7 +80,7 @@ export function filaDe(t: PendingTask, hoy: Date, conPaciente: boolean): FilaPen
   return {
     titulo: [nombreTarea(t), [r.con, r.especialidad].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
     estado,
-    aviso: r.asap ? { texto: 'ASAP', tono: 'warning' } : r.controlada ? { texto: 'Controlled', tono: 'neutral' } : undefined,
+    aviso: r.asap ? { texto: 'ASAP', tono: 'danger' } : r.controlada ? { texto: 'Controlled', tono: 'neutral' } : undefined,
     chips: r.chips, chipsDe: t.kind === 'Prescriptions' ? 'Medications' : 'Procedures',
     meta: unir(t.kind === 'Referrals' ? undefined : `Registered ${t.register}`),
     tiempo,

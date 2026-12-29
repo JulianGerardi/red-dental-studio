@@ -6,7 +6,7 @@ import { PatientSidePanel } from '@/components/patients/PatientSidePanel'
 import { PatientBreadcrumb } from '@/components/patients/PatientBreadcrumb'
 import { CONTENEDOR_PAGINA, ICONO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
-import { Pill } from '@/components/ui/pill'
+import { Pill, type PillTone } from '@/components/ui/pill'
 
 /* Figma 3768:803852 (poblado) y 3769:808875 (vacío).
    Sección "Patient Profile — Treatment Plan & Documents". */
@@ -25,10 +25,7 @@ type Plan = {
   total: string
 }
 
-const BADGE: Record<Estado, string> = {
-  Completed: 'border-dash-ok-fg bg-dash-ok-bg text-dash-ok-fg',
-  Expired: 'border-dash-bad-fg bg-dash-bad-bg text-dash-bad-fg',
-}
+const TONO: Record<Estado, PillTone> = { Completed: 'success', Expired: 'neutral' }
 
 const base = {
   patient: 'Sarah Mitchell', initials: 'SM',
@@ -48,7 +45,6 @@ export const PLANS: Plan[] = [
 ]
 
 export function TreatmentCard({ plan }: { plan: Plan }) {
-  const rojo = plan.estado === 'Expired'
   return (
     <article className={cn(TARJETA_PANEL, 'overflow-hidden')}>
       <header className="flex items-center gap-3 px-4 py-3">
@@ -57,7 +53,7 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
           <span className="block truncate text-[13px] font-bold text-ink">{plan.patient}</span>
           <span className="block text-[11px] text-ink-muted">Patient</span>
         </span>
-        <Pill className={cn('shrink-0', BADGE[plan.estado])}>
+        <Pill tone={TONO[plan.estado]} className="shrink-0">
           {plan.estado}
         </Pill>
       </header>
@@ -70,7 +66,7 @@ export function TreatmentCard({ plan }: { plan: Plan }) {
         <div className="mt-2.5 h-[3px] w-full rounded-full bg-line">
           <div
             className="h-full rounded-full"
-            style={{ width: `${plan.progress}%`, backgroundColor: rojo ? '#ef4444' : '#28c563' }}
+            style={{ width: `${plan.progress}%`, backgroundColor: plan.estado === 'Expired' ? 'var(--color-ink-faint)' : '#28c563' }}
           />
         </div>
         <p className="mt-1.5 text-[11px] text-ink-muted">{plan.note}</p>

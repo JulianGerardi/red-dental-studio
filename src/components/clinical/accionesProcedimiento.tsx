@@ -15,7 +15,7 @@ import { MENU_PROCEDIMIENTO, type Caso, type EstadoCaso, type Procedimiento } fr
 
 /* El tono de la pill de cada estado de procedimiento, en todas las tablas. */
 export const TONO_PROCEDIMIENTO: Record<EstadoProcedimiento, PillTone> = {
-  'In progress': 'info', Pending: 'warning', Planned: 'success', Completed: 'neutral', Discontinued: 'warning', Discarded: 'danger', Referred: 'purple',
+  'In progress': 'info', Pending: 'warning', Planned: 'neutral', Completed: 'success', Discontinued: 'warning', Discarded: 'danger', Referred: 'purple',
 }
 
 export type AccionProcedimiento = 'edit' | 'start' | 'complete' | 'refer' | 'discard' | 'discontinue' | 'delete' | 'remove-visit' | 'remove'
