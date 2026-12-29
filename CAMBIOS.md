@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-29
 
-### PDFs: variables de backend, Lab order y Prescription (CON-4327, CON-4331, CON-4332)
+### PDFs: variables de backend, Lab order y Prescription (CON-4327, CON-4331, CON-4332) ([#419](https://github.com/JulianGerardi/red-dental-studio/pull/419))
 - **Los 10 PDF:** `practice_name/phone/npi` → `location_name/phone/npi` y `practice_logo/initials` → `account_logo/initials` (cuerpo, `@page` y pie en pantalla).
 - **Lab order (comentario de Abril en CON-4331):** `created_date` → `created_at`, `work_request` → `work_requested`; "Expiration date" pasa a
   **"Requested return date"** (la variable sigue siendo `expiration_date`); `urgency_text` trae la frase entera, "This lab order is urgent (ASAP).".
