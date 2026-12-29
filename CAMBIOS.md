@@ -3,6 +3,13 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-29
+
+### PDFs: Lab order con las variables que pidió backend (CON-4331)
+- `lab-order.html`: `practice_name/phone/npi` → `location_name/phone/npi`, `practice_logo/initials` → `account_logo/initials`, `created_date` → `created_at`, `work_request` → `work_requested` (cuerpo, `@page` y pie en pantalla).
+- La etiqueta "Expiration date" pasa a **"Requested return date"** (la variable sigue siendo `expiration_date`). `urgency_text` ya traía el texto ASAP.
+- Los otros 9 PDF siguen con `practice_*` hasta que backend pida lo mismo.
+
 ## 2026-12-28
 
 ### Auditoría de consistencia: pills, tablas, títulos y celular ([#418](https://github.com/JulianGerardi/red-dental-studio/pull/418))
@@ -86,13 +93,6 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - **Reglas:** los borradores (Pending) no van en el Dashboard, salvo Prescription. **Requested es violeta en toda la app.**
 - Un consentimiento con todas las firmas pasa solo a Accepted (CON-2927): no hay Accept ni Reject.
 - Detalle en `modulos/dashboard.md` (2026-12-22). El Storybook todavía no está actualizado.
-
-## 2026-12-29
-
-### PDFs: Lab order con las variables que pidió backend (CON-4331)
-- `lab-order.html`: `practice_name/phone/npi` → `location_name/phone/npi`, `practice_logo/initials` → `account_logo/initials`, `created_date` → `created_at`, `work_request` → `work_requested` (cuerpo, `@page` y pie en pantalla).
-- La etiqueta "Expiration date" pasa a **"Requested return date"** (la variable sigue siendo `expiration_date`). `urgency_text` ya traía el texto ASAP.
-- Los otros 9 PDF siguen con `practice_*` hasta que backend pida lo mismo.
 
 ## 2026-12-21
 
