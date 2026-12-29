@@ -1,1 +1,1 @@
-claude/auditoria-consistencia 8d86df5a580c55eda4358262ecab45ca9b49f0fd
+claude/lab-order-abril 25dcd90e492678611ebd8e4a3f828276b32eb37e
