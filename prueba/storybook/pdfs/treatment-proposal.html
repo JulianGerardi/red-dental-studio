@@ -6,7 +6,7 @@
 <title>Dental Treatment Plan Proposal — {{patient_name}}</title>
 <style>
 @page { size: Letter; margin: 18mm 18mm 20mm;
-  @bottom-left { content: "{{{practice_name}}} · Dental Treatment Plan Proposal · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
+  @bottom-left { content: "{{{location_name}}} · Dental Treatment Plan Proposal · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
 * { box-sizing: border-box; }
@@ -134,7 +134,7 @@ h2 + h3 { margin-top: 2pt; }
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica"><!--{{#practice_logo}}--><img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'"><!--{{/practice_logo}}--><!--{{^practice_logo}}--><span class="iniciales">{{practice_initials}}</span><!--{{/practice_logo}}--><div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span><!--{{#practice_npi}}--><span>NPI: {{practice_npi}}</span><!--{{/practice_npi}}--></div></div>
+<div class="clinica"><!--{{#account_logo}}--><img class="logo" src="{{account_logo}}" alt="{{location_name}}" onerror="this.style.display='none'"><!--{{/account_logo}}--><!--{{^account_logo}}--><span class="iniciales">{{account_initials}}</span><!--{{/account_logo}}--><div class="datos"><b>{{location_name}}</b><span>{{location_address}}</span><span>{{location_phone}}</span><!--{{#location_npi}}--><span>NPI: {{location_npi}}</span><!--{{/location_npi}}--></div></div>
 <dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
 <h1>Dental Treatment Plan Proposal</h1>
@@ -187,7 +187,7 @@ h2 + h3 { margin-top: 2pt; }
 <p class="texto">Treatment may be modified, delayed, or discontinued by the provider based on changes in clinical findings, inability to achieve conditions consistent with the standard of care, patient noncompliance, or other factors that compromise safe and effective treatment. This includes but is not limited to the following:</p><ul class="lista"><li>Clinical conditions change or treatment cannot be completed to an acceptable standard of care.</li><li>A referral to a specialist or a different setting is recommended.</li><li>Repeated noncompliance prevents safe, effective, or predictable care.</li><li>Behavior that interferes with the safe, respectful, and effective delivery of care.</li><li>Communication breaks down or mutual trust is lost such that effective care is not possible.</li></ul><p class="texto">If treatment is discontinued, when possible the office will provide reasonable notice and, upon request, assist with referral and/or transfer of records. You remain responsible for services already provided.</p><p class="texto">All records are handled in accordance with applicable privacy laws, including the Health Insurance Portability and Accountability Act (HIPAA), and our Notice of Privacy Practices.</p>
 </section>
 
-<footer class="pie-pantalla"><span>{{practice_name}} · Dental Treatment Plan Proposal · {{patient_name}}</span></footer>
+<footer class="pie-pantalla"><span>{{location_name}} · Dental Treatment Plan Proposal · {{patient_name}}</span></footer>
 </main>
 </body>
 </html>
