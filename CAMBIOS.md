@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-29
 
-### PDFs: Treatment plan proposal según el comentario de Abril (CON-4334)
+### PDFs: Treatment plan proposal según el comentario de Abril (CON-4334) ([#421](https://github.com/JulianGerardi/red-dental-studio/pull/421))
 - **Plan details:** "Case name" en lugar de "Treatment plan" y nueva línea Insurance (`insurance_name`), sólo si existe.
 - **Treatment plan summary:** una tabla por visita con Code, Description (Finding y Diagnosis debajo), Area, Phase, Fee y el subtotal de la visita.
   Con `has_insurance_estimates` se suman las columnas Insurance y Patient (`insurance_portion`, `patient_portion`).
