@@ -1,1 +1,1 @@
-claude/pdfs-historia-jira 6ca39e062e26de770d3ab2a574d94842eefd2bf6
+claude/auditoria-consistencia 8d86df5a580c55eda4358262ecab45ca9b49f0fd
