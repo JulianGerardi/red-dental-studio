@@ -142,7 +142,7 @@ function firma({ rol, prefijo: p, hash }: Firma) {
 
 const ESTILOS = `
 @page { size: Letter; margin: 18mm 18mm 20mm;
-  @bottom-left { content: "{{{practice_name}}} · PIE · {{{patient_name}}}"; font: 7pt ${FUENTE}; color: ${COLOR.tenue}; }
+  @bottom-left { content: "{{{location_name}}} · PIE · {{{patient_name}}}"; font: 7pt ${FUENTE}; color: ${COLOR.tenue}; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt ${FUENTE}; color: ${COLOR.tenue}; }
 }
 * { box-sizing: border-box; }
@@ -273,7 +273,7 @@ const seccion = (s: Seccion) => {
 }
 /* Un renglón del encabezado sale sólo si su primera variable llega con valor: no deja "Lab Order ID:" vacío. */
 const siTiene = (valor: string, html: string) => { const v = valor.match(/\{\{\s*(\w+)\s*\}\}/)?.[1]; return v ? `{{#${v}}}${html}{{/${v}}}` : html }
-const pie = (h: Hoja) => `<footer class="pie-pantalla"><span>{{practice_name}} · ${esc(h.pie)} · {{patient_name}}</span></footer>`
+const pie = (h: Hoja) => `<footer class="pie-pantalla"><span>{{location_name}} · ${esc(h.pie)} · {{patient_name}}</span></footer>`
 
 export function armarHoja(h: Hoja): string {
   const estilos = ESTILOS.replace('PIE', h.pie.replace(/"/g, ''))
@@ -288,7 +288,7 @@ export function armarHoja(h: Hoja): string {
 <body>
 <main class="hoja">
 <header class="membrete">
-<div class="clinica">{{#practice_logo}}<img class="logo" src="{{practice_logo}}" alt="{{practice_name}}" onerror="this.style.display='none'">{{/practice_logo}}{{^practice_logo}}<span class="iniciales">{{practice_initials}}</span>{{/practice_logo}}<div class="datos"><b>{{practice_name}}</b><span>{{location_address}}</span><span>{{practice_phone}}</span>{{#practice_npi}}<span>NPI: {{practice_npi}}</span>{{/practice_npi}}</div></div>
+<div class="clinica">{{#account_logo}}<img class="logo" src="{{account_logo}}" alt="{{location_name}}" onerror="this.style.display='none'">{{/account_logo}}{{^account_logo}}<span class="iniciales">{{account_initials}}</span>{{/account_logo}}<div class="datos"><b>{{location_name}}</b><span>{{location_address}}</span><span>{{location_phone}}</span>{{#location_npi}}<span>NPI: {{location_npi}}</span>{{/location_npi}}</div></div>
 <dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div>{{#patient_birth_date}}<div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div>{{/patient_birth_date}}{{#patient_number}}<div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div>{{/patient_number}}{{#patient_gender}}<div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div>{{/patient_gender}}</dl>
 </header>
 <h1>${esc(h.tipo)}</h1>

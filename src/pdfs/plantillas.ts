@@ -39,20 +39,25 @@ export interface Pdf {
   ejemplo: Datos
 }
 
+/** `urgency_text`: el de la Lab order lo define CON-4331; los del Referral siguen la misma forma (CON-4333 no los trae). */
+export const URGENTE = {
+  lab: 'This lab order is urgent (ASAP).',
+  referral: 'This referral is urgent (ASAP).',
+  obligatorio: 'It is mandatory to continue treatment.',
+}
+
 /* Lo que todos los documentos llevan: membrete de la clínica y datos del paciente. La clínica es la de la app
    (data/clinica.ts) y el paciente, John Smith de la ficha. */
 export const COMUNES: Datos = {
-  practice_logo: '',
-  practice_initials: 'RD',
-  practice_npi: '1234567890',
-  practice_name: 'Red Dental Studio',
-  location_name: 'Abril',
+  account_logo: '',
+  account_initials: 'RD',
+  location_npi: '1234567890',
+  location_name: 'Red Dental Studio',
   location_address: '120 W 57th St, Suite 8, New York, NY 10019',
-  practice_phone: '(212) 555-0187',
-  practice_email: 'abril@gmail.com',
+  location_phone: '(212) 555-0187',
   patient_name: 'John Smith',
   patient_birth_date: 'January 28, 1999',
-  patient_number: 'P-12345432',
+  patient_number: '12345432',
   patient_gender: 'Male',
   patient_id: '12345432',
   patient_phone: '(555) 234-5678',
@@ -103,6 +108,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     origen: 'app',
     completado: ['Section order and titles in the style of our PDFs'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', acepta
         ? 'Template as Abril left it: standard header, “Patient affirmations” (the boxes are checked when the patient signs), “I personally discussed” attestation, guardian name and relationship on the signature, signatures with the time'
         : 'Own title and introduction; the estimate shows only procedures and the total; Plan modification, Changes in goals or preferences, Partial treatment / withdrawal, Patient responsibilities and Provider discretion and safety removed; Declination text corrected; attestation adapted; the HIPAA sentence loose at the end'],
@@ -145,6 +151,7 @@ export const PDFS: Pdf[] = [
       'Addenda (CON-2730), after the signature',
     ],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: license. Provider signature only.'],
       ['2026-12-19', 'US Letter. Tables for Dental Assessment (Finding, Area, Notes) and Radiographic (Finding, Area, Details, Notes); Tooth Mobility and Furcation Involvement in the periodontal exam (new: has_mobility, mobility, has_furcation, furcation); out-of-range vitals marked per row (new: out_of_range in vitals; removed: out_of_range_values); Referral shows Status and reads “Referral to …” (new: status). The example now has every section on'],
       ['2026-11-28', 'Content of the red.dev clinical notes: Exams with Review of Systems (table), Vital Signs (table), Physical, Extraoral and Intraoral Examination; Prescription, Lab Order and Referral in singular with the red.dev texts. New variables: has_ros, ros, vitals, has_physical, physical, has_extraoral, extraoral_findings, has_intraoral, intraoral_findings, documents_sent, case, expected_return, tooth. Removed: exams, height_in, weight_lb'],
@@ -242,6 +249,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['The whole layout: no PDF of this exam exists yet', 'Columns from the Periodontal chart (Miller class, PD, CAL, BOP)'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. The “Location” field is gone: the header already shows it'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
@@ -251,7 +259,7 @@ export const PDFS: Pdf[] = [
     hoja: {
       tipo: 'Periodontal exam',
       titulo: '{{patient_name}}',
-      encabezado: { nombre: '{{provider_name}}', datos: [['Exam date', '{{exam_date}}'], ['Location', '{{location_name}}']] },
+      encabezado: { nombre: '{{provider_name}}', datos: [['Exam date', '{{exam_date}}']] },
       secciones: [
         { titulo: 'Periodontal chart', bloques: [
           { tipo: 'tabla', lista: 'teeth', vacio: 'No teeth charted.', columnas: [
@@ -295,6 +303,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['The whole layout: no PDF of this exam exists yet'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
       ['2026-11-27', 'Section titles in blue, without numbers or boxes'],
       ['2026-11-25', 'First version'],
@@ -336,6 +345,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Same data and order as the red.dev document; attachments also go as annexes, one page each'],
     cambios: [
+      ['2026-12-29', 'Variables renamed as backend asked (CON-4331): practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials; created_date → created_at; work_request → work_requested (body, @page footer and on-screen footer). “Expiration date” label is now “Requested return date” (the variable is still expiration_date). urgency_text carries the whole sentence: “This lab order is urgent (ASAP).”'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: NPI and license. No signatures.'],
       ['2026-11-28', 'Everything in the red.dev document, in its order: Lab Order ID, Patient Phone, Email and Expiration Date in the header; Patient Information, Receiving Laboratory, Provider Information, Dental Work Request, Teeth & Surface Specifications (the red.dev arches: Permanent, Primary or Mixed), Special Instructions and Documents Uploaded. New: has_teeth, special_instructions, has_documents, dentition = Mixed'],
       ['2026-11-27', 'Attachments as annexes, one page each (annex_label, name, file_type, is_image, file_url)'],
@@ -346,10 +356,10 @@ export const PDFS: Pdf[] = [
     jira: ['CON-2215', 'CON-2220', 'CON-2584', 'CON-2643', 'CON-4115'],
     html: labOrder,
     ejemplo: {
-      lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_date: 'November 25, 2026', urgency_text: 'ASAP · Mandatory',
-      expiration_date: 'December 9, 2026',
+      lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_at: 'November 25, 2026', urgency_text: URGENTE.lab,
+            expiration_date: 'December 9, 2026',
       lab_name: 'Olivos Laboratory', lab_phone: '(212) 555-0142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, Suite 3, New York, NY 10022',
-      work_request: 'Zirconia bridge, three units, shade B1.',
+      work_requested: 'Zirconia bridge, three units, shade B1.',
       dentition: 'Permanent',
       has_teeth: true,
       teeth: [{ tooth: '19', surfaces: '' }, { tooth: '20', surfaces: 'O' }, { tooth: '21', surfaces: 'M, D' }],
@@ -369,6 +379,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Directions sentence and the generic / controlled lines, from the red.dev PDF; the fields are the same as New prescription (CON-2230)'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials. As in CON-4332: additional_indications → indications, refills → refill, generic_substitution → allow_generic; new brand_name, in parentheses after the drug name when there is one'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Medications as a table; provider NPI and license, plus DEA only with a controlled substance. No signatures.'],
       ['2026-11-28', 'Prescription ID back (eight characters, as red.dev), Valid From and Patient Information; header like red.dev. The app opens this template from the prescription (Clinical Mode, Pending tasks): it is now the same as the app'],
       ['2026-11-27', 'Medications without boxes, like the rest of the sections'],
@@ -381,10 +392,10 @@ export const PDFS: Pdf[] = [
     ejemplo: {
       has_controlled: false, prescription_id: '019E8941', issued_date: 'November 25, 2026', expiration_date: 'May 25, 2027',
       medications: [
-        { drug_name: 'Amoxicillin', strength: '500 mg', dosage_form: 'Capsule', dose: '1 capsule', route: 'oral', frequency: 'every 8 hours', duration: '7 days', quantity: '21', refills: '0', generic_substitution: 'Allowed', controlled_substance: 'No' },
-        { drug_name: 'Ibuprofen', strength: '400 mg', dosage_form: 'Tablet', dose: '1 tablet', route: 'oral', frequency: 'every 6 hours', duration: '3 days', quantity: '12', refills: '0', generic_substitution: 'Allowed', controlled_substance: 'No' },
+        { drug_name: 'Amoxicillin', brand_name: 'Amoxil', strength: '500 mg', dosage_form: 'Capsule', dose: '1 capsule', route: 'oral', frequency: 'every 8 hours', duration: '7 days', quantity: '21', refill: '0', allow_generic: 'Allowed', controlled_substance: 'No' },
+        { drug_name: 'Ibuprofen', brand_name: '', strength: '400 mg', dosage_form: 'Tablet', dose: '1 tablet', route: 'oral', frequency: 'every 6 hours', duration: '3 days', quantity: '12', refill: '0', allow_generic: 'Allowed', controlled_substance: 'No' },
       ],
-      additional_indications: 'Take after meals. Stop ibuprofen if stomach pain appears.',
+      indications: 'Take after meals. Stop ibuprofen if stomach pain appears.',
     },
   },
   {
@@ -396,6 +407,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. New sections Referred Provider, Procedures to refer and Referral note; provider NPI and license. No signatures.'],
       ['2026-11-28', 'Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral'],
       ['2026-11-27', 'Findings and diagnoses of each procedure (CON-2616); attachments as annexes, one page each'],
@@ -406,7 +418,7 @@ export const PDFS: Pdf[] = [
     jira: ['CON-2322', 'CON-3033', 'CON-3128', 'CON-2616', 'CON-2321', 'CON-2323', 'CON-4115'],
     html: referral,
     ejemplo: {
-      urgency_text: 'ASAP · Mandatory', created_date: 'November 25, 2026', asap: 'Yes', mandatory: 'Yes',
+      urgency_text: `${URGENTE.referral} ${URGENTE.obligatorio}`, created_date: 'November 25, 2026',
       contact_name: 'Dr. Mark Bennett', contact_type: 'Dentist', contact_specialty: 'Endodontics',
       contact_phone: '+1 646 5550110', contact_email: 'mbennett@rootcare.com', contact_address: '120 W 57th St, 8, New York, 10019, NY, US',
       procedures: [{ code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }],
@@ -427,6 +439,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Template as Abril left it (2026-12-21)'],
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures'],
     ],
     historia: 'CON-4334',
@@ -447,6 +460,7 @@ export const PDFS: Pdf[] = [
     firma: 'The patient (or legal guardian).',
     origen: 'app',
     cambios: [
+      ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Only the patient (or legal guardian) signs; the guardian’s name and relationship are printed. Provider credentials: license.'],
       ['2026-11-29', 'Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes'],
       ['2026-11-28', 'Header like red.dev: the clinic on the left; on the right, who issues it in bold and one “Label: value” line per field (replaces the three-column summary)'],
