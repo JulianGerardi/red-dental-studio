@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
-import { PDFS, htmlDe, ejemploDe } from '../src/pdfs/plantillas.ts'
+import { PDFS, htmlDe, ejemploDe, llevaFirmas, sinFirmas } from '../src/pdfs/plantillas.ts'
 import { completar, variablesDe } from '../src/pdfs/marco.ts'
 
 const DESTINO = join(import.meta.dirname, '..', 'public', 'pdfs')
@@ -35,7 +35,10 @@ archivos['pdfs.json'] = JSON.stringify(
       lists: listas,
       raw_html: variables.filter((v) => v.endsWith('_html')),
       sample_data: usados(ejemplo),
-      ...(p.otroEjemplo && { other_samples: [{ name: p.otroEjemplo.nombre, sample_data: usados(ejemploDe(p, PUBLICADO, true)) }] }),
+      ...(p.otrosEjemplos && { other_samples: [
+        ...p.otrosEjemplos.casos.map((c, i) => ({ name: c.nombre, sample_data: usados(ejemploDe(p, PUBLICADO, i + 1)) })),
+        ...(llevaFirmas(p) ? [{ name: 'Not signed', sample_data: usados(sinFirmas(ejemplo)) }] : []),
+      ] }),
       changes: p.cambios.map(([date, what]) => ({ date, what })),
       story: p.historia,
       jira: p.jira,

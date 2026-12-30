@@ -53,6 +53,25 @@ test('Treatment plan proposal: el ejemplo cambia entre con y sin seguro (CON-433
   await expect(screen.getByRole('tab', 'No insurance')).not.toBeVisible()
 })
 
+test('Treatment acceptance: los casos cambian entre seguro y tutor, firmado y sin firmar (CON-4335)', async ({ app, screen }) => {
+  await app.open('/pdfs/#treatment-acceptance')
+  await expect(screen.getByRole('heading', /^Treatment acceptance consent$/)).toBeVisible()
+  await expect(screen.getByText(/^\{\{patient_signer_label\}\}$/)).toBeVisible()
+  const tutor = screen.getByRole('tab', 'Legal guardian')
+  await tutor.tap()
+  await expect(tutor).toHaveAttribute('aria-selected', 'true')
+  await expect(screen.getByRole('tab', 'No insurance')).toHaveAttribute('aria-selected', 'false')
+  await expect(screen.getByRole('tab', 'Not signed')).toBeVisible()
+})
+
+test('Referral: un caso con urgencia y otro sin urgencia ni especialidad (CON-4333)', async ({ app, screen }) => {
+  await app.open('/pdfs/#referral')
+  await expect(screen.getByText(/^\{\{issued_date\}\}$/)).toBeVisible()
+  const sinUrgencia = screen.getByRole('tab', 'Not urgent, no specialty')
+  await sinUrgencia.tap()
+  await expect(sinUrgencia).toHaveAttribute('aria-selected', 'true')
+})
+
 test('La nota clínica arma una sección por evento del encounter y las adendas van después de la firma', async ({ app, screen }) => {
   await app.open('/pdfs/#clinical-note')
   await expect(screen.getByRole('heading', /^Clinical note$/)).toBeVisible()

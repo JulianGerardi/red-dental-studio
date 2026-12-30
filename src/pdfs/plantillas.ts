@@ -37,16 +37,16 @@ export interface Pdf {
   hoja?: Hoja
   /** Los datos de ejemplo, específicos de este documento (los comunes van en COMUNES). */
   ejemplo: Datos
-  /** Un segundo caso de ejemplo: qué cambia respecto de `ejemplo`. `base` nombra al primero en la vista previa. */
-  otroEjemplo?: { base: string; nombre: string; datos: Datos }
+  /** Más casos de ejemplo: qué cambia en cada uno respecto de `ejemplo`, que en la vista previa se llama `base`. */
+  otrosEjemplos?: { base: string; casos: { nombre: string; datos: Datos }[] }
 }
 
-/** `urgency_text`: el de la Lab order lo define CON-4331; los del Referral siguen la misma forma (CON-4333 no los trae). */
-export const URGENTE = {
-  lab: 'This lab order is urgent (ASAP).',
-  referral: 'This referral is urgent (ASAP).',
-  obligatorio: 'It is mandatory to continue treatment.',
-}
+/** `urgency_text`, con las frases que definen CON-4331 y CON-4333. */
+export const urgenciaLab = (asap: boolean) => (asap ? 'This lab order is urgent (ASAP).' : '')
+export const urgenciaReferral = (asap: boolean, obligatoria: boolean) =>
+  asap || obligatoria ? `This referral is ${[asap && 'urgent (ASAP)', obligatoria && 'mandatory to continue treatment'].filter(Boolean).join(' and ')}.` : ''
+/** La letra de la firma escrita hasta que esté la lista de fuentes a elegir (CON-4335, a validar con desarrollo). */
+export const FUENTE_FIRMA = 'Georgia'
 
 /* Lo que todos los documentos llevan: membrete de la clínica y datos del paciente. La clínica es la de la app
    (data/clinica.ts) y el paciente, John Smith de la ficha. */
@@ -75,6 +75,9 @@ export const COMUNES: Datos = {
 
 const PROVIDER: Firma = { rol: 'Provider', prefijo: 'provider' }
 const FIRMADO_PROVIDER = { provider_signed_date: 'November 25, 2026 · 10:42 AM', provider_signature_image: '' }
+/* Quién firma por el paciente (CON-4335): el nombre, el rol y el nombre escrito con la fuente elegida. */
+const FIRMA_PACIENTE = { patient_signer_name: 'John Smith', patient_signer_label: 'Patient', patient_signature_text: 'John Smith', patient_signature_font: FUENTE_FIRMA }
+const FIRMA_TUTOR = { patient_signer_name: 'Maria Smith', patient_signer_label: 'Legal guardian', patient_signature_text: 'Maria Smith', patient_signature_font: FUENTE_FIRMA }
 const FIRMADO_PACIENTE = { patient_signed_date: 'November 25, 2026 · 10:38 AM', patient_signature_image: '' }
 
 /* El caso del ejemplo (Restorative plan), con los importes que calcula Estimate details (data/estimaciones): cobertura
@@ -84,6 +87,14 @@ const PROC_PROFILAXIS = { phase: '1', code: 'D1110', description: 'Prophylaxis, 
 const PROC_CORONA = { phase: '1', code: 'D2740', description: 'Crown, porcelain/ceramic', anatomic_area: '19', fee: '$1,250.00', insurance_portion: '$850.00', insurance_adjustment: '$187.50', patient_portion: '$212.50', findings: [{ description: 'Deep caries' }], diagnoses: [{ code: 'K02.52', description: 'Dental caries penetrating into dentin' }] }
 const sinSeguro = ({ phase, code, description, anatomic_area, fee, findings, diagnoses }: typeof PROC_ENDODONCIA): Datos => ({ phase, code, description, anatomic_area, fee, findings, diagnoses })
 const TOTALES_CASO = { case_total: '$2,430.00', total_insurance_portion: '$1,630.00', total_insurance_adjustments: '$360.50', total_patient_portion: '$439.50', deductible_applied: '$50.00' }
+const visitas = (procs: Datos[][]) => [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: procs[0]! }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: procs[1]! }]
+const NOTAS_CASO = 'Patient prefers morning appointments. Start with tooth 19 before the crown.'
+/* El caso con estimaciones del seguro y el mismo sin seguro (CON-4334, CON-4335). */
+const CON_SEGURO: Datos = { insurance_name: 'Delta Dental PPO', has_insurance_estimates: true, ...TOTALES_CASO, visits: visitas([[PROC_ENDODONCIA, PROC_PROFILAXIS], [PROC_CORONA]]) }
+const SIN_SEGURO: Datos = {
+  insurance_name: '', has_insurance_estimates: false, total_insurance_portion: '', deductible_applied: '', total_insurance_adjustments: '', total_patient_portion: '',
+  visits: visitas([[PROC_ENDODONCIA, PROC_PROFILAXIS].map(sinSeguro), [PROC_CORONA].map(sinSeguro)]),
+}
 
 
 /* Ejemplo: el tipo Definitive / Rehabilitation de red.dev. */
@@ -111,6 +122,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     origen: 'app',
     completado: ['Section order and titles in the style of our PDFs'],
     cambios: [
+      ...(acepta ? [['2026-12-30', 'As in CON-4335: Plan details with Consent date (consent_date, replaces plan_date), Case name and Insurance; Insurance and Patient by procedure when has_insurance_estimates is true, and the visit subtotal; Estimate and Notes sections; Plan conditions grouped under one title. Signatures: patient_signer_name with patient_signer_label (replaces patient_signer_relationship), and the typed name with its font (patient_signature_text, patient_signature_font, provider_signature_text, provider_signature_font); provider_name → provider_full_name. Removed: plan_type_description and has_benefits, has_risks, has_alternatives, has_indications, has_consequences. The list of signature fonts is pending'] as [string, string]] : []),
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', acepta
         ? 'Template as Abril left it: standard header, “Patient affirmations” (the boxes are checked when the patient signs), “I personally discussed” attestation, guardian name and relationship on the signature, signatures with the time'
@@ -125,18 +137,20 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     jira: acepta ? ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'] : ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
     html: acepta ? treatmentAcceptance : treatmentRefusal,
     ejemplo: {
-      case_name: acepta ? 'Restorative plan' : 'Extraction and implant', plan_date: 'November 20, 2026', sent_date: 'November 25, 2026 · 10:30 AM',
+      case_name: acepta ? 'Restorative plan' : 'Extraction and implant', plan_date: 'November 20, 2026', consent_date: 'November 25, 2026 · 10:30 AM', notes: NOTAS_CASO,
       ...EJEMPLO_DISCUSION,
-      visits: acepta
-        ? [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS] }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: [PROC_CORONA] }]
-        : [{ visit_name: 'Visit 1', visit_fee: '$2,350.00', procedures: [
+      ...(acepta ? CON_SEGURO : {
+        case_total: '$2,350.00',
+        visits: [{ visit_name: 'Visit 1', visit_fee: '$2,350.00', procedures: [
           { phase: '1', code: 'D7140', description: 'Extraction, erupted tooth', anatomic_area: '19', fee: '$250.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] },
           { phase: '2', code: 'D6010', description: 'Implant body, endosteal', anatomic_area: '19', fee: '$2,100.00', findings: [], diagnoses: [] },
         ] }],
-      ...(acepta ? TOTALES_CASO : { case_total: '$2,350.00' }),
-      patient_signer_name: acepta ? '' : 'Maria Smith', patient_signer_relationship: acepta ? '' : 'Mother',
+      }),
+      ...(acepta ? FIRMA_PACIENTE : { patient_signer_name: 'Maria Smith', patient_signer_relationship: 'Mother' }),
+      provider_signature_text: String(COMUNES.provider_name), provider_signature_font: FUENTE_FIRMA,
       ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
     },
+    ...(acepta && { otrosEjemplos: { base: 'With insurance', casos: [{ nombre: 'No insurance', datos: SIN_SEGURO }, { nombre: 'Legal guardian', datos: FIRMA_TUTOR }] } }),
   }
 }
 
@@ -359,7 +373,7 @@ export const PDFS: Pdf[] = [
     jira: ['CON-2215', 'CON-2220', 'CON-2584', 'CON-2643', 'CON-4115'],
     html: labOrder,
     ejemplo: {
-      lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_at: 'November 25, 2026', urgency_text: URGENTE.lab,
+      lab_order_id: '019d699e-935f-7ee6-9945-46a1628442d0', created_at: 'November 25, 2026', urgency_text: urgenciaLab(true),
             expiration_date: 'December 9, 2026',
       lab_name: 'Olivos Laboratory', lab_phone: '(212) 555-0142', lab_email: 'orders@olivoslab.com', lab_address: '410 Park Ave, Suite 3, New York, NY 10022',
       work_requested: 'Zirconia bridge, three units, shade B1.',
@@ -410,6 +424,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
+      ['2026-12-30', 'As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. New sections Referred Provider, Procedures to refer and Referral note; provider NPI and license. No signatures.'],
       ['2026-11-28', 'Sections in the order of the red.dev documents: Patient Information, Referred Provider (with phone, email and address), Provider Information, Procedures to refer, Referral note (only with text) and Documents Uploaded. The app opens this template from the referral'],
@@ -421,8 +436,8 @@ export const PDFS: Pdf[] = [
     jira: ['CON-2322', 'CON-3033', 'CON-3128', 'CON-2616', 'CON-2321', 'CON-2323', 'CON-4115'],
     html: referral,
     ejemplo: {
-      urgency_text: `${URGENTE.referral} ${URGENTE.obligatorio}`, created_date: 'November 25, 2026',
-      contact_name: 'Dr. Mark Bennett', contact_type: 'Dentist', contact_specialty: 'Endodontics',
+      urgency_text: urgenciaReferral(true, true), issued_date: 'November 25, 2026',
+      contact_name: 'Dr. Mark Bennett', contact_specialty: 'Endodontics',
       contact_phone: '+1 646 5550110', contact_email: 'mbennett@rootcare.com', contact_address: '120 W 57th St, 8, New York, 10019, NY, US',
       procedures: [{ code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }],
       referral_note: 'Periapical radiolucency on #19. Please evaluate for root canal treatment before we place the crown.',
@@ -431,6 +446,10 @@ export const PDFS: Pdf[] = [
         { annex_label: 'A', name: 'Periapical_19.jpg', file_type: 'Image', file_size: '185 KB', has_file: true, is_image: true, file_url: '{{assets_url}}/sample-periapical.jpg' },
         { annex_label: 'B', name: 'Radiographic report.pdf', file_type: 'PDF', file_size: '412 KB', has_file: true, is_image: false, file_url: '' },
       ],
+    },
+    otrosEjemplos: {
+      base: 'Urgent',
+      casos: [{ nombre: 'Not urgent, no specialty', datos: { urgency_text: '', contact_name: 'Hudson Dental Imaging', contact_specialty: '', contact_email: 'frontdesk@hudsondentalimaging.com' } }],
     },
   },
   {
@@ -450,20 +469,12 @@ export const PDFS: Pdf[] = [
     jira: ['CON-1634', 'CON-2036', 'CON-1598', 'CON-2204', 'CON-3710', 'CON-4115'],
     html: treatmentProposal,
     ejemplo: {
-      case_name: 'Restorative plan', plan_date: 'November 20, 2026', insurance_name: 'Delta Dental PPO', has_insurance_estimates: true,
-      notes: 'Patient prefers morning appointments. Start with tooth 19 before the crown.',
+      case_name: 'Restorative plan', plan_date: 'November 20, 2026',
+      notes: NOTAS_CASO,
       ...EJEMPLO_DISCUSION,
-      visits: [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS] }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: [PROC_CORONA] }],
-      ...TOTALES_CASO,
+      ...CON_SEGURO,
     },
-    otroEjemplo: {
-      base: 'With insurance', nombre: 'No insurance',
-      datos: {
-        insurance_name: '', has_insurance_estimates: false,
-        total_insurance_portion: '', deductible_applied: '', total_insurance_adjustments: '', total_patient_portion: '',
-        visits: [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: [PROC_ENDODONCIA, PROC_PROFILAXIS].map(sinSeguro) }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: [PROC_CORONA].map(sinSeguro) }],
-      },
-    },
+    otrosEjemplos: { base: 'With insurance', casos: [{ nombre: 'No insurance', datos: SIN_SEGURO }] },
   },
   {
     id: 'procedure-consent',
@@ -503,14 +514,14 @@ export const CATEGORIAS = [...new Set(PDFS.map((p) => p.categoria))]
 export const htmlDe = (p: Pdf) => p.html ?? armarHoja(p.hoja!)
 /** Datos de ejemplo completos (comunes + del documento). Las imágenes de ejemplo cuelgan de `assets`: la carpeta
     public/pdfs/ donde se publique. */
-export function ejemploDe(p: Pdf, assets: string, otro = false): Datos {
+export function ejemploDe(p: Pdf, assets: string, caso = 0): Datos {
   const poner = (v: Datos[string]): Datos[string] =>
     typeof v === 'string' ? v.replace('{{assets_url}}', assets) : Array.isArray(v) ? v.map((d) => Object.fromEntries(Object.entries(d).map(([k, x]) => [k, poner(x)]))) : v
-  return Object.fromEntries(Object.entries({ ...COMUNES, ...p.ejemplo, ...(otro && p.otroEjemplo?.datos) }).map(([k, v]) => [k, poner(v)]))
+  return Object.fromEntries(Object.entries({ ...COMUNES, ...p.ejemplo, ...(caso > 0 && p.otrosEjemplos?.casos[caso - 1]?.datos) }).map(([k, v]) => [k, poner(v)]))
 }
 /** Si lleva firmas: la vista previa deja ver la hoja firmada o sin firmar. */
 export const llevaFirmas = (p: Pdf) => (p.html ? /_signed_date/.test(p.html) : !!p.hoja?.firmas?.length)
 /** Los datos de ejemplo sin firmar: las fechas e imágenes de firma vacías. */
 export function sinFirmas(datos: Datos): Datos {
-  return Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, /_signed_date$|_signature_image$|_signature_hash$/.test(k) ? '' : k === 'has_addenda' ? false : v]))
+  return Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, /_signed_date$|_signature_(image|hash|text|font)$/.test(k) || ('patient_signer_label' in datos && /^patient_signer_/.test(k)) ? '' : k === 'has_addenda' ? false : v]))
 }
