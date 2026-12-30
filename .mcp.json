@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "uinext": {
+      "type": "http",
+      "url": "https://uinext.dev/api/mcp"
+    }
+  }
+}
