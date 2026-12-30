@@ -704,6 +704,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-30",
+        "what": "Section titles and labels in sentence case, as in CON-4331 (Medical history, Vital signs, Treatment plan, Consent summary…). Variables do not change"
+      },
+      {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
       },
@@ -1047,11 +1051,12 @@
       "patient_birth_date",
       "patient_number",
       "patient_gender",
-      "created_at",
+      "issued_date",
       "expiration_date",
       "provider_full_name",
       "provider_npi",
       "provider_license",
+      "urgency_text",
       "lab_name",
       "lab_phone",
       "lab_email",
@@ -1060,7 +1065,6 @@
       "has_teeth",
       "dentition",
       "special_instructions",
-      "urgency_text",
       "has_documents"
     ],
     "lists": {
@@ -1093,7 +1097,7 @@
       "provider_full_name": "Elena Martinez, DDS",
       "provider_license": "DDS-123456",
       "provider_npi": "1098765432",
-      "created_at": "November 25, 2026",
+      "issued_date": "November 25, 2026",
       "urgency_text": "This lab order is urgent (ASAP).",
       "expiration_date": "December 9, 2026",
       "lab_name": "Olivos Laboratory",
@@ -1132,6 +1136,10 @@
       ]
     },
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4331: created_at → issued_date (the label is still Date); the urgency sentence (urgency_text) goes in Order details, below the provider; section titles in sentence case"
+      },
       {
         "date": "2026-12-29",
         "what": "Variables renamed as backend asked (CON-4331): practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials; created_date → created_at; work_request → work_requested (body, @page footer and on-screen footer). “Expiration date” label is now “Requested return date” (the variable is still expiration_date). urgency_text carries the whole sentence: “This lab order is urgent (ASAP).”"
@@ -1487,6 +1495,10 @@
       }
     ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "Section titles in sentence case, as in CON-4331: Referred provider, Documents uploaded"
+      },
       {
         "date": "2026-12-30",
         "what": "As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples"

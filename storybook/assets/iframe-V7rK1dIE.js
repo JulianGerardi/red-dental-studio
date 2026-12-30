@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BToi-igu.js";e();
