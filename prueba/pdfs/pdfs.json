@@ -705,6 +705,10 @@
     "changes": [
       {
         "date": "2026-12-30",
+        "what": "Document titles in title case, section titles in sentence case: “Dental Clinical Note” in the heading, footer and page title"
+      },
+      {
+        "date": "2026-12-30",
         "what": "Section titles and labels in sentence case, as in CON-4331 (Medical history, Vital signs, Treatment plan, Consent summary…). Variables do not change"
       },
       {
@@ -1375,7 +1379,7 @@
     "name": "Referral",
     "generated": "While the referral is Requested; the document icon in the referrals table, in the referral and in Pending tasks.",
     "signed_by": "Not signed. It goes to the referred contact.",
-    "layout": "proposal, pending approval",
+    "layout": "same as the app",
     "template": "referral.html",
     "sample_pdf": "referral.pdf",
     "variables": [
@@ -1656,6 +1660,10 @@
       }
     ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "Approved by Abril: it is no longer a proposal"
+      },
       {
         "date": "2026-12-30",
         "what": "As in CON-4333: Tooth/area follows one rule in every document (tooth with its surfaces, teeth separated by commas, or the name of the area); the sample has one procedure of each kind"
@@ -2379,6 +2387,10 @@
       "patient_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "Document titles in title case, section titles in sentence case: “Informed Consent” in the footer and page title"
+      },
       {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
