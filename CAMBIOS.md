@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
+### PDFs: Lab order según el segundo comentario de Abril (CON-4331)
+- **Order details:** `created_at` → `issued_date` (la etiqueta sigue siendo "Date") y la frase de urgencia (`urgency_text`) va debajo del provider; antes estaba en
+  Special instructions.
+- **Títulos** con mayúscula sólo al principio: Receiving laboratory, Dental work request, Teeth & surface specifications, Special instructions, Documents uploaded.
+- **Para el dev:** `issued_date` es el día en que la orden pasa a Requested. Special instructions se muestra sólo si hay indicaciones. No cambia otro PDF.
+
 ### PDFs: Treatment plan acceptance y Referral según los comentarios de Abril (CON-4335, CON-4333) ([#422](https://github.com/JulianGerardi/red-dental-studio/pull/422))
 - **Treatment plan acceptance:** Plan details con `consent_date` (reemplaza a `plan_date`), Case name e Insurance; por visita, Insurance y Patient por procedimiento
   con `has_insurance_estimates` y el subtotal; secciones Estimate y Notes; las condiciones quedan juntas en *Plan conditions*.

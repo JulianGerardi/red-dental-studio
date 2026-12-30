@@ -11,6 +11,14 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-30 · Lab order, segundo comentario (CON-4331)
+
+- Comentario 31863 de Abril: `issued_date` en lugar de `created_at`, la frase de urgencia dentro de Order details y los títulos de sección con mayúscula sólo al
+  principio.
+- Los demás PDF no cambian: *Referred Provider* y *Documents Uploaded* del Referral están así en CON-4333, y Clinical note también usa mayúsculas. Falta que Abril
+  confirme si el criterio es para todos.
+- **Treatment plan proposal (CON-4334):** Abril confirmó (31865) que quedan el título "Dental Treatment Plan Proposal" y "The terms below apply if you accept this plan.".
+
 ## 2026-12-30 · Treatment plan acceptance y Referral (CON-4335, CON-4333)
 
 Los cambios de los comentarios de Abril (31857 y 31859).

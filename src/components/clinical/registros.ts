@@ -290,7 +290,7 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
     const lab = laboratorios().find((l) => l.nombre === r.lab!.laboratorio)
     const permanentes = r.lab.dientes.filter((d) => /^\d+$/.test(d))
     propios = {
-      created_at: fechaLarga(r.register), expiration_date: fechaLarga(r.expiration), lab_name: r.lab.laboratorio, lab_phone: lab?.telefono ?? '-', lab_email: lab?.email ?? '-', lab_address: lab?.direccion ?? '-',
+      issued_date: fechaLarga(r.register), expiration_date: fechaLarga(r.expiration), lab_name: r.lab.laboratorio, lab_phone: lab?.telefono ?? '-', lab_email: lab?.email ?? '-', lab_address: lab?.direccion ?? '-',
       urgency_text: urgenciaLab(r.lab.asap),
       /* Un renglón por dato: el trabajo y los procedimientos vinculados (clinical-mode.md, 2026-11-27); las
          indicaciones van en su sección, como red.dev (pdfs.md, 2026-11-28). */
