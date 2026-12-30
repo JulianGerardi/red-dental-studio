@@ -705,6 +705,10 @@
     "changes": [
       {
         "date": "2026-12-30",
+        "what": "Document titles in title case, section titles in sentence case: “Dental Clinical Note” in the heading, footer and page title"
+      },
+      {
+        "date": "2026-12-30",
         "what": "Section titles and labels in sentence case, as in CON-4331 (Medical history, Vital signs, Treatment plan, Consent summary…). Variables do not change"
       },
       {
@@ -1135,7 +1139,68 @@
         }
       ]
     },
+    "other_samples": [
+      {
+        "name": "No instructions",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "provider_npi": "1098765432",
+          "issued_date": "November 25, 2026",
+          "urgency_text": "This lab order is urgent (ASAP).",
+          "expiration_date": "December 9, 2026",
+          "lab_name": "Olivos Laboratory",
+          "lab_phone": "(212) 555-0142",
+          "lab_email": "orders@olivoslab.com",
+          "lab_address": "410 Park Ave, Suite 3, New York, NY 10022",
+          "work_requested": "Zirconia bridge, three units, shade B1.",
+          "dentition": "Permanent",
+          "has_teeth": true,
+          "teeth": [
+            {
+              "tooth": "19",
+              "surfaces": ""
+            },
+            {
+              "tooth": "20",
+              "surfaces": "O"
+            },
+            {
+              "tooth": "21",
+              "surfaces": "M, D"
+            }
+          ],
+          "special_instructions": "",
+          "has_documents": true,
+          "attachments": [
+            {
+              "annex_label": "A",
+              "name": "Shade_photo_19.jpg",
+              "file_type": "Image",
+              "file_size": "185 KB",
+              "has_file": true,
+              "is_image": true,
+              "file_url": "https://juliangerardi.github.io/red-dental-studio/pdfs/sample-periapical.jpg"
+            }
+          ]
+        }
+      }
+    ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4331: the title is “Lab Order” (heading, footer, page title and annexes). New sample: urgent, without special instructions"
+      },
       {
         "date": "2026-12-30",
         "what": "As in CON-4331: created_at → issued_date (the label is still Date); the urgency sentence (urgency_text) goes in Order details, below the provider; section titles in sentence case"
@@ -1314,7 +1379,7 @@
     "name": "Referral",
     "generated": "While the referral is Requested; the document icon in the referrals table, in the referral and in Pending tasks.",
     "signed_by": "Not signed. It goes to the referred contact.",
-    "layout": "proposal, pending approval",
+    "layout": "same as the app",
     "template": "referral.html",
     "sample_pdf": "referral.pdf",
     "variables": [
@@ -1382,29 +1447,79 @@
       "urgency_text": "This referral is urgent (ASAP) and mandatory to continue treatment.",
       "issued_date": "November 25, 2026",
       "contact_name": "Dr. Mark Bennett",
-      "contact_specialty": "Endodontics",
+      "contact_specialty": "Periodontics",
       "contact_phone": "+1 646 5550110",
-      "contact_email": "mbennett@rootcare.com",
+      "contact_email": "mbennett@gumcare.com",
       "contact_address": "120 W 57th St, 8, New York, 10019, NY, US",
       "procedures": [
         {
-          "code": "D3330",
-          "description": "Endodontic therapy, molar tooth",
-          "anatomic_area": "19",
+          "code": "D4355",
+          "description": "Full mouth debridement",
+          "anatomic_area": "Full mouth",
+          "findings": [],
+          "diagnoses": []
+        },
+        {
+          "code": "D4341",
+          "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+          "anatomic_area": "Upper right quadrant",
           "findings": [
             {
-              "description": "Periapical radiolucency"
+              "description": "Periodontal pockets"
             }
           ],
           "diagnoses": [
             {
-              "code": "K04.5",
-              "description": "Chronic apical periodontitis"
+              "code": "K05.312",
+              "description": "Chronic periodontitis, localized, moderate"
+            }
+          ]
+        },
+        {
+          "code": "D4342",
+          "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+          "anatomic_area": "18, 19",
+          "findings": [
+            {
+              "description": "Periodontal pockets"
+            }
+          ],
+          "diagnoses": [
+            {
+              "code": "K05.312",
+              "description": "Chronic periodontitis, localized, moderate"
+            }
+          ]
+        },
+        {
+          "code": "D4381",
+          "description": "Localized delivery of antimicrobial agents, per tooth",
+          "anatomic_area": "19 · Distal",
+          "findings": [
+            {
+              "description": "Bleeding on probing"
+            }
+          ],
+          "diagnoses": []
+        },
+        {
+          "code": "D9944",
+          "description": "Occlusal guard, hard appliance, full arch",
+          "anatomic_area": "Maxillary arch",
+          "findings": [
+            {
+              "description": "Occlusal wear"
+            }
+          ],
+          "diagnoses": [
+            {
+              "code": "K03.0",
+              "description": "Excessive attrition of teeth"
             }
           ]
         }
       ],
-      "referral_note": "Periapical radiolucency on #19. Please evaluate for root canal treatment before we place the crown.",
+      "referral_note": "Please evaluate the periodontal pockets on the upper right quadrant and #18-19 before we place the crown on #19.",
       "has_documents": true,
       "attachments": [
         {
@@ -1453,23 +1568,73 @@
           "contact_address": "120 W 57th St, 8, New York, 10019, NY, US",
           "procedures": [
             {
-              "code": "D3330",
-              "description": "Endodontic therapy, molar tooth",
-              "anatomic_area": "19",
+              "code": "D4355",
+              "description": "Full mouth debridement",
+              "anatomic_area": "Full mouth",
+              "findings": [],
+              "diagnoses": []
+            },
+            {
+              "code": "D4341",
+              "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+              "anatomic_area": "Upper right quadrant",
               "findings": [
                 {
-                  "description": "Periapical radiolucency"
+                  "description": "Periodontal pockets"
                 }
               ],
               "diagnoses": [
                 {
-                  "code": "K04.5",
-                  "description": "Chronic apical periodontitis"
+                  "code": "K05.312",
+                  "description": "Chronic periodontitis, localized, moderate"
+                }
+              ]
+            },
+            {
+              "code": "D4342",
+              "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+              "anatomic_area": "18, 19",
+              "findings": [
+                {
+                  "description": "Periodontal pockets"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K05.312",
+                  "description": "Chronic periodontitis, localized, moderate"
+                }
+              ]
+            },
+            {
+              "code": "D4381",
+              "description": "Localized delivery of antimicrobial agents, per tooth",
+              "anatomic_area": "19 · Distal",
+              "findings": [
+                {
+                  "description": "Bleeding on probing"
+                }
+              ],
+              "diagnoses": []
+            },
+            {
+              "code": "D9944",
+              "description": "Occlusal guard, hard appliance, full arch",
+              "anatomic_area": "Maxillary arch",
+              "findings": [
+                {
+                  "description": "Occlusal wear"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K03.0",
+                  "description": "Excessive attrition of teeth"
                 }
               ]
             }
           ],
-          "referral_note": "Periapical radiolucency on #19. Please evaluate for root canal treatment before we place the crown.",
+          "referral_note": "Please evaluate the periodontal pockets on the upper right quadrant and #18-19 before we place the crown on #19.",
           "has_documents": true,
           "attachments": [
             {
@@ -1495,6 +1660,14 @@
       }
     ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "Approved by Abril: it is no longer a proposal"
+      },
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4333: Tooth/area follows one rule in every document (tooth with its surfaces, teeth separated by commas, or the name of the area); the sample has one procedure of each kind"
+      },
       {
         "date": "2026-12-30",
         "what": "Section titles in sentence case, as in CON-4331: Referred provider, Documents uploaded"
@@ -1700,15 +1873,67 @@
       ],
       "insurance_name": "Delta Dental PPO",
       "has_insurance_estimates": true,
-      "case_total": "$2,430.00",
-      "total_insurance_portion": "$1,630.00",
-      "total_insurance_adjustments": "$360.50",
-      "total_patient_portion": "$439.50",
-      "deductible_applied": "$50.00",
       "visits": [
         {
           "visit_name": "Visit 1",
-          "visit_fee": "$1,180.00",
+          "visit_fee": "$550.00",
+          "procedures": [
+            {
+              "phase": "1",
+              "code": "D0210",
+              "description": "Intraoral, comprehensive series of radiographic images",
+              "anatomic_area": "Full mouth",
+              "fee": "$130.00",
+              "insurance_portion": "$117.00",
+              "patient_portion": "$0.00",
+              "findings": [],
+              "diagnoses": []
+            },
+            {
+              "phase": "1",
+              "code": "D4341",
+              "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+              "anatomic_area": "Upper right quadrant",
+              "fee": "$240.00",
+              "insurance_portion": "$123.20",
+              "patient_portion": "$80.80",
+              "findings": [
+                {
+                  "description": "Periodontal pockets"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K05.312",
+                  "description": "Chronic periodontitis, localized, moderate"
+                }
+              ]
+            },
+            {
+              "phase": "1",
+              "code": "D4342",
+              "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+              "anatomic_area": "18, 19",
+              "fee": "$180.00",
+              "insurance_portion": "$122.40",
+              "patient_portion": "$30.60",
+              "findings": [
+                {
+                  "description": "Periodontal pockets"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K05.312",
+                  "description": "Chronic periodontitis, localized, moderate"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "visit_name": "Visit 2",
+          "visit_fee": "$1,280.00",
           "procedures": [
             {
               "phase": "1",
@@ -1716,9 +1941,8 @@
               "description": "Endodontic therapy, molar tooth",
               "anatomic_area": "19",
               "fee": "$1,100.00",
-              "insurance_portion": "$708.00",
-              "insurance_adjustment": "$165.00",
-              "patient_portion": "$227.00",
+              "insurance_portion": "$748.00",
+              "patient_portion": "$187.00",
               "findings": [
                 {
                   "description": "Periapical radiolucency"
@@ -1733,31 +1957,12 @@
             },
             {
               "phase": "1",
-              "code": "D1110",
-              "description": "Prophylaxis, adult",
-              "anatomic_area": "Full mouth",
-              "fee": "$80.00",
-              "insurance_portion": "$72.00",
-              "insurance_adjustment": "$8.00",
-              "patient_portion": "$0.00",
-              "findings": [],
-              "diagnoses": []
-            }
-          ]
-        },
-        {
-          "visit_name": "Visit 2",
-          "visit_fee": "$1,250.00",
-          "procedures": [
-            {
-              "phase": "1",
-              "code": "D2740",
-              "description": "Crown, porcelain/ceramic",
-              "anatomic_area": "19",
-              "fee": "$1,250.00",
-              "insurance_portion": "$850.00",
-              "insurance_adjustment": "$187.50",
-              "patient_portion": "$212.50",
+              "code": "D2391",
+              "description": "Resin-based composite, one surface, posterior",
+              "anatomic_area": "30 · Occlusal",
+              "fee": "$180.00",
+              "insurance_portion": "$122.40",
+              "patient_portion": "$30.60",
               "findings": [
                 {
                   "description": "Deep caries"
@@ -1771,8 +1976,59 @@
               ]
             }
           ]
+        },
+        {
+          "visit_name": "Visit 3",
+          "visit_fee": "$1,750.00",
+          "procedures": [
+            {
+              "phase": "2",
+              "code": "D2740",
+              "description": "Crown, porcelain/ceramic",
+              "anatomic_area": "19",
+              "fee": "$1,250.00",
+              "insurance_portion": "$850.00",
+              "patient_portion": "$212.50",
+              "findings": [
+                {
+                  "description": "Deep caries"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K02.52",
+                  "description": "Dental caries penetrating into dentin"
+                }
+              ]
+            },
+            {
+              "phase": "2",
+              "code": "D9944",
+              "description": "Occlusal guard, hard appliance, full arch",
+              "anatomic_area": "Maxillary arch",
+              "fee": "$500.00",
+              "insurance_portion": "$212.50",
+              "patient_portion": "$212.50",
+              "findings": [
+                {
+                  "description": "Occlusal wear"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K03.0",
+                  "description": "Excessive attrition of teeth"
+                }
+              ]
+            }
+          ]
         }
-      ]
+      ],
+      "case_total": "$3,580.00",
+      "total_insurance_portion": "$2,295.50",
+      "deductible_applied": "$50.00",
+      "total_insurance_adjustments": "$530.50",
+      "total_patient_portion": "$754.00"
     },
     "other_samples": [
       {
@@ -1866,15 +2122,61 @@
           ],
           "insurance_name": "",
           "has_insurance_estimates": false,
-          "case_total": "$2,430.00",
-          "total_insurance_portion": "",
-          "total_insurance_adjustments": "",
-          "total_patient_portion": "",
-          "deductible_applied": "",
           "visits": [
             {
               "visit_name": "Visit 1",
-              "visit_fee": "$1,180.00",
+              "visit_fee": "$550.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D0210",
+                  "description": "Intraoral, comprehensive series of radiographic images",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$130.00",
+                  "findings": [],
+                  "diagnoses": []
+                },
+                {
+                  "phase": "1",
+                  "code": "D4341",
+                  "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+                  "anatomic_area": "Upper right quadrant",
+                  "fee": "$240.00",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D4342",
+                  "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+                  "anatomic_area": "18, 19",
+                  "fee": "$180.00",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,280.00",
               "procedures": [
                 {
                   "phase": "1",
@@ -1896,21 +2198,30 @@
                 },
                 {
                   "phase": "1",
-                  "code": "D1110",
-                  "description": "Prophylaxis, adult",
-                  "anatomic_area": "Full mouth",
-                  "fee": "$80.00",
-                  "findings": [],
-                  "diagnoses": []
+                  "code": "D2391",
+                  "description": "Resin-based composite, one surface, posterior",
+                  "anatomic_area": "30 · Occlusal",
+                  "fee": "$180.00",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "visit_name": "Visit 2",
-              "visit_fee": "$1,250.00",
+              "visit_name": "Visit 3",
+              "visit_fee": "$1,750.00",
               "procedures": [
                 {
-                  "phase": "1",
+                  "phase": "2",
                   "code": "D2740",
                   "description": "Crown, porcelain/ceramic",
                   "anatomic_area": "19",
@@ -1926,14 +2237,41 @@
                       "description": "Dental caries penetrating into dentin"
                     }
                   ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D9944",
+                  "description": "Occlusal guard, hard appliance, full arch",
+                  "anatomic_area": "Maxillary arch",
+                  "fee": "$500.00",
+                  "findings": [
+                    {
+                      "description": "Occlusal wear"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K03.0",
+                      "description": "Excessive attrition of teeth"
+                    }
+                  ]
                 }
               ]
             }
-          ]
+          ],
+          "case_total": "$3,580.00",
+          "total_insurance_portion": "",
+          "deductible_applied": "",
+          "total_insurance_adjustments": "",
+          "total_patient_portion": ""
         }
       }
     ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4334: the column Area is now Tooth/area, with the same rule in every document; the sample case has one procedure of each kind"
+      },
       {
         "date": "2026-12-29",
         "what": "As in CON-4334: Plan details with Case name and Insurance (insurance_name, only when there is one); one table by visit with Code, Description (Finding and Diagnosis below), Area, Phase and Fee, plus Insurance and Patient (insurance_portion, patient_portion) when has_insurance_estimates is true, and the visit subtotal; Estimate as its own section: Total case estimate always, the rest and the insurance legend only with has_insurance_estimates; new Notes (notes). Removed: plan_type_description, has_benefits, has_risks, has_alternatives, has_indications and has_consequences (an empty list hides its title by itself), and Changes in goals or preferences, Partial treatment / withdrawal and Provider discretion and safety. Two sample cases: sample_data and other_samples"
@@ -2049,6 +2387,10 @@
       "patient_signature_image": ""
     },
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "Document titles in title case, section titles in sentence case: “Informed Consent” in the footer and page title"
+      },
       {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
@@ -2176,9 +2518,6 @@
       "patient_gender": "Male",
       "provider_full_name": "Elena Martinez, DDS",
       "provider_license": "DDS-123456",
-      "case_name": "Restorative plan",
-      "consent_date": "November 25, 2026 · 10:30 AM",
-      "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
       "plan_type": "Definitive / Rehabilitation",
       "benefits": [
         {
@@ -2250,17 +2589,72 @@
           "text": "Worsening treatment conditions."
         }
       ],
+      "consent_date": "November 25, 2026 · 10:30 AM",
+      "case_name": "Restorative plan",
+      "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
       "insurance_name": "Delta Dental PPO",
       "has_insurance_estimates": true,
-      "case_total": "$2,430.00",
-      "total_insurance_portion": "$1,630.00",
-      "total_insurance_adjustments": "$360.50",
-      "total_patient_portion": "$439.50",
-      "deductible_applied": "$50.00",
       "visits": [
         {
           "visit_name": "Visit 1",
-          "visit_fee": "$1,180.00",
+          "visit_fee": "$550.00",
+          "procedures": [
+            {
+              "phase": "1",
+              "code": "D0210",
+              "description": "Intraoral, comprehensive series of radiographic images",
+              "anatomic_area": "Full mouth",
+              "fee": "$130.00",
+              "insurance_portion": "$117.00",
+              "patient_portion": "$0.00",
+              "findings": [],
+              "diagnoses": []
+            },
+            {
+              "phase": "1",
+              "code": "D4341",
+              "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+              "anatomic_area": "Upper right quadrant",
+              "fee": "$240.00",
+              "insurance_portion": "$123.20",
+              "patient_portion": "$80.80",
+              "findings": [
+                {
+                  "description": "Periodontal pockets"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K05.312",
+                  "description": "Chronic periodontitis, localized, moderate"
+                }
+              ]
+            },
+            {
+              "phase": "1",
+              "code": "D4342",
+              "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+              "anatomic_area": "18, 19",
+              "fee": "$180.00",
+              "insurance_portion": "$122.40",
+              "patient_portion": "$30.60",
+              "findings": [
+                {
+                  "description": "Periodontal pockets"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K05.312",
+                  "description": "Chronic periodontitis, localized, moderate"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "visit_name": "Visit 2",
+          "visit_fee": "$1,280.00",
           "procedures": [
             {
               "phase": "1",
@@ -2268,9 +2662,8 @@
               "description": "Endodontic therapy, molar tooth",
               "anatomic_area": "19",
               "fee": "$1,100.00",
-              "insurance_portion": "$708.00",
-              "insurance_adjustment": "$165.00",
-              "patient_portion": "$227.00",
+              "insurance_portion": "$748.00",
+              "patient_portion": "$187.00",
               "findings": [
                 {
                   "description": "Periapical radiolucency"
@@ -2285,31 +2678,12 @@
             },
             {
               "phase": "1",
-              "code": "D1110",
-              "description": "Prophylaxis, adult",
-              "anatomic_area": "Full mouth",
-              "fee": "$80.00",
-              "insurance_portion": "$72.00",
-              "insurance_adjustment": "$8.00",
-              "patient_portion": "$0.00",
-              "findings": [],
-              "diagnoses": []
-            }
-          ]
-        },
-        {
-          "visit_name": "Visit 2",
-          "visit_fee": "$1,250.00",
-          "procedures": [
-            {
-              "phase": "1",
-              "code": "D2740",
-              "description": "Crown, porcelain/ceramic",
-              "anatomic_area": "19",
-              "fee": "$1,250.00",
-              "insurance_portion": "$850.00",
-              "insurance_adjustment": "$187.50",
-              "patient_portion": "$212.50",
+              "code": "D2391",
+              "description": "Resin-based composite, one surface, posterior",
+              "anatomic_area": "30 · Occlusal",
+              "fee": "$180.00",
+              "insurance_portion": "$122.40",
+              "patient_portion": "$30.60",
               "findings": [
                 {
                   "description": "Deep caries"
@@ -2323,8 +2697,59 @@
               ]
             }
           ]
+        },
+        {
+          "visit_name": "Visit 3",
+          "visit_fee": "$1,750.00",
+          "procedures": [
+            {
+              "phase": "2",
+              "code": "D2740",
+              "description": "Crown, porcelain/ceramic",
+              "anatomic_area": "19",
+              "fee": "$1,250.00",
+              "insurance_portion": "$850.00",
+              "patient_portion": "$212.50",
+              "findings": [
+                {
+                  "description": "Deep caries"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K02.52",
+                  "description": "Dental caries penetrating into dentin"
+                }
+              ]
+            },
+            {
+              "phase": "2",
+              "code": "D9944",
+              "description": "Occlusal guard, hard appliance, full arch",
+              "anatomic_area": "Maxillary arch",
+              "fee": "$500.00",
+              "insurance_portion": "$212.50",
+              "patient_portion": "$212.50",
+              "findings": [
+                {
+                  "description": "Occlusal wear"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K03.0",
+                  "description": "Excessive attrition of teeth"
+                }
+              ]
+            }
+          ]
         }
       ],
+      "case_total": "$3,580.00",
+      "total_insurance_portion": "$2,295.50",
+      "deductible_applied": "$50.00",
+      "total_insurance_adjustments": "$530.50",
+      "total_patient_portion": "$754.00",
       "patient_signer_name": "John Smith",
       "patient_signer_label": "Patient",
       "patient_signature_text": "John Smith",
@@ -2352,9 +2777,6 @@
           "patient_gender": "Male",
           "provider_full_name": "Elena Martinez, DDS",
           "provider_license": "DDS-123456",
-          "case_name": "Restorative plan",
-          "consent_date": "November 25, 2026 · 10:30 AM",
-          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "plan_type": "Definitive / Rehabilitation",
           "benefits": [
             {
@@ -2426,17 +2848,66 @@
               "text": "Worsening treatment conditions."
             }
           ],
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "case_name": "Restorative plan",
+          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "insurance_name": "",
           "has_insurance_estimates": false,
-          "case_total": "$2,430.00",
-          "total_insurance_portion": "",
-          "total_insurance_adjustments": "",
-          "total_patient_portion": "",
-          "deductible_applied": "",
           "visits": [
             {
               "visit_name": "Visit 1",
-              "visit_fee": "$1,180.00",
+              "visit_fee": "$550.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D0210",
+                  "description": "Intraoral, comprehensive series of radiographic images",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$130.00",
+                  "findings": [],
+                  "diagnoses": []
+                },
+                {
+                  "phase": "1",
+                  "code": "D4341",
+                  "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+                  "anatomic_area": "Upper right quadrant",
+                  "fee": "$240.00",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D4342",
+                  "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+                  "anatomic_area": "18, 19",
+                  "fee": "$180.00",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,280.00",
               "procedures": [
                 {
                   "phase": "1",
@@ -2458,21 +2929,30 @@
                 },
                 {
                   "phase": "1",
-                  "code": "D1110",
-                  "description": "Prophylaxis, adult",
-                  "anatomic_area": "Full mouth",
-                  "fee": "$80.00",
-                  "findings": [],
-                  "diagnoses": []
+                  "code": "D2391",
+                  "description": "Resin-based composite, one surface, posterior",
+                  "anatomic_area": "30 · Occlusal",
+                  "fee": "$180.00",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "visit_name": "Visit 2",
-              "visit_fee": "$1,250.00",
+              "visit_name": "Visit 3",
+              "visit_fee": "$1,750.00",
               "procedures": [
                 {
-                  "phase": "1",
+                  "phase": "2",
                   "code": "D2740",
                   "description": "Crown, porcelain/ceramic",
                   "anatomic_area": "19",
@@ -2488,10 +2968,33 @@
                       "description": "Dental caries penetrating into dentin"
                     }
                   ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D9944",
+                  "description": "Occlusal guard, hard appliance, full arch",
+                  "anatomic_area": "Maxillary arch",
+                  "fee": "$500.00",
+                  "findings": [
+                    {
+                      "description": "Occlusal wear"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K03.0",
+                      "description": "Excessive attrition of teeth"
+                    }
+                  ]
                 }
               ]
             }
           ],
+          "case_total": "$3,580.00",
+          "total_insurance_portion": "",
+          "deductible_applied": "",
+          "total_insurance_adjustments": "",
+          "total_patient_portion": "",
           "patient_signer_name": "John Smith",
           "patient_signer_label": "Patient",
           "patient_signature_text": "John Smith",
@@ -2519,9 +3022,6 @@
           "patient_gender": "Male",
           "provider_full_name": "Elena Martinez, DDS",
           "provider_license": "DDS-123456",
-          "case_name": "Restorative plan",
-          "consent_date": "November 25, 2026 · 10:30 AM",
-          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "plan_type": "Definitive / Rehabilitation",
           "benefits": [
             {
@@ -2593,17 +3093,72 @@
               "text": "Worsening treatment conditions."
             }
           ],
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "case_name": "Restorative plan",
+          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "insurance_name": "Delta Dental PPO",
           "has_insurance_estimates": true,
-          "case_total": "$2,430.00",
-          "total_insurance_portion": "$1,630.00",
-          "total_insurance_adjustments": "$360.50",
-          "total_patient_portion": "$439.50",
-          "deductible_applied": "$50.00",
           "visits": [
             {
               "visit_name": "Visit 1",
-              "visit_fee": "$1,180.00",
+              "visit_fee": "$550.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D0210",
+                  "description": "Intraoral, comprehensive series of radiographic images",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$130.00",
+                  "insurance_portion": "$117.00",
+                  "patient_portion": "$0.00",
+                  "findings": [],
+                  "diagnoses": []
+                },
+                {
+                  "phase": "1",
+                  "code": "D4341",
+                  "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+                  "anatomic_area": "Upper right quadrant",
+                  "fee": "$240.00",
+                  "insurance_portion": "$123.20",
+                  "patient_portion": "$80.80",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D4342",
+                  "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+                  "anatomic_area": "18, 19",
+                  "fee": "$180.00",
+                  "insurance_portion": "$122.40",
+                  "patient_portion": "$30.60",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,280.00",
               "procedures": [
                 {
                   "phase": "1",
@@ -2611,9 +3166,8 @@
                   "description": "Endodontic therapy, molar tooth",
                   "anatomic_area": "19",
                   "fee": "$1,100.00",
-                  "insurance_portion": "$708.00",
-                  "insurance_adjustment": "$165.00",
-                  "patient_portion": "$227.00",
+                  "insurance_portion": "$748.00",
+                  "patient_portion": "$187.00",
                   "findings": [
                     {
                       "description": "Periapical radiolucency"
@@ -2628,31 +3182,12 @@
                 },
                 {
                   "phase": "1",
-                  "code": "D1110",
-                  "description": "Prophylaxis, adult",
-                  "anatomic_area": "Full mouth",
-                  "fee": "$80.00",
-                  "insurance_portion": "$72.00",
-                  "insurance_adjustment": "$8.00",
-                  "patient_portion": "$0.00",
-                  "findings": [],
-                  "diagnoses": []
-                }
-              ]
-            },
-            {
-              "visit_name": "Visit 2",
-              "visit_fee": "$1,250.00",
-              "procedures": [
-                {
-                  "phase": "1",
-                  "code": "D2740",
-                  "description": "Crown, porcelain/ceramic",
-                  "anatomic_area": "19",
-                  "fee": "$1,250.00",
-                  "insurance_portion": "$850.00",
-                  "insurance_adjustment": "$187.50",
-                  "patient_portion": "$212.50",
+                  "code": "D2391",
+                  "description": "Resin-based composite, one surface, posterior",
+                  "anatomic_area": "30 · Occlusal",
+                  "fee": "$180.00",
+                  "insurance_portion": "$122.40",
+                  "patient_portion": "$30.60",
                   "findings": [
                     {
                       "description": "Deep caries"
@@ -2666,8 +3201,59 @@
                   ]
                 }
               ]
+            },
+            {
+              "visit_name": "Visit 3",
+              "visit_fee": "$1,750.00",
+              "procedures": [
+                {
+                  "phase": "2",
+                  "code": "D2740",
+                  "description": "Crown, porcelain/ceramic",
+                  "anatomic_area": "19",
+                  "fee": "$1,250.00",
+                  "insurance_portion": "$850.00",
+                  "patient_portion": "$212.50",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D9944",
+                  "description": "Occlusal guard, hard appliance, full arch",
+                  "anatomic_area": "Maxillary arch",
+                  "fee": "$500.00",
+                  "insurance_portion": "$212.50",
+                  "patient_portion": "$212.50",
+                  "findings": [
+                    {
+                      "description": "Occlusal wear"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K03.0",
+                      "description": "Excessive attrition of teeth"
+                    }
+                  ]
+                }
+              ]
             }
           ],
+          "case_total": "$3,580.00",
+          "total_insurance_portion": "$2,295.50",
+          "deductible_applied": "$50.00",
+          "total_insurance_adjustments": "$530.50",
+          "total_patient_portion": "$754.00",
           "patient_signer_name": "Maria Smith",
           "patient_signer_label": "Legal guardian",
           "patient_signature_text": "Maria Smith",
@@ -2695,9 +3281,6 @@
           "patient_gender": "Male",
           "provider_full_name": "Elena Martinez, DDS",
           "provider_license": "DDS-123456",
-          "case_name": "Restorative plan",
-          "consent_date": "November 25, 2026 · 10:30 AM",
-          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "plan_type": "Definitive / Rehabilitation",
           "benefits": [
             {
@@ -2769,17 +3352,72 @@
               "text": "Worsening treatment conditions."
             }
           ],
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "case_name": "Restorative plan",
+          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "insurance_name": "Delta Dental PPO",
           "has_insurance_estimates": true,
-          "case_total": "$2,430.00",
-          "total_insurance_portion": "$1,630.00",
-          "total_insurance_adjustments": "$360.50",
-          "total_patient_portion": "$439.50",
-          "deductible_applied": "$50.00",
           "visits": [
             {
               "visit_name": "Visit 1",
-              "visit_fee": "$1,180.00",
+              "visit_fee": "$550.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D0210",
+                  "description": "Intraoral, comprehensive series of radiographic images",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$130.00",
+                  "insurance_portion": "$117.00",
+                  "patient_portion": "$0.00",
+                  "findings": [],
+                  "diagnoses": []
+                },
+                {
+                  "phase": "1",
+                  "code": "D4341",
+                  "description": "Periodontal scaling and root planing, four or more teeth per quadrant",
+                  "anatomic_area": "Upper right quadrant",
+                  "fee": "$240.00",
+                  "insurance_portion": "$123.20",
+                  "patient_portion": "$80.80",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D4342",
+                  "description": "Periodontal scaling and root planing, one to three teeth per quadrant",
+                  "anatomic_area": "18, 19",
+                  "fee": "$180.00",
+                  "insurance_portion": "$122.40",
+                  "patient_portion": "$30.60",
+                  "findings": [
+                    {
+                      "description": "Periodontal pockets"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K05.312",
+                      "description": "Chronic periodontitis, localized, moderate"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,280.00",
               "procedures": [
                 {
                   "phase": "1",
@@ -2787,9 +3425,8 @@
                   "description": "Endodontic therapy, molar tooth",
                   "anatomic_area": "19",
                   "fee": "$1,100.00",
-                  "insurance_portion": "$708.00",
-                  "insurance_adjustment": "$165.00",
-                  "patient_portion": "$227.00",
+                  "insurance_portion": "$748.00",
+                  "patient_portion": "$187.00",
                   "findings": [
                     {
                       "description": "Periapical radiolucency"
@@ -2804,31 +3441,12 @@
                 },
                 {
                   "phase": "1",
-                  "code": "D1110",
-                  "description": "Prophylaxis, adult",
-                  "anatomic_area": "Full mouth",
-                  "fee": "$80.00",
-                  "insurance_portion": "$72.00",
-                  "insurance_adjustment": "$8.00",
-                  "patient_portion": "$0.00",
-                  "findings": [],
-                  "diagnoses": []
-                }
-              ]
-            },
-            {
-              "visit_name": "Visit 2",
-              "visit_fee": "$1,250.00",
-              "procedures": [
-                {
-                  "phase": "1",
-                  "code": "D2740",
-                  "description": "Crown, porcelain/ceramic",
-                  "anatomic_area": "19",
-                  "fee": "$1,250.00",
-                  "insurance_portion": "$850.00",
-                  "insurance_adjustment": "$187.50",
-                  "patient_portion": "$212.50",
+                  "code": "D2391",
+                  "description": "Resin-based composite, one surface, posterior",
+                  "anatomic_area": "30 · Occlusal",
+                  "fee": "$180.00",
+                  "insurance_portion": "$122.40",
+                  "patient_portion": "$30.60",
                   "findings": [
                     {
                       "description": "Deep caries"
@@ -2842,8 +3460,59 @@
                   ]
                 }
               ]
+            },
+            {
+              "visit_name": "Visit 3",
+              "visit_fee": "$1,750.00",
+              "procedures": [
+                {
+                  "phase": "2",
+                  "code": "D2740",
+                  "description": "Crown, porcelain/ceramic",
+                  "anatomic_area": "19",
+                  "fee": "$1,250.00",
+                  "insurance_portion": "$850.00",
+                  "patient_portion": "$212.50",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D9944",
+                  "description": "Occlusal guard, hard appliance, full arch",
+                  "anatomic_area": "Maxillary arch",
+                  "fee": "$500.00",
+                  "insurance_portion": "$212.50",
+                  "patient_portion": "$212.50",
+                  "findings": [
+                    {
+                      "description": "Occlusal wear"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K03.0",
+                      "description": "Excessive attrition of teeth"
+                    }
+                  ]
+                }
+              ]
             }
           ],
+          "case_total": "$3,580.00",
+          "total_insurance_portion": "$2,295.50",
+          "deductible_applied": "$50.00",
+          "total_insurance_adjustments": "$530.50",
+          "total_patient_portion": "$754.00",
           "patient_signer_name": "",
           "patient_signer_label": "",
           "patient_signature_text": "",
@@ -2858,6 +3527,10 @@
       }
     ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4335: “Patient affirmations” is now “Patient acknowledgment”; the sample case has one procedure of each kind of area (Tooth/area)"
+      },
       {
         "date": "2026-12-30",
         "what": "As in CON-4335: Plan details with Consent date (consent_date, replaces plan_date), Case name and Insurance; Insurance and Patient by procedure when has_insurance_estimates is true, and the visit subtotal; Estimate and Notes sections; Plan conditions grouped under one title. Signatures: patient_signer_name with patient_signer_label (replaces patient_signer_relationship), and the typed name with its font (patient_signature_text, patient_signature_font, provider_signature_text, provider_signature_font); provider_name → provider_full_name. Removed: plan_type_description and has_benefits, has_risks, has_alternatives, has_indications, has_consequences. The list of signature fonts is pending"
@@ -2920,25 +3593,29 @@
       "patient_birth_date",
       "patient_number",
       "patient_gender",
-      "plan_date",
+      "consent_date",
       "case_name",
       "plan_type",
       "provider_full_name",
       "provider_license",
-      "plan_type_description",
+      "insurance_name",
+      "has_insurance_estimates",
       "case_total",
-      "has_benefits",
-      "has_risks",
-      "has_alternatives",
-      "has_indications",
-      "has_consequences",
+      "total_insurance_portion",
+      "deductible_applied",
+      "total_insurance_adjustments",
+      "total_patient_portion",
+      "notes",
       "patient_signed_date",
-      "provider_name",
       "patient_signature_image",
       "patient_signer_name",
-      "patient_signer_relationship",
+      "patient_signature_font",
+      "patient_signature_text",
+      "patient_signer_label",
       "provider_signed_date",
-      "provider_signature_image"
+      "provider_signature_image",
+      "provider_signature_font",
+      "provider_signature_text"
     ],
     "lists": {
       "visits": [
@@ -2950,7 +3627,9 @@
         "description",
         "anatomic_area",
         "phase",
-        "fee"
+        "fee",
+        "insurance_portion",
+        "patient_portion"
       ],
       "visits.procedures.findings": [
         "description"
@@ -2987,18 +3666,9 @@
       "patient_birth_date": "January 28, 1999",
       "patient_number": "12345432",
       "patient_gender": "Male",
-      "provider_name": "Elena Martinez",
       "provider_full_name": "Elena Martinez, DDS",
       "provider_license": "DDS-123456",
-      "case_name": "Extraction and implant",
-      "plan_date": "November 20, 2026",
-      "has_benefits": true,
-      "has_risks": true,
-      "has_alternatives": true,
-      "has_indications": true,
-      "has_consequences": true,
       "plan_type": "Definitive / Rehabilitation",
-      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
       "benefits": [
         {
           "text": "Assessment of condition and risks."
@@ -3069,7 +3739,11 @@
           "text": "Worsening treatment conditions."
         }
       ],
-      "case_total": "$2,350.00",
+      "consent_date": "November 25, 2026 · 10:30 AM",
+      "case_name": "Extraction and implant",
+      "notes": "Patient prefers to keep tooth 19 and chose the restorative plan.",
+      "insurance_name": "Delta Dental PPO",
+      "has_insurance_estimates": true,
       "visits": [
         {
           "visit_name": "Visit 1",
@@ -3081,6 +3755,8 @@
               "description": "Extraction, erupted tooth",
               "anatomic_area": "19",
               "fee": "$250.00",
+              "insurance_portion": "$81.25",
+              "patient_portion": "$131.25",
               "findings": [
                 {
                   "description": "Periapical radiolucency"
@@ -3099,20 +3775,474 @@
               "description": "Implant body, endosteal",
               "anatomic_area": "19",
               "fee": "$2,100.00",
+              "insurance_portion": "$892.50",
+              "patient_portion": "$892.50",
               "findings": [],
               "diagnoses": []
             }
           ]
         }
       ],
-      "patient_signer_name": "Maria Smith",
-      "patient_signer_relationship": "Mother",
+      "case_total": "$2,350.00",
+      "total_insurance_portion": "$973.75",
+      "deductible_applied": "$50.00",
+      "total_insurance_adjustments": "$352.50",
+      "total_patient_portion": "$1,023.75",
+      "patient_signer_name": "John Smith",
+      "patient_signer_label": "Patient",
+      "patient_signature_text": "John Smith",
+      "patient_signature_font": "Georgia",
+      "provider_signature_text": "Elena Martinez",
+      "provider_signature_font": "Georgia",
       "patient_signed_date": "November 25, 2026 · 10:38 AM",
       "patient_signature_image": "",
       "provider_signed_date": "November 25, 2026 · 10:42 AM",
       "provider_signature_image": ""
     },
+    "other_samples": [
+      {
+        "name": "No insurance",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "plan_type": "Definitive / Rehabilitation",
+          "benefits": [
+            {
+              "text": "Assessment of condition and risks."
+            },
+            {
+              "text": "Aim to improve treatment predictability and long-term stability."
+            },
+            {
+              "text": "Align care with patient goals, timeline, and budget."
+            },
+            {
+              "text": "Management of disease burden."
+            },
+            {
+              "text": "Dental risk reduction."
+            }
+          ],
+          "risks": [
+            {
+              "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+            },
+            {
+              "text": "Treatment plan may need modification based on response to therapy or new information."
+            },
+            {
+              "text": "Staged treatment requires multiple visits and time commitment."
+            },
+            {
+              "text": "No guarantee of outcomes; may require retreatment or different approach."
+            },
+            {
+              "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+            }
+          ],
+          "alternatives": [
+            {
+              "text": "Palliative care / temporization only."
+            },
+            {
+              "text": "Different sequencing or phased approach."
+            },
+            {
+              "text": "Referral to specialist."
+            },
+            {
+              "text": "No treatment."
+            },
+            {
+              "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+            }
+          ],
+          "indications": [
+            {
+              "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+            },
+            {
+              "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+            }
+          ],
+          "consequences": [
+            {
+              "text": "Irreversible progression of disease."
+            },
+            {
+              "text": "Loss of currently available treatment options."
+            },
+            {
+              "text": "Worsening treatment conditions."
+            }
+          ],
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "case_name": "Extraction and implant",
+          "notes": "Patient prefers to keep tooth 19 and chose the restorative plan.",
+          "insurance_name": "",
+          "has_insurance_estimates": false,
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_fee": "$2,350.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D7140",
+                  "description": "Extraction, erupted tooth",
+                  "anatomic_area": "19",
+                  "fee": "$250.00",
+                  "findings": [
+                    {
+                      "description": "Periapical radiolucency"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K04.5",
+                      "description": "Chronic apical periodontitis"
+                    }
+                  ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D6010",
+                  "description": "Implant body, endosteal",
+                  "anatomic_area": "19",
+                  "fee": "$2,100.00",
+                  "findings": [],
+                  "diagnoses": []
+                }
+              ]
+            }
+          ],
+          "case_total": "$2,350.00",
+          "total_insurance_portion": "",
+          "deductible_applied": "",
+          "total_insurance_adjustments": "",
+          "total_patient_portion": "",
+          "patient_signer_name": "John Smith",
+          "patient_signer_label": "Patient",
+          "patient_signature_text": "John Smith",
+          "patient_signature_font": "Georgia",
+          "provider_signature_text": "Elena Martinez",
+          "provider_signature_font": "Georgia",
+          "patient_signed_date": "November 25, 2026 · 10:38 AM",
+          "patient_signature_image": "",
+          "provider_signed_date": "November 25, 2026 · 10:42 AM",
+          "provider_signature_image": ""
+        }
+      },
+      {
+        "name": "Legal guardian",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "plan_type": "Definitive / Rehabilitation",
+          "benefits": [
+            {
+              "text": "Assessment of condition and risks."
+            },
+            {
+              "text": "Aim to improve treatment predictability and long-term stability."
+            },
+            {
+              "text": "Align care with patient goals, timeline, and budget."
+            },
+            {
+              "text": "Management of disease burden."
+            },
+            {
+              "text": "Dental risk reduction."
+            }
+          ],
+          "risks": [
+            {
+              "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+            },
+            {
+              "text": "Treatment plan may need modification based on response to therapy or new information."
+            },
+            {
+              "text": "Staged treatment requires multiple visits and time commitment."
+            },
+            {
+              "text": "No guarantee of outcomes; may require retreatment or different approach."
+            },
+            {
+              "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+            }
+          ],
+          "alternatives": [
+            {
+              "text": "Palliative care / temporization only."
+            },
+            {
+              "text": "Different sequencing or phased approach."
+            },
+            {
+              "text": "Referral to specialist."
+            },
+            {
+              "text": "No treatment."
+            },
+            {
+              "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+            }
+          ],
+          "indications": [
+            {
+              "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+            },
+            {
+              "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+            }
+          ],
+          "consequences": [
+            {
+              "text": "Irreversible progression of disease."
+            },
+            {
+              "text": "Loss of currently available treatment options."
+            },
+            {
+              "text": "Worsening treatment conditions."
+            }
+          ],
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "case_name": "Extraction and implant",
+          "notes": "Patient prefers to keep tooth 19 and chose the restorative plan.",
+          "insurance_name": "Delta Dental PPO",
+          "has_insurance_estimates": true,
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_fee": "$2,350.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D7140",
+                  "description": "Extraction, erupted tooth",
+                  "anatomic_area": "19",
+                  "fee": "$250.00",
+                  "insurance_portion": "$81.25",
+                  "patient_portion": "$131.25",
+                  "findings": [
+                    {
+                      "description": "Periapical radiolucency"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K04.5",
+                      "description": "Chronic apical periodontitis"
+                    }
+                  ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D6010",
+                  "description": "Implant body, endosteal",
+                  "anatomic_area": "19",
+                  "fee": "$2,100.00",
+                  "insurance_portion": "$892.50",
+                  "patient_portion": "$892.50",
+                  "findings": [],
+                  "diagnoses": []
+                }
+              ]
+            }
+          ],
+          "case_total": "$2,350.00",
+          "total_insurance_portion": "$973.75",
+          "deductible_applied": "$50.00",
+          "total_insurance_adjustments": "$352.50",
+          "total_patient_portion": "$1,023.75",
+          "patient_signer_name": "Maria Smith",
+          "patient_signer_label": "Legal guardian",
+          "patient_signature_text": "Maria Smith",
+          "patient_signature_font": "Georgia",
+          "provider_signature_text": "Elena Martinez",
+          "provider_signature_font": "Georgia",
+          "patient_signed_date": "November 25, 2026 · 10:38 AM",
+          "patient_signature_image": "",
+          "provider_signed_date": "November 25, 2026 · 10:42 AM",
+          "provider_signature_image": ""
+        }
+      },
+      {
+        "name": "Not signed",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "plan_type": "Definitive / Rehabilitation",
+          "benefits": [
+            {
+              "text": "Assessment of condition and risks."
+            },
+            {
+              "text": "Aim to improve treatment predictability and long-term stability."
+            },
+            {
+              "text": "Align care with patient goals, timeline, and budget."
+            },
+            {
+              "text": "Management of disease burden."
+            },
+            {
+              "text": "Dental risk reduction."
+            }
+          ],
+          "risks": [
+            {
+              "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+            },
+            {
+              "text": "Treatment plan may need modification based on response to therapy or new information."
+            },
+            {
+              "text": "Staged treatment requires multiple visits and time commitment."
+            },
+            {
+              "text": "No guarantee of outcomes; may require retreatment or different approach."
+            },
+            {
+              "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+            }
+          ],
+          "alternatives": [
+            {
+              "text": "Palliative care / temporization only."
+            },
+            {
+              "text": "Different sequencing or phased approach."
+            },
+            {
+              "text": "Referral to specialist."
+            },
+            {
+              "text": "No treatment."
+            },
+            {
+              "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+            }
+          ],
+          "indications": [
+            {
+              "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+            },
+            {
+              "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+            }
+          ],
+          "consequences": [
+            {
+              "text": "Irreversible progression of disease."
+            },
+            {
+              "text": "Loss of currently available treatment options."
+            },
+            {
+              "text": "Worsening treatment conditions."
+            }
+          ],
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "case_name": "Extraction and implant",
+          "notes": "Patient prefers to keep tooth 19 and chose the restorative plan.",
+          "insurance_name": "Delta Dental PPO",
+          "has_insurance_estimates": true,
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_fee": "$2,350.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D7140",
+                  "description": "Extraction, erupted tooth",
+                  "anatomic_area": "19",
+                  "fee": "$250.00",
+                  "insurance_portion": "$81.25",
+                  "patient_portion": "$131.25",
+                  "findings": [
+                    {
+                      "description": "Periapical radiolucency"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K04.5",
+                      "description": "Chronic apical periodontitis"
+                    }
+                  ]
+                },
+                {
+                  "phase": "2",
+                  "code": "D6010",
+                  "description": "Implant body, endosteal",
+                  "anatomic_area": "19",
+                  "fee": "$2,100.00",
+                  "insurance_portion": "$892.50",
+                  "patient_portion": "$892.50",
+                  "findings": [],
+                  "diagnoses": []
+                }
+              ]
+            }
+          ],
+          "case_total": "$2,350.00",
+          "total_insurance_portion": "$973.75",
+          "deductible_applied": "$50.00",
+          "total_insurance_adjustments": "$352.50",
+          "total_patient_portion": "$1,023.75",
+          "patient_signer_name": "",
+          "patient_signer_label": "",
+          "patient_signature_text": "",
+          "patient_signature_font": "",
+          "provider_signature_text": "",
+          "provider_signature_font": "",
+          "patient_signed_date": "",
+          "patient_signature_image": "",
+          "provider_signed_date": "",
+          "provider_signature_image": ""
+        }
+      }
+    ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4336: title “Dental Treatment Plan Refusal”; same structure, variables and signatures as the acceptance (Refusal date is consent_date); third box “I have read this document and had my questions answered.”; the HIPAA sentence is gone. Removed: plan_date, plan_type_description, patient_signer_relationship and has_benefits, has_risks, has_alternatives, has_indications, has_consequences"
+      },
       {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
