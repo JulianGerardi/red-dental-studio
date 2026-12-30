@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
-### PDFs: Informed refusal rehecho, Tooth/area con una sola regla y ajustes de Abril (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335) ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### PDFs: Informed refusal rehecho, Tooth/area con una sola regla y ajustes de Abril (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335) ([#426](https://github.com/JulianGerardi/red-dental-studio/pull/426))
 - **Informed refusal** pasa a llamarse "Dental Treatment Plan Refusal" y tiene la misma estructura, variables y firmas que la aceptación: Plan details con
   *Refusal date* (`consent_date`), tabla por visita con subtotal, Estimate, Notes y Plan discussion. De las condiciones queda sólo *Purpose, scope, and shared understanding*.
 - **Variables que salen del refusal:** `plan_date`, `plan_type_description`, `provider_name`, `patient_signer_relationship` y las cinco `has_benefits`…`has_consequences`.
