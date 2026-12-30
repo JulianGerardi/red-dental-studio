@@ -1320,18 +1320,17 @@
       "patient_birth_date",
       "patient_number",
       "patient_gender",
-      "created_date",
+      "issued_date",
       "provider_full_name",
       "provider_npi",
       "provider_license",
+      "urgency_text",
       "contact_name",
-      "contact_type",
       "contact_specialty",
       "contact_phone",
       "contact_email",
       "contact_address",
       "referral_note",
-      "urgency_text",
       "has_documents"
     ],
     "lists": {
@@ -1372,10 +1371,9 @@
       "provider_full_name": "Elena Martinez, DDS",
       "provider_license": "DDS-123456",
       "provider_npi": "1098765432",
-      "urgency_text": "This referral is urgent (ASAP). It is mandatory to continue treatment.",
-      "created_date": "November 25, 2026",
+      "urgency_text": "This referral is urgent (ASAP) and mandatory to continue treatment.",
+      "issued_date": "November 25, 2026",
       "contact_name": "Dr. Mark Bennett",
-      "contact_type": "Dentist",
       "contact_specialty": "Endodontics",
       "contact_phone": "+1 646 5550110",
       "contact_email": "mbennett@rootcare.com",
@@ -1421,7 +1419,78 @@
         }
       ]
     },
+    "other_samples": [
+      {
+        "name": "Not urgent, no specialty",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "provider_npi": "1098765432",
+          "urgency_text": "",
+          "issued_date": "November 25, 2026",
+          "contact_name": "Hudson Dental Imaging",
+          "contact_specialty": "",
+          "contact_phone": "+1 646 5550110",
+          "contact_email": "frontdesk@hudsondentalimaging.com",
+          "contact_address": "120 W 57th St, 8, New York, 10019, NY, US",
+          "procedures": [
+            {
+              "code": "D3330",
+              "description": "Endodontic therapy, molar tooth",
+              "anatomic_area": "19",
+              "findings": [
+                {
+                  "description": "Periapical radiolucency"
+                }
+              ],
+              "diagnoses": [
+                {
+                  "code": "K04.5",
+                  "description": "Chronic apical periodontitis"
+                }
+              ]
+            }
+          ],
+          "referral_note": "Periapical radiolucency on #19. Please evaluate for root canal treatment before we place the crown.",
+          "has_documents": true,
+          "attachments": [
+            {
+              "annex_label": "A",
+              "name": "Periapical_19.jpg",
+              "file_type": "Image",
+              "file_size": "185 KB",
+              "has_file": true,
+              "is_image": true,
+              "file_url": "https://juliangerardi.github.io/red-dental-studio/pdfs/sample-periapical.jpg"
+            },
+            {
+              "annex_label": "B",
+              "name": "Radiographic report.pdf",
+              "file_type": "PDF",
+              "file_size": "412 KB",
+              "has_file": true,
+              "is_image": false,
+              "file_url": ""
+            }
+          ]
+        }
+      }
+    ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples"
+      },
       {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
@@ -1545,8 +1614,6 @@
       "provider_license": "DDS-123456",
       "case_name": "Restorative plan",
       "plan_date": "November 20, 2026",
-      "insurance_name": "Delta Dental PPO",
-      "has_insurance_estimates": true,
       "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
       "plan_type": "Definitive / Rehabilitation",
       "benefits": [
@@ -1619,6 +1686,13 @@
           "text": "Worsening treatment conditions."
         }
       ],
+      "insurance_name": "Delta Dental PPO",
+      "has_insurance_estimates": true,
+      "case_total": "$2,430.00",
+      "total_insurance_portion": "$1,630.00",
+      "total_insurance_adjustments": "$360.50",
+      "total_patient_portion": "$439.50",
+      "deductible_applied": "$50.00",
       "visits": [
         {
           "visit_name": "Visit 1",
@@ -1686,12 +1760,7 @@
             }
           ]
         }
-      ],
-      "case_total": "$2,430.00",
-      "total_insurance_portion": "$1,630.00",
-      "total_insurance_adjustments": "$360.50",
-      "total_patient_portion": "$439.50",
-      "deductible_applied": "$50.00"
+      ]
     },
     "other_samples": [
       {
@@ -1711,8 +1780,6 @@
           "provider_license": "DDS-123456",
           "case_name": "Restorative plan",
           "plan_date": "November 20, 2026",
-          "insurance_name": "",
-          "has_insurance_estimates": false,
           "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
           "plan_type": "Definitive / Rehabilitation",
           "benefits": [
@@ -1785,6 +1852,13 @@
               "text": "Worsening treatment conditions."
             }
           ],
+          "insurance_name": "",
+          "has_insurance_estimates": false,
+          "case_total": "$2,430.00",
+          "total_insurance_portion": "",
+          "total_insurance_adjustments": "",
+          "total_patient_portion": "",
+          "deductible_applied": "",
           "visits": [
             {
               "visit_name": "Visit 1",
@@ -1843,12 +1917,7 @@
                 }
               ]
             }
-          ],
-          "case_total": "$2,430.00",
-          "total_insurance_portion": "",
-          "total_insurance_adjustments": "",
-          "total_patient_portion": "",
-          "deductible_applied": ""
+          ]
         }
       }
     ],
@@ -2020,29 +2089,29 @@
       "patient_birth_date",
       "patient_number",
       "patient_gender",
-      "plan_date",
+      "consent_date",
       "case_name",
       "plan_type",
       "provider_full_name",
       "provider_license",
-      "plan_type_description",
+      "insurance_name",
+      "has_insurance_estimates",
       "case_total",
       "total_insurance_portion",
       "deductible_applied",
       "total_insurance_adjustments",
       "total_patient_portion",
-      "has_benefits",
-      "has_risks",
-      "has_alternatives",
-      "has_indications",
-      "has_consequences",
+      "notes",
       "patient_signed_date",
-      "provider_name",
       "patient_signature_image",
       "patient_signer_name",
-      "patient_signer_relationship",
+      "patient_signature_font",
+      "patient_signature_text",
+      "patient_signer_label",
       "provider_signed_date",
-      "provider_signature_image"
+      "provider_signature_image",
+      "provider_signature_font",
+      "provider_signature_text"
     ],
     "lists": {
       "visits": [
@@ -2054,7 +2123,9 @@
         "description",
         "anatomic_area",
         "phase",
-        "fee"
+        "fee",
+        "insurance_portion",
+        "patient_portion"
       ],
       "visits.procedures.findings": [
         "description"
@@ -2091,18 +2162,12 @@
       "patient_birth_date": "January 28, 1999",
       "patient_number": "12345432",
       "patient_gender": "Male",
-      "provider_name": "Elena Martinez",
       "provider_full_name": "Elena Martinez, DDS",
       "provider_license": "DDS-123456",
       "case_name": "Restorative plan",
-      "plan_date": "November 20, 2026",
-      "has_benefits": true,
-      "has_risks": true,
-      "has_alternatives": true,
-      "has_indications": true,
-      "has_consequences": true,
+      "consent_date": "November 25, 2026 · 10:30 AM",
+      "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
       "plan_type": "Definitive / Rehabilitation",
-      "plan_type_description": "Definitive restorative/rehabilitative care after disease is controlled; may include elective care.",
       "benefits": [
         {
           "text": "Assessment of condition and risks."
@@ -2173,6 +2238,13 @@
           "text": "Worsening treatment conditions."
         }
       ],
+      "insurance_name": "Delta Dental PPO",
+      "has_insurance_estimates": true,
+      "case_total": "$2,430.00",
+      "total_insurance_portion": "$1,630.00",
+      "total_insurance_adjustments": "$360.50",
+      "total_patient_portion": "$439.50",
+      "deductible_applied": "$50.00",
       "visits": [
         {
           "visit_name": "Visit 1",
@@ -2241,19 +2313,543 @@
           ]
         }
       ],
-      "case_total": "$2,430.00",
-      "total_insurance_portion": "$1,630.00",
-      "total_insurance_adjustments": "$360.50",
-      "total_patient_portion": "$439.50",
-      "deductible_applied": "$50.00",
-      "patient_signer_name": "",
-      "patient_signer_relationship": "",
+      "patient_signer_name": "John Smith",
+      "patient_signer_label": "Patient",
+      "patient_signature_text": "John Smith",
+      "patient_signature_font": "Georgia",
+      "provider_signature_text": "Elena Martinez",
+      "provider_signature_font": "Georgia",
       "patient_signed_date": "November 25, 2026 · 10:38 AM",
       "patient_signature_image": "",
       "provider_signed_date": "November 25, 2026 · 10:42 AM",
       "provider_signature_image": ""
     },
+    "other_samples": [
+      {
+        "name": "No insurance",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "case_name": "Restorative plan",
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
+          "plan_type": "Definitive / Rehabilitation",
+          "benefits": [
+            {
+              "text": "Assessment of condition and risks."
+            },
+            {
+              "text": "Aim to improve treatment predictability and long-term stability."
+            },
+            {
+              "text": "Align care with patient goals, timeline, and budget."
+            },
+            {
+              "text": "Management of disease burden."
+            },
+            {
+              "text": "Dental risk reduction."
+            }
+          ],
+          "risks": [
+            {
+              "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+            },
+            {
+              "text": "Treatment plan may need modification based on response to therapy or new information."
+            },
+            {
+              "text": "Staged treatment requires multiple visits and time commitment."
+            },
+            {
+              "text": "No guarantee of outcomes; may require retreatment or different approach."
+            },
+            {
+              "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+            }
+          ],
+          "alternatives": [
+            {
+              "text": "Palliative care / temporization only."
+            },
+            {
+              "text": "Different sequencing or phased approach."
+            },
+            {
+              "text": "Referral to specialist."
+            },
+            {
+              "text": "No treatment."
+            },
+            {
+              "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+            }
+          ],
+          "indications": [
+            {
+              "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+            },
+            {
+              "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+            }
+          ],
+          "consequences": [
+            {
+              "text": "Irreversible progression of disease."
+            },
+            {
+              "text": "Loss of currently available treatment options."
+            },
+            {
+              "text": "Worsening treatment conditions."
+            }
+          ],
+          "insurance_name": "",
+          "has_insurance_estimates": false,
+          "case_total": "$2,430.00",
+          "total_insurance_portion": "",
+          "total_insurance_adjustments": "",
+          "total_patient_portion": "",
+          "deductible_applied": "",
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_fee": "$1,180.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D3330",
+                  "description": "Endodontic therapy, molar tooth",
+                  "anatomic_area": "19",
+                  "fee": "$1,100.00",
+                  "findings": [
+                    {
+                      "description": "Periapical radiolucency"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K04.5",
+                      "description": "Chronic apical periodontitis"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D1110",
+                  "description": "Prophylaxis, adult",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$80.00",
+                  "findings": [],
+                  "diagnoses": []
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,250.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D2740",
+                  "description": "Crown, porcelain/ceramic",
+                  "anatomic_area": "19",
+                  "fee": "$1,250.00",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "patient_signer_name": "John Smith",
+          "patient_signer_label": "Patient",
+          "patient_signature_text": "John Smith",
+          "patient_signature_font": "Georgia",
+          "provider_signature_text": "Elena Martinez",
+          "provider_signature_font": "Georgia",
+          "patient_signed_date": "November 25, 2026 · 10:38 AM",
+          "patient_signature_image": "",
+          "provider_signed_date": "November 25, 2026 · 10:42 AM",
+          "provider_signature_image": ""
+        }
+      },
+      {
+        "name": "Legal guardian",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "case_name": "Restorative plan",
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
+          "plan_type": "Definitive / Rehabilitation",
+          "benefits": [
+            {
+              "text": "Assessment of condition and risks."
+            },
+            {
+              "text": "Aim to improve treatment predictability and long-term stability."
+            },
+            {
+              "text": "Align care with patient goals, timeline, and budget."
+            },
+            {
+              "text": "Management of disease burden."
+            },
+            {
+              "text": "Dental risk reduction."
+            }
+          ],
+          "risks": [
+            {
+              "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+            },
+            {
+              "text": "Treatment plan may need modification based on response to therapy or new information."
+            },
+            {
+              "text": "Staged treatment requires multiple visits and time commitment."
+            },
+            {
+              "text": "No guarantee of outcomes; may require retreatment or different approach."
+            },
+            {
+              "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+            }
+          ],
+          "alternatives": [
+            {
+              "text": "Palliative care / temporization only."
+            },
+            {
+              "text": "Different sequencing or phased approach."
+            },
+            {
+              "text": "Referral to specialist."
+            },
+            {
+              "text": "No treatment."
+            },
+            {
+              "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+            }
+          ],
+          "indications": [
+            {
+              "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+            },
+            {
+              "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+            }
+          ],
+          "consequences": [
+            {
+              "text": "Irreversible progression of disease."
+            },
+            {
+              "text": "Loss of currently available treatment options."
+            },
+            {
+              "text": "Worsening treatment conditions."
+            }
+          ],
+          "insurance_name": "Delta Dental PPO",
+          "has_insurance_estimates": true,
+          "case_total": "$2,430.00",
+          "total_insurance_portion": "$1,630.00",
+          "total_insurance_adjustments": "$360.50",
+          "total_patient_portion": "$439.50",
+          "deductible_applied": "$50.00",
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_fee": "$1,180.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D3330",
+                  "description": "Endodontic therapy, molar tooth",
+                  "anatomic_area": "19",
+                  "fee": "$1,100.00",
+                  "insurance_portion": "$708.00",
+                  "insurance_adjustment": "$165.00",
+                  "patient_portion": "$227.00",
+                  "findings": [
+                    {
+                      "description": "Periapical radiolucency"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K04.5",
+                      "description": "Chronic apical periodontitis"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D1110",
+                  "description": "Prophylaxis, adult",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$80.00",
+                  "insurance_portion": "$72.00",
+                  "insurance_adjustment": "$8.00",
+                  "patient_portion": "$0.00",
+                  "findings": [],
+                  "diagnoses": []
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,250.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D2740",
+                  "description": "Crown, porcelain/ceramic",
+                  "anatomic_area": "19",
+                  "fee": "$1,250.00",
+                  "insurance_portion": "$850.00",
+                  "insurance_adjustment": "$187.50",
+                  "patient_portion": "$212.50",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "patient_signer_name": "Maria Smith",
+          "patient_signer_label": "Legal guardian",
+          "patient_signature_text": "Maria Smith",
+          "patient_signature_font": "Georgia",
+          "provider_signature_text": "Elena Martinez",
+          "provider_signature_font": "Georgia",
+          "patient_signed_date": "November 25, 2026 · 10:38 AM",
+          "patient_signature_image": "",
+          "provider_signed_date": "November 25, 2026 · 10:42 AM",
+          "provider_signature_image": ""
+        }
+      },
+      {
+        "name": "Not signed",
+        "sample_data": {
+          "account_logo": "",
+          "account_initials": "RD",
+          "location_npi": "1234567890",
+          "location_name": "Red Dental Studio",
+          "location_address": "120 W 57th St, Suite 8, New York, NY 10019",
+          "location_phone": "(212) 555-0187",
+          "patient_name": "John Smith",
+          "patient_birth_date": "January 28, 1999",
+          "patient_number": "12345432",
+          "patient_gender": "Male",
+          "provider_full_name": "Elena Martinez, DDS",
+          "provider_license": "DDS-123456",
+          "case_name": "Restorative plan",
+          "consent_date": "November 25, 2026 · 10:30 AM",
+          "notes": "Patient prefers morning appointments. Start with tooth 19 before the crown.",
+          "plan_type": "Definitive / Rehabilitation",
+          "benefits": [
+            {
+              "text": "Assessment of condition and risks."
+            },
+            {
+              "text": "Aim to improve treatment predictability and long-term stability."
+            },
+            {
+              "text": "Align care with patient goals, timeline, and budget."
+            },
+            {
+              "text": "Management of disease burden."
+            },
+            {
+              "text": "Dental risk reduction."
+            }
+          ],
+          "risks": [
+            {
+              "text": "Diagnostic uncertainty; findings may change sequencing or recommendations."
+            },
+            {
+              "text": "Treatment plan may need modification based on response to therapy or new information."
+            },
+            {
+              "text": "Staged treatment requires multiple visits and time commitment."
+            },
+            {
+              "text": "No guarantee of outcomes; may require retreatment or different approach."
+            },
+            {
+              "text": "Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended."
+            }
+          ],
+          "alternatives": [
+            {
+              "text": "Palliative care / temporization only."
+            },
+            {
+              "text": "Different sequencing or phased approach."
+            },
+            {
+              "text": "Referral to specialist."
+            },
+            {
+              "text": "No treatment."
+            },
+            {
+              "text": "Different restorative options/materials (direct vs indirect; fixed vs removable)."
+            }
+          ],
+          "indications": [
+            {
+              "text": "After stabilization/disease control, definitive restorative care may be recommended to restore function and/or esthetics."
+            },
+            {
+              "text": "Need to coordinate sequencing across conditions to optimize stability and reduce the chance of rework or retreatment."
+            }
+          ],
+          "consequences": [
+            {
+              "text": "Irreversible progression of disease."
+            },
+            {
+              "text": "Loss of currently available treatment options."
+            },
+            {
+              "text": "Worsening treatment conditions."
+            }
+          ],
+          "insurance_name": "Delta Dental PPO",
+          "has_insurance_estimates": true,
+          "case_total": "$2,430.00",
+          "total_insurance_portion": "$1,630.00",
+          "total_insurance_adjustments": "$360.50",
+          "total_patient_portion": "$439.50",
+          "deductible_applied": "$50.00",
+          "visits": [
+            {
+              "visit_name": "Visit 1",
+              "visit_fee": "$1,180.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D3330",
+                  "description": "Endodontic therapy, molar tooth",
+                  "anatomic_area": "19",
+                  "fee": "$1,100.00",
+                  "insurance_portion": "$708.00",
+                  "insurance_adjustment": "$165.00",
+                  "patient_portion": "$227.00",
+                  "findings": [
+                    {
+                      "description": "Periapical radiolucency"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K04.5",
+                      "description": "Chronic apical periodontitis"
+                    }
+                  ]
+                },
+                {
+                  "phase": "1",
+                  "code": "D1110",
+                  "description": "Prophylaxis, adult",
+                  "anatomic_area": "Full mouth",
+                  "fee": "$80.00",
+                  "insurance_portion": "$72.00",
+                  "insurance_adjustment": "$8.00",
+                  "patient_portion": "$0.00",
+                  "findings": [],
+                  "diagnoses": []
+                }
+              ]
+            },
+            {
+              "visit_name": "Visit 2",
+              "visit_fee": "$1,250.00",
+              "procedures": [
+                {
+                  "phase": "1",
+                  "code": "D2740",
+                  "description": "Crown, porcelain/ceramic",
+                  "anatomic_area": "19",
+                  "fee": "$1,250.00",
+                  "insurance_portion": "$850.00",
+                  "insurance_adjustment": "$187.50",
+                  "patient_portion": "$212.50",
+                  "findings": [
+                    {
+                      "description": "Deep caries"
+                    }
+                  ],
+                  "diagnoses": [
+                    {
+                      "code": "K02.52",
+                      "description": "Dental caries penetrating into dentin"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "patient_signer_name": "",
+          "patient_signer_label": "",
+          "patient_signature_text": "",
+          "patient_signature_font": "",
+          "provider_signature_text": "",
+          "provider_signature_font": "",
+          "patient_signed_date": "",
+          "patient_signature_image": "",
+          "provider_signed_date": "",
+          "provider_signature_image": ""
+        }
+      }
+    ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "As in CON-4335: Plan details with Consent date (consent_date, replaces plan_date), Case name and Insurance; Insurance and Patient by procedure when has_insurance_estimates is true, and the visit subtotal; Estimate and Notes sections; Plan conditions grouped under one title. Signatures: patient_signer_name with patient_signer_label (replaces patient_signer_relationship), and the typed name with its font (patient_signature_text, patient_signature_font, provider_signature_text, provider_signature_font); provider_name → provider_full_name. Removed: plan_type_description and has_benefits, has_risks, has_alternatives, has_indications, has_consequences. The list of signature fonts is pending"
+      },
       {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
@@ -2461,6 +3057,7 @@
           "text": "Worsening treatment conditions."
         }
       ],
+      "case_total": "$2,350.00",
       "visits": [
         {
           "visit_name": "Visit 1",
@@ -2496,7 +3093,6 @@
           ]
         }
       ],
-      "case_total": "$2,350.00",
       "patient_signer_name": "Maria Smith",
       "patient_signer_relationship": "Mother",
       "patient_signed_date": "November 25, 2026 · 10:38 AM",
