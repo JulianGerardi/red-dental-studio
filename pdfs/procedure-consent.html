@@ -15,7 +15,7 @@ body { margin: 0; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-s
 p { margin: 0 0 4pt; }
 .membrete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16pt; padding-bottom: 11pt; border-bottom: 1.5pt solid #09090b; }
 .clinica { display: flex; flex: 1; min-width: 0; align-items: center; gap: 9pt; }
-.iniciales { display: grid; place-items: center; overflow: hidden; width: 30pt; height: 30pt; border-radius: 6pt; background: #1d56bc; color: #fff; font-weight: 700; font-size: 10.5pt; flex: none; }
+.iniciales { display: flex; align-items: center; justify-content: center; overflow: hidden; width: 30pt; height: 30pt; border-radius: 6pt; background: #1d56bc; color: #fff; font-weight: 700; font-size: 10.5pt; flex: none; }
 .datos b { display: block; font-size: 11pt; color: #09090b; }
 .datos span { display: block; font-size: 8pt; line-height: 1.45; color: #71717a; }
 .ficha { flex: none; margin: 0; max-width: 62%; text-align: right; font-size: 8pt; line-height: 1.55; color: #3f3f46; }
@@ -89,7 +89,7 @@ h2 + h3 { margin-top: 2pt; }
 /* La firma no viaja sola a otra página: va con la última sección (pdfs.md, 2026-11-28). */
 .cierre { break-inside: avoid; }
 .casillas li { display: flex; gap: 6pt; margin-bottom: 3pt; }
-.casilla { display: grid; place-items: center; flex: none; width: 9pt; height: 9pt; margin-top: 2pt; border: .75pt solid #71717a; border-radius: 2pt; }
+.casilla { display: flex; align-items: center; justify-content: center; flex: none; width: 9pt; height: 9pt; margin-top: 2pt; border: .75pt solid #71717a; border-radius: 2pt; }
 .casilla.marcada { background: #1d56bc; border-color: #1d56bc; }
 .boca { display: flex; gap: 16pt; align-items: flex-start; break-inside: avoid; }
 .dibujo { flex: none; display: flex; gap: 10pt; }
@@ -122,13 +122,21 @@ h2 + h3 { margin-top: 2pt; }
 .iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
 .logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
 .ficha .quien { display: none; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
-.dos div { margin: 0; }
-.dos .ancho { grid-column: 1 / -1; }
+.dos { display: flex; flex-wrap: wrap; gap: 3pt 24pt; }
+.dos div { box-sizing: border-box; width: calc(50% - 12pt); margin: 0; }
+.dos .ancho { width: 100%; }
 .firma .rel { display: block; }
 .lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
 .tabla .sub { margin-top: 1pt; }
 .membrete + h1 { margin-top: 20pt; }
+/* Sin ítems no se imprime el título (CON-4337), como en Referral, Proposal y Acceptance. */
+.con-lista:not(:has(li)) { display: none; }
+/* Lo que se escribe en el editor de Consents: sus títulos, más chicos que los de sección. */
+.prosa h1, .prosa h2 { margin: 8pt 0 2pt; color: #09090b; break-after: avoid; }
+.prosa h1 { font-size: 9.5pt; }
+.prosa h2 { font-size: 8.5pt; }
+.prosa > :first-child { margin-top: 0; }
+.prosa strong, .prosa b { font-weight: 600; color: #09090b; }
 </style>
 </head>
 <body>
@@ -140,36 +148,32 @@ h2 + h3 { margin-top: 2pt; }
 <h1>{{consent_title}}</h1>
 <section>
 <h2>Procedure details</h2>
-<dl class="campos dos"><!--{{#sent_date}}--><div><dt>Date:</dt> <dd>{{sent_date}}</dd></div><!--{{/sent_date}}--><!--{{#appointment}}--><div><dt>Appointment:</dt> <dd>{{appointment}}</dd></div><!--{{/appointment}}--><!--{{#procedure_name}}--><div><dt>Procedure:</dt> <dd>{{procedure_name}}</dd></div><!--{{/procedure_name}}--><div ><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
+<dl class="campos dos"><!--{{#consent_date}}--><div><dt>Consent date:</dt> <dd>{{consent_date}}</dd></div><!--{{/consent_date}}--><!--{{#appointment}}--><div><dt>Appointment:</dt> <dd>{{appointment}}</dd></div><!--{{/appointment}}--><!--{{#procedure_name}}--><div class="ancho"><dt>Procedure:</dt> <dd>{{procedure_name}}</dd></div><!--{{/procedure_name}}--><!--{{#anatomic_area}}--><div class="ancho"><dt>Tooth/area:</dt> <dd>{{anatomic_area}}</dd></div><!--{{/anatomic_area}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
 </section>
-<!--{{#diagnosis}}--><section>
+<section class="con-lista">
 <h2>Diagnosis</h2>
-<p class="texto">{{diagnosis}}</p>
-</section><!--{{/diagnosis}}-->
-<!--{{#clinical_findings}}--><section>
+<ul class="lista"><!--{{#diagnoses}}--><li>{{code}} · {{description}}</li><!--{{/diagnoses}}--></ul>
+</section>
+<section class="con-lista">
 <h2>Clinical findings</h2>
-<p class="texto">{{clinical_findings}}</p>
-</section><!--{{/clinical_findings}}-->
+<ul class="lista"><!--{{#findings}}--><li>{{description}}</li><!--{{/findings}}--></ul>
+</section>
 <!--{{#nature_of_procedure}}--><section>
 <h2>Nature of procedure</h2>
-<p class="texto">{{nature_of_procedure}}</p>
+<div class="prosa">{{{nature_of_procedure}}}</div>
 </section><!--{{/nature_of_procedure}}-->
-<!--{{#has_risks}}--><section>
+<!--{{#risks_and_complications}}--><section>
 <h2>Risks and complications</h2>
-<ul class="lista"><!--{{#risks}}--><li>{{text}}</li><!--{{/risks}}--></ul>
-</section><!--{{/has_risks}}-->
-<!--{{#extra_sections}}--><section>
-<h2>{{title}}</h2>
-<p class="texto">{{text}}</p>
-</section><!--{{/extra_sections}}-->
+<div class="prosa">{{{risks_and_complications}}}</div>
+</section><!--{{/risks_and_complications}}-->
 <div class="cierre">
 <section>
 <h2>Patient acknowledgment</h2>
-<ul class="lista"><li>I have read and understood the information provided.</li><li>I had the opportunity to ask questions.</li><li>My questions were answered to my satisfaction.</li><li>I voluntarily consent to the proposed treatment.</li></ul>
+<ul class="casillas"><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->I have read and understood the information provided.</li><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->I had the opportunity to ask questions.</li><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->My questions were answered to my satisfaction.</li><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->I voluntarily consent to the proposed treatment.</li></ul>
 </section>
 <div class="firmas"><div class="firma">
-<div class="trazo"><!--{{#patient_signed_date}}--><!--{{#patient_signature_image}}--><img src="{{patient_signature_image}}" alt="Signature of {{#patient_signer_name}}{{patient_signer_name}}{{/patient_signer_name}}{{^patient_signer_name}}{{patient_name}}{{/patient_signer_name}}"><!--{{/patient_signature_image}}--><!--{{^patient_signature_image}}--><span class="escrita"><!--{{#patient_signer_name}}-->{{patient_signer_name}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--></span><!--{{/patient_signature_image}}--><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/patient_signed_date}}--></div>
-<b><!--{{#patient_signer_name}}-->{{patient_signer_name}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--> · Patient / legal guardian</b><!--{{#patient_signer_relationship}}--><span class="rel">On behalf of {{patient_name}} · {{patient_signer_relationship}}</span><!--{{/patient_signer_relationship}}-->
+<div class="trazo"><!--{{#patient_signed_date}}--><!--{{#patient_signature_image}}--><img src="{{patient_signature_image}}" alt="Signature of {{patient_signer_name}}"><!--{{/patient_signature_image}}--><!--{{^patient_signature_image}}--><span class="escrita" style="font-family: '{{patient_signature_font}}', Georgia, 'Times New Roman', serif">{{patient_signature_text}}</span><!--{{/patient_signature_image}}--><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/patient_signed_date}}--></div>
+<b><!--{{#patient_signer_name}}-->{{patient_signer_name}} · {{patient_signer_label}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--></b>
 <span><!--{{#patient_signed_date}}-->Signed electronically · {{patient_signed_date}}<!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}-->Not signed yet<!--{{/patient_signed_date}}--></span>
 </div></div>
 </div>
