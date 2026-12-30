@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
-### PDFs: Procedure consent según el comentario de Abril y ejemplo del Informed refusal (CON-4337, CON-4336) ([#PR](https://github.com/JulianGerardi/red-dental-studio/pull/PR))
+### PDFs: Procedure consent según el comentario de Abril y ejemplo del Informed refusal (CON-4337, CON-4336) ([#427](https://github.com/JulianGerardi/red-dental-studio/pull/427))
 - **Procedure consent:** `sent_date` → `consent_date` ("Consent date"), el procedimiento como "D7140 - Extraction, erupted tooth" y la línea *Tooth/area* (`anatomic_area`).
   Diagnosis y Clinical findings son listas (`diagnoses`, `findings`). Las cuatro frases de *Patient acknowledgment* son casillas y la firma es la de la aceptación.
 - **HTML del editor:** `nature_of_procedure` y `risks_and_complications` se imprimen sin escapar (`{{{ }}}`), con el formato del editor. Tienen que llegar ya sanitizados; en
