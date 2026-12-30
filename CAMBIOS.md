@@ -5,6 +5,14 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
+### MCP de UI Next en el proyecto, como referencia del design system ([#425](https://github.com/JulianGerardi/red-dental-studio/pull/425))
+- `.mcp.json` suma el servidor MCP `uinext` (`https://uinext.dev/api/mcp`): una librería externa de componentes, bloques
+  y pantallas animadas de React, con herramientas de solo lectura (buscar, leer el código, preparar el comando de shadcn).
+- En `CLAUDE.md` queda como **referencia** para lo que el design system no tiene: no se instala ni se copia tal cual; lo
+  que sirva se propone adaptado a los tokens y a `ui/` y espera el ok de Julián.
+- **Para el dev:** Claude Code pide aprobar `uinext` la primera vez que se abre en el repo. No cambian componentes, rutas
+  ni tokens, y no se instaló nada de UI Next.
+
 ### Billing: importar los fees de un CSV y columna No Write Off (CON-4324, CON-4325, CON-3935) ([#424](https://github.com/JulianGerardi/red-dental-studio/pull/424))
 - **Import fees**, entre *Copy form* y *Bulk edit*, sólo cuando la versión se edita (nueva, Draft, Scheduled y New fee schedule). Es una sola pantalla, sin drawer
   ni pasos (`?view=import`): se elige el archivo, se valida solo y la revisión aparece debajo, para corregir o quitar las filas con error.
