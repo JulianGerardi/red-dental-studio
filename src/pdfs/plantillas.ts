@@ -80,29 +80,51 @@ const FIRMA_PACIENTE = { patient_signer_name: 'John Smith', patient_signer_label
 const FIRMA_TUTOR = { patient_signer_name: 'Maria Smith', patient_signer_label: 'Legal guardian', patient_signature_text: 'Maria Smith', patient_signature_font: FUENTE_FIRMA }
 const FIRMADO_PACIENTE = { patient_signed_date: 'November 25, 2026 · 10:38 AM', patient_signature_image: '' }
 
-/* El caso del ejemplo (Restorative plan), con los importes que calcula Estimate details (data/estimaciones): cobertura
-   del 100 % en D1, 80 % en D2-D4, 85 % permitido y $50 de deducible. Fee = seguro + ajuste + paciente. */
-const PROC_ENDODONCIA = { phase: '1', code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', fee: '$1,100.00', insurance_portion: '$708.00', insurance_adjustment: '$165.00', patient_portion: '$227.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }
-const PROC_PROFILAXIS = { phase: '1', code: 'D1110', description: 'Prophylaxis, adult', anatomic_area: 'Full mouth', fee: '$80.00', insurance_portion: '$72.00', insurance_adjustment: '$8.00', patient_portion: '$0.00', findings: [], diagnoses: [] }
-const PROC_CORONA = { phase: '1', code: 'D2740', description: 'Crown, porcelain/ceramic', anatomic_area: '19', fee: '$1,250.00', insurance_portion: '$850.00', insurance_adjustment: '$187.50', patient_portion: '$212.50', findings: [{ description: 'Deep caries' }], diagnoses: [{ code: 'K02.52', description: 'Dental caries penetrating into dentin' }] }
-const sinSeguro = ({ phase, code, description, anatomic_area, fee, findings, diagnoses }: typeof PROC_ENDODONCIA): Datos => ({ phase, code, description, anatomic_area, fee, findings, diagnoses })
-const TOTALES_CASO = { case_total: '$2,430.00', total_insurance_portion: '$1,630.00', total_insurance_adjustments: '$360.50', total_patient_portion: '$439.50', deductible_applied: '$50.00' }
-const visitas = (procs: Datos[][]) => [{ visit_name: 'Visit 1', visit_fee: '$1,180.00', procedures: procs[0]! }, { visit_name: 'Visit 2', visit_fee: '$1,250.00', procedures: procs[1]! }]
+/* El caso del ejemplo (Restorative plan), con un procedimiento de cada tipo de área (CON-4334, CON-4335) y los importes que
+   calcula Estimate details (data/estimaciones): cubre 100 % en D0-D1, 80 % en D2-D4 y 50 % en el resto; $50 de deducible. */
+const proc = (phase: string, code: string, description: string, anatomic_area: string, [fee, insurance_portion, patient_portion]: string[], finding?: string, diagnosis?: [string, string]) => ({
+  phase, code, description, anatomic_area, fee, insurance_portion, patient_portion,
+  findings: finding ? [{ description: finding }] : [], diagnoses: diagnosis ? [{ code: diagnosis[0], description: diagnosis[1] }] : [],
+})
+type VisitaPdf = { visit_name: string; visit_fee: string; procedures: ReturnType<typeof proc>[] }
+const VISITAS: VisitaPdf[] = [
+  { visit_name: 'Visit 1', visit_fee: '$550.00', procedures: [
+    proc('1', 'D0210', 'Intraoral, comprehensive series of radiographic images', 'Full mouth', ['$130.00', '$117.00', '$0.00']),
+    proc('1', 'D4341', 'Periodontal scaling and root planing, four or more teeth per quadrant', 'Upper right quadrant', ['$240.00', '$123.20', '$80.80'], 'Periodontal pockets', ['K05.312', 'Chronic periodontitis, localized, moderate']),
+    proc('1', 'D4342', 'Periodontal scaling and root planing, one to three teeth per quadrant', '18, 19', ['$180.00', '$122.40', '$30.60'], 'Periodontal pockets', ['K05.312', 'Chronic periodontitis, localized, moderate']),
+  ] },
+  { visit_name: 'Visit 2', visit_fee: '$1,280.00', procedures: [
+    proc('1', 'D3330', 'Endodontic therapy, molar tooth', '19', ['$1,100.00', '$748.00', '$187.00'], 'Periapical radiolucency', ['K04.5', 'Chronic apical periodontitis']),
+    proc('1', 'D2391', 'Resin-based composite, one surface, posterior', '30 · Occlusal', ['$180.00', '$122.40', '$30.60'], 'Deep caries', ['K02.52', 'Dental caries penetrating into dentin']),
+  ] },
+  { visit_name: 'Visit 3', visit_fee: '$1,750.00', procedures: [
+    proc('2', 'D2740', 'Crown, porcelain/ceramic', '19', ['$1,250.00', '$850.00', '$212.50'], 'Deep caries', ['K02.52', 'Dental caries penetrating into dentin']),
+    proc('2', 'D9944', 'Occlusal guard, hard appliance, full arch', 'Maxillary arch', ['$500.00', '$212.50', '$212.50'], 'Occlusal wear', ['K03.0', 'Excessive attrition of teeth']),
+  ] },
+]
 const NOTAS_CASO = 'Patient prefers morning appointments. Start with tooth 19 before the crown.'
-/* El caso con estimaciones del seguro y el mismo sin seguro (CON-4334, CON-4335). */
-const CON_SEGURO: Datos = { insurance_name: 'Delta Dental PPO', has_insurance_estimates: true, ...TOTALES_CASO, visits: visitas([[PROC_ENDODONCIA, PROC_PROFILAXIS], [PROC_CORONA]]) }
-const SIN_SEGURO: Datos = {
-  insurance_name: '', has_insurance_estimates: false, total_insurance_portion: '', deductible_applied: '', total_insurance_adjustments: '', total_patient_portion: '',
-  visits: visitas([[PROC_ENDODONCIA, PROC_PROFILAXIS].map(sinSeguro), [PROC_CORONA].map(sinSeguro)]),
+const VISITAS_RECHAZO: VisitaPdf[] = [{ visit_name: 'Visit 1', visit_fee: '$2,350.00', procedures: [
+  proc('1', 'D7140', 'Extraction, erupted tooth', '19', ['$250.00', '$81.25', '$131.25'], 'Periapical radiolucency', ['K04.5', 'Chronic apical periodontitis']),
+  proc('2', 'D6010', 'Implant body, endosteal', '19', ['$2,100.00', '$892.50', '$892.50']),
+] }]
+/* El caso con estimaciones del seguro y el mismo sin seguro (CON-4334, CON-4335, CON-4336). */
+const CON_SEGURO: Datos = {
+  insurance_name: 'Delta Dental PPO', has_insurance_estimates: true, visits: VISITAS,
+  case_total: '$3,580.00', total_insurance_portion: '$2,295.50', deductible_applied: '$50.00', total_insurance_adjustments: '$530.50', total_patient_portion: '$754.00',
 }
-
+const RECHAZO_CON_SEGURO: Datos = {
+  insurance_name: 'Delta Dental PPO', has_insurance_estimates: true, visits: VISITAS_RECHAZO,
+  case_total: '$2,350.00', total_insurance_portion: '$973.75', deductible_applied: '$50.00', total_insurance_adjustments: '$352.50', total_patient_portion: '$1,023.75',
+}
+const sinSeguro = (visitas: VisitaPdf[]): Datos => ({
+  insurance_name: '', has_insurance_estimates: false, total_insurance_portion: '', deductible_applied: '', total_insurance_adjustments: '', total_patient_portion: '',
+  visits: visitas.map((v) => ({ ...v, procedures: v.procedures.map((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !/_portion$/.test(k))) as Datos) })),
+})
 
 /* Ejemplo: el tipo Definitive / Rehabilitation de red.dev. */
 const textos = (xs: string[]) => xs.map((text) => ({ text }))
 export const EJEMPLO_DISCUSION = {
-  has_benefits: true, has_risks: true, has_alternatives: true, has_indications: true, has_consequences: true,
   plan_type: 'Definitive / Rehabilitation',
-  plan_type_description: 'Definitive restorative/rehabilitative care after disease is controlled; may include elective care.',
   benefits: textos(['Assessment of condition and risks.', 'Aim to improve treatment predictability and long-term stability.', 'Align care with patient goals, timeline, and budget.', 'Management of disease burden.', 'Dental risk reduction.']),
   risks: textos(['Diagnostic uncertainty; findings may change sequencing or recommendations.', 'Treatment plan may need modification based on response to therapy or new information.', 'Staged treatment requires multiple visits and time commitment.', 'No guarantee of outcomes; may require retreatment or different approach.', 'Plan-level consent covers overall treatment approach; specific procedures and their risks/benefits will be reviewed separately if recommended.']),
   alternatives: textos(['Palliative care / temporization only.', 'Different sequencing or phased approach.', 'Referral to specialist.', 'No treatment.', 'Different restorative options/materials (direct vs indirect; fixed vs removable).']),
@@ -122,6 +144,9 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     origen: 'app',
     completado: ['Section order and titles in the style of our PDFs'],
     cambios: [
+      ['2026-12-30', acepta
+        ? 'As in CON-4335: “Patient affirmations” is now “Patient acknowledgment”; the sample case has one procedure of each kind of area (Tooth/area)'
+        : 'As in CON-4336: title “Dental Treatment Plan Refusal”; same structure, variables and signatures as the acceptance (Refusal date is consent_date); third box “I have read this document and had my questions answered.”; the HIPAA sentence is gone. Removed: plan_date, plan_type_description, patient_signer_relationship and has_benefits, has_risks, has_alternatives, has_indications, has_consequences'],
       ...(acepta ? [['2026-12-30', 'As in CON-4335: Plan details with Consent date (consent_date, replaces plan_date), Case name and Insurance; Insurance and Patient by procedure when has_insurance_estimates is true, and the visit subtotal; Estimate and Notes sections; Plan conditions grouped under one title. Signatures: patient_signer_name with patient_signer_label (replaces patient_signer_relationship), and the typed name with its font (patient_signature_text, patient_signature_font, provider_signature_text, provider_signature_font); provider_name → provider_full_name. Removed: plan_type_description and has_benefits, has_risks, has_alternatives, has_indications, has_consequences. The list of signature fonts is pending'] as [string, string]] : []),
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', acepta
@@ -137,20 +162,14 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     jira: acepta ? ['CON-2923', 'CON-2715', 'CON-3571', 'CON-2204', 'CON-4115'] : ['CON-2923', 'CON-2716', 'CON-2204', 'CON-4115'],
     html: acepta ? treatmentAcceptance : treatmentRefusal,
     ejemplo: {
-      case_name: acepta ? 'Restorative plan' : 'Extraction and implant', plan_date: 'November 20, 2026', consent_date: 'November 25, 2026 · 10:30 AM', notes: NOTAS_CASO,
-      ...EJEMPLO_DISCUSION,
-      ...(acepta ? CON_SEGURO : {
-        case_total: '$2,350.00',
-        visits: [{ visit_name: 'Visit 1', visit_fee: '$2,350.00', procedures: [
-          { phase: '1', code: 'D7140', description: 'Extraction, erupted tooth', anatomic_area: '19', fee: '$250.00', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] },
-          { phase: '2', code: 'D6010', description: 'Implant body, endosteal', anatomic_area: '19', fee: '$2,100.00', findings: [], diagnoses: [] },
-        ] }],
-      }),
-      ...(acepta ? FIRMA_PACIENTE : { patient_signer_name: 'Maria Smith', patient_signer_relationship: 'Mother' }),
-      provider_signature_text: String(COMUNES.provider_name), provider_signature_font: FUENTE_FIRMA,
+      ...EJEMPLO_DISCUSION, consent_date: 'November 25, 2026 · 10:30 AM',
+      case_name: acepta ? 'Restorative plan' : 'Extraction and implant',
+      notes: acepta ? NOTAS_CASO : 'Patient prefers to keep tooth 19 and chose the restorative plan.',
+      ...(acepta ? CON_SEGURO : RECHAZO_CON_SEGURO),
+      ...FIRMA_PACIENTE, provider_signature_text: String(COMUNES.provider_name), provider_signature_font: FUENTE_FIRMA,
       ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER,
     },
-    ...(acepta && { otrosEjemplos: { base: 'With insurance', casos: [{ nombre: 'No insurance', datos: SIN_SEGURO }, { nombre: 'Legal guardian', datos: FIRMA_TUTOR }] } }),
+    otrosEjemplos: { base: 'With insurance', casos: [{ nombre: 'No insurance', datos: sinSeguro(acepta ? VISITAS : VISITAS_RECHAZO) }, { nombre: 'Legal guardian', datos: FIRMA_TUTOR }] },
   }
 }
 
@@ -363,6 +382,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Same data and order as the red.dev document; attachments also go as annexes, one page each'],
     cambios: [
+      ['2026-12-30', 'As in CON-4331: the title is “Lab Order” (heading, footer, page title and annexes). New sample: urgent, without special instructions'],
       ['2026-12-30', 'As in CON-4331: created_at → issued_date (the label is still Date); the urgency sentence (urgency_text) goes in Order details, below the provider; section titles in sentence case'],
       ['2026-12-29', 'Variables renamed as backend asked (CON-4331): practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials; created_date → created_at; work_request → work_requested (body, @page footer and on-screen footer). “Expiration date” label is now “Requested return date” (the variable is still expiration_date). urgency_text carries the whole sentence: “This lab order is urgent (ASAP).”'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: NPI and license. No signatures.'],
@@ -388,6 +408,7 @@ export const PDFS: Pdf[] = [
         { annex_label: 'A', name: 'Shade_photo_19.jpg', file_type: 'Image', file_size: '185 KB', has_file: true, is_image: true, file_url: '{{assets_url}}/sample-periapical.jpg' },
       ],
     },
+    otrosEjemplos: { base: 'With instructions', casos: [{ nombre: 'No instructions', datos: { special_instructions: '' } }] },
   },
   {
     id: 'prescription',
@@ -426,6 +447,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
+      ['2026-12-30', 'As in CON-4333: Tooth/area follows one rule in every document (tooth with its surfaces, teeth separated by commas, or the name of the area); the sample has one procedure of each kind'],
       ['2026-12-30', 'Section titles in sentence case, as in CON-4331: Referred provider, Documents uploaded'],
       ['2026-12-30', 'As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
@@ -440,10 +462,16 @@ export const PDFS: Pdf[] = [
     html: referral,
     ejemplo: {
       urgency_text: urgenciaReferral(true, true), issued_date: 'November 25, 2026',
-      contact_name: 'Dr. Mark Bennett', contact_specialty: 'Endodontics',
-      contact_phone: '+1 646 5550110', contact_email: 'mbennett@rootcare.com', contact_address: '120 W 57th St, 8, New York, 10019, NY, US',
-      procedures: [{ code: 'D3330', description: 'Endodontic therapy, molar tooth', anatomic_area: '19', findings: [{ description: 'Periapical radiolucency' }], diagnoses: [{ code: 'K04.5', description: 'Chronic apical periodontitis' }] }],
-      referral_note: 'Periapical radiolucency on #19. Please evaluate for root canal treatment before we place the crown.',
+      contact_name: 'Dr. Mark Bennett', contact_specialty: 'Periodontics',
+      contact_phone: '+1 646 5550110', contact_email: 'mbennett@gumcare.com', contact_address: '120 W 57th St, 8, New York, 10019, NY, US',
+      procedures: [
+        { code: 'D4355', description: 'Full mouth debridement', anatomic_area: 'Full mouth', findings: [], diagnoses: [] },
+        { code: 'D4341', description: 'Periodontal scaling and root planing, four or more teeth per quadrant', anatomic_area: 'Upper right quadrant', findings: [{ description: 'Periodontal pockets' }], diagnoses: [{ code: 'K05.312', description: 'Chronic periodontitis, localized, moderate' }] },
+        { code: 'D4342', description: 'Periodontal scaling and root planing, one to three teeth per quadrant', anatomic_area: '18, 19', findings: [{ description: 'Periodontal pockets' }], diagnoses: [{ code: 'K05.312', description: 'Chronic periodontitis, localized, moderate' }] },
+        { code: 'D4381', description: 'Localized delivery of antimicrobial agents, per tooth', anatomic_area: '19 · Distal', findings: [{ description: 'Bleeding on probing' }], diagnoses: [] },
+        { code: 'D9944', description: 'Occlusal guard, hard appliance, full arch', anatomic_area: 'Maxillary arch', findings: [{ description: 'Occlusal wear' }], diagnoses: [{ code: 'K03.0', description: 'Excessive attrition of teeth' }] },
+      ],
+      referral_note: 'Please evaluate the periodontal pockets on the upper right quadrant and #18-19 before we place the crown on #19.',
       has_documents: true,
       attachments: [
         { annex_label: 'A', name: 'Periapical_19.jpg', file_type: 'Image', file_size: '185 KB', has_file: true, is_image: true, file_url: '{{assets_url}}/sample-periapical.jpg' },
@@ -464,6 +492,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Template as Abril left it (2026-12-21), with the changes of CON-4334'],
     cambios: [
+      ['2026-12-30', 'As in CON-4334: the column Area is now Tooth/area, with the same rule in every document; the sample case has one procedure of each kind'],
       ['2026-12-29', 'As in CON-4334: Plan details with Case name and Insurance (insurance_name, only when there is one); one table by visit with Code, Description (Finding and Diagnosis below), Area, Phase and Fee, plus Insurance and Patient (insurance_portion, patient_portion) when has_insurance_estimates is true, and the visit subtotal; Estimate as its own section: Total case estimate always, the rest and the insurance legend only with has_insurance_estimates; new Notes (notes). Removed: plan_type_description, has_benefits, has_risks, has_alternatives, has_indications and has_consequences (an empty list hides its title by itself), and Changes in goals or preferences, Partial treatment / withdrawal and Provider discretion and safety. Two sample cases: sample_data and other_samples'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'New document, replaces “Treatment plan”: summary by visit, estimate, Plan discussion and the plan terms (“The terms below apply if you accept this plan.”). No affirmations, authorization, attestation or signatures'],
@@ -477,7 +506,7 @@ export const PDFS: Pdf[] = [
       ...EJEMPLO_DISCUSION,
       ...CON_SEGURO,
     },
-    otrosEjemplos: { base: 'With insurance', casos: [{ nombre: 'No insurance', datos: SIN_SEGURO }] },
+    otrosEjemplos: { base: 'With insurance', casos: [{ nombre: 'No insurance', datos: sinSeguro(VISITAS) }] },
   },
   {
     id: 'procedure-consent',

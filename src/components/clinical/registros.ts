@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
-import { comunesPdf, hash, largo, ordenLab } from '@/components/dashboard/documentoTarea'
+import { areaDePdf, comunesPdf, hash, largo, ordenLab } from '@/components/dashboard/documentoTarea'
 import { completar, type Datos } from '@/pdfs/marco'
 import { PDFS, htmlDe, urgenciaLab, urgenciaReferral } from '@/pdfs/plantillas'
 /* Ciclo a propósito (tareas usa hojaDeRegistro): se llaman sólo dentro de funciones. */
@@ -259,7 +259,6 @@ export const agregarProveedor = (p: ProveedorDerivacion) => { proveedoresCreados
    completadas con lo cargado en la ficha. Ver design-reference/figma/modulos/pdfs.md. ── */
 
 const procedimientosDe = (ids: string[], catalogo: ProcedimientoFicha[]) => catalogo.filter((p) => ids.includes(p.id))
-const zona = (p: ProcedimientoFicha) => (p.pieza && p.pieza !== '-' ? [p.pieza, p.superficie && p.superficie !== '-' ? p.superficie : ''].filter(Boolean).join(' · ') : p.ubicacion && p.ubicacion !== '-' ? p.ubicacion : '-')
 const fechaLarga = (s: string) => { const f = new Date(s); return s && !Number.isNaN(f.getTime()) ? largo(f) : s || '-' }
 const siNo = (v: boolean) => (v ? 'Yes' : 'No')
 const peso = (b?: number) => (b === undefined ? '-' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`)
@@ -296,7 +295,7 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
          indicaciones van en su sección, como red.dev (pdfs.md, 2026-11-28). */
       work_requested: [
         r.lab.trabajo,
-        ...procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB).map((x, i) => `${i ? '' : 'Procedures:\n'}${x.codigo} · ${x.nombre}${zona(x) !== '-' ? ` (${zona(x)})` : ''}`),
+        ...procedimientosDe(r.lab.procedimientos, PROCEDIMIENTOS_LAB).map((x, i) => `${i ? '' : 'Procedures:\n'}${x.codigo} · ${x.nombre}${areaDePdf(x) !== '—' ? ` (${areaDePdf(x)})` : ''}`),
       ].filter(Boolean).join('\n'),
       special_instructions: r.lab.indicaciones.trim(),
       /* La dentición que tiene dientes marcados; con dientes de las dos, Mixed dibuja las dos arcadas. */
@@ -323,7 +322,7 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
       issued_date: fechaLarga(r.register), urgency_text: urgenciaReferral(d.asap, d.obligatoria),
       contact_name: d.proveedor, contact_specialty: destino?.especialidad ?? '',
       contact_phone: destino?.telefono ?? '', contact_email: destino?.email ?? '', contact_address: destino?.direccion ?? '',
-      procedures: procedimientosDe(d.procedimientos, PROCEDIMIENTOS_REFERRAL).map((x) => ({ code: x.codigo, description: x.nombre, anatomic_area: zona(x), findings: [], diagnoses: [] })),
+      procedures: procedimientosDe(d.procedimientos, PROCEDIMIENTOS_REFERRAL).map((x) => ({ code: x.codigo, description: x.nombre, anatomic_area: areaDePdf(x), findings: [], diagnoses: [] })),
       referral_note: d.nota,
       ...adjuntosDe(d.adjuntos),
     }

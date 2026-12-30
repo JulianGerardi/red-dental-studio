@@ -11,6 +11,22 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-30 · Informed refusal y Tooth/area (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335)
+
+Comentarios 31862, 31869, 31871, 31872 y 31873 de Abril.
+
+- **Informed refusal** sale de la plantilla de la aceptación: mismas secciones hasta Plan discussion, mismas casillas y mismas firmas. Se mantienen
+  Declination of treatment / informed refusal y Provider attestation; sale la frase de HIPAA.
+- **Patient acknowledgment, no affirmations:** el comentario 31862 dice "Patient affirmations", pero la descripción de CON-4336 (posterior) y CON-4335 dicen
+  "Patient acknowledgment". Queda este último en los dos.
+- **Tooth/area:** `areaDePdf` traduce los datos de la app ("O" → "Occlusal", "Upper arch" → "Maxillary arch", "Upper left" → "Upper left quadrant"). Con varias
+  superficies van separadas por coma ("19 · Mesial, Occlusal"); el ticket no lo define. Sin dato, "—".
+- **Ejemplos:** los importes siguen la cuenta de `data/estimaciones` y cierran por visita y en el total.
+- **Anomalías de CON-4336:** su bloque "Texto fijo" es una copia del de la aceptación (frase de apertura, seis condiciones, Authorization and consent), al revés que
+  su propio orden de secciones y que el comentario. Vale el comentario.
+- **Pendiente:** Procedure consent (CON-4337) ya describe Tooth/area, casillas y `consent_date`, pero no tiene comentario con el pedido. Clinical note sigue con sus
+  columnas *Area*, que son las del encounter.
+
 ## 2026-12-30 · Lab order, segundo comentario (CON-4331)
 
 - Comentario 31863 de Abril: `issued_date` en lugar de `created_at`, la frase de urgencia dentro de Order details y los títulos de sección con mayúscula sólo al
@@ -31,7 +47,7 @@ Los cambios de los comentarios de Abril (31857 y 31859).
   todavía no se sabe si firma el paciente o su tutor.
 - **Referral:** las tres frases de `urgency_text` son las del ticket (`urgenciaReferral`). El título de los procedimientos se oculta con `.con-filas:not(:has(td))`.
 - **Varios casos de ejemplo:** `otrosEjemplos` reemplaza a `otroEjemplo`. En `other_samples` van esos casos y, si el documento lleva firmas, *Not signed*.
-- **La app** usa los nombres nuevos en `registros.ts` y `hojasConsentimiento.ts`. El Informed refusal sigue con las variables anteriores: CON-4336 no tiene comentario.
+- **La app** usa los nombres nuevos en `registros.ts` y `hojasConsentimiento.ts`. El Informed refusal se pasó después (sección de arriba).
 - **Pendiente: las fuentes para firmar.** No están en Jira ("a validar con desarrollo") ni en el código que carga red.dev en Clinical Mode › Treatment (no se
   llegó a abrir la ventana de firma); nuestra app usa una sola letra. El ejemplo usa Georgia; con la lista, se incluyen en la plantilla con `@font-face`.
 - **Anomalías:** ninguna de las dos tenía `practice_email`. "Partial treatment / withdrawal" conserva la barra que el comentario no pone.
