@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
+### Billing: importar los fees de un CSV y columna No Write Off (CON-4324, CON-4325, CON-3935) ([#424](https://github.com/JulianGerardi/red-dental-studio/pull/424))
+- **Import fees**, entre *Copy form* y *Bulk edit*, sólo cuando la versión se edita (nueva, Draft, Scheduled y New fee schedule). Es una sola pantalla, sin drawer
+  ni pasos (`?view=import`): se elige el archivo, se valida solo y la revisión aparece debajo, para corregir o quitar las filas con error.
+- **Apply to form** carga los fees en el formulario, no guarda. Compara contra lo que hay en el formulario, no contra la versión activa.
+- **No Write Off:** columna nueva del editor (`sinRebaja` en `data/finanzas`), que viaja con Copy form, Save draft y Publish.
+- **Para el dev:** `lib/importarCsv` lee y valida sin React; `import/ImportCsv` es la pantalla de cualquier importación y cada una define su `ConfigCsv` (la primera,
+  `finance/ImportFees`). Un archivo por caso en `design-reference/importar-fees/`; `?import=fail` hace fallar la primera validación.
+- **Piezas compartidas:** `PieEditor` suma `motivo` y `ocupado`, y en celular queda por encima del menú (tapaba Save, también en Coverage tables y Consents);
+  `ui/data-table` ya no vuelve a la página 1 al quitar una sola fila.
+- **Distinto de la historia:** CON-4325 pide dos pasos (*Upload file* y *Review and correct*); acá es una sola pantalla. Las dudas, en `settings-billing.md` (2026-12-30).
+
 ### PDFs: Lab order según el segundo comentario de Abril y títulos de sección iguales en todos (CON-4331) ([#423](https://github.com/JulianGerardi/red-dental-studio/pull/423))
 - **Order details:** `created_at` → `issued_date` (la etiqueta sigue siendo "Date") y la frase de urgencia (`urgency_text`) va debajo del provider; antes estaba en
   Special instructions.

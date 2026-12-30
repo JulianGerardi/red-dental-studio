@@ -5,6 +5,8 @@ import type { PillTone } from '@/components/ui/pill'
    con versiones y coverage tables, que son plantillas que el plan copia. Ver design-reference/figma/modulos/settings-billing.md. */
 
 export const PROCEDIMIENTOS = PROCEDURES
+/** Códigos que el catálogo ya no usa: importar uno avisa que está inactivo (CON-3935). */
+export const PROCEDIMIENTOS_INACTIVOS: Record<string, string> = { D1203: 'Topical application of fluoride – child' }
 export const descripcionDe = (codigo: string) => PROCEDURES.find((p) => p.code === codigo)?.label ?? ''
 export const opcionProcedimiento = (codigo: string) => `${codigo} - ${descripcionDe(codigo)}`
 export const OPCIONES_PROCEDIMIENTO = PROCEDURES.map((p) => opcionProcedimiento(p.code))
@@ -49,10 +51,12 @@ export const TONO_ARANCEL: Record<EstadoArancel, PillTone> = { Active: 'success'
 /* Las versiones son las hojas de precios en el tiempo (CON-1151, CON-1369): la vigente es la última que ya empezó
    (Active), las de antes quedan Expired y las que todavía no empezaron, Scheduled. Los cambios se arman en un Draft (uno
    por fee schedule) y se publican como versión nueva. Ver settings-billing.md, 2026-11-27. */
-export type VersionArancel = { id: string; desde: string; precios: Record<string, number> }
+/* `sinRebaja`: los códigos marcados No Write Off (CON-3935, CON-4339); sin el campo, ninguno. */
+export type HojaArancel = { precios: Record<string, number>; sinRebaja?: string[] }
+export type VersionArancel = HojaArancel & { id: string; desde: string }
 export type EstadoVersion = 'Active' | 'Scheduled' | 'Expired'
 /** El Draft: no afecta a la clínica hasta que se publica, y no guarda fecha (se pide al publicar). */
-export type BorradorArancel = { precios: Record<string, number> }
+export type BorradorArancel = HojaArancel
 
 /* Type y Assignments no están en red.dev: los pidió Julián para la tabla de Fee Schedules (settings-billing.md). */
 export const TIPOS_ARANCEL = ['UCR', 'PPO', 'Medicaid', 'Discount plan'] as const
@@ -85,7 +89,7 @@ const UCR: Record<string, number> = {
 export const precioUcr = (codigo: string): number | undefined => UCR[codigo]
 const derivado = (factor: number, sin: string[] = []) =>
   Object.fromEntries(Object.entries(UCR).filter(([c]) => !sin.includes(c)).map(([c, v]) => [c, Math.round(v * factor)]))
-const version = (id: string, desde: string, precios: Record<string, number>): VersionArancel => ({ id, desde, precios })
+const version = (id: string, desde: string, precios: Record<string, number>, sinRebaja?: string[]): VersionArancel => ({ id, desde, precios, sinRebaja })
 
 const arancel = (
   id: string, nombre: string, tipo: TipoArancel, estado: EstadoArancel, actualizado: string, versiones: VersionArancel[],
@@ -96,7 +100,7 @@ const SIN_MEDICAID = ['D2740', 'D2720', 'D6010', 'D6750', 'D9972', 'D5986', 'D80
 
 export const ARANCELES: Arancel[] = [
   arancel('ucr-red', 'UCR - Red', 'UCR', 'Active', '2026-09-28', [version('ucr-red-1', '2025-01-01', derivado(0.95)), version('ucr-red-2', '2026-01-01', { ...UCR })], { pacientes: ['patient-0002', 'patient-0005'], locaciones: ['abril', 'alaska', 'northgate'] }, true),
-  arancel('aetna-2026', 'Aetna 2026', 'PPO', 'Active', '2026-10-05', [version('aetna-2026-1', '2026-03-01', derivado(0.8))]),
+  arancel('aetna-2026', 'Aetna 2026', 'PPO', 'Active', '2026-10-05', [version('aetna-2026-1', '2026-03-01', derivado(0.8), ['D1110', 'D4910'])]),
   /* Las tres etapas de la guía: una expirada, la activa y el aumento ya publicado para el 01/01/2027. */
   arancel('delta-ppo', 'Delta Dental PPO 2026', 'PPO', 'Active', '2026-08-14', [version('delta-ppo-1', '2025-07-01', derivado(0.74, ['D9972'])), version('delta-ppo-2', '2026-01-01', derivado(0.78, ['D9972', 'D5986'])), version('delta-ppo-3', '2027-01-01', derivado(0.81, ['D9972', 'D5986']))], { locaciones: ['riverside'] }),
   arancel('ppo-premium', 'PPO Premium Plan', 'PPO', 'Active', '2026-07-02', [version('ppo-premium-1', '2026-03-01', derivado(0.82))], { pacientes: ['patient-0001', 'patient-0004', 'patient-0007'], proveedores: ['emily-chen'], locaciones: ['bayside'] }),

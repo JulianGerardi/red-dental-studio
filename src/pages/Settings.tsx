@@ -38,7 +38,7 @@ const NUEVO_FINANZAS: Record<string, string> = { 'fee-schedule': 'New fee schedu
    Billing, con link a la pestaña de donde viene. Fee schedules y Coverage tables (lista y editor en una pantalla, como
    Consents) terminan en Billing aunque haya uno elegido. Ver settings-billing.md (2026-11-26). */
 const LISTA_Y_EDITOR = new Set(['fee-schedule', 'coverage-table'])
-function migasFinanzas(pathname: string, nombre: (seccion: string, id: string) => string | undefined): Miga[] | null {
+function migasFinanzas(pathname: string, importando: boolean, nombre: (seccion: string, id: string) => string | undefined): Miga[] | null {
   const m = pathname.match(/^\/settings\/finance\/(fee-schedule|carriers|coverage-table)(?:\/(.*))?$/)
   if (!m) return null
   const [, seccion, resto = ''] = m
@@ -46,18 +46,23 @@ function migasFinanzas(pathname: string, nombre: (seccion: string, id: string) =
   const lista = `/settings/finance/${seccion}`
   const migas: Miga[] = [{ label: 'Settings', to: '/settings/general' }, { label: 'Billing', to: lista }]
   if (partes[0] === 'new') {
-    if (NUEVO_FINANZAS[seccion]) migas.push({ label: NUEVO_FINANZAS[seccion] })
+    if (NUEVO_FINANZAS[seccion]) migas.push({ label: NUEVO_FINANZAS[seccion], to: pathname })
   } else if (partes[0] && !LISTA_Y_EDITOR.has(seccion)) {
     migas.push({ label: nombre(seccion, partes[0]) ?? partes[0], to: `${lista}/${partes[0]}` })
     if (partes[2] === 'insurance-plans' && partes[3] && partes[3] !== 'new') migas.push({ label: nombre('planes', partes[3]) ?? partes[3] })
+  }
+  /* Import fees reemplaza al formulario: cuelga del fee schedule, con link para volver (settings-billing.md, 2026-12-30). */
+  if (importando && seccion === 'fee-schedule' && partes[0]) {
+    if (partes[0] !== 'new') migas.push({ label: nombre(seccion, partes[0]) ?? partes[0], to: pathname })
+    migas.push({ label: 'Import fees' })
   }
   migas[migas.length - 1] = { label: migas[migas.length - 1].label }
   return migas
 }
 
-function migasDe(pathname: string, nombreFinanzas: (seccion: string, id: string) => string | undefined, nombreRol: (id: string) => string | undefined): Miga[] {
+function migasDe(pathname: string, importando: boolean, nombreFinanzas: (seccion: string, id: string) => string | undefined, nombreRol: (id: string) => string | undefined): Miga[] {
   if (pathname === '/settings/general') return []
-  const finanzas = migasFinanzas(pathname, nombreFinanzas)
+  const finanzas = migasFinanzas(pathname, importando, nombreFinanzas)
   if (finanzas) return finanzas
   const migas: Miga[] = [{ label: 'Settings', to: '/settings/general' }]
 
@@ -97,11 +102,11 @@ function migasDe(pathname: string, nombreFinanzas: (seccion: string, id: string)
 }
 
 export function SettingsLayout() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { aranceles, aseguradoras, coberturas, planes } = useFinanzas()
   const listas: Record<string, { id: string; nombre: string }[]> = { 'fee-schedule': aranceles, carriers: aseguradoras, 'coverage-table': coberturas, planes }
   const { roles } = useRoles()
-  const migas = migasDe(pathname, (seccion, id) => listas[seccion]?.find((x) => x.id === id)?.nombre, (id) => roles.find((r) => r.id === id)?.nombre)
+  const migas = migasDe(pathname, /[?&]view=import\b/.test(search), (seccion, id) => listas[seccion]?.find((x) => x.id === id)?.nombre, (id) => roles.find((r) => r.id === id)?.nombre)
   return (
     /* El sidebar propio de Settings se fue —sus pantallas cuelgan del menú
        flotante del rail—. El breadcrumb vive acá y en ningún otro lado: cuando

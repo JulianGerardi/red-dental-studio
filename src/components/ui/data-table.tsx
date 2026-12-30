@@ -243,8 +243,10 @@ export function DataTable<T>({
   const firma = `${rows.length}:${rows[0] ? rowKey(rows[0]) : ''}`
   const [firmaPrevia, setFirmaPrevia] = useState(firma)
   if (firma !== firmaPrevia) {
+    /* Al quitar o sumar una sola fila se queda en la página: borrar varias seguidas volvía siempre al principio (CON-4325). */
+    const [largo, primera] = [Number(firmaPrevia.split(':')[0]), firmaPrevia.slice(firmaPrevia.indexOf(':'))]
     setFirmaPrevia(firma)
-    setPagina(1)
+    if (Math.abs(rows.length - largo) !== 1 || !firma.endsWith(primera)) setPagina(1)
   }
 
   /* Buscar y filtrar primero; paginar después. */
