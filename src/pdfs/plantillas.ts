@@ -103,10 +103,17 @@ const VISITAS: VisitaPdf[] = [
   ] },
 ]
 const NOTAS_CASO = 'Patient prefers morning appointments. Start with tooth 19 before the crown.'
-const VISITAS_RECHAZO: VisitaPdf[] = [{ visit_name: 'Visit 1', visit_fee: '$2,350.00', procedures: [
-  proc('1', 'D7140', 'Extraction, erupted tooth', '19', ['$250.00', '$81.25', '$131.25'], 'Periapical radiolucency', ['K04.5', 'Chronic apical periodontitis']),
-  proc('2', 'D6010', 'Implant body, endosteal', '19', ['$2,100.00', '$892.50', '$892.50']),
-] }]
+/* El caso rechazado, también con un procedimiento de cada tipo de área (CON-4336). */
+const VISITAS_RECHAZO: VisitaPdf[] = [VISITAS[0]!,
+  { visit_name: 'Visit 2', visit_fee: '$430.00', procedures: [
+    proc('1', 'D7140', 'Extraction, erupted tooth', '19', ['$250.00', '$106.25', '$106.25'], 'Periapical radiolucency', ['K04.5', 'Chronic apical periodontitis']),
+    VISITAS[1]!.procedures[1]!,
+  ] },
+  { visit_name: 'Visit 3', visit_fee: '$2,600.00', procedures: [
+    proc('2', 'D6010', 'Implant body, endosteal', '19', ['$2,100.00', '$892.50', '$892.50']),
+    VISITAS[2]!.procedures[1]!,
+  ] },
+]
 /* El caso con estimaciones del seguro y el mismo sin seguro (CON-4334, CON-4335, CON-4336). */
 const CON_SEGURO: Datos = {
   insurance_name: 'Delta Dental PPO', has_insurance_estimates: true, visits: VISITAS,
@@ -114,7 +121,7 @@ const CON_SEGURO: Datos = {
 }
 const RECHAZO_CON_SEGURO: Datos = {
   insurance_name: 'Delta Dental PPO', has_insurance_estimates: true, visits: VISITAS_RECHAZO,
-  case_total: '$2,350.00', total_insurance_portion: '$973.75', deductible_applied: '$50.00', total_insurance_adjustments: '$352.50', total_patient_portion: '$1,023.75',
+  case_total: '$3,580.00', total_insurance_portion: '$1,696.25', deductible_applied: '$50.00', total_insurance_adjustments: '$530.50', total_patient_portion: '$1,353.25',
 }
 const sinSeguro = (visitas: VisitaPdf[]): Datos => ({
   insurance_name: '', has_insurance_estimates: false, total_insurance_portion: '', deductible_applied: '', total_insurance_adjustments: '', total_patient_portion: '',
@@ -144,6 +151,7 @@ function consentimientoCaso(tipo: 'acceptance' | 'refusal'): Pdf {
     origen: 'app',
     completado: ['Section order and titles in the style of our PDFs'],
     cambios: [
+      ...(acepta ? [] : [['2026-12-30', 'As in CON-4336: the sample case has one procedure of each kind of area (Tooth/area)'] as [string, string]]),
       ['2026-12-30', acepta
         ? 'As in CON-4335: “Patient affirmations” is now “Patient acknowledgment”; the sample case has one procedure of each kind of area (Tooth/area)'
         : 'As in CON-4336: title “Dental Treatment Plan Refusal”; same structure, variables and signatures as the acceptance (Refusal date is consent_date); third box “I have read this document and had my questions answered.”; the HIPAA sentence is gone. Removed: plan_date, plan_type_description, patient_signer_relationship and has_benefits, has_risks, has_alternatives, has_indications, has_consequences'],
@@ -383,6 +391,7 @@ export const PDFS: Pdf[] = [
     origen: 'app',
     completado: ['Same data and order as the red.dev document; attachments also go as annexes, one page each'],
     cambios: [
+      ['2026-12-30', 'The colors of the teeth drawing are written inside the SVG, so that WeasyPrint prints them too (it came out black)'],
       ['2026-12-30', 'As in CON-4331: the title is “Lab Order” (heading, footer, page title and annexes). New sample: urgent, without special instructions'],
       ['2026-12-30', 'As in CON-4331: created_at → issued_date (the label is still Date); the urgency sentence (urgency_text) goes in Order details, below the provider; section titles in sentence case'],
       ['2026-12-29', 'Variables renamed as backend asked (CON-4331): practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials; created_date → created_at; work_request → work_requested (body, @page footer and on-screen footer). “Expiration date” label is now “Requested return date” (the variable is still expiration_date). urgency_text carries the whole sentence: “This lab order is urgent (ASAP).”'],
@@ -518,6 +527,7 @@ export const PDFS: Pdf[] = [
     firma: 'The patient (or legal guardian).',
     origen: 'app',
     cambios: [
+      ['2026-12-30', 'As in CON-4337: sent_date → consent_date (Consent date), procedure_name as “D7140 - Extraction, erupted tooth” and the Tooth/area line (anatomic_area). Diagnosis and Clinical findings are lists (diagnoses, findings); nature_of_procedure and risks_and_complications are the HTML of the editor, not escaped. The four acknowledgments are boxes, checked when the patient signs, and the signature is the one of the acceptance (patient_signer_label, patient_signature_text, patient_signature_font). Removed: diagnosis, clinical_findings, has_risks, risks, extra_sections and patient_signer_relationship'],
       ['2026-12-30', 'Document titles in title case, section titles in sentence case: “Informed Consent” in the footer and page title'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Only the patient (or legal guardian) signs; the guardian’s name and relationship are printed. Provider credentials: license.'],
@@ -530,14 +540,33 @@ export const PDFS: Pdf[] = [
     jira: ['CON-195', 'CON-4119', 'CON-4115'],
     html: procedureConsent,
     ejemplo: {
-      has_risks: true, extra_sections: [{ title: 'Post-operative care', text: 'Bite on the gauze for 30 minutes and avoid rinsing for 24 hours.' }], patient_signer_name: '', patient_signer_relationship: '',
-      consent_title: 'Tooth extraction consent', sent_date: 'September 23, 2026 · 10:30 AM', appointment: 'October 15, 2026 · 9:00 AM', procedure_name: 'D7140 · Extraction, erupted tooth',
-      diagnosis: 'Non-restorable tooth with recurrent infection.',
-      clinical_findings: 'Extensive decay affecting tooth structure and surrounding tissue.',
-      nature_of_procedure: 'Removal of the tooth under local anesthesia. The socket is cleaned and, if needed, closed with stitches.',
-      risks: [{ text: 'Pain, swelling and bruising for a few days.' }, { text: 'Bleeding after the procedure.' }, { text: 'Dry socket.' }, { text: 'Numbness of the lip, chin or tongue, usually temporary.' }],
-      ...FIRMADO_PACIENTE, ...FIRMADO_PROVIDER, patient_signed_date: 'September 24, 2026 · 9:15 AM',
+      consent_title: 'Tooth-Colored Filling Consent', consent_date: 'September 23, 2026 · 10:30 AM', appointment: 'October 15, 2026 · 9:00 AM',
+      procedure_name: 'D2391 - Resin-based composite, one surface, posterior', anatomic_area: '30 · Occlusal',
+      diagnoses: [{ code: 'K02.52', description: 'Dental caries penetrating into dentin' }],
+      findings: [{ description: 'Deep caries' }, { description: 'Sensitivity to cold' }],
+      nature_of_procedure: '<p>The decayed part of the tooth is removed under <strong>local anesthesia</strong> and the space is filled with a <em>tooth-colored resin</em>, usually in one visit.</p><h2>During the visit</h2><ol><li>The tooth is numbed and isolated.</li><li>The decay is removed.</li><li>The resin is placed in layers, hardened with light and polished.</li></ol>',
+      risks_and_complications: '<h1>Common</h1><ul><li>Sensitivity to cold or pressure for a few days.</li><li>Soreness of the gum around the tooth.</li></ul><h1>Less common</h1><ul><li>The filling may chip or come loose and need to be replaced.</li><li>If the decay is deep, the tooth may need a root canal later.</li></ul><p><u>Call the office</u> if the pain does not improve after a week.</p>',
+      ...FIRMA_PACIENTE, patient_signed_date: 'September 24, 2026 · 9:15 AM', patient_signature_image: '',
     },
+    /* Un caso por tipo de área, con y sin diagnósticos, hallazgos y formato (CON-4337). */
+    otrosEjemplos: { base: 'Tooth and surface', casos: [
+      { nombre: 'Several teeth', datos: {
+        consent_title: 'Scaling and Root Planing Consent', procedure_name: 'D4342 - Periodontal scaling and root planing, one to three teeth per quadrant', anatomic_area: '18, 19',
+        diagnoses: [{ code: 'K05.312', description: 'Chronic periodontitis, localized, moderate' }], findings: [{ description: 'Periodontal pockets' }],
+        nature_of_procedure: '<p>Plaque and tartar are removed from below the gum line under local anesthesia, and the roots are smoothed.</p>',
+        risks_and_complications: '<p>Soreness, bleeding and sensitivity to cold for a few days. The gums may recede as they heal.</p>',
+      } },
+      { nombre: 'Arch', datos: {
+        consent_title: 'Occlusal Guard Consent', procedure_name: 'D9944 - Occlusal guard, hard appliance, full arch', anatomic_area: 'Maxillary arch', diagnoses: [], findings: [],
+        nature_of_procedure: '<p>A custom guard is made from a scan of the teeth. It is worn at night to protect them from grinding.</p>',
+        risks_and_complications: '<ul><li>Discomfort of the jaw during the first nights.</li><li>The guard may need adjustments or a replacement.</li></ul>',
+      } },
+      { nombre: 'Full mouth', datos: {
+        consent_title: 'Full Mouth Debridement Consent', procedure_name: 'D4355 - Full mouth debridement', anatomic_area: 'Full mouth', diagnoses: [], findings: [{ description: 'Heavy calculus' }],
+        nature_of_procedure: '<p>Heavy plaque and tartar are removed so that the teeth and gums can be examined.</p>', risks_and_complications: '',
+      } },
+      { nombre: 'Legal guardian', datos: FIRMA_TUTOR },
+    ] },
   },
   consentimientoCaso('acceptance'),
   consentimientoCaso('refusal'),

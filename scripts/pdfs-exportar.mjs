@@ -33,7 +33,8 @@ archivos['pdfs.json'] = JSON.stringify(
       sample_pdf: `${p.id}.pdf`,
       variables,
       lists: listas,
-      raw_html: variables.filter((v) => v.endsWith('_html')),
+      /* Lo que se imprime sin escapar en el cuerpo; el pie de @page también va con {{{ }}}, pero no lleva HTML. */
+      raw_html: variables.filter((v) => htmlDe(p).split('<body')[1].includes(`{{{${v}}}}`)),
       sample_data: usados(ejemplo),
       ...(p.otrosEjemplos && { other_samples: [
         ...p.otrosEjemplos.casos.map((c, i) => ({ name: c.nombre, sample_data: usados(ejemploDe(p, PUBLICADO, i + 1)) })),
