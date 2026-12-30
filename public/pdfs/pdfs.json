@@ -704,6 +704,10 @@
     },
     "changes": [
       {
+        "date": "2026-12-30",
+        "what": "Section titles and labels in sentence case, as in CON-4331 (Medical history, Vital signs, Treatment plan, Consent summary…). Variables do not change"
+      },
+      {
         "date": "2026-12-29",
         "what": "Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials"
       },
@@ -1491,6 +1495,10 @@
       }
     ],
     "changes": [
+      {
+        "date": "2026-12-30",
+        "what": "Section titles in sentence case, as in CON-4331: Referred provider, Documents uploaded"
+      },
       {
         "date": "2026-12-30",
         "what": "As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples"

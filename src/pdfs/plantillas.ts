@@ -168,6 +168,7 @@ export const PDFS: Pdf[] = [
       'Addenda (CON-2730), after the signature',
     ],
     cambios: [
+      ['2026-12-30', 'Section titles and labels in sentence case, as in CON-4331 (Medical history, Vital signs, Treatment plan, Consent summary…). Variables do not change'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: license. Provider signature only.'],
       ['2026-12-19', 'US Letter. Tables for Dental Assessment (Finding, Area, Notes) and Radiographic (Finding, Area, Details, Notes); Tooth Mobility and Furcation Involvement in the periodontal exam (new: has_mobility, mobility, has_furcation, furcation); out-of-range vitals marked per row (new: out_of_range in vitals; removed: out_of_range_values); Referral shows Status and reads “Referral to …” (new: status). The example now has every section on'],
@@ -425,6 +426,7 @@ export const PDFS: Pdf[] = [
     origen: 'propuesta',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
+      ['2026-12-30', 'Section titles in sentence case, as in CON-4331: Referred provider, Documents uploaded'],
       ['2026-12-30', 'As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. New sections Referred Provider, Procedures to refer and Referral note; provider NPI and license. No signatures.'],

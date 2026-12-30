@@ -15,8 +15,10 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 
 - Comentario 31863 de Abril: `issued_date` en lugar de `created_at`, la frase de urgencia dentro de Order details y los títulos de sección con mayúscula sólo al
   principio.
-- Los demás PDF no cambian: *Referred Provider* y *Documents Uploaded* del Referral están así en CON-4333, y Clinical note también usa mayúsculas. Falta que Abril
-  confirme si el criterio es para todos.
+- **El mismo criterio en todos los PDF** (Julián, 2026-12-30): sección, subtítulo y rótulo con mayúscula sólo al principio; las siglas (ROS, CDT, NPI) quedan.
+  Cambian Clinical note y Referral; los otros siete ya cumplían. No se tocan los títulos de documento ("Dental Treatment Plan Proposal", CON-4334) ni los
+  nombres que llegan como dato (cuestionarios, áreas del examen).
+- **Anomalía:** CON-4333 todavía nombra "Referred Provider" y "Documents Uploaded".
 - **Treatment plan proposal (CON-4334):** Abril confirmó (31865) que quedan el título "Dental Treatment Plan Proposal" y "The terms below apply if you accept this plan.".
 
 ## 2026-12-30 · Treatment plan acceptance y Referral (CON-4335, CON-4333)
