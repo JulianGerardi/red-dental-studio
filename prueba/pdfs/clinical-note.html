@@ -147,54 +147,54 @@ h2 + h3 { margin-top: 2pt; }
 <p class="texto">{{narrative}}</p>
 </section><!--{{/encounter_questionnaires}}--><!--{{/has_encounter_questionnaires}}-->
 <!--{{#has_medical_history}}--><section>
-<h2>Medical History</h2>
+<h2>Medical history</h2>
 <!--{{#has_past_medical_conditions}}--><p class="rotulo">Past medical conditions:</p><ul class="lista"><!--{{#past_medical_conditions}}--><li>{{name}} {{status}} ({{start_date}}).<!--{{#notes}}--> {{notes}}<!--{{/notes}}--></li><!--{{/past_medical_conditions}}--></ul><!--{{/has_past_medical_conditions}}-->
 <!--{{#has_current_medications}}--><p class="rotulo">Current medications:</p><ul class="lista"><!--{{#current_medications}}--><li><b>{{name}}</b> {{dose}} {{unit}} · {{frequency}} · {{status}} ({{start_date}}).<!--{{#notes}}--> {{notes}}<!--{{/notes}}--></li><!--{{/current_medications}}--></ul><!--{{/has_current_medications}}-->
 <!--{{#has_known_allergies}}--><p class="rotulo">Known allergies:</p><ul class="lista"><!--{{#known_allergies}}--><li>Allergy to {{allergen}} ({{start_date}}).<!--{{#notes}}--> {{notes}}<!--{{/notes}}--><ul class="lista"><!--{{#reactions}}--><li>{{category}} – {{symptom}}</li><!--{{/reactions}}--><!--{{#severity}}--><li>Severity: {{severity}}</li><!--{{/severity}}--></ul></li><!--{{/known_allergies}}--></ul><!--{{/has_known_allergies}}--><!--{{#no_known_allergies}}--><p class="rotulo">Known allergies:</p><ul class="lista"><li>No known allergies reported.</li></ul><!--{{/no_known_allergies}}-->
 <!--{{#has_past_surgeries}}--><p class="rotulo">Past surgeries and/or hospitalizations:</p><ul class="lista"><!--{{#past_surgeries}}--><li>{{name}} ({{date}}).</li><!--{{/past_surgeries}}--></ul><!--{{/has_past_surgeries}}-->
-<!--{{#has_history_questionnaires}}--><h3>Patient History</h3><!--{{#history_questionnaires}}--><div class="narrativa"><p class="narrativa-titulo">{{name}}<span>Completed on {{completed_at}}</span></p><p>{{narrative}}</p></div><!--{{/history_questionnaires}}--><!--{{/has_history_questionnaires}}-->
+<!--{{#has_history_questionnaires}}--><h3>Patient history</h3><!--{{#history_questionnaires}}--><div class="narrativa"><p class="narrativa-titulo">{{name}}<span>Completed on {{completed_at}}</span></p><p>{{narrative}}</p></div><!--{{/history_questionnaires}}--><!--{{/has_history_questionnaires}}-->
 </section><!--{{/has_medical_history}}-->
 <!--{{#has_exams}}--><section>
 <h2>Exams</h2>
-<!--{{#has_ros}}--><h3>Review of Systems (ROS)</h3>
+<!--{{#has_ros}}--><h3>Review of systems (ROS)</h3>
 <p>The review of systems was performed to evaluate the presence or absence of symptoms across major body systems.</p>
 <table class="tabla"><thead><tr><th style="width:30%">System</th><th style="width:35%">Negative</th><th>Positive</th></tr></thead><tbody><!--{{#ros}}--><tr><td>{{system}}</td><td>{{negative}}</td><td>{{positive}}</td></tr><!--{{/ros}}--></tbody></table><!--{{/has_ros}}-->
-<!--{{#has_vitals}}--><h3>Vital Signs</h3>
+<!--{{#has_vitals}}--><h3>Vital signs</h3>
 <p>Patient vitals were taken:</p>
 <table class="tabla"><thead><tr><th style="width:50%">Measurement</th><th>Value</th></tr></thead><tbody><!--{{#vitals}}--><tr><td>{{measurement}}</td><td>{{value}}<!--{{#out_of_range}}--> <span class="fuera">(Out of range)</span><!--{{/out_of_range}}--></td></tr><!--{{/vitals}}--></tbody></table>
 <!--{{#vitals_notes}}--><p><b>Notes:</b> {{vitals_notes}}</p><!--{{/vitals_notes}}--><!--{{/has_vitals}}-->
-<!--{{#has_physical}}--><h3>Physical Examination</h3>
+<!--{{#has_physical}}--><h3>Physical examination</h3>
 <p>A physical examination was performed to assess the patient’s overall health status.</p>
 <!--{{#physical}}--><p class="rotulo">{{area}}:</p><p><!--{{#positive}}-->Positive for <b>{{term}}</b><!--{{/positive}}--><!--{{^positive}}-->Negative for {{term}}<!--{{/positive}}--><!--{{#note}}--> ({{note}})<!--{{/note}}-->.</p><!--{{/physical}}--><!--{{/has_physical}}-->
-<!--{{#has_extraoral}}--><h3>Extraoral Examination</h3>
+<!--{{#has_extraoral}}--><h3>Extraoral examination</h3>
 <p>The extraoral examination revealed:</p>
 <ul class="lista"><!--{{#extraoral_findings}}--><li>{{finding}} on <b>{{location}}</b><!--{{#details}}--> ({{details}})<!--{{/details}}-->.</li><!--{{/extraoral_findings}}--></ul>
 <p>All other extraoral structures appeared normal.</p><!--{{/has_extraoral}}-->
-<!--{{#has_intraoral}}--><h3>Intraoral Examination</h3>
+<!--{{#has_intraoral}}--><h3>Intraoral examination</h3>
 <p>The intraoral examination identified:</p>
 <ul class="lista"><!--{{#intraoral_findings}}--><li>{{finding}} on <b>{{location}}</b><!--{{#details}}--> ({{details}})<!--{{/details}}-->.</li><!--{{/intraoral_findings}}--></ul>
 <p>All other intraoral structures appeared normal.</p><!--{{/has_intraoral}}-->
-<!--{{#dental_assessment}}--><div class="bloque"><p class="bloque-titulo">Dental Assessment ({{dental_assessment_date}}):</p><!--{{#dental_assessment_no_findings}}--><p>The dental assessment showed no significant findings; dentition appears healthy.</p><!--{{/dental_assessment_no_findings}}--><!--{{^dental_assessment_no_findings}}--><table class="tabla"><thead><tr><th style="width:34%">Finding</th><th style="width:26%">Area</th><th>Notes</th></tr></thead><tbody><!--{{#dental_assessment_findings}}--><tr><td>{{finding}}</td><td>{{location}}</td><td><!--{{#note}}-->{{note}}<!--{{/note}}--><!--{{^note}}-->-<!--{{/note}}--></td></tr><!--{{/dental_assessment_findings}}--></tbody></table><!--{{/dental_assessment_no_findings}}--><!--{{#dental_assessment_reviewed}}--><p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.<!--{{#dental_assessment_review_note}}--> Note: {{dental_assessment_review_note}}<!--{{/dental_assessment_review_note}}--></p><!--{{/dental_assessment_reviewed}}--></div><!--{{/dental_assessment}}-->
-<!--{{#radiographic_exams}}--><div class="bloque"><p class="bloque-titulo">Radiographic Examination ({{exam_date}}):</p><!--{{#no_findings}}--><p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p><!--{{/no_findings}}--><!--{{#has_findings}}--><p>The radiographic examination revealed:</p><table class="tabla"><thead><tr><th style="width:30%">Finding</th><th style="width:20%">Area</th><th style="width:25%">Details</th><th>Notes</th></tr></thead><tbody><!--{{#findings}}--><tr><td>{{finding}}</td><td>{{location}}</td><td><!--{{#details}}-->{{details}}<!--{{/details}}--><!--{{^details}}-->—<!--{{/details}}--></td><td><!--{{#note}}-->{{note}}<!--{{/note}}--><!--{{^note}}-->—<!--{{/note}}--></td></tr><!--{{/findings}}--></tbody></table><!--{{/has_findings}}--><!--{{#reviewed}}--><p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.<!--{{#review_note}}--> Note: {{review_note}}<!--{{/review_note}}--></p><!--{{/reviewed}}--></div><!--{{/radiographic_exams}}-->
-<!--{{#periodontal_exams}}--><div class="bloque"><p class="bloque-titulo">Periodontal Examination ({{exam_date}}):</p><!--{{#reviewed}}--><p>Periodontal chart reviewed: no changes since prior charting; status stable.</p><!--{{/reviewed}}--><!--{{#new_charting}}--><p>A new periodontal charting was performed, with the following clinically significant findings documented individually for each tooth and respective surfaces.</p>
-<!--{{#has_mobility}}--><p class="rotulo">Tooth Mobility (Grades I-III)</p><table class="tabla"><thead><tr><th style="width:50%">Tooth</th><th>Grade</th></tr></thead><tbody><!--{{#mobility}}--><tr><td>#{{tooth}}</td><td>{{grade}}</td></tr><!--{{/mobility}}--></tbody></table><!--{{/has_mobility}}-->
-<!--{{#has_furcation}}--><p class="rotulo">Furcation Involvement</p><table class="tabla"><thead><tr><th style="width:50%">Tooth / Surface</th><th>Grade</th></tr></thead><tbody><!--{{#furcation}}--><tr><td>#{{tooth}} {{surface}}</td><td>{{grade}}</td></tr><!--{{/furcation}}--></tbody></table><!--{{/has_furcation}}-->
-<!--{{#has_probing_depths}}--><p class="rotulo">Probing Depths (≥ 4 mm)</p><ul class="lista"><!--{{#probing_depths}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/probing_depths}}--></ul><!--{{/has_probing_depths}}-->
-<!--{{#has_gingival_margin}}--><p class="rotulo">Gingival Margin Levels</p><!--{{#has_recession}}--><p>Recession (≥ 1 mm):</p><ul class="lista"><!--{{#recession}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/recession}}--></ul><!--{{/has_recession}}--><!--{{#has_overgrowth}}--><p>Overgrowth:</p><ul class="lista"><!--{{#overgrowth}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/overgrowth}}--></ul><!--{{/has_overgrowth}}--><!--{{/has_gingival_margin}}-->
+<!--{{#dental_assessment}}--><div class="bloque"><p class="bloque-titulo">Dental assessment ({{dental_assessment_date}}):</p><!--{{#dental_assessment_no_findings}}--><p>The dental assessment showed no significant findings; dentition appears healthy.</p><!--{{/dental_assessment_no_findings}}--><!--{{^dental_assessment_no_findings}}--><table class="tabla"><thead><tr><th style="width:34%">Finding</th><th style="width:26%">Area</th><th>Notes</th></tr></thead><tbody><!--{{#dental_assessment_findings}}--><tr><td>{{finding}}</td><td>{{location}}</td><td><!--{{#note}}-->{{note}}<!--{{/note}}--><!--{{^note}}-->-<!--{{/note}}--></td></tr><!--{{/dental_assessment_findings}}--></tbody></table><!--{{/dental_assessment_no_findings}}--><!--{{#dental_assessment_reviewed}}--><p>Dental assessment reviewed: stable with no changes from last exam; prior findings unchanged.<!--{{#dental_assessment_review_note}}--> Note: {{dental_assessment_review_note}}<!--{{/dental_assessment_review_note}}--></p><!--{{/dental_assessment_reviewed}}--></div><!--{{/dental_assessment}}-->
+<!--{{#radiographic_exams}}--><div class="bloque"><p class="bloque-titulo">Radiographic examination ({{exam_date}}):</p><!--{{#no_findings}}--><p>The radiographic examination indicated no abnormalities; all structures are within normal limits.</p><!--{{/no_findings}}--><!--{{#has_findings}}--><p>The radiographic examination revealed:</p><table class="tabla"><thead><tr><th style="width:30%">Finding</th><th style="width:20%">Area</th><th style="width:25%">Details</th><th>Notes</th></tr></thead><tbody><!--{{#findings}}--><tr><td>{{finding}}</td><td>{{location}}</td><td><!--{{#details}}-->{{details}}<!--{{/details}}--><!--{{^details}}-->—<!--{{/details}}--></td><td><!--{{#note}}-->{{note}}<!--{{/note}}--><!--{{^note}}-->—<!--{{/note}}--></td></tr><!--{{/findings}}--></tbody></table><!--{{/has_findings}}--><!--{{#reviewed}}--><p>Radiographic findings reviewed: stable and unchanged from prior radiographs; no new issues.<!--{{#review_note}}--> Note: {{review_note}}<!--{{/review_note}}--></p><!--{{/reviewed}}--></div><!--{{/radiographic_exams}}-->
+<!--{{#periodontal_exams}}--><div class="bloque"><p class="bloque-titulo">Periodontal examination ({{exam_date}}):</p><!--{{#reviewed}}--><p>Periodontal chart reviewed: no changes since prior charting; status stable.</p><!--{{/reviewed}}--><!--{{#new_charting}}--><p>A new periodontal charting was performed, with the following clinically significant findings documented individually for each tooth and respective surfaces.</p>
+<!--{{#has_mobility}}--><p class="rotulo">Tooth mobility (grades I-III)</p><table class="tabla"><thead><tr><th style="width:50%">Tooth</th><th>Grade</th></tr></thead><tbody><!--{{#mobility}}--><tr><td>#{{tooth}}</td><td>{{grade}}</td></tr><!--{{/mobility}}--></tbody></table><!--{{/has_mobility}}-->
+<!--{{#has_furcation}}--><p class="rotulo">Furcation involvement</p><table class="tabla"><thead><tr><th style="width:50%">Tooth / surface</th><th>Grade</th></tr></thead><tbody><!--{{#furcation}}--><tr><td>#{{tooth}} {{surface}}</td><td>{{grade}}</td></tr><!--{{/furcation}}--></tbody></table><!--{{/has_furcation}}-->
+<!--{{#has_probing_depths}}--><p class="rotulo">Probing depths (≥ 4 mm)</p><ul class="lista"><!--{{#probing_depths}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/probing_depths}}--></ul><!--{{/has_probing_depths}}-->
+<!--{{#has_gingival_margin}}--><p class="rotulo">Gingival margin levels</p><!--{{#has_recession}}--><p>Recession (≥ 1 mm):</p><ul class="lista"><!--{{#recession}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/recession}}--></ul><!--{{/has_recession}}--><!--{{#has_overgrowth}}--><p>Overgrowth:</p><ul class="lista"><!--{{#overgrowth}}--><li>#{{tooth}} {{surface}}: {{value}} mm.</li><!--{{/overgrowth}}--></ul><!--{{/has_overgrowth}}--><!--{{/has_gingival_margin}}-->
 <!--{{#has_bleeding}}--><p class="rotulo">Bleeding on probing</p><ul class="lista"><!--{{#bleeding}}--><li>#{{tooth}} {{surface}}.</li><!--{{/bleeding}}--></ul><!--{{/has_bleeding}}-->
 <!--{{#has_suppuration}}--><p class="rotulo">Suppuration</p><ul class="lista"><!--{{#suppuration}}--><li>#{{tooth}} {{surface}}.</li><!--{{/suppuration}}--></ul><!--{{/has_suppuration}}--><!--{{/new_charting}}--></div><!--{{/periodontal_exams}}-->
 </section><!--{{/has_exams}}-->
 <!--{{#has_treatment_plan}}--><section>
-<h2>Treatment Plan</h2>
+<h2>Treatment plan</h2>
 <!--{{#has_treatment_cases}}--><p>Treatment plan(s) were proposed that included the following sequence(s) of events for each option presented:</p>
-<!--{{#treatment_cases}}--><div class="bloque"><p class="bloque-titulo">{{name}} – {{case_type}}<!--{{#recommended}}--> (Recommended)<!--{{/recommended}}--> · Est. total cost: {{total}}</p><!--{{#visits}}--><p>{{visit_name}} (Est. cost: {{visit_cost}})</p><ul class="lista"><!--{{#procedures}}--><li><b>{{code}}</b> — {{description}}<!--{{#anatomic_area}}--> — {{anatomic_area}}<!--{{/anatomic_area}}-->.</li><!--{{/procedures}}--></ul><!--{{/visits}}--><p>Patient Decision: {{decision}}</p></div><!--{{/treatment_cases}}--><!--{{/has_treatment_cases}}-->
-<!--{{#consent_presented}}--><p><b>Consent Summary:</b> The treatment plan(s) presented, including full BRAINS discussion (Benefits, Risks, Alternatives, Including No Treatment, and Sensible Expectations) for each individual option, were thoroughly reviewed and discussed with the patient in clear, understandable language.</p>
+<!--{{#treatment_cases}}--><div class="bloque"><p class="bloque-titulo">{{name}} – {{case_type}}<!--{{#recommended}}--> (Recommended)<!--{{/recommended}}--> · Est. total cost: {{total}}</p><!--{{#visits}}--><p>{{visit_name}} (Est. cost: {{visit_cost}})</p><ul class="lista"><!--{{#procedures}}--><li><b>{{code}}</b> — {{description}}<!--{{#anatomic_area}}--> — {{anatomic_area}}<!--{{/anatomic_area}}-->.</li><!--{{/procedures}}--></ul><!--{{/visits}}--><p>Patient decision: {{decision}}</p></div><!--{{/treatment_cases}}--><!--{{/has_treatment_cases}}-->
+<!--{{#consent_presented}}--><p><b>Consent summary:</b> The treatment plan(s) presented, including full BRAINS discussion (Benefits, Risks, Alternatives, Including No Treatment, and Sensible Expectations) for each individual option, were thoroughly reviewed and discussed with the patient in clear, understandable language.</p>
 <p>All procedures, potential complications, prognosis, financial implications, treatment sequences, and patient decisions (accepted/declined) for every presented plan were explained in detail. The patient had ample opportunity to ask questions, which were fully answered to their satisfaction. The patient verbalized understanding of each proposed treatment option, associated risks (including but not limited to infection, pain, nerve injury, failure rates &lt;5%, tooth fracture), benefits, reasonable alternatives, and consequences of declination or no treatment.</p>
 <p>Written informed consent forms were recorded separately for each presented treatment plan (accepted and/or declined options). All patient decisions have been documented accordingly.</p><!--{{/consent_presented}}-->
 <!--{{#has_accepted_consents}}--><p class="rotulo">The following informed consent(s) were accepted by the patient:</p><ul class="lista"><!--{{#accepted_consents}}--><li>{{consent_name}} – {{plan_name}}</li><!--{{/accepted_consents}}--></ul><!--{{/has_accepted_consents}}-->
 </section><!--{{/has_treatment_plan}}-->
 <!--{{#has_procedures}}--><section>
-<h2>Operative Report</h2>
+<h2>Operative report</h2>
 <h3>Procedure</h3>
 <ul class="lista"><!--{{#procedures}}--><li><b>{{code}}</b> — {{description}}<!--{{#location}}--> on <b>{{location}}</b><!--{{/location}}--> <em>[{{status}}]</em>.</li><!--{{/procedures}}--></ul>
 </section><!--{{/has_procedures}}-->
@@ -208,7 +208,7 @@ h2 + h3 { margin-top: 2pt; }
 <!--{{#prescriptions}}--><div class="tarjeta"><!--{{#medications}}--><div class="bloque"><p><b>{{drug}}</b> {{strength}}.</p><p>Take {{dose}} {{frequency}} for {{duration}}.</p><p>Dosage form: {{dosage_form}}.</p></div><!--{{/medications}}--><!--{{#indications}}--><p>Indications: {{indications}}</p><!--{{/indications}}--><p>Documents sent: {{documents_sent}}</p></div><!--{{/prescriptions}}-->
 </section><!--{{/has_prescriptions}}-->
 <!--{{#has_lab_orders}}--><section>
-<h2>Lab Order</h2>
+<h2>Lab order</h2>
 <!--{{#lab_orders}}--><div class="tarjeta"><p>Lab order sent to {{laboratory}}.</p><p>Lab work requested: {{work_requested}}</p><!--{{#case}}--><p><b>Case:</b> {{case}}</p><!--{{/case}}--><ul class="lista"><!--{{#lab_treatments}}--><li>{{description}}<!--{{#tooth}}--> — #{{tooth}}<!--{{/tooth}}-->.</li><!--{{/lab_treatments}}--></ul><!--{{#special_instructions}}--><p>Special instructions: {{special_instructions}}</p><!--{{/special_instructions}}--><p>Documents sent: {{documents_sent}}</p><p>Expected return: {{expected_return}}</p></div><!--{{/lab_orders}}-->
 </section><!--{{/has_lab_orders}}-->
 <!--{{#has_referrals}}--><section>
@@ -217,7 +217,7 @@ h2 + h3 { margin-top: 2pt; }
 </section><!--{{/has_referrals}}-->
 <div class="cierre">
 <!--{{#clinical_notes_html}}--><section>
-<h2>Additional Notes</h2>
+<h2>Additional notes</h2>
 <div class="prosa">{{{clinical_notes_html}}}</div>
 </section><!--{{/clinical_notes_html}}-->
 <div class="firmas"><div class="firma">
