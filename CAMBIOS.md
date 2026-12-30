@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
-### PDFs: Lab order según el segundo comentario de Abril y títulos de sección iguales en todos (CON-4331)
+### PDFs: Lab order según el segundo comentario de Abril y títulos de sección iguales en todos (CON-4331) ([#423](https://github.com/JulianGerardi/red-dental-studio/pull/423))
 - **Order details:** `created_at` → `issued_date` (la etiqueta sigue siendo "Date") y la frase de urgencia (`urgency_text`) va debajo del provider; antes estaba en
   Special instructions.
 - **Títulos** con mayúscula sólo al principio: Receiving laboratory, Dental work request, Teeth & surface specifications, Special instructions, Documents uploaded.
