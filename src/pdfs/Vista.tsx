@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Braces, Download, Eye, FileText, PenLine, PenOff, ShieldCheck, ShieldOff } from 'lucide-react'
+import { Braces, Download, Eye, FileText, PenLine, PenOff } from 'lucide-react'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { Tabs } from '@/components/ui/tabs'
@@ -29,9 +29,9 @@ export default function Pdfs() {
   const [pdf, setPdf] = useState(pdfDelHash)
   const [modo, setModo] = useState<Modo>('sample')
   const [estado, setEstado] = useState<Estado>('signed')
-  const [caso, setCaso] = useState<'base' | 'otro'>('base')
+  const [caso, setCaso] = useState(0)
   useEffect(() => {
-    const alCambiar = () => setPdf(pdfDelHash())
+    const alCambiar = () => { setPdf(pdfDelHash()); setCaso(0) }
     window.addEventListener('hashchange', alCambiar)
     return () => window.removeEventListener('hashchange', alCambiar)
   }, [])
@@ -109,12 +109,12 @@ export default function Pdfs() {
                   tabs={[{ value: 'signed', label: 'Signed', icon: PenLine }, { value: 'pending', label: 'Not signed', icon: PenOff }]}
                 />
               )}
-              {pdf.otroEjemplo && modo === 'sample' && (
+              {pdf.otrosEjemplos && modo === 'sample' && (
                 <Tabs
                   aria-label="Sample case"
-                  value={caso}
-                  onChange={setCaso}
-                  tabs={[{ value: 'base', label: pdf.otroEjemplo.base, icon: ShieldCheck }, { value: 'otro', label: pdf.otroEjemplo.nombre, icon: ShieldOff }]}
+                  value={String(caso)}
+                  onChange={(v) => setCaso(Number(v))}
+                  tabs={[pdf.otrosEjemplos.base, ...pdf.otrosEjemplos.casos.map((c) => c.nombre)].map((label, i) => ({ value: String(i), label }))}
                 />
               )}
               <div className="ml-auto flex flex-wrap gap-2">
@@ -128,7 +128,7 @@ export default function Pdfs() {
             </div>
             {modo === 'pdf'
               ? <VistaArchivo key={pdf.id} pdf={pdf} />
-              : <VistaHoja key={`${pdf.id}-${modo}-${estado}-${caso}`} pdf={pdf} variables={modo === 'variables'} firmada={estado === 'signed'} otro={caso === 'otro'} />}
+              : <VistaHoja key={`${pdf.id}-${modo}-${estado}-${caso}`} pdf={pdf} variables={modo === 'variables'} firmada={estado === 'signed'} caso={caso} />}
           </div>
         </div>
       </div>
@@ -209,15 +209,15 @@ function FichaPdf({ pdf }: { pdf: Pdf }) {
 }
 
 /* La hoja HTML en un iframe, achicada para que entre entera en el ancho de la card (en celular, también). */
-function VistaHoja({ pdf, variables, firmada, otro }: { pdf: Pdf; variables: boolean; firmada: boolean; otro: boolean }) {
+function VistaHoja({ pdf, variables, firmada, caso }: { pdf: Pdf; variables: boolean; firmada: boolean; caso: number }) {
   const marco = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLIFrameElement>(null)
   const [alto, setAlto] = useState(1180)
   const [escala, setEscala] = useState(1)
   const html = useMemo(() => {
-    const datos = ejemploDe(pdf, ASSETS, otro)
+    const datos = ejemploDe(pdf, ASSETS, caso)
     return completar(htmlDe(pdf), firmada ? datos : sinFirmas(datos), { variables })
-  }, [pdf, variables, firmada, otro])
+  }, [pdf, variables, firmada, caso])
 
   useLayoutEffect(() => {
     const el = marco.current

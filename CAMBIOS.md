@@ -3,6 +3,18 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-30
+
+### PDFs: Treatment plan acceptance y Referral según los comentarios de Abril (CON-4335, CON-4333) ([#422](https://github.com/JulianGerardi/red-dental-studio/pull/422))
+- **Treatment plan acceptance:** Plan details con `consent_date` (reemplaza a `plan_date`), Case name e Insurance; por visita, Insurance y Patient por procedimiento
+  con `has_insurance_estimates` y el subtotal; secciones Estimate y Notes; las condiciones quedan juntas en *Plan conditions*.
+- **Firmas de ese documento:** `patient_signer_name` con `patient_signer_label` ("Patient" o "Legal guardian") y la firma escrita con su letra
+  (`patient_signature_text/font`, `provider_signature_text/font`). `provider_name` → `provider_full_name`. Sin firmar, las casillas van vacías.
+- **Referral:** `created_date` → `issued_date`; `urgency_text` es una sola frase, en Referral details; sale Provider type (`contact_type`); cada dato del contacto y
+  *Procedures to refer* se muestran sólo si existen.
+- **Para el dev:** faltan definir las fuentes para firmar con el nombre; hasta entonces el ejemplo usa Georgia. `other_samples` de `pdfs.json` trae ahora varios casos
+  (sin seguro, tutor, sin firmar, sin urgencia). El Informed refusal no cambia.
+
 ## 2026-12-29
 
 ### PDFs: Treatment plan proposal según el comentario de Abril (CON-4334) ([#421](https://github.com/JulianGerardi/red-dental-studio/pull/421))

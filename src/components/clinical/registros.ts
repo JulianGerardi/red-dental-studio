@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { PendingTask } from '@/components/dashboard/PendingTaskCard'
 import { comunesPdf, hash, largo, ordenLab } from '@/components/dashboard/documentoTarea'
 import { completar, type Datos } from '@/pdfs/marco'
-import { PDFS, URGENTE, htmlDe } from '@/pdfs/plantillas'
+import { PDFS, htmlDe, urgenciaLab, urgenciaReferral } from '@/pdfs/plantillas'
 /* Ciclo a propósito (tareas usa hojaDeRegistro): se llaman sólo dentro de funciones. */
 import { avisarTareas, suscribirTareas, tareaViva } from '@/components/dashboard/tareas'
 import { PROCEDIMIENTOS, PROCEDIMIENTOS_ORDEN, PROVEEDORES_DERIVACION, VINCULOS_PROCEDIMIENTO, type DatosDerivacion, type ProveedorDerivacion } from '@/data/clinical-mode'
@@ -291,7 +291,7 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
     const permanentes = r.lab.dientes.filter((d) => /^\d+$/.test(d))
     propios = {
       created_at: fechaLarga(r.register), expiration_date: fechaLarga(r.expiration), lab_name: r.lab.laboratorio, lab_phone: lab?.telefono ?? '-', lab_email: lab?.email ?? '-', lab_address: lab?.direccion ?? '-',
-      urgency_text: r.lab.asap ? URGENTE.lab : '',
+      urgency_text: urgenciaLab(r.lab.asap),
       /* Un renglón por dato: el trabajo y los procedimientos vinculados (clinical-mode.md, 2026-11-27); las
          indicaciones van en su sección, como red.dev (pdfs.md, 2026-11-28). */
       work_requested: [
@@ -320,9 +320,9 @@ export function hojaDeRegistro(t: PendingTask): string | undefined {
     const d = r.derivacion
     const destino = proveedoresDerivacion().find((x) => x.nombre === d.proveedor)
     propios = {
-      created_date: fechaLarga(r.register), urgency_text: [d.asap && URGENTE.referral, d.obligatoria && URGENTE.obligatorio].filter(Boolean).join(' '),
-      contact_name: d.proveedor, contact_type: 'Dentist', contact_specialty: destino?.especialidad || '-',
-      contact_phone: destino?.telefono || '-', contact_email: destino?.email || '-', contact_address: destino?.direccion || '-',
+      issued_date: fechaLarga(r.register), urgency_text: urgenciaReferral(d.asap, d.obligatoria),
+      contact_name: d.proveedor, contact_specialty: destino?.especialidad ?? '',
+      contact_phone: destino?.telefono ?? '', contact_email: destino?.email ?? '', contact_address: destino?.direccion ?? '',
       procedures: procedimientosDe(d.procedimientos, PROCEDIMIENTOS_REFERRAL).map((x) => ({ code: x.codigo, description: x.nombre, anatomic_area: zona(x), findings: [], diagnoses: [] })),
       referral_note: d.nota,
       ...adjuntosDe(d.adjuntos),

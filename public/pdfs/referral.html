@@ -85,12 +85,6 @@ h2 + h3 { margin-top: 2pt; }
 .imagenes figcaption { display: flex; flex-direction: column; margin-top: 3pt; font-size: 8pt; }
 .imagenes figcaption b { color: #09090b; font-weight: 600; }
 .imagenes figcaption span { color: #71717a; }
-.casillas { list-style: none; margin: 0 0 4pt; padding: 0; break-inside: avoid; }
-/* La firma no viaja sola a otra página: va con la última sección (pdfs.md, 2026-11-28). */
-.cierre { break-inside: avoid; }
-.casillas li { display: flex; gap: 6pt; margin-bottom: 3pt; }
-.casilla { display: grid; place-items: center; flex: none; width: 9pt; height: 9pt; margin-top: 2pt; border: .75pt solid #71717a; border-radius: 2pt; }
-.casilla.marcada { background: #1d56bc; border-color: #1d56bc; }
 .boca { display: flex; gap: 16pt; align-items: flex-start; break-inside: avoid; }
 .dibujo { flex: none; display: flex; gap: 10pt; }
 .dibujo svg { display: block; width: 150pt; height: auto; overflow: visible; }
@@ -98,14 +92,6 @@ h2 + h3 { margin-top: 2pt; }
 /* El dibujo usa los tokens de la app; acá van en hex porque la plantilla vive fuera de ella. */
 .dibujo svg { --color-encia: #f8d5d1; --color-ink-faint: #a1a1aa; --color-ink-muted: #71717a; --color-line-strong: #d4d4d8; --color-surface: #fff; --color-surface-muted: #f4f4f5; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .boca .pieza { fill: none; }
-.firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 24pt; margin-top: 30pt; break-inside: avoid; }
-.firma { display: flex; flex-direction: column; gap: 1pt; font-size: 8pt; }
-.trazo { display: flex; align-items: flex-end; height: 40pt; padding-bottom: 3pt; margin-bottom: 3pt; border-bottom: .75pt solid #09090b; }
-.trazo img { max-height: 38pt; max-width: 190pt; }
-.escrita { font: italic 16pt Georgia, 'Times New Roman', serif; color: #1d56bc; line-height: 1; }
-.pendiente { font-style: italic; color: #a1a1aa; }
-.firma b { color: #09090b; font-weight: 600; }
-.firma span { color: #71717a; }
 .pie-pantalla { display: none; }
 @media print { .anexo { break-before: page; } }
 /* En pantalla (vista previa y navegador) se ve como una hoja; el PDF usa @page. */
@@ -125,10 +111,12 @@ h2 + h3 { margin-top: 2pt; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
 .dos div { margin: 0; }
 .dos .ancho { grid-column: 1 / -1; }
-.firma .rel { display: block; }
 .lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
 .tabla .sub { margin-top: 1pt; }
 .membrete + h1 { margin-top: 20pt; }
+/* Sin procedimientos no se imprime la sección (CON-4333): Mustache no sabe si una lista está vacía. */
+.con-filas:not(:has(td)) { display: none; }
+.urgencia { margin-top: 6pt; }
 </style>
 </head>
 <body>
@@ -140,13 +128,14 @@ h2 + h3 { margin-top: 2pt; }
 <h1>Referral</h1>
 <section>
 <h2>Referral details</h2>
-<dl class="campos dos"><!--{{#created_date}}--><div><dt>Date:</dt> <dd>{{created_date}}</dd></div><!--{{/created_date}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · NPI: {{provider_npi}} · License: {{provider_license}}</dd></div></dl>
+<dl class="campos dos"><!--{{#issued_date}}--><div><dt>Date:</dt> <dd>{{issued_date}}</dd></div><!--{{/issued_date}}--><div class="ancho"><dt>Provider:</dt> <dd>{{provider_full_name}} · NPI: {{provider_npi}} · License: {{provider_license}}</dd></div></dl>
+<!--{{#urgency_text}}--><p class="texto urgencia">{{urgency_text}}</p><!--{{/urgency_text}}-->
 </section>
 <section>
 <h2>Referred Provider</h2>
-<dl class="campos dos"><div><dt>Name:</dt> <dd>{{contact_name}}</dd></div><div><dt>Provider type:</dt> <dd>{{contact_type}}</dd></div><div><dt>Specialty:</dt> <dd>{{contact_specialty}}</dd></div><div><dt>Phone:</dt> <dd>{{contact_phone}}</dd></div><div><dt>Email:</dt> <dd>{{contact_email}}</dd></div><div><dt>Address:</dt> <dd>{{contact_address}}</dd></div></dl>
+<dl class="campos dos"><!--{{#contact_name}}--><div><dt>Name:</dt> <dd>{{contact_name}}</dd></div><!--{{/contact_name}}--><!--{{#contact_specialty}}--><div><dt>Specialty:</dt> <dd>{{contact_specialty}}</dd></div><!--{{/contact_specialty}}--><!--{{#contact_phone}}--><div><dt>Phone:</dt> <dd>{{contact_phone}}</dd></div><!--{{/contact_phone}}--><!--{{#contact_email}}--><div><dt>Email:</dt> <dd>{{contact_email}}</dd></div><!--{{/contact_email}}--><!--{{#contact_address}}--><div><dt>Address:</dt> <dd>{{contact_address}}</dd></div><!--{{/contact_address}}--></dl>
 </section>
-<section>
+<section class="con-filas">
 <h2>Procedures to refer</h2>
 <table class="tabla">
 <thead><tr><th>CDT procedure</th><th style="width:12%">Tooth/area</th><th style="width:26%">Finding</th><th style="width:28%">Diagnosis</th></tr></thead>
@@ -156,11 +145,7 @@ h2 + h3 { margin-top: 2pt; }
 <!--{{#referral_note}}--><section>
 <h2>Referral note</h2>
 <p class="texto">{{referral_note}}</p>
-<!--{{#urgency_text}}--><p class="texto">{{urgency_text}}</p><!--{{/urgency_text}}-->
-</section><!--{{/referral_note}}--><!--{{^referral_note}}--><!--{{#urgency_text}}--><section>
-<h2>Referral note</h2>
-<p class="texto">{{urgency_text}}</p>
-</section><!--{{/urgency_text}}--><!--{{/referral_note}}-->
+</section><!--{{/referral_note}}-->
 <!--{{#has_documents}}--><section>
 <h2>Documents Uploaded</h2>
 <table class="tabla">

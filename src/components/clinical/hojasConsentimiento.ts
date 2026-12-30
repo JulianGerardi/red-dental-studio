@@ -1,7 +1,7 @@
 import { completar, type Datos } from '@/pdfs/marco'
-import { EJEMPLO_DISCUSION, PDFS, htmlDe } from '@/pdfs/plantillas'
+import { EJEMPLO_DISCUSION, FUENTE_FIRMA, PDFS, htmlDe } from '@/pdfs/plantillas'
 import { comunesPdf, conFechasEscritas } from '@/components/dashboard/documentoTarea'
-import { dinero, filasDeVisitas, importe, totales } from '@/data/estimaciones'
+import { dinero, filasDeVisitas, importe, totales, type FilaEstimacion } from '@/data/estimaciones'
 import { DOCUMENTO_CONSENTIMIENTO, PACIENTE, type Caso, type Firma, type Procedimiento, type Rubrica } from '@/data/treatment-plan'
 
 /* Los consentimientos de Treatment plan con las plantillas de src/pdfs: lo que se ve en la app es lo que se imprime
@@ -34,18 +34,24 @@ export function hojaConsentimientoProcedimiento(p: Pick<Procedimiento, 'codigo' 
   }))
 }
 
+/** La firma escrita: el nombre y su letra. */
+const escrita = (prefijo: 'patient' | 'provider', firma?: Firma): Datos => ({ [`${prefijo}_signature_text`]: firma?.nombre ?? '', [`${prefijo}_signature_font`]: FUENTE_FIRMA })
+const porciones = (f?: FilaEstimacion): Datos => ({ insurance_portion: f ? dinero(f.seguro) : '—', patient_portion: f ? dinero(f.paciente) : '—' })
+
 /** Aceptación o rechazo: el caso descartado lleva el Informed refusal (como red.dev). */
 export const rechazaCaso = (c: Pick<Caso, 'estado'>) => c.estado === 'Discarded'
 export const tituloConsentimientoCaso = (c: Pick<Caso, 'estado' | 'nombre'>) =>
   `${rechazaCaso(c) ? 'Informed Refusal of Dental Treatment' : 'Informed Consent for Dental Treatment'} – ${c.nombre}`
 
-/** El consentimiento del caso: el plan por visita, la estimación y las firmas que ya hay. */
+/** El consentimiento del caso: el plan por visita, la estimación y las firmas que ya hay. La aceptación usa las variables de
+    CON-4335; el rechazo sigue con las anteriores (pdfs.md, 2026-12-30). */
 export function hojaConsentimientoCaso(caso: Caso, firmas: Firma[]) {
-  const t = totales(filasDeVisitas(caso.visitas).flatMap((g) => g.filas))
+  const filas = filasDeVisitas(caso.visitas).flatMap((g) => g.filas)
+  const t = totales(filas)
   const de = (rol: Firma['rol']) => firmas.find((f) => f.rol === rol && f.estado === 'Signed')
   return completar(hoja(rechazaCaso(caso) ? 'treatment-refusal' : 'treatment-acceptance'), conFechasEscritas({
     ...comunesPdf(firmas.find((f) => f.rol === 'Patient')?.nombre ?? PACIENTE, firmas.find((f) => f.rol === 'Provider')?.nombre ?? 'Perez Martinez'),
-    case_name: caso.nombre, plan_date: caso.creado, sent_date: ENVIADO,
+    case_name: caso.nombre, plan_date: caso.creado, consent_date: ENVIADO, insurance_name: '', has_insurance_estimates: filas.length > 0, notes: '',
     /* El tipo de plan es la Treatment Plan Category del caso; las listas de Plan discussion son las del ejemplo. */
     ...EJEMPLO_DISCUSION,
     plan_type: caso.categoria ?? EJEMPLO_DISCUSION.plan_type,
@@ -53,11 +59,13 @@ export function hojaConsentimientoCaso(caso: Caso, firmas: Firma[]) {
     visits: caso.visitas.map((v, i) => ({
       visit_name: v.nombre, visit_fee: v.total,
       procedures: v.procedimientos.filter((p) => p.estado !== 'Removed').map((p) => ({
-        phase: String(i + 1), code: p.codigo, description: p.nombre, anatomic_area: p.pieza || '-', fee: dinero(importe(p.fee)), findings: [], diagnoses: [],
+        phase: String(i + 1), code: p.codigo, description: p.nombre, anatomic_area: p.pieza || '-', fee: dinero(importe(p.fee)), ...porciones(filas.find((f) => f.id === p.id)), findings: [], diagnoses: [],
       })),
     })),
     case_total: dinero(t.cobrado), total_insurance_portion: dinero(t.seguro), deductible_applied: dinero(t.deducible),
     total_insurance_adjustments: dinero(t.ajuste), total_patient_portion: dinero(t.paciente),
+    ...escrita('patient', de('Patient')), ...escrita('provider', de('Provider')),
+    patient_signer_name: de('Patient')?.nombre ?? '', patient_signer_label: 'Patient', patient_signer_relationship: '',
     ...firmado('patient', de('Patient')?.fecha), ...firmado('provider', de('Provider')?.fecha),
   }))
 }

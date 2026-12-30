@@ -11,6 +11,21 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-30 · Treatment plan acceptance y Referral (CON-4335, CON-4333)
+
+Los cambios de los comentarios de Abril (31857 y 31859).
+
+- **Acceptance** toma del proposal las secciones Estimate, Notes y Plan discussion; su tabla por visita sigue con Finding y Diagnosis en columnas. Las seis
+  condiciones quedan como subtítulos de *Plan conditions*, como en el orden de secciones del ticket.
+- **Firmas:** imagen, o `*_signature_text` con `*_signature_font`; debajo, nombre y rol. Sin firmar, el bloque muestra el nombre del paciente sin rol, porque
+  todavía no se sabe si firma el paciente o su tutor.
+- **Referral:** las tres frases de `urgency_text` son las del ticket (`urgenciaReferral`). El título de los procedimientos se oculta con `.con-filas:not(:has(td))`.
+- **Varios casos de ejemplo:** `otrosEjemplos` reemplaza a `otroEjemplo`. En `other_samples` van esos casos y, si el documento lleva firmas, *Not signed*.
+- **La app** usa los nombres nuevos en `registros.ts` y `hojasConsentimiento.ts`. El Informed refusal sigue con las variables anteriores: CON-4336 no tiene comentario.
+- **Pendiente: las fuentes para firmar.** No están en Jira ("a validar con desarrollo") ni en el código que carga red.dev en Clinical Mode › Treatment (no se
+  llegó a abrir la ventana de firma); nuestra app usa una sola letra. El ejemplo usa Georgia; con la lista, se incluyen en la plantilla con `@font-face`.
+- **Anomalías:** ninguna de las dos tenía `practice_email`. "Partial treatment / withdrawal" conserva la barra que el comentario no pone.
+
 ## 2026-12-28 · Cada documento lleva a su historia (CON-4327)
 
 - La fila *Jira* de la página empieza con la historia propia del documento (`historia`, CON-4328 a CON-4337), seguida de las
@@ -32,7 +47,7 @@ Los cambios del comentario de Abril (31854). Secciones: Plan details, Treatment 
 - **Sin banderas en Plan discussion:** Mustache no sabe si una lista está vacía, así que el título sin ítems lo oculta el CSS
   (`.con-lista:not(:has(li))`). Probado en Chromium y WeasyPrint 70, los dos motores que nombra CON-4327.
 - **Subtotal** como última fila de la tabla, alineado con Fee. Un título no queda separado de su lista al cambiar de página.
-- **Dos casos de ejemplo:** `ejemplo` (con seguro) y `otroEjemplo` (sin seguro); en `pdfs.json`, `sample_data` y `other_samples`.
+- **Dos casos de ejemplo:** `ejemplo` (con seguro) y el caso sin seguro; en `pdfs.json`, `sample_data` y `other_samples`.
 - **Ya estaba:** US Letter y los 20 pt sobre el título. No había `practice_email` en la plantilla (el encabezado no lleva email desde el 2026-12-21).
 - **Anomalías:** la descripción del ticket dice `has_estimates` y el comentario `has_insurance_estimates` (se usó el comentario, que además muestra siempre el total). El título
   impreso es "Dental Treatment Plan Proposal" y el ticket lo cita sin "Dental": no se tocó. Se mantiene "The terms below apply if you accept this plan.", que el comentario no nombra.
