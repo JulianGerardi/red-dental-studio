@@ -152,7 +152,7 @@ h2 + h3 { margin-top: 2pt; }
 <section>
 <h2>Treatment plan summary</h2>
 <!--{{#visits}}--><div class="grupo"><h3>{{visit_name}}</h3><table class="tabla">
-<thead><tr><th style="width:9%">Code</th><th>Description</th><th style="width:12%">Area</th><th style="width:8%">Phase</th><th class="der" style="width:13%">Fee</th><!--{{#has_insurance_estimates}}--><th class="der" style="width:13%">Insurance</th><th class="der" style="width:13%">Patient</th><!--{{/has_insurance_estimates}}--></tr></thead>
+<thead><tr><th style="width:9%">Code</th><th>Description</th><th style="width:12%">Tooth/<wbr>area</th><th style="width:8%">Phase</th><th class="der" style="width:13%">Fee</th><!--{{#has_insurance_estimates}}--><th class="der" style="width:13%">Insurance</th><th class="der" style="width:13%">Patient</th><!--{{/has_insurance_estimates}}--></tr></thead>
 <tbody><!--{{#procedures}}--><tr><td>{{code}}</td><td>{{description}}<!--{{#findings}}--><span class="sub"><b>Finding:</b> {{description}}</span><!--{{/findings}}--><!--{{#diagnoses}}--><span class="sub"><b>Diagnosis:</b> {{code}} · {{description}}</span><!--{{/diagnoses}}--></td><td>{{anatomic_area}}</td><td>{{phase}}</td><td class="der">{{fee}}</td><!--{{#has_insurance_estimates}}--><td class="der">{{insurance_portion}}</td><td class="der">{{patient_portion}}</td><!--{{/has_insurance_estimates}}--></tr><!--{{/procedures}}--></tbody>
 <tfoot><tr><td colspan="4">Subtotal</td><td class="der">{{visit_fee}}</td><!--{{#has_insurance_estimates}}--><td></td><td></td><!--{{/has_insurance_estimates}}--></tr></tfoot>
 </table></div><!--{{/visits}}-->
