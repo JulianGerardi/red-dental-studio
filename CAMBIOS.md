@@ -5,7 +5,7 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
-### PDFs: Treatment plan acceptance y Referral según los comentarios de Abril (CON-4335, CON-4333)
+### PDFs: Treatment plan acceptance y Referral según los comentarios de Abril (CON-4335, CON-4333) ([#422](https://github.com/JulianGerardi/red-dental-studio/pull/422))
 - **Treatment plan acceptance:** Plan details con `consent_date` (reemplaza a `plan_date`), Case name e Insurance; por visita, Insurance y Patient por procedimiento
   con `has_insurance_estimates` y el subtotal; secciones Estimate y Notes; las condiciones quedan juntas en *Plan conditions*.
 - **Firmas de ese documento:** `patient_signer_name` con `patient_signer_label` ("Patient" o "Legal guardian") y la firma escrita con su letra
