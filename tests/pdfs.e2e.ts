@@ -16,6 +16,10 @@ test('Elegir un PDF muestra cuándo se genera, de dónde sale el diseño, sus va
   await expect(screen.getByText(/^Prescription ID back/)).toBeVisible()
 
   await screen.getByRole('link', /^Referral/).tap()
+  await expect(screen.getByRole('heading', /^Referral$/)).toBeVisible()
+  await expect(screen.getByText(/^Same as the app$/)).toBeVisible()
+
+  await screen.getByRole('link', /^Periodontal exam/).tap()
   await expect(screen.getByText(/^Proposal · pending approval$/)).toBeVisible()
 })
 
@@ -77,4 +81,22 @@ test('La nota clínica arma una sección por evento del encounter y las adendas 
   await expect(screen.getByRole('heading', /^Clinical note$/)).toBeVisible()
   await expect(screen.getByText(/^\{\{has_vitals\}\}$/)).toBeVisible()
   await expect(screen.getByText(/^\{\{#addenda\}\}$/)).toBeVisible()
+})
+
+test('Informed refusal: mismos casos y firmas que la aceptación (CON-4336)', async ({ app, screen }) => {
+  await app.open('/pdfs/#treatment-refusal')
+  await expect(screen.getByRole('heading', /^Informed refusal$/)).toBeVisible()
+  await expect(screen.getByText(/^\{\{consent_date\}\}$/)).toBeVisible()
+  await expect(screen.getByText(/^\{\{plan_type_description\}\}$/)).not.toBeVisible()
+  const tutor = screen.getByRole('tab', 'Legal guardian')
+  await tutor.tap()
+  await expect(tutor).toHaveAttribute('aria-selected', 'true')
+  await expect(screen.getByRole('tab', 'No insurance')).toBeVisible()
+})
+
+test('Lab order: un caso urgente sin indicaciones (CON-4331)', async ({ app, screen }) => {
+  await app.open('/pdfs/#lab-order')
+  const sinIndicaciones = screen.getByRole('tab', 'No instructions')
+  await sinIndicaciones.tap()
+  await expect(sinIndicaciones).toHaveAttribute('aria-selected', 'true')
 })

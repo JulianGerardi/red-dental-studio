@@ -57,11 +57,16 @@ if (check) {
   console.log(`public/pdfs/ al día (${PDFS.length} documentos).`)
 } else {
   mkdirSync(DESTINO, { recursive: true })
+  const ejemploPublicado = (id) => {
+    try { return JSON.stringify(JSON.parse(readFileSync(join(DESTINO, 'pdfs.json'), 'utf8')).find((p) => p.id === id).sample_data) } catch { return '' }
+  }
+  const ejemploNuevo = (id) => JSON.stringify(JSON.parse(archivos['pdfs.json']).find((p) => p.id === id).sample_data)
+  const conOtroEjemplo = PDFS.filter((p) => ejemploPublicado(p.id) !== ejemploNuevo(p.id)).map((p) => p.id)
   for (const [n, c] of viejos) writeFileSync(join(DESTINO, n), c)
-  /* Los PDF de ejemplo: sólo los que cambiaron o faltan (con --todos, todos). Chromium usa @page para el tamaño Letter,
+  /* Los PDF de ejemplo: sólo los que cambiaron, en la plantilla o en sus datos, o faltan (con --todos, todos). Chromium usa @page para el tamaño Letter,
      los márgenes y el pie con el número de página. */
   const forzar = process.argv.includes('--todos')
-  const rehacer = PDFS.filter((p) => forzar || !existsSync(join(DESTINO, `${p.id}.pdf`)) || viejos.some(([n]) => n === `${p.id}.html`))
+  const rehacer = PDFS.filter((p) => forzar || !existsSync(join(DESTINO, `${p.id}.pdf`)) || viejos.some(([n]) => n === `${p.id}.html`) || conOtroEjemplo.includes(p.id))
   if (rehacer.length) {
     const { chromium } = createRequire(import.meta.url)('playwright')
     const navegador = await chromium.launch()

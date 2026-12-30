@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dental Treatment Plan Informed Refusal — {{patient_name}}</title>
+<title>Dental Treatment Plan Refusal — {{patient_name}}</title>
 <style>
 @page { size: Letter; margin: 18mm 18mm 20mm;
-  @bottom-left { content: "{{{location_name}}} · Dental Treatment Plan Informed Refusal · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
+  @bottom-left { content: "{{{location_name}}} · Dental Treatment Plan Refusal · {{{patient_name}}}"; font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #a1a1aa; }
 }
 * { box-sizing: border-box; }
@@ -129,6 +129,12 @@ h2 + h3 { margin-top: 2pt; }
 .lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
 .tabla .sub { margin-top: 1pt; }
 .membrete + h1 { margin-top: 20pt; }
+/* Sin ítems no se imprime el título (CON-4334, CON-4335, CON-4336): Mustache no sabe si una lista está vacía. */
+.con-lista:not(:has(li)), .con-listas:not(:has(li)) { display: none; }
+.tabla tfoot { display: table-row-group; }
+.grupo h3 { margin-top: 4pt; }
+.con-lista, h3 + .lista { break-inside: avoid; }
+.importes dl, .importes .nota { width: 80mm; max-width: none; }
 </style>
 </head>
 <body>
@@ -137,37 +143,43 @@ h2 + h3 { margin-top: 2pt; }
 <div class="clinica"><!--{{#account_logo}}--><img class="logo" src="{{account_logo}}" alt="{{location_name}}" onerror="this.style.display='none'"><!--{{/account_logo}}--><!--{{^account_logo}}--><span class="iniciales">{{account_initials}}</span><!--{{/account_logo}}--><div class="datos"><b>{{location_name}}</b><span>{{location_address}}</span><span>{{location_phone}}</span><!--{{#location_npi}}--><span>NPI: {{location_npi}}</span><!--{{/location_npi}}--></div></div>
 <dl class="ficha"><div><dt>Patient:</dt> <dd>{{patient_name}}</dd></div><!--{{#patient_birth_date}}--><div><dt>Date of birth:</dt> <dd>{{patient_birth_date}}</dd></div><!--{{/patient_birth_date}}--><!--{{#patient_number}}--><div><dt>Patient ID:</dt> <dd>{{patient_number}}</dd></div><!--{{/patient_number}}--><!--{{#patient_gender}}--><div><dt>Gender:</dt> <dd>{{patient_gender}}</dd></div><!--{{/patient_gender}}--></dl>
 </header>
-<h1>Dental Treatment Plan Informed Refusal</h1>
+<h1>Dental Treatment Plan Refusal</h1>
 <p class="aviso">This document is part of your clinical record and documents your decision to decline the recommended treatment plan after being informed of its risks and alternatives.</p>
 <section>
 <h2>Plan details</h2>
-<dl class="campos dos"><!--{{#plan_date}}--><div><dt>Plan date:</dt> <dd>{{plan_date}}</dd></div><!--{{/plan_date}}--><!--{{#case_name}}--><div><dt>Treatment plan:</dt> <dd>{{case_name}}</dd></div><!--{{/case_name}}--><!--{{#plan_type}}--><div><dt>Plan type:</dt> <dd>{{plan_type}}</dd></div><!--{{/plan_type}}--><div ><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div></dl>
+<dl class="campos dos"><!--{{#consent_date}}--><div><dt>Refusal date:</dt> <dd>{{consent_date}}</dd></div><!--{{/consent_date}}--><!--{{#case_name}}--><div><dt>Case name:</dt> <dd>{{case_name}}</dd></div><!--{{/case_name}}--><!--{{#plan_type}}--><div><dt>Plan type:</dt> <dd>{{plan_type}}</dd></div><!--{{/plan_type}}--><div ><dt>Provider:</dt> <dd>{{provider_full_name}} · License: {{provider_license}}</dd></div><!--{{#insurance_name}}--><div><dt>Insurance:</dt> <dd>{{insurance_name}}</dd></div><!--{{/insurance_name}}--></dl>
 </section>
 <section>
 <h2>Treatment plan summary</h2>
-<p class="texto">{{plan_type_description}}</p>
-<!--{{#visits}}--><div class="grupo"><p class="grupo-titulo"><span>{{visit_name}} · {{visit_fee}}</span></p><table class="tabla">
-<thead><tr><th>CDT procedure</th><th style="width:11%">Tooth/area</th><th style="width:18%">Finding</th><th style="width:20%">Diagnosis</th><th style="width:7%">Phase</th><th class="der" style="width:11%">Fee</th></tr></thead>
-<tbody><!--{{#procedures}}--><tr><td>{{code}} - {{description}}</td><td>{{anatomic_area}}</td><td><!--{{#findings}}--><span class="sub">{{description}}</span><!--{{/findings}}--><!--{{^findings}}-->—<!--{{/findings}}--></td><td><!--{{#diagnoses}}--><span class="sub">{{code}} · {{description}}</span><!--{{/diagnoses}}--><!--{{^diagnoses}}-->—<!--{{/diagnoses}}--></td><td>{{phase}}</td><td class="der">{{fee}}</td></tr><!--{{/procedures}}-->
-<!--{{^procedures}}--><tr><td class="vacio" colspan="6">—</td></tr><!--{{/procedures}}--></tbody>
+<!--{{#visits}}--><div class="grupo"><h3>{{visit_name}}</h3><table class="tabla">
+<thead><tr><th>CDT procedure</th><th style="width:10%">Tooth/<wbr>area</th><th style="width:12%">Finding</th><th style="width:14%">Diagnosis</th><th style="width:8%">Phase</th><th class="der" style="width:11%">Fee</th><!--{{#has_insurance_estimates}}--><th class="der" style="width:11%">Insurance</th><th class="der" style="width:9%">Patient</th><!--{{/has_insurance_estimates}}--></tr></thead>
+<tbody><!--{{#procedures}}--><tr><td>{{code}} - {{description}}</td><td>{{anatomic_area}}</td><td><!--{{#findings}}--><span class="sub">{{description}}</span><!--{{/findings}}--><!--{{^findings}}-->—<!--{{/findings}}--></td><td><!--{{#diagnoses}}--><span class="sub">{{code}} · {{description}}</span><!--{{/diagnoses}}--><!--{{^diagnoses}}-->—<!--{{/diagnoses}}--></td><td>{{phase}}</td><td class="der">{{fee}}</td><!--{{#has_insurance_estimates}}--><td class="der">{{insurance_portion}}</td><td class="der">{{patient_portion}}</td><!--{{/has_insurance_estimates}}--></tr><!--{{/procedures}}--></tbody>
+<tfoot><tr><td colspan="5">Subtotal</td><td class="der">{{visit_fee}}</td><!--{{#has_insurance_estimates}}--><td></td><td></td><!--{{/has_insurance_estimates}}--></tr></tfoot>
 </table></div><!--{{/visits}}-->
-<div class="importes"><dl><div><dt>Total case estimate</dt><dd>{{case_total}}</dd></div></dl><p class="nota">Insurance estimates are NOT guarantees of payment. Patient responsible for all balances.</p></div>
 </section>
 <section>
+<h2>Estimate</h2>
+<div class="importes"><dl><div><dt>Total case estimate</dt><dd>{{case_total}}</dd></div><!--{{#has_insurance_estimates}}--><div><dt>Estimated insurance portion</dt><dd>{{total_insurance_portion}}</dd></div><div><dt>Estimated deductible applied</dt><dd>{{deductible_applied}}</dd></div><div><dt>Estimated insurance adjustments</dt><dd>{{total_insurance_adjustments}}</dd></div><div><dt>Estimated patient portion</dt><dd>{{total_patient_portion}}</dd></div><!--{{/has_insurance_estimates}}--></dl><!--{{#has_insurance_estimates}}--><p class="nota">Insurance estimates are NOT guarantees of payment. Patient responsible for all balances.</p><!--{{/has_insurance_estimates}}--></div>
+</section>
+<!--{{#notes}}--><section>
+<h2>Notes</h2>
+<p class="texto">{{notes}}</p>
+</section><!--{{/notes}}-->
+<section class="con-listas">
 <h2>Plan discussion</h2>
-<!--{{#has_benefits}}--><p class="rotulo">Benefits and goals</p><ul class="lista"><!--{{#benefits}}--><li>{{text}}</li><!--{{/benefits}}--></ul><!--{{/has_benefits}}-->
-<!--{{#has_risks}}--><p class="rotulo">Risks</p><ul class="lista"><!--{{#risks}}--><li>{{text}}</li><!--{{/risks}}--></ul><!--{{/has_risks}}-->
-<!--{{#has_alternatives}}--><p class="rotulo">Alternatives</p><ul class="lista"><!--{{#alternatives}}--><li>{{text}}</li><!--{{/alternatives}}--></ul><!--{{/has_alternatives}}-->
-<!--{{#has_indications}}--><p class="rotulo">Clinical indications</p><ul class="lista"><!--{{#indications}}--><li>{{text}}</li><!--{{/indications}}--></ul><!--{{/has_indications}}-->
-<!--{{#has_consequences}}--><p class="rotulo">Consequences of no treatment</p><ul class="lista"><!--{{#consequences}}--><li>{{text}}</li><!--{{/consequences}}--></ul><!--{{/has_consequences}}-->
+<div class="con-lista"><p class="rotulo">Benefits and goals</p><ul class="lista"><!--{{#benefits}}--><li>{{text}}</li><!--{{/benefits}}--></ul></div>
+<div class="con-lista"><p class="rotulo">Risks</p><ul class="lista"><!--{{#risks}}--><li>{{text}}</li><!--{{/risks}}--></ul></div>
+<div class="con-lista"><p class="rotulo">Alternatives</p><ul class="lista"><!--{{#alternatives}}--><li>{{text}}</li><!--{{/alternatives}}--></ul></div>
+<div class="con-lista"><p class="rotulo">Indications</p><ul class="lista"><!--{{#indications}}--><li>{{text}}</li><!--{{/indications}}--></ul></div>
+<div class="con-lista"><p class="rotulo">Consequences of no treatment</p><ul class="lista"><!--{{#consequences}}--><li>{{text}}</li><!--{{/consequences}}--></ul></div>
 </section>
 <section>
 <h2>Purpose, scope, and shared understanding</h2>
 <p class="texto">This plan was developed to achieve the goal stated above. The recommended procedures, sequence, and timing are designed to meet that goal safely and predictably. This plan is designed as a complete system; partial completion may compromise outcomes. No guarantee or warranty has been made regarding the outcome of treatment. Plan risks include those that a reasonable person would consider significant in deciding whether to proceed.</p>
 </section>
 <section>
-<h2>Patient affirmations</h2>
-<ul class="casillas"><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}"><!--{{#patient_signed_date}}--><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><!--{{/patient_signed_date}}--></span>I understand the benefits, risks/limitations, alternatives, and the consequences of no treatment.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}"><!--{{#patient_signed_date}}--><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><!--{{/patient_signed_date}}--></span>My goals, timeline, and financial considerations have been discussed.</li><li><span class="casilla{{#patient_signed_date}} marcada{{/patient_signed_date}}"><!--{{#patient_signed_date}}--><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><!--{{/patient_signed_date}}--></span>I have read this document, had my questions answered, and understand my responsibilities.</li></ul>
+<h2>Patient acknowledgment</h2>
+<ul class="casillas"><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->I understand the benefits, risks/limitations, alternatives, and the consequences of no treatment.</li><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->My goals, timeline, and financial considerations have been discussed.</li><li><!--{{#patient_signed_date}}--><span class="casilla marcada"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="casilla"></span><!--{{/patient_signed_date}}-->I have read this document and had my questions answered.</li></ul>
 </section>
 <section>
 <h2>Declination of treatment / informed refusal</h2>
@@ -176,23 +188,20 @@ h2 + h3 { margin-top: 2pt; }
 <div class="cierre">
 <section>
 <h2>Provider attestation</h2>
-<p class="texto">I, {{provider_name}}, hereby attest that:</p><ul class="lista"><li>I personally discussed the diagnosis, the recommended treatment, the alternatives, and the consequences of declining or delaying treatment with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Discussion occurred in understandable language/terms.</li><li>The patient demonstrated understanding and appears to have the capacity to make this decision.</li><li>The patient&#39;s decision was voluntary, and no guarantees of outcomes were made.</li></ul>
-</section>
-<section>
-<p class="texto">All records are handled in accordance with applicable privacy laws, including the Health Insurance Portability and Accountability Act (HIPAA), and our Notice of Privacy Practices.</p>
+<p class="texto">I, {{provider_full_name}}, hereby attest that:</p><ul class="lista"><li>I personally discussed the diagnosis, the recommended treatment, the alternatives, and the consequences of declining or delaying treatment with the patient/guardian.</li><li>The patient was given a full opportunity to ask questions, and all questions were answered satisfactorily.</li><li>Discussion occurred in understandable language/terms.</li><li>The patient demonstrated understanding and appears to have the capacity to make this decision.</li><li>The patient&#39;s decision was voluntary, and no guarantees of outcomes were made.</li></ul>
 </section>
 <div class="firmas"><div class="firma">
-<div class="trazo"><!--{{#patient_signed_date}}--><!--{{#patient_signature_image}}--><img src="{{patient_signature_image}}" alt="Signature of {{#patient_signer_name}}{{patient_signer_name}}{{/patient_signer_name}}{{^patient_signer_name}}{{patient_name}}{{/patient_signer_name}}"><!--{{/patient_signature_image}}--><!--{{^patient_signature_image}}--><span class="escrita"><!--{{#patient_signer_name}}-->{{patient_signer_name}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--></span><!--{{/patient_signature_image}}--><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/patient_signed_date}}--></div>
-<b><!--{{#patient_signer_name}}-->{{patient_signer_name}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--> · Patient / legal guardian</b><!--{{#patient_signer_relationship}}--><span class="rel">On behalf of {{patient_name}} · {{patient_signer_relationship}}</span><!--{{/patient_signer_relationship}}-->
+<div class="trazo"><!--{{#patient_signed_date}}--><!--{{#patient_signature_image}}--><img src="{{patient_signature_image}}" alt="Signature of {{patient_signer_name}}"><!--{{/patient_signature_image}}--><!--{{^patient_signature_image}}--><span class="escrita" style="font-family: '{{patient_signature_font}}', Georgia, 'Times New Roman', serif">{{patient_signature_text}}</span><!--{{/patient_signature_image}}--><!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/patient_signed_date}}--></div>
+<b><!--{{#patient_signer_name}}-->{{patient_signer_name}} · {{patient_signer_label}}<!--{{/patient_signer_name}}--><!--{{^patient_signer_name}}-->{{patient_name}}<!--{{/patient_signer_name}}--></b>
 <span><!--{{#patient_signed_date}}-->Signed electronically · {{patient_signed_date}}<!--{{/patient_signed_date}}--><!--{{^patient_signed_date}}-->Not signed yet<!--{{/patient_signed_date}}--></span>
 </div><div class="firma">
-<div class="trazo"><!--{{#provider_signed_date}}--><!--{{#provider_signature_image}}--><img src="{{provider_signature_image}}" alt="Signature of {{provider_name}}"><!--{{/provider_signature_image}}--><!--{{^provider_signature_image}}--><span class="escrita">{{provider_name}}</span><!--{{/provider_signature_image}}--><!--{{/provider_signed_date}}--><!--{{^provider_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/provider_signed_date}}--></div>
-<b>{{provider_name}} · Provider</b>
+<div class="trazo"><!--{{#provider_signed_date}}--><!--{{#provider_signature_image}}--><img src="{{provider_signature_image}}" alt="Signature of {{provider_full_name}}"><!--{{/provider_signature_image}}--><!--{{^provider_signature_image}}--><span class="escrita" style="font-family: '{{provider_signature_font}}', Georgia, 'Times New Roman', serif">{{provider_signature_text}}</span><!--{{/provider_signature_image}}--><!--{{/provider_signed_date}}--><!--{{^provider_signed_date}}--><span class="pendiente">Pending signature</span><!--{{/provider_signed_date}}--></div>
+<b>{{provider_full_name}} · Provider</b>
 <span><!--{{#provider_signed_date}}-->Signed electronically · {{provider_signed_date}}<!--{{/provider_signed_date}}--><!--{{^provider_signed_date}}-->Not signed yet<!--{{/provider_signed_date}}--></span>
 </div></div>
 </div>
 
-<footer class="pie-pantalla"><span>{{location_name}} · Dental Treatment Plan Informed Refusal · {{patient_name}}</span></footer>
+<footer class="pie-pantalla"><span>{{location_name}} · Dental Treatment Plan Refusal · {{patient_name}}</span></footer>
 </main>
 </body>
 </html>

@@ -5,6 +5,18 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
+### PDFs: Informed refusal rehecho, Tooth/area con una sola regla y ajustes de Abril (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335) ([#426](https://github.com/JulianGerardi/red-dental-studio/pull/426))
+- **Informed refusal** pasa a llamarse "Dental Treatment Plan Refusal" y tiene la misma estructura, variables y firmas que la aceptación: Plan details con
+  *Refusal date* (`consent_date`), tabla por visita con subtotal, Estimate, Notes y Plan discussion. De las condiciones queda sólo *Purpose, scope, and shared understanding*.
+- **Variables que salen del refusal:** `plan_date`, `plan_type_description`, `provider_name`, `patient_signer_relationship` y las cinco `has_benefits`…`has_consequences`.
+- **Tooth/area** (`anatomic_area`) se escribe igual en Referral, Proposal, Acceptance y Refusal: "19 · Occlusal", "18, 19", o el nombre del área ("Maxillary arch",
+  "Upper right quadrant", "Full mouth"). En Proposal la columna se llamaba *Area*.
+- **Títulos** (Abril): los de documento con mayúscula en cada palabra (*Lab Order*, *Dental Clinical Note*, *Informed Consent*); los de sección, sólo al principio.
+- **Referral** deja de figurar como *Proposal*. Periodontal y Radiographic exam siguen así: hoy esos documentos no existen.
+- **Patient affirmations** → *Patient acknowledgment* en la aceptación y en el refusal.
+- **Para el dev:** `pdfs.json` trae un procedimiento de cada tipo de área en Referral, Proposal y Acceptance, una orden urgente sin indicaciones y los casos del refusal (con y
+  sin seguro, tutor, sin firmar). En la app, la regla es `areaDePdf` (`dashboard/documentoTarea`). `pdfs:exportar` ahora también rehace el PDF si sólo cambian sus datos.
+
 ### MCP de UI Next en el proyecto, como referencia del design system ([#425](https://github.com/JulianGerardi/red-dental-studio/pull/425))
 - `.mcp.json` suma el servidor MCP `uinext` (`https://uinext.dev/api/mcp`): una librería externa de componentes, bloques
   y pantallas animadas de React, con herramientas de solo lectura (buscar, leer el código, preparar el comando de shadcn).

@@ -11,6 +11,26 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-30 · Informed refusal y Tooth/area (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335)
+
+Comentarios 31862, 31869, 31871, 31872 y 31873 de Abril.
+
+- **Títulos** (Abril por Teams, 2026-12-30): los de documento con mayúscula en cada palabra ("Lab Order", "Dental Treatment Plan Proposal") y los de sección sólo al
+  principio ("Treatment plan summary"). Por eso cambian también "Dental Clinical Note" e "Informed Consent" (el pie de Procedure consent; su título es el de la template).
+- **Referral ya no es propuesta. Periodontal y Radiographic exam** no existen hoy en la app real; Abril no los borró y quedan como *Proposal*. Clinical note: la
+  revisa en los próximos días.
+- **Informed refusal** sale de la plantilla de la aceptación: mismas secciones hasta Plan discussion, mismas casillas y mismas firmas. Se mantienen
+  Declination of treatment / informed refusal y Provider attestation; sale la frase de HIPAA.
+- **Patient acknowledgment, no affirmations:** el comentario 31862 dice "Patient affirmations", pero la descripción de CON-4336 (posterior) y CON-4335 dicen
+  "Patient acknowledgment". Queda este último en los dos.
+- **Tooth/area:** `areaDePdf` traduce los datos de la app ("O" → "Occlusal", "Upper arch" → "Maxillary arch", "Upper left" → "Upper left quadrant"). Con varias
+  superficies van separadas por coma ("19 · Mesial, Occlusal"); el ticket no lo define. Sin dato, "—".
+- **Ejemplos:** los importes siguen la cuenta de `data/estimaciones` y cierran por visita y en el total.
+- **Anomalías de CON-4336:** su bloque "Texto fijo" es una copia del de la aceptación (frase de apertura, seis condiciones, Authorization and consent), al revés que
+  su propio orden de secciones y que el comentario. Vale el comentario.
+- **Pendiente:** Procedure consent (CON-4337) ya describe Tooth/area, casillas y `consent_date`, pero no tiene comentario con el pedido. Clinical note sigue con sus
+  columnas *Area*, que son las del encounter.
+
 ## 2026-12-30 · Lab order, segundo comentario (CON-4331)
 
 - Comentario 31863 de Abril: `issued_date` en lugar de `created_at`, la frase de urgencia dentro de Order details y los títulos de sección con mayúscula sólo al
@@ -31,7 +51,7 @@ Los cambios de los comentarios de Abril (31857 y 31859).
   todavía no se sabe si firma el paciente o su tutor.
 - **Referral:** las tres frases de `urgency_text` son las del ticket (`urgenciaReferral`). El título de los procedimientos se oculta con `.con-filas:not(:has(td))`.
 - **Varios casos de ejemplo:** `otrosEjemplos` reemplaza a `otroEjemplo`. En `other_samples` van esos casos y, si el documento lleva firmas, *Not signed*.
-- **La app** usa los nombres nuevos en `registros.ts` y `hojasConsentimiento.ts`. El Informed refusal sigue con las variables anteriores: CON-4336 no tiene comentario.
+- **La app** usa los nombres nuevos en `registros.ts` y `hojasConsentimiento.ts`. El Informed refusal se pasó después (sección de arriba).
 - **Pendiente: las fuentes para firmar.** No están en Jira ("a validar con desarrollo") ni en el código que carga red.dev en Clinical Mode › Treatment (no se
   llegó a abrir la ventana de firma); nuestra app usa una sola letra. El ejemplo usa Georgia; con la lista, se incluyen en la plantilla con `@font-face`.
 - **Anomalías:** ninguna de las dos tenía `practice_email`. "Partial treatment / withdrawal" conserva la barra que el comentario no pone.
@@ -154,7 +174,7 @@ página aparte con cada documento, su link, datos de ejemplo o variables y la pl
 | Radiographic exam | Propuesta | CON-1649, CON-1657, CON-1658, CON-4115 |
 | Lab order | Como la app (PDF de red.dev) | CON-2215, CON-2220, CON-2643, CON-4115 |
 | Prescription | Propuesta, con los campos de CON-2230 | CON-2230, CON-2287, CON-3034, CON-4115 |
-| Referral | Propuesta, con los campos de CON-2322 y CON-3128 | CON-2322, CON-3033, CON-3128, CON-4115 |
+| Referral | Aprobado (2026-12-30), con los campos de CON-2322 y CON-3128 | CON-2322, CON-3033, CON-3128, CON-4115 |
 | Treatment plan | Propuesta (visitas, estimación) | CON-1634, CON-2036, CON-1598, CON-4115 |
 | Procedure consent | Como la app (`ConsentDocument`) | CON-195, CON-4119, CON-4115 |
 | Treatment acceptance consent | Propuesta | CON-2923, CON-2715, CON-3571, CON-4115 |

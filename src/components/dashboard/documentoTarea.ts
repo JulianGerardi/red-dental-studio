@@ -45,6 +45,19 @@ export function comunesPdf(nombre: string, provider: string): Datos {
   }
 }
 
+const SUPERFICIE: Record<string, string> = { M: 'Mesial', O: 'Occlusal', D: 'Distal', I: 'Incisal', B: 'Buccal', F: 'Facial', L: 'Lingual', P: 'Palatal' }
+const ARCADA: Record<string, string> = { Upper: 'Maxillary', Lower: 'Mandibular' }
+/** Tooth/area con la regla de todos los documentos (CON-4333, CON-4334, CON-4335): "19 · Occlusal", "18, 19" o el nombre del
+    área ("Maxillary arch", "Upper right quadrant", "Full mouth"). Sin dato, "—"; lo que no es una superficie no se imprime. */
+export function areaDePdf({ pieza, superficie, ubicacion }: { pieza?: string; superficie?: string; ubicacion?: string }) {
+  const hay = (s?: string) => (s && s !== '-' ? s : '')
+  if (hay(pieza)) {
+    const letras = pieza!.includes(',') ? '' : hay(superficie).replace(/[\s,]/g, '')
+    return [pieza, [...letras].flatMap((l) => SUPERFICIE[l] ?? []).join(', ')].filter(Boolean).join(' · ')
+  }
+  return hay(ubicacion).replace(/^(Upper|Lower) arch$/, (_, a) => `${ARCADA[a]} arch`).replace(/^(Upper|Lower) (left|right)$/, '$& quadrant') || '—'
+}
+
 /** Las fechas numéricas de los datos, escritas ("November 25, 2026"), también adentro de las listas (CON-4327). */
 export function conFechasEscritas(datos: Datos): Datos {
   const escribir = (s: string) => s
