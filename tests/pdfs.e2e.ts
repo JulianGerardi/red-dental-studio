@@ -16,6 +16,10 @@ test('Elegir un PDF muestra cuándo se genera, de dónde sale el diseño, sus va
   await expect(screen.getByText(/^Prescription ID back/)).toBeVisible()
 
   await screen.getByRole('link', /^Referral/).tap()
+  await expect(screen.getByRole('heading', /^Referral$/)).toBeVisible()
+  await expect(screen.getByText(/^Same as the app$/)).toBeVisible()
+
+  await screen.getByRole('link', /^Periodontal exam/).tap()
   await expect(screen.getByText(/^Proposal · pending approval$/)).toBeVisible()
 })
 

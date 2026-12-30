@@ -11,7 +11,9 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 - **Variables que salen del refusal:** `plan_date`, `plan_type_description`, `provider_name`, `patient_signer_relationship` y las cinco `has_benefits`…`has_consequences`.
 - **Tooth/area** (`anatomic_area`) se escribe igual en Referral, Proposal, Acceptance y Refusal: "19 · Occlusal", "18, 19", o el nombre del área ("Maxillary arch",
   "Upper right quadrant", "Full mouth"). En Proposal la columna se llamaba *Area*.
-- **Lab Order** en el título, el pie y los anexos. **Patient affirmations** → *Patient acknowledgment* en la aceptación y en el refusal.
+- **Títulos** (Abril): los de documento con mayúscula en cada palabra (*Lab Order*, *Dental Clinical Note*, *Informed Consent*); los de sección, sólo al principio.
+- **Referral** deja de figurar como *Proposal*. Periodontal y Radiographic exam siguen así: hoy esos documentos no existen.
+- **Patient affirmations** → *Patient acknowledgment* en la aceptación y en el refusal.
 - **Para el dev:** `pdfs.json` trae un procedimiento de cada tipo de área en Referral, Proposal y Acceptance, una orden urgente sin indicaciones y los casos del refusal (con y
   sin seguro, tutor, sin firmar). En la app, la regla es `areaDePdf` (`dashboard/documentoTarea`). `pdfs:exportar` ahora también rehace el PDF si sólo cambian sus datos.
 

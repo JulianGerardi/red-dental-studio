@@ -196,7 +196,7 @@ export function ConsentDocument({ titulo, procedimiento, naturaleza, riesgos, te
         { role: 'Patient / legal guardian', name: paciente, signed: firmada(firmas?.paciente) },
         { role: 'Provider', name: proveedor, signed: firmada(firmas?.proveedor) },
       ]}
-      footer={`${CLINICA.nombre} · Informed consent · ${paciente}`}
+      footer={`${CLINICA.nombre} · Informed Consent · ${paciente}`}
     />
   )
 }

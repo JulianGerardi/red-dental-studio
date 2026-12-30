@@ -15,6 +15,10 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 
 Comentarios 31862, 31869, 31871, 31872 y 31873 de Abril.
 
+- **Títulos** (Abril por Teams, 2026-12-30): los de documento con mayúscula en cada palabra ("Lab Order", "Dental Treatment Plan Proposal") y los de sección sólo al
+  principio ("Treatment plan summary"). Por eso cambian también "Dental Clinical Note" e "Informed Consent" (el pie de Procedure consent; su título es el de la template).
+- **Referral ya no es propuesta. Periodontal y Radiographic exam** no existen hoy en la app real; Abril no los borró y quedan como *Proposal*. Clinical note: la
+  revisa en los próximos días.
 - **Informed refusal** sale de la plantilla de la aceptación: mismas secciones hasta Plan discussion, mismas casillas y mismas firmas. Se mantienen
   Declination of treatment / informed refusal y Provider attestation; sale la frase de HIPAA.
 - **Patient acknowledgment, no affirmations:** el comentario 31862 dice "Patient affirmations", pero la descripción de CON-4336 (posterior) y CON-4335 dicen
@@ -170,7 +174,7 @@ página aparte con cada documento, su link, datos de ejemplo o variables y la pl
 | Radiographic exam | Propuesta | CON-1649, CON-1657, CON-1658, CON-4115 |
 | Lab order | Como la app (PDF de red.dev) | CON-2215, CON-2220, CON-2643, CON-4115 |
 | Prescription | Propuesta, con los campos de CON-2230 | CON-2230, CON-2287, CON-3034, CON-4115 |
-| Referral | Propuesta, con los campos de CON-2322 y CON-3128 | CON-2322, CON-3033, CON-3128, CON-4115 |
+| Referral | Aprobado (2026-12-30), con los campos de CON-2322 y CON-3128 | CON-2322, CON-3033, CON-3128, CON-4115 |
 | Treatment plan | Propuesta (visitas, estimación) | CON-1634, CON-2036, CON-1598, CON-4115 |
 | Procedure consent | Como la app (`ConsentDocument`) | CON-195, CON-4119, CON-4115 |
 | Treatment acceptance consent | Propuesta | CON-2923, CON-2715, CON-3571, CON-4115 |

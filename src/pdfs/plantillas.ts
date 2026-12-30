@@ -187,6 +187,7 @@ export const PDFS: Pdf[] = [
       'Addenda (CON-2730), after the signature',
     ],
     cambios: [
+      ['2026-12-30', 'Document titles in title case, section titles in sentence case: “Dental Clinical Note” in the heading, footer and page title'],
       ['2026-12-30', 'Section titles and labels in sentence case, as in CON-4331 (Medical history, Vital signs, Treatment plan, Consent summary…). Variables do not change'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Provider credentials: license. Provider signature only.'],
@@ -444,9 +445,10 @@ export const PDFS: Pdf[] = [
     nombre: 'Referral',
     cuando: 'While the referral is Requested; the document icon in the referrals table, in the referral and in Pending tasks.',
     firma: 'Not signed. It goes to the referred contact.',
-    origen: 'propuesta',
+    origen: 'app',
     completado: ['Layout: there is no Referral PDF in red.dev to compare; built like the Lab order and Prescription ones', 'Fields from New Referral (CON-2322) and the provider type and specialty (CON-3128)', 'Findings and diagnoses of each procedure (CON-2616)', 'Attachments as annexes, one page each'],
     cambios: [
+      ['2026-12-30', 'Approved by Abril: it is no longer a proposal'],
       ['2026-12-30', 'As in CON-4333: Tooth/area follows one rule in every document (tooth with its surfaces, teeth separated by commas, or the name of the area); the sample has one procedure of each kind'],
       ['2026-12-30', 'Section titles in sentence case, as in CON-4331: Referred provider, Documents uploaded'],
       ['2026-12-30', 'As in CON-4333: created_date → issued_date; the urgency sentence (urgency_text) goes in Referral details; Referred Provider without Provider type (contact_type) and each line only when it has a value; Procedures to refer only when there are procedures; the signature styles are gone. Two sample cases: sample_data and other_samples'],
@@ -516,6 +518,7 @@ export const PDFS: Pdf[] = [
     firma: 'The patient (or legal guardian).',
     origen: 'app',
     cambios: [
+      ['2026-12-30', 'Document titles in title case, section titles in sentence case: “Informed Consent” in the footer and page title'],
       ['2026-12-29', 'Header variables renamed as backend defined in CON-4327: practice_name, practice_phone, practice_npi → location_name, location_phone, location_npi; practice_logo, practice_initials → account_logo, account_initials'],
       ['2026-12-21', 'Standard header (logo, clinic, location address, phone and NPI on the left; Patient, Date of birth, Patient ID and Gender on the right), the title as the document heading, and a “… details” section in two columns. Dates as text, signatures with the time, empty lists and sections hidden, “—” in empty table cells. Only the patient (or legal guardian) signs; the guardian’s name and relationship are printed. Provider credentials: license.'],
       ['2026-11-29', 'Like red.dev: only the patient (or legal guardian) signs, and the four acknowledgments are a list, not checkboxes'],
