@@ -226,7 +226,7 @@ export function EncabezadoEditor({ titulo, activo, estado, extra }: { titulo: st
 }
 
 /* El pie del editor, fijo abajo mientras se baja: a la izquierda lo que no cierra (Preview), a la derecha Cancel y Save. */
-export function PieEditor({ izquierda, onCancelar, onGuardar, etiquetaGuardar = 'Save', secundario }: {
+export function PieEditor({ izquierda, onCancelar, onGuardar, etiquetaGuardar = 'Save', secundario, motivo, ocupado }: {
   izquierda?: ReactNode
   onCancelar: () => void
   onGuardar: () => void
@@ -234,15 +234,19 @@ export function PieEditor({ izquierda, onCancelar, onGuardar, etiquetaGuardar = 
   etiquetaGuardar?: string
   /** Entre Cancel y la principal: Save draft. */
   secundario?: ReactNode
+  /** La principal no se puede y el porqué ya está a la vista: la apaga y lo repite en un tooltip (Import fees, CON-4325). */
+  motivo?: string
+  /** Esperando al servidor: apaga los botones. */
+  ocupado?: boolean
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 rounded-b-lg border-t border-line bg-surface px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5">
+    <div className="sticky bottom-(--barra-inferior,0px) z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 rounded-b-lg border-t border-line bg-surface px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5">
       {izquierda && <div className="mr-auto">{izquierda}</div>}
       {/* En celular los tres no entran: el secundario va arriba a lo ancho y Cancel queda junto a la principal (README, Responsive, 2026-12-01). */}
-      <div className="flex min-w-0 flex-1 flex-wrap gap-3 sm:flex-none sm:flex-nowrap">
+      <div className="flex min-w-0 flex-1 flex-wrap gap-3 sm:flex-none sm:flex-nowrap [&>span]:flex-1 sm:[&>span]:order-3 sm:[&>span]:flex-none">
         {secundario && <div className="w-full *:w-full sm:order-2 sm:w-auto">{secundario}</div>}
-        <Button variant="secondary" className="flex-1 px-3 sm:order-1 sm:flex-none sm:px-6" onClick={onCancelar}>Cancel</Button>
-        <Button className="flex-1 px-3 sm:order-3 sm:flex-none sm:px-6" onClick={onGuardar}>{etiquetaGuardar}</Button>
+        <Button variant="secondary" className="flex-1 px-3 sm:order-1 sm:flex-none sm:px-6" disabled={ocupado} onClick={onCancelar}>Cancel</Button>
+        <Button className="flex-1 px-3 sm:order-3 sm:flex-none sm:px-6" disabled={ocupado} motivo={motivo} onClick={onGuardar}>{etiquetaGuardar}</Button>
       </div>
     </div>
   )

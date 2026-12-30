@@ -17,7 +17,7 @@ export function anchoContenido(celda: HTMLElement) {
     rango.selectNodeContents(n)
     for (const r of rango.getClientRects()) sumar(r)
   }
-  for (const el of celda.querySelectorAll('svg, img, [data-slot="avatar"], [data-slot="pill"], [data-slot="chip"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
+  for (const el of celda.querySelectorAll('svg, img, [data-slot="avatar"], [data-slot="pill"], [data-slot="chip"], [data-slot="campo-celda"], [role="checkbox"], [role="switch"]')) if (!fuera(el)) sumar(el.getBoundingClientRect())
   /* Una fila de chips (`data-chips`) cuenta lo que ocupan enteros y en una línea, aunque ahora estén cortados o en dos
      renglones: así la columna crece si hay lugar (Medication y Procedures, clinical-mode.md, 2026-12-22). */
   for (const fila of celda.querySelectorAll<HTMLElement>('[data-chips]')) {

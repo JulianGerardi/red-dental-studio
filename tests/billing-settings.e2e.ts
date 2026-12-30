@@ -159,6 +159,81 @@ test('Save draft guarda el borrador y bloquea Create new version', async ({ app,
   await expect(screen.getByRole('button', 'Create new version')).toBeDisabled()
 })
 
+/* Import fees (CON-4325, CON-3935), con los archivos de design-reference/importar-fees. */
+const CSV = (n: string) => `design-reference/importar-fees/${n}.csv`
+
+test('Import fees sólo está donde se puede editar', async ({ app, screen }) => {
+  await app.open('/settings/finance/fee-schedule/delta-ppo/edit')
+  await expect(screen.getByRole('button', 'Version 01/01/2026 Active')).toBeVisible()
+  await expect(screen.getByRole('button', 'Import fees')).toHaveCount(0)
+  await screen.getByRole('button', 'Version 01/01/2026 Active').tap()
+  await screen.getByRole('menuitem', /07\/01\/2025/).tap()
+  await expect(screen.getByText('Expired on 01/01/2026. View only.')).toBeVisible()
+  await expect(screen.getByRole('button', 'Import fees')).toHaveCount(0)
+  await screen.getByRole('button', 'Version 07/01/2025 Expired').tap()
+  await screen.getByRole('menuitem', /01\/01\/2027/).tap()
+  await expect(screen.getByRole('button', 'Import fees')).toBeVisible()
+})
+
+test('Import fees rechaza un archivo que no cumple y carga uno bueno en el formulario', async ({ app, screen }) => {
+  await app.open('/settings/finance/fee-schedule/aetna-2026/edit')
+  await screen.getByRole('button', 'Create new version').tap()
+  await screen.getByRole('checkbox', 'D0150 No Write Off').tap()
+  await screen.getByRole('button', 'Import fees').tap()
+  const pantalla = screen.getByRole('region', 'Import fees')
+  await expect(screen.getByLabel('Search fee schedules')).not.toBeVisible()
+  await expect(screen.getByRole('link', 'Aetna 2026')).toBeVisible()
+  await pantalla.getByRole('button', 'Apply to form').tap()
+  await expect(pantalla.getByText('Select a CSV file to import.')).toBeVisible()
+  await pantalla.getByLabel('Select file').setInputFiles(CSV('5-punto-y-coma'))
+  await expect(pantalla.getByText('The file uses semicolons as separators. Save it as a comma-separated CSV and upload it again.')).toBeVisible()
+
+  /* La revisión aparece al elegir el archivo, sin otro paso. */
+  await pantalla.getByLabel('Select file').setInputFiles(CSV('1-correcto'))
+  await expect(pantalla.getByText('1-correcto.csv')).toBeVisible()
+  await expect(pantalla.getByRole('columnheader', 'Fee before import')).toBeVisible()
+  await pantalla.getByRole('button', 'Apply to form').tap()
+  await expect(screen.getByText('Fees loaded. Save to keep them.')).toBeVisible()
+  await expect(screen.getByLabel('D0120 new fee')).toHaveValue('$85.00')
+  await expect(screen.getByRole('checkbox', 'D0150 No Write Off')).toBeChecked()
+
+  await screen.getByRole('button', 'Save draft').tap()
+  await expect(screen.getByText('New version saved as a draft.')).toBeVisible()
+})
+
+test('Import fees: las filas con error se corrigen o se quitan antes de aplicar', async ({ app, screen }) => {
+  await app.open('/settings/finance/fee-schedule/aetna-2026/edit')
+  await screen.getByRole('button', 'Create new version').tap()
+  await screen.getByRole('button', 'Import fees').tap()
+  const pantalla = screen.getByRole('region', 'Import fees')
+  await pantalla.getByLabel('Select file').setInputFiles(CSV('2-con-errores'))
+  await expect(pantalla.getByText('13 rows contain errors. Correct or remove them to continue.')).toBeVisible()
+  await expect(pantalla.getByRole('button', 'Apply to form')).toBeDisabled()
+  await expect(pantalla.getByText('Procedure code is inactive in the procedure catalog.')).toBeVisible()
+
+  await pantalla.getByLabel('Row 3, Imported No Write Off').fill('True')
+  await expect(pantalla.getByText('12 rows contain errors. Correct or remove them to continue.')).toBeVisible()
+  await pantalla.getByRole('button', 'Actions for row 4').tap()
+  await screen.getByRole('menuitem', 'Remove row').tap()
+  await expect(pantalla.getByText('11 rows contain errors. Correct or remove them to continue.')).toBeVisible()
+
+  /* Otro archivo empieza la revisión de cero. */
+  await pantalla.getByLabel('Select another file').setInputFiles(CSV('1-correcto'))
+  await expect(pantalla.getByText('1-correcto.csv')).toBeVisible()
+  await expect(pantalla.getByRole('button', 'Apply to form')).toBeEnabled()
+})
+
+test('Import fees sin cambios no se aplica, y si falla el servidor se reintenta', async ({ app, screen }) => {
+  await app.open('/settings/finance/fee-schedule/aetna-2026/edit?import=fail')
+  await screen.getByRole('button', 'Create new version').tap()
+  await screen.getByRole('button', 'Import fees').tap()
+  const pantalla = screen.getByRole('region', 'Import fees')
+  await pantalla.getByLabel('Select file').setInputFiles(CSV('4-sin-cambios-en-aetna-2026'))
+  await pantalla.getByRole('button', 'Try again').tap()
+  await expect(pantalla.getByText('The file has no new or changed fees to apply.')).toBeVisible()
+  await expect(pantalla.getByRole('button', 'Apply to form')).toBeDisabled()
+})
+
 test('New fee schedule: Save as draft lo deja Inactive y sin asignaciones hasta publicar', async ({ app, screen }) => {
   await app.open('/settings/finance/fee-schedule/new')
   await screen.getByRole('button', 'Create and publish…').tap()

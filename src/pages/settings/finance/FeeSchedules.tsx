@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { Archive, ArchiveRestore, ChevronDown, Copy, GitCompareArrows, Pencil, Plus, Power, ReceiptText, Search, SearchX, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Archive, ArchiveRestore, ChevronDown, Copy, FileUp, GitCompareArrows, Pencil, Plus, Power, ReceiptText, Search, SearchX, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useGridParejo } from '@/lib/columnasParejas'
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader'
@@ -10,6 +10,7 @@ import { Alert, type AlertTone } from '@/components/ui/alert'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useAvisoSalida } from '@/lib/useAvisoSalida'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DatePicker } from '@/components/ui/date-picker'
 import { FilterMenu } from '@/components/ui/filter-menu'
@@ -22,13 +23,14 @@ import { EncabezadoEditor, GRILLA_LISTA_EDITOR, ItemLista, PanelLista, PieEditor
 import { AssignmentsTab, cuantasAsignaciones } from '@/components/finance/Assignments'
 import { CompareFeesDrawer } from '@/components/finance/CompareFeesDrawer'
 import { MoneyInput } from '@/components/finance/fields'
+import { ImportFees } from '@/components/finance/ImportFees'
 import { CopyFormDrawer, IncreaseAllDrawer, aumentar } from '@/components/finance/FeeScheduleTools'
-import { TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, PADDING_PAGINA, BOTON_BORRAR } from '@/lib/estilos'
+import { ROTULO_DATO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO, PADDING_PAGINA, BOTON_BORRAR } from '@/lib/estilos'
 import { useFinanzas } from '@/data/finanzasStore'
 import {
   ESTADOS_ARANCEL, PROCEDIMIENTOS, SIN_ASIGNAR, TIPOS_ARANCEL, TONO_ARANCEL, conImporte, dinero, estadoVersion, fechaMDA, hoyIso,
   idNuevo, siguienteVersion, versionActiva, versionProgramada, versionVigente, type Arancel, type EstadoArancel, type EstadoVersion,
-  type TipoArancel,
+  type HojaArancel, type TipoArancel,
 } from '@/data/finanzas'
 import { OBLIGATORIO } from '@/lib/validacion'
 
@@ -42,6 +44,8 @@ export const rutaArancel = (id: string) => `${LISTA_ARANCELES}/${id}/edit`
 const aIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const deIso = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y!, m! - 1, d!) }
 const sinVacios = (n: Record<string, number | null>) => Object.fromEntries(Object.entries(n).filter(([, v]) => v !== null)) as Record<string, number>
+
+const mismosCodigos = (a: string[], b: string[] = []) => a.length === b.length && a.every((c) => b.includes(c))
 
 /* Textos del prototipo, que salen de Jira: CON-495 / CON-1375 (nombre repetido), CON-1151 (fecha), CON-496 / CON-1276
    (asociaciones). */
@@ -138,6 +142,9 @@ function ResultadoFecha({ desde, hoy, hayActiva, alGuardar }: { desde: string; h
   )
 }
 
+/* Celular: cada fila es un bloque y el nombre de la columna va arriba del dato, como en ui/data-table (2026-12-30). */
+const Rotulo = ({ children }: { children: string }) => <span className={cn(ROTULO_DATO, 'block md:hidden')}>{children}</span>
+
 type Modo = 'create' | 'archived' | 'draft' | 'expired' | 'active' | 'newver' | 'scheduled'
 const PESTANAS = ['General information', 'Assignments'] as const
 
@@ -154,7 +161,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
   const hoy = hoyIso()
   const activa = arancel && versionActiva(arancel, hoy)
   const programada = arancel && versionProgramada(arancel, hoy)
-  const preciosDe = (v: string) => (v === BORRADOR ? arancel?.borrador?.precios : arancel?.versiones.find((x) => x.id === v)?.precios) ?? {}
+  const hojaDe = (v: string): HojaArancel => (v === BORRADOR ? arancel?.borrador : arancel?.versiones.find((x) => x.id === v)) ?? { precios: {} }
   /* El Draft no guarda fecha: arranca en hoy. */
   const fechaDe = (v: string) => arancel?.versiones.find((x) => x.id === v)?.desde ?? hoy
 
@@ -169,23 +176,38 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
 
   const [nombre, setNombre] = useState(arancel?.nombre ?? '')
   const [tipo, setTipo] = useState<TipoArancel | ''>(arancel?.tipo ?? '')
-  const [nuevos, setNuevos] = useState<Record<string, number | null>>(() => ({ ...preciosDe(vista) }))
+  const [nuevos, setNuevos] = useState<Record<string, number | null>>(() => ({ ...hojaDe(vista).precios }))
+  /* Los códigos marcados No Write Off (CON-3935). */
+  const [sinRebaja, setSinRebaja] = useState<string[]>(() => hojaDe(vista).sinRebaja ?? [])
   const [desde, setDesde] = useState<Date | null>(() => (arancel ? deIso(fechaDe(vista)) : null))
   /* Lo guardado de lo que se ve, para saber si hay cambios. */
-  const [base, setBase] = useState(() => ({ precios: preciosDe(vista), desde: fechaDe(vista) }))
+  const [base, setBase] = useState(() => ({ hoja: hojaDe(vista), desde: fechaDe(vista) }))
   const [q, setQ] = useState('')
   const [herramienta, setHerramienta] = useState<'copiar' | 'aumentar' | null>(null)
+  const [params, setParams] = useSearchParams()
+  /* Import fees reemplaza la pantalla y va en la dirección, así Atrás vuelve al formulario con lo cargado. */
+  const [abrio, setAbrio] = useState(false)
+  const importando = abrio && params.get('view') === 'import'
+  /* Recargada, la versión que se estaba armando ya no está: se vuelve al formulario. */
+  useEffect(() => { if (!abrio && params.has('view')) setParams((p) => { p.delete('view'); return p }, { replace: true }) }, [abrio, params, setParams])
+  /* Al volver de la pantalla de importación, al botón que la abrió. */
+  const botonImportar = useRef<HTMLButtonElement>(null)
+  const estaba = useRef(false)
+  useEffect(() => {
+    if (estaba.current && !importando) { botonImportar.current?.scrollIntoView({ block: 'center' }); botonImportar.current?.focus({ preventScroll: true }) }
+    estaba.current = importando
+  }, [importando])
   const [intento, setIntento] = useState<'borrador' | 'publicar' | null>(null)
   const [pregunta, setPregunta] = useState<'publicar' | 'descartar' | { vista: string } | null>(null)
 
-  const precios = sinVacios(nuevos)
+  const hoja: HojaArancel = { precios: sinVacios(nuevos), sinRebaja }
   const dia = desde ? aIso(desde) : ''
   const repetido = !!nombre.trim() && aranceles.some((a) => a.id !== arancel?.id && a.nombre.toLowerCase() === nombre.trim().toLowerCase())
   const errorNombre = !intento ? undefined : !nombre.trim() ? OBLIGATORIO : repetido ? NOMBRE_REPETIDO : undefined
   const errorTipo = intento && !tipo ? OBLIGATORIO : undefined
   const faltaFecha = intento === 'publicar' && !desde
   const cambiado = edita && !!arancel && (
-    JSON.stringify(precios) !== JSON.stringify(base.precios) || nombre.trim() !== arancel.nombre || tipo !== arancel.tipo
+    JSON.stringify(hoja.precios) !== JSON.stringify(base.hoja.precios) || !mismosCodigos(sinRebaja, base.hoja.sinRebaja) || nombre.trim() !== arancel.nombre || tipo !== arancel.tipo
     || (modo === 'scheduled' && dia !== base.desde)
   )
   /* Con cambios sin guardar, irse (otro fee schedule de la lista, el breadcrumb, otra pestaña de Billing) pregunta antes. */
@@ -193,13 +215,13 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
   const asignaciones = arancel ? cuantasAsignaciones(arancel, planes, aseguradoras) : 0
 
   /* Los valores van por parámetro: después de guardar, `arancel` todavía es el de antes. */
-  const cargar = (v: string, p: Record<string, number>, d: string, nueva = false) => {
-    setVista(v); setCreando(nueva); setNuevos({ ...p }); setDesde(deIso(d)); setBase({ precios: p, desde: d }); setIntento(null)
+  const cargar = (v: string, h: HojaArancel, d: string, nueva = false) => {
+    setVista(v); setCreando(nueva); setNuevos({ ...h.precios }); setSinRebaja(h.sinRebaja ?? []); setDesde(deIso(d)); setBase({ hoja: h, desde: d }); setIntento(null)
   }
   const verVista = (v: string) => {
     if (!arancel) return
     setNombre(arancel.nombre); setTipo(arancel.tipo)
-    cargar(v, preciosDe(v), fechaDe(v))
+    cargar(v, hojaDe(v), fechaDe(v))
   }
   /* Cambiar de versión con cambios sin guardar pregunta, como salir de la pantalla. */
   const pedirVista = (v: string) => (v === vista && !creando ? undefined : cambiado ? setPregunta({ vista: v }) : verVista(v))
@@ -215,16 +237,16 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     if (!arancel) {
       const nuevo: Arancel = {
         id: idNuevo(nombre, aranceles.map((a) => a.id)), nombre: nombre.trim(), tipo: tipo as TipoArancel, porDefecto: false, estado: 'Inactive',
-        versiones: [], borrador: { precios }, actualizado: hoy, asignados: SIN_ASIGNAR,
+        versiones: [], borrador: hoja, actualizado: hoy, asignados: SIN_ASIGNAR,
       }
       guardar('aranceles', nuevo)
       aviso.ok('Draft saved. Publish it when you’re ready.')
       navigate(rutaArancel(nuevo.id))
       return
     }
-    guardar('aranceles', { ...arancel, nombre: nombre.trim(), tipo: tipo as TipoArancel, borrador: { precios }, actualizado: hoy })
+    guardar('aranceles', { ...arancel, nombre: nombre.trim(), tipo: tipo as TipoArancel, borrador: hoja, actualizado: hoy })
     aviso.ok(modo === 'draft' ? 'Draft saved.' : 'New version saved as a draft.')
-    cargar(BORRADOR, precios, hoy)
+    cargar(BORRADOR, hoja, hoy)
   }
 
   const publicar = () => {
@@ -232,7 +254,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     if (!arancel) {
       const nuevo: Arancel = {
         id: idNuevo(nombre, aranceles.map((a) => a.id)), nombre: nombre.trim(), tipo: tipo as TipoArancel, porDefecto: false, estado: 'Active',
-        versiones: [{ id: `v-${Date.now().toString(36)}`, desde: dia, precios }], actualizado: hoy, asignados: SIN_ASIGNAR,
+        versiones: [{ id: `v-${Date.now().toString(36)}`, desde: dia, ...hoja }], actualizado: hoy, asignados: SIN_ASIGNAR,
       }
       guardar('aranceles', nuevo)
       aviso.ok(dia === hoy ? 'Fee schedule created and active.' : `Fee schedule created. It becomes active on ${fechaMDA(dia)}.`)
@@ -241,7 +263,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     }
     /* Si ya hay una versión que empieza ese día, la reemplaza. */
     const mismoDia = arancel.versiones.find((v) => v.desde === dia)
-    const nueva = mismoDia ? { ...mismoDia, precios } : { id: `v-${Date.now().toString(36)}`, desde: dia, precios }
+    const nueva = mismoDia ? { ...mismoDia, ...hoja } : { id: `v-${Date.now().toString(36)}`, desde: dia, ...hoja }
     const versiones = mismoDia ? arancel.versiones.map((v) => (v.id === mismoDia.id ? nueva : v)) : [...arancel.versiones, nueva]
     guardar('aranceles', {
       ...arancel, nombre: nombre.trim(), tipo: tipo as TipoArancel, versiones, actualizado: hoy,
@@ -250,15 +272,15 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
       estado: dia === hoy && arancel.estado === 'Inactive' ? 'Active' : arancel.estado,
     })
     aviso.ok(`The Fee Schedule has been updated successfully. A new version has been created, effective from ${fechaMDA(dia)}.`)
-    cargar(nueva.id, precios, dia)
+    cargar(nueva.id, hoja, dia)
   }
 
   const guardarProgramada = () => {
     if (!arancel || !version || !validar(true)) return
-    const versiones = arancel.versiones.map((v) => (v.id === version.id ? { ...v, desde: dia, precios } : v))
+    const versiones = arancel.versiones.map((v) => (v.id === version.id ? { ...v, desde: dia, ...hoja } : v))
     guardar('aranceles', { ...arancel, nombre: nombre.trim(), tipo: tipo as TipoArancel, versiones, actualizado: hoy })
     aviso.ok(`Changes saved.${dia === hoy ? ' This version is now active.' : ''}`)
-    cargar(version.id, precios, dia)
+    cargar(version.id, hoja, dia)
   }
 
   const descartar = () => {
@@ -268,7 +290,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     if (!v) return
     guardar('aranceles', { ...arancel, borrador: undefined })
     setNombre(arancel.nombre); setTipo(arancel.tipo)
-    cargar(v.id, v.precios, v.desde)
+    cargar(v.id, v, v.desde)
     aviso.ok('Draft discarded. Nothing changed for the clinic.')
   }
 
@@ -299,13 +321,28 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
     : modo === 'expired' ? { tono: 'neutral', titulo: `Expired${expiro ? ` on ${fechaMDA(expiro)}` : ''}. View only.` }
     : modo === 'archived' ? { tono: 'neutral', titulo: 'Archived. View only.', texto: 'Restore it from the list menu to edit.' }
     : undefined
-  const crearVersion = modo !== 'active' || !activa ? undefined : bloqueoNueva ? <Button motivo={bloqueoNueva.tip}><Plus /> Create new version</Button> : <Button onClick={() => cargar(activa.id, activa.precios, hoy, true)}><Plus /> Create new version</Button>
+  const crearVersion = modo !== 'active' || !activa ? undefined : bloqueoNueva ? <Button motivo={bloqueoNueva.tip}><Plus /> Create new version</Button> : <Button onClick={() => cargar(activa.id, activa, hoy, true)}><Plus /> Create new version</Button>
 
   /* Current fee: lo que rige hoy, al lado de lo que se está cargando. */
   const referencia = (modo === 'newver' || modo === 'draft' || modo === 'scheduled') && activa ? activa.precios : undefined
   /* Sin casillas y con New fee como texto que se edita al tocarlo, como red.dev (settings-billing.md, 2026-11-25). */
-  const columnas = cn('grid items-center gap-3', referencia ? 'grid-cols-[var(--cols,52px_1fr_72px_88px)] sm:grid-cols-[var(--cols,64px_1fr_96px_120px)]' : 'grid-cols-[var(--cols,52px_1fr_88px)] sm:grid-cols-[var(--cols,64px_1fr_120px)]')
-  const pareja = useGridParejo(referencia ? [{ min: 52 }, { min: 120, achica: true }, { min: 72 }, { min: 88 }] : [{ min: 52 }, { min: 120, achica: true }, { min: 88 }])
+  const abrirImportar = () => { setAbrio(true); setParams((p) => { p.set('view', 'import'); return p }) }
+  const importar = (
+    <ImportFees
+      fees={nuevos} sinRebaja={sinRebaja}
+      encabezado={<EncabezadoEditor titulo={nombre.trim() || 'New fee schedule'} estado={opcionActual && !creando ? { nombre: opcionActual.estado, tono: TONO_VERSION[opcionActual.estado] } : undefined} />}
+      onClose={() => navigate(-1)}
+      onAplicar={(filas) => {
+        const codigos = filas.map((f) => f.code)
+        setNuevos((n) => ({ ...n, ...Object.fromEntries(filas.map((f) => [f.code, f.fee])) }))
+        setSinRebaja((s) => [...s.filter((c) => !codigos.includes(c)), ...filas.filter((f) => f.sinRebaja).map((f) => f.code)])
+        aviso.info('Fees loaded. Save to keep them.')
+      }}
+    />
+  )
+
+  const columnas = cn('grid items-center gap-3', referencia ? 'grid-cols-[var(--cols,52px_1fr_72px_88px_72px)] sm:grid-cols-[var(--cols,64px_1fr_96px_120px_88px)]' : 'grid-cols-[var(--cols,52px_1fr_88px_72px)] sm:grid-cols-[var(--cols,64px_1fr_120px_88px)]')
+  const pareja = useGridParejo(referencia ? [{ min: 52 }, { min: 120, achica: true }, { min: 72 }, { min: 88 }, { min: 72 }] : [{ min: 52 }, { min: 120, achica: true }, { min: 88 }, { min: 72 }])
   const filas = PROCEDIMIENTOS.filter((p) => `${p.code} ${p.label}`.toLowerCase().includes(q.trim().toLowerCase()))
 
   const pie = !edita || pestana === 'Assignments' ? null
@@ -318,6 +355,8 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
         onGuardar={() => { if (validar(true)) setPregunta('publicar') }} etiquetaGuardar={arancel ? 'Publish…' : 'Create and publish…'}
       />
     )
+
+  if (importando) return <>{importar}{salida.dialogo}</>
 
   /* Misma card y pie que el editor de Coverage tables (settings-billing.md, 2026-11-26). */
   return (
@@ -377,6 +416,7 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
             {edita && (
               <div className="flex flex-wrap gap-2 sm:ml-auto">
                 <Button variant="secondary" onClick={() => setHerramienta('copiar')}><Copy /> Copy form</Button>
+                <Button variant="secondary" ref={botonImportar} onClick={abrirImportar}><FileUp /> Import fees</Button>
                 <Button variant="secondary" onClick={() => setHerramienta('aumentar')}><SlidersHorizontal /> Bulk edit</Button>
               </div>
             )}
@@ -384,24 +424,30 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
 
           {/* La tabla scrollea adentro con el encabezado fijo, así el pie queda a la vista (red.dev). */}
           <div ref={pareja.ref} style={pareja.style} role="table" aria-label="Fees" className={cn(TABLA_MARCO, 'flex flex-col overflow-hidden')}>
-            <div role="row" data-fila-pareja className={cn(columnas, TABLA_ENCABEZADO, 'shrink-0')}>
+            <div role="row" data-fila-pareja className={cn(columnas, TABLA_ENCABEZADO, 'shrink-0 max-md:hidden')}>
               <span role="columnheader">Code</span><span role="columnheader">Description</span>
               {referencia && <span role="columnheader" className="text-right">Current fee</span>}
               <span role="columnheader" className="text-right">{referencia ? 'New fee' : 'Fee'}</span>
+              <span role="columnheader" className="text-center">No Write Off</span>
             </div>
             <div role="rowgroup" tabIndex={0} aria-label="Procedure fees" className="max-h-[min(480px,60vh)] overflow-y-auto focus-visible:outline-2 focus-visible:outline-dash-blue">
               {filas.map((p) => {
                 const actual = referencia?.[p.code]
                 const valor = nuevos[p.code] ?? null
                 return (
-                  <div key={p.code} role="row" data-fila-pareja className={cn(columnas, TABLA_FILA)}>
+                  <div key={p.code} role="row" data-fila-pareja className={cn(columnas, TABLA_FILA, 'max-md:grid-cols-3! max-md:items-start max-md:gap-y-2 max-md:py-3')}>
                     <span role="cell" className="tabular-nums">{p.code}</span>
-                    <span role="cell" className="min-w-0">{p.label}</span>
-                    {referencia && <span role="cell" className="text-right tabular-nums">{actual !== undefined ? dinero(actual) : '—'}</span>}
-                    <span role="cell" className={cn(!edita && 'text-right tabular-nums')}>
+                    <span role="cell" className="min-w-0 max-md:col-span-2">{p.label}</span>
+                    {referencia && <span role="cell" className="text-right tabular-nums max-md:text-left"><Rotulo>Current fee</Rotulo><span className="max-md:leading-9">{actual !== undefined ? dinero(actual) : '—'}</span></span>}
+                    <span role="cell" className={cn(!edita && 'text-right tabular-nums max-md:text-left')}>
+                      <Rotulo>{referencia ? 'New fee' : 'Fee'}</Rotulo>
                       {edita
-                        ? <MoneyInput label={`${p.code} new fee`} value={valor} onChange={(v) => setNuevos((n) => ({ ...n, [p.code]: v }))} comoTexto className={cn(referencia && valor !== (actual ?? null) && 'font-semibold text-dash-blue')} />
-                        : valor !== null ? dinero(valor) : '—'}
+                        ? <MoneyInput label={`${p.code} new fee`} value={valor} onChange={(v) => setNuevos((n) => ({ ...n, [p.code]: v }))} comoTexto className={cn('max-md:-ml-2.5 max-md:text-left', referencia && valor !== (actual ?? null) && 'font-semibold text-dash-blue')} />
+                        : <span>{valor !== null ? dinero(valor) : '—'}</span>}
+                    </span>
+                    <span role="cell" className="flex flex-col items-center max-md:items-start">
+                      <Rotulo>No Write Off</Rotulo>
+                      <span className={cn('flex items-center', edita && 'max-md:h-9')}><Checkbox label={`${p.code} No Write Off`} on={sinRebaja.includes(p.code)} disabled={!edita} onChange={(si) => setSinRebaja((s) => (si ? [...s, p.code] : s.filter((c) => c !== p.code)))} /></span>
                     </span>
                   </div>
                 )
@@ -452,7 +498,8 @@ export function FeeScheduleEditor({ arancel }: { arancel?: Arancel }) {
           onCopiar={(n) => {
             const origen = aranceles.find((a) => a.nombre === n)
             if (!origen) return
-            setNuevos({ ...versionVigente(origen).precios })
+            const copia = versionVigente(origen)
+            setNuevos({ ...copia.precios }); setSinRebaja(copia.sinRebaja ?? [])
             aviso.info(`New fees copied from ${n}. Save to keep them.`)
           }}
         />
@@ -495,10 +542,10 @@ export function SettingsFeeSchedules() {
   if (feeId && !elegido) return <Navigate to={LISTA_ARANCELES} replace />
 
   return (
-    <div className={cn('@container', PADDING_PAGINA)}>
-      <BillingHeader accion={<Button size="md" onClick={() => navigate(`${LISTA_ARANCELES}/new`)}><Plus /> New fee schedule</Button>} />
-      <div ref={verEditor} className={GRILLA_LISTA_EDITOR}>
-        <PanelLista
+    <div className={cn('group @container', PADDING_PAGINA)}>
+      <div className="group-has-data-pantalla:hidden"><BillingHeader accion={<Button size="md" onClick={() => navigate(`${LISTA_ARANCELES}/new`)}><Plus /> New fee schedule</Button>} /></div>
+      <div ref={verEditor} className={cn(GRILLA_LISTA_EDITOR, 'group-has-data-pantalla:mt-0 group-has-data-pantalla:block')}>
+        <div className="contents group-has-data-pantalla:hidden"><PanelLista
           titulo="Fee schedules" q={q} onQ={setQ} placeholder="Search fee schedules" vacio={visibles.length === 0} sinElegir={!elegido}
           filtro={(
             <FilterMenu
@@ -529,7 +576,7 @@ export function SettingsFeeSchedules() {
               )}
             />
           ))}
-        </PanelLista>
+        </PanelLista></div>
         {elegido
           ? <FeeScheduleEditor key={elegido.id} arancel={elegido} />
           : (
@@ -549,9 +596,9 @@ export function SettingsFeeSchedules() {
 
 export function SettingsNewFeeSchedule() {
   return (
-    <div className={PADDING_PAGINA}>
-      <SettingsPageHeader titulo="New fee schedule" />
-      <div className="mt-5"><FeeScheduleEditor /></div>
+    <div className={cn('group', PADDING_PAGINA)}>
+      <div className="group-has-data-pantalla:hidden"><SettingsPageHeader titulo="New fee schedule" /></div>
+      <div className="mt-5 group-has-data-pantalla:mt-0"><FeeScheduleEditor /></div>
     </div>
   )
 }

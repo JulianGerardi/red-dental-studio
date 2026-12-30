@@ -1,6 +1,42 @@
 # Settings → Billing (Fee Schedules, Carriers, Coverage Table)
 
 
+## Import fees y No Write Off (2026-12-30) · CON-4324, CON-4325, CON-3935
+
+Importa los fees de un CSV al formulario de un fee schedule.
+
+- **Una pantalla, sin drawer ni pasos** (Julián, 2026-12-30: comparó un drawer de dos pasos con la pantalla entera y pidió
+  *sin drawer y sin los steps*). Excepción a "pop ups = `ui/drawer`": se compara antes y después, y las nueve columnas de la
+  historia no entran en un drawer.
+- El archivo se valida al elegirlo y la revisión aparece debajo; no hay *Next step* ni *Return*. **CON-4325 pide dos pasos:
+  avisarle a Abril.**
+- Sin archivo, una sección debajo de la otra: *File*, *Format* y *Example* (Julián, 2026-12-30; antes en dos columnas).
+- Desde 1280 px están las nueve columnas; con menos, el valor anterior va debajo de cada dato (*Before: $52.00*).
+- Reemplaza a la lista y al formulario (`?view=import`). Atrás del navegador, Cancel y Apply vuelven con lo que estaba
+  cargado; irse por el menú con filas en revisión pregunta antes. La miga es *Settings / Billing / Aetna 2026 / Import fees*.
+
+Cómo está armado:
+
+- `lib/importarCsv` lee y valida (sin React), `import/ImportCsv` es la pantalla de cualquier importación (CON-4325), con el pie del editor (`PieEditor`), y
+  `finance/ImportFees` pone lo propio de los fees (CON-3935): columnas, mensajes y comparación.
+- *Import fees* está entre *Copy form* y *Bulk edit*, sólo si la versión se edita (nueva, Draft, Scheduled y New fee schedule).
+- Compara contra lo que hay en el formulario, no contra la versión activa. Aplicar no guarda: *Fees loaded. Save to keep them.*
+- *No Write Off* es una columna nueva del editor (`sinRebaja`) y viaja con Copy form, Save draft y Publish. Vacío en el
+  archivo conserva la marca; en un procedimiento sin fee queda en False.
+- *Apply to form* se apaga con errores, sin filas o sin cambios. Es la excepción a "Save no se apaga por validación": lo pide
+  CON-4325 y el motivo queda a la vista en el aviso.
+- Remove row va en el ⋮, como en toda tabla, y no hay Undo: para recuperar una fila se vuelve a subir el archivo.
+- De paso, `ui/data-table` ya no vuelve a la página 1 al quitar una sola fila, y el pie de `settings/ListaEditor` sube por
+  encima del menú de celular (tapaba Save). En celular la tabla de fees del editor pasa a bloques con rótulo.
+- Archivos de prueba en `design-reference/importar-fees/`. `?import=fail` hace fallar la primera validación.
+
+Desvíos de la historia y dudas para Abril:
+
+- Si falta la última coma de la columna opcional, la fila se toma como vacía y no como mal armada: Excel las omite.
+- Falta el HTML que nombra CON-4325. Falta definir qué significa No Write Off (por eso no lleva ⓘ), si la plantilla lleva
+  una fila de ejemplo (hoy sólo encabezados) y si va *Fee before import* o *Current fee*.
+- No hay permiso propio para fee schedules en `data/permisos.ts`; no se agregó.
+
 ## Regla corregida de breadcrumb (2026-11-30)
 
 Sin historia de Jira. Los paneles de Fee schedules y Coverage tables pierden su título: repetía el de la página (README, *Regla corregida*).

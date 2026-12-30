@@ -44,6 +44,9 @@ reporte queda en `.e2e/report.json` (ignorado en git, como el resto de `.e2e/`).
   permiso y no acepta un nombre repetido; un rol del sistema se abre en sólo lectura; uno con empleados no se desactiva.
 - `tests/billing-settings.e2e.ts` suma (2026-11-25): irse de un fee schedule con cambios pregunta *Are you sure you want
   to leave?* y buscar sin resultados muestra *No procedures available*.
+- `tests/billing-settings.e2e.ts` suma (2026-12-30, CON-4325 / CON-3935): Import fees sólo está en versiones editables;
+  rechaza un archivo que no cumple, deja corregir o quitar las filas con error, no aplica sin cambios, reintenta si falla la
+  validación y carga los fees en el formulario sin perder lo que ya tenía.
 - `tests/ledger.e2e.ts` (2026-11-19): Patient Payment abre con el total abierto repartido del más viejo al más nuevo y un
   importe menor se queda en el cargo más viejo; una línea que pasa el saldo del guarantor muestra el error; un pago de más
   queda como crédito sin aplicar y Apply to recarga los cargos; Credit y Charge Adjustment piden el monto y guardan.

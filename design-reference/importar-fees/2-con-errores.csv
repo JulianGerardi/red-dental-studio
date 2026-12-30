@@ -1,0 +1,16 @@
+Procedure Code,Fee,No Write Off
+D0120,85.00,False
+D1110,120.00,Trye
+D1203,35.00,
+D9X99,50.00,False
+D0140,,True
+D0150,-10.00,False
+D0220,35.999,False
+D1206,"1,250.00",False
+D1351,abc,False
+D2140,140.00,True
+d2140,145.00,False
+,60.00,False
+D2330,1,250.00,False
+D2390
+D2740,0.00,True
