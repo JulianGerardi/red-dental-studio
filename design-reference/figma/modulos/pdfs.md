@@ -11,6 +11,17 @@ sus textos y los datos de ejemplo), `src/pdfs/Vista.tsx` (la vista previa, pági
 `scripts/pdfs-exportar.mjs` (lo que se le entrega al backend, en `public/pdfs/`). El diagrama de la boca pasó a
 `src/lib/diagramaBoca.ts` para que lo usen la app y las plantillas.
 
+## 2026-12-30 · Procedure consent (CON-4337) y ejemplo del Informed refusal (CON-4336)
+
+Comentarios 31875 y 31874 de Abril, y los estándares del 31876 (CON-4327), que ya se cumplían en los otros documentos.
+
+- **Título:** el h1 es el nombre de la template tal cual; la app ya no le suma el procedimiento, que está en Procedure details.
+- **HTML del editor:** sus H1 y H2 salen en 9,5 y 8,5 pt, negros, por debajo de los títulos de sección (10,5 pt, azules).
+- **Ejemplos:** diente con superficie (con formato), varios dientes, arcada (sin diagnósticos ni hallazgos), boca completa (sin riesgos) y tutor; *Not signed* sale solo.
+- **WeasyPrint** (uno de los motores de CON-4327): `.casilla`, `.iniciales` y `.dos` pasan de grid a flex en todas las plantillas; con grid, un caso no se generaba, las
+  iniciales salían corridas y varias filas de ancho completo se encimaban. En Lab Order, los colores del dibujo y los dientes elegidos van adentro del SVG.
+- **Pendiente:** las fuentes para firmar, como en la aceptación.
+
 ## 2026-12-30 · Informed refusal y Tooth/area (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335)
 
 Comentarios 31862, 31869, 31871, 31872 y 31873 de Abril.
@@ -28,7 +39,7 @@ Comentarios 31862, 31869, 31871, 31872 y 31873 de Abril.
 - **Ejemplos:** los importes siguen la cuenta de `data/estimaciones` y cierran por visita y en el total.
 - **Anomalías de CON-4336:** su bloque "Texto fijo" es una copia del de la aceptación (frase de apertura, seis condiciones, Authorization and consent), al revés que
   su propio orden de secciones y que el comentario. Vale el comentario.
-- **Pendiente:** Procedure consent (CON-4337) ya describe Tooth/area, casillas y `consent_date`, pero no tiene comentario con el pedido. Clinical note sigue con sus
+- **Pendiente:** Clinical note sigue con sus
   columnas *Area*, que son las del encounter.
 
 ## 2026-12-30 · Lab order, segundo comentario (CON-4331)

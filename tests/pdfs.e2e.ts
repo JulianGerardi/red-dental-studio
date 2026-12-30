@@ -100,3 +100,13 @@ test('Lab order: un caso urgente sin indicaciones (CON-4331)', async ({ app, scr
   await sinIndicaciones.tap()
   await expect(sinIndicaciones).toHaveAttribute('aria-selected', 'true')
 })
+
+test('Procedure consent: un caso por tipo de área y la firma del tutor (CON-4337)', async ({ app, screen }) => {
+  await app.open('/pdfs/#procedure-consent')
+  await expect(screen.getByText(/^\{\{consent_date\}\}$/)).toBeVisible()
+  await expect(screen.getByText(/^\{\{anatomic_area\}\}$/)).toBeVisible()
+  const arcada = screen.getByRole('tab', 'Arch')
+  await arcada.tap()
+  await expect(arcada).toHaveAttribute('aria-selected', 'true')
+  await expect(screen.getByRole('tab', 'Legal guardian')).toBeVisible()
+})

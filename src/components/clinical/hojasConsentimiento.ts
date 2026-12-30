@@ -13,24 +13,26 @@ const ENVIADO = '09/23/2026 · 10:30 AM'
 const firmado = (prefijo: 'patient' | 'provider', fecha?: string, rubrica?: Rubrica): Datos =>
   fecha ? { [`${prefijo}_signed_date`]: fecha, [`${prefijo}_signature_image`]: rubrica?.imagen ?? '' } : {}
 
-/** El consentimiento de un procedimiento: la plantilla procedure-consent. */
-export function hojaConsentimientoProcedimiento(p: Pick<Procedimiento, 'codigo' | 'nombre'> & Partial<Pick<Procedimiento, 'proveedor' | 'firmas' | 'rubricas'>> & { /** Quién firma; por defecto, el paciente de la ficha. */ paciente?: string }) {
-  const proveedor = p.proveedor ?? 'Perez Martinez'
-  const riesgos = DOCUMENTO_CONSENTIMIENTO.riesgos.split('\n').filter(Boolean).map((text) => ({ text }))
+/** La firma escrita: el nombre y su letra. */
+const escrita = (prefijo: 'patient' | 'provider', firma?: Firma): Datos => ({ [`${prefijo}_signature_text`]: firma?.nombre ?? '', [`${prefijo}_signature_font`]: FUENTE_FIRMA })
+
+/** El consentimiento de un procedimiento: la plantilla procedure-consent (CON-4337). Los textos llegan como el HTML del editor. */
+export function hojaConsentimientoProcedimiento(p: Pick<Procedimiento, 'codigo' | 'nombre'> & Partial<Pick<Procedimiento, 'proveedor' | 'firmas' | 'rubricas' | 'pieza' | 'superficie' | 'ubicacion'>> & { /** Quién firma; por defecto, el paciente de la ficha. */ paciente?: string }) {
+  const paciente = p.paciente ?? PACIENTE
+  const area = areaDePdf(p)
   return completar(hoja('procedure-consent'), conFechasEscritas({
-    ...comunesPdf(p.paciente ?? PACIENTE, proveedor),
-    consent_title: `${DOCUMENTO_CONSENTIMIENTO.titulo} – ${p.nombre}`, procedure_name: `${p.codigo} · ${p.nombre}`,
-    appointment: '10/15/2026 · 9:00 AM', sent_date: ENVIADO,
-    diagnosis: 'Non-restorable tooth with recurrent infection.',
-    clinical_findings: 'Extensive decay affecting tooth structure and surrounding tissue.',
-    nature_of_procedure: DOCUMENTO_CONSENTIMIENTO.naturaleza,
-    has_risks: riesgos.length > 0, risks: riesgos,
+    ...comunesPdf(paciente, p.proveedor ?? 'Perez Martinez'),
+    consent_title: DOCUMENTO_CONSENTIMIENTO.titulo, procedure_name: `${p.codigo} - ${p.nombre}`, anatomic_area: area === '—' ? '' : area,
+    appointment: '10/15/2026 · 9:00 AM', consent_date: ENVIADO,
+    diagnoses: [{ code: 'K04.7', description: 'Periapical abscess without sinus' }],
+    findings: [{ description: 'Extensive decay affecting tooth structure and surrounding tissue' }],
+    nature_of_procedure: `<p>${DOCUMENTO_CONSENTIMIENTO.naturaleza}</p>`,
+    risks_and_complications: `<ul>${DOCUMENTO_CONSENTIMIENTO.riesgos.split('\n').map((r) => `<li>${r}</li>`).join('')}</ul>`,
+    patient_signer_name: p.firmas?.Patient ? paciente : '', patient_signer_label: 'Patient', patient_signature_text: p.rubricas?.Patient?.texto ?? paciente, patient_signature_font: FUENTE_FIRMA,
     ...firmado('patient', p.firmas?.Patient, p.rubricas?.Patient),
   }))
 }
 
-/** La firma escrita: el nombre y su letra. */
-const escrita = (prefijo: 'patient' | 'provider', firma?: Firma): Datos => ({ [`${prefijo}_signature_text`]: firma?.nombre ?? '', [`${prefijo}_signature_font`]: FUENTE_FIRMA })
 const porciones = (f?: FilaEstimacion): Datos => ({ insurance_portion: f ? dinero(f.seguro) : '—', patient_portion: f ? dinero(f.paciente) : '—' })
 
 /** Aceptación o rechazo: el caso descartado lleva el Informed refusal (como red.dev). */

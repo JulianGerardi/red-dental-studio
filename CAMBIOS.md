@@ -5,6 +5,17 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-30
 
+### PDFs: Procedure consent según el comentario de Abril y ejemplo del Informed refusal (CON-4337, CON-4336) ([#427](https://github.com/JulianGerardi/red-dental-studio/pull/427))
+- **Procedure consent:** `sent_date` → `consent_date` ("Consent date"), el procedimiento como "D7140 - Extraction, erupted tooth" y la línea *Tooth/area* (`anatomic_area`).
+  Diagnosis y Clinical findings son listas (`diagnoses`, `findings`). Las cuatro frases de *Patient acknowledgment* son casillas y la firma es la de la aceptación.
+- **HTML del editor:** `nature_of_procedure` y `risks_and_complications` se imprimen sin escapar (`{{{ }}}`), con el formato del editor. Tienen que llegar ya sanitizados; en
+  `pdfs.json` figuran en `raw_html`.
+- **Variables que salen:** `diagnosis`, `clinical_findings`, `has_risks`, `risks`, `extra_sections`, `patient_signer_relationship`.
+- **Informed refusal:** el ejemplo trae un procedimiento de cada tipo de área.
+- **WeasyPrint:** se corrigió lo que salía distinto de Chromium en todas las plantillas: las casillas, las iniciales y los datos en dos columnas usan flex en lugar de
+  grid, y el dibujo de dientes de Lab Order lleva sus colores escritos adentro del SVG (salía negro).
+- **Para el dev:** los ejemplos de Procedure consent cubren cada tipo de área y la firma del tutor.
+
 ### PDFs: Informed refusal rehecho, Tooth/area con una sola regla y ajustes de Abril (CON-4336, CON-4331, CON-4333, CON-4334, CON-4335) ([#426](https://github.com/JulianGerardi/red-dental-studio/pull/426))
 - **Informed refusal** pasa a llamarse "Dental Treatment Plan Refusal" y tiene la misma estructura, variables y firmas que la aceptación: Plan details con
   *Refusal date* (`consent_date`), tabla por visita con subtotal, Estimate, Notes y Plan discussion. De las condiciones queda sólo *Purpose, scope, and shared understanding*.

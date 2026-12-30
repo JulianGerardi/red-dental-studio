@@ -151,7 +151,7 @@ body { margin: 0; font-family: ${FUENTE}; font-size: 9pt; line-height: 1.55; col
 p { margin: 0 0 4pt; }
 .membrete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16pt; padding-bottom: 11pt; border-bottom: 1.5pt solid ${COLOR.tinta}; }
 .clinica { display: flex; flex: 1; min-width: 0; align-items: center; gap: 9pt; }
-.iniciales { display: grid; place-items: center; overflow: hidden; width: 30pt; height: 30pt; border-radius: 6pt; background: ${COLOR.marca}; color: #fff; font-weight: 700; font-size: 10.5pt; flex: none; }
+.iniciales { display: flex; align-items: center; justify-content: center; overflow: hidden; width: 30pt; height: 30pt; border-radius: 6pt; background: ${COLOR.marca}; color: #fff; font-weight: 700; font-size: 10.5pt; flex: none; }
 .datos b { display: block; font-size: 11pt; color: ${COLOR.tinta}; }
 .datos span { display: block; font-size: 8pt; line-height: 1.45; color: ${COLOR.apagado}; }
 .ficha { flex: none; margin: 0; max-width: 62%; text-align: right; font-size: 8pt; line-height: 1.55; color: ${COLOR.texto}; }
@@ -225,7 +225,7 @@ h2 + h3 { margin-top: 2pt; }
 /* La firma no viaja sola a otra página: va con la última sección (pdfs.md, 2026-11-28). */
 .cierre { break-inside: avoid; }
 .casillas li { display: flex; gap: 6pt; margin-bottom: 3pt; }
-.casilla { display: grid; place-items: center; flex: none; width: 9pt; height: 9pt; margin-top: 2pt; border: .75pt solid ${COLOR.apagado}; border-radius: 2pt; }
+.casilla { display: flex; align-items: center; justify-content: center; flex: none; width: 9pt; height: 9pt; margin-top: 2pt; border: .75pt solid ${COLOR.apagado}; border-radius: 2pt; }
 .casilla.marcada { background: ${COLOR.marca}; border-color: ${COLOR.marca}; }
 .boca { display: flex; gap: 16pt; align-items: flex-start; break-inside: avoid; }
 .dibujo { flex: none; display: flex; gap: 10pt; }
@@ -258,9 +258,9 @@ h2 + h3 { margin-top: 2pt; }
 .iniciales { width: 44pt; height: 44pt; border-radius: 8pt; font-size: 15pt; }
 .logo { display: block; max-height: 44pt; max-width: 170pt; object-fit: contain; flex: none; }
 .ficha .quien { display: none; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 24pt; }
-.dos div { margin: 0; }
-.dos .ancho { grid-column: 1 / -1; }
+.dos { display: flex; flex-wrap: wrap; gap: 3pt 24pt; }
+.dos div { box-sizing: border-box; width: calc(50% - 12pt); margin: 0; }
+.dos .ancho { width: 100%; }
 .firma .rel { display: block; }
 .lead { margin: 18pt 0 0; font-size: 8.5pt; font-weight: 600; color: #09090b; }
 .tabla .sub { margin-top: 1pt; }
