@@ -77,6 +77,8 @@ npm run figma:capturar -- patients            # captura un módulo para el Figma
   (reglas transversales), `design-reference/e2e.md`, `design-reference/jira.md` (historias de Jira por módulo),
   `design-reference/accesibilidad.md` (reglas WCAG 2.2 AA para código nuevo y cómo se audita).
 - `INVENTORY.md` y `design-reference/red-dev/<área>/`: relevamientos de red.dev (rutas, textos tal cual, capturas).
+- `.mcp.json`: servidores MCP del proyecto (hoy `uinext`, ver *Todo sale del design system*). Claude Code pide
+  aprobarlos la primera vez que se abre en el repo.
 - Proyecto hermano con la lógica de 2.0: `~/Desktop/Work/dashboard-figma/src/components` (buscá ahí el `*Drawer.tsx`
   equivalente antes de armar uno).
 
@@ -194,6 +196,10 @@ Lo que se arma tiene que estar **estrictamente alineado al design system y a su 
   existe, se propone aparte con el porqué y espera el ok de Julián; recién aprobado entra al design system (paso 7).
 - **Colores:** sólo los tokens que ya existen en `src/index.css`. No se cambian sus valores, no se suman colores nuevos
   y no se cambia el color que ya tiene una pieza de la app.
+- **UI Next (MCP `uinext`, en `.mcp.json`)** es una librería externa de componentes, bloques y pantallas animadas de
+  React. Sirve de **referencia** para resolver algo que el design system no tiene (cómo se arma, qué interacción o
+  animación usa): se busca y se lee con sus herramientas, pero **no se instala ni se copia tal cual**. Si una pieza
+  sirve, se propone adaptada a los tokens y componentes de `ui/` y espera el ok de Julián, como cualquier pieza nueva.
 
 ## Reglas de UI
 
