@@ -6673,7 +6673,7 @@ Clinical Mode la voz quita espacio y no se ve la pantalla. Siguió la recomendac
 
 **A validar con dentistas:** si sostienen la tablet en la mano o la dejan apoyada. Apoyada, el menú de abajo suma menos.
 
-## Voz en el celular (2026-12-31)
+## Una sola barra de voz (2026-12-31)
 
 Julián: en el celular tiene que poder escribirse, y que el sistema diga qué decir o qué se quiso decir; la forma, como
 Skydive (OpenAI, 14 de diciembre de 2026), más "algunas palabras de sugerencias".
@@ -6681,7 +6681,7 @@ Skydive (OpenAI, 14 de diciembre de 2026), más "algunas palabras de sugerencias
 1. **De Skydive** (página oficial) se tomó la forma: una pastilla con el texto de lo que hace, la onda y un botón redondo que
    corta. No existe en celular, y no se encontró que muestre sugerencias ni "quisiste decir": eso es nuestro. Los colores
    son los de la app, no el negro.
-2. **La pastilla es el campo** (`BarraCelular`): tocar el texto abre el teclado. Antes, en el celular no se podía escribir sin
+2. **La pastilla es el campo** (`BarraVoz`): tocar el texto abre el teclado. Antes, en el celular no se podía escribir sin
    abrir la conversación.
 3. **Dos renglones:** lo que se oyó (*You said "…"*) y lo que se hizo. A los 4 s vuelve a *Say it or type it here*, salvo en
    Treatment.
@@ -6690,5 +6690,11 @@ Skydive (OpenAI, 14 de diciembre de 2026), más "algunas palabras de sugerencias
 5. **Fondo que se desvanece** detrás: flotando sobre las respuestas de Treatment, *Next* y *Back* parecían una opción más.
 6. **Lo escrito siempre se contesta.** Hablando, más de cuatro palabras que no son una orden siguen siendo charla con el
    paciente y no hacen nada.
-7. **No se achica sola** como en tablet: tiene que verse qué decir. Ocupa unos 120 px sobre el menú.
+7. **En celular no se achica sola** como en tablet: tiene que verse qué decir. Ocupa unos 120 px sobre el menú.
 8. Con el teclado abierto se sube por `visualViewport`. **Sin probar en un iPhone.**
+9. **También en escritorio y tablet** (Julián, el mismo día). Reemplaza al panel de 340/372 px que se abría solo en escritorio
+   —queda a un toque, en *Conversation*— y a la barra de botones de tablet. Desde 768 las palabras van en una caja propia, en
+   un renglón; sólo "quisiste decir" puede ocupar dos.
+10. **Tablet en reposo:** a los 4 s se achica a 300 px y esconde las palabras; vuelven al hablar o al tocarla. En escritorio
+    quedan a la vista.
+11. **Con teclado físico** el foco se queda en el campo después de enviar, y la respuesta se sigue leyendo.

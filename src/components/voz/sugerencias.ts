@@ -1,7 +1,7 @@
 import { limpiar, parecidas } from '@/components/clinical/voz/comandos'
 import { IR } from './contexto'
 
-/* Qué ofrecer mientras se habla o se escribe en el celular. Ver clinical-mode.md (2026-12-31, voz en el celular). */
+/* Qué ofrecer mientras se habla o se escribe. Ver clinical-mode.md (2026-12-31, una sola barra de voz). */
 
 /** Lo que se lee y las otras palabras con las que se lo puede nombrar. */
 export type Frase = { dice: string; claves?: string }
