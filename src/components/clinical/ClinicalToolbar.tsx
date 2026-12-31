@@ -1,6 +1,7 @@
-import { useRef } from 'react'
-import { ClipboardList, LayoutDashboard, Stethoscope } from 'lucide-react'
-import { useMedia } from '@/lib/media'
+import { useRef, type MouseEvent } from 'react'
+import { ClipboardList, LayoutDashboard, Mic, Stethoscope } from 'lucide-react'
+import { useMenuAbajo } from '@/lib/flotantesTablet'
+import { useAsistenteVoz } from '@/components/voz/contexto'
 import { useTiraDeslizable } from '@/lib/tiraDeslizable'
 import { buttonClasses } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
@@ -31,16 +32,20 @@ export function ClinicalToolbar({
   const items: readonly Pestana[] = juego.current === 'records' ? REGISTROS : EXAMENES
   const tira = useRef<HTMLDivElement>(null)
   useTiraDeslizable(tira, '[aria-current="page"]', pestana)
-  /* Celular: Overview / Exams / Records bajan a una barra fija al pie, al alcance del pulgar, y arriba queda sólo la
-     tira de exámenes o registros (clinical-mode.md, 2026-12-11). */
-  const movil = useMedia('(max-width: 767px)')
+  /* Celular y tablet vertical: Overview / Exams / Records y la voz van en una barra fija al pie, y arriba queda sólo la
+     tira de exámenes o registros (clinical-mode.md, 2026-12-11 y 2026-12-31, menú de tablet). */
+  const abajo = useMenuAbajo()
+  const voz = useAsistenteVoz()
   const seccion = enOverview ? 'overview' : juego.current
   const ir = (j: 'overview' | 'exams' | 'records') => (j === 'overview' ? onOverview?.() : onPestana(ultimo.current[j]))
 
   return (
     <div className="flex items-center gap-[10.64px]">
-      {movil ? (
-        <BarraInferior etiqueta="Clinical sections" items={SECCIONES.filter((x) => x.value !== 'overview' || onOverview).map(({ value, label, Icono }) => ({ label, Icono, activa: value === seccion, onClick: () => ir(value) }))} />
+      {abajo ? (
+        <BarraInferior etiqueta="Clinical sections" items={[
+          ...SECCIONES.filter((x) => x.value !== 'overview' || onOverview).map(({ value, label, Icono }) => ({ label, Icono, activa: value === seccion, onClick: () => ir(value) })),
+          ...(voz ? [{ label: 'Voice', Icono: Mic, abierta: voz.prendida, onClick: (e: MouseEvent) => (voz.prendida ? voz.apagar() : voz.prender(e.currentTarget)) }] : []),
+        ]} />
       ) : <Tabs
         size="md"
         aria-label="Clinical sections"

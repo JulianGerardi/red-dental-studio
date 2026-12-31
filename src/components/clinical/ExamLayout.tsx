@@ -338,7 +338,7 @@ export function ExamLayout({ findings: conFindings = true, examen, extra, onCond
       <div className="order-1 flex min-w-0 flex-1 flex-col gap-3 lg:order-2">
         {/* Las acciones arriba del contenido, siempre a la vista: quedan fijas al scrollear el chart. La Problem list se abre
             flotando, sin cambiar de vista. */}
-        <div className="bg-page-background sticky top-0 z-20 -my-1 flex flex-wrap items-center gap-2 py-1">
+        <div className="bg-page-background sticky top-(--tira-alto,0px) z-20 max-md:static -my-1 flex flex-wrap items-center gap-2 py-1">
           {acciones ?? <>
           {ACCIONES_EXAMEN.filter((a) => !(sinCondicion && a.modo === 'condition')).map(({ label, icono: Icono, modo }) => (
             <Button key={label} variant="secondary" size="md" motivo={modo === 'procedure' ? crearProcedimiento.motivo : undefined} onClick={() => abrir(modo)}>

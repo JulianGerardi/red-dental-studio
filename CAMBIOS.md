@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-31
 
+### Tablet: menú de Clinical Mode abajo y voz que no tapa la pantalla ([#429](https://github.com/JulianGerardi/red-dental-studio/pull/429))
+- **Clinical Mode en tablet vertical:** Overview, Exams, Records y Voice van en la barra de abajo, como en el celular (que suma Voice). Acostada siguen arriba.
+- **La tira de exámenes o registros queda fija arriba** al bajar, en toda tablet. Su alto está en `--tira-alto`: lo que se pegue arriba dentro de Clinical Mode tiene que usarlo.
+- **Voz:** con el dedo es siempre la barra, también en la tablet de 13". Sin nadie hablando se achica a los botones. En escritorio, el panel se puede plegar a la barra.
+- **Para el dev:** `useMenuAbajo` y `useTabletODedo` (`lib/flotantesTablet.ts`) y la variante `menu-abajo` (`index.css`).
+
 ### Voz en toda la app y Treatment por voz ([#428](https://github.com/JulianGerardi/red-dental-studio/pull/428))
 - **Pestaña *Voice*** en el borde derecho, debajo de Patients y Confibot (en celular, en el header; no está en el login). Abre un panel tipo chat que le hace lugar a la
   pantalla.

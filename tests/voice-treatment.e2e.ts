@@ -110,3 +110,23 @@ test('En tablet la voz es una barra y una pregunta aguanta 40 opciones', async (
   await voz.getByRole('button', 'Hide conversation').tap()
   await expect(voz.getByRole('button', 'Show conversation')).toBeVisible()
 })
+
+test('En tablet el menú de Clinical Mode va abajo, la tira queda fija y la voz se achica sola', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 820, height: 1180 })
+  await app.open('/patients/patient-0001/clinical-mode?typed=1')
+  const menu = screen.getByRole('navigation', 'Clinical sections')
+  await menu.getByRole('button', 'Exams').tap()
+  await screen.getByRole('button', { name: 'Extraoral', exact: true }).first().tap()
+  await browser.evaluate(() => window.scrollTo(0, 600))
+  await expect.poll(() => browser.evaluate(() => Math.round([...document.querySelectorAll('button')].find((b) => b.textContent === 'Radiographic')!.getBoundingClientRect().top))).toBeLessThan(40)
+  // La voz se prende desde la barra y, sin nadie hablando, queda en los botones.
+  await menu.getByRole('button', 'Voice').tap()
+  await expect(screen.getByText('Tell me what you need')).toBeVisible()
+  await expect.poll(() => browser.evaluate(() => document.querySelectorAll('[data-quieta]').length), { timeout: 8000 }).toBe(1)
+  await menu.getByRole('button', 'Voice').tap()
+  await expect(screen.getByRole('region', 'Voice assistant')).toHaveCount(0)
+  // Acostada, las secciones vuelven arriba.
+  await browser.setViewport({ width: 1180, height: 820 })
+  await expect(menu).toHaveCount(0)
+  await expect(screen.getByRole('tab', 'Records')).toBeVisible()
+})

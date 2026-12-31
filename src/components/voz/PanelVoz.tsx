@@ -60,7 +60,7 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, nume
   onOpcion: (o: string) => void
   onMic: () => void
   onReintentar?: () => void
-  /** En tablet y celular: vuelve a la barra. */
+  /** Lo pliega a la barra. */
   onAchicar?: () => void
   onCerrar: () => void
   puedeDeshacer: boolean
@@ -125,7 +125,7 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, nume
   return (
     <div
       ref={caja} role="region" aria-label="Voice assistant" data-voz-panel style={ancho ? { width: ancho } : undefined}
-      className={cn('panel-voz fixed z-[45] overflow-hidden rounded-[24px] text-popover-foreground shadow-floating ring-1 ring-foreground/5 print:hidden', ancho ? 'top-3 right-3 bottom-3' : 'inset-x-2 bottom-[calc(var(--barra-inferior,0px)+0.5rem)] h-[var(--voz-alto,52svh)]')}
+      className={cn('panel-voz fixed z-[45] overflow-hidden rounded-[24px] text-popover-foreground shadow-floating ring-1 ring-foreground/5 print:hidden', ancho ? 'top-3 right-3 bottom-3' : 'inset-x-2 bottom-[calc(var(--barra-inferior,0px)+0.5rem)] h-[var(--voz-alto,52svh)] md:right-3 md:left-auto md:w-[400px]')}
     >
       <div ref={lista} className="borde-voz absolute inset-0 flex flex-col gap-2.5 overflow-y-auto px-4 pt-16">
         {/* Los mensajes se apoyan abajo, cerca de los controles. */}
