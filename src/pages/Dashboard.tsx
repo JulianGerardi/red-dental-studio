@@ -479,7 +479,7 @@ export default function Dashboard() {
           {lista === 'turnos' ? cuerpoTurnos : cuerpoEspera}
         </Panel>
       ) : (
-        <div className="mt-4 grid gap-4 md:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3 voz-angosta:grid-cols-2">
+        <div className="mt-4 grid gap-4 md:max-[1279px]:grid-cols-2 min-[1280px]:grid-cols-3">
           <Panel title={<>To check in <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>} controls={filtroTurnos}>
             {cuerpoTurnos}
           </Panel>

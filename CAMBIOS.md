@@ -5,6 +5,13 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-31
 
+### La conversación de la voz es sólo chat y micrófono ([#431](https://github.com/JulianGerardi/red-dental-studio/pull/431))
+- **Conversation abre una tarjeta chica** (`voz/ChatVoz.tsx`, reemplaza a `PanelVoz`): el chat, el micrófono y *Send*. Sin campo de texto, sin sugerencias y sin la lista de respuestas, que ya está en la pantalla.
+- **Lo dicho se ve antes de mandarlo** y no hace nada hasta tocar *Send* o decir "Send". La cruz lo borra. En la barra sigue siendo directo.
+- **La pantalla ya no se corre** para hacerle lugar.
+- **Para el dev:** se fueron `--voz-lado`, `data-voz-lado` y las variantes `voz-angosta` y `voz-media`. `--voz-esquina` es el alto de la tarjeta, para lo que flota en esa esquina. Con `?typed`, el evento `voz-dicho` simula lo hablado.
+- **Arreglo:** con la voz prendida, entre 1280 y 1791 la cabecera de Clinical Mode se partía en dos filas sin necesidad.
+
 ### Una sola barra de voz en celular, tablet y escritorio, con qué decir y qué quisiste decir ([#430](https://github.com/JulianGerardi/red-dental-studio/pull/430))
 - **La barra es la misma en toda pantalla** (`voz/BarraVoz.tsx`): una pastilla con lo que se oye y lo que se hizo, que también es el campo para escribir. A la derecha, la onda (pausa) y el botón redondo que apaga la voz.
 - **Arriba, lo que se puede decir** en esa pantalla. Hablando o escribiendo quedan las que coinciden; si no se entendió, lo parecido en azul ("Did you mean this?").

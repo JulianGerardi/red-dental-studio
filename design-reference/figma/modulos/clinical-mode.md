@@ -6698,3 +6698,19 @@ Skydive (OpenAI, 14 de diciembre de 2026), más "algunas palabras de sugerencias
 10. **Tablet en reposo:** a los 4 s se achica a 300 px y esconde las palabras; vuelven al hablar o al tocarla. En escritorio
     quedan a la vista.
 11. **Con teclado físico** el foco se queda en el campo después de enviar, y la respuesta se sigue leyendo.
+
+## El chat: hablar y mandar (2026-12-31)
+
+Julián: al abrir la conversación tienen que aparecer "el chat solamente y el micrófono": se habla, interpreta lo dicho, se
+manda con *Send* y responde. Sin otra barra de texto, "porque ocupa mucho espacio y la idea es que toda la magia ocurra en la
+pantalla, no en el chat".
+
+1. **Tarjeta chica** (`ChatVoz`): hasta 34 % del alto o 320 px; 360 de ancho abajo a la derecha desde 768. No corre la pantalla.
+   Reemplaza al panel de vidrio.
+2. **Sólo chat, micrófono y Send.** Se fueron el campo, las sugerencias, las respuestas de la pregunta y el botón de leer en voz
+   alta (sigue diciendo "Read aloud"). Para escribir se vuelve a la barra.
+3. **Lo dicho queda en borrador** (burbuja con línea azul) y se suma hasta mandarlo. Se manda tocando *Send* o diciendo "Send",
+   para no soltar los instrumentos. "Stop listening", "Turn off voice" y "Hide conversation" no esperan.
+4. **En la barra sigue siendo directo:** decirlo lo hace. El chat es para revisar antes.
+5. **Si no se entendió,** el chat responde con lo parecido para tocar.
+6. **Sin micrófono** dice por qué y ofrece *Type instead*, que vuelve a la barra.

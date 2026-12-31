@@ -31,7 +31,6 @@ import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { ICONO_CATEGORIA, ITEMS_INICIALES, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
 import { useModoTablet } from '@/lib/flotantesTablet'
 import { useMedia } from '@/lib/media'
-import { useAsistenteVoz } from '@/components/voz/contexto'
 
 const ROTULO = { edad: 'Age', sexo: 'Sex', altura: 'Height', peso: 'Weight' } as const
 /* En tablet, Allergy primero: la alerta del sillón (clinical-mode.md, 2026-12-09). */
@@ -297,10 +296,7 @@ export function ClinicalTopBar({
   const tira = useRef<HTMLSpanElement>(null)
   useTiraDeslizable(tira, '[aria-expanded="true"]', movil)
   /* Con la barra partida en dos filas: el encuentro con el paciente y CC / TR con los contadores (clinical-mode.md, 2026-12-10). */
-  const angosta = useMedia('(max-width: 1419px)'), sinLugar = useMedia('(min-width: 1280px) and (max-width: 1791px)')
-  /* Con el panel de la voz al costado entra menos: la misma medida que la variante voz-media. */
-  const voz = useAsistenteVoz()
-  const partida = angosta || (sinLugar && !!voz?.prendida)
+  const partida = useMedia('(max-width: 1419px)')
   const contadores = tablet || movil ? [...CONTADORES].sort((a, b) => ORDEN_TABLET.indexOf(a.id) - ORDEN_TABLET.indexOf(b.id)) : CONTADORES
   const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [nota, setNota] = useState(false)
@@ -391,7 +387,7 @@ export function ClinicalTopBar({
   return (
     /* Distribución de la opción A (clinical-mode.md, 2026-11-28): navegación, paciente y constantes, contadores y, al
        final, CC/TR y encuentro. */
-    <div className="relative flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-3 min-[1420px]:flex-nowrap voz-media:flex-wrap letra-grande:flex-wrap">
+    <div className="relative flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-3 min-[1420px]:flex-nowrap letra-grande:flex-wrap">
       {/* Tablet: Exit en un botón de ícono y el paciente con sus constantes en dos líneas; la barra entra en una fila
           (clinical-mode.md, 2026-12-09). */}
       {tablet || movil ? (
@@ -433,7 +429,7 @@ export function ClinicalTopBar({
           </dl>
         </>
       )}
-      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden voz-media:hidden" />
+      <span className="mx-2 h-8 w-px shrink-0 bg-line max-[1419px]:hidden" />
 
       {/* Por debajo de 1420 (1320 antes de los íconos) los contadores bajan a su propia línea: la fila no entra. */}
       {movil && (
@@ -443,7 +439,7 @@ export function ClinicalTopBar({
           <dd className="flex shrink-0 items-center gap-2">{pastillas}</dd>
         </dl>
       )}
-      <span ref={tira} className={cn('relative flex items-center gap-1.5 max-[1419px]:order-last max-[1419px]:w-full voz-media:order-last voz-media:w-full', movil && 'tira-desliza overflow-x-auto px-0.5 py-1')}>
+      <span ref={tira} className={cn('relative flex items-center gap-1.5 max-[1419px]:order-last max-[1419px]:w-full', movil && 'tira-desliza overflow-x-auto px-0.5 py-1')}>
         {contadores.map(contadorBoton)}
         {partida && !movil && <span className="ml-auto flex shrink-0 items-center gap-2">{pastillas}</span>}
       </span>
