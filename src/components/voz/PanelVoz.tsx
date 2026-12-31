@@ -7,8 +7,8 @@ import { sinMovimiento } from '@/lib/accesibilidad'
 import type { TonoVoz } from '@/components/clinical/voz/modulos'
 
 /* La voz como conversación: un panel redondeado a la derecha que le hace lugar a la pantalla en vez de taparla. Desde 1280;
-   más chico va abajo. Las burbujas son las de Confibot; los controles flotan encima en vidrio (`vidrio`, index.css), que es
-   donde Apple lo usa: controles sobre contenido, nunca el contenido. Ver clinical-mode.md (2026-12-31, panel de vidrio). */
+   más chico va abajo. Las burbujas son las de Confibot; el título, el cierre y el campo flotan en vidrio (`vidrio`, index.css)
+   y las pastillas van planas, sobre fondo liso. Ver clinical-mode.md (2026-12-31, pastillas planas y sin azul de fondo). */
 
 /** Un ida y vuelta: la pregunta si la había, lo que se dijo y lo que hizo la app. Sólo lo que se entendió. */
 export type Turno = { id: number; pregunta?: string; dicho: string; respuesta: string; tono: TonoVoz }
@@ -17,6 +17,9 @@ const APP = 'w-fit max-w-[90%] rounded-2xl rounded-tl-sm bg-surface-slate px-3 p
 const YO = 'ml-auto w-fit max-w-[90%] rounded-2xl rounded-tr-sm bg-dash-blue px-3 py-2 text-[13px] leading-relaxed text-white'
 const NACE = 'motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]'
 const FOCO = 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
+/* Respuestas: como los botones de respuesta de Treatment. Órdenes: grises y sin línea, para que no compitan. */
+const RESPUESTA = 'min-h-9 rounded-[18px] border border-line bg-surface px-4 py-1.5 text-left text-[13px] font-medium text-ink transition-colors hover:border-dash-blue hover:text-dash-blue active:bg-surface-muted'
+const ORDEN = 'h-7 shrink-0 rounded-full bg-surface-muted dark:bg-line px-3 text-[12px] font-medium text-ink-soft transition-colors hover:bg-line hover:text-ink'
 const CURVA = 'cubic-bezier(.32,.72,0,1)'
 
 export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, tituloOpciones, sugerencias, avance, vivo, aviso, tono, pausada, escucha, ayuda, leer, tipeado, onTipeado, onEnviar, onDecir, onMic, onReintentar, onCerrar, puedeDeshacer }: {
@@ -133,7 +136,7 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
             </dl>
           </div>
         )}
-        {pregunta && <p key={pregunta} aria-current="step" className={cn(APP, NACE, 'bg-dash-count-bg font-medium')}><span>{pregunta}</span>{pista && <span className="mt-0.5 block text-[11px] font-medium text-dash-blue">{pista}</span>}</p>}
+        {pregunta && <p key={pregunta} aria-current="step" className={cn(APP, NACE, 'font-medium')}><span>{pregunta}</span>{pista && <span className="mt-0.5 block text-[11px] font-medium text-ink-medium">{pista}</span>}</p>}
         {vivo && <p className={cn(YO, 'opacity-70')}>{vivo}</p>}
       </div>
 
@@ -158,13 +161,13 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
             {opciones.map((o, i) => (
               <button
                 key={`${pregunta}-${o}`} type="button" data-opcion={o} onClick={() => onDecir(o)} style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
-                className={cn('vidrio vidrio-toca min-h-9 rounded-[18px] px-4 py-1.5 text-left text-[13px] font-medium text-ink motion-safe:animate-[vidrio-nace_.5s_var(--ease-fluido)_backwards]', FOCO)}
+                className={cn(RESPUESTA, 'motion-safe:animate-[vidrio-nace_.5s_var(--ease-fluido)_backwards]', FOCO)}
               >{o}</button>
             ))}
           </div>
         )}
-        <div role="group" aria-label="Suggestions" className="pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto px-3 py-1 [scrollbar-width:none]">
-          {sugerencias.map((o) => <button key={o} type="button" onClick={() => onDecir(o)} className={cn('vidrio vidrio-toca h-7 shrink-0 rounded-full px-3 text-[11px] font-medium text-ink-soft', FOCO)}>{o}</button>)}
+        <div role="group" aria-label="Suggestions" className="pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto py-1 pr-9 pl-3 [mask-image:linear-gradient(to_right,#000_calc(100%-36px),transparent)] [scrollbar-width:none]">
+          {sugerencias.map((o) => <button key={o} type="button" onClick={() => onDecir(o)} className={cn(ORDEN, FOCO)}>{o}</button>)}
         </div>
         <form onSubmit={onEnviar} className="vidrio pointer-events-auto relative flex h-12 items-center gap-2 rounded-full p-1.5">
           <button type="button" aria-label={pausada ? 'Start listening' : 'Stop listening'} aria-pressed={!pausada} onClick={onMic} className={cn(BOLA, 'text-white transition-colors', FOCO, COLOR_TONO[tono].orbe)}>

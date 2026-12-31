@@ -6617,3 +6617,15 @@ texto grande de lo que se va diciendo: eso ya se lee en la conversación.
 5. Con alto contraste o transparencia reducida el vidrio pasa a sólido; con menos movimiento no hay transformaciones.
 6. Entre 1280 y 1440 con el panel abierto, Dashboard y Patients se reacomodan (`voz-angosta`, index.css): resuelve lo que
    había quedado pendiente.
+
+### Pastillas planas y sin azul de fondo (2026-12-31)
+
+Julián, sobre el panel: las pastillas "no me gusta cómo quedaron" y el azul del chat "no debería ir".
+
+1. **Fondo liso** (`--color-surface`, el de Confibot): salen las luces celeste y lila de atrás y el borde celeste de adentro del vidrio.
+2. **Las respuestas** son como los botones de respuesta de Treatment: blancas, con línea gris y sin sombra. **Las órdenes**
+   (Next, Back…) van en gris y sin línea. Las que no entran se desvanecen a la derecha.
+3. **La pregunta actual** va en el mismo gris que las anteriores. En azul quedan lo que dice la persona, igual que en
+   Confibot, y el micrófono con su trazo mientras escucha.
+4. La conversación se desvanece antes del título: las burbujas azules ya no asoman cortadas por atrás.
+5. El vidrio queda en el título, el cierre, el aviso y el campo. La respuesta elegida se sigue convirtiendo en la burbuja.
