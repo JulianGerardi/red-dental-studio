@@ -130,3 +130,24 @@ test('En tablet el menú de Clinical Mode va abajo, la tira queda fija y la voz 
   await expect(menu).toHaveCount(0)
   await expect(screen.getByRole('tab', 'Records')).toBeVisible()
 })
+
+test('En el celular la voz dice qué se puede decir, qué se quiso decir y deja escribir', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 390, height: 844 })
+  await app.open('/?typed=1')
+  await screen.getByRole('button', { name: 'Voice', exact: true }).first().tap()
+  const voz = screen.getByRole('region', 'Voice assistant')
+  const campo = voz.getByLabel('Type your answer or command')
+  await expect(voz.getByRole('group', 'You can say').getByRole('button', 'Go to Patients')).toBeVisible()
+  // Escribiendo, quedan las que coinciden.
+  await campo.fill('go to bil')
+  await expect(voz.getByRole('button', 'Go to Billing')).toBeVisible()
+  await expect(voz.getByRole('button', 'Go to Patients')).toHaveCount(0)
+  // Mal dicho: ofrece lo parecido y tocarlo lo hace.
+  await campo.fill('skejuling')
+  await voz.getByRole('button', 'Send').tap()
+  await expect(voz.getByText('You said “skejuling”')).toBeVisible()
+  await voz.getByRole('group', 'Did you mean').getByRole('button', 'Go to Scheduling').tap()
+  await expect(screen.getByRole('heading', 'Scheduling')).toBeVisible()
+  await voz.getByRole('button', 'Turn off voice').tap()
+  await expect(voz).toHaveCount(0)
+})

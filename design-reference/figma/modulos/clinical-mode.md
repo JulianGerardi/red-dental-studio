@@ -6672,3 +6672,23 @@ Clinical Mode la voz quita espacio y no se ve la pantalla. Siguió la recomendac
 8. **En escritorio** el panel se puede plegar a la barra. Arranca abierto, como estaba.
 
 **A validar con dentistas:** si sostienen la tablet en la mano o la dejan apoyada. Apoyada, el menú de abajo suma menos.
+
+## Voz en el celular (2026-12-31)
+
+Julián: en el celular tiene que poder escribirse, y que el sistema diga qué decir o qué se quiso decir; la forma, como
+Skydive (OpenAI, 14 de diciembre de 2026), más "algunas palabras de sugerencias".
+
+1. **De Skydive** (página oficial) se tomó la forma: una pastilla con el texto de lo que hace, la onda y un botón redondo que
+   corta. No existe en celular, y no se encontró que muestre sugerencias ni "quisiste decir": eso es nuestro. Los colores
+   son los de la app, no el negro.
+2. **La pastilla es el campo** (`BarraCelular`): tocar el texto abre el teclado. Antes, en el celular no se podía escribir sin
+   abrir la conversación.
+3. **Dos renglones:** lo que se oyó (*You said "…"*) y lo que se hizo. A los 4 s vuelve a *Say it or type it here*, salvo en
+   Treatment.
+4. **Las palabras de arriba** (`sugerencias.ts`): en reposo, las de la pantalla; hablando o escribiendo, las que coinciden;
+   si no se entendió, hasta tres parecidas, en azul. Si nada se parece lo dice y ofrece las de la pantalla.
+5. **Fondo que se desvanece** detrás: flotando sobre las respuestas de Treatment, *Next* y *Back* parecían una opción más.
+6. **Lo escrito siempre se contesta.** Hablando, más de cuatro palabras que no son una orden siguen siendo charla con el
+   paciente y no hacen nada.
+7. **No se achica sola** como en tablet: tiene que verse qué decir. Ocupa unos 120 px sobre el menú.
+8. Con el teclado abierto se sube por `visualViewport`. **Sin probar en un iPhone.**

@@ -5,6 +5,12 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-31
 
+### Voz en el celular: qué decir, qué quisiste decir y escribir en la misma barra ([#430](https://github.com/JulianGerardi/red-dental-studio/pull/430))
+- **Barra nueva en el celular** (`voz/BarraCelular.tsx`): una pastilla con lo que se oye y lo que se hizo, que también es el campo para escribir. A la derecha, la onda (pausa) y el botón redondo que apaga la voz.
+- **Arriba, lo que se puede decir** en esa pantalla. Hablando o escribiendo quedan las que coinciden; si no se entendió, lo parecido en azul ("Did you mean this?").
+- **Para el dev:** `voz/sugerencias.ts` decide qué ofrecer; cada pantalla suma lo suyo con `sugerencias` y `frases` de `useManejadorVoz`. Lo escrito a mano siempre se contesta, aunque sea largo. "Go to" + una pestaña de Clinical Mode ahora también se entiende por cómo suena.
+- Tablet y escritorio siguen como estaban.
+
 ### Tablet: menú de Clinical Mode abajo y voz que no tapa la pantalla ([#429](https://github.com/JulianGerardi/red-dental-studio/pull/429))
 - **Clinical Mode en tablet vertical:** Overview, Exams, Records y Voice van en la barra de abajo, como en el celular (que suma Voice). Acostada siguen arriba.
 - **La tira de exámenes o registros queda fija arriba** al bajar, en toda tablet. Su alto está en `--tira-alto`: lo que se pegue arriba dentro de Clinical Mode tiene que usarlo.
