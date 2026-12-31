@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-CIhe32Xl.js";e();
