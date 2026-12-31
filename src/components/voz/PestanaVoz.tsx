@@ -4,7 +4,7 @@ import { PESTANA_TABLET } from '@/lib/estilos'
 import { useAsistenteVoz } from './contexto'
 
 /* El botón de la voz: una pestaña más del borde derecho, con Patients y Confibot, y del mismo tamaño. No tapa contenido.
-   Ver clinical-mode.md (2026-12-31, panel de vidrio). */
+   Ver clinical-mode.md (2026-12-31, una sola barra de voz). */
 export function PestanaVoz() {
   const voz = useAsistenteVoz()
   /* Con el panel abierto se cierra desde el panel: la pestaña quedaría sobre el contenido. */

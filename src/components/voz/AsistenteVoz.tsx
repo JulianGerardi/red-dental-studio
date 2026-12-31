@@ -1,25 +1,22 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { Volume2, VolumeX } from 'lucide-react'
 import { SIN_MIC, useMicrofono, type EstadoMic } from '@/components/clinical/voz/useMicrofono'
 import { cual, frases, limpiar, parecidas, sinRelleno } from '@/components/clinical/voz/comandos'
 import { hecho, type Respuesta } from '@/components/clinical/voz/modulos'
-import { Button } from '@/components/ui/button'
 import { usePatients } from '@/data/patientsStore'
 import { decirEnVoz, callarVoz, puedeLeer } from '@/lib/accesibilidad'
 import { OlaInicio } from './OlaInicio'
 import { cn } from '@/lib/utils'
-import { PanelVoz, type Turno } from './PanelVoz'
+import { DictadoVoz } from './DictadoVoz'
 import { BarraVoz } from './BarraVoz'
 import { quisoDecir, sugerir, type Frase } from './sugerencias'
 import { coinciden } from './cuestionario'
 import { ContextoVoz, IR, type ManejadorVoz } from './contexto'
-import { useMedia } from '@/lib/media'
 import { useTabletODedo } from '@/lib/flotantesTablet'
 import { EXAMENES, REGISTROS } from '@/data/clinical-mode'
 
-/* La voz de toda la app: se prende desde la pestaña del borde derecho y abre el panel de la conversación. No reemplaza la
-   pantalla: la maneja y le hace lugar. Ver clinical-mode.md (2026-12-31, panel de vidrio). */
+/* La voz de toda la app: se prende desde la pestaña del borde derecho y abre la barra. No reemplaza la
+   pantalla: la maneja. Ver clinical-mode.md (2026-12-31, una sola barra de voz). */
 
 const DESTINOS: Record<string, string> = {
   dashboard: '/', home: '/', patients: '/patients', scheduling: '/scheduling', schedule: '/scheduling', calendar: '/scheduling',
@@ -37,6 +34,9 @@ const AYUDA: [string, string][] = [
 /* Lo que se dice al pasar y no es un intento de contestar. */
 const MULETILLAS = ['ok', 'okay', 'right', 'so', 'well', 'um', 'uh', 'hmm', 'mm', 'mhm', 'oh', 'and', 'please', 'thanks', 'thank you', 'alright', 'sure']
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+/** Un ida y vuelta: la pregunta si la había, lo que se dijo y lo que hizo la app. Sólo lo que se entendió. */
+type Turno = { id: number; pregunta?: string; dicho: string; respuesta: string; tono: Respuesta['tono'] }
 
 /* Cuántas veces seguidas no se entendió, lo último que se oyó y a qué se parece. */
 type Fallo = { veces: number; quiso: string[]; elige?: boolean; oido: string }
@@ -59,6 +59,8 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const [ola, setOla] = useState(false)
   /* La conversación entera, sólo si se la pide. */
   const [conversacion, setConversacion] = useState(false)
+  /* En la conversación, lo dicho espera a Send. */
+  const [borrador, setBorrador] = useState<string[]>([])
   const [quieta, setQuieta] = useState(false)
   /* Dónde estaba el botón que la prendió: de ahí salen la ola y el panel. */
   const [desde, setDesde] = useState<DOMRect>()
@@ -72,8 +74,8 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     actualizar()
     return () => { if (capas.current.get(id)?.m === m) capas.current.delete(id); actualizar() }
   }, [actualizar])
-  const apagar = useCallback(() => { setPrendida(false); setAyuda(false); setFallo(SIN_FALLO); setE(CALLADA); setTurnos([]) }, [])
-  const prender = useCallback((boton?: Element) => { setDesde(boton?.getBoundingClientRect()); setPausada(false); setConversacion(false); setE(CALLADA); setPrendida(true); setOla(true) }, [])
+  const apagar = useCallback(() => { setPrendida(false); setAyuda(false); setFallo(SIN_FALLO); setE(CALLADA); setTurnos([]); setBorrador([]) }, [])
+  const prender = useCallback((boton?: Element) => { setDesde(boton?.getBoundingClientRect()); setPausada(false); setConversacion(false); setBorrador([]); setE(CALLADA); setPrendida(true); setOla(true) }, [])
   const activa = prendida && !pausada && !cedida
   const valor = useMemo(() => ({ prendida, activa, prender, apagar, registrar, actualizar, ceder }), [prendida, activa, prender, apagar, registrar, actualizar])
 
@@ -216,9 +218,38 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     /* Mientras la app lee la pregunta no se escucha a sí misma. */
     if (hablando.current || Date.now() < saltear.current) return false
     if (!entera) { if (!pausada) setE((s) => ({ ...s, dicho: texto, vivo: true })); return false }
+    if (conversacion && !pausada) return dictado(texto, otras)
     return decir(texto, otras, false)
   }
+  const oidas = useRef<string[]>([])
+  const volver = () => { setAyuda(false); setConversacion(false); setBorrador([]); setE(CALLADA) }
+  function mandar(ademas = '') {
+    const partes = [...borrador, ademas].filter(Boolean)
+    if (ademas) saltear.current = Date.now() + 1500
+    setBorrador([])
+    /* Las otras versiones de lo oído sólo sirven si fue una sola frase. */
+    if (partes.length) decir(partes.join(', '), partes.length === 1 && !ademas ? oidas.current : [])
+  }
+  /** En la conversación se junta lo dicho y va con Send, tocado o dicho; manejar la voz no espera. */
+  function dictado(texto: string, otras: string[]): boolean {
+    const f = sinRelleno(limpiar(texto))
+    if (f === 'send' || f === 'send it') mandar()
+    else if (['stop listening', 'turn off voice'].includes(f)) decir(f)
+    else if (f === 'hide conversation' || f === 'close conversation') volver()
+    else { oidas.current = otras; setBorrador((b) => [...b, texto]); setE((s) => ({ ...s, dicho: '', vivo: false })) }
+    return true
+  }
   const { estado: mic, prender: prenderMic } = useMicrofono(prendida && !cedida && !escrito, alOir)
+
+  /* Con ?typed no hay micrófono: las pruebas avisan lo que se diría en la conversación. */
+  const oir = useRef(alOir)
+  oir.current = alOir
+  useEffect(() => {
+    if (!escrito) return
+    const f = (ev: Event) => { const { texto, entera = true } = (ev as CustomEvent<{ texto: string; entera?: boolean }>).detail; oir.current(texto, entera) }
+    window.addEventListener('voz-dicho', f)
+    return () => window.removeEventListener('voz-dicho', f)
+  }, [escrito])
 
   /* La pregunta nueva, en voz alta. */
   const leer = lee && activa ? arriba?.leer : undefined
@@ -237,27 +268,22 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const tocarMic = () => { if (sinMic) prenderMic(); else setPausada((p) => !p); setE(CALLADA) }
   /* La ayuda se va sola: si después de un rato nadie insistió, no era para la app. */
   useEffect(() => {
-    if (!fallo.veces) return
+    if (!fallo.veces || conversacion) return
     const t = setTimeout(() => { setFallo(SIN_FALLO); setE((x) => (x.tono === 'warn' ? CALLADA : x)) }, 12000)
     return () => clearTimeout(t)
-  }, [fallo])
-  /* El panel corre la pantalla: a la derecha desde 1280 y abajo en lo más chico. Lo que flota al borde usa la misma medida,
-     y `data-voz-lado` avisa a las páginas que tienen menos lugar que la ventana (variante voz-angosta, index.css). */
+  }, [fallo, conversacion])
   const tablet = useTabletODedo()
-  const ancha = useMedia('(min-width: 1280px)'), amplia = useMedia('(min-width: 1440px)')
   const abierto = prendida && !cedida
-  /* Siempre la barra; el panel, sólo si se lo pide (clinical-mode.md, 2026-12-31, una sola barra de voz). */
+  /* Siempre la barra; la conversación, sólo si se la pide (clinical-mode.md, 2026-12-31, una sola barra de voz). */
   const enBarra = !conversacion && !ayuda
-  const lado = ancha && !enBarra ? (amplia ? 372 : 340) : 0
+  /* Lo que ocupa abajo, para que el final de la página se pueda ver. */
   useLayoutEffect(() => {
     if (!abierto) return
     const raiz = document.documentElement
-    raiz.style.setProperty('--voz-alto', '52svh')
-    if (lado) { raiz.style.setProperty('--voz-lado', `${lado}px`); raiz.dataset.vozLado = '' } else raiz.style.setProperty('--voz-abajo', enBarra ? '8.75rem' : 'calc(52svh + 1rem)')
-    return () => { ['--voz-lado', '--voz-abajo', '--voz-alto'].forEach((v) => raiz.style.removeProperty(v)); delete raiz.dataset.vozLado }
-  }, [abierto, lado, enBarra])
+    raiz.style.setProperty('--voz-abajo', '8.75rem')
+    return () => { raiz.style.removeProperty('--voz-abajo') }
+  }, [abierto])
 
-  const aviso = pausada ? 'Paused · say “Start listening”' : sinMic ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? `${e.respuesta} · ${fallo.elige ? 'say which one or tap it' : 'say it again, tap or type it'}` : undefined
   const ultimo = turnos.at(-1)
   /* A los 4 s sin novedades la barra se achica, salvo contestando Treatment. */
   useEffect(() => {
@@ -279,7 +305,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     const respuestas = arriba?.pregunta && (arriba.opciones?.length ?? 99) <= 12 ? arriba.opciones! : dePantalla
     return { chips: quiso.length ? quiso : respuestas, propone: quiso.length > 0 }
   }
-  const { chips, propone } = abierto && enBarra ? palabras() : { chips: [], propone: false }
+  const { chips, propone } = abierto && (enBarra || fallo.veces) ? palabras() : { chips: [], propone: false }
   const tocarChip = (o: string) => { if (e.vivo) saltear.current = Date.now() + 1500; setTipeado(''); elegirOpcion(o) }
   const reposa = quieta && !arriba?.avance
   const estado = (): { titulo?: string; texto: string } => {
@@ -292,9 +318,12 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   }
   const deshace = !!arriba?.deshacer && e.tono === 'ok' && e.respuesta !== 'Undone'
 
+  /* La respuesta deja ver la pantalla al volver a hablar o a los 4 s, salvo que se pueda deshacer. */
+  const responde = !borrador.length && !e.vivo && (deshace || !quieta)
+
   return (
     <ContextoVoz.Provider value={valor}>
-      <div className={cn('transition-[padding] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none', abierto && !lado && 'bg-page-background')} style={{ paddingRight: 'var(--voz-lado, 0px)', paddingBottom: 'var(--voz-abajo, 0px)' }}>{children}</div>
+      <div className={cn('transition-[padding] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none', abierto && 'bg-page-background')} style={{ paddingBottom: 'var(--voz-abajo, 0px)' }}>{children}</div>
       {ola && <OlaInicio desde={desde} onFin={terminarOla} />}
       {abierto && enBarra && (
         <BarraVoz
@@ -304,23 +333,12 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
         />
       )}
       {abierto && !enBarra && (
-        <PanelVoz
-          numeradas={arriba?.numeradas} elegidas={arriba?.elegidas} onOpcion={elegirOpcion}
-          onAchicar={() => { setAyuda(false); setConversacion(false) }}
-          desde={desde} ancho={lado ? lado - 12 : undefined} turnos={turnos} pregunta={arriba?.pregunta} pista={arriba?.pista}
-          opciones={fallo.quiso.length ? fallo.quiso : arriba?.pregunta ? arriba.opciones ?? [] : []} tituloOpciones={fallo.quiso.length ? 'Did you mean' : undefined}
-          sugerencias={arriba?.sugerencias ?? ['Go to Patients', 'Go to Scheduling', 'Go to Billing', 'Go back']} avance={arriba?.avance}
-          vivo={e.vivo ? e.dicho : ''} aviso={aviso} tono={sinMic || fallo.veces ? 'warn' : pausada ? 'idle' : 'listen'} pausada={pausada} escucha={activa && !sinMic}
-          ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
-          leer={arriba?.leer && puedeLeer() && (
-            <Button variant="ghost" size="sm" iconOnly className="shrink-0 rounded-full pointer-coarse:size-9" aria-label={lee ? 'Stop reading questions' : 'Read questions aloud'} aria-pressed={lee} onClick={() => { if (lee) callarVoz(); setLee(!lee) }}>
-              {lee ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-            </Button>
-          )}
-          tipeado={tipeado} onTipeado={setTipeado} onEnviar={enviar} onDecir={(t) => decir(t)}
-          onMic={tocarMic}
-          onReintentar={!pausada && sinMic && mic !== 'sinSoporte' ? prenderMic : undefined}
-          onCerrar={apagar} puedeDeshacer={deshace}
+        <DictadoVoz
+          respuesta={sinMic && !pausada ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? estado().texto : ayuda || !responde ? undefined : ultimo?.respuesta} alerta={(sinMic && !pausada) || !!fallo.veces || ultimo?.tono === 'warn'}
+          chips={fallo.veces ? chips : []} ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
+          listo={borrador.length > 0 || e.vivo} viva={e.vivo} pausada={pausada || sinMic} escucha={activa && !sinMic}
+          onChip={tocarChip} onMic={tocarMic} onEnviar={() => mandar(e.vivo ? e.dicho : '')} onBorrar={() => { if (e.vivo) saltear.current = Date.now() + 1500; setBorrador([]); setE(CALLADA) }}
+          onDeshacer={deshace && !ayuda && responde && !fallo.veces ? () => decir('undo') : undefined} onEscribir={sinMic && !pausada ? volver : undefined} onVolver={volver}
         />
       )}
     </ContextoVoz.Provider>

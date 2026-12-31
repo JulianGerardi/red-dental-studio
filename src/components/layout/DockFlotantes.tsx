@@ -34,7 +34,7 @@ export function DockFlotantes({ baseY, children }: { baseY: number; children: Re
   const top = Math.max(8, Math.min(baseY - crecimiento / 2, vh - 8 - alto))
 
   return (
-    <div ref={ref} style={{ top, right: 'var(--voz-lado, 0px)' }} className="pointer-events-none fixed z-[41] flex flex-col items-end gap-0.5">
+    <div ref={ref} style={{ top }} className="pointer-events-none fixed right-0 z-[41] flex flex-col items-end gap-0.5">
       {children}
     </div>
   )

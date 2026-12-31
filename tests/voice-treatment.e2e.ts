@@ -62,24 +62,34 @@ test('Cuando la voz falla ofrece qué contestar, y lo entendido se deshace con u
   await expect(voz.getByText('0 of 24')).toBeVisible()
 })
 
-test('La conversación se abre desde la barra, se escribe ahí y le hace lugar a la pantalla', async ({ app, screen }) => {
+test('En la conversación se habla y va con Send, sin mostrar lo dicho', async ({ app, screen, browser }) => {
   await app.open('/patients/patient-0001?typed=1')
   await screen.getByRole('button', 'Voice').first().tap()
   const voz = screen.getByRole('region', 'Voice assistant')
-  const decir = async (texto: string) => {
-    await voz.getByLabel('Type your answer or command').fill(texto)
-    await voz.getByRole('button', 'Send').tap()
-  }
+  const hablar = (texto: string) => browser.evaluate((t) => { window.dispatchEvent(new CustomEvent('voz-dicho', { detail: { texto: t } })) }, texto)
   // Desde la ficha, pedirlo como sale hablando abre Treatment en la pantalla.
-  await decir('I want to see the treatment')
+  await voz.getByLabel('Type your answer or command').fill('I want to see the treatment')
+  await voz.getByRole('button', 'Send').tap()
   await expect(voz.getByText('0 of 7')).toBeVisible()
-  await decir('Open health history')
   await voz.getByRole('button', 'Conversation').tap()
-  await expect(voz.getByText('How would you describe your general health?')).toBeVisible()
-  // Las respuestas de la pregunta se tocan en el panel.
-  await voz.getByRole('button', 'Good').tap()
+  // Sólo el micrófono, la onda y Send.
+  await expect(voz.getByRole('textbox')).toHaveCount(0)
+  await expect(voz.getByRole('button', 'Send')).toBeDisabled()
+  // Lo dicho no hace nada hasta mandarlo.
+  await hablar('Open health history')
+  await expect(voz.getByRole('button', 'Send')).toBeEnabled()
+  await expect(voz.getByText('Open health history')).toHaveCount(0)
+  await expect(screen.getByText('How would you describe your general health?')).toHaveCount(0)
+  await voz.getByRole('button', 'Send').tap()
+  await expect(screen.getByText('How would you describe your general health?').first()).toBeVisible()
+  // También se manda y se borra hablando o tocando.
+  await hablar('poor')
+  await voz.getByRole('button', 'Clear message').tap()
+  await hablar('good')
+  await hablar('send')
+  await expect(voz.getByText('Good')).toBeVisible()
+  await voz.getByRole('button', 'Hide conversation').tap()
   await expect(voz.getByText('1 of 24')).toBeVisible()
-  await expect(voz.getByText('When was your last medical checkup?')).toBeVisible()
   await voz.getByRole('button', 'Turn off voice').tap()
   await expect(voz).toHaveCount(0)
 })
@@ -104,10 +114,6 @@ test('En tablet la voz es una barra y una pregunta aguanta 40 opciones', async (
   await expect(voz.getByText('Which one?')).toBeVisible()
   await voz.getByRole('button', 'Implant crown').tap()
   await expect(voz.getByText('4 selected')).toBeVisible()
-  await voz.getByRole('button', 'Conversation').tap()
-  await expect(voz.getByText('40 options · 4 selected')).toBeVisible()
-  await voz.getByRole('button', 'Hide conversation').tap()
-  await expect(voz.getByRole('button', { name: 'Conversation', exact: true })).toBeVisible()
 })
 
 test('En tablet el menú de Clinical Mode va abajo, la tira queda fija y la voz se achica sola', async ({ app, screen, browser }) => {
