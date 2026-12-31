@@ -1,1 +1,1 @@
-claude/tablet-menu-clinico d22b4e2937ecb3757c75e972128de11eefa271df
+claude/voz-celular 66fae271b04eccb9c5b9fd514df055a12395de45
