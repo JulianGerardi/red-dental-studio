@@ -85,6 +85,13 @@ test('En la conversación se habla y va con Send, sin mostrar lo dicho', async (
   // También se manda y se borra hablando o tocando.
   await hablar('poor')
   await voz.getByRole('button', 'Clear message').tap()
+  // Al volver a hablar después de un "quisiste decir", tampoco se ve lo dicho.
+  await hablar('skejuling')
+  await hablar('send')
+  await expect(voz.getByRole('group', 'Did you mean')).toBeVisible()
+  await browser.evaluate(() => { window.dispatchEvent(new CustomEvent('voz-dicho', { detail: { texto: 'goo', entera: false } })) })
+  await expect(voz.getByRole('group', 'Did you mean')).toHaveCount(0)
+  await expect(voz.getByText('goo')).toHaveCount(0)
   await hablar('good')
   await hablar('send')
   await expect(voz.getByText('Good')).toBeVisible()

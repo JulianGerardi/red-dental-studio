@@ -319,7 +319,9 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const deshace = !!arriba?.deshacer && e.tono === 'ok' && e.respuesta !== 'Undone'
 
   /* La respuesta deja ver la pantalla al volver a hablar o a los 4 s, salvo que se pueda deshacer. */
-  const responde = !borrador.length && !e.vivo && (deshace || !quieta)
+  const calla = !borrador.length && !e.vivo
+  const responde = calla && (deshace || !quieta)
+  const repregunta = calla && !!fallo.veces
 
   return (
     <ContextoVoz.Provider value={valor}>
@@ -334,8 +336,8 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
       )}
       {abierto && !enBarra && (
         <DictadoVoz
-          respuesta={sinMic && !pausada ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? estado().texto : ayuda || !responde ? undefined : ultimo?.respuesta} alerta={(sinMic && !pausada) || !!fallo.veces || ultimo?.tono === 'warn'}
-          chips={fallo.veces ? chips : []} ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
+          respuesta={sinMic && !pausada ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : repregunta ? estado().texto : ayuda || !responde ? undefined : ultimo?.respuesta} alerta={(sinMic && !pausada) || repregunta || ultimo?.tono === 'warn'}
+          chips={repregunta ? chips : []} ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
           listo={borrador.length > 0 || e.vivo} viva={e.vivo} pausada={pausada || sinMic} escucha={activa && !sinMic}
           onChip={tocarChip} onMic={tocarMic} onEnviar={() => mandar(e.vivo ? e.dicho : '')} onBorrar={() => { if (e.vivo) saltear.current = Date.now() + 1500; setBorrador([]); setE(CALLADA) }}
           onDeshacer={deshace && !ayuda && responde && !fallo.veces ? () => decir('undo') : undefined} onEscribir={sinMic && !pausada ? volver : undefined} onVolver={volver}

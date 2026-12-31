@@ -5,6 +5,11 @@ Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber 
 
 ## 2026-12-31
 
+### La barra de voz se despega de la pantalla ([#432](https://github.com/JulianGerardi/red-dental-studio/pull/432))
+- **Halo, borde azul y sombra marcada** en la barra, el dictado y sus respuestas: blanca sobre cards blancas parecía un campo más de la pantalla.
+- **Para el dev:** la sombra es `shadow-voz`, sólo para la voz. Los pop ups siguen con `shadow-floating`.
+- **Arreglo:** en la conversación, al volver a hablar después de un "Which one?" se veía lo que se iba diciendo.
+
 ### La conversación de la voz es una barra de dictado ([#431](https://github.com/JulianGerardi/red-dental-studio/pull/431))
 - **Conversation abre una sola fila** (`voz/DictadoVoz.tsx`, reemplaza a `PanelVoz`): micrófono, onda y *Send*, como el dictado de Claude. Sin campo de texto y sin mostrar lo que se dijo.
 - **Lo dicho no hace nada hasta mandarlo**, tocando *Send* o diciendo "Send"; la cruz lo borra. Arriba sale sólo lo que contesta la app. En la barra sigue siendo directo.

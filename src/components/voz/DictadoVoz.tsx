@@ -34,10 +34,10 @@ export function DictadoVoz({ respuesta, alerta, chips, ayuda, listo, viva, pausa
   return (
     <div
       role="region" aria-label="Voice assistant" data-voz-dictado
-      className="pointer-events-none fixed inset-x-2 bottom-[calc(var(--barra-inferior,max(0.25rem,env(safe-area-inset-bottom)))+0.5rem)] z-[45] mx-auto flex max-w-[640px] flex-col items-start gap-2 *:pointer-events-auto motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)] print:hidden"
+      className="pointer-events-none fixed inset-x-2 bottom-[calc(var(--barra-inferior,max(0.25rem,env(safe-area-inset-bottom)))+0.5rem)] z-[45] mx-auto flex max-w-[640px] flex-col items-start gap-3 *:pointer-events-auto motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)] print:hidden"
     >
       {(respuesta || ayuda) && (
-        <div key={respuesta} className="flex max-h-[34svh] max-w-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-[20px] rounded-bl-md border border-line bg-surface px-4 py-2.5 text-[14px] leading-snug text-ink shadow-floating motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]">
+        <div key={respuesta} className="flex max-h-[34svh] max-w-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-[20px] rounded-bl-md border border-info-line-strong bg-surface px-4 py-2.5 text-[14px] leading-snug text-ink shadow-voz motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]">
           {respuesta && (
             <div className="flex items-center gap-2">
               <p role="status" className={cn('min-w-0 font-medium', alerta && 'text-warn-fg')}>{respuesta}</p>
@@ -57,7 +57,7 @@ export function DictadoVoz({ respuesta, alerta, chips, ayuda, listo, viva, pausa
           )}
         </div>
       )}
-      <div className="relative flex h-16 w-full items-center gap-2 rounded-full border border-line bg-surface px-2.5 shadow-floating">
+      <div className="relative flex h-16 w-full items-center gap-2 rounded-full border border-info-line-strong bg-surface px-2.5 shadow-voz">
         <button type="button" aria-label={pausada ? 'Start listening' : 'Stop listening'} aria-pressed={!pausada} onClick={onMic} className={cn('flex size-11 shrink-0 items-center justify-center rounded-full transition-colors', FOCO, pausada ? 'bg-surface-muted text-ink-medium' : 'bg-dash-blue text-white')}>
           {pausada ? <MicOff className="size-5" aria-hidden /> : <Mic className="size-5" aria-hidden />}
         </button>
