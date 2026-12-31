@@ -6629,3 +6629,25 @@ Julián, sobre el panel: las pastillas "no me gusta cómo quedaron" y el azul de
    Confibot, y el micrófono con su trazo mientras escucha.
 4. La conversación se desvanece antes del título: las burbujas azules ya no asoman cortadas por atrás.
 5. El vidrio queda en el título, el cierre, el aviso y el campo. La respuesta elegida se sigue convirtiendo en la burbuja.
+
+### Sin ticks, tablet y 40 opciones (2026-12-31)
+
+Julián: el tick verde "no tiene sentido", en tablet la voz no puede quitar pantalla y tiene que soportar 40 opciones de treatment.
+
+1. **Sin ticks ni verde.** Si la app hizo lo mismo que se dijo ("Good"), no se repite. Si aporta algo (la fecha entendida,
+   el paso guardado) va en gris. En ámbar quedan sólo los avisos. *Undo* sigue en lo último.
+2. **Tablet y celular (menos de 1280): una barra de 64 px** abajo, al centro (`BarraVoz.tsx`), en vez del panel de medio alto.
+   La pregunta activa y sus opciones numeradas ya están en Treatment, así que la barra muestra sólo lo último que entendió,
+   *Undo*, escribir, ver la conversación y apagar. En celular se escribe desde la conversación.
+3. **La conversación** se abre desde la barra y se vuelve a plegar. La página reserva abajo sólo lo que mide cada forma (`--voz-abajo`).
+4. **Con el dedo:** botones de 40 px o más en la barra y de 36 en el panel; el campo va a 16 px para que el iPad no haga zoom.
+5. **40 opciones:** en la pantalla se ven todas, numeradas. En el panel van en una caja con scroll y degradé, con cuántas son
+   y cuántas hay marcadas, y lo que se escribe las filtra. Se dicen por nombre, por número ("thirty seven") o varias juntas
+   ("post and core and sealants").
+6. **Si lo dicho coincide con varias** ("crown"), no elige: las ofrece para tocar o decir cuál.
+7. **Una pregunta de varias respuestas espera "Next"**, también si se contesta con el dedo. Antes, la primera del paso saltaba
+   a la siguiente con la primera marca. Si es más alta que la pantalla, se muestra desde arriba.
+
+*Treatment Performed* es mock, para ver cuánto aguanta: la lista de 40 no sale de red.dev ni la revisó un clínico.
+
+**Falta probar** en un iPad de verdad: el teclado sobre la barra y el micrófono en Safari.

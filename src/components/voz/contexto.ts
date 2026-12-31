@@ -16,6 +16,10 @@ export type ManejadorVoz = {
   frases: () => string[]
   /** Lo que se puede contestar ahora, como se lee en la pantalla: se ofrece para tocar cuando la voz falla. */
   opciones?: string[]
+  /** Se pueden decir por su número. */
+  numeradas?: boolean
+  /** Las marcadas, si admite varias: tocar una marcada la saca. */
+  elegidas?: string[]
   /** La pregunta que está escuchando y qué se le puede decir: el panel la muestra como parte de la conversación. */
   pregunta?: string
   pista?: string
@@ -55,5 +59,5 @@ export function useManejadorVoz(id: string, capa: number, m: ManejadorVoz) {
   vivo.current = m
   const registrar = voz?.registrar, actualizar = voz?.actualizar
   useEffect(() => registrar?.(id, capa, vivo), [registrar, id, capa])
-  useEffect(() => { actualizar?.() }, [actualizar, m.avance, m.leer, m.deshacer, m.pregunta])
+  useEffect(() => { actualizar?.() }, [actualizar, m.avance, m.leer, m.deshacer, m.pregunta, m.elegidas?.length])
 }

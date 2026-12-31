@@ -1,10 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react'
-import { ArrowUp, Check, Mic, MicOff, Undo2, X } from 'lucide-react'
+import { ArrowUp, ChevronDown, Mic, MicOff, Undo2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BOLA, COLOR_TONO, Trazo } from '@/components/clinical/voz/piezas'
 import { Button } from '@/components/ui/button'
 import { sinMovimiento } from '@/lib/accesibilidad'
 import type { TonoVoz } from '@/components/clinical/voz/modulos'
+import { SELECCIONADO } from '@/lib/estilos'
+import { limpiar } from '@/components/clinical/voz/comandos'
+import { FOCO, ORDEN, RESPUESTA } from './estilos'
 
 /* La voz como conversación: un panel redondeado a la derecha que le hace lugar a la pantalla en vez de taparla. Desde 1280;
    más chico va abajo. Las burbujas son las de Confibot; el título, el cierre y el campo flotan en vidrio (`vidrio`, index.css)
@@ -16,13 +19,14 @@ export type Turno = { id: number; pregunta?: string; dicho: string; respuesta: s
 const APP = 'w-fit max-w-[90%] rounded-2xl rounded-tl-sm bg-surface-slate px-3 py-2 text-[13px] leading-relaxed text-ink'
 const YO = 'ml-auto w-fit max-w-[90%] rounded-2xl rounded-tr-sm bg-dash-blue px-3 py-2 text-[13px] leading-relaxed text-white'
 const NACE = 'motion-safe:animate-[mensaje-in_var(--duracion-media)_var(--ease-fluido)]'
-const FOCO = 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue'
-/* Respuestas: como los botones de respuesta de Treatment. Órdenes: grises y sin línea, para que no compitan. */
-const RESPUESTA = 'min-h-9 rounded-[18px] border border-line bg-surface px-4 py-1.5 text-left text-[13px] font-medium text-ink transition-colors hover:border-dash-blue hover:text-dash-blue active:bg-surface-muted'
-const ORDEN = 'h-7 shrink-0 rounded-full bg-surface-muted dark:bg-line px-3 text-[12px] font-medium text-ink-soft transition-colors hover:bg-line hover:text-ink'
+/* Desde cuántas opciones la lista lleva scroll, cuenta y filtro. */
+const MUCHAS = 12
 const CURVA = 'cubic-bezier(.32,.72,0,1)'
 
-export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, tituloOpciones, sugerencias, avance, vivo, aviso, tono, pausada, escucha, ayuda, leer, tipeado, onTipeado, onEnviar, onDecir, onMic, onReintentar, onCerrar, puedeDeshacer }: {
+/** Si la app hizo algo distinto de lo que se dijo ("three months ago", una fecha): lo igual no se repite. */
+const suma = (t: Turno) => limpiar(t.respuesta) !== limpiar(t.dicho)
+
+export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, numeradas, elegidas, tituloOpciones, sugerencias, avance, vivo, aviso, tono, pausada, escucha, ayuda, leer, tipeado, onTipeado, onEnviar, onDecir, onOpcion, onMic, onReintentar, onAchicar, onCerrar, puedeDeshacer }: {
   /** El botón que lo abrió: el panel nace y se guarda ahí. */
   desde?: DOMRect
   /** Al costado, cuánto mide; sin esto va abajo, de lado a lado. */
@@ -32,6 +36,10 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
   pregunta?: string
   pista?: string
   opciones: string[]
+  /** Se pueden decir por su número, el mismo que se ve en la pantalla. */
+  numeradas?: boolean
+  /** Las marcadas, si la pregunta admite varias. */
+  elegidas?: string[]
   /** "Did you mean", cuando son lo que más se parece a lo oído. */
   tituloOpciones?: string
   sugerencias: string[]
@@ -49,8 +57,11 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
   onTipeado: (t: string) => void
   onEnviar: (e: FormEvent) => void
   onDecir: (t: string) => void
+  onOpcion: (o: string) => void
   onMic: () => void
   onReintentar?: () => void
+  /** En tablet y celular: vuelve a la barra. */
+  onAchicar?: () => void
   onCerrar: () => void
   puedeDeshacer: boolean
 }) {
@@ -58,6 +69,9 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
   /* Dónde estaba cada respuesta antes de contestar: la elegida se convierte en la burbuja. */
   const lugares = useRef(new Map<string, DOMRect>())
   const ultimo = turnos.at(-1)
+  /* Con muchas, lo que se escribe también las filtra (clinical-mode.md, 2026-12-31, tablet y 40 opciones). */
+  const muchas = opciones.length > MUCHAS, busca = muchas ? limpiar(tipeado) : ''
+  const filtradas = busca ? opciones.filter((o, i) => limpiar(o).includes(busca) || String(i + 1) === busca) : opciones
 
   const recorte = () => {
     const p = caja.current!.getBoundingClientRect()
@@ -121,11 +135,12 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
           <div key={t.id} className="flex flex-col gap-2">
             {t.pregunta && <p className={APP}>{t.pregunta}</p>}
             <p data-turno={t.id} className={cn(YO, 'origin-top-left')}>{t.dicho}</p>
-            <p className={cn('flex min-h-6 items-center gap-1.5 text-[12px] font-medium', COLOR_TONO[t.tono].texto)}>
-              {t.tono === 'ok' && <Check className="size-3.5 shrink-0" aria-hidden />}
-              <span className="min-w-0">{t.respuesta}</span>
-              {puedeDeshacer && i === turnos.length - 1 && <Button variant="ghost" size="sm" className="ml-auto shrink-0 rounded-full" onClick={() => onDecir('undo')}><Undo2 aria-hidden /> Undo</Button>}
-            </p>
+            {(suma(t) || (puedeDeshacer && i === turnos.length - 1)) && (
+              <p className={cn('flex min-h-6 items-center gap-1.5 text-[12px]', t.tono === 'ok' ? 'text-ink-medium' : cn('font-medium', COLOR_TONO[t.tono].texto))}>
+                {suma(t) && <span className="min-w-0">{t.respuesta}</span>}
+                {puedeDeshacer && i === turnos.length - 1 && <Button variant="ghost" size="sm" className="ml-auto shrink-0 rounded-full" onClick={() => onDecir('undo')}><Undo2 aria-hidden /> Undo</Button>}
+              </p>
+            )}
           </div>
         ))}
         {ayuda && (
@@ -143,9 +158,10 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
       <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center gap-2">
         <h2 className="vidrio flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold text-ink">Voice{avance && <span className="text-[11px] font-medium text-ink-medium tabular-nums">{avance}</span>}</h2>
         <span className="flex-1" />
-        <span className="vidrio pointer-events-auto flex h-9 items-center rounded-full px-1">
+        <span className="vidrio pointer-events-auto flex h-9 items-center rounded-full px-1 pointer-coarse:h-11">
           {leer}
-          <Button variant="ghost" size="sm" iconOnly className="rounded-full" aria-label="Turn off voice" onClick={cerrar}><X aria-hidden /></Button>
+          {onAchicar && <Button variant="ghost" size="sm" iconOnly className="rounded-full pointer-coarse:size-9" aria-label="Hide conversation" onClick={onAchicar}><ChevronDown aria-hidden /></Button>}
+          <Button variant="ghost" size="sm" iconOnly className="rounded-full pointer-coarse:size-9" aria-label="Turn off voice" onClick={cerrar}><X aria-hidden /></Button>
         </span>
       </div>
 
@@ -156,14 +172,23 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
           </p>
         )}
         {opciones.length > 0 && (
-          <div role="group" aria-label={tituloOpciones ?? 'Answers'} className="pointer-events-auto -mx-1 flex max-h-[min(156px,20svh)] flex-wrap items-center gap-2 overflow-y-auto p-1 [scrollbar-width:none]">
-            {tituloOpciones && <span className="text-[12px] font-medium text-ink-medium">{tituloOpciones}</span>}
-            {opciones.map((o, i) => (
-              <button
-                key={`${pregunta}-${o}`} type="button" data-opcion={o} onClick={() => onDecir(o)} style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
-                className={cn(RESPUESTA, 'motion-safe:animate-[vidrio-nace_.5s_var(--ease-fluido)_backwards]', FOCO)}
-              >{o}</button>
-            ))}
+          <div className="pointer-events-auto flex flex-col gap-1.5">
+            {(tituloOpciones || muchas) && <p className="px-1 text-[12px] font-medium text-ink-medium tabular-nums">{tituloOpciones ?? (busca ? `${filtradas.length} of ${opciones.length} options` : `${opciones.length} options`)}{!tituloOpciones && !!elegidas?.length && ` · ${elegidas.length} selected`}</p>}
+            <div
+              role="group" aria-label={tituloOpciones ?? 'Answers'}
+              className={cn('-mx-1 flex flex-wrap items-center overflow-y-auto overscroll-contain p-1', muchas ? 'max-h-[34svh] gap-1.5 pb-6 [mask-image:linear-gradient(#000_calc(100%-28px),transparent)]' : 'max-h-[min(156px,20svh)] gap-2 [scrollbar-width:none]')}
+            >
+              {filtradas.map((o, i) => {
+                const on = !!elegidas?.includes(o)
+                return (
+                  <button
+                    key={`${pregunta}-${o}`} type="button" data-opcion={o} aria-pressed={elegidas && on} onClick={() => onOpcion(o)} style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
+                    className={cn(RESPUESTA, muchas && 'min-h-8 px-3 py-1 text-[12px]', on && cn(SELECCIONADO, 'hover:text-white'), 'motion-safe:animate-[vidrio-nace_.5s_var(--ease-fluido)_backwards]', FOCO)}
+                  >{numeradas && !tituloOpciones && <span aria-hidden className={cn('mr-1.5 tabular-nums', !on && 'text-ink-medium')}>{opciones.indexOf(o) + 1}</span>}{o}</button>
+                )
+              })}
+              {!filtradas.length && <p className="px-1 py-2 text-[12px] text-ink-medium">No option matches “{tipeado.trim()}”</p>}
+            </div>
           </div>
         )}
         <div role="group" aria-label="Suggestions" className="pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto py-1 pr-9 pl-3 [mask-image:linear-gradient(to_right,#000_calc(100%-36px),transparent)] [scrollbar-width:none]">
@@ -173,8 +198,8 @@ export function PanelVoz({ desde, ancho, turnos, pregunta, pista, opciones, titu
           <button type="button" aria-label={pausada ? 'Start listening' : 'Stop listening'} aria-pressed={!pausada} onClick={onMic} className={cn(BOLA, 'text-white transition-colors', FOCO, COLOR_TONO[tono].orbe)}>
             {pausada ? <MicOff className="size-4" aria-hidden /> : <Mic className="size-4" aria-hidden />}
           </button>
-          <input value={tipeado} onChange={(e) => onTipeado(e.target.value)} aria-label="Type your answer or command" placeholder={escucha ? 'Listening… or type here' : 'Type here'} className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-medium" />
-          <Button type="submit" size="sm" iconOnly className="mr-1 shrink-0 rounded-full" aria-label="Send" disabled={!tipeado.trim()}><ArrowUp aria-hidden /></Button>
+          <input value={tipeado} onChange={(e) => onTipeado(e.target.value)} aria-label="Type your answer or command" placeholder={muchas ? 'Type to filter' : escucha ? 'Listening… or type here' : 'Type here'} className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-ink pointer-coarse:text-[16px] outline-none placeholder:text-ink-medium" />
+          <Button type="submit" size="sm" iconOnly className="mr-1 shrink-0 rounded-full pointer-coarse:size-9" aria-label="Send" disabled={!tipeado.trim()}><ArrowUp aria-hidden /></Button>
           {escucha && <Trazo radio={23} />}
         </form>
       </div>

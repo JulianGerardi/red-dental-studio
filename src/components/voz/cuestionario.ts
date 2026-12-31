@@ -26,17 +26,38 @@ function opcion(t: string, opciones: string[], aprox: boolean): string | undefin
   const formas = opciones.flatMap((o) => [o, ...o.split('/')].map((x) => ({ o, x: canon(x) })))
   const igual = formas.find((f) => f.x === c)?.o
   if (igual) return igual
-  const n = numero(c)
+  /* `canon` separa los compuestos ("thirty seven" es "30 7"): el número se lee de lo dicho. */
+  const n = numero(c) ?? numero(limpiar(t.replace(/^(?:option|number) /, '')))
   if (n) return opciones[n - 1]
   const parte = c.length >= 4 ? opciones.filter((o) => ` ${canon(o)} `.includes(` ${c} `)) : []
   if (parte.length === 1) return parte[0]
-  if (!aprox) return undefined
+  /* "Crown" con seis coronas: no se elige una, se ofrecen (`coinciden`). */
+  if (!aprox || parte.length) return undefined
   const suena = cual(c, formas.map((f) => f.x))
   return formas.find((f) => f.x === suena)?.o
 }
 
+/** Las opciones que tienen lo dicho en su nombre, si son varias. */
+export function coinciden(t: string, opciones: string[]): string[] {
+  const c = canon(t)
+  const l = c.length >= 4 ? opciones.filter((o) => ` ${canon(o)} `.includes(` ${c} `)) : []
+  return l.length > 1 ? l : []
+}
+
 /** Partes de una enumeración: "cold and chewing", "cold, chewing". */
 const partes = (t: string) => t.split(/,| and | plus /).map((p) => p.trim()).filter(Boolean)
+
+/** Las opciones de una enumeración. Las que llevan "and" en el nombre ("Post and core") cuentan como una. */
+function enumeradas(t: string, opciones: string[], aprox: boolean) {
+  const p = partes(t), lista: (string | undefined)[] = []
+  for (let i = 0; i < p.length;) {
+    let j = p.length
+    while (j > i + 1 && !opcion(p.slice(i, j).join(' and '), opciones, false)) j--
+    lista.push(opcion(p.slice(i, j).join(' and '), opciones, aprox))
+    i = j
+  }
+  return lista
+}
 
 const MESES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 const ORDINALES: Record<string, string> = { first: 'one', second: 'two', third: 'three', fifth: 'five', eighth: 'eight', ninth: 'nine', twelfth: 'twelve', twentieth: 'twenty', thirtieth: 'thirty' }
@@ -128,10 +149,12 @@ export function leerRespuesta(p: Pregunta, t: string, v: Valor | undefined, apro
     case 'multiple': {
       const antes = Array.isArray(v) ? v : []
       const quitar = t.match(/^(?:remove|not) (.+)$/)
-      const dichas = partes(quitar ? quitar[1]! : t).map((x) => opcion(x, p.opciones ?? [], aprox))
+      const dichas = enumeradas(quitar ? quitar[1]! : t, p.opciones ?? [], aprox)
       if (!dichas.length || !dichas.every(Boolean)) return null
       const lista = dichas as string[]
-      return { valor: quitar ? antes.filter((x) => !lista.includes(x)) : [...new Set([...antes, ...lista])], sigue: false }
+      const valor = quitar ? antes.filter((x) => !lista.includes(x)) : [...new Set([...antes, ...lista])]
+      /* Con muchas marcadas la lista entera no entra: se ve en la pregunta. */
+      return { valor, sigue: false, dicho: valor.length > 3 ? `${valor.length} selected` : undefined }
     }
     case 'range': {
       const n = numero(t.replace(/ out of (ten|10)$/, ''))

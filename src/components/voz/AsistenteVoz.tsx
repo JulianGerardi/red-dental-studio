@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button'
 import { usePatients } from '@/data/patientsStore'
 import { decirEnVoz, callarVoz, puedeLeer } from '@/lib/accesibilidad'
 import { OlaInicio } from './OlaInicio'
+import { cn } from '@/lib/utils'
 import { PanelVoz, type Turno } from './PanelVoz'
+import { BarraVoz } from './BarraVoz'
+import { coinciden } from './cuestionario'
 import { ContextoVoz, IR, type ManejadorVoz } from './contexto'
 import { useMedia } from '@/lib/media'
 import { EXAMENES, REGISTROS } from '@/data/clinical-mode'
@@ -32,7 +35,7 @@ const MULETILLAS = ['ok', 'okay', 'right', 'so', 'well', 'um', 'uh', 'hmm', 'mm'
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 /* Cuántas veces seguidas no se entendió, lo último que se oyó y a qué se parece. */
-type Fallo = { veces: number; quiso: string[] }
+type Fallo = { veces: number; quiso: string[]; elige?: boolean }
 const SIN_FALLO: Fallo = { veces: 0, quiso: [] }
 
 type Estado = Respuesta & { dicho: string; vivo: boolean }
@@ -50,6 +53,8 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const [e, setE] = useState<Estado>(CALLADA)
   const [fallo, setFallo] = useState<Fallo>(SIN_FALLO)
   const [ola, setOla] = useState(false)
+  /* En tablet y celular, si se pidió ver la conversación en vez de la barra. */
+  const [conversacion, setConversacion] = useState(false)
   /* Dónde estaba el botón que la prendió: de ahí salen la ola y el panel. */
   const [desde, setDesde] = useState<DOMRect>()
   const terminarOla = useCallback(() => setOla(false), [])
@@ -63,7 +68,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     return () => { if (capas.current.get(id)?.m === m) capas.current.delete(id); actualizar() }
   }, [actualizar])
   const apagar = useCallback(() => { setPrendida(false); setAyuda(false); setFallo(SIN_FALLO); setE(CALLADA); setTurnos([]) }, [])
-  const prender = useCallback((boton?: Element) => { setDesde(boton?.getBoundingClientRect()); setPausada(false); setE(CALLADA); setPrendida(true); setOla(true) }, [])
+  const prender = useCallback((boton?: Element) => { setDesde(boton?.getBoundingClientRect()); setPausada(false); setConversacion(false); setE(CALLADA); setPrendida(true); setOla(true) }, [])
   const activa = prendida && !pausada && !cedida
   const valor = useMemo(() => ({ prendida, activa, prender, apagar, registrar, actualizar, ceder }), [prendida, activa, prender, apagar, registrar, actualizar])
 
@@ -124,7 +129,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   }
 
   /** Lo dicho, entero. Devuelve si era una orden: la charla con el paciente no hace nada ni queda escrita. */
-  function decir(texto: string, otras: string[] = [], directo = true): boolean {
+  function decir(texto: string, otras: string[] = [], directo = true, comoSeVe = texto): boolean {
     /* En pausa sólo se deja de oír: lo tocado o escrito sigue valiendo. */
     if (pausada && !directo) {
       if (['start listening', 'resume'].includes(sinRelleno(limpiar(texto)))) { setPausada(false); setE({ ...CALLADA, tono: 'listen' }); return true }
@@ -168,6 +173,12 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
       const t = sinRelleno(limpiar(texto))
       /* Más de cuatro palabras es charla: no es un intento. */
       if (t.split(' ').length > 4 || MULETILLAS.includes(t)) { setE((s) => ({ ...s, dicho: '', vivo: false })); return false }
+      const varias = coinciden(t, ms[0]?.pregunta ? ms[0].opciones ?? [] : [])
+      if (varias.length) {
+        setFallo((x) => ({ veces: x.veces + 1, quiso: varias, elige: true }))
+        setE({ ...CALLADA, tono: 'warn', respuesta: `${varias.length} options match “${texto}”` })
+        return false
+      }
       const quiso = parecidas(t, [...(ms[0]?.opciones ?? []), ...(ms[0]?.frases() ?? []), ...PROPIAS].map((x) => mayuscula(x)))
       setFallo((x) => ({ veces: x.veces + 1, quiso: [...new Map(quiso.map((q) => [limpiar(q), q])).values()] }))
       setE({ ...CALLADA, tono: 'warn', respuesta: `Didn’t catch “${texto}”` })
@@ -179,9 +190,17 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     if (r.respuesta) {
       const { respuesta, tono } = r
       const contesta = !!preguntada && respuesta.endsWith(` · ${preguntada}`)
-      setTurnos((t) => [...t.slice(-59), { id: (t.at(-1)?.id ?? 0) + 1, dicho: mayuscula(texto), tono, respuesta: contesta ? respuesta.slice(0, -preguntada.length - 3) : respuesta, ...(contesta && { pregunta: preguntada }) }])
+      setTurnos((t) => [...t.slice(-59), { id: (t.at(-1)?.id ?? 0) + 1, dicho: mayuscula(comoSeVe), tono, respuesta: contesta ? respuesta.slice(0, -preguntada.length - 3) : respuesta, ...(contesta && { pregunta: preguntada }) }])
     }
     return true
+  }
+
+  /** Una opción tocada: va por su número, que no se confunde con otra. Tocar una marcada la saca. */
+  const elegirOpcion = (o: string) => {
+    const i = arriba?.numeradas ? arriba.opciones?.indexOf(o) ?? -1 : -1
+    if (i < 0) return decir(o)
+    const saca = arriba?.elegidas?.includes(o)
+    return decir(`${saca ? 'remove ' : ''}option ${i + 1}`, [], true, saca ? `Remove ${o}` : o)
   }
 
   const hablando = useRef(false)
@@ -207,6 +226,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const enviar = (ev: FormEvent) => { ev.preventDefault(); if (tipeado.trim()) decir(tipeado.trim()); setTipeado('') }
 
   const sinMic = !escrito && mic !== 'oyendo'
+  const tocarMic = () => { if (sinMic) prenderMic(); else setPausada((p) => !p); setE(CALLADA) }
   /* La ayuda se va sola: si después de un rato nadie insistió, no era para la app. */
   useEffect(() => {
     if (!fallo.veces) return
@@ -218,36 +238,51 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const ancha = useMedia('(min-width: 1280px)'), amplia = useMedia('(min-width: 1440px)')
   const abierto = prendida && !cedida
   const lado = ancha ? (amplia ? 372 : 340) : 0
+  /* Menos de 1280: una barra, y el panel sólo si se lo pide (clinical-mode.md, 2026-12-31, tablet y 40 opciones). */
+  const enBarra = !ancha && !conversacion && !ayuda
   useLayoutEffect(() => {
     if (!abierto) return
     const raiz = document.documentElement
     raiz.style.setProperty('--voz-alto', '52svh')
-    if (lado) { raiz.style.setProperty('--voz-lado', `${lado}px`); raiz.dataset.vozLado = '' } else raiz.style.setProperty('--voz-abajo', 'calc(52svh + 1rem)')
+    if (lado) { raiz.style.setProperty('--voz-lado', `${lado}px`); raiz.dataset.vozLado = '' } else raiz.style.setProperty('--voz-abajo', enBarra ? '5.5rem' : 'calc(52svh + 1rem)')
     return () => { ['--voz-lado', '--voz-abajo', '--voz-alto'].forEach((v) => raiz.style.removeProperty(v)); delete raiz.dataset.vozLado }
-  }, [abierto, lado])
+  }, [abierto, lado, enBarra])
 
-  const aviso = pausada ? 'Paused · say “Start listening”' : sinMic ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? `${e.respuesta} · say it again, tap or type it` : undefined
+  const aviso = pausada ? 'Paused · say “Start listening”' : sinMic ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? `${e.respuesta} · ${fallo.elige ? 'say which one or tap it' : 'say it again, tap or type it'}` : undefined
+  const ultimo = turnos.at(-1)
+  const deshace = !!arriba?.deshacer && e.tono === 'ok' && e.respuesta !== 'Undone'
 
   return (
     <ContextoVoz.Provider value={valor}>
-      <div className="transition-[padding] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none" style={{ paddingRight: 'var(--voz-lado, 0px)', paddingBottom: 'var(--voz-abajo, 0px)' }}>{children}</div>
+      <div className={cn('transition-[padding] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none', abierto && !lado && 'bg-page-background')} style={{ paddingRight: 'var(--voz-lado, 0px)', paddingBottom: 'var(--voz-abajo, 0px)' }}>{children}</div>
       {ola && <OlaInicio desde={desde} onFin={terminarOla} />}
-      {abierto && (
+      {abierto && enBarra && (
+        <BarraVoz
+          titulo={e.vivo ? 'Listening' : ultimo ? ultimo.pregunta ?? (arriba?.elegidas?.length ? arriba.pregunta : ultimo.dicho) : arriba?.pregunta} alerta={!!aviso}
+          texto={aviso ? (fallo.veces && !pausada && !sinMic ? e.respuesta : aviso) : e.vivo ? e.dicho : ultimo?.respuesta ?? arriba?.pista ?? 'Tell me what you need'}
+          opciones={fallo.quiso} onOpcion={elegirOpcion} tono={sinMic || fallo.veces ? 'warn' : pausada ? 'idle' : 'listen'} pausada={pausada} escucha={activa && !sinMic}
+          tipeado={tipeado} onTipeado={setTipeado} onEnviar={enviar}
+          onMic={tocarMic} onDeshacer={deshace ? () => decir('undo') : undefined} onConversacion={() => setConversacion(true)} onCerrar={apagar}
+        />
+      )}
+      {abierto && !enBarra && (
         <PanelVoz
+          numeradas={arriba?.numeradas} elegidas={arriba?.elegidas} onOpcion={elegirOpcion}
+          onAchicar={ancha ? undefined : () => { setAyuda(false); setConversacion(false) }}
           desde={desde} ancho={lado ? lado - 12 : undefined} turnos={turnos} pregunta={arriba?.pregunta} pista={arriba?.pista}
           opciones={fallo.quiso.length ? fallo.quiso : arriba?.pregunta ? arriba.opciones ?? [] : []} tituloOpciones={fallo.quiso.length ? 'Did you mean' : undefined}
           sugerencias={arriba?.sugerencias ?? ['Go to Patients', 'Go to Scheduling', 'Go to Billing', 'Go back']} avance={arriba?.avance}
           vivo={e.vivo ? e.dicho : ''} aviso={aviso} tono={sinMic || fallo.veces ? 'warn' : pausada ? 'idle' : 'listen'} pausada={pausada} escucha={activa && !sinMic}
           ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
           leer={arriba?.leer && puedeLeer() && (
-            <Button variant="ghost" size="sm" iconOnly className="shrink-0 rounded-full" aria-label={lee ? 'Stop reading questions' : 'Read questions aloud'} aria-pressed={lee} onClick={() => { if (lee) callarVoz(); setLee(!lee) }}>
+            <Button variant="ghost" size="sm" iconOnly className="shrink-0 rounded-full pointer-coarse:size-9" aria-label={lee ? 'Stop reading questions' : 'Read questions aloud'} aria-pressed={lee} onClick={() => { if (lee) callarVoz(); setLee(!lee) }}>
               {lee ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
             </Button>
           )}
           tipeado={tipeado} onTipeado={setTipeado} onEnviar={enviar} onDecir={(t) => decir(t)}
-          onMic={() => { if (sinMic) prenderMic(); else setPausada((p) => !p); setE(CALLADA) }}
+          onMic={tocarMic}
           onReintentar={!pausada && sinMic && mic !== 'sinSoporte' ? prenderMic : undefined}
-          onCerrar={apagar} puedeDeshacer={!!arriba?.deshacer && e.tono === 'ok' && e.respuesta !== 'Undone'}
+          onCerrar={apagar} puedeDeshacer={deshace}
         />
       )}
     </ContextoVoz.Provider>

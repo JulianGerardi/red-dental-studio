@@ -3,6 +3,21 @@
 Lo último arriba. Cada PR suma su entrada: qué cambió y qué tiene que saber el dev. El porqué de cada decisión está en
 `design-reference/figma/modulos/<módulo>.md`; lo anterior al 2026-10-06, en `git log` y en esos mismos archivos.
 
+## 2026-12-31
+
+### Voz en toda la app y Treatment por voz ([#428](https://github.com/JulianGerardi/red-dental-studio/pull/428))
+- **Pestaña *Voice*** en el borde derecho, debajo de Patients y Confibot (en celular, en el header; no está en el login). Abre un panel tipo chat que le hace lugar a la
+  pantalla.
+- **Tablet y celular** (menos de 1280): una barra de 64 px (`BarraVoz.tsx`); la conversación se abre desde ahí. La pregunta y sus respuestas se ven en la pantalla.
+- **40 opciones:** se marcan por nombre, por número o tocándolas. Si lo dicho coincide con varias ("crown"), las ofrece. Escribir filtra la lista.
+- **Con la voz o escribiendo** se abren secciones, pacientes y pestañas, y se contestan los cuestionarios de Treatment, también las preguntas encadenadas. Nada se guarda
+  hasta decir "Save". Todavía no completa otros formularios.
+- **Dónde está:** `src/components/voz/`. Una pantalla suma sus órdenes con `contexto.ts`; `cuestionario.ts` pasa de lo dicho a la respuesta.
+- **Reacomodo con el panel abierto:** variantes `voz-angosta` y `voz-media` en `index.css`, para lo que mide la ventana y no el lugar que le queda.
+- **No llevar a producción con pacientes así:** el micrófono es el del navegador (Web Speech API), que en Chrome puede mandar el audio a un servidor externo.
+- **Contenido de ejemplo:** el *Health History* de 40 preguntas y el *Treatment Performed* de 40 opciones son mock; no salen de red.dev ni los revisó un clínico.
+- Contestar por voz es otra historia que CON-4317 (crear workflows por voz) y todavía no tiene la suya en Jira. Decisiones en `clinical-mode.md` (2026-12-30 y 2026-12-31).
+
 ## 2026-12-30
 
 ### PDFs: Procedure consent según el comentario de Abril y ejemplo del Informed refusal (CON-4337, CON-4336) ([#427](https://github.com/JulianGerardi/red-dental-studio/pull/427))

@@ -82,3 +82,31 @@ test('El panel sigue la conversación, se escribe ahí y le hace lugar a la pant
   await voz.getByRole('button', 'Turn off voice').tap()
   await expect(voz).toHaveCount(0)
 })
+
+test('En tablet la voz es una barra y una pregunta aguanta 40 opciones', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 820, height: 1180 })
+  await app.open('/patients/patient-0001/clinical-mode?tab=Treatment&typed=1')
+  await screen.getByRole('button', 'Voice').first().tap()
+  const voz = screen.getByRole('region', 'Voice assistant')
+  const decir = async (texto: string) => {
+    await voz.getByRole('button', { name: 'Type', exact: true }).tap()
+    await voz.getByLabel('Type your answer or command').fill(texto)
+    await voz.getByRole('button', 'Send').tap()
+  }
+  await expect(voz.getByRole('button', 'Show conversation')).toBeVisible()
+  expect(await browser.evaluate(() => document.querySelector('[data-voz-barra]')!.getBoundingClientRect().height)).toBe(64)
+  await decir('Open treatment performed')
+  // Con varias opciones no salta sola a la que sigue.
+  await decir('option thirty seven')
+  await decir('post and core and sealants')
+  await expect(voz.getByText('Simple extraction, Post and core, Sealants')).toBeVisible()
+  // "Crown" son seis: las ofrece y no elige por nadie.
+  await decir('crown')
+  await expect(voz.getByText('6 options match “crown”')).toBeVisible()
+  await voz.getByRole('button', 'Implant crown').tap()
+  await expect(voz.getByText('4 selected')).toBeVisible()
+  await voz.getByRole('button', 'Show conversation').tap()
+  await expect(voz.getByText('40 options · 4 selected')).toBeVisible()
+  await voz.getByRole('button', 'Hide conversation').tap()
+  await expect(voz.getByRole('button', 'Show conversation')).toBeVisible()
+})

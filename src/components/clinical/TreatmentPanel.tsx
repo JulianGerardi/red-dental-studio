@@ -69,7 +69,7 @@ export function QuestionBlock({
     <div className="flex flex-col gap-2">
       <div
         data-pregunta={pregunta.id} aria-current={oyendo || undefined} onClickCapture={() => { if (enVoz.pregunta && !oyendo) enVoz.elegir(pregunta.id) }}
-        className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5 transition-colors', 'scroll-mb-(--voz-abajo,0px)', oyendo && TARJETA_SELECCIONADA, contestada(v) || oyendo ? 'border-l-dash-blue' : 'border-l-line-strong')}
+        className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5 transition-colors', 'scroll-mt-3 scroll-mb-(--voz-abajo,0px)', oyendo && TARJETA_SELECCIONADA, contestada(v) || oyendo ? 'border-l-dash-blue' : 'border-l-line-strong')}
       >
         <div>
           <p className="flex items-center gap-2 text-[12px] font-semibold text-ink">

@@ -3,7 +3,7 @@ import { WORKFLOWS, contestada, preguntasVisibles, type PasoWorkflow, type Pregu
 import { cual, enLetras, limpiar, numero } from '@/components/clinical/voz/comandos'
 import { aviso, hecho, pide, type Respuesta } from '@/components/clinical/voz/modulos'
 import { sinMovimiento } from '@/lib/accesibilidad'
-import { frasesDe, leerRespuesta, opcionesDe, pistaDe, respuestaCorta } from './cuestionario'
+import { frasesDe, leerRespuesta, opcionesDe, pistaDe, respuestaCorta, seNumera } from './cuestionario'
 import { useAsistenteVoz, useManejadorVoz } from './contexto'
 
 /* Treatment por voz: la pregunta activa se contesta hablando y pasa sola a la que sigue, también a las que se abren por
@@ -53,10 +53,15 @@ export function useVozTreatment({ wf, estado, paso, abrirPaso, elegirWorkflow, r
 
   useEffect(() => { setActual(null); deshacer.current = []; enBloque.current = null }, [paso?.id, wf.id])
 
-  /* La activa queda siempre a la vista, al centro. */
+  /* Con varias opciones, piezas o texto se queda en la pregunta hasta "Next", también si se contesta con el dedo. */
+  const espera = enCurso && !['yesno', 'check', 'single'].includes(enCurso.tipo) ? enCurso.id : null
+  useEffect(() => { if (activa && espera) setActual(espera) }, [activa, espera])
+
+  /* La activa queda siempre a la vista: al centro o, si no entra, desde arriba. */
   const id = activa ? enCurso?.id : undefined
   useEffect(() => {
-    if (id) document.querySelector(`[data-pregunta="${id}"]`)?.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' })
+    const el = id && document.querySelector(`[data-pregunta="${id}"]`)
+    if (el) el.scrollIntoView({ block: el.clientHeight > window.innerHeight * 0.75 ? 'start' : 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' })
   }, [id])
 
   const poner = (p: Pregunta, v: Valor) => {
@@ -210,6 +215,8 @@ export function useVozTreatment({ wf, estado, paso, abrirPaso, elegirWorkflow, r
     avance: `${hechas} of ${todas.length}`,
     leer: paraLeer,
     opciones: enCurso ? (enCurso.tipo === 'check' ? ['Yes', 'No'] : opcionesDe(enCurso)) : paso && lista.length ? ['Save', 'Back'] : ['Next workflow'],
+    numeradas: enCurso && seNumera(enCurso),
+    elegidas: enCurso?.tipo === 'multiple' ? ([r.current[enCurso.id] ?? []].flat() as string[]) : undefined,
     pregunta: enCurso?.texto,
     pista: enCurso && pistaDe(enCurso),
     sugerencias: enCurso ? ['Next', 'Back', 'Clear answer', 'No to the rest', 'What’s missing', 'Save'] : ['Save', 'Back', 'Next workflow', 'Create narrative'],

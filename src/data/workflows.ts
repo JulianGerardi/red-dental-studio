@@ -121,6 +121,24 @@ export const WORKFLOWS: Workflow[] = [
       },
     ],
   },
+  {
+    id: 'prophylaxis', codigo: 'PROPHYLAXIS', nombre: 'Prophylaxis', categoria: 'Procedure', version: 4, fecha: 'Oct 05, 9:30 AM',
+    pasos: [
+      {
+        id: 'px-zona', nombre: 'Tooth and Location',
+        preguntas: [
+          { id: 'px-1', texto: 'Area', tipo: 'single', opciones: ['Full mouth', 'Upper arch', 'Lower arch', 'Quadrant'] },
+          { id: 'px-8', texto: 'Teeth with calculus', tipo: 'teeth', opcional: true },
+          { id: 'px-9', texto: 'Sites bleeding on probing', tipo: 'number', opcional: true },
+        ],
+      },
+      { id: 'px-preop', nombre: 'Non Surgical Patient Pre Op', preguntas: [sn('px-2', 'Medical history reviewed?'), sn('px-3', 'Premedication required?')] },
+      { id: 'px-raspado', nombre: 'Prophy Instrument & Scaling', preguntas: [{ id: 'px-4', texto: 'Instruments used', tipo: 'multiple', opciones: ['Ultrasonic scaler', 'Hand scalers', 'Curettes'] }] },
+      { id: 'px-interprox', nombre: 'Interproximal Cleaning & Irrigation', preguntas: [{ id: 'px-5', texto: 'Irrigation', tipo: 'single', opciones: ['Chlorhexidine', 'Saline', 'None'] }] },
+      { id: 'px-pulido', nombre: 'Prophy Polishing', preguntas: [{ id: 'px-6', texto: 'Paste grit', tipo: 'single', opciones: ['Fine', 'Medium', 'Coarse'] }] },
+      { id: 'px-extra', nombre: 'Additional Procedures During Hygiene', preguntas: [{ id: 'px-7', texto: 'Additional procedures', tipo: 'multiple', opcional: true, opciones: ['Fluoride varnish', 'Sealants', 'Desensitizer'] }] },
+    ],
+  },
   /* Mock largo, de 40 preguntas con las encadenadas, para ver cómo aguanta la voz (clinical-mode.md, 2026-12-30). El
      contenido es de ejemplo: no sale de red.dev ni lo revisó un clínico. */
   {
@@ -190,22 +208,26 @@ export const WORKFLOWS: Workflow[] = [
       },
     ],
   },
+  /* Mock para ver cómo aguanta una pregunta de 40 opciones (clinical-mode.md, 2026-12-31, tablet y 40 opciones). */
   {
-    id: 'prophylaxis', codigo: 'PROPHYLAXIS', nombre: 'Prophylaxis', categoria: 'Procedure', version: 4, fecha: 'Oct 05, 9:30 AM',
+    id: 'treatment-performed', codigo: 'TREATMENTPERFORMED', nombre: 'Treatment Performed', categoria: 'Procedure', version: 1, fecha: 'Oct 05, 9:40 AM',
     pasos: [
       {
-        id: 'px-zona', nombre: 'Tooth and Location',
+        id: 'tp-tratamientos', nombre: 'Treatments',
         preguntas: [
-          { id: 'px-1', texto: 'Area', tipo: 'single', opciones: ['Full mouth', 'Upper arch', 'Lower arch', 'Quadrant'] },
-          { id: 'px-8', texto: 'Teeth with calculus', tipo: 'teeth', opcional: true },
-          { id: 'px-9', texto: 'Sites bleeding on probing', tipo: 'number', opcional: true },
+          {
+            id: 'tp-1', texto: 'Which treatments were performed?', tipo: 'multiple',
+            opciones: [
+              'Comprehensive exam', 'Periodic exam', 'Emergency exam', 'Bitewing X-rays', 'Panoramic X-ray', 'Prophylaxis', 'Fluoride varnish', 'Sealants',
+              'Space maintainer', 'Amalgam filling', 'Composite filling', 'Inlay', 'Onlay', 'Core buildup', 'Post and core', 'Porcelain crown', 'Metal crown',
+              'Stainless steel crown', 'Crown recementation', 'Veneer', 'Pulp cap', 'Pulpotomy', 'Root canal', 'Root canal retreatment', 'Apicoectomy',
+              'Scaling and root planing', 'Periodontal maintenance', 'Gingivectomy', 'Crown lengthening', 'Bone graft', 'Complete denture', 'Partial denture',
+              'Denture reline', 'Bridge', 'Implant placement', 'Implant crown', 'Simple extraction', 'Surgical extraction', 'Night guard', 'Teeth whitening',
+            ],
+          },
+          { id: 'tp-2', texto: 'Teeth treated', tipo: 'teeth', opcional: true },
         ],
       },
-      { id: 'px-preop', nombre: 'Non Surgical Patient Pre Op', preguntas: [sn('px-2', 'Medical history reviewed?'), sn('px-3', 'Premedication required?')] },
-      { id: 'px-raspado', nombre: 'Prophy Instrument & Scaling', preguntas: [{ id: 'px-4', texto: 'Instruments used', tipo: 'multiple', opciones: ['Ultrasonic scaler', 'Hand scalers', 'Curettes'] }] },
-      { id: 'px-interprox', nombre: 'Interproximal Cleaning & Irrigation', preguntas: [{ id: 'px-5', texto: 'Irrigation', tipo: 'single', opciones: ['Chlorhexidine', 'Saline', 'None'] }] },
-      { id: 'px-pulido', nombre: 'Prophy Polishing', preguntas: [{ id: 'px-6', texto: 'Paste grit', tipo: 'single', opciones: ['Fine', 'Medium', 'Coarse'] }] },
-      { id: 'px-extra', nombre: 'Additional Procedures During Hygiene', preguntas: [{ id: 'px-7', texto: 'Additional procedures', tipo: 'multiple', opcional: true, opciones: ['Fluoride varnish', 'Sealants', 'Desensitizer'] }] },
     ],
   },
 ]
