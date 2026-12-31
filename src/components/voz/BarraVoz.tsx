@@ -11,7 +11,9 @@ import { FOCO, RESPUESTA } from './estilos'
 
 const BOTON = 'size-10 shrink-0 rounded-full'
 
-export function BarraVoz({ titulo, texto, alerta, opciones, onOpcion, tono, pausada, escucha, tipeado, onTipeado, onEnviar, onMic, onDeshacer, onConversacion, onCerrar }: {
+export function BarraVoz({ quieta, titulo, texto, alerta, opciones, onOpcion, tono, pausada, escucha, tipeado, onTipeado, onEnviar, onMic, onDeshacer, onConversacion, onCerrar }: {
+  /** Nadie habla ni hay una pregunta abierta: se achica a los botones. */
+  quieta: boolean
   /** La pregunta que se contestó, o lo que se dijo. */
   titulo?: string
   /** La respuesta que quedó, lo que se está oyendo o qué se puede decir. */
@@ -33,17 +35,18 @@ export function BarraVoz({ titulo, texto, alerta, opciones, onOpcion, tono, paus
   onCerrar: () => void
 }) {
   const [escribe, setEscribe] = useState(false)
+  const chica = quieta && !escribe
   return (
     <div
       role="region" aria-label="Voice assistant" data-voz-barra
-      className="fixed inset-x-2 bottom-[calc(var(--barra-inferior,0px)+0.5rem)] z-[45] mx-auto flex max-w-[560px] flex-col gap-2 motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)] md:bottom-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden"
+      className="fixed inset-x-2 bottom-[calc(var(--barra-inferior,max(0.25rem,env(safe-area-inset-bottom)))+0.5rem)] z-[45] mx-auto flex max-w-[560px] flex-col gap-2 pointer-events-none *:pointer-events-auto motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)] print:hidden"
     >
       {opciones.length > 0 && (
         <div role="group" aria-label="Did you mean" className="flex max-h-[30svh] flex-wrap gap-2 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-2 shadow-floating">
           {opciones.map((o) => <button key={o} type="button" onClick={() => onOpcion(o)} className={cn(RESPUESTA, FOCO)}>{o}</button>)}
         </div>
       )}
-      <div className="relative flex h-16 items-center gap-1 rounded-full border border-line bg-surface px-2.5 shadow-floating">
+      <div data-quieta={chica || undefined} className={cn('relative mx-auto flex h-16 w-full items-center gap-1 rounded-full border border-line bg-surface px-2.5 shadow-floating transition-[max-width] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none', chica ? 'max-w-[162px] sm:max-w-[206px]' : 'max-w-[560px]')}>
         <button type="button" aria-label={pausada ? 'Start listening' : 'Stop listening'} aria-pressed={!pausada} onClick={onMic} className={cn('flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-colors', FOCO, COLOR_TONO[tono].orbe)}>
           {pausada ? <MicOff className="size-5" aria-hidden /> : <Mic className="size-5" aria-hidden />}
         </button>
@@ -55,11 +58,11 @@ export function BarraVoz({ titulo, texto, alerta, opciones, onOpcion, tono, paus
           </form>
         ) : (
           <>
-            <p role="status" className="min-w-0 flex-1 px-2">
+            <p role="status" className={cn('min-w-0 flex-1 overflow-hidden transition-opacity', chica ? 'opacity-0' : 'px-2')}>
               {titulo && !alerta && <span className="block truncate text-[12px] text-ink-medium">{titulo}</span>}
               <span className={cn('text-[14px] leading-snug font-medium', alerta ? 'line-clamp-2 text-warn-fg' : 'block truncate text-ink')}>{texto}</span>
             </p>
-            {onDeshacer && <Button variant="ghost" iconOnly className={BOTON} aria-label="Undo" onClick={onDeshacer}><Undo2 aria-hidden /></Button>}
+            {onDeshacer && !chica && <Button variant="ghost" iconOnly className={BOTON} aria-label="Undo" onClick={onDeshacer}><Undo2 aria-hidden /></Button>}
             <Button variant="ghost" iconOnly className={cn(BOTON, 'max-sm:hidden')} aria-label="Type" onClick={() => setEscribe(true)}><Keyboard aria-hidden /></Button>
             <Button variant="ghost" iconOnly className={BOTON} aria-label="Show conversation" onClick={onConversacion}><MessagesSquare aria-hidden /></Button>
             <Button variant="ghost" iconOnly className={BOTON} aria-label="Turn off voice" onClick={onCerrar}><X aria-hidden /></Button>

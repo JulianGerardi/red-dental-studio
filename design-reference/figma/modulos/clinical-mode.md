@@ -6651,3 +6651,24 @@ Julián: el tick verde "no tiene sentido", en tablet la voz no puede quitar pant
 *Treatment Performed* es mock, para ver cuánto aguanta: la lista de 40 no sale de red.dev ni la revisó un clínico.
 
 **Falta probar** en un iPad de verdad: el teclado sobre la barra y el micrófono en Safari.
+
+## Menú de tablet y voz que no tapa la pantalla (2026-12-31)
+
+Julián: la tablet la usa el dentista mientras ve al paciente; preguntó si el menú va como en el celular, y marcó que fuera de
+Clinical Mode la voz quita espacio y no se ve la pantalla. Siguió la recomendación.
+
+1. **El menú abajo, sólo en Clinical Mode y con la tablet vertical** (`useMenuAbajo`): Overview, Exams, Records y Voice. Antes
+   desaparecían al bajar y la tira se cortaba en *Dental assessment*; ahora entran los ocho exámenes.
+2. **Acostada, las secciones siguen arriba:** los ocho exámenes ya entraban y la pantalla es baja.
+3. **La tira queda fija al bajar** en toda tablet. Es la misma card, que se pega corrida lo que mide la cabecera. Las acciones
+   del examen (*Add Procedure*…) se pegan debajo; en celular van sueltas, porque en dos renglones quitaban lugar.
+4. **El resto de la app conserva el menú angosto al costado** (58 px): es lo que recomienda Android para tablet, y con ocho
+   destinos no entra en una barra de abajo.
+5. **Voz con el dedo: siempre la barra**, también en la tablet de 13" acostada (1366), donde aparecía el panel de escritorio y
+   quitaba 340 px.
+6. **La barra se achica a los botones** (206 px) a los 4 s sin novedades, y crece al hablar o al avisar. Contestando Treatment
+   queda entera, porque muestra qué entendió.
+7. **La conversación en tablet** es una card de 400 px abajo a la derecha, no todo el ancho.
+8. **En escritorio** el panel se puede plegar a la barra. Arranca abierto, como estaba.
+
+**A validar con dentistas:** si sostienen la tablet en la mano o la dejan apoyada. Apoyada, el menú de abajo suma menos.

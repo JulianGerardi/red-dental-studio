@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Stethoscope } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
@@ -18,6 +18,7 @@ import { TreatmentPlanList } from '@/components/clinical/TreatmentPlanList'
 import { ProblemListFlotante } from '@/components/clinical/ProblemListFlotante'
 import { NavegacionClinica, examenDePestana, type DestinoClinico } from '@/components/clinical/RecordDetail'
 import { useMedia } from '@/lib/media'
+import { useMenuAbajo, useTabletODedo } from '@/lib/flotantesTablet'
 import { VitalsPanel } from '@/components/clinical/VitalsPanel'
 import { RegistrosPanel } from '@/components/clinical/RegistrosPanel'
 import { PatientSummaryPanel } from '@/components/clinical/PatientSummaryPanel'
@@ -97,6 +98,22 @@ export default function ClinicalMode() {
   const asistente = useAsistenteVoz()
   const ceder = asistente?.ceder
   useEffect(() => { ceder?.(!!voz); return () => ceder?.(false) }, [ceder, voz])
+  /* Al bajar, la tira de exámenes queda fija arriba: la card se pega corrida lo que mide la cabecera. `--tira-alto` avisa
+     a lo que también se pega o se trae a la vista (clinical-mode.md, 2026-12-31, menú de tablet). */
+  const menuAbajo = useMenuAbajo(), tablet = useTabletODedo(), chico = useMedia('(max-width: 767px)')
+  const cabecera = useRef<HTMLDivElement>(null), tira = useRef<HTMLDivElement>(null)
+  const [altoCabecera, setAltoCabecera] = useState(0)
+  const pegada = tablet || chico
+  useLayoutEffect(() => {
+    if (!pegada || !cabecera.current || !tira.current) return
+    const raiz = document.documentElement
+    const medir = () => { setAltoCabecera(cabecera.current?.offsetHeight ?? 0); raiz.style.setProperty('--tira-alto', `${tira.current?.offsetHeight ?? 0}px`) }
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(cabecera.current)
+    ro.observe(tira.current)
+    return () => { ro.disconnect(); raiz.style.removeProperty('--tira-alto') }
+  }, [pegada])
   const pestanas = [...EXAMENES, ...REGISTROS] as readonly Pestana[]
   useManejadorVoz('clinical', 10, {
     sugerencias: ['Go to Treatment', 'Go to Vitals', 'Go to Treatment plan', 'Start encounter', 'Exit Clinical Mode'],
@@ -212,17 +229,17 @@ export default function ClinicalMode() {
        funciona igual en este take-over sin shell-. */
     <WorkflowsProvider onAbrir={() => irA('Treatment')}>
     <NavegacionClinica.Provider value={ir}>
-    <main inert={!!voz} className="fondo-clinico bg-page-background min-h-svh p-3 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-[30px] lg:px-12">
+    <main inert={!!voz} className="fondo-clinico bg-page-background min-h-svh p-3 sm:p-[30px] lg:px-12 menu-abajo:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
       <EntradaClinica />
-      {/* Sin AppShell no hay columna de pestañas: acá va sola la de Voice, en el mismo borde. */}
-      <DockFlotantes baseY={Math.round(window.innerHeight / 2 - 24)}><PestanaVoz /></DockFlotantes>
+      {/* Sin AppShell no hay columna de pestañas: acá va sola la de Voice, en el mismo borde; con barra abajo, va en ella. */}
+      {!menuAbajo && <DockFlotantes baseY={Math.round(window.innerHeight / 2 - 24)}><PestanaVoz /></DockFlotantes>}
       <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
       <h1 className="sr-only">Clinical Mode · {nombrePaciente ?? 'John Smith'}</h1>
       {/* Barra y botonera en una sola card, como la opción A (clinical-mode.md, 2026-11-28). */}
       {/* Celular: la tira de exámenes o registros queda pegada arriba al bajar (clinical-mode.md, 2026-12-11). */}
-      <div className={cn(TARJETA_PANEL, 'max-md:contents')}>
-        <div className={cn('px-4 py-3 sm:px-5', 'max-md:rounded-lg max-md:bg-surface max-md:px-3 max-md:shadow-panel')}>
+      <div className={cn(TARJETA_PANEL, 'max-md:contents', tablet && 'sticky z-30')} style={tablet ? { top: -altoCabecera } : undefined}>
+        <div ref={cabecera} className={cn('px-4 py-3 sm:px-5', 'max-md:rounded-lg max-md:bg-surface max-md:px-3 max-md:shadow-panel')}>
           <ClinicalTopBar
             volverA={`/patients/${id ?? patient.id}`}
             paciente={nombrePaciente ?? 'John Smith'}
@@ -230,7 +247,7 @@ export default function ClinicalMode() {
             onEncuentro={(e, mensaje) => { setEncuentro(e); aviso.ok(mensaje) }}
           />
         </div>
-        <div className="border-t border-line-soft px-4 py-3 max-md:sticky max-md:top-0 max-md:z-30 max-md:-mx-3 max-md:border-t-0 max-md:bg-page-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur sm:px-5">
+        <div ref={tira} className="border-t border-line-soft px-4 py-3 max-md:sticky max-md:top-0 max-md:z-30 max-md:-mx-3 max-md:border-t-0 max-md:bg-page-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur sm:px-5">
           <ClinicalToolbar
             pestana={enOverview ? ('' as Pestana) : pestana}
             enOverview={enOverview}
