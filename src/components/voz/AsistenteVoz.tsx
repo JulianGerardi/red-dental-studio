@@ -7,7 +7,7 @@ import { usePatients } from '@/data/patientsStore'
 import { decirEnVoz, callarVoz, puedeLeer } from '@/lib/accesibilidad'
 import { OlaInicio } from './OlaInicio'
 import { cn } from '@/lib/utils'
-import { ChatVoz, type Turno } from './ChatVoz'
+import { DictadoVoz } from './DictadoVoz'
 import { BarraVoz } from './BarraVoz'
 import { quisoDecir, sugerir, type Frase } from './sugerencias'
 import { coinciden } from './cuestionario'
@@ -35,6 +35,9 @@ const AYUDA: [string, string][] = [
 const MULETILLAS = ['ok', 'okay', 'right', 'so', 'well', 'um', 'uh', 'hmm', 'mm', 'mhm', 'oh', 'and', 'please', 'thanks', 'thank you', 'alright', 'sure']
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
+/** Un ida y vuelta: la pregunta si la había, lo que se dijo y lo que hizo la app. Sólo lo que se entendió. */
+type Turno = { id: number; pregunta?: string; dicho: string; respuesta: string; tono: Respuesta['tono'] }
+
 /* Cuántas veces seguidas no se entendió, lo último que se oyó y a qué se parece. */
 type Fallo = { veces: number; quiso: string[]; elige?: boolean; oido: string }
 const SIN_FALLO: Fallo = { veces: 0, quiso: [], oido: '' }
@@ -56,7 +59,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   const [ola, setOla] = useState(false)
   /* La conversación entera, sólo si se la pide. */
   const [conversacion, setConversacion] = useState(false)
-  /* En el chat, lo dicho espera a Send. */
+  /* En la conversación, lo dicho espera a Send. */
   const [borrador, setBorrador] = useState<string[]>([])
   const [quieta, setQuieta] = useState(false)
   /* Dónde estaba el botón que la prendió: de ahí salen la ola y el panel. */
@@ -215,7 +218,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     /* Mientras la app lee la pregunta no se escucha a sí misma. */
     if (hablando.current || Date.now() < saltear.current) return false
     if (!entera) { if (!pausada) setE((s) => ({ ...s, dicho: texto, vivo: true })); return false }
-    if (conversacion && !pausada) return alChat(texto, otras)
+    if (conversacion && !pausada) return dictado(texto, otras)
     return decir(texto, otras, false)
   }
   const oidas = useRef<string[]>([])
@@ -227,8 +230,8 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
     /* Las otras versiones de lo oído sólo sirven si fue una sola frase. */
     if (partes.length) decir(partes.join(', '), partes.length === 1 && !ademas ? oidas.current : [])
   }
-  /** En el chat se junta lo dicho y va con Send, tocado o dicho; manejar la voz no espera. */
-  function alChat(texto: string, otras: string[]): boolean {
+  /** En la conversación se junta lo dicho y va con Send, tocado o dicho; manejar la voz no espera. */
+  function dictado(texto: string, otras: string[]): boolean {
     const f = sinRelleno(limpiar(texto))
     if (f === 'send' || f === 'send it') mandar()
     else if (['stop listening', 'turn off voice'].includes(f)) decir(f)
@@ -238,7 +241,7 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   }
   const { estado: mic, prender: prenderMic } = useMicrofono(prendida && !cedida && !escrito, alOir)
 
-  /* Con ?typed no hay micrófono: las pruebas avisan lo que se diría en el chat. */
+  /* Con ?typed no hay micrófono: las pruebas avisan lo que se diría en la conversación. */
   const oir = useRef(alOir)
   oir.current = alOir
   useEffect(() => {
@@ -271,15 +274,15 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   }, [fallo, conversacion])
   const tablet = useTabletODedo()
   const abierto = prendida && !cedida
-  /* Siempre la barra; el chat, sólo si se lo pide (clinical-mode.md, 2026-12-31, una sola barra de voz). */
+  /* Siempre la barra; la conversación, sólo si se la pide (clinical-mode.md, 2026-12-31, una sola barra de voz). */
   const enBarra = !conversacion && !ayuda
-  /* Lo que ocupan abajo, para que el final de la página se pueda ver. */
+  /* Lo que ocupa abajo, para que el final de la página se pueda ver. */
   useLayoutEffect(() => {
     if (!abierto) return
     const raiz = document.documentElement
-    raiz.style.setProperty('--voz-abajo', enBarra ? '8.75rem' : 'calc(min(34svh, 320px) + 1rem)')
+    raiz.style.setProperty('--voz-abajo', '8.75rem')
     return () => { raiz.style.removeProperty('--voz-abajo') }
-  }, [abierto, enBarra])
+  }, [abierto])
 
   const ultimo = turnos.at(-1)
   /* A los 4 s sin novedades la barra se achica, salvo contestando Treatment. */
@@ -315,6 +318,9 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
   }
   const deshace = !!arriba?.deshacer && e.tono === 'ok' && e.respuesta !== 'Undone'
 
+  /* La respuesta deja ver la pantalla al volver a hablar o a los 4 s, salvo que se pueda deshacer. */
+  const responde = !borrador.length && !e.vivo && (deshace || !quieta)
+
   return (
     <ContextoVoz.Provider value={valor}>
       <div className={cn('transition-[padding] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none', abierto && 'bg-page-background')} style={{ paddingBottom: 'var(--voz-abajo, 0px)' }}>{children}</div>
@@ -327,12 +333,12 @@ export function AsistenteVozProvider({ children }: { children: ReactNode }) {
         />
       )}
       {abierto && !enBarra && (
-        <ChatVoz
-          turnos={turnos} pregunta={arriba?.pregunta} borrador={[...borrador, e.vivo ? e.dicho : ''].filter(Boolean).join(', ')}
-          fallo={fallo.veces ? { oido: fallo.oido, texto: estado().texto, chips } : undefined} sinMic={sinMic && !pausada ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : undefined}
-          ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined} pausada={pausada || sinMic} escucha={activa && !sinMic}
+        <DictadoVoz
+          respuesta={sinMic && !pausada ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? estado().texto : ayuda || !responde ? undefined : ultimo?.respuesta} alerta={(sinMic && !pausada) || !!fallo.veces || ultimo?.tono === 'warn'}
+          chips={fallo.veces ? chips : []} ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
+          listo={borrador.length > 0 || e.vivo} viva={e.vivo} pausada={pausada || sinMic} escucha={activa && !sinMic}
           onChip={tocarChip} onMic={tocarMic} onEnviar={() => mandar(e.vivo ? e.dicho : '')} onBorrar={() => { if (e.vivo) saltear.current = Date.now() + 1500; setBorrador([]); setE(CALLADA) }}
-          onDeshacer={deshace ? () => decir('undo') : undefined} onVolver={volver}
+          onDeshacer={deshace && !ayuda && responde && !fallo.veces ? () => decir('undo') : undefined} onEscribir={sinMic && !pausada ? volver : undefined} onVolver={volver}
         />
       )}
     </ContextoVoz.Provider>

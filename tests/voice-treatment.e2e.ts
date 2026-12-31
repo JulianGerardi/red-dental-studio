@@ -62,7 +62,7 @@ test('Cuando la voz falla ofrece qué contestar, y lo entendido se deshace con u
   await expect(voz.getByText('0 of 24')).toBeVisible()
 })
 
-test('En la conversación se habla, se ve lo dicho y va con Send', async ({ app, screen, browser }) => {
+test('En la conversación se habla y va con Send, sin mostrar lo dicho', async ({ app, screen, browser }) => {
   await app.open('/patients/patient-0001?typed=1')
   await screen.getByRole('button', 'Voice').first().tap()
   const voz = screen.getByRole('region', 'Voice assistant')
@@ -72,21 +72,22 @@ test('En la conversación se habla, se ve lo dicho y va con Send', async ({ app,
   await voz.getByRole('button', 'Send').tap()
   await expect(voz.getByText('0 of 7')).toBeVisible()
   await voz.getByRole('button', 'Conversation').tap()
-  // Sólo el chat y el micrófono.
+  // Sólo el micrófono, la onda y Send.
   await expect(voz.getByRole('textbox')).toHaveCount(0)
-  await expect(voz.getByRole('button', 'Send')).toHaveCount(0)
+  await expect(voz.getByRole('button', 'Send')).toBeDisabled()
   // Lo dicho no hace nada hasta mandarlo.
   await hablar('Open health history')
-  await expect(voz.getByText('Open health history')).toBeVisible()
+  await expect(voz.getByRole('button', 'Send')).toBeEnabled()
+  await expect(voz.getByText('Open health history')).toHaveCount(0)
   await expect(screen.getByText('How would you describe your general health?')).toHaveCount(0)
   await voz.getByRole('button', 'Send').tap()
-  await expect(voz.getByText('How would you describe your general health?')).toBeVisible()
+  await expect(screen.getByText('How would you describe your general health?').first()).toBeVisible()
   // También se manda y se borra hablando o tocando.
   await hablar('poor')
   await voz.getByRole('button', 'Clear message').tap()
   await hablar('good')
   await hablar('send')
-  await expect(voz.getByText('When was your last medical checkup?')).toBeVisible()
+  await expect(voz.getByText('Good')).toBeVisible()
   await voz.getByRole('button', 'Hide conversation').tap()
   await expect(voz.getByText('1 of 24')).toBeVisible()
   await voz.getByRole('button', 'Turn off voice').tap()

@@ -6699,18 +6699,18 @@ Skydive (OpenAI, 14 de diciembre de 2026), más "algunas palabras de sugerencias
     quedan a la vista.
 11. **Con teclado físico** el foco se queda en el campo después de enviar, y la respuesta se sigue leyendo.
 
-## El chat: hablar y mandar (2026-12-31)
+## Hablar y mandar (2026-12-31)
 
-Julián: al abrir la conversación tienen que aparecer "el chat solamente y el micrófono": se habla, interpreta lo dicho, se
-manda con *Send* y responde. Sin otra barra de texto, "porque ocupa mucho espacio y la idea es que toda la magia ocurra en la
-pantalla, no en el chat".
+Julián: al abrir la conversación, sólo el micrófono; se habla, se manda con *Send* y responde. Sin otra barra de texto, "porque
+ocupa mucho espacio y la idea es que toda la magia ocurra en la pantalla, no en el chat". Vio una versión con burbujas y la
+corrigió: como en Claude, y "yo no debería ver lo que escribí".
 
-1. **Tarjeta chica** (`ChatVoz`): hasta 34 % del alto o 320 px; 360 de ancho abajo a la derecha desde 768. No corre la pantalla.
-   Reemplaza al panel de vidrio.
-2. **Sólo chat, micrófono y Send.** Se fueron el campo, las sugerencias, las respuestas de la pregunta y el botón de leer en voz
-   alta (sigue diciendo "Read aloud"). Para escribir se vuelve a la barra.
-3. **Lo dicho queda en borrador** (burbuja con línea azul) y se suma hasta mandarlo. Se manda tocando *Send* o diciendo "Send",
-   para no soltar los instrumentos. "Stop listening", "Turn off voice" y "Hide conversation" no esperan.
-4. **En la barra sigue siendo directo:** decirlo lo hace. El chat es para revisar antes.
-5. **Si no se entendió,** el chat responde con lo parecido para tocar.
-6. **Sin micrófono** dice por qué y ofrece *Type instead*, que vuelve a la barra.
+1. **Una sola fila** (`DictadoVoz`): micrófono, onda y *Send*. Mide y va donde la barra, y no corre la pantalla. Reemplaza al
+   panel de vidrio. La forma del dictado de Claude se tomó de conocerla, sin una captura de referencia.
+2. **Lo dicho no se muestra.** Que hay algo para mandar se ve en la onda, en *Send* que se habilita y en la cruz para borrarlo.
+3. **Arriba, sólo lo que contesta la app.** Se va al volver a hablar o a los 4 s, salvo que se pueda deshacer.
+4. **Se manda tocando *Send* o diciendo "Send"**, para no soltar los instrumentos. "Stop listening", "Turn off voice" y "Hide
+   conversation" no esperan.
+5. **En la barra sigue siendo directo:** decirlo lo hace.
+6. **Si no se entendió,** contesta con lo parecido para tocar. Sin micrófono, dice por qué y ofrece *Type instead*.
+7. Leer las preguntas en voz alta se prende diciendo "Read aloud": el botón estaba en el panel.
