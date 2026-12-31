@@ -11,6 +11,7 @@ import { delBanner, useNotificaciones } from '@/data/notificacionesStore'
 import { aviso } from '@/components/ui/toaster'
 import { PatientInSessionPopup } from '@/components/patients/PatientInSessionPopup'
 import { NavigationPreview } from './navigation-preview'
+import { PestanaVoz } from '@/components/voz/PestanaVoz'
 import { DockFlotantes } from './DockFlotantes'
 import { BarraInferior } from '@/components/ui/barra-inferior'
 import { CalendarRange, CreditCard, House, Menu, Users, X } from 'lucide-react'
@@ -138,6 +139,7 @@ export function AppShell() {
             />
           )}
           <Confibot abierto={confibotAbierto} pos={confibotPos ?? undefined} acoplada={confibotRecogido} evitar={pacientesRect} onClose={closeConfibot} onShowOnScreen={showOnScreen} />
+          <PestanaVoz />
         </DockFlotantes>
       )}
     </div>

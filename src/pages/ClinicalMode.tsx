@@ -1,13 +1,13 @@
-import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Stethoscope } from 'lucide-react'
 import { aviso } from '@/components/ui/toaster'
 import { TARJETA_PANEL } from '@/lib/estilos'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { OdontogramaOverview } from '@/components/clinical/OdontogramaOverview'
-import { ClinicalTopBar } from '@/components/clinical/ClinicalTopBar'
-import { useEstadoEncuentro } from '@/lib/encuentro'
+import { ClinicalTopBar, avisoEstado } from '@/components/clinical/ClinicalTopBar'
+import { NOMBRE_ESTADO, useEstadoEncuentro } from '@/lib/encuentro'
 import { ClinicalToolbar } from '@/components/clinical/ClinicalToolbar'
 import { PeriodontalExam } from '@/components/clinical/PeriodontalExam'
 import { DentalAssessmentExam } from '@/components/clinical/DentalAssessmentExam'
@@ -33,7 +33,11 @@ import { PATIENTS } from '@/data/mock'
 import { buscarTarea } from '@/components/dashboard/dashboard-data'
 import { AbrirVoz } from '@/components/clinical/voz/BotonVoz'
 import { ModoVoz } from '@/components/clinical/voz/ModoVoz'
-import { VOZ_CON_ODONTOGRAMA, examenDicho, type ExamenVoz } from '@/components/clinical/voz/comandos'
+import { VOZ_CON_ODONTOGRAMA, cual, examenDicho, limpiar, type ExamenVoz } from '@/components/clinical/voz/comandos'
+import { aviso as avisoVoz, hecho } from '@/components/clinical/voz/modulos'
+import { DockFlotantes } from '@/components/layout/DockFlotantes'
+import { PestanaVoz } from '@/components/voz/PestanaVoz'
+import { IR, useAsistenteVoz, useManejadorVoz } from '@/components/voz/contexto'
 
 /* Clinical Mode — Figma 4235:135661 (barra, botonera y overview),
    4265:56662 (botonera de registros), 4106:205304 (Vitals),
@@ -49,6 +53,7 @@ import { VOZ_CON_ODONTOGRAMA, examenDicho, type ExamenVoz } from '@/components/c
 
 export default function ClinicalMode() {
   const { id } = useParams()
+  const navegar = useNavigate()
   /* Desde el detalle de una fila del Ledger: ?case= abre ese caso en Treatment Plan y ?procedure= esa fila de Procedures
      en el Overview (ledger.md, 2026-10-14). */
   const [busqueda, setBusqueda] = useSearchParams()
@@ -86,6 +91,39 @@ export default function ClinicalMode() {
   const irA = (p: Pestana) => { setPestana(p); setEnOverview(false); setEstimadoAbierto(false); setConsentimientoAbierto(undefined); setAccionPendiente(undefined) }
   /* Los links del detalle de la Problem List: la pestaña y, para Treatment Plan, el caso. */
   const ir = ({ pestana: p, caso, consentimiento, accion }: DestinoClinico) => { if (caso) setCasoAbierto(caso); irA(p); setConsentimientoAbierto(consentimiento); setAccionPendiente(accion) }
+
+  /* La voz de la app también cambia de pestaña y arranca el encuentro; el Voice mode del TV, con su propia escucha, la
+     deja en espera mientras está abierto (clinical-mode.md, 2026-12-30, voz en Treatment). */
+  const asistente = useAsistenteVoz()
+  const ceder = asistente?.ceder
+  useEffect(() => { ceder?.(!!voz); return () => ceder?.(false) }, [ceder, voz])
+  const pestanas = [...EXAMENES, ...REGISTROS] as readonly Pestana[]
+  useManejadorVoz('clinical', 10, {
+    sugerencias: ['Go to Treatment', 'Go to Vitals', 'Go to Treatment plan', 'Start encounter', 'Exit Clinical Mode'],
+    frases: () => ['start encounter', 'go to overview', 'exit clinical mode', 'voice mode', ...pestanas.map((p) => `go to ${limpiar(p)}`)],
+    orden: (f, aprox) => {
+      if (f === 'start encounter' || f === 'resume encounter') {
+        if (encuentro === 'enCurso') return avisoVoz('The encounter is already in progress.')
+        if (encuentro !== 'sinEmpezar' && encuentro !== 'enPausa') return avisoVoz('There is no encounter to start for this patient.')
+        setEncuentro('enCurso')
+        return hecho(avisoEstado(NOMBRE_ESTADO.enCurso))
+      }
+      if (f === 'exit clinical mode') { navegar(`/patients/${id ?? patient.id}`); return hecho('Clinical Mode closed') }
+      if (f === 'voice mode') {
+        const examen = enOverview ? undefined : examenDicho(limpiar(pestana))
+        if (!examen) return avisoVoz('Voice mode is for Extraoral, Intraoral and Radiographic.')
+        setVoz(examen)
+        return hecho(`${examen} exam`)
+      }
+      const a = f.match(IR)?.[1]
+      if (!a) return null
+      if (a === 'overview') { setEnOverview(true); return hecho('Overview') }
+      const nombres = pestanas.map(limpiar), i = nombres.indexOf(aprox ? cual(a, nombres) ?? a : a)
+      if (i < 0) return null
+      irA(pestanas[i]!)
+      return hecho(pestanas[i]!)
+    },
+  })
 
   const overview = (
     <div className="flex flex-col gap-4 lg:flex-row">
@@ -176,6 +214,8 @@ export default function ClinicalMode() {
     <NavegacionClinica.Provider value={ir}>
     <main inert={!!voz} className="fondo-clinico bg-page-background min-h-svh p-3 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-[30px] lg:px-12">
       <EntradaClinica />
+      {/* Sin AppShell no hay columna de pestañas: acá va sola la de Voice, en el mismo borde. */}
+      <DockFlotantes baseY={Math.round(window.innerHeight / 2 - 24)}><PestanaVoz /></DockFlotantes>
       <div className="contenido-clinico mx-auto w-full max-w-[1440px]">
       {/* Sin título visible: el h1 es para lectores de pantalla (auditoría de normalización, figma/README.md). */}
       <h1 className="sr-only">Clinical Mode · {nombrePaciente ?? 'John Smith'}</h1>

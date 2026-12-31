@@ -121,6 +121,75 @@ export const WORKFLOWS: Workflow[] = [
       },
     ],
   },
+  /* Mock largo, de 40 preguntas con las encadenadas, para ver cómo aguanta la voz (clinical-mode.md, 2026-12-30). El
+     contenido es de ejemplo: no sale de red.dev ni lo revisó un clínico. */
+  {
+    id: 'health-history', codigo: 'HEALTHHISTORY', nombre: 'Health History', categoria: 'Questionnaire', version: 1, fecha: 'Oct 05, 9:12 AM',
+    pasos: [
+      {
+        id: 'hh-general', nombre: 'General Health',
+        preguntas: [
+          { id: 'hh-1', texto: 'How would you describe your general health?', tipo: 'single', opciones: ['Excellent', 'Good', 'Fair', 'Poor'] },
+          { id: 'hh-2', texto: 'When was your last medical checkup?', tipo: 'date', opcional: true },
+          sn('hh-3', 'Are you under the care of a physician?', [{ cuando: 'Yes', preguntas: [
+            { id: 'hh-4', texto: 'What are you being treated for?', tipo: 'text' },
+            sn('hh-5', 'Has the treatment changed in the last 6 months?', [{ cuando: 'Yes', preguntas: [{ id: 'hh-6', texto: 'What changed?', tipo: 'text' }] }]),
+          ] }]),
+          sn('hh-7', 'Have you been hospitalized in the last 5 years?', [{ cuando: 'Yes', preguntas: [{ id: 'hh-8', texto: 'When was the last time?', tipo: 'date' }] }]),
+        ],
+      },
+      {
+        id: 'hh-condiciones', nombre: 'Medical Conditions',
+        preguntas: [
+          sn('hh-9', 'Do you have high blood pressure?', [{ cuando: 'Yes', preguntas: [sn('hh-10', 'Is it controlled with medication?')] }]),
+          sn('hh-11', 'Do you have diabetes?', [{ cuando: 'Yes', preguntas: [
+            { id: 'hh-12', texto: 'Which type?', tipo: 'single', opciones: ['Type 1', 'Type 2', 'Gestational', 'Not sure'] },
+            { id: 'hh-13', texto: 'What was your last A1C?', tipo: 'number', opcional: true },
+          ] }]),
+          sn('hh-14', 'Do you have a heart condition?', [{ cuando: 'Yes', preguntas: [sn('hh-15', 'Do you have a pacemaker or an artificial valve?')] }]),
+          sn('hh-16', 'Do you have asthma or another lung condition?'),
+          sn('hh-17', 'Do you have a bleeding disorder?'),
+          sn('hh-18', 'Do you have a joint replacement?'),
+          sn('hh-19', 'Do you have kidney or liver disease?'),
+        ],
+      },
+      {
+        id: 'hh-medicacion', nombre: 'Medications and Allergies',
+        preguntas: [
+          sn('hh-20', 'Do you take any medication regularly?', [{ cuando: 'Yes', preguntas: [
+            { id: 'hh-21', texto: 'How many medications do you take?', tipo: 'number' },
+            sn('hh-22', 'Is any of them a blood thinner?', [{ cuando: 'Yes', preguntas: [{ id: 'hh-23', texto: 'Which blood thinner?', tipo: 'text' }] }]),
+          ] }]),
+          { id: 'hh-24', texto: 'Are you allergic to any of these?', tipo: 'multiple', opcional: true, opciones: ['Penicillin', 'Latex', 'Aspirin', 'Local anesthetic', 'Metals'] },
+          sn('hh-25', 'Have you ever had a reaction to dental anesthesia?', [{ cuando: 'Yes', preguntas: [{ id: 'hh-26', texto: 'What happened?', tipo: 'text' }] }]),
+        ],
+      },
+      {
+        id: 'hh-sintomas', nombre: 'Current Symptoms',
+        preguntas: [
+          sn('hh-27', 'Are you in pain today?', [{ cuando: 'Yes', preguntas: [
+            { id: 'hh-28', texto: 'How would you rate the pain?', tipo: 'range', rango: { min: 0, max: 10 } },
+            { id: 'hh-29', texto: 'Which tooth hurts?', tipo: 'tooth' },
+            { id: 'hh-30', texto: 'What makes it worse?', tipo: 'multiple', opciones: ['Cold', 'Heat', 'Sweets', 'Chewing', 'Lying down'] },
+          ] }]),
+          sn('hh-31', 'Do your gums bleed when you brush?'),
+          sn('hh-32', 'Do you have a dry mouth?'),
+          sn('hh-33', 'Does your jaw click or hurt?'),
+        ],
+      },
+      {
+        id: 'hh-habitos', nombre: 'Dental Habits',
+        preguntas: [
+          { id: 'hh-34', texto: 'How often do you brush your teeth?', tipo: 'single', opciones: ['Less than once a day', 'Once a day', 'Twice a day', 'More than twice a day'] },
+          { id: 'hh-35', texto: 'How often do you floss?', tipo: 'single', opciones: ['Never', 'Sometimes', 'Every day'] },
+          sn('hh-36', 'Do you grind or clench your teeth?', [{ cuando: 'Yes', preguntas: [sn('hh-37', 'Do you use a night guard?')] }]),
+          { id: 'hh-38', texto: 'Teeth with previous root canals', tipo: 'teeth', opcional: true },
+          { id: 'hh-39', texto: 'How anxious do you feel about dental visits?', tipo: 'range', rango: { min: 0, max: 10 } },
+          { id: 'hh-40', texto: 'Anything else we should know?', tipo: 'text', opcional: true },
+        ],
+      },
+    ],
+  },
   {
     id: 'prophylaxis', codigo: 'PROPHYLAXIS', nombre: 'Prophylaxis', categoria: 'Procedure', version: 4, fecha: 'Oct 05, 9:30 AM',
     pasos: [

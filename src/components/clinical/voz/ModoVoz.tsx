@@ -20,9 +20,9 @@ import type { Finding } from '../dental/data'
 import { textoDescriptores } from '../dental/DescriptorFields'
 import { COLUMNAS, FILAS, type ExamenVoz, type RegionVoz } from './comandos'
 import { mayuscula } from './modulos'
-import { ALTO_DOCK, ARRIBA, BOLA, CAJA, ENTRA, ESCALA_TV, Numero, PILDORA, TRAMO } from './piezas'
-import { useMicrofono, type EstadoMic } from './useMicrofono'
-import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz, type TonoVoz } from './useVoz'
+import { ALTO_DOCK, ARRIBA, BOLA, CAJA, COLOR_TONO, ENTRA, ESCALA_TV, Numero, Onda, PILDORA, TRAMO, Trazo } from './piezas'
+import { SIN_MIC, useMicrofono, type EstadoMic } from './useMicrofono'
+import { useVoz, type EstadoVoz, type NuevaCondicion, type PuntoVoz } from './useVoz'
 import { EscenaVitals, type EstadoVitals } from './vozVitals'
 import { EscenaCondiciones, type EstadoCondiciones } from './vozCondiciones'
 import { EscenaDental } from './vozDental'
@@ -34,64 +34,8 @@ import { EscenaPerio, type EstadoPerio } from './vozPerio'
 
 const PIN_BOLA = 'size-7 shrink-0 text-[12px] shadow-none ring-0'
 const AL_TV = { zoom: ESCALA_TV }
-/* Por qué no escucha, dicho en el dock (clinical-mode.md, 2026-12-13, micrófono que no arranca). */
-const SIN_MIC: Record<Exclude<EstadoMic, 'oyendo'>, string> = {
-  esperando: 'Microphone is off · allow it when the browser asks',
-  bloqueado: 'Microphone blocked · allow it in the browser',
-  apagado: 'Dictation is off · turn it on in the device settings',
-  sinMicrofono: 'No microphone found · connect one',
-  sinRed: 'Can’t reach the speech service · retrying',
-  soloSafari: 'Voice doesn’t work in this browser · open the page in Safari',
-  sinSoporte: 'Voice isn’t available in this browser · open the page in Chrome or Safari',
-}
-const COLOR_TONO: Record<TonoVoz | 'hear', { orbe: string; texto: string }> = {
-  idle: { orbe: 'bg-ink-faint', texto: 'text-ink-medium' },
-  listen: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
-  hear: { orbe: 'bg-dash-blue', texto: 'text-dash-blue' },
-  ok: { orbe: 'bg-dash-ok-fg', texto: 'text-dash-ok-fg' },
-  warn: { orbe: 'bg-warn-fg', texto: 'text-warn-fg' },
-}
 /* "You can say" era el rótulo de las sugerencias: sin ellas, no se muestra. */
 const SIN_RESPUESTA = 'You can say'
-
-/** La onda del dictado: una línea de puntos que se vuelve barras mientras se oye. */
-function Onda({ viva }: { viva: boolean }) {
-  return (
-    <span aria-hidden className="flex h-6 min-w-8 flex-1 items-center gap-1.5 overflow-hidden">
-      {Array.from({ length: 80 }, (_, i) => (
-        <span
-          key={i} style={viva ? { height: 6 + ((i * 53) % 18), animationDelay: `${-((i * 37) % 70) / 100}s` } : undefined}
-          className={cn('w-0.5 shrink-0 rounded-full', viva ? 'bg-dash-blue motion-safe:animate-[voz-barra_.7s_ease-in-out_infinite]' : 'h-0.5 bg-ink-faint')}
-        />
-      ))}
-    </span>
-  )
-}
-
-/* El trazo que recorre la barra mientras escucha: en degradé, del celeste del botón Clinical Mode (tonal) al azul de la
-   app, y detrás su resplandor (clinical-mode.md, 2026-12-13, trazo en degradé). */
-const CAPAS = 30, LARGO = 50, COLA = 30, PUNTA = 14
-function Trazo({ resplandor }: { resplandor?: boolean }) {
-  return (
-    <svg aria-hidden className={cn('pointer-events-none absolute inset-0 size-full overflow-visible motion-reduce:hidden', resplandor && 'blur-[7px]')}>
-      {/* Capas una dentro de otra, cada una más corta y más azul: se desvanece en las dos puntas, sin cortes. */}
-      {Array.from({ length: CAPAS }, (_, i) => {
-        const t = i / (CAPAS - 1), atras = COLA * t, largo = LARGO - atras - PUNTA * t
-        const color = t < 0.5
-          ? `color-mix(in srgb, var(--color-dash-blue-glow) ${Math.round(t * 200)}%, var(--color-info-line))`
-          : `color-mix(in srgb, var(--color-dash-blue) ${Math.round((t - 0.5) * 200)}%, var(--color-dash-blue-glow))`
-        return (
-          <rect
-            key={i} fill="none" pathLength={100} stroke={color} strokeOpacity={0.12} strokeWidth={resplandor ? 8 : 2.5}
-            strokeDasharray={`${largo} ${100 - largo}`}
-            style={{ x: 1, y: 1, width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', rx: 27, '--voz-d0': `${-atras}px` } as CSSProperties}
-            className="animate-[voz-borde_2.8s_linear_infinite]"
-          />
-        )
-      })}
-    </svg>
-  )
-}
 
 const DIAGRAMAS = {
   Intraoral: { titulo: 'Intra oral diagram', imagen: boca, ancho: 3831, alto: 1900, vb: [200, 60, 3380, 1840], formas: FORMAS_INTRAORAL },

@@ -6,6 +6,10 @@
 @custom-variant dark (&:is(.dark *));
 /* Con la letra agrandada desde el panel Accessibility: para filas pensadas a un ancho fijo (accesibilidad.md, regla 27). */
 @custom-variant letra-grande (&:is(.letra-grande *));
+/* Con el panel de la voz al costado y menos de 1440: la página tiene menos lugar que la ventana (clinical-mode.md, 2026-12-31). */
+/* Lo mismo para la barra de Clinical Mode, que pide 1420 libres: con el panel, 1792 de ventana. */
+@custom-variant voz-media { @media (width < 112rem) { html[data-voz-lado] & { @slot; } } }
+@custom-variant voz-angosta { @media (width < 90rem) { html[data-voz-lado] & { @slot; } } }
 
 /* ─────────────────────────────────────────────────────────────
    Design tokens extraídos de red.dev.confidentally.com
@@ -622,6 +626,37 @@ body { font-family: var(--font-sans); }
 @keyframes voz-barra {
   0%, 100% { transform: scaleY(.35); }
   50% { transform: scaleY(1); }
+}
+/* El panel de la voz (clinical-mode.md, 2026-12-31, panel de vidrio). El vidrio va sólo en los controles que flotan sobre la
+   conversación; atrás, una luz tenue con los colores de la ola para que tenga qué dejar pasar. */
+.panel-voz {
+  background:
+    radial-gradient(90% 34% at 12% 100%, color-mix(in srgb, var(--color-dash-blue-glow) 30%, transparent), transparent),
+    radial-gradient(80% 30% at 92% 96%, color-mix(in srgb, var(--color-purple-fg) 20%, transparent), transparent),
+    radial-gradient(70% 26% at 60% 82%, color-mix(in srgb, var(--color-region-active) 30%, transparent), transparent),
+    var(--color-popover);
+}
+/* La conversación se desvanece al pasar por atrás de los controles, no se corta. */
+.borde-voz { mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - var(--pie, 0px) - 12px), rgb(0 0 0 / .18) calc(100% - var(--pie, 0px) * .5)); }
+.vidrio {
+  --brillo: 255 255 255;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--color-popover) 78%, transparent), color-mix(in srgb, var(--color-popover) 52%, transparent));
+  backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgb(var(--brillo) / .95), inset 0 0 0 1px rgb(var(--brillo) / .5), inset 0 -8px 12px -10px color-mix(in srgb, var(--color-dash-blue-glow) 55%, transparent), 0 0 0 .5px color-mix(in srgb, var(--color-ink) 14%, transparent), 0 6px 18px -8px color-mix(in srgb, var(--color-ink) 32%, transparent);
+}
+.dark .vidrio { box-shadow: inset 0 1px 0 rgb(var(--brillo) / .22), inset 0 0 0 1px rgb(var(--brillo) / .08), 0 6px 18px -8px rgb(0 0 0 / .7); }
+.vidrio-toca { transition: transform .35s var(--ease-fluido), background-color .2s; }
+.vidrio-toca:hover { background-color: color-mix(in srgb, var(--color-popover) 60%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .vidrio-toca:hover { transform: scale(1.03); }
+  .vidrio-toca:active { transform: scale(.95); }
+}
+/* Sin transparencias si la persona las apagó, o con alto contraste. */
+.contraste .vidrio { background: var(--color-popover); backdrop-filter: none; box-shadow: 0 0 0 1.5px var(--color-ink); }
+@media (prefers-reduced-transparency: reduce) { .vidrio { background: var(--color-popover); backdrop-filter: none; } }
+@keyframes vidrio-nace {
+  from { opacity: 0; transform: translateY(10px) scale(.7); filter: blur(6px); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04); filter: none; }
 }
 @keyframes subir {
   from { opacity: 0; transform: translateY(6px); }

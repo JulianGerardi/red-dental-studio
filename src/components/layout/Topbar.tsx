@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { aviso } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
+import { Mic } from 'lucide-react'
+import { useAsistenteVoz } from '@/components/voz/contexto'
 import { ResalteDeMenu } from '@/lib/movimiento'
 import { ANCHO_PAGINA, CAJA_ICONO } from '@/lib/estilos'
 import { Avatar } from '@/components/ui/avatar'
@@ -45,6 +47,7 @@ export function Topbar({
   onAbrirNotificacion?: (id: string) => void
   onMarcarTodasLeidas?: () => void
 }) {
+  const voz = useAsistenteVoz()
   const [accesibilidad, setAccesibilidad] = useState(false)
   return (
     <header className="h-16 shrink-0 bg-surface sm:pr-6">
@@ -64,6 +67,12 @@ export function Topbar({
         <span className="hidden shrink-0 md:block">
           <LocationSelector />
         </span>
+        {/* Celular: sin pestañas en el borde, la voz se prende acá (clinical-mode.md, 2026-12-31). */}
+        {voz && (
+          <span className="md:hidden">
+            <button type="button" aria-label="Voice" aria-expanded={voz.prendida} onClick={(e) => (voz.prendida ? voz.apagar() : voz.prender(e.currentTarget))} className={cn(BOTON_TOPBAR, 'text-dash-blue')}><Mic className="size-5" aria-hidden /></button>
+          </span>
+        )}
         {/* Panel Accessibility, al lado de la campana (accesibilidad.md, regla 27). */}
         <ConNombre nombre="Accessibility">
           <button type="button" aria-label="Accessibility" aria-haspopup="dialog" onClick={() => setAccesibilidad(true)} className={BOTON_TOPBAR}>

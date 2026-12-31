@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { Chip } from '@/components/ui/chip'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -13,7 +13,7 @@ import { Bot, CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardLis
 import { useMedia } from '@/lib/media'
 import { ChipLista, TiraLista } from '@/components/settings/ListaEditor'
 import { cn } from '@/lib/utils'
-import { CHIP_OPCION, CHIP_OPCION_LIBRE, ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_PANEL } from '@/lib/estilos'
+import { CHIP_OPCION, CHIP_OPCION_LIBRE, ICONO_DATO, ICONO_SUELTO, SELECCIONADO, TARJETA_CON_BARRA, TARJETA_PANEL, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { Insignia } from '@/components/ui/step-indicator'
 import { AllTreatment, BarraAvance, PlanCard } from '@/components/clinical/TreatmentPlanList'
@@ -31,6 +31,8 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { ConAyuda } from '@/components/clinical/dental/ProcedureRow'
 import { useWorkflows } from '@/components/clinical/WorkflowsContext'
+import { seNumera } from '@/components/voz/cuestionario'
+import { useVozTreatment } from '@/components/voz/useVozTreatment'
 import { NarrativeEditor } from '@/components/clinical/NarrativeEditor'
 import {
   CATEGORIAS_WORKFLOW, TIPO_PREGUNTA, WORKFLOWS, contestada, esPiezas, pasoListo,
@@ -42,6 +44,9 @@ import {
    Chief Complaint o Triage pone en verde CC o TR en el header. Ver design-reference/figma/modulos/clinical-mode.md. */
 
 
+/* Con la voz prendida, la pregunta que está escuchando y qué se le puede decir (clinical-mode.md, 2026-12-30). */
+const EnVoz = createContext<{ pregunta: string | null; pista: string; elegir: (id: string) => void }>({ pregunta: null, pista: '', elegir: () => {} })
+
 /* Una pregunta del paso, con sus opciones como chips; las preguntas que dependen de una opción cuelgan debajo. */
 export function QuestionBlock({
   pregunta, respuestas, onResponder,
@@ -51,6 +56,8 @@ export function QuestionBlock({
   onResponder: (id: string, v: Valor) => void
 }) {
   const v = respuestas[pregunta.id]
+  const enVoz = useContext(EnVoz)
+  const oyendo = enVoz.pregunta === pregunta.id
   const hijas = (pregunta.hijas ?? []).filter((h) => (Array.isArray(v) ? v.includes(h.cuando) : v === h.cuando)).flatMap((h) => h.preguntas)
   const elegir = (o: string) => {
     if (pregunta.tipo === 'multiple') {
@@ -60,16 +67,19 @@ export function QuestionBlock({
   }
   return (
     <div className="flex flex-col gap-2">
-      <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', contestada(v) ? 'border-l-dash-blue' : 'border-l-line-strong')}>
+      <div
+        data-pregunta={pregunta.id} aria-current={oyendo || undefined} onClickCapture={() => { if (enVoz.pregunta && !oyendo) enVoz.elegir(pregunta.id) }}
+        className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5 transition-colors', 'scroll-mb-(--voz-abajo,0px)', oyendo && TARJETA_SELECCIONADA, contestada(v) || oyendo ? 'border-l-dash-blue' : 'border-l-line-strong')}
+      >
         <div>
           <p className="flex items-center gap-2 text-[12px] font-semibold text-ink">
             {pregunta.tipo === 'check' && <Checkbox label={pregunta.texto} on={v === 'Yes'} onChange={(on) => onResponder(pregunta.id, on ? 'Yes' : '')} />}
             {pregunta.texto}
             {pregunta.opcional && <span className="font-normal text-ink-muted"> (optional)</span>}
           </p>
-          <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{TIPO_PREGUNTA[pregunta.tipo]}</p>
+          <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{TIPO_PREGUNTA[pregunta.tipo]}{oyendo && <span className="ml-1.5 font-medium tracking-normal text-dash-blue normal-case">{enVoz.pista}</span>}</p>
         </div>
-        <Respuesta pregunta={pregunta} v={v} onResponder={(x) => onResponder(pregunta.id, x)} elegir={elegir} />
+        <Respuesta pregunta={pregunta} v={v} onResponder={(x) => onResponder(pregunta.id, x)} elegir={elegir} numeradas={oyendo && seNumera(pregunta)} />
       </div>
       {hijas.map((h) => (
         <div key={h.id} className="ml-3 flex gap-1.5">
@@ -87,7 +97,7 @@ const SIN_PIEZAS: Piezas = { denticion: 'Permanent', dientes: [], superficies: {
    pregunta). Los campos son los de los formularios de la app (`control`, h-9; la fecha, el DatePicker de formulario); la
    escala va con los chips de las opciones (clinical-mode.md, 2026-12-02). */
 const ANCHO_CORTO = 'w-full max-w-[300px]'
-function Respuesta({ pregunta, v, onResponder, elegir }: { pregunta: Pregunta; v: Valor | undefined; onResponder: (v: Valor) => void; elegir: (o: string) => void }) {
+function Respuesta({ pregunta, v, onResponder, elegir, numeradas }: { pregunta: Pregunta; v: Valor | undefined; onResponder: (v: Valor) => void; elegir: (o: string) => void; numeradas?: boolean }) {
   const texto = typeof v === 'string' ? v : ''
   switch (pregunta.tipo) {
     case 'check': return null
@@ -124,11 +134,11 @@ function Respuesta({ pregunta, v, onResponder, elegir }: { pregunta: Pregunta; v
         : pregunta.opciones ?? []
       return (
         <div role="group" aria-label={pregunta.texto} className="flex flex-wrap gap-1.5">
-          {opciones.map((o) => {
+          {opciones.map((o, i) => {
             const on = Array.isArray(v) ? v.includes(o) : v === o
             return (
               <button key={o} type="button" aria-pressed={on} onClick={() => elegir(o)} className={cn(CHIP_OPCION, pregunta.tipo === 'range' && 'min-w-8 px-0 tabular-nums', on ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
-                {o}
+                {numeradas && <span aria-hidden className="mr-1.5 tabular-nums opacity-60">{i + 1}</span>}{o}
               </button>
             )
           })}
@@ -311,6 +321,11 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
   const alternarOculto = (paso: string) =>
     setOcultosPor((o) => ({ ...o, [wf.id]: ocultos.includes(paso) ? ocultos.filter((x) => x !== paso) : [...ocultos, paso] }))
 
+  const { pregunta: enCurso, pista, elegir: elegirPregunta } = useVozTreatment({
+    wf, estado, paso: pasoAbierto, abrirPaso: abrir, elegirWorkflow: (id) => { elegir(id); setQ('') }, responder: (id, v) => responder(wf.id, id, v), guardar,
+    narrativa: () => { if (!estado.guardados.length) return false; setEditor(true); return true }, sinEncuentro,
+  })
+
   /* Apilado (debajo de 1024) Workflows va arriba del formulario, plegado en una tira: si no, quedaba al fondo de la
      página (clinical-mode.md, 2026-12-11). */
   const apilado = useMedia('(max-width: 1023px)')
@@ -345,6 +360,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
 
   return (
     <TooltipProvider delayDuration={200}>
+      <EnVoz.Provider value={{ pregunta: enCurso, pista, elegir: elegirPregunta }}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {apilado && (listaAbierta ? workflows : (
           <TiraLista titulo="Workflows" onAbrir={() => setListaAbierta(true)}>
@@ -444,6 +460,7 @@ export function TreatmentPanel({ onTreatmentPlan, onEstimado }: { onTreatmentPla
           <TreatmentPlansCard onTreatmentPlan={onTreatmentPlan} onEstimado={onEstimado} />
         </aside>
       </div>
+      </EnVoz.Provider>
       <NarrativeEditor key={wf.id} wf={wf} progreso={estado} open={editor} onClose={() => setEditor(false)} onGuardar={(n) => guardarNarrativa(wf.id, n)} />
     </TooltipProvider>
   )

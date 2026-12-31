@@ -6532,3 +6532,88 @@ CON-1451. Corrección de Abril (Teams, 2026-12-28) sobre la página *Action menu
 - En Discarded queda sólo *Edit*: sin *Delete* ni otra transición.
 - La guía la llama sólo *Finding* (antes *Finding / Condition*). Definición única en `clinical/accionesCondicion.ts`.
 - No se sumó "discard" al Voice mode: no está pedido.
+
+## Voz en toda la app y Treatment por voz (2026-12-30, CON-4317)
+
+**Pedido de Julián:** controlar la app entera con voz asistida y, sobre todo, contestar Treatment, con hasta 40 preguntas
+encadenadas. Sutil. En red.dev no existe. **Prototipo en la rama `claude/voz-treatment`; espera su ok.**
+
+**Dónde:** `src/components/voz/` — `AsistenteVoz.tsx` (la barra y lo que vale en toda la app), `contexto.ts` (cómo una
+pantalla suma sus órdenes), `cuestionario.ts` (de lo dicho a la respuesta, por tipo de pregunta) y `useVozTreatment.ts`
+(el recorrido). Reutiliza el micrófono y el reconocimiento por sonido del Voice mode del TV.
+
+**Decisiones**
+
+1. **Una barra, no otra pantalla.** El modo del TV se queda con la pantalla porque se mira de lejos; Treatment se lee de
+   cerca y ya funciona. La barra va abajo, al centro, y se prende con el micrófono del Topbar o con *Voice* en Treatment.
+2. **La pregunta activa** lleva `TARJETA_SELECCIONADA`, dice al lado de su tipo qué se le puede decir y numera sus
+   opciones. Queda siempre al centro.
+3. **Contestada, pasa sola** a la próxima sin contestar, también a las que abre la respuesta. Con varias opciones, piezas
+   o texto espera "Next".
+4. **Varias de un tirón:** "yes, no, no" y "No to the rest" (sólo Yes / No, y pide "Confirm").
+5. **Nada se guarda solo:** hay que decir "Save", con encuentro en curso y sin obligatorias pendientes, igual que el botón.
+6. **La charla no contesta:** la frase tiene que ser la respuesta entera. Con el paso listo ninguna pregunta escucha y
+   con una ventana abierta sólo se acepta "Close".
+7. **Dos micrófonos nunca:** al abrir el Voice mode del TV, la barra se retira y vuelve al salir.
+
+**Anomalías y pendientes**
+
+1. ~~El "yes" o "no" suelto del paciente~~: definido, ver abajo. A validar con odontólogos.
+2. En las preguntas de texto se escribe todo lo que se oye hasta "Next".
+3. *Health History* (40 preguntas) es mock de ejemplo: no sale de red.dev ni lo revisó un clínico.
+4. El micrófono es el del navegador (Web Speech API), que en Chrome manda el audio a un servidor por defecto: no va a
+   producción con pacientes sin resolverlo. `ManejadorVoz.frases()` ya entrega lo que se puede decir en cada momento, que
+   es la lista de frases que admite Vosk.
+5. CON-4317 habla de **crear** workflows por voz en Admin; esto es **contestarlos**. Son **dos historias** (Julián, 2026-12-30): esta no tiene la suya todavía.
+
+### Definiciones de Julián, cuando la voz falla y animación de inicio (2026-12-30)
+
+1. **Contestan los dos**, odontólogo y paciente, y la barra **escucha siempre**. Por eso repite la respuesta con su
+   pregunta y muestra **Undo** al lado.
+2. **Cuando no entiende**, primero dice qué oyó. Al segundo intento seguido, o si se parece a algo, aparece una línea de
+   40 px arriba de la barra con las respuestas posibles para tocar (o "Did you mean") y **Type**. Se va al contestar o a los 12 s. Más de cuatro
+   palabras, o una muletilla, es charla y no la abre.
+3. **Sin micrófono**, la línea ofrece **Try again** y **Type**. Al escribir, el campo reemplaza a la barra: no ocupa más.
+4. **Referencias:** Google Conversation Design (errores por niveles, tope de tres), Control por voz de Apple (Show hints)
+   y Copilot Studio ("Did you mean").
+5. **Animación de inicio** (`OlaInicio.tsx`, referencia en video de Julián): una ola de luz cruza la barra una sola vez,
+   1,3 s, con los colores de la app. Con menos movimiento pedido, no se anima. Nace también al volver de escribir.
+
+**A validar:** si con los dos hablando se cuelan respuestas; si pasa, probar una palabra de activación. La ola se probó en
+Chrome; falta Safari.
+
+## Voz: botón, panel y ola a pantalla completa (2026-12-31)
+
+Pedido de Julián, sobre lo anterior. **Reemplaza** el micrófono del Topbar, el botón *Voice* de Treatment y la ola dentro de
+la barra.
+
+1. **Botón flotante** al pie, al centro, en toda la app (también Clinical Mode; no en el login). Ahí no pisa a Confibot, a
+   Patients ni al botón de Scheduling, y se despliega en la barra en el mismo lugar. Con el mouse encima dice qué es.
+2. **Ola a pantalla completa** (`OlaInicio.tsx`): nace en el botón y cruza todo una vez, 1,7 s. Es una capa que no recibe
+   clics. Safari no deforma el fondo: muestra la luz sola. Con menos movimiento pedido, no aparece.
+3. **La barra es la forma principal.** Lo que se va diciendo se lee grande arriba, palabra por palabra, y la pantalla hace
+   lo pedido. Vale como sale hablando: "I want to see the treatment", también desde la ficha.
+4. **El panel es la otra forma** (`PanelVoz.tsx`): se cambia desde la barra y se recuerda en el navegador. Redondeado, a la
+   derecha, con la conversación, la pregunta actual con sus respuestas, órdenes sugeridas y el campo para escribir.
+5. **Le hace lugar a la pantalla:** 332 px desde 1280 y 372 desde 1440 (`--voz-lado`). Más chico va abajo, al 46 % del
+   alto (`--voz-abajo`). Lo que flota al borde derecho usa la misma medida.
+6. La conversación guarda sólo lo entendido, nunca la charla, y se borra al apagar la voz o al cambiar de paciente.
+
+**Pendiente:** las pantallas miden la ventana y no el lugar que les queda. Entre 1280 y 1400 con el panel abierto, los
+nombres del Dashboard se cortan y la tabla de Patients se desliza.
+
+## Voz: sólo el panel, en vidrio, desde una pestaña (2026-12-31)
+
+Julián eligió el **panel** ("opción dos, definitivamente"). **Reemplaza** la barra de abajo, el botón flotante del pie y el
+texto grande de lo que se va diciendo: eso ya se lee en la conversación.
+
+1. **Botón:** una pestaña más del borde derecho, debajo de Patients y Confibot (`PestanaVoz.tsx`), porque abajo tapaba
+   contenido. En Clinical Mode, que no tiene esa columna, va sola en el mismo borde. En celular va en el header. Con el
+   panel abierto no se dibuja: se cierra desde el panel.
+2. **El panel nace del botón** y al cerrarlo vuelve a él. La ola también sale de ahí.
+3. **Vidrio** (`vidrio`, index.css) sólo en los controles que flotan sobre la conversación: respuestas, órdenes, el campo,
+   el título y el cierre. Es la regla de Apple para Liquid Glass. Las burbujas son sólidas.
+4. **La respuesta elegida se convierte en la burbuja**, tocada o dicha, y las de la pregunta nueva entran de a una.
+5. Con alto contraste o transparencia reducida el vidrio pasa a sólido; con menos movimiento no hay transformaciones.
+6. Entre 1280 y 1440 con el panel abierto, Dashboard y Patients se reacomodan (`voz-angosta`, index.css): resuelve lo que
+   había quedado pendiente.

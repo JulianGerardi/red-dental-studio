@@ -3,6 +3,7 @@ import { PatientsProvider } from '@/data/patientsStore'
 import { NotificacionesProvider } from '@/data/notificacionesStore'
 import { Toaster } from '@/components/ui/toaster'
 import { HelpProvider } from '@/components/help/HelpProvider'
+import { AsistenteVozProvider } from '@/components/voz/AsistenteVoz'
 import { AppRoutes } from '@/AppRoutes'
 
 /* El build de una sola página (artifact) no tiene servidor que resuelva rutas,
@@ -16,7 +17,7 @@ export default function App() {
       <Router>
         <HelpProvider>
           <NotificacionesProvider>
-            <AppRoutes />
+            <AsistenteVozProvider><AppRoutes /></AsistenteVozProvider>
           </NotificacionesProvider>
         </HelpProvider>
       </Router>
