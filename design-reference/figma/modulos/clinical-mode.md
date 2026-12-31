@@ -6536,7 +6536,7 @@ CON-1451. Corrección de Abril (Teams, 2026-12-28) sobre la página *Action menu
 ## Voz en toda la app y Treatment por voz (2026-12-30, CON-4317)
 
 **Pedido de Julián:** controlar la app entera con voz asistida y, sobre todo, contestar Treatment, con hasta 40 preguntas
-encadenadas. Sutil. En red.dev no existe. **Prototipo en la rama `claude/voz-treatment`; espera su ok.**
+encadenadas. Sutil. En red.dev no existe. **Aprobado y publicado el 2026-12-31**, con el panel y la barra de más abajo.
 
 **Dónde:** `src/components/voz/` — `AsistenteVoz.tsx` (la barra y lo que vale en toda la app), `contexto.ts` (cómo una
 pantalla suma sus órdenes), `cuestionario.ts` (de lo dicho a la respuesta, por tipo de pregunta) y `useVozTreatment.ts`
