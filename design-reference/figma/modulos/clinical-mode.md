@@ -6714,3 +6714,15 @@ corrigió: como en Claude, y "yo no debería ver lo que escribí".
 5. **En la barra sigue siendo directo:** decirlo lo hace.
 6. **Si no se entendió,** contesta con lo parecido para tocar. Sin micrófono, dice por qué y ofrece *Type instead*.
 7. Leer las preguntas en voz alta se prende diciendo "Read aloud": el botón estaba en el panel.
+
+## Despegada del fondo (2026-12-31)
+
+Julián: "la barra debe despegarse del fondo, si no puede confundir". Era blanca, con borde gris y la sombra de los pop ups, sobre
+cards también blancas.
+
+1. **Halo del color de la página + borde `info-line-strong` + sombra más alta** (`shadow-voz`), en la barra, el dictado, la caja
+   de sugerencias y las respuestas. El halo recorta lo que pasa por debajo.
+2. **En celular los chips llevan el borde azul y la sombra común:** van sueltos y con la alta se ensuciaban entre sí.
+3. **Descartado:** oscurecer el pie de la pantalla (apaga lo que se está completando y la barra de navegación) y teñir la barra de
+   celeste (se confunde con la pregunta activa de Treatment, que ya es celeste).
+4. En la conversación, la repregunta se va al volver a hablar: mostraba lo que se iba diciendo.

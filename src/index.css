@@ -410,6 +410,8 @@
   /* Los pop ups que flotan sobre la pantalla (el detalle del paciente de la card de turno, filtros, locación…): contacto
      más una difusa que cae hacia abajo. Antes cada uno tenía la suya, entre 12% y 22% de negro. */
   --shadow-floating: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 4px 16px -2px rgb(16 24 40 / 0.10);
+  /* La voz, por encima de cualquier pantalla: un halo del fondo la recorta y la sombra la levanta (clinical-mode.md, 2026-12-31, despegada del fondo). */
+  --shadow-voz: 0 0 0 5px color-mix(in srgb, var(--color-page-background) 88%, transparent), 0 6px 14px 2px rgb(16 24 40 / 0.16), 0 20px 48px 0 rgb(16 24 40 / 0.30);
   /* La card de adentro: el stroke es una línea de medio pixel en gris tenue hecha con sombra (un border de 0.5px Chrome
      lo redondea a 1px), por DENTRO de la card (inset): por fuera, una lista con scroll la recortaba arriba y a los
      costados y sólo quedaba la sombra de abajo. La sombra de afuera es casi nada, para que el borde se vea parejo.

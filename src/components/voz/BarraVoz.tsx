@@ -9,7 +9,7 @@ import { FOCO, RESPUESTA } from './estilos'
 /* La voz en toda pantalla: una pastilla con lo que se oye y lo que se hizo, que también es el campo para escribir, y arriba
    qué se puede decir. Ver clinical-mode.md (2026-12-31, una sola barra de voz). */
 
-const CHIP = cn(RESPUESTA, FOCO, 'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full whitespace-nowrap max-md:shadow-floating md:px-3')
+const CHIP = cn(RESPUESTA, FOCO, 'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full whitespace-nowrap max-md:border-info-line-strong max-md:shadow-floating md:px-3')
 
 /** Lo que tapa el teclado: iOS no achica la ventana al abrirlo. */
 function useTeclado(activo: boolean) {
@@ -67,18 +67,18 @@ export function BarraVoz({ titulo, texto, avance, compacta, alerta, propone, chi
     <div
       role="region" aria-label="Voice assistant" data-voz-barra data-quieta={chica || undefined}
       style={teclado > 80 ? { bottom: teclado + 8 } : undefined}
-      className="pointer-events-none fixed inset-x-2 bottom-[calc(var(--barra-inferior,max(0.25rem,env(safe-area-inset-bottom)))+0.5rem)] z-[45] mx-auto flex max-w-[720px] flex-col gap-1 md:gap-2 motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)] print:hidden"
+      className="pointer-events-none fixed inset-x-2 bottom-[calc(var(--barra-inferior,max(0.25rem,env(safe-area-inset-bottom)))+0.5rem)] z-[45] mx-auto flex max-w-[720px] flex-col gap-1 md:gap-3 motion-safe:animate-[subir_var(--duracion-media)_var(--ease-fluido)] print:hidden"
     >
       {/* Separa lo de la voz de la pantalla: flotando sobre las respuestas de Treatment parecían una más. */}
       <div aria-hidden className="absolute -inset-x-2 -top-5 -bottom-2 -z-10 bg-linear-to-t from-page-background from-70% to-transparent md:hidden" />
-      {!chica && <div role="group" aria-label={propone ? 'Did you mean' : 'You can say'} className="pointer-events-auto -mx-2 flex gap-2 overflow-x-auto overscroll-x-contain px-2 py-1.5 [scrollbar-width:none] md:border md:border-line md:bg-surface md:shadow-floating md:mx-auto md:w-fit md:max-w-full md:flex-wrap md:justify-center md:rounded-[26px] md:p-1.5">
+      {!chica && <div role="group" aria-label={propone ? 'Did you mean' : 'You can say'} className="pointer-events-auto -mx-2 flex gap-2 overflow-x-auto overscroll-x-contain px-2 py-1.5 [scrollbar-width:none] md:border md:border-info-line-strong md:bg-surface md:shadow-voz md:mx-auto md:w-fit md:max-w-full md:flex-wrap md:justify-center md:rounded-[26px] md:p-1.5">
         {onDeshacer && <button type="button" onPointerDown={retener} onClick={onDeshacer} className={CHIP}><Undo2 className="size-4" aria-hidden />Undo</button>}
         {chips.map((o) => <button key={o} type="button" onPointerDown={retener} onClick={() => { onChip(o); soltar() }} className={cn(CHIP, propone && 'border-dash-blue text-dash-blue')}>{o}</button>)}
         {onConversacion && !escribe && <button type="button" onClick={onConversacion} className={cn(CHIP, 'md:hidden')}><MessagesSquare className="size-4" aria-hidden />Conversation</button>}
       </div>}
       <form
         onSubmit={(e) => { onEnviar(e); soltar() }}
-        className={cn('pointer-events-auto relative mx-auto flex h-16 w-full items-center gap-1 rounded-full border border-line bg-surface pr-2.5 pl-5 shadow-floating transition-[max-width] duration-(--duracion-lenta) ease-fluido focus-within:border-dash-blue motion-reduce:transition-none', chica ? 'max-w-[300px]' : 'max-w-[640px]')}
+        className={cn('pointer-events-auto relative mx-auto flex h-16 w-full items-center gap-1 rounded-full border border-info-line-strong bg-surface pr-2.5 pl-5 shadow-voz transition-[max-width] duration-(--duracion-lenta) ease-fluido focus-within:border-dash-blue motion-reduce:transition-none', chica ? 'max-w-[300px]' : 'max-w-[640px]')}
       >
         <div className="relative flex h-full min-w-0 flex-1 items-center">
           <input
