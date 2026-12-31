@@ -4,6 +4,16 @@ import { useEffect, useRef, useState } from 'react'
    design-reference/figma/modulos/clinical-mode.md (2026-12-13, micrófono real y micrófono que no arranca). */
 
 export type EstadoMic = 'oyendo' | 'esperando' | 'bloqueado' | 'apagado' | 'sinMicrofono' | 'sinRed' | 'soloSafari' | 'sinSoporte'
+/* Por qué no escucha, dicho en el dock (clinical-mode.md, 2026-12-13, micrófono que no arranca). */
+export const SIN_MIC: Record<Exclude<EstadoMic, 'oyendo'>, string> = {
+  esperando: 'Microphone is off · allow it when the browser asks',
+  bloqueado: 'Microphone blocked · allow it in the browser',
+  apagado: 'Dictation is off · turn it on in the device settings',
+  sinMicrofono: 'No microphone found · connect one',
+  sinRed: 'Can’t reach the speech service · retrying',
+  soloSafari: 'Voice doesn’t work in this browser · open the page in Safari',
+  sinSoporte: 'Voice isn’t available in this browser · open the page in Chrome or Safari',
+}
 type Oido = { isFinal: boolean; length: number; [i: number]: { transcript: string } }
 type Reconocedor = {
   lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number; start(): void; abort(): void

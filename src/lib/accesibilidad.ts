@@ -105,6 +105,20 @@ function vozClara(lang: string): SpeechSynthesisVoice | undefined {
   return candidatas.sort((a, b) => calidad(b) - calidad(a) || Number(b.lang === 'en-US') - Number(a.lang === 'en-US'))[0]
 }
 
+/** Lee un texto en voz alta con la voz del Text reader (voz en Treatment, clinical-mode.md, 2026-12-30). Devuelve cómo cortarlo. */
+export function decirEnVoz(texto: string, alTerminar: () => void): () => void {
+  if (!puedeLeer()) { alTerminar(); return () => {} }
+  window.speechSynthesis.cancel()
+  const frase = new SpeechSynthesisUtterance(texto)
+  frase.lang = 'en-US'
+  const voz = vozClara(frase.lang)
+  if (voz) { frase.voice = voz; frase.lang = voz.lang }
+  frase.onend = frase.onerror = alTerminar
+  const t = window.setTimeout(() => window.speechSynthesis.speak(frase), 120)
+  return () => { window.clearTimeout(t); frase.onend = frase.onerror = null; window.speechSynthesis.cancel() }
+}
+export const callarVoz = () => { if (puedeLeer()) window.speechSynthesis.cancel() }
+
 let leyendo: Element | null = null
 let espera = 0
 let arranque = 0

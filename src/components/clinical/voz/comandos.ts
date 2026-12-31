@@ -91,6 +91,12 @@ export function cual<T extends string>(t: string, lista: readonly T[]): T | unde
     .filter((x) => x.largo >= 5 && x.d <= perdon(x.largo)).sort((x, y) => x.d - y.d)
   return cerca[0] && (!cerca[1] || cerca[1].d - cerca[0].d >= 0.5) ? cerca[0].o : undefined
 }
+/** Las que más se parecen a lo oído, sin decidir por nadie: se ofrecen cuando no se entendió (clinical-mode.md, 2026-12-30, cuando la voz falla). */
+export function parecidas<T extends string>(t: string, lista: readonly T[], max = 2): T[] {
+  const son = suena(t)
+  return [...new Set(lista)].map((o) => { const s = suena(limpiar(o)); return { o, d: distancia(son, s) / Math.max(son.length, s.length, 1) } })
+    .filter((x) => x.d <= 0.3).sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.o)
+}
 /** "one", "two"… para armar las órdenes del momento ("go to finding three"). */
 export const enLetras = (n: number) => UNIDADES[n] ?? String(n)
 
