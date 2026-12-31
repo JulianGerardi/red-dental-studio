@@ -1,1 +1,1 @@
-claude/voz-chat fc8b72abb380fa22df5ed767d3e6e722caa680ab
+claude/voz-chat f3e82ac5a512bf9d8d998e17cd3fc4fd3aaa5929

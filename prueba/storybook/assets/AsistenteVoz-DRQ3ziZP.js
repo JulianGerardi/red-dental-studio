@@ -1,0 +1,347 @@
+import{n as e,r as t}from"./rolldown-runtime-DkW27tQK.js";var n=t({default:()=>r}),r;function i(){return(i=e((()=>{r=`import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { SIN_MIC, useMicrofono, type EstadoMic } from '@/components/clinical/voz/useMicrofono'
+import { cual, frases, limpiar, parecidas, sinRelleno } from '@/components/clinical/voz/comandos'
+import { hecho, type Respuesta } from '@/components/clinical/voz/modulos'
+import { usePatients } from '@/data/patientsStore'
+import { decirEnVoz, callarVoz, puedeLeer } from '@/lib/accesibilidad'
+import { OlaInicio } from './OlaInicio'
+import { cn } from '@/lib/utils'
+import { DictadoVoz } from './DictadoVoz'
+import { BarraVoz } from './BarraVoz'
+import { quisoDecir, sugerir, type Frase } from './sugerencias'
+import { coinciden } from './cuestionario'
+import { ContextoVoz, IR, type ManejadorVoz } from './contexto'
+import { useTabletODedo } from '@/lib/flotantesTablet'
+import { EXAMENES, REGISTROS } from '@/data/clinical-mode'
+
+/* La voz de toda la app: se prende desde la pestaña del borde derecho y abre la barra. No reemplaza la
+   pantalla: la maneja. Ver clinical-mode.md (2026-12-31, una sola barra de voz). */
+
+const DESTINOS: Record<string, string> = {
+  dashboard: '/', home: '/', patients: '/patients', scheduling: '/scheduling', schedule: '/scheduling', calendar: '/scheduling',
+  billing: '/billing', claims: '/billing/claims', messages: '/message', contacts: '/contacts', documents: '/documents',
+  reports: '/reports', help: '/help', notifications: '/notifications', settings: '/settings',
+}
+/* Las secciones, una vez cada una y con todos sus nombres. */
+const SECCIONES: Frase[] = Object.values(Object.entries(DESTINOS).reduce<Record<string, Frase>>((a, [k, ruta]) => ({ ...a, [ruta]: a[ruta] ? { ...a[ruta], claves: \`\${a[ruta].claves} \${k}\` } : { dice: \`Go to \${k[0]!.toUpperCase()}\${k.slice(1)}\`, claves: k } }), {}))
+const PROPIAS = ['stop listening', 'start listening', 'turn off voice', 'read aloud', 'stop reading', 'what can i say']
+const AYUDA: [string, string][] = [
+  ['Go to Scheduling', 'Any section of the app'], ['Open patient and the name', 'The patient’s record'],
+  ['Go back', 'The previous screen'], ['Stop listening', 'Pause · “Start listening” to resume'],
+]
+
+/* Lo que se dice al pasar y no es un intento de contestar. */
+const MULETILLAS = ['ok', 'okay', 'right', 'so', 'well', 'um', 'uh', 'hmm', 'mm', 'mhm', 'oh', 'and', 'please', 'thanks', 'thank you', 'alright', 'sure']
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+/** Un ida y vuelta: la pregunta si la había, lo que se dijo y lo que hizo la app. Sólo lo que se entendió. */
+type Turno = { id: number; pregunta?: string; dicho: string; respuesta: string; tono: Respuesta['tono'] }
+
+/* Cuántas veces seguidas no se entendió, lo último que se oyó y a qué se parece. */
+type Fallo = { veces: number; quiso: string[]; elige?: boolean; oido: string }
+const SIN_FALLO: Fallo = { veces: 0, quiso: [], oido: '' }
+
+type Estado = Respuesta & { dicho: string; vivo: boolean }
+const CALLADA: Estado = { tono: 'idle', respuesta: '', dicho: '', vivo: false }
+
+export function AsistenteVozProvider({ children }: { children: ReactNode }) {
+  const [busqueda] = useSearchParams()
+  /* Sólo para las pruebas y la demo: ?typed escribe lo que se diría y ?listen entra con la voz prendida. */
+  const escrito = useRef(busqueda.has('typed')).current
+  const [prendida, setPrendida] = useState(busqueda.has('listen'))
+  const [pausada, setPausada] = useState(false)
+  const [cedida, ceder] = useState(false)
+  const [lee, setLee] = useState(false)
+  const [ayuda, setAyuda] = useState(false)
+  const [e, setE] = useState<Estado>(CALLADA)
+  const [fallo, setFallo] = useState<Fallo>(SIN_FALLO)
+  const [ola, setOla] = useState(false)
+  /* La conversación entera, sólo si se la pide. */
+  const [conversacion, setConversacion] = useState(false)
+  /* En la conversación, lo dicho espera a Send. */
+  const [borrador, setBorrador] = useState<string[]>([])
+  const [quieta, setQuieta] = useState(false)
+  /* Dónde estaba el botón que la prendió: de ahí salen la ola y el panel. */
+  const [desde, setDesde] = useState<DOMRect>()
+  const terminarOla = useCallback(() => setOla(false), [])
+  const [turnos, setTurnos] = useState<Turno[]>([])
+  const capas = useRef(new Map<string, { capa: number; m: { current: ManejadorVoz } }>())
+  const [, redibujar] = useState(0)
+  const actualizar = useCallback(() => redibujar((n) => n + 1), [])
+  const registrar = useCallback((id: string, capa: number, m: { current: ManejadorVoz }) => {
+    capas.current.set(id, { capa, m })
+    actualizar()
+    return () => { if (capas.current.get(id)?.m === m) capas.current.delete(id); actualizar() }
+  }, [actualizar])
+  const apagar = useCallback(() => { setPrendida(false); setAyuda(false); setFallo(SIN_FALLO); setE(CALLADA); setTurnos([]); setBorrador([]) }, [])
+  const prender = useCallback((boton?: Element) => { setDesde(boton?.getBoundingClientRect()); setPausada(false); setConversacion(false); setBorrador([]); setE(CALLADA); setPrendida(true); setOla(true) }, [])
+  const activa = prendida && !pausada && !cedida
+  const valor = useMemo(() => ({ prendida, activa, prender, apagar, registrar, actualizar, ceder }), [prendida, activa, prender, apagar, registrar, actualizar])
+
+  const manejadores = () => [...capas.current.values()].sort((a, b) => b.capa - a.capa).map((x) => x.m.current)
+  const arriba = manejadores()[0]
+
+  const { pathname } = useLocation()
+  const irARuta = useNavigate()
+  /* Lo pedido se ve desde arriba, no donde había quedado la pantalla anterior. */
+  const navegar = (a: string | number) => { if (typeof a === 'number') irARuta(a); else { irARuta(a); window.scrollTo(0, 0) } }
+  const { patients } = usePatients()
+  const nombreDe = (p: { name: string }) => p.name.toLowerCase()
+
+  /* La conversación es de un paciente: al cambiar de paciente arranca de nuevo. */
+  const paciente = pathname.match(/^\\/patients\\/([^/]+)/)?.[1]
+  const anterior = useRef(paciente)
+  useEffect(() => {
+    if (paciente && anterior.current && paciente !== anterior.current) setTurnos((t) => t.slice(-1))
+    if (paciente) anterior.current = paciente
+  }, [paciente])
+
+  /* Lo que vale en toda la app; lo de cada pantalla se prueba antes. */
+  function general(f: string, aprox: boolean): Respuesta | null {
+    if (f === 'stop listening') { setPausada(true); return { tono: 'idle', respuesta: '' } }
+    if (f === 'turn off voice') { apagar(); return { tono: 'idle', respuesta: '' } }
+    if (f === 'what can i say' || f === 'help') { setAyuda((v) => !v); return { tono: 'listen', respuesta: '' } }
+    if (f === 'read aloud') { if (!puedeLeer()) return { tono: 'warn', respuesta: 'This browser can’t read aloud.' }; setLee(true); return hecho('Reading questions aloud') }
+    if (f === 'stop reading') { setLee(false); callarVoz(); return hecho('Reading off') }
+    if (f === 'go back') { navegar(-1); return hecho('Back') }
+    const a = f.match(IR)?.[1]
+    if (!a) return null
+    const quien = a.match(/^patient (.+)$/)?.[1]
+    if (quien) {
+      const nombre = aprox ? cual(quien, [...new Set(patients.map(nombreDe))]) ?? quien : quien
+      const hallados = patients.filter((p) => nombreDe(p) === nombre || nombreDe(p).endsWith(\` \${nombre}\`))
+      /* Dos pacientes con el mismo nombre: no se elige uno por él. */
+      if (hallados.length > 1) return { tono: 'warn', respuesta: \`\${hallados.length} patients match “\${quien}” · open the right one from Patients\` }
+      if (!hallados.length) return aprox ? { tono: 'warn', respuesta: \`No patient named “\${quien}”\` } : null
+      navegar(\`/patients/\${hallados[0]!.id}\`)
+      return hecho(hallados[0]!.name)
+    }
+    if (a === 'clinical mode') {
+      if (!paciente) return { tono: 'warn', respuesta: 'Open a patient first.' }
+      navegar(\`/patients/\${paciente}/clinical-mode\`)
+      return hecho('Clinical Mode')
+    }
+    /* Las pestañas de Clinical Mode, desde la ficha del paciente. */
+    const tabs = [...EXAMENES, ...REGISTROS]
+    const tab = tabs.find((t) => limpiar(t) === a) ?? (aprox && paciente && !DESTINOS[a] ? cual(a, tabs) : undefined)
+    if (tab) {
+      if (!paciente) return { tono: 'warn', respuesta: \`Open a patient first to see \${tab}.\` }
+      navegar(\`/patients/\${paciente}/clinical-mode?tab=\${encodeURIComponent(tab)}\`)
+      return hecho(tab)
+    }
+    const destino = DESTINOS[a] ? a : aprox ? cual(a, Object.keys(DESTINOS)) : undefined
+    if (!destino) return null
+    navegar(DESTINOS[destino]!)
+    return hecho(destino.charAt(0).toUpperCase() + destino.slice(1))
+  }
+
+  /** Lo dicho, entero. Devuelve si era una orden: la charla con el paciente no hace nada ni queda escrita. */
+  function decir(texto: string, otras: string[] = [], directo = true, comoSeVe = texto): boolean {
+    /* En pausa sólo se deja de oír: lo tocado o escrito sigue valiendo. */
+    if (pausada && !directo) {
+      if (['start listening', 'resume'].includes(sinRelleno(limpiar(texto)))) { setPausada(false); setE({ ...CALLADA, tono: 'listen' }); return true }
+      return false
+    }
+    /* Con una ventana encima (un drawer, la narrativa) no se toca lo de atrás: sólo se la cierra. */
+    const encima = document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')
+    if (encima) {
+      const f = sinRelleno(limpiar(texto))
+      if (f === 'stop listening') { setPausada(true); setE(CALLADA); return true }
+      const cierra = ['close', 'cancel', 'go back'].includes(f)
+      if (cierra) (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      setE({ ...CALLADA, ...(cierra ? hecho('Closed') : { tono: 'listen', respuesta: 'Say “Close” to go back' }) })
+      return cierra
+    }
+    const ms = manejadores()
+    const preguntada = ms[0]?.pregunta
+    const probar = (f: string, aprox: boolean): Respuesta | null => {
+      for (const m of ms) {
+        const r = m.orden(aprox ? cual(f, m.frases()) ?? f : f, aprox)
+        if (r) return r
+      }
+      return general(aprox ? cual(f, PROPIAS) ?? f : f, aprox)
+    }
+    const dictar = ms[0]?.dictar
+    const correr = (t: string, aprox: boolean) => {
+      let ultima: Respuesta | null = null
+      /* Entera primero ("three, five and nineteen" es una sola respuesta) y, si no, orden por orden. */
+      const entera = probar(sinRelleno(limpiar(t.replace(/,/g, ' and ').replace(/ and\\s+and /g, ' and ').replace(/\\.$/, ''))), aprox)
+      if (entera) return entera
+      const lista = frases(t)
+      if (lista.length < 2) return null
+      for (const f of lista) { const r = probar(sinRelleno(f), aprox); if (r) ultima = r }
+      return ultima
+    }
+    let r: Respuesta | null = null
+    /* Dictando, sólo es orden lo que se oyó tal cual: lo demás es la respuesta. */
+    if (dictar) r = probar(sinRelleno(limpiar(texto).replace(/\\.$/, '')), false) ?? dictar(texto)
+    else buscar: for (const aprox of [false, true]) for (const t of [texto, ...otras]) { r = correr(t, aprox); if (r) break buscar }
+    if (!r) {
+      const t = sinRelleno(limpiar(texto))
+      /* Más de cuatro palabras es charla, salvo que se haya escrito: eso siempre se contesta. */
+      if ((t.split(' ').length > 4 && (!directo || escrito)) || MULETILLAS.includes(t)) { setE((s) => ({ ...s, dicho: '', vivo: false })); return false }
+      const varias = coinciden(t, ms[0]?.pregunta ? ms[0].opciones ?? [] : [])
+      if (varias.length) {
+        setFallo((x) => ({ veces: x.veces + 1, quiso: varias, elige: true, oido: texto }))
+        setE({ ...CALLADA, tono: 'warn', respuesta: \`\${varias.length} options match “\${texto}”\` })
+        return false
+      }
+      const quiso = parecidas(t, [...(ms[0]?.opciones ?? []), ...(ms[0]?.frases() ?? []), ...PROPIAS].map((x) => mayuscula(x)))
+      setFallo((x) => ({ veces: x.veces + 1, quiso: [...new Map(quiso.map((q) => [limpiar(q), q])).values()], oido: texto }))
+      setE({ ...CALLADA, tono: 'warn', respuesta: \`Didn’t catch “\${texto}”\` })
+      return false
+    }
+    setFallo(SIN_FALLO)
+    if (!['what can i say', 'help'].includes(sinRelleno(limpiar(texto)))) setAyuda(false)
+    setE({ ...r, dicho: '', vivo: false })
+    if (r.respuesta) {
+      const { respuesta, tono } = r
+      const contesta = !!preguntada && respuesta.endsWith(\` · \${preguntada}\`)
+      setTurnos((t) => [...t.slice(-59), { id: (t.at(-1)?.id ?? 0) + 1, dicho: mayuscula(comoSeVe), tono, respuesta: contesta ? respuesta.slice(0, -preguntada.length - 3) : respuesta, ...(contesta && { pregunta: preguntada }) }])
+    }
+    return true
+  }
+
+  /** Una opción tocada: va por su número, que no se confunde con otra. Tocar una marcada la saca. */
+  const elegirOpcion = (o: string) => {
+    const i = arriba?.numeradas ? arriba.opciones?.indexOf(o) ?? -1 : -1
+    if (i < 0) return decir(o)
+    const saca = arriba?.elegidas?.includes(o)
+    return decir(\`\${saca ? 'remove ' : ''}option \${i + 1}\`, [], true, saca ? \`Remove \${o}\` : o)
+  }
+
+  const hablando = useRef(false)
+  /* Se tocó una palabra mientras se hablaba: lo que termina de llegar es eso mismo y no se hace dos veces. */
+  const saltear = useRef(0)
+  const alOir = (texto: string, entera: boolean, otras: string[] = []) => {
+    /* Mientras la app lee la pregunta no se escucha a sí misma. */
+    if (hablando.current || Date.now() < saltear.current) return false
+    if (!entera) { if (!pausada) setE((s) => ({ ...s, dicho: texto, vivo: true })); return false }
+    if (conversacion && !pausada) return dictado(texto, otras)
+    return decir(texto, otras, false)
+  }
+  const oidas = useRef<string[]>([])
+  const volver = () => { setAyuda(false); setConversacion(false); setBorrador([]); setE(CALLADA) }
+  function mandar(ademas = '') {
+    const partes = [...borrador, ademas].filter(Boolean)
+    if (ademas) saltear.current = Date.now() + 1500
+    setBorrador([])
+    /* Las otras versiones de lo oído sólo sirven si fue una sola frase. */
+    if (partes.length) decir(partes.join(', '), partes.length === 1 && !ademas ? oidas.current : [])
+  }
+  /** En la conversación se junta lo dicho y va con Send, tocado o dicho; manejar la voz no espera. */
+  function dictado(texto: string, otras: string[]): boolean {
+    const f = sinRelleno(limpiar(texto))
+    if (f === 'send' || f === 'send it') mandar()
+    else if (['stop listening', 'turn off voice'].includes(f)) decir(f)
+    else if (f === 'hide conversation' || f === 'close conversation') volver()
+    else { oidas.current = otras; setBorrador((b) => [...b, texto]); setE((s) => ({ ...s, dicho: '', vivo: false })) }
+    return true
+  }
+  const { estado: mic, prender: prenderMic } = useMicrofono(prendida && !cedida && !escrito, alOir)
+
+  /* Con ?typed no hay micrófono: las pruebas avisan lo que se diría en la conversación. */
+  const oir = useRef(alOir)
+  oir.current = alOir
+  useEffect(() => {
+    if (!escrito) return
+    const f = (ev: Event) => { const { texto, entera = true } = (ev as CustomEvent<{ texto: string; entera?: boolean }>).detail; oir.current(texto, entera) }
+    window.addEventListener('voz-dicho', f)
+    return () => window.removeEventListener('voz-dicho', f)
+  }, [escrito])
+
+  /* La pregunta nueva, en voz alta. */
+  const leer = lee && activa ? arriba?.leer : undefined
+  useEffect(() => {
+    if (!leer) return
+    hablando.current = true
+    /* El eco de lo último que se leyó tarda un momento en apagarse. */
+    const fin = decirEnVoz(leer, () => { setTimeout(() => { hablando.current = false }, 300) })
+    return () => { fin(); hablando.current = false }
+  }, [leer])
+
+  const [tipeado, setTipeado] = useState('')
+  const enviar = (ev: FormEvent) => { ev.preventDefault(); if (tipeado.trim()) decir(tipeado.trim()); setTipeado('') }
+
+  const sinMic = !escrito && mic !== 'oyendo'
+  const tocarMic = () => { if (sinMic) prenderMic(); else setPausada((p) => !p); setE(CALLADA) }
+  /* La ayuda se va sola: si después de un rato nadie insistió, no era para la app. */
+  useEffect(() => {
+    if (!fallo.veces || conversacion) return
+    const t = setTimeout(() => { setFallo(SIN_FALLO); setE((x) => (x.tono === 'warn' ? CALLADA : x)) }, 12000)
+    return () => clearTimeout(t)
+  }, [fallo, conversacion])
+  const tablet = useTabletODedo()
+  const abierto = prendida && !cedida
+  /* Siempre la barra; la conversación, sólo si se la pide (clinical-mode.md, 2026-12-31, una sola barra de voz). */
+  const enBarra = !conversacion && !ayuda
+  /* Lo que ocupa abajo, para que el final de la página se pueda ver. */
+  useLayoutEffect(() => {
+    if (!abierto) return
+    const raiz = document.documentElement
+    raiz.style.setProperty('--voz-abajo', '8.75rem')
+    return () => { raiz.style.removeProperty('--voz-abajo') }
+  }, [abierto])
+
+  const ultimo = turnos.at(-1)
+  /* A los 4 s sin novedades la barra se achica, salvo contestando Treatment. */
+  useEffect(() => {
+    setQuieta(false)
+    const t = setTimeout(() => setQuieta(true), 4000)
+    return () => clearTimeout(t)
+  }, [prendida, e, conversacion])
+
+  /* Qué se puede decir ahora. Hablando o escribiendo, lo que coincide; si no se entendió, lo que se parece. */
+  const dePantalla = arriba?.sugerencias ?? (paciente ? ['Go to Clinical Mode', 'Go to Treatment', 'Go to Scheduling', 'Go back'] : ['Go to Patients', 'Go to Scheduling', 'Go to Billing', 'Go back'])
+  const buscado = tipeado.trim() || (e.vivo ? e.dicho : '')
+  const palabras = (): { chips: string[]; propone: boolean } => {
+    const todas: Frase[] = [...dePantalla, ...(arriba?.opciones ?? []), ...manejadores().flatMap((m) => m.frases()).map(mayuscula)].map((dice) => ({ dice }))
+      .concat(SECCIONES, paciente ? ['Clinical Mode', ...EXAMENES, ...REGISTROS].map((x) => ({ dice: \`Go to \${x}\` })) : [], patients.map((p) => ({ dice: \`Open patient \${p.name}\` })), PROPIAS.map((x) => ({ dice: mayuscula(x) })))
+    const van = buscado ? sugerir(buscado, todas) : []
+    if (buscado || !fallo.veces) return { chips: van.length ? van : dePantalla, propone: false }
+    const quiso = fallo.quiso.length ? fallo.quiso : quisoDecir(fallo.oido, todas)
+    /* Nada se parece: las respuestas de la pregunta, si son pocas, o lo de la pantalla. */
+    const respuestas = arriba?.pregunta && (arriba.opciones?.length ?? 99) <= 12 ? arriba.opciones! : dePantalla
+    return { chips: quiso.length ? quiso : respuestas, propone: quiso.length > 0 }
+  }
+  const { chips, propone } = abierto && (enBarra || fallo.veces) ? palabras() : { chips: [], propone: false }
+  const tocarChip = (o: string) => { if (e.vivo) saltear.current = Date.now() + 1500; setTipeado(''); elegirOpcion(o) }
+  const reposa = quieta && !arriba?.avance
+  const estado = (): { titulo?: string; texto: string } => {
+    if (e.vivo) return { titulo: 'Listening', texto: e.dicho }
+    if (pausada) return { titulo: 'Paused', texto: 'Tap the mic or type here' }
+    if (sinMic) return { texto: SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] }
+    if (fallo.veces) return { titulo: \`You said “\${fallo.oido}”\`, texto: fallo.elige ? 'Which one?' : propone ? 'Did you mean this?' : 'Not sure what that is · try these' }
+    if (ultimo && !reposa) return { titulo: ultimo.pregunta ?? \`You said “\${ultimo.dicho}”\`, texto: ultimo.respuesta }
+    return { titulo: arriba?.pregunta, texto: arriba?.pista ?? 'Say it or type it here' }
+  }
+  const deshace = !!arriba?.deshacer && e.tono === 'ok' && e.respuesta !== 'Undone'
+
+  /* La respuesta deja ver la pantalla al volver a hablar o a los 4 s, salvo que se pueda deshacer. */
+  const responde = !borrador.length && !e.vivo && (deshace || !quieta)
+
+  return (
+    <ContextoVoz.Provider value={valor}>
+      <div className={cn('transition-[padding] duration-(--duracion-lenta) ease-fluido motion-reduce:transition-none', abierto && 'bg-page-background')} style={{ paddingBottom: 'var(--voz-abajo, 0px)' }}>{children}</div>
+      {ola && <OlaInicio desde={desde} onFin={terminarOla} />}
+      {abierto && enBarra && (
+        <BarraVoz
+          {...estado()} avance={arriba?.avance} compacta={tablet && reposa && !e.vivo && !fallo.veces && !pausada && !sinMic} alerta={!e.vivo && !pausada && !!fallo.veces} chips={chips} propone={propone} onChip={tocarChip}
+          viva={e.vivo} pausada={pausada || sinMic} escucha={activa && !sinMic} tipeado={tipeado} onTipeado={setTipeado} onEnviar={enviar}
+          onMic={tocarMic} onDeshacer={deshace ? () => decir('undo') : undefined} onConversacion={turnos.length ? () => setConversacion(true) : undefined} onCerrar={apagar}
+        />
+      )}
+      {abierto && !enBarra && (
+        <DictadoVoz
+          respuesta={sinMic && !pausada ? SIN_MIC[mic as Exclude<EstadoMic, 'oyendo'>] : fallo.veces ? estado().texto : ayuda || !responde ? undefined : ultimo?.respuesta} alerta={(sinMic && !pausada) || !!fallo.veces || ultimo?.tono === 'warn'}
+          chips={fallo.veces ? chips : []} ayuda={ayuda ? [...(arriba?.ayuda ?? []), ...AYUDA] : undefined}
+          listo={borrador.length > 0 || e.vivo} viva={e.vivo} pausada={pausada || sinMic} escucha={activa && !sinMic}
+          onChip={tocarChip} onMic={tocarMic} onEnviar={() => mandar(e.vivo ? e.dicho : '')} onBorrar={() => { if (e.vivo) saltear.current = Date.now() + 1500; setBorrador([]); setE(CALLADA) }}
+          onDeshacer={deshace && !ayuda && responde && !fallo.veces ? () => decir('undo') : undefined} onEscribir={sinMic && !pausada ? volver : undefined} onVolver={volver}
+        />
+      )}
+    </ContextoVoz.Provider>
+  )
+}
+`})))()}export{n,i as r,r as t};
