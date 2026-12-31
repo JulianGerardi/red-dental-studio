@@ -1,1 +1,1 @@
-claude/voz-celular 86b128075dc43c0c1133a603cf8559d998678431
+claude/voz-chat fc8b72abb380fa22df5ed767d3e6e722caa680ab
